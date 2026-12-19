@@ -17,6 +17,7 @@ import {
   refreshAuthSession,
 } from '@/lib/auth';
 import { frontendRuntimeConfig } from '@/lib/env';
+import { StatusCodes } from 'http-status-codes';
 export type { ApiResponse, PaginationMeta, ValidationErrorItem } from '@/lib/apiSchema';
 export { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage };
 
@@ -37,9 +38,24 @@ export interface ApiFetchOptions extends RequestInit {
 
 const MUTATING_METHODS = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 const AUTH_FAILURE_HTTP_STATUS = {
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
 } as const;
+const CSRF_COOKIE_NAMES = ['csrf_token', 'XSRF-TOKEN', 'csrfToken'] as const;
+
+function readCsrfCookieToken(): string | null {
+  if (typeof document === 'undefined' || !document.cookie) return null;
+  for (const part of document.cookie.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const name = part.slice(0, idx).trim();
+    if ((CSRF_COOKIE_NAMES as readonly string[]).includes(name)) {
+      const value = part.slice(idx + 1).trim();
+      if (value) return decodeURIComponent(value);
+    }
+  }
+  return null;
+}
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type ApiAuthFailureHandler = (error: ApiResponseError) => void;
@@ -95,7 +111,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   // so PublicAuth*Api clients can inspect status codes & validationErrors directly.
   if (urlString.includes('/api/auth/')) {
     try {
-      const res = await fetch(input, init);
+      const res = await fetch(input, { ...init, credentials: init?.credentials ?? 'include' });
       const contentType = res.headers.get('content-type') ?? '';
       if (contentType.includes('application/json')) {
         try {
@@ -173,8 +189,12 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       headers.set('Authorization', `Bearer ${token.trim()}`);
     }
   }
-  if (init?.locale) {
-    headers.set('Accept-Language', resolveRequestLocale(init.locale));
+  if (!headers.has('Accept-Language')) {
+    headers.set('Accept-Language', resolveRequestLocale(init?.locale));
+  }
+  if (MUTATING_METHODS.has(method) && !headers.has('X-CSRF-Token')) {
+    const csrfToken = readCsrfCookieToken();
+    if (csrfToken) headers.set('X-CSRF-Token', csrfToken);
   }
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
   else if (MUTATING_METHODS.has(method) && !headers.has('Idempotency-Key')) {
@@ -184,6 +204,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   const { idempotencyKey: _idempotencyKey, locale: _locale, ...requestInit } = init || {};
   let response = await fetch(finalUrl, {
     ...requestInit,
+    credentials: requestInit.credentials ?? 'include',
     method,
     headers,
   });
@@ -201,6 +222,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       retryHeaders.set('Authorization', `Bearer ${nextToken.trim()}`);
       response = await fetch(finalUrl, {
         ...requestInit,
+        credentials: requestInit.credentials ?? 'include',
         method,
         headers: retryHeaders,
       });

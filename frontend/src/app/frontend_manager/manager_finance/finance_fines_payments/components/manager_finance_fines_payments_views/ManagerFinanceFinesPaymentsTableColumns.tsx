@@ -85,7 +85,7 @@ export function buildPendingCols(
               </button>
             )}
             {isAdded ? (
-              <span className="inline-flex items-center gap-1 text-micro font-bold text-success bg-success-bg border border-success px-2.5 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-success bg-success-bg border border-success px-2.5 py-0.5 rounded-md">
                 ✓ Added to Next Renewal
               </span>
             ) : (
@@ -207,7 +207,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareEmail(row)}
-              className="p-1.5 rounded-lg border border-accent bg-accent-subtle hover:bg-accent hover:text-on-primary hover:border-accent text-accent motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-primary bg-primary-subtle hover:bg-accent hover:text-on-primary hover:border-primary text-primary-text motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via Email"
             >
               <Mail size={14} />

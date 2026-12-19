@@ -85,7 +85,7 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
                   onCustomStartDateChange('');
                   onCustomEndDateChange('');
                 }}
-                className="p-1 text-text-secondary hover:text-destructive"
+                className="p-1 text-text-secondary hover:text-danger"
                 title="Clear custom dates"
               >
                 <X size={13} />

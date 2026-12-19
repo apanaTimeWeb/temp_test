@@ -1,12 +1,12 @@
 'use client';
-// RESPONSIBILITY: Render the finance collect fee receipt preview component within the components feature. It does not own backend persistence or cross-feature business logic.
-import { useTranslations } from 'next-intl';
+// RESPONSIBILITY: Render the finance collect fee receipt preview component without cross-bucket shared loaders.
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { useManagerCollectFeeFormatting } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/ManagerFinanceCollectFeeFormattingHook';
 import type { ManagerFinanceCollectFeeReceiptPreviewProps } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
-import { maskManagerCollectFeePhone, formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
-import { AlertCircle,BookOpen,CheckCircle,MessageSquare,X } from 'lucide-react';
+import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
+import { formatCollectFeeInr, maskManagerCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
+import { AlertCircle, BookOpen, CheckCircle, Loader2, MessageSquare, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 export function ManagerFinanceCollectFeeReceiptPreview({
@@ -33,36 +33,38 @@ export function ManagerFinanceCollectFeeReceiptPreview({
 }: ManagerFinanceCollectFeeReceiptPreviewProps) {
   const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
   const { formatCurrency, toMinorUnits, formatDate } = useManagerCollectFeeFormatting();
+  const isDisabled = !isCollectAvailable || !selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting;
 
   const handleSendReceiptWhatsApp = () => {
     if (!selectedStudent) return;
-    let cleanPhone = selectedStudent.phone.replace(/\D/g, '');
-    if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const targetPhone = normalizeCollectFeePhone(selectedStudent.phone);
+    if (!targetPhone) {
+      toast.error(tManagerUi('toast_invalid_phone'), { id: 'collect-fee-wa-invalid' });
+      return;
+    }
     const formattedTotal = total > 0 ? formatCurrency(toMinorUnits(total)) : formatCollectFeeInr(0);
     const activeDate = paymentDate ? formatDate(paymentDate) : formatDate(new Date().toISOString());
-
     const text = encodeURIComponent(
-      `Hello ${selectedStudent.name},\n` +
-      `Thank you for your fee payment at Library! 🧾\n\n` +
-      `• Receipt No: ${receiptNumber}\n` +
-      `• Smart ID: ${selectedStudent.smartId}\n` +
-      `• Collection Purpose: ${collectionTypeLabel}\n` +
-      `• Fee Category: ${feeCategory}\n` +
-      (billingPeriod || billingMonth ? `• Billing Cycle: ${billingPeriod || billingMonth}\n` : '') +
-      (nextDueDate ? `• Next Due Date: ${nextDueDate}\n` : '') +
-      `• Amount Paid: ${formattedTotal}\n` +
-      `• Payment Mode: ${modeLabels[mode] || mode}${txnId ? ` (Ref: ${txnId})` : ''}\n` +
-      `• Date: ${activeDate}\n` +
-      (balanceRemaining && balanceRemaining > 0 ? `• Remaining Due: ${formatCurrency(balanceRemaining)}\n` : '') +
-      `• Verified By: ${collectedBy || 'Branch Manager'}\n\n` +
-      `Knowledge is the best investment. Please preserve this receipt for your records.\n— Library Management`
+      tManagerUi('wa_receipt_message', {
+        name: selectedStudent.name,
+        receiptNumber,
+        smartId: selectedStudent.smartId,
+        total: formattedTotal,
+        items: `  • ${collectionTypeLabel} (${feeCategory})`,
+        mode: `${modeLabels[mode] || mode}${txnId ? ` (Ref: ${txnId})` : ''}`,
+        cycle: billingPeriod || billingMonth ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod || billingMonth}` : '',
+        date: activeDate,
+      }),
     );
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    toast.success(`WhatsApp receipt link opened for ${selectedStudent.name} (+91 ${maskManagerCollectFeePhone(cleanPhone)})`, {
-      id: 'collect-fee-wa-receipt',
-    });
+    toast.success(
+      tManagerUi('toast_wa_receipt_opened_masked', {
+        name: selectedStudent.name,
+        maskedPhone: maskManagerCollectFeePhone(selectedStudent.phone),
+      }),
+      { id: 'collect-fee-wa-receipt' },
+    );
   };
 
   return (
@@ -76,11 +78,11 @@ export function ManagerFinanceCollectFeeReceiptPreview({
           </div>
           <div className="fin-receipt-body">
             <div className="fin-receipt-logo-circle">
-              <BookOpen size={28} className="fin-receipt-accent-icon" />
+              <BookOpen size={28} className="fin-receipt-accent-icon" aria-hidden="true" />
             </div>
             <p className="fin-receipt-brand">{tManagerUi('library_os')}</p>
-            <p className="fin-receipt-title">{tManagerUi('payment_receipt') || 'Fee Payment Receipt'}</p>
-            <p className="text-micro text-text-secondary mt-0.5">Official Student Fee Voucher</p>
+            <p className="fin-receipt-title">{tManagerUi('payment_receipt')}</p>
+            <p className="text-xs text-text-secondary mt-0.5">{tManagerUi('official_voucher_subtitle')}</p>
             <p className="sr-only" data-testid="manager-finance-receipt-preview-disclaimer" role="status">
               {tManagerUi('receipt_preview_not_proof_of_payment')}
             </p>
@@ -94,12 +96,12 @@ export function ManagerFinanceCollectFeeReceiptPreview({
                 { label: tManagerUi('student'), value: selectedStudent?.name || '—' },
                 { label: tManagerUi('smart_id'), value: selectedStudent?.smartId || '—' },
                 { label: tManagerUi('phone_label'), value: selectedStudent ? `+91-${maskManagerCollectFeePhone(selectedStudent.phone)}` : '—' },
-                { label: 'Purpose', value: collectionTypeLabel },
-                { label: 'Fee Category', value: feeCategory },
-                ...(billingPeriod || billingMonth ? [{ label: 'Billing Period', value: billingPeriod || billingMonth || '—' }] : []),
-                ...(nextDueDate ? [{ label: 'Next Due Date', value: nextDueDate }] : []),
+                { label: tManagerUi('purpose_label'), value: collectionTypeLabel },
+                { label: tManagerUi('fee_category_label'), value: feeCategory },
+                ...(billingPeriod || billingMonth ? [{ label: tManagerUi('billing_period_label'), value: billingPeriod || billingMonth || '—' }] : []),
+                ...(nextDueDate ? [{ label: tManagerUi('next_due_date_label'), value: nextDueDate }] : []),
                 { label: tManagerUi('payment_mode_23b35c'), value: `${modeLabels[mode]}${txnId ? ` (${txnId})` : ''}` },
-                { label: tManagerUi('collected_by_898bb0') || 'Collected By', value: collectedBy || 'Branch Manager' },
+                { label: tManagerUi('collected_by_898bb0'), value: collectedBy },
               ].map((row) => (
                 <div key={row.label} className="flex justify-between items-baseline gap-2">
                   <span className="fin-receipt-row-label shrink-0">{row.label}</span>
@@ -110,8 +112,8 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               ))}
             </div>
             {lineItems && lineItems.length > 0 && (
-              <div className="space-y-1 py-2 my-2 border-y border-dashed border-border text-micro">
-                <p className="font-bold text-text-secondary uppercase tracking-wider text-micro">Itemized Items</p>
+              <div className="space-y-1 py-2 my-2 border-y border-dashed border-border text-xs">
+                <p className="font-bold text-text-secondary uppercase tracking-wider text-xs">{tManagerUi('itemized_items_label')}</p>
                 {lineItems.map((item) => (
                   <div key={item.id} className="flex justify-between items-center text-text-secondary">
                     <span>{item.label}</span>
@@ -125,38 +127,36 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               <p className="fin-receipt-total-amount">{total > 0 ? formatCurrency(toMinorUnits(total)) : formatCurrency(0)}</p>
             </div>
             {balanceRemaining !== undefined && balanceRemaining > 0 ? (
-              <div className="bg-warning-bg border border-warning-border rounded px-2.5 py-1.5 my-2 text-center text-xs text-warning-text font-medium">
-                Partial Payment · Balance Due: {formatCurrency(balanceRemaining)}
+              <div className="bg-warning-bg border border-border rounded px-2.5 py-1.5 my-2 text-center text-xs text-warning-text font-medium">
+                {tManagerUi('partial_payment_balance', { amount: formatCurrency(balanceRemaining) })}
               </div>
             ) : selectedStudent && total > 0 ? (
-              <div className="bg-success-bg border border-success-border rounded px-2.5 py-1.5 my-2 text-center text-xs text-success-text font-medium">
-                ✓ Full Paid for Billing Period
+              <div className="bg-success-bg border border-border rounded px-2.5 py-1.5 my-2 text-center text-xs text-success-text font-medium">
+                {tManagerUi('full_paid_billing_period')}
               </div>
             ) : null}
             <button
               type="button"
-              className={`fin-receipt-paid-badge w-full border-0 motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 ${
-                (!isCollectAvailable || !selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting)
-                  ? 'fin-receipt-paid-badge--disabled cursor-not-allowed'
-                  : 'bg-success text-on-success cursor-pointer'
+              className={`fin-receipt-paid-badge w-full border-0 motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                isDisabled ? 'fin-receipt-paid-badge--disabled cursor-not-allowed' : 'bg-success text-on-success cursor-pointer'
               }`}
               data-testid="manager-finance-collect-submit"
               onClick={onCollect}
-              disabled={!isCollectAvailable || !selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting}
+              disabled={isDisabled}
             >
               {isSubmitting ? (
-                <ButtonLoader icon="hand-coins" />
+                <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" />
               ) : isCollectAvailable ? (
-                <CheckCircle size={16} className={(!selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim())) ? 'text-text-secondary' : 'text-on-success'} />
+                <CheckCircle size={16} className={isDisabled ? 'text-text-secondary' : 'text-on-success'} aria-hidden="true" />
               ) : (
-                <AlertCircle size={16} className="text-text-secondary" />
+                <AlertCircle size={16} className="text-text-secondary" aria-hidden="true" />
               )}
-              <span className={`fin-receipt-paid-text ${(!isCollectAvailable || !selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting) ? 'text-text-secondary' : 'text-on-success'}`}>
+              <span className={`fin-receipt-paid-text ${isDisabled ? 'text-text-secondary' : 'text-on-success'}`}>
                 {isSubmitting ? tManagerUi('processing_272bc0') : isCollectAvailable ? tManagerUi('received_by_manager') : tManagerUi('collection_unavailable')}
               </span>
             </button>
             <p className="fin-input-hint text-text-secondary text-center text-xs" role="status">
-              Official fee collection receipt verified by Branch Manager
+              {tManagerUi('receipt_verified_note')}
             </p>
             <p className="fin-receipt-footer-quote">{tManagerUi('knowledge_is_the_best_investment')}</p>
             <p className="fin-receipt-footer-thanks">{tManagerUi('thank_you_see_you_again')}</p>
@@ -172,19 +172,19 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             <button
               type="button"
               onClick={handleSendReceiptWhatsApp}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-success hover:bg-success text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
-              title="Send Fee Receipt via WhatsApp"
+              className="w-full min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-success-bg text-success-text border border-border motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              title={tManagerUi('btn_send_receipt_wa')}
             >
-              <MessageSquare size={15} />
-              <span>Send Receipt via WhatsApp</span>
+              <MessageSquare size={15} className="fin-receipt-wa-icon" aria-hidden="true" />
+              <span>{tManagerUi('btn_send_receipt_wa')}</span>
             </button>
           )}
           <button
             type="button"
-            className="fin-receipt-btn-secondary flex items-center justify-center gap-2 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+            className="fin-receipt-btn-secondary flex items-center justify-center gap-2 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             onClick={onCancel}
           >
-            <X size={16} /> {tManagerUi('cancel')}
+            <X size={16} aria-hidden="true" /> {tManagerUi('cancel')}
           </button>
         </div>
       </div>

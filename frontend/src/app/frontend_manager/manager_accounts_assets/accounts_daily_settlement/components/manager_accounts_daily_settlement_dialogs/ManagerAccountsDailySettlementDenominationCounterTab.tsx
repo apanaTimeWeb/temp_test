@@ -1,193 +1,236 @@
 'use client';
+// RESPONSIBILITY: Renders denomination summary KPIs, denomination grid, retained float split, and validated handover fields.
 
+import { ManagerAccountsDailySettlementDenominationGrid } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationGrid';
+import {
+  SETTLEMENT_MAX_BANK_REF_LENGTH,
+  SETTLEMENT_MAX_NAME_LENGTH,
+  SETTLEMENT_MAX_NOTES_LENGTH,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/constants/ManagerAccountsDailySettlementConstants';
+import type { ManagerDailySettlementHandoverFormValues } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
 import {
   CURRENCY_SYMBOL_TEXT,
-  DENOMINATIONS,
   formatInrRupees,
   type DenominationCounts,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
-import { AlertTriangle, CheckCircle2, Coins, RotateCcw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import type { UseFormReturn } from 'react-hook-form';
 
 interface ManagerAccountsDailySettlementDenominationCounterTabProps {
+  form: UseFormReturn<ManagerDailySettlementHandoverFormValues>;
   counts: DenominationCounts;
   totalPhysicalCash: number;
   expectedCashRupees: number;
   discrepancy: number;
   retainedFloat: number;
-  setRetainedFloat: (val: number) => void;
   handoverAmount: number;
-  ownerName: string;
-  setOwnerName: (val: string) => void;
-  managerName: string;
-  setManagerName: (val: string) => void;
   onCountChange: (key: keyof DenominationCounts, value: string) => void;
   onReset: () => void;
 }
 
 export function ManagerAccountsDailySettlementDenominationCounterTab({
+  form,
   counts,
   totalPhysicalCash,
   expectedCashRupees,
   discrepancy,
   retainedFloat,
-  setRetainedFloat,
   handoverAmount,
-  ownerName,
-  setOwnerName,
-  managerName,
-  setManagerName,
   onCountChange,
   onReset,
 }: ManagerAccountsDailySettlementDenominationCounterTabProps) {
+  const tUi = useTranslations('manager.manager_daily_settlement.ui');
+  const locale = useLocale();
+  const fmt = (val: number) => formatInrRupees(val, locale);
+  const { errors } = form.formState;
+  const translateErr = (msg?: string) => (msg ? tUi(msg) : undefined);
+
+  const discClass =
+    discrepancy === 0
+      ? 'bg-success-bg border-success text-success-text'
+      : discrepancy > 0
+      ? 'bg-warning-bg border-warning text-warning-text'
+      : 'bg-danger-bg border-danger text-danger-text';
+
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs space-y-1">
-          <span className="text-micro text-text-secondary font-medium uppercase tracking-wider block">Physical Cash Counted</span>
-          <div className="text-xl font-black font-mono text-text-primary flex items-center">{formatInrRupees(totalPhysicalCash)}</div>
-          <span className="text-micro text-text-secondary">Sum of all currency notes</span>
+        <div className="p-3.5 rounded-xl bg-card border border-border shadow-card space-y-1">
+          <span className="text-xs text-text-secondary font-medium uppercase tracking-wider block">
+            {tUi('denom_physical_cash')}
+          </span>
+          <div className="text-xl font-bold font-mono text-text-primary">{fmt(totalPhysicalCash)}</div>
+          <span className="text-xs text-text-secondary">{tUi('denom_sum_notes')}</span>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs space-y-1">
-          <span className="text-micro text-text-secondary font-medium uppercase tracking-wider block">Expected Drawer Cash</span>
-          <div className="text-xl font-black font-mono text-text-secondary flex items-center">{formatInrRupees(expectedCashRupees)}</div>
-          <span className="text-micro text-text-secondary">Per shift cash ledger</span>
+        <div className="p-3.5 rounded-xl bg-card border border-border shadow-card space-y-1">
+          <span className="text-xs text-text-secondary font-medium uppercase tracking-wider block">
+            {tUi('denom_expected_cash')}
+          </span>
+          <div className="text-xl font-bold font-mono text-text-secondary">{fmt(expectedCashRupees)}</div>
+          <span className="text-xs text-text-secondary">{tUi('denom_per_shift_ledger')}</span>
         </div>
 
-        <div
-          className={`p-3.5 rounded-xl border shadow-xs space-y-1 ${
-            discrepancy === 0
-              ? 'bg-success-bg border-success-border text-success-text'
-              : discrepancy > 0
-              ? 'bg-warning-bg border-warning-border text-warning-text'
-              : 'bg-danger-bg border-danger-border text-danger-text'
-          }`}
-        >
-          <span className="text-micro font-semibold uppercase tracking-wider block">Cash Discrepancy</span>
-          <div className="text-xl font-black font-mono flex items-center gap-1.5">
+        <div className={`p-3.5 rounded-xl border shadow-card space-y-1 ${discClass}`}>
+          <span className="text-xs font-semibold uppercase tracking-wider block">{tUi('denom_discrepancy')}</span>
+          <div className="text-lg font-bold font-mono flex items-center gap-1.5">
             {discrepancy === 0 ? (
-              <>
-                <CheckCircle2 size={18} />
-                <span>{`${formatInrRupees(0)} (Matched)`}</span>
-              </>
-            ) : discrepancy > 0 ? (
-              <>
-                <AlertTriangle size={18} />
-                <span>{`+${formatInrRupees(discrepancy)} (Surplus)`}</span>
-              </>
+              <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
             ) : (
-              <>
-                <AlertTriangle size={18} />
-                <span>{`-${formatInrRupees(Math.abs(discrepancy))} (Shortage)`}</span>
-              </>
+              <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
             )}
+            <span>
+              {discrepancy === 0
+                ? tUi('denom_matched', { amount: fmt(0) })
+                : discrepancy > 0
+                ? tUi('denom_surplus', { amount: fmt(discrepancy) })
+                : tUi('denom_shortage', { amount: fmt(Math.abs(discrepancy)) })}
+            </span>
           </div>
-          <span className="text-micro opacity-80">
-            {discrepancy === 0 ? '100% drawer cash balanced' : discrepancy > 0 ? 'Extra cash present in drawer' : 'Cash missing from physical drawer'}
+          <span className="text-xs">
+            {discrepancy === 0
+              ? tUi('denom_balanced_desc')
+              : discrepancy > 0
+              ? tUi('denom_surplus_desc')
+              : tUi('denom_shortage_desc')}
           </span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-border overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-surface-highlight border-b border-border">
-          <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-            <Coins size={14} className="text-success dark:text-success" />
-            <span>Currency Denominations</span>
-          </span>
-          <button type="button" onClick={onReset} className="text-micro text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer">
-            <RotateCcw size={11} />
-            <span>Reset Counts</span>
-          </button>
-        </div>
-
-        <div className="divide-y divide-border">
-          {DENOMINATIONS.map((d) => {
-            const count = counts[d.key] || 0;
-            const subtotal = count * d.value;
-            return (
-              <div key={d.key} className="flex items-center justify-between px-4 py-2 hover:bg-surface-hover motion-safe:transition-colors gap-3">
-                <div className="flex items-center gap-3 w-40">
-                  <span className="w-8 h-8 rounded-lg bg-surface-highlight text-text-primary font-bold text-xs flex items-center justify-center border border-border">
-                    {d.badge}
-                  </span>
-                  <span className="text-xs font-semibold text-text-primary">{d.label}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-text-secondary font-mono">×</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={count || ''}
-                    onChange={(e) => onCountChange(d.key, e.target.value)}
-                    placeholder="0"
-                    className="w-24 px-3 py-1.5 text-center text-xs font-mono font-bold bg-surface border border-border rounded-lg outline-none focus:border-success focus:ring-1 focus:ring-emerald-500"
-                  />
-                </div>
-                <div className="w-28 text-right font-mono font-bold text-xs text-text-primary">{`= ${formatInrRupees(subtotal)}`}</div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center justify-between px-4 py-3 bg-surface-highlight border-t border-border font-bold text-xs">
-          <span className="text-text-primary">Total Physical Cash in Drawer</span>
-          <span className="text-base text-success dark:text-success font-mono">{formatInrRupees(totalPhysicalCash)}</span>
-        </div>
-      </div>
+      <ManagerAccountsDailySettlementDenominationGrid
+        counts={counts}
+        totalPhysicalCash={totalPhysicalCash}
+        onCountChange={onCountChange}
+        onReset={onReset}
+      />
 
       <div className="p-4 rounded-xl border border-border bg-card space-y-3">
-        <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider flex items-center gap-1.5">
-          <span>Owner Cash Handover & Retained Float Split</span>
+        <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">
+          {tUi('denom_split_heading')}
         </h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label className="text-micro text-text-secondary font-medium block mb-1">Retained Petty Cash Float for Tomorrow Morning</label>
+            <label htmlFor="retained-float-input" className="text-xs text-text-secondary font-medium block mb-1">
+              {tUi('denom_retained_float_label')}
+            </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">{CURRENCY_SYMBOL_TEXT}</span>
+              <span className="absolute start-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
+                {CURRENCY_SYMBOL_TEXT}
+              </span>
               <input
+                id="retained-float-input"
                 type="number"
-                min="0"
-                value={retainedFloat}
-                onChange={(e) => setRetainedFloat(Number(e.target.value) || 0)}
-                placeholder="500"
-                className="w-full pl-7 pr-3 py-2 text-xs font-mono font-bold bg-surface border border-border rounded-lg outline-none focus:border-info"
+                min={0}
+                step={1}
+                aria-invalid={Boolean(errors.retainedFloat)}
+                aria-describedby={errors.retainedFloat ? 'retained-float-err' : 'retained-float-help'}
+                {...form.register('retainedFloat', { valueAsNumber: true })}
+                placeholder="0"
+                className="w-full min-h-11 ps-7 pe-3 py-2 text-xs font-mono font-bold bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus"
               />
             </div>
-            <span className="text-micro text-text-secondary mt-0.5 block">Amount left in the counter cash drawer for morning change</span>
+            {errors.retainedFloat ? (
+              <p id="retained-float-err" role="alert" className="text-xs text-danger-text mt-1">
+                {translateErr(errors.retainedFloat.message)}
+              </p>
+            ) : (
+              <span id="retained-float-help" className="text-xs text-text-secondary mt-1 block">
+                {tUi('denom_retained_float_help')}
+              </span>
+            )}
           </div>
 
           <div>
-            <label className="text-micro text-text-secondary font-medium block mb-1">Net Cash Handed Over to Library Owner</label>
-            <div className="px-3 py-2 rounded-lg bg-info-bg border border-info text-info-text font-mono font-bold text-sm flex items-center justify-between">
-              <span>To Handover:</span>
-              <span>{formatInrRupees(handoverAmount)}</span>
+            <span className="text-xs text-text-secondary font-medium block mb-1">
+              {tUi('denom_net_handover_label')}
+            </span>
+            <div className="min-h-11 px-3 py-2 rounded-lg bg-info-bg border border-info text-info-text font-mono font-bold text-sm flex items-center justify-between gap-2">
+              <span>{tUi('denom_to_handover')}</span>
+              <span>{fmt(handoverAmount)}</span>
             </div>
-            <span className="text-micro text-info-text mt-0.5 block">
-              {`Total Counted (${formatInrRupees(totalPhysicalCash)}) - Retained Float (${formatInrRupees(retainedFloat)})`}
+            <span className="text-xs text-info-text mt-1 block">
+              {tUi('denom_handover_formula', {
+                counted: fmt(totalPhysicalCash),
+                retained: fmt(Number.isFinite(retainedFloat) ? retainedFloat : 0),
+              })}
             </span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
           <div>
-            <label className="text-micro text-text-secondary block mb-1">Handover Received By (Owner / Authority)</label>
+            <label htmlFor="owner-name-input" className="text-xs text-text-secondary font-medium block mb-1">
+              {tUi('denom_owner_label')} <span className="text-danger-text" aria-hidden="true">*</span>
+            </label>
             <input
-              maxLength={100}
+              id="owner-name-input"
+              maxLength={SETTLEMENT_MAX_NAME_LENGTH}
               type="text"
-              value={ownerName}
-              onChange={(e) => setOwnerName(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-surface border border-border rounded-lg outline-none focus:border-info"
+              aria-required="true"
+              aria-invalid={Boolean(errors.ownerName)}
+              aria-describedby={errors.ownerName ? 'owner-name-err' : undefined}
+              placeholder={tUi('denom_owner_placeholder')}
+              {...form.register('ownerName')}
+              className="w-full min-h-11 px-3 py-2 text-xs bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus"
+            />
+            {errors.ownerName ? (
+              <p id="owner-name-err" role="alert" className="text-xs text-danger-text mt-1">
+                {translateErr(errors.ownerName.message)}
+              </p>
+            ) : null}
+          </div>
+
+          <div>
+            <label htmlFor="manager-name-input" className="text-xs text-text-secondary font-medium block mb-1">
+              {tUi('denom_manager_label')} <span className="text-danger-text" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="manager-name-input"
+              maxLength={SETTLEMENT_MAX_NAME_LENGTH}
+              type="text"
+              aria-required="true"
+              aria-invalid={Boolean(errors.managerName)}
+              aria-describedby={errors.managerName ? 'manager-name-err' : undefined}
+              placeholder={tUi('denom_manager_placeholder')}
+              {...form.register('managerName')}
+              className="w-full min-h-11 px-3 py-2 text-xs bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus"
+            />
+            {errors.managerName ? (
+              <p id="manager-name-err" role="alert" className="text-xs text-danger-text mt-1">
+                {translateErr(errors.managerName.message)}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label htmlFor="bank-ref-input" className="text-xs text-text-secondary font-medium block mb-1">
+              {tUi('denom_bank_ref_label')}
+            </label>
+            <input
+              id="bank-ref-input"
+              maxLength={SETTLEMENT_MAX_BANK_REF_LENGTH}
+              type="text"
+              placeholder={tUi('denom_bank_ref_placeholder')}
+              {...form.register('bankReferenceNumber')}
+              className="w-full min-h-11 px-3 py-2 text-xs bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus"
             />
           </div>
+
           <div>
-            <label className="text-micro text-text-secondary block mb-1">Handed Over By (Manager / Cashier)</label>
+            <label htmlFor="manager-notes-input" className="text-xs text-text-secondary font-medium block mb-1">
+              {tUi('denom_notes_label')}
+            </label>
             <input
-              maxLength={100}
+              id="manager-notes-input"
+              maxLength={SETTLEMENT_MAX_NOTES_LENGTH}
               type="text"
-              value={managerName}
-              onChange={(e) => setManagerName(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs bg-surface border border-border rounded-lg outline-none focus:border-info"
+              placeholder={tUi('denom_notes_placeholder')}
+              {...form.register('managerNotes')}
+              className="w-full min-h-11 px-3 py-2 text-xs bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus"
             />
           </div>
         </div>

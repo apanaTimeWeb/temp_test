@@ -1,6 +1,7 @@
 'use client';
 
-import { Clock,X } from 'lucide-react';
+import { Clock, X } from 'lucide-react';
+import { useId } from 'react';
 
 export type ManagerDepositsTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -31,6 +32,8 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
   onCustomEndDateChange,
   activeCount,
 }: ManagerFinanceSecurityDepositsTimeHorizonBarProps) {
+  const fromId = useId();
+  const toId = useId();
   return (
     <div className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div className="flex items-center gap-2">
@@ -38,7 +41,7 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Collection Date:
         </span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success">
           <span className="w-1.5 h-1.5 rounded-full bg-success" />
           {activeCount} {activeCount === 1 ? 'Student Deposit' : 'Student Deposits'}
         </span>
@@ -66,22 +69,24 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
         {/* Custom Date Range Picker */}
         {timeHorizon === 'custom' && (
           <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
-            <label className="flex items-center gap-1 text-text-secondary">
+            <label htmlFor={fromId} className="flex items-center gap-1 text-text-secondary">
               <span>From:</span>
-              <input maxLength={100}
+              <input
+                id={fromId}
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"
+                className="min-h-9 px-2 py-1 bg-input border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>
-            <label className="flex items-center gap-1 text-text-secondary">
+            <label htmlFor={toId} className="flex items-center gap-1 text-text-secondary">
               <span>To:</span>
-              <input maxLength={100}
+              <input
+                id={toId}
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"
+                className="min-h-9 px-2 py-1 bg-input border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>
             {(customStartDate || customEndDate) && (
@@ -91,8 +96,9 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
                   onCustomStartDateChange('');
                   onCustomEndDateChange('');
                 }}
-                className="p-1 text-text-secondary hover:text-danger"
+                className="min-h-9 min-w-9 inline-flex items-center justify-center p-1 text-text-secondary hover:text-danger-text rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 title="Clear custom dates"
+                aria-label="Clear custom dates"
               >
                 <X size={13} />
               </button>

@@ -1,6 +1,7 @@
 'use client';
 
-import { AlertCircle,Clock,X } from 'lucide-react';
+import { AlertCircle, Clock, X } from 'lucide-react';
+import { useId } from 'react';
 
 export type ManagerPromisesTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -31,6 +32,8 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
   onCustomEndDateChange,
   activeCount,
 }: ManagerFinancePaymentPromisesTimeHorizonBarProps) {
+  const fromId = useId();
+  const toId = useId();
   const isInvalidRange = Boolean(
     customStartDate && customEndDate && customStartDate > customEndDate
   );
@@ -42,7 +45,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Promise Period:
         </span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success">
           <span className="w-1.5 h-1.5 rounded-full bg-success" />
           {activeCount} {activeCount === 1 ? 'Commitment Due' : 'Commitments Due'}
         </span>
@@ -71,10 +74,10 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
         {timeHorizon === 'custom' && (
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
-              <label htmlFor="promises-custom-from" className="flex items-center gap-1 text-text-secondary">
+              <label htmlFor={fromId} className="flex items-center gap-1 text-text-secondary">
                 <span>From:</span>
                 <input
-                  id="promises-custom-from"
+                  id={fromId}
                   name="customStartDate"
                   type="date"
                   value={customStartDate}
@@ -82,10 +85,10 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
                   className="px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
               </label>
-              <label htmlFor="promises-custom-to" className="flex items-center gap-1 text-text-secondary">
+              <label htmlFor={toId} className="flex items-center gap-1 text-text-secondary">
                 <span>To:</span>
                 <input
-                  id="promises-custom-to"
+                  id={toId}
                   name="customEndDate"
                   type="date"
                   value={customEndDate}
@@ -100,7 +103,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
                     onCustomStartDateChange('');
                     onCustomEndDateChange('');
                   }}
-                  className="p-1 text-text-secondary hover:text-danger rounded focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+                  className="min-h-8 min-w-8 inline-flex items-center justify-center p-1 text-text-secondary hover:text-danger-text rounded focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
                   title="Clear custom dates"
                   aria-label="Clear custom date filter"
                 >
@@ -109,7 +112,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
               )}
             </div>
             {isInvalidRange && (
-              <p role="alert" className="text-micro text-danger flex items-center gap-1">
+              <p role="alert" className="text-xs text-danger-text flex items-center gap-1">
                 <AlertCircle size={11} /> Start date cannot be after end date.
               </p>
             )}

@@ -125,26 +125,26 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setFeedbackMsg(`Imported file "${file.name}" successfully with ${visible.length} renewals records.`);
+      setFeedbackMsg(tManagerUi('csv_import_unavailable_notice'));
       e.target.value = '';
     }
   };
 
   const handleEmailAll = () => {
-    setFeedbackMsg(`Email renewal reminders dispatched to all ${searchedRenewals.length} displayed students.`);
+    setFeedbackMsg(tManagerUi('bulk_email_unavailable_notice'));
   };
 
   const handleRemindAll = async () => {
     const ok = await confirm(
-      `Dispatch Server SMS to ${searchedRenewals.length} members? Note: Bulk SMS consumes paid Server API credits. We recommend Bulk WhatsApp (Free) to avoid third-party API costs.`,
-      'Use Free WhatsApp Instead',
-      'Proceed with Server SMS'
+      tManagerUi('bulk_sms_unavailable_confirm'),
+      tManagerUi('use_whatsapp_instead'),
+      tManagerUi('dismiss_label'),
     );
     if (!ok) {
       handleWhatsAppAll();
       return;
     }
-    setFeedbackMsg(`SMS renewal alerts dispatched to ${searchedRenewals.length} members via Server API.`);
+    setFeedbackMsg(tManagerUi('bulk_sms_unavailable_notice'));
   };
 
   const colDefs = useMemo(
@@ -184,14 +184,14 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
       />
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+            className="min-h-11 px-3 py-1 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer"
           >
-            Retry
+            {tManagerUi('retry_label')}
           </button>
         </div>
       )}
@@ -216,12 +216,12 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
       />
 
       {feedbackMsg && (
-        <div role="status" aria-live="polite" className="p-3 bg-success-bg border border-border text-success rounded-lg text-sm flex items-center justify-between">
+        <div role="status" aria-live="polite" className="p-3 bg-success-bg border border-border text-success-text rounded-lg text-sm flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CheckCircle size={16} />
+            <CheckCircle size={16} aria-hidden="true" />
             <span>{feedbackMsg}</span>
           </div>
-          <button type="button" onClick={() => setFeedbackMsg(null)} className="text-xs font-semibold hover:underline cursor-pointer">Dismiss</button>
+          <button type="button" onClick={() => setFeedbackMsg(null)} className="min-h-11 px-2 text-xs font-semibold hover:underline cursor-pointer">{tManagerUi('dismiss_label')}</button>
         </div>
       )}
 

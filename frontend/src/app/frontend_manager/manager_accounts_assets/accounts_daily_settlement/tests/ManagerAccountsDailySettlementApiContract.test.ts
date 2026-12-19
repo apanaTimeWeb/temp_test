@@ -24,7 +24,7 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     vi.clearAllMocks();
   });
 
-  it('validates daily settlements list via Zod schema', async () => {
+  it('validates daily settlements list via Zod schema and preserves UUID IDs', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
@@ -36,11 +36,28 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data).toHaveLength(2);
+      expect(res.data[0].id).toBe('11111111-1111-4111-8111-111111111101');
+      expect(res.data[1].id).toBe('11111111-1111-4111-8111-111111111102');
       expect(res.data[0].shift).toBe('Morning');
       expect(res.data[0].status).toBe('pending');
     }
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.LIST}?date=2026-04-12`,
+      { method: 'GET' },
+    );
+  });
+
+  it('clamps query limit to backend DTO ceiling (<=100)', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-lim',
+      data: [],
+    });
+
+    await fetchManagerDailySettlements({ date: '2026-04-12', limit: 500, page: 2, branchId: 'br-1' });
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.LIST}?date=2026-04-12&branchId=br-1&page=2&limit=100`,
       { method: 'GET' },
     );
   });
@@ -60,12 +77,40 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     }
   });
 
+  it('normalizes thrown ApiResponseError into typed ApiFailure', async () => {
+    mockApiFetch.mockRejectedValueOnce(
+      new apiModule.ApiResponseError('Forbidden resource', {
+        statusCode: 403,
+        errorCode: 'AUTH.FORBIDDEN',
+        requestId: 'req-403',
+      }),
+    );
+
+    const res = await fetchManagerDailySettlements('2026-04-12');
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.statusCode).toBe(403);
+      expect(res.errorCode).toBe('AUTH.FORBIDDEN');
+    }
+  });
+
+  it('normalizes thrown non-envelope error into NETWORK_ERROR without raw message leak', async () => {
+    mockApiFetch.mockRejectedValueOnce(new Error('secret internal stack detail'));
+
+    const res = await fetchManagerDailySettlements('2026-04-12');
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.errorCode).toBe('NETWORK_ERROR');
+      expect(res.message).toBe('');
+    }
+  });
+
   it('forwards mandatory idempotencyKey on settleManagerDailyShift', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'Settled',
       requestId: 'req-2',
-      data: { ...MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS.populated[0], status: 'settled' },
+      data: { ...MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS.populated[0], status: 'SETTLED' },
     });
 
     const res = await settleManagerDailyShift(
@@ -83,15 +128,55 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     );
   });
 
-  it('validates KPIs and CSV export payloads', async () => {
+  it('maps DISCREPANCY_FLAGGED status to variance bucket and preserves rawStatus', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'MANAGER.DAILY_SETTLEMENTS_LISTED',
+      requestId: 'req-var-1',
+      data: [
+        {
+          id: '33333333-3333-4333-8333-333333333333',
+          shiftName: 'Night',
+          openingCashMinor: 10000,
+          cashCollectedMinor: 20000,
+          upiCollectedMinor: 5000,
+          expensesPaidMinor: 1000,
+          expectedClosingCashMinor: 29000,
+          actualHandoverCashMinor: 25000,
+          differenceMinor: -4000,
+          status: 'DISCREPANCY_FLAGGED',
+        },
+      ],
+    });
+    const listRes = await fetchManagerDailySettlements('2026-04-12');
+    expect(listRes.success).toBe(true);
+    if (listRes.success) {
+      expect(listRes.data[0].status).toBe('variance');
+      expect(listRes.data[0].rawStatus).toBe('DISCREPANCY_FLAGGED');
+      expect(listRes.data[0].differenceMinor).toBe(-4000);
+    }
+  });
+
+  it('validates KPIs including pendingCount/settledCount and CSV export payloads', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
       requestId: 'req-3',
-      data: { totalCashCollected: 7300, totalUpiCollected: 5100, totalExpenses: 600, netClosingBalance: 12800 },
+      data: {
+        totalCashCollectedMinor: 730000,
+        totalUpiCollectedMinor: 510000,
+        totalExpensesMinor: 60000,
+        netExpectedCashMinor: 670000,
+        pendingCount: 1,
+        settledCount: 2,
+      },
     });
     const kpis = await fetchManagerDailySettlementKpis('2026-04-12');
     expect(kpis.success).toBe(true);
+    if (kpis.success) {
+      expect(kpis.data.pendingCount).toBe(1);
+      expect(kpis.data.settledCount).toBe(2);
+    }
 
     mockApiFetch.mockResolvedValueOnce({
       success: true,
@@ -101,56 +186,5 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     });
     const csv = await exportManagerDailySettlementsReport('2026-04-12');
     expect(csv.success).toBe(true);
-  });
-
-  it('normalizes canonical backend *Minor fields and SUBMITTED status', async () => {
-    mockApiFetch.mockResolvedValueOnce({
-      success: true,
-      message: 'MANAGER.DAILY_SETTLEMENTS_LISTED',
-      requestId: 'req-be-1',
-      data: [
-        {
-          id: '11111111-1111-4111-8111-111111111111',
-          branchId: '22222222-2222-4222-8222-222222222222',
-          settlementDate: '2026-04-12',
-          shiftName: 'Evening',
-          openingCashMinor: 50000,
-          cashCollectedMinor: 250000,
-          upiCollectedMinor: 120000,
-          expensesPaidMinor: 15000,
-          expectedClosingCashMinor: 285000,
-          managerName: 'Asha Rao',
-          status: 'SUBMITTED',
-        },
-      ],
-    });
-    const listRes = await fetchManagerDailySettlements('2026-04-12');
-    expect(listRes.success).toBe(true);
-    if (listRes.success) {
-      expect(listRes.data[0].shift).toBe('Evening');
-      expect(listRes.data[0].cashCollected).toBe(250000);
-      expect(listRes.data[0].closingBalance).toBe(285000);
-      expect(listRes.data[0].settledBy).toBe('Asha Rao');
-      expect(listRes.data[0].branchId).toBe('22222222-2222-4222-8222-222222222222');
-      expect(listRes.data[0].status).toBe('settled');
-    }
-
-    mockApiFetch.mockResolvedValueOnce({
-      success: true,
-      message: 'MANAGER.DAILY_SETTLEMENT_KPIS_LOADED',
-      requestId: 'req-be-2',
-      data: {
-        totalCashCollectedMinor: 250000,
-        totalUpiCollectedMinor: 120000,
-        totalExpensesMinor: 15000,
-        netExpectedCashMinor: 235000,
-      },
-    });
-    const kpiRes = await fetchManagerDailySettlementKpis('2026-04-12');
-    expect(kpiRes.success).toBe(true);
-    if (kpiRes.success) {
-      expect(kpiRes.data.totalCashCollected).toBe(250000);
-      expect(kpiRes.data.netClosingBalance).toBe(235000);
-    }
   });
 });

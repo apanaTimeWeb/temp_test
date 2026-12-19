@@ -3,28 +3,110 @@ import {
   MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE,
   MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/mocks/manager_lockers_management_fixtures/ManagerLockersManagementApiFixtures';
-import { http,HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 
 const TEST_REQUEST_ID = 'msw-manager-lockers-management';
+
+export type LockersMockScenario = 'populated' | 'empty' | 'serverError' | 'unauthorized' | 'timeout';
+
+function buildEnvelope<T>(data: T, message = 'OK') {
+  return { success: true, message, data, requestId: TEST_REQUEST_ID };
+}
+
+function buildErrorEnvelope(status: number, errorCode: string, message: string) {
+  return HttpResponse.json(
+    { success: false, message, data: null, errorCode, statusCode: status, requestId: TEST_REQUEST_ID },
+    { status },
+  );
+}
 
 export function managerSeatsShiftsLockersTestResponse(request: Request, populated: Record<string, unknown>[]) {
   const mode = new URL(request.url).searchParams.get('__testMode');
   if (mode === 'error') {
-    return HttpResponse.json({
-      success: false,
-      message: 'Synthetic test API error',
-      data: null,
-      error: 'Synthetic test API error',
-      errorCode: 'SYNTHETIC_TEST_ERROR',
-      statusCode: 503,
-      requestId: TEST_REQUEST_ID,
-    }, { status: 503 });
+    return buildErrorEnvelope(503, 'SYNTHETIC_TEST_ERROR', 'Synthetic test API error');
   }
-
   return HttpResponse.json(mode === 'empty' ? MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE : populated);
 }
 
-/** Read-only handlers mirror only module-owned GET URLs. */
+/** Legacy single GET handler kept compatible with ManagerLockersManagementHandlers.test.ts. */
 export const managerSeatsShiftsLockersHandlers = [
-  http.get(`*${MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS}`, ({ request }) => managerSeatsShiftsLockersTestResponse(request, MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE)),
+  http.get(`*${MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS}`, ({ request }) =>
+    managerSeatsShiftsLockersTestResponse(request, MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE),
+  ),
 ];
+
+/**
+ * Full MSW v2 handler factory covering all 6 verified backend endpoints owned by
+ * manager_seats_shifts_lockers/lockers_management.
+ */
+export function createManagerLockersManagementHandlers(scenario: LockersMockScenario = 'populated') {
+  const base = `*${MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS}`;
+  const sampleLocker = MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE[0];
+
+  return [
+    http.get(`*${MANAGER_LOCKERS_MANAGEMENT_API.MEMBER_OPTIONS}`, () => {
+      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      return HttpResponse.json(
+        buildEnvelope(
+          scenario === 'empty'
+            ? []
+            : [{ id: '22222222-2222-4222-8222-222222222222', smartId: 'SM-101', name: 'Riya', exam: 'UPSC', plan: 'Morning' }],
+        ),
+      );
+    }),
+
+    http.get(base, () => {
+      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      return HttpResponse.json(buildEnvelope(scenario === 'empty' ? [] : MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE));
+    }),
+
+    http.post(base, async ({ request }) => {
+      if (!request.headers.get('Idempotency-Key')) {
+        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+      }
+      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      const body = (await request.clone().json()) as { lockerCode: string };
+      return HttpResponse.json(buildEnvelope({ ...sampleLocker, id: body.lockerCode, status: 'FREE' }, 'Created'), { status: 201 });
+    }),
+
+    http.post(`${base}/:lockerId/allot`, async ({ params, request }) => {
+      if (!request.headers.get('Idempotency-Key')) {
+        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+      }
+      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      await request.clone().json();
+      return HttpResponse.json(buildEnvelope({ ...sampleLocker, id: String(params.lockerId), status: 'OCCUPIED' }));
+    }),
+
+    http.patch(`${base}/:lockerId/release`, ({ params, request }) => {
+      if (!request.headers.get('Idempotency-Key')) {
+        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+      }
+      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      return HttpResponse.json(buildEnvelope({ ...sampleLocker, id: String(params.lockerId), status: 'FREE' }));
+    }),
+
+    http.patch(`${base}/:lockerId/report-lost-key`, async ({ params, request }) => {
+      if (!request.headers.get('Idempotency-Key')) {
+        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+      }
+      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      await request.clone().json();
+      return HttpResponse.json(
+        buildEnvelope({ ...sampleLocker, id: String(params.lockerId), status: 'MAINTENANCE', lostKeyReported: true }),
+      );
+    }),
+  ];
+}

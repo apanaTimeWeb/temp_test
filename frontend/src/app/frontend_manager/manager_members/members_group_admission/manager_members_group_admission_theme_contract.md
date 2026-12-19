@@ -8,33 +8,12 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 
 - `components/manager_members_group_admission_styles/ManagerMembersGroupAdmissionManager_group_admission.css`
 
-## Semantic token references found in module CSS
+## Semantic token references (Tailwind v3 `var(--color-*)` host tokens)
 
-- `--animate-duration-base`
-- `--animate-duration-fast`
-- `--animate-duration-slow`
-- `--bg-card`
-- `--bg-input`
-- `--bg-page`
-- `--border`
-- `--danger`
-- `--danger-bg`
-- `--info`
-- `--info-text`
-- `--overlay-backdrop`
-- `--primary`
-- `--primary-subtle`
-- `--purple-text`
-- `--radius-lg`
-- `--success`
-- `--success-bg`
-- `--success-text`
-- `--surface-highlight`
-- `--text-disabled`
-- `--text-on-primary`
-- `--text-primary`
-- `--text-secondary`
-- `--warning-text`
+- Converted all Tailwind v4 `theme(--...)`, `color-mix()`, and `z-index: 2000` rules in `ManagerMembersGroupAdmissionManager_group_admission.css` to Tailwind v3 compatible `var(--color-*)` tokens and `z-index: 30`.
+- Modal elevation Layer 3 standardized across `BulkModal` and `ManualModal`: `z-30`, scrim `bg-page/80`, shell `bg-overlay`, Escape key dismissal, focus restoration, and `min-h-11` targets.
+- Replaced undefined utility classes (`border-danger-border`, `border-success-border`, `border-border-hover`, `shadow-xs`, `text-micro`) with defined Tailwind v3 host tokens (`border-danger`, `border-success`, `hover:border-primary`, `shadow-card`, `text-xs`).
+- Replaced low-contrast status/accent text tokens with `text-primary-text`, `text-danger-text`, and `text-success-text`.
 
 ## Required invariants
 
@@ -66,6 +45,6 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 - Do not invent or redefine global tokens in this file. Preserve responsive geometry and reduced-motion behavior while consuming existing tokens.
 - Source token inventory is not proof of browser rendering; visual, contrast and viewport verification remain `DEFERRED_TO_HOST_RUNTIME` until executed.
 
-## Approved brand-color exception
+## Brand-color token alignment
 
-- `#25D366`, `rgba(37,211,102,0.18)`, and `rgba(37,211,102,0.6)` are retained only for WhatsApp-branded actions in this module’s CSS. This is an explicit third-party brand treatment, not a general UI palette. Do not reuse these values for non-WhatsApp UI.
+- WhatsApp-branded action selectors now consume semantic host tokens (`var(--color-success)`, `var(--color-success-bg)`, `var(--color-text-on-success)`) with zero hardcoded hex or `rgba()` literals.

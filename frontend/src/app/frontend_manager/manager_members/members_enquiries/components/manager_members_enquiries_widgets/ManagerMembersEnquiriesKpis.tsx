@@ -25,14 +25,14 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
         <div className="relative z-10">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">Total Leads</span>
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary border border-primary flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary border border-primary flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110">
               <Users size={18} />
             </div>
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.total}</div>
-              <span className="text-micro sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary whitespace-nowrap">
+              <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary whitespace-nowrap">
                 {horizonLabel}
               </span>
             </div>
@@ -51,14 +51,14 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
         <div className="relative z-10">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">New Leads</span>
-            <div className="w-10 h-10 rounded-xl bg-info-bg text-info border border-info flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110">
+            <div className="w-10 h-10 rounded-xl bg-info-bg text-info border border-info flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110">
               <UserPlus size={18} />
             </div>
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.newLeads}</div>
-              <span className="text-micro sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-info-bg text-info border border-info whitespace-nowrap">
+              <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-info-bg text-info border border-info whitespace-nowrap">
                 {horizonLabel}
               </span>
             </div>
@@ -75,14 +75,14 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
         <div className="relative z-10">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">In Pipeline</span>
-            <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning border border-warning flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110">
+            <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning border border-warning flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110">
               <GitBranch size={18} />
             </div>
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.activePipeline}</div>
-              <span className="text-micro sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-warning-bg text-warning border border-warning whitespace-nowrap">
+              <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-warning-bg text-warning border border-warning whitespace-nowrap">
                 {horizonLabel}
               </span>
             </div>
@@ -101,14 +101,14 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
         <div className="relative z-10">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">Admitted / Won</span>
-            <div className="w-10 h-10 rounded-xl bg-success-bg text-success border border-success flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110">
+            <div className="w-10 h-10 rounded-xl bg-success-bg text-success border border-success flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110">
               <GraduationCap size={18} />
             </div>
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.converted}</div>
-              <span className="text-micro sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success whitespace-nowrap">
+              <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success whitespace-nowrap">
                 {stats.conversionRate}% Rate
               </span>
             </div>

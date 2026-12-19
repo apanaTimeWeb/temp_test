@@ -2,6 +2,7 @@ import { createManagerHelpSupportTicket } from '@/app/frontend_manager/manager_s
 import { MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.query_keys';
 import type { ManagerSettingsHelpSupportTicketDraft } from '@/app/frontend_manager/manager_settings/settings_help_support/schemas/ManagerSettingsHelpSupportTicketDraftSchema';
 import { createIdempotencyKey } from '@/lib/api';
+import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
@@ -16,8 +17,7 @@ export function useManagerSettingsHelpSupportTicketSubmit(
 
   const mutation = useMutation({
     mutationFn: async (data: ManagerSettingsHelpSupportTicketDraft) => {
-      const key = submitKeyRef.current ?? createIdempotencyKey();
-      submitKeyRef.current = key;
+      const key = (submitKeyRef.current ??= createIdempotencyKey());
       const res = await createManagerHelpSupportTicket(
         {
           ...(libraryId ? { branchId: libraryId } : {}),
@@ -29,7 +29,8 @@ export function useManagerSettingsHelpSupportTicketSubmit(
         key,
       );
       if (!res.success) {
-        throw new Error(res.message || 'Failed to submit support ticket');
+        logger.warn('Support ticket submission failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new Error('Failed to submit support ticket');
       }
       return { resData: res.data, subject: data.subject };
     },
@@ -53,8 +54,8 @@ export function useManagerSettingsHelpSupportTicketSubmit(
       );
       onSuccess();
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to submit support ticket', {
+    onError: () => {
+      toast.error('Failed to submit support ticket. Please try again.', {
         id: 'manager-support-ticket-submit-error',
       });
     },
@@ -62,8 +63,8 @@ export function useManagerSettingsHelpSupportTicketSubmit(
 
   return useCallback(
     async (data: ManagerSettingsHelpSupportTicketDraft) => {
+      if (mutation.isPending) return;
       try {
-        submitKeyRef.current = createIdempotencyKey();
         await mutation.mutateAsync(data);
       } catch {
         // Error surfaced via onError toast

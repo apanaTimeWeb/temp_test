@@ -1,4 +1,4 @@
-﻿// RESPONSIBILITY: Render the components header and its navigation context. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Render the components header and its navigation context. It does not own backend persistence or cross-feature business logic.
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
@@ -21,7 +21,7 @@ export function ManagerMembersDirectoryHeader({
         {/* Left: Titles & Meta Chips */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Active Directory
             </span>

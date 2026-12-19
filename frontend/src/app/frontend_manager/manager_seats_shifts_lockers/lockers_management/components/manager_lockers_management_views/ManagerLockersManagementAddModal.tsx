@@ -31,7 +31,7 @@ export function ManagerLockersManagementAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-locker-add-title"
@@ -97,7 +97,7 @@ export function ManagerLockersManagementAddModal({
                 {tManagerUi(addError)}
               </p>
             )}
-            <p className="text-micro text-text-secondary">
+            <p className="text-xs text-text-secondary">
               A standard physical key tag and {formatManagerLockerInr(500)} security deposit requirement will be initialized for this locker.
             </p>
           </div>
@@ -112,7 +112,7 @@ export function ManagerLockersManagementAddModal({
             </button>
             <button
               type="submit"
-              className="mgr-btn-primary flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl font-semibold shadow-xs"
+              className="mgr-btn-primary flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl font-semibold shadow-card"
             >
               <Plus size={14} />
               {tManagerUi('add_locker')}

@@ -28,7 +28,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
           <ShieldCheck size={16} className="text-success shrink-0" />
           <div>
             <span className="font-semibold text-primary block">Verify No-Dues & Deposit Clearance</span>
-            <span className="text-micro text-text-secondary block">
+            <span className="text-xs text-text-secondary block">
               {depositInfo.status === 'Refunded'
                 ? 'Security deposit is already refunded. Safe to graduate without outstanding financial dues.'
                 : 'No active held security deposit on record. Locker & account clearance verified.'}
@@ -40,13 +40,13 @@ export function ManagerMembersDirectoryDepositClearanceCard({
             href={getDepositSettlementFinanceUrl(member.name, member.phone)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-micro text-text-secondary hover:text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-primary hover:underline"
             title="View Security Deposits ledger"
           >
             <span>Ledger</span>
             <ExternalLink size={10} />
           </a>
-          <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-success-bg text-success border border-success">
+          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
             Clearance Verified
           </span>
         </div>
@@ -64,11 +64,11 @@ export function ManagerMembersDirectoryDepositClearanceCard({
               <span className="text-xs font-bold text-warning">
                 {`Active Security Deposit Held: ${formatDirectoryInrRupees(depositInfo.amount)}`}
               </span>
-              <span className="px-1.5 py-0.5 rounded text-micro font-semibold bg-warning-bg text-warning">
+              <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning">
                 Pending Settlement
               </span>
             </div>
-            <p className="text-micro text-text-secondary mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Student has an active refundable deposit on record. Settle or verify refund before closing account to prevent risk of unreturned dues.
             </p>
           </div>

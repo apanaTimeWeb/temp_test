@@ -1,4 +1,5 @@
 'use client';
+// RESPONSIBILITY: Localized header with cost protection badge, send test action, save button, and status banner.
 
 import { CheckCircle2, Save, Send, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -16,7 +17,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
   onSave,
   isSaving = false,
 }: ManagerCommunicationWhatsappTemplatesHeaderProps) {
-  const tManagerUi = useTranslations('manager.manager_whatsapp_templates.ui');
+  const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
 
   return (
     <>
@@ -24,44 +25,44 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-              {tManagerUi('whatsapp_templates')}
+              {tUi('whatsapp_templates')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
-              <ShieldCheck size={13} /> Cost Protection Active
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+              <ShieldCheck size={13} aria-hidden="true" />
+              <span>{tUi('cost_protection_badge')}</span>
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            System API triggers auto-dispatch 1x on critical events. Reminders &amp; follow-ups use Free WhatsApp Web.
-          </p>
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">{tUi('header_subtitle')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center w-full sm:w-auto">
           <button
             type="button"
             onClick={onOpenTestModal}
-            className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl cursor-pointer hover:bg-success-bg hover:text-success hover:border-success motion-safe:transition-all flex-1 sm:flex-initial"
+            className="mgr-btn-outline text-xs sm:text-sm hover:bg-success-bg hover:text-success-text hover:border-success flex-1 sm:flex-initial"
           >
-            <Send size={14} className="text-success" />
-            <span>{tManagerUi('send_test')}</span>
+            <Send size={14} className="text-success-text" aria-hidden="true" />
+            <span>{tUi('send_test')}</span>
           </button>
           <button
             type="button"
             disabled={isSaving}
             onClick={onSave}
-            className="mgr-btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-5 rounded-xl shadow-sm cursor-pointer motion-safe:transition-all flex-1 sm:flex-initial disabled:opacity-60 disabled:cursor-not-allowed"
+            className="mgr-btn-primary text-xs sm:text-sm flex-1 sm:flex-initial"
           >
-            <Save size={14} />
-            <span>{isSaving ? 'Saving...' : 'Save Template'}</span>
+            <Save size={14} aria-hidden="true" />
+            <span>{isSaving ? tUi('saving_btn') : tUi('save_template_btn')}</span>
           </button>
         </div>
       </div>
 
       {toastFeedback && (
         <div
-          className="flex items-center gap-2 p-3 rounded-xl bg-success-bg border border-success text-success text-xs sm:text-sm font-semibold motion-safe:animate-fade-in"
+          className="flex items-center gap-2 p-3 rounded-xl bg-success-bg border border-success text-success-text text-xs sm:text-sm font-semibold"
           role="status"
+          aria-live="polite"
         >
-          <CheckCircle2 size={16} className="shrink-0" />
+          <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
           <span>{toastFeedback}</span>
         </div>
       )}

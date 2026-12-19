@@ -56,7 +56,7 @@ export function ManagerDashboardReportsComplaintsChart({ data }: { data: Manager
     <div className="mgr-chart-card mgr-chart-full">
       <h3 className="mgr-chart-title">{tManagerUi('complaints_status')}</h3>
       {data.length === 0 ? (
-        <p className="p-6 text-sm text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
+        <p className="p-6 text-sm text-text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
       ) : (
         <>
           <Chart type="donut" height={240} options={options} series={data.map((item) => item.value)} />

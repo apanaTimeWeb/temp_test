@@ -1,12 +1,12 @@
 'use client';
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import {
 AlertTriangle,
 CheckCircle2,
 Clock,
 Globe,
 Laptop,
+Loader2,
 LogOut,
 MapPin,
 Monitor,
@@ -106,7 +106,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
             key={session.id}
             className={`rounded-xl border p-3.5 sm:p-4 motion-safe:transition-all ${
               session.isCurrent
-                ? 'border-success bg-success-bg shadow-xs'
+                ? 'border-success bg-success-bg shadow-sm'
                 : 'mgr-sec-session-card'
             }`}
           >
@@ -129,12 +129,12 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                       {session.device}
                     </span>
                     {session.isCurrent ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.2 text-micro font-bold text-success">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.2 text-xs font-bold text-success">
                         <CheckCircle2 size={10} />
                         Current Device
                       </span>
                     ) : (
-                      <span className="rounded-full bg-surface-highlight px-2 py-0.2 text-micro text-text-secondary">
+                      <span className="rounded-full bg-surface-highlight px-2 py-0.2 text-xs text-text-secondary">
                         Remote Session
                       </span>
                     )}
@@ -143,7 +143,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-secondary">
                     <span className="text-text-primary">{session.browser} • {session.os}</span>
                     <span>•</span>
-                    <span className="inline-flex items-center gap-1 font-mono text-micro">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs">
                       <Globe size={11} className="text-text-secondary" />
                       {session.ip}
                     </span>
@@ -164,7 +164,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
               {/* Right Action */}
               <div className="self-end sm:self-center shrink-0">
                 {session.isCurrent ? (
-                  <span className="text-micro font-semibold text-success px-2.5 py-1 rounded-md bg-success-bg border border-success">
+                  <span className="text-xs font-semibold text-success px-2.5 py-1 rounded-md bg-success-bg border border-success">
                     Online Now
                   </span>
                 ) : (
@@ -174,7 +174,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                     disabled={revokingId === session.id}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-danger bg-danger-bg hover:opacity-90 text-danger motion-safe:transition-all cursor-pointer disabled:opacity-50"
                   >
-                    {revokingId === session.id ? <ButtonLoader icon="key-round" /> : <LogOut size={12} />}
+                    {revokingId === session.id ? <Loader2 size={12} className="motion-safe:animate-spin" aria-hidden="true" /> : <LogOut size={12} />}
                     <span>{revokingId === session.id ? 'Revoking...' : 'Revoke Session'}</span>
                   </button>
                 )}
@@ -187,7 +187,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 
       {/* Log Out All Modal */}
       {showLogoutAllModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4">
+        <div role="dialog" aria-modal="true" aria-label="Log out all other devices" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4">
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl">
             <div className="flex items-center gap-2.5 text-danger">
               <AlertTriangle size={20} />
@@ -200,7 +200,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
               <button
                 type="button"
                 onClick={() => setShowLogoutAllModal(false)}
-                className="px-3 py-1.5 rounded-lg border border-border text-xs text-text-primary hover:bg-surface-hover"
+                className="min-h-11 px-3 py-1.5 rounded-lg border border-border text-xs text-text-primary hover:bg-surface-hover"
               >
                 Cancel
               </button>
@@ -208,7 +208,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                 type="button"
                 disabled={isRevokingAll}
                 onClick={() => void handleConfirmLogoutAll()}
-                className="px-3 py-1.5 rounded-lg bg-danger hover:opacity-90 disabled:opacity-50 text-xs font-bold text-on-danger"
+                className="min-h-11 px-3 py-1.5 rounded-lg bg-danger hover:opacity-90 disabled:opacity-50 text-xs font-bold text-on-danger"
               >
                 {isRevokingAll ? 'Terminating...' : 'Yes, Terminate Other Sessions'}
               </button>

@@ -1,5 +1,6 @@
 'use client';
-// RESPONSIBILITY: Orchestrate the client-side view and local interactions for components. It does not own backend persistence or cross-feature business logic.
+
+// RESPONSIBILITY: Orchestrate the client-side Alumni Directory view and local interactions.
 import { ManagerMembersAlumniAddModal } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniAddModal';
 import { ManagerMembersAlumniLoadingState } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_states/ManagerMembersAlumniLoadingState';
 import {
@@ -20,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
+  const tErrors = useTranslations('manager.manager_alumni.errors');
   const { records, createAlumni, deleteAlumni, isLoading, isError, error, refetch } = useManagerMembersAlumniData();
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -31,6 +33,12 @@ export function ManagerMembersAlumniClient() {
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  const showNotice = (msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => { setToastMsg(null); toastTimerRef.current = null; }, 3500);
+  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [yearFilter, setYearFilter] = useState('All');
@@ -89,28 +97,29 @@ export function ManagerMembersAlumniClient() {
     const headers = ['ID', 'Name', 'Phone', 'Exit Date', 'Duration', 'Target Exam / Achievement', 'Designation', 'Deposit Clearance', 'Current Status', 'Testimonial'].map(sanitizeManagerAlumniCsvCell).join(',');
     const rows = filteredAlumni.map((r) => [
       r.id, r.name, r.phone, r.leftDate, r.duration, r.exam, r.designation ?? '',
-      r.depositSettlementStatus ? `${r.depositSettlementStatus}${r.depositAmount ? ` (Rs ${r.depositAmount})` : ''}` : 'Cleared',
+      r.depositSettlementStatus ? `${r.depositSettlementStatus}${r.depositAmount ? ` (INR ${r.depositAmount})` : ''}` : 'Cleared',
       r.currentStatus, r.testimonial ?? '',
     ].map(sanitizeManagerAlumniCsvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `alumni_directory_${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `manager_alumni_directory_${new Date().toISOString().slice(0, 10)}.csv`;
     anchor.hidden = true;
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showNotice(tManagerUi('exported_csv_notice'));
   };
 
   const handleAddAlumni = async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; error?: string }> => {
     const result = await createAlumni(newRecord);
     if (!result.ok) {
-      setToastMsg(result.error || 'Failed to archive alumni record.');
+      showNotice(result.error || tErrors('CREATE_FAILED'));
       return result;
     }
-    try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* fallback */ }
-    setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
+    try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* noop */ }
+    showNotice(tManagerUi('alumni_created_notice', { name: newRecord.name, exam: newRecord.exam }));
     return result;
   };
 
@@ -125,13 +134,11 @@ export function ManagerMembersAlumniClient() {
     setDeleteTarget(null);
     const result = await deleteAlumni(id);
     if (!result.ok) {
-      setToastMsg(result.error || `Failed to remove ${name} from alumni directory.`);
+      showNotice(result.error || tErrors('DELETE_FAILED'));
       return;
     }
-    try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* fallback */ }
-    setToastMsg(`Removed ${name} from alumni directory.`);
-    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => { setToastMsg(null); toastTimerRef.current = null; }, 3500);
+    try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* noop */ }
+    showNotice(tManagerUi('alumni_removed_notice', { name }));
   };
 
   const kpis = useMemo(() => {
@@ -154,32 +161,34 @@ export function ManagerMembersAlumniClient() {
   return (
     <div className="mgr-page">
       {isError && (
-        <div role="alert" className="mb-4 p-3 rounded-xl border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
-          <span>{error || 'Unable to load alumni directory from server.'}</span>
-          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm">
-            Retry
+        <div role="alert" className="mb-4 p-3 rounded-xl border border-danger bg-danger-bg text-danger-text flex items-center justify-between gap-3 text-xs">
+          <span>{error || tErrors('LOAD_FAILED')}</span>
+          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm min-h-11">
+            {tErrors('RETRY')}
           </button>
         </div>
       )}
       <div className="mgr-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="mgr-page-title text-xl sm:text-2xl font-bold text-primary">{tManagerUi('alumni_directory')}</h1>
-          <p className="mgr-page-subtitle text-xs sm:text-sm text-text-secondary mt-1">Track and celebrate library alumni who have successfully qualified competitive examinations or transitioned to professional careers.</p>
+          <h1 className="mgr-page-title text-xl sm:text-2xl font-bold text-text-primary">{tManagerUi('alumni_directory')}</h1>
+          <p className="mgr-page-subtitle text-xs sm:text-sm text-text-secondary mt-1">{tManagerUi('alumni_page_subtitle')}</p>
         </div>
         <div className="mgr-page-actions flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs h-9 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
-            <Plus size={16} className="shrink-0 text-on-primary" /><span>Add Alumni</span>
+          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary inline-flex min-h-11 items-center justify-center gap-2 text-xs px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
+            <Plus size={16} className="shrink-0 text-on-primary" aria-hidden="true" /><span>{tManagerUi('add_alumni_label')}</span>
           </button>
-          <button type="button" onClick={handleExportCsv} className="mgr-btn mgr-btn-secondary inline-flex items-center justify-center gap-2 text-xs h-9 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
-            <Download size={16} className="shrink-0 text-primary" /><span>Export CSV</span>
+          <button type="button" onClick={handleExportCsv} className="mgr-btn mgr-btn-secondary inline-flex min-h-11 items-center justify-center gap-2 text-xs px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
+            <Download size={16} className="shrink-0 text-primary-text" aria-hidden="true" /><span>{tManagerUi('export_csv_label')}</span>
           </button>
         </div>
       </div>
 
       {toastMsg && (
-        <div className="mb-4 p-3 rounded-xl bg-success-bg border border-border text-success text-xs font-semibold flex items-center justify-between gap-2" role="status">
-          <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-success shrink-0" /><span>{toastMsg}</span></span>
-          <button type="button" onClick={() => setToastMsg(null)} className="p-1 text-danger hover:opacity-80 rounded-lg motion-safe:transition-colors cursor-pointer" aria-label="Dismiss message"><X size={14} className="shrink-0 text-danger" /></button>
+        <div className="mb-4 p-3 rounded-xl bg-success-bg border border-success text-success-text text-xs font-semibold flex items-center justify-between gap-2" role="status" aria-live="polite">
+          <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-success-text shrink-0" aria-hidden="true" /><span>{toastMsg}</span></span>
+          <button type="button" onClick={() => setToastMsg(null)} className="inline-flex min-h-11 min-w-11 items-center justify-center text-danger-text hover:opacity-80 rounded-lg motion-safe:transition-colors cursor-pointer" aria-label={tManagerUi('dismiss_message_label')}>
+            <X size={14} className="shrink-0 text-danger-text" aria-hidden="true" />
+          </button>
         </div>
       )}
 

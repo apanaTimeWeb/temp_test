@@ -29,8 +29,8 @@ export function ManagerMembersEnquiriesShiftBadge({
       );
     case 'Night':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent">
-          <Moon size={12} className="text-accent" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary">
+          <Moon size={12} className="text-primary-text" />
           {label}
         </span>
       );
@@ -137,8 +137,8 @@ export function ManagerMembersEnquiriesStatusBadge({
       );
     case 'Interested':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-accent-subtle text-accent border border-accent">
-          <Flame size={11} className="text-accent" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-primary-subtle text-primary-text border border-primary">
+          <Flame size={11} className="text-primary-text" />
           {label}
         </span>
       );
@@ -158,7 +158,7 @@ export function ManagerMembersEnquiriesStatusBadge({
           <XCircle size={11} className="text-danger" />
           {label}
           {lostReason && (
-            <span className="text-micro font-normal text-danger ml-1">
+            <span className="text-xs font-normal text-danger ml-1">
               ({lostReason.split('/')[0].trim()})
             </span>
           )}

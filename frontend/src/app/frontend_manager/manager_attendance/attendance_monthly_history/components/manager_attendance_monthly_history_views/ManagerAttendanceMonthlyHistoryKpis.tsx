@@ -1,6 +1,7 @@
 'use client';
+// RESPONSIBILITY: Render aggregate localized monthly attendance KPI summary cards.
 
-// RESPONSIBILITY: Render aggregate monthly attendance KPI summary cards.
+import { useTranslations } from 'next-intl';
 
 interface ManagerAttendanceMonthlyHistoryKpisProps {
   totalEnrolled: number;
@@ -17,76 +18,77 @@ export function ManagerAttendanceMonthlyHistoryKpis({
   lowAttendanceCount,
   totalHoursLogged,
 }: ManagerAttendanceMonthlyHistoryKpisProps) {
+  const tUi = useTranslations('manager.manager_attendance_monthly_history.ui');
+
+  const cards = [
+    {
+      key: 'enrolled',
+      surface: 'mgr-att-surface--indigo border-primary',
+      labelClass: 'text-text-secondary',
+      valueClass: 'text-text-primary',
+      label: tUi('kpi_enrolled_label'),
+      value: String(totalEnrolled),
+      hint: tUi('kpi_enrolled_hint'),
+      extraClass: '',
+    },
+    {
+      key: 'avg',
+      surface: 'mgr-att-surface--emerald border-success',
+      labelClass: 'text-success-text',
+      valueClass: 'text-success-text',
+      label: tUi('kpi_avg_label'),
+      value: `${avgAttendance}%`,
+      hint: tUi('kpi_avg_hint'),
+      extraClass: '',
+    },
+    {
+      key: 'high',
+      surface: 'mgr-att-surface--sky border-info',
+      labelClass: 'text-info-text',
+      valueClass: 'text-info-text',
+      label: tUi('kpi_high_label'),
+      value: String(highAttendanceCount),
+      hint: tUi('kpi_high_hint'),
+      extraClass: '',
+    },
+    {
+      key: 'risk',
+      surface: 'mgr-att-surface--rose border-danger',
+      labelClass: 'text-danger-text',
+      valueClass: 'text-danger-text',
+      label: tUi('kpi_risk_label'),
+      value: String(lowAttendanceCount),
+      hint: tUi('kpi_risk_hint'),
+      extraClass: '',
+    },
+    {
+      key: 'hours',
+      surface: 'mgr-att-surface--amber border-warning',
+      labelClass: 'text-warning-text',
+      valueClass: 'text-warning-text',
+      label: tUi('kpi_hours_label'),
+      value: `${totalHoursLogged}h`,
+      hint: tUi('kpi_hours_hint'),
+      extraClass: 'col-span-2 sm:col-span-1',
+    },
+  ];
+
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3.5">
-      <div className="mgr-att-surface--indigo group relative overflow-hidden p-4 rounded-2xl border border-primary shadow-lg shadow-sm motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-primary hover:shadow-xl flex flex-col justify-between">
-        <svg aria-hidden="true" className="text-primary-text absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
-          <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">
-            Enrolled In Scope
+      {cards.map((card) => (
+        <div
+          key={card.key}
+          className={`${card.surface} ${card.extraClass} relative overflow-hidden p-4 rounded-2xl border shadow-card motion-safe:transition-colors flex flex-col justify-between`}
+        >
+          <span className={`text-xs font-semibold uppercase tracking-wider ${card.labelClass}`}>
+            {card.label}
           </span>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-text-primary font-mono">{totalEnrolled}</div>
-          <p className="text-micro text-text-secondary mt-0.5">Active members</p>
-        </div>
-      </div>
-
-      <div className="mgr-att-surface--emerald group relative overflow-hidden p-4 rounded-2xl border border-success shadow-lg shadow-sm motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-success hover:shadow-xl flex flex-col justify-between">
-        <svg aria-hidden="true" className="text-success-text absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
-          <path d="M0,34 Q25,18 55,20 T105,8 T150,14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-success-text">
-            Avg Monthly Rate
-          </span>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-success-text font-mono">{avgAttendance}%</div>
-          <p className="text-micro text-success-text mt-0.5">Average turnstile score</p>
-        </div>
-      </div>
-
-      <div className="mgr-att-surface--sky group relative overflow-hidden p-4 rounded-2xl border border-info shadow-lg shadow-sm motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-info hover:shadow-xl flex flex-col justify-between">
-        <svg aria-hidden="true" className="text-info-text absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
-          <path d="M0,30 Q20,10 45,22 T90,12 T130,18 T150,8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-info-text">
-            High Consistent (&ge;90%)
-          </span>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-info-text font-mono">
-            {highAttendanceCount}
+          <div className={`mt-2 text-2xl sm:text-3xl font-extrabold font-mono ${card.valueClass}`}>
+            {card.value}
           </div>
-          <p className="text-micro text-info-text mt-0.5">Gold tier consistency</p>
+          <p className={`text-xs mt-0.5 ${card.labelClass}`}>{card.hint}</p>
         </div>
-      </div>
-
-      <div className="mgr-att-surface--rose group relative overflow-hidden p-4 rounded-2xl border border-danger shadow-lg shadow-sm motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-danger hover:shadow-xl flex flex-col justify-between">
-        <svg aria-hidden="true" className="text-danger-text absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
-          <path d="M0,30 Q20,10 45,22 T90,12 T130,18 T150,8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-danger-text">
-            Dropout Risk (&lt;75%)
-          </span>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-danger-text font-mono">
-            {lowAttendanceCount}
-          </div>
-          <p className="text-micro text-danger-text mt-0.5">Requires manager review</p>
-        </div>
-      </div>
-
-      <div className="mgr-att-surface--amber group relative overflow-hidden col-span-2 sm:col-span-1 p-4 rounded-2xl border border-warning shadow-lg shadow-sm motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-warning hover:shadow-xl flex flex-col justify-between">
-        <svg aria-hidden="true" className="text-warning-text absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
-          <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-warning-text">
-            Study Hours Logged
-          </span>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-warning-text font-mono">{totalHoursLogged}h</div>
-          <p className="text-micro text-warning-text mt-0.5">Total hours in hall</p>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }

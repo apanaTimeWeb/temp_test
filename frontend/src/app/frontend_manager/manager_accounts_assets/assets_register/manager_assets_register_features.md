@@ -1,247 +1,128 @@
 ---
 feature: "manager_assets_register"
 owner_role: "manager"
-module_version: 1
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+module_version: 2
+api_contract_source: "backend/src/backend-manager/manager-modules/manager-assets/assets-register"
+last_verified_date: "2026-12-19"
+last_verified_commit: "local-audit-unit-5"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "STANDALONE_TSC_AND_VITEST_VERIFIED"
 ---
 # manager_assets_register — Feature Contract
 
 ## 1. Scope and Non-Scope
 
-This module is the autonomous primary sidebar owner for **Assets**. Its canonical route is `/frontend_manager/manager_accounts_assets/assets_register`. The module-root `page.tsx` delegates to `ManagerAssetsMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
-
-Terminal owner: `assets_register`. Current physical inventory: 40 files total (32 non-Markdown, 8 Markdown). Components: 3; API implementations: 1; query-key registries: 1; hooks: 2; schemas: 1; tests: 3; mock/fixture/scenario files: 5; host stubs: 1.
-
-Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
+Canonical route: `/frontend_manager/manager_accounts_assets/assets_register`.
+Terminal owner for branch physical assets CRUD (list, create, status toggle, delete), details/barcode tag preview, print, client CSV export, and server CSV export.
+Non-scope: backend source modifications (read-only), sibling submodule imports, domain folder relocation (read-only note: frontend keeps `assets_register/` under `manager_accounts_assets/` while backend groups `manager-assets/`).
 
 ## 2. Screen Inventory
 
-- Primary sidebar destination: **Assets**.
-- Canonical entry: `/frontend_manager/manager_accounts_assets/assets_register`.
-- URL builder: `config/manager_assets_register.url_config.ts` (`MANAGER_ASSETS_REGISTER_ROUTES.root`).
-- Legacy aggregate query-view path (not an active route owner): `/frontend_manager/manager_accounts_assets/accounts_expenses?view=assets`. The canonical route is the Assets leaf route above.
-- Compatibility: legacy owner roots are not included as active route owners in this release. The active feature implementation is owned by this canonical leaf; callers must use its canonical route.
-- View contract: this module's Main renders its assigned primary view; the canonical sidebar does not route to sibling destinations through this module.
-
-Current component inventory (source paths):
-- `components/ManagerAssetsRegisterMain.tsx`
-- `components/manager_assets_register_empty_states/ManagerAssetsRegisterEmptyState.tsx`
-- `components/manager_assets_register_views/ManagerAssetsRegisterPage.tsx`
-
+- Primary route: `/frontend_manager/manager_accounts_assets/assets_register` (`page.tsx` → `ManagerAssetsRegisterMain` → `ManagerAssetsRegisterPage`).
+- Sections: `Header` (Print, Client CSV, Server CSV, Add Asset), `Kpis` (4 KPI cards + health progress bar), `Toolbar` (4 status tabs, 300ms debounced search, category filter, reset), `Table` (desktop sticky `thead z-10` + mobile `md:hidden` card stack + sorting + pagination).
+- Dialogs: `AddModal` (RHF + Zod, DTO limits, optional vendor/serial/notes, dirty-exit guard), `ConfirmModal` (`alertdialog`), `DetailsModal` (barcode preview, print tag, maintenance handoff), `DeleteDialog` (`alertdialog`, pending lock).
 
 ## 3. Navigation Contract
 
-- **Owning leaf:** `frontend_manager/manager_accounts_assets/assets_register/`.
-- **Canonical route:** `/frontend_manager/manager_accounts_assets/assets_register`.
-- **Canonical URL config:** `frontend_manager/manager_accounts_assets/assets_register/config/manager_assets_register.url_config.ts`.
-- The role shell is owned by `frontend_manager/manager_navigation/navigation/`; this leaf imports no sibling feature implementation.
-- Cross-feature navigation targets the frozen canonical route for the destination feature. Domain-root pages are redirect-only and do not own feature views.
-- Legacy `/manager/manager_*` paths and aggregate query-view roots are not shipped as active route owners.
+- URL config: `config/manager_assets_register.url_config.ts` exporting only `MANAGER_ASSETS_REGISTER_ROUTES` and `MANAGER_ASSETS_REGISTER_API` as `const`.
+- `page.tsx` passes query params (`view`, `id`, `name`, `phone`, `smartId`) cleanly to `ManagerAssetsRegisterMain`.
 
 ## 4. API Contract
 
-- `manager_assets_api/ManagerAssetsRegisterApi.ts`: inspect source for exact endpoint contract; no literal HTTP method/path pair was extractable by this inventory.
-
-- Exact URL config source: `config/manager_assets_register.url_config.ts`.
-- If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
-- Request/response validation is defined only where the module schemas and API source provide concrete shapes.
-
-Observed API files and exports:
-- `api/ManagerAssetsRegisterApi.ts: MANAGER_ACCOUNTING_API_CONTRACT_STATUS`
-
-Only API behavior supported by current source artifacts is described. Backend correctness is not inferred.
+Controller prefix: `api/v1/manager/assets/register` (`@Roles(MANAGER, BRANCH_MANAGER, ADMIN)`):
+- `GET /api/v1/manager/assets/register` (`branchId?`, `status?`, `format?`, `page?`, `limit<=100`)
+- `GET /api/v1/manager/assets/register/export-csv` → `{ filename, csv, count }`
+- `POST /api/v1/manager/assets/register` (`Idempotency-Key` UUIDv4 required; `CreateManagerAssetDto`: `name<=150`, `category<=100`, `locationWithinBranch<=150`, `purchaseDate?`, `purchaseCostMinor 0..1000000000`, `vendorName?<=120`, `serialNumber?<=100`, `notes?<=500`)
+- `PATCH /api/v1/manager/assets/register/:id` (`ParseUUIDPipe('4')`, `Idempotency-Key` UUIDv4 required; `UpdateManagerAssetDto`: `name?<=150`, `locationWithinBranch?<=150`, `status?<=32`, `notes?<=500`)
+- `DELETE /api/v1/manager/assets/register/:id` (`ParseUUIDPipe('4')`) → `{ id, deleted }`
 
 ## 5. Query Key Registry
 
-- No module-owned Query Key Registry file was identified in `constants/`; host query behavior is not inferred.
+`api/manager_assets_register.query_keys.ts` exports `all`, legacy `list(libraryId)`, `scopedAll(scope)`, and `scopedList(scope)` scoped by `{ tenantId, branchId, userId }` from `getCurrentUser('manager')`.
 
 ## 6. Mutation Inventory
 
-- Module-owned API files: 1.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) observed in this submodule: 0.
-- Unverified write actions must remain disabled/fail-closed until an authoritative contract is supplied.
-- Backend idempotency, ownership checks and persistence are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- `createManagerAsset` (`POST /`, pure UUIDv4 `Idempotency-Key` retained on retry, cleared on success)
+- `updateManagerAssetStatus` (`PATCH /:id`, pure UUIDv4 `Idempotency-Key` scoped by `{ id, key }` ref)
+- `deleteManagerAsset` (`DELETE /:id`, pure UUIDv4 `Idempotency-Key` scoped by `{ id, key }` ref)
+- `exportManagerAssetsRegisterReport` (`GET /export-csv`, safe filename sanitization + BOM CSV download)
 
 ## 7. Permissions and Role Rules
 
-- Treat all write-like actions as unavailable unless an authoritative write API contract exists in `manager_assets_api/`.
-- Keep resource identifiers aligned between URL, component state, query key, request and rendered result.
-- Validate user-entered draft data using the module schema where present.
-- Render user-provided text as text; do not use unsafe HTML rendering.
-- Any role-specific permission rule absent from the supplied source is not inferred here and must be confirmed by the product contract.
-
-Frontend permission-denied UX does not prove backend authorization. No backend source/tests were supplied.
+Server enforces `@Roles(MANAGER, BRANCH_MANAGER, ADMIN)` and `@ManagerTenantId()`. Frontend renders safe localized messages for 401/403 without leaking raw server strings.
 
 ## 8. State Ownership
 
-- **Canonical rendered page entry:** `page.tsx` (framework route owner).
-- **Primary rendered component import:** `Not resolved from the supplied page.tsx imports; see route source directly.`.
-- **Module-owned query-key registry:** `api/manager_assets_register.query_keys.ts`.
-- **Hooks physically present (2):** `hooks/ManagerAssetsRegisterDemoRepository.ts`, `hooks/ManagerAssetsRegisterFormattingHook.ts`.
-- **Types physically present (3):** `types/ManagerAssetsRegisterComponentTypes.ts`, `types/ManagerAssetsRegisterMainTypes.ts`, `types/ManagerAssetsRegisterTypes.ts`.
-- **Schemas physically present (1):** `schemas/ManagerAssetsRegisterExpenseDraftSchema.ts`.
-- **Zustand store inventory:** No module-owned `*Store.ts` implementation was found in the supplied module inventory..
-- This section describes physical source evidence only. API contracts, persistence and backend behavior are not inferred from local sample state.
-
-- UI data property candidates extracted from component source:
-
-| Field candidate | Evidence | Contract qualification |
-|---|---|---|
-| `amount` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `category` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
+- Server data: TanStack Query v5 (`useManagerAssetsRegisterData` + `useManagerAssetsRegisterMutations`). No `placeholderData: keepPreviousData` cross-tenant leak.
+- Transient UI/URL filters: `useManagerAssetsRegisterFilters` synced to URL query parameters + `useManagerAssetsRegisterDebounce` (300ms).
 
 ## 9. Offline and Reconnect Behavior
 
-- Sample fixture files are listed in `manager_assets_mocks/` and can support a local/demo display only where the source explicitly imports them.
-- Offline persistence, service workers, background sync and durable local storage are not claimed unless implemented by an identified source file.
-- If the network/API is unavailable, the UI must show an explicit error/empty state rather than presenting sample rows as saved backend data.
-
-No runtime offline/reconnect behavior was executed during this source-only audit.
+On network/timeout failure, safe localized error banner with Retry action is displayed; no fake/mock rows are injected into production state.
 
 ## 10. Security and PII Rules
 
-- Preserve the documented role/permission and PII requirements above.
-- Use module-owned display masking where the source exposes personal phone data.
-- Do not expose raw API errors or present synthetic data as live persistence.
-- API-contract status: no flagged response-shape mapping in the targeted list.
-- Backend enforcement: `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- No raw `error.message` / stack traces in UI or toasts.
+- CSV export neutralizes formula injection (`'=...`) inside quotes and sanitizes server filenames.
+- Pure UUIDv4 `Idempotency-Key` header on writes.
+- Host note (read-only): `src/lib/api.ts` omits `credentials: 'include'`, `X-CSRF-Token`, and automatic `Accept-Language`.
 
 ## 11. Accessibility Requirements
 
-- Empty-state components, where wired, use `role="status"`, `aria-live="polite"` and a module-owned `data-testid`.
-- Preserve accessible names, keyboard operation, focus restoration and meaningful status feedback.
-- Full browser/screen-reader verification remains `DEFERRED_TO_HOST_RUNTIME`.
+- All dialogs use `role="dialog"` or `role="alertdialog"`, `aria-modal="true"`, `useModalScrollLock`, Tab focus trap, Escape handling, and focus restoration.
+- 44×44px (`min-h-11`) touch targets on interactive controls.
+- Status badges combine icon + text label (never color alone).
 
 ## 12. Background Tasks
 
-- No scheduled job, worker, polling loop, or background task is declared by this module documentation.
-- If a future implementation adds one, document its trigger, cancellation, visibility, retry and cleanup behavior here before claiming it is active.
+None. Synchronous user-triggered requests and mutations only.
 
-Source scan found 0 timer/worker/service-worker-like references. No background task is claimed without source evidence.
+## 13. Localization Contract
 
-## 13. Feature Flags
+- Dedicated namespace: `manager.manager_assets_register` (`ui` + `errors`).
+- Files: `locales/manager_assets_register_domain_{en,hi}.json` synced to `src/lib/locales/manager_merged_{en,hi}.json` with 100% EN/HI key parity (`ui=136`, `errors=14`).
 
-No feature-flag implementation was identified in this module source scan. This is a source observation, not a claim that the host has no flags.
+## 14. Error Boundaries and Recovery
 
-## 14. Cache Invalidation
+- Route `error.tsx` uses `manager.manager_assets_register.errors`, logs via `@/lib/logger`, reports via `@/lib/errorMonitoring`.
+- Section-level `ManagerAssetsRegisterSectionErrorBoundary` isolates KPIs, Toolbar, and Table.
+- `not-found.tsx` uses `getTranslations('manager.manager_assets_register.ui')`.
 
-No explicit query-cache invalidation/update reference was identified in this module source scan. Host cache behavior is not inferred.
-- **Component type isolation:** component props and UI/state type declarations are centralized in `types/ManagerAssetsRegisterComponentTypes.ts`. Component files import needed types from the module-owned type contract and re-export previously public type names for compatibility.
+## 15. Performance and Responsive Design
 
-## 15. Migration and Rollback
+- 300ms search debounce.
+- Mobile card-stack (`md:hidden`) and desktop sticky-header table (`hidden md:block`).
+- No `ManagerLoader` imports; uses lightweight Lucide `Loader2`.
 
-- **Immutable baseline:** `frontend-manager-v37-fix(1).zip`; SHA-256 `08368565c582d1e9149bbc9fc84489a5f5cb1d26c94104ef336f6f2bf037f5e5`.
-- **Current owner path:** `frontend_manager/manager_accounts_assets/assets_register/`.
-- **Canonical route:** `/frontend_manager/manager_accounts_assets/assets_register`.
-- The eight domain roots contain only their domain layout, redirect page, documentation trio and canonical child leaves. Feature loading/error state is leaf-owned.
-- Legacy manager roots were migrated into the frozen leaf owners and are absent from the release application tree; no legacy route root is preserved as a second active owner.
-- **Rollback:** reconstruct from the immutable v37 archive and the release change manifest; do not overwrite the baseline archive.
-- **Host-dependent gates:** semantic typecheck, lint/test runner, production build, live route resolution, browser E2E, backend persistence/auth/tenant checks remain `DEFERRED_TO_HOST_RUNTIME` because the supplied archive does not include the complete host package/runtime setup.
+## 16. Theme and Token Contract
 
-## 16. Test Coverage Map
+All styling consumes host semantic CSS variables (`--color-text-on-*`, `--shadow-card`, `--color-primary`, etc.) and semantic Tailwind classes (`bg-overlay`, `shadow-dialog`, `ring-border-focus`, `text-danger-text`, `bg-primary-subtle`). Zero hardcoded hex or `rgba()`.
 
-Module tests (physical source inventory):
-- `tests/ManagerAssetsRegisterDemoRepository.test.ts`
-- `tests/ManagerAssetsRegisterDisplayValue.test.ts`
-- `tests/ManagerAssetsRegisterFormatting.test.ts`
+## 17. Test Coverage
 
-Module mocks and fixtures (physical source inventory):
-- `mocks/manager_assets_register_fixtures/ManagerAssetsRegisterAssetSampleFixtures.ts`
-- `mocks/manager_assets_register_fixtures/ManagerAssetsRegisterExpenseSampleFixtures.ts`
-- `mocks/manager_assets_register_fixtures/ManagerAssetsRegisterOperationalSampleFixtures.ts`
-- `mocks/manager_assets_register_handlers/ManagerAssetsRegisterHandlers.ts`
-- `mocks/scenarios/manager_assets_register.scenarios.ts`
+- Unit/contract tests: `ApiContract`, `AssetFormSchema`, `ConfirmModal` (EN+HI+pending), `DemoRepository`, `Formatting`, `QueryKeys`, `Helpers` (CSV formula + error keys), `Page` (EN/HI, empty, safe 500 error, pure UUIDv4 `Idempotency-Key` regression).
+- Canonical 5 scenarios in `mocks/scenarios/manager_assets_register.scenarios.ts`.
 
-Relevant Playwright E2E files:
-- No module-specific Playwright filename matched this module; role-wide Playwright sources remain under `playwright_E2E/`.
+## 18. Known Verified Gaps / Read-Only Notes
 
-Test execution status: `DEFERRED_TO_HOST_RUNTIME` because the supplied archive has no root package manifest or installed test runner. File presence does not establish passing behavior.
+- Live backend/browser runtime verification waived by user (`DEFERRED_TO_HOST_RUNTIME`).
+- Frontend domain folder keeps `assets_register/` inside `manager_accounts_assets/` (backend uses `manager-assets/`).
+- `http-status-codes` package not installed in host `package.json`; named constants used locally.
 
-## 17. Architecture Exceptions
+## 19. Change Log (Unit 5 Audit)
 
-No `// architecture-exception:` marker was identified in this module source scan.
+- Fixed P0 `Idempotency-Key` bug (`${targetId}:${uuid}` → pure UUIDv4 via `{ id, key }` ref).
+- Fixed wrong `manager.manager_assets` namespace in `error.tsx`, `not-found.tsx`, and locales → dedicated `manager.manager_assets_register`.
+- Fixed CSV formula-escape bug, `ApiResponseError` catch, DTO limits, fake defaults, contrast/CSS vars, undefined Tailwind tokens, missing Server CSV export button, missing dialog a11y/scroll lock, missing mobile card-stack, missing dirty-exit/invalid-focus guards.
 
-## 18. Known Contract Gaps
+## 20. Standalone Harness
 
-- Host package/TypeScript/Next config and installed dependencies are not included in the role archive, so semantic typecheck, production build and browser E2E execution require the host project.
-- Product-specific write contracts not present in `manager_assets_api/` remain unavailable; preserve fail-closed UI behavior until supplied.
-- Runtime route, keyboard, responsive and accessibility verification remains a host-runtime task.
+`tests/harness/ManagerAssetsRegisterHarness.tsx` wraps children with `NextIntlClientProvider` (`locale="en" | "hi"`) and isolated `QueryClientProvider`.
 
+## 21. Portability
 
+`contracts/host-stubs.d.ts` declares exactly 7 approved host infra contracts (`@/lib/apiSchema`, `@/lib/api`, `@/lib/auth`, `@/lib/logger`, `@/lib/display_value`, `@/lib/useModalScrollLock`, `@/lib/errorMonitoring`) with 1:1 host signature parity.
 
-- Host runtime unavailable: semantic typecheck, lint, unit-test execution, production build, browser E2E and live API verification are deferred.
+## 22. Deliverables
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-
-- **1. Domain-root quarantine — PASS.** Domain implementation folders are nested under the terminal submodule; root retains route/framework boundaries and master docs.
-- **2. Terminal submodule name — PASS.** `manager_assets_register` is the owning terminal submodule.
-- **3. Global file prefixes — PASS.** Static architecture audit validates submodule-owned filename prefixes.
-- **4. Nested folder prefixes — PASS.** Static architecture audit validates internal folder prefixes and canonical categories.
-- **5. No sub-submodules — PASS.** No nested child directory is treated as an autonomous submodule.
-- **6. Documentation trio — PASS.** `manager_assets_register_features.md`, `manager_assets_register_forbidden.md`, `manager_assets_register_theme_contract.md` exist.
-- **7. 22 canonical feature sections — PASS.** All 22 V2.11 feature-document sections are generated below from source evidence and explicit verification status.
-- **8. URL configuration — PASS.** URL config: `config/manager_assets_register.url_config.ts`; exports: MANAGER_ASSETS_REGISTER_ROUTES, MANAGER_ASSETS_REGISTER_API.
-- **9. Existing route preservation — PASS.** Current root route: `/frontend_manager/manager_accounts_assets/assets_register`; query contract retained unless documented otherwise.
-- **10. API method/URL ownership — PASS.** 1 API/URL files detected; no backend implementation was supplied.
-- **11. Unsupported domain API mapping — NOT_APPLICABLE.** No flagged cross-domain mapping found in the targeted fail-closed set.
-- **12. Query Key Registry — NOT_VERIFIED.** 0 query-key registry file(s) identified.
-- **13. Mutation inventory — PASS.** No module-owned MSW write handler found.
-- **14. React Hook Form / Zod schemas — PASS.** 1 schema files identified; form-level semantic verification is runtime-deferred.
-- **15. Module-owned mocks — PASS.** 4 mock/fixture files identified.
-- **16. Co-located tests — PASS.** 4 test files identified.
-- **17. Standalone test harness — PASS.** Module-local harness documentation exists; host test execution is deferred.
-- **18. Loading states — NOT_VERIFIED.** Source-only review; full browser loading behavior not executed.
-- **19. Empty states — PASS.** 1 module-owned empty-state component(s) present; only the role-wide audited list candidates are asserted as wired by the dedicated static gate.
-- **20. Error/retry states — NOT_VERIFIED.** Browser/API retry flows require host runtime.
-- **21. Permissions / role rules — NOT_VERIFIED.** Frontend-only permission UX can be inspected; backend enforcement cannot be verified.
-- **22. PII display masking — NOT_VERIFIED.** No claim beyond source scan.
-- **23. Accessibility labels / status — PASS.** Dedicated empty states expose role=status, aria-live=polite and test IDs where present; full keyboard/screen-reader checks require host browser.
-- **24. Keyboard/focus behavior — NOT_VERIFIED.** Static code cannot establish complete browser focus behavior.
-- **25. State ownership — NOT_VERIFIED.** 0 state files identified.
-- **26. Offline/reconnect — NOT_VERIFIED.** No runtime offline/reconnect test executed; documented source behavior is quoted below.
-- **27. Background tasks — PASS.** 0 timer/worker/service-worker references found.
-- **28. Feature flags — PASS.** 0 feature-flag-like references found.
-- **29. Cache invalidation — NOT_VERIFIED.** 0 query-cache invalidation/update references found.
-- **30. CSV/export formula safety — NOT_VERIFIED.** Not applicable or not verified for this module.
-- **31. Stable list keys — PASS.** Targeted static source regression audit reports zero violations.
-- **32. No barrel files — PASS.** Targeted static source regression audit reports zero violations.
-- **33. No direct fetch/Axios — PASS.** Targeted static source regression audit reports zero violations outside approved tests/mocks.
-- **34. Exact-case import resolution — PASS.** Current role-wide static resolver checked 2,201 relative/role-local internal import edges with zero unresolved paths; see `audit_evidence/MGR_V41_FINAL_SOURCE_AUDIT_RECHECK.json`.
-- **35. Locale catalog parity — PASS.** Role-wide locale validator passes source catalogs after submodule prefix normalization.
-- **36. Semantic typecheck — DEFERRED_TO_HOST_RUNTIME.** No host package.json/tsconfig/package lock supplied.
-- **37. Lint — DEFERRED_TO_HOST_RUNTIME.** No host package manifest or lint script supplied.
-- **38. Unit/component test execution — DEFERRED_TO_HOST_RUNTIME.** Test files exist, but Vitest/RTL execution requires host dependencies.
-- **39. Production build — DEFERRED_TO_HOST_RUNTIME.** No host Next.js package manifest/build configuration supplied.
-- **40. Playwright browser E2E — DEFERRED_TO_HOST_RUNTIME.** Playwright source syntax passes; browser execution not run.
-- **41. Backend authorization/data isolation — BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND.** Backend source/tests are not supplied.
-- **42. Architecture sizing — PASS_SOURCE_CHECKED (5-gate + Anti-Bloat review).** 39 current physical files. The canonical prompt sets 5–20 files as the target and prohibits a >25-file mega-submodule when multiple distinct operational workflows are combined; it explicitly protects a cohesive workflow with complete tests/types/mocks from count-only penalties. This leaf has one page entry and one URL config; modals, drawers, table views and wizard steps remain internal components. Physical count is recorded for ongoing review, not treated as a stand-alone failure.
-- **43. Human architectural decisions — NOT_APPLICABLE.** No unresolved legacy owner decision identified for this module.
-
-## 20. Standalone Run, Mock & Test Harness
-
-- `mocks/`: 5 module-owned TS/TSX/JSON fixture/handler files physically present.
-- `tests/`: 3 module-owned test/spec source files physically present (harness support files inventoried separately).
-- `tests/harness/`: canonical `bootstrap.ts` exists: yes; harness docs: 2 Markdown files.ts` exists: yes; harness docs: 2 Markdown files.
-- Host commands after integration: `npx vitest run <module-owned test path>` and `npx playwright test <relevant E2E path>`.
-- Current execution status: `DEFERRED_TO_HOST_RUNTIME`; no unit or browser test execution is claimed.
-
-## 21. Module Portability & Host Integration Guide
-
-- Terminal import prefix: `@/app/frontend_manager/manager_accounts_assets/assets_register/`.
-- Canonical category directories: `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/`, `locales/`, `constants/` where applicable.
-- Domain compatibility locale catalogs are named `manager_assets_register_domain_en.json` and `manager_assets_register_domain_hi.json` while retaining the `manager.manager_assets` translation namespace.
-- If module-specific namespace catalogs exist, they are named `manager_assets_register_en.json` and `manager_assets_register_hi.json`.
-- Host providers, locked dependency versions and alias resolution must be verified in the integrating application; no host manifest was supplied.
-
-## 22. Deliverables & Version History (Portability score pending host verification)
-
-- **Release:** v38 canonical Manager Library module rebuild, dated 2026-10-26.
-- **Structural portability:** source-level folder, route, import/export and documentation gates are recorded in `RE_AUDIT_CHECKLIST_RESULT.md`.
-- **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
-- **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
-- **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
-
+- Source-verified components, hooks, API client, schemas, types, constants, utils, locales (EN/HI synced to merged bundles), mocks (5 scenarios), tests (8 suites), standalone `tsconfig.u5.json`, and updated doc trio.

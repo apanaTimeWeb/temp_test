@@ -127,7 +127,14 @@
         "action_priority_follow_up": "फॉलो अप",
         "action_desc_default": "प्रबंधक दैनिक कार्य",
         "action_priority_pending": "लंबित",
-        "loading_dashboard": "प्रबंधक डैशबोर्ड लोड हो रहा है"
+        "loading_dashboard": "प्रबंधक डैशबोर्ड लोड हो रहा है",
+        "birthdays_invalid_phone": "{name} के लिए मान्य 10 अंकों का फ़ोन नंबर उपलब्ध नहीं है।",
+        "birthdays_greeting_message": "जन्मदिन मुबारक हो, {name}! आपके उज्जवल भविष्य की शुभकामनाएँ।",
+        "recent_admissions_subtitle": "हाल के सदस्य पंजीकरण • दायरा: {scope}",
+        "recent_enquiries_subtitle": "सीट पूछताछ करने वाले संभावित सदस्य • दायरा: {scope}",
+        "filter_time_range": "समय अवधि फ़िल्टर",
+        "filter_start_date": "प्रारंभ तिथि",
+        "filter_end_date": "समाप्ति तिथि"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -137,7 +144,12 @@
         "MODULE_ERROR_TITLE": "डैशबोर्ड में त्रुटि",
         "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
         "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
-        "unexpected": "अप्रत्याशित त्रुटि हुई।"
+        "unexpected": "अप्रत्याशित त्रुटि हुई।",
+        "UNAUTHORIZED": "आपका सत्र समाप्त हो गया है। कृपया फिर से लॉग इन करें।",
+        "FORBIDDEN": "आपको डैशबोर्ड अवलोकन देखने की अनुमति नहीं है।",
+        "SERVER_ERROR": "डैशबोर्ड लोड करते समय सर्वर में त्रुटि आई।",
+        "LOAD_FAILED": "अभी डैशबोर्ड अवलोकन लोड नहीं हो सका। कृपया पुनः प्रयास करें।",
+        "INVALID_RESPONSE_SCHEMA": "डैशबोर्ड सेवा से अप्रत्याशित डेटा प्रारूप मिला।"
       }
     }
   }

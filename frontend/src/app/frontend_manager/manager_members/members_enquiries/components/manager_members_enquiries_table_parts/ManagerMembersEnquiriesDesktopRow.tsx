@@ -77,7 +77,7 @@ export function ManagerMembersEnquiriesDesktopRow({
         <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
           <button
             type="button"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success-border hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
             aria-label={`WhatsApp ${enq.name}`}
             title={`WhatsApp chat with ${enq.name}`}
             onClick={(e) => onSendWhatsApp(e, enq)}
@@ -107,7 +107,7 @@ export function ManagerMembersEnquiriesDesktopRow({
           </button>
           <button
             type="button"
-            className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-danger-bg text-danger border border-danger-border motion-safe:transition-all shadow-sm ${
+            className={`inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg bg-danger-bg text-danger-text border border-danger motion-safe:transition-all shadow-sm ${
               enq.status === 'Lost'
                 ? 'opacity-40 cursor-not-allowed'
                 : 'hover:opacity-90 hover:scale-105 active:scale-95 cursor-pointer opacity-80 hover:opacity-100'

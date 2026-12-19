@@ -13,7 +13,7 @@ export interface TrustScoreCsvRow {
 }
 
 /**
- * Exports sorted student trust scores to a CSV file download.
+ * Exports sorted student trust scores to a UTF-8 BOM CSV file download.
  */
 export function exportTrustScoresCsv(
   rows: readonly TrustScoreCsvRow[],
@@ -34,11 +34,11 @@ export function exportTrustScoresCsv(
       sanitizeManagerTrustScoresCsvCell(s.badge),
     ].join(','));
   }
-  const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([`\uFEFF${csvLines.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `trust_scores_${Date.now()}.csv`);
+  link.setAttribute('download', `manager_trust_scores_${Date.now()}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

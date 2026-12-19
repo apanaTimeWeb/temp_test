@@ -1,0 +1,141 @@
+'use client';
+// RESPONSIBILITY: Extracted WhatsApp template body editor card with variable chips, char counter, and actions.
+
+import { VARIABLE_CHIP_CONFIGS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesConfig';
+import {
+  MANAGER_COMMUNICATION_TEMPLATE_VARIABLES,
+  MANAGER_WHATSAPP_TEMPLATES_LIMITS,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesConstants';
+import type {
+  Template,
+  TemplateMeta,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
+import { Save, Send } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { RefObject } from 'react';
+
+interface ManagerCommunicationWhatsappTemplatesEditorCardProps {
+  active: Template;
+  activeConfig: TemplateMeta;
+  label: string;
+  textareaRef: RefObject<HTMLTextAreaElement>;
+  isSaving: boolean;
+  onBodyChange: (body: string) => void;
+  onInsertVar: (variable: string) => void;
+  onOpenTest: () => void;
+  onSave: () => void;
+}
+
+export function ManagerCommunicationWhatsappTemplatesEditorCard({
+  active,
+  activeConfig,
+  label,
+  textareaRef,
+  isSaving,
+  onBodyChange,
+  onInsertVar,
+  onOpenTest,
+  onSave,
+}: ManagerCommunicationWhatsappTemplatesEditorCardProps) {
+  const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
+  const maxChars = MANAGER_WHATSAPP_TEMPLATES_LIMITS.BODY_MAX;
+  const charCount = active.body?.length ?? 0;
+
+  return (
+    <div className="mgr-card p-5 sm:p-6 border border-border space-y-5 shadow-card">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${activeConfig.iconBox}`}>
+            {activeConfig.icon}
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-text-primary truncate">{label}</h2>
+              <span className={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${activeConfig.badge}`}>
+                {activeConfig.conditionTag}
+              </span>
+            </div>
+            <p className="text-xs text-text-secondary mt-0.5">{activeConfig.conditionDesc}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="whatsapp-template-body-input" className="text-xs font-semibold text-text-primary">
+            {tUi('message_body')}
+          </label>
+          <span
+            className={`text-xs font-mono font-medium ${
+              charCount > maxChars * 0.9 ? 'text-warning-text font-bold' : 'text-text-secondary'
+            }`}
+          >
+            {charCount} / {maxChars} {tUi('characters')}
+          </span>
+        </div>
+        <textarea
+          id="whatsapp-template-body-input"
+          ref={textareaRef}
+          className="mgr-input h-36 text-sm leading-relaxed font-sans resize-none py-3 bg-surface"
+          rows={5}
+          value={active.body}
+          onChange={(e) => onBodyChange(e.target.value)}
+          maxLength={maxChars}
+          placeholder={tUi('body_placeholder')}
+        />
+      </div>
+
+      <div className="space-y-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-text-primary" id="manager-whatsapp-template-variables-label">
+            {tUi('insert_variable')}
+          </p>
+          <span className="text-xs text-text-secondary">{tUi('insert_variable_hint')}</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {MANAGER_COMMUNICATION_TEMPLATE_VARIABLES.map((v) => {
+            const style = VARIABLE_CHIP_CONFIGS[v] || {
+              bg: 'bg-surface',
+              text: 'text-text-primary',
+              border: 'border-border',
+              hover: 'hover:border-border-focus',
+              title: v,
+            };
+            return (
+              <button
+                type="button"
+                key={v}
+                onClick={() => onInsertVar(v)}
+                className={`inline-flex min-h-11 items-center gap-1.5 px-3 rounded-xl text-xs font-mono font-semibold motion-safe:transition-colors cursor-pointer border ${style.bg} ${style.text} ${style.border} ${style.hover}`}
+                title={tUi('insert_chip_title', { variable: v, label: style.title })}
+              >
+                <span className="font-bold opacity-80" aria-hidden="true">+</span>
+                <span>{v}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="pt-4 border-t border-border flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
+        <button
+          type="button"
+          onClick={onOpenTest}
+          className="mgr-btn-outline text-xs sm:text-sm hover:bg-success-bg hover:text-success-text hover:border-success w-full sm:w-auto"
+        >
+          <Send size={13} className="text-success-text" aria-hidden="true" />
+          <span>{tUi('send_test')}</span>
+        </button>
+        <button
+          type="button"
+          disabled={isSaving}
+          onClick={onSave}
+          className="mgr-btn-primary text-xs sm:text-sm px-6 w-full sm:w-auto"
+        >
+          <Save size={13} aria-hidden="true" />
+          <span>{isSaving ? tUi('saving_btn') : tUi('save_template_btn')}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

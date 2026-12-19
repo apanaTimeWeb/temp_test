@@ -133,7 +133,7 @@ export function ManagerSeatsMatrixModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-seat-modal-title"
@@ -157,13 +157,13 @@ export function ManagerSeatsMatrixModal({
                   {tManagerUi('seat_b90b32')} {selectedSeat.id}
                 </h2>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-micro font-bold uppercase tracking-wider ${
+                  className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
                     selectedSeat.status === 'free'
-                      ? 'bg-success-bg text-success border border-success-border'
+                      ? 'bg-success-bg text-success border border-success'
                       : selectedSeat.status === 'occupied'
-                      ? 'bg-danger-bg text-danger border border-danger-border'
+                      ? 'bg-danger-bg text-danger border border-danger'
                       : selectedSeat.status === 'expiring'
-                      ? 'bg-warning-bg text-warning border border-warning-border'
+                      ? 'bg-warning-bg text-warning border border-warning'
                       : 'bg-surface text-text-secondary border border-border'
                   }`}
                 >

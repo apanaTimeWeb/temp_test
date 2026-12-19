@@ -1,3 +1,5 @@
+// RESPONSIBILITY: Typed API client for manager dashboard reports with Zod validation and safe error codes.
+
 import { MANAGER_DASHBOARD_REPORTS_API } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/config/manager_dashboard_reports.url_config';
 import { managerReportsSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/schemas/ManagerDashboardReportsSchema';
 import type {
@@ -5,24 +7,30 @@ import type {
   ManagerDashboardReportsDateRange,
   ManagerDashboardReportsQueryParams,
 } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
-function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
-  if (!response.success) {
-    throw Object.assign(new Error(response.message || fallbackMessage), {
-      code: response.errorCode,
-      status: response.statusCode,
-      requestId: response.requestId,
-    });
-  }
-  return response.data;
-}
+const HTTP_STATUS = {
+  BAD_GATEWAY: 502,
+} as const;
 
 export class ManagerDashboardReportsContractBlockedError extends Error {
-  readonly code = 'MANAGER_DASHBOARD_REPORTS_API_CONTRACT_BLOCKED';
+  readonly code = 'MANAGER_DASHBOARD_REPORTS_API_CONTRACT_BLOCKED' as const;
+
   constructor() {
-    super('Manager reports cannot be loaded because the authoritative API contract was not supplied.');
+    super('MANAGER_DASHBOARD_REPORTS_API_CONTRACT_BLOCKED');
     this.name = 'ManagerDashboardReportsContractBlockedError';
+  }
+}
+
+export class ManagerDashboardReportsRequestError extends Error {
+  readonly statusCode: number;
+  readonly errorCode: string;
+
+  constructor(statusCode: number, errorCode: string) {
+    super(errorCode);
+    this.name = 'ManagerDashboardReportsRequestError';
+    this.statusCode = statusCode;
+    this.errorCode = errorCode;
   }
 }
 
@@ -40,9 +48,14 @@ export async function fetchManagerReports(
   if (normalized.endDate) params.set('endDate', normalized.endDate);
   if (normalized.branchId) params.set('branchId', normalized.branchId);
 
-  const response = await apiFetch<ApiResponse<unknown>>(`${endpoint}?${params.toString()}`, { method: 'GET' });
-  const data = unwrapManagerApiResponse(response, 'Unable to load manager reports.');
-  const parsed = managerReportsSchema.safeParse(data);
+  const response = await apiFetch<unknown>(`${endpoint}?${params.toString()}`, { method: 'GET' });
+  if (!response.success || !response.data) {
+    throw new ManagerDashboardReportsRequestError(
+      response.success ? HTTP_STATUS.BAD_GATEWAY : response.statusCode,
+      response.success ? 'EMPTY_DATA' : response.errorCode || 'LOAD_FAILED',
+    );
+  }
+  const parsed = managerReportsSchema.safeParse(response.data);
   if (!parsed.success) {
     throw new ManagerDashboardReportsContractBlockedError();
   }

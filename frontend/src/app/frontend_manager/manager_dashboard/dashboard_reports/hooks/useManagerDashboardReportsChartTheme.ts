@@ -1,7 +1,7 @@
 'use client';
-// RESPONSIBILITY: Provide theme-aware chart colors and configuration for ApexCharts conforming to WEB_FRONTEND_UI_UX_DESIGN.md Section 10.
+// RESPONSIBILITY: Provide theme-aware chart tokens read dynamically from globals.css CSS variables for ApexCharts.
 
-import { useEffect,useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export interface ManagerReportsChartTheme {
   isDark: boolean;
@@ -19,58 +19,76 @@ export interface ManagerReportsChartTheme {
   donutSliceColors: string[];
 }
 
-const DARK_THEME: ManagerReportsChartTheme = {
-  isDark: true,
-  primary: '#FACC15',
-  success: '#4ADE80',
-  warning: '#F97316',
-  info: '#38BDF8',
-  secondary: '#94A3B8',
-  danger: '#F87171',
-  grid: '#334155',
-  tooltipBg: '#1E293B',
-  textSecondary: '#A1A1AA',
-  textPrimary: '#FFFFFF',
-  cardBg: '#111111',
-  donutSliceColors: ['#FACC15', '#4ADE80', '#F97316', '#38BDF8', '#94A3B8', '#F87171'],
+function readCssToken(style: CSSStyleDeclaration | null, name: string, fallback: string): string {
+  const value = style?.getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+const DEFAULT_THEME: ManagerReportsChartTheme = {
+  isDark: false,
+  primary: 'var(--chart-primary)',
+  success: 'var(--chart-success)',
+  warning: 'var(--chart-warning)',
+  info: 'var(--chart-info)',
+  secondary: 'var(--chart-secondary)',
+  danger: 'var(--chart-danger)',
+  grid: 'var(--chart-grid)',
+  tooltipBg: 'var(--chart-tooltip-bg)',
+  textSecondary: 'var(--color-text-secondary)',
+  textPrimary: 'var(--color-text-primary)',
+  cardBg: 'var(--chart-surface)',
+  donutSliceColors: [
+    'var(--chart-primary)',
+    'var(--chart-success)',
+    'var(--chart-warning)',
+    'var(--chart-info)',
+    'var(--chart-secondary)',
+    'var(--chart-danger)',
+  ],
 };
 
-const LIGHT_THEME: ManagerReportsChartTheme = {
-  isDark: false,
-  primary: '#EAB308',
-  success: '#16A34A',
-  warning: '#D97706',
-  info: '#0284C7',
-  secondary: '#64748B',
-  danger: '#DC2626',
-  grid: '#E2E8F0',
-  tooltipBg: '#FFFFFF',
-  textSecondary: '#52525B',
-  textPrimary: '#000000',
-  cardBg: '#FFFFFF',
-  donutSliceColors: ['#EAB308', '#16A34A', '#D97706', '#0284C7', '#64748B', '#DC2626'],
-};
+function readActiveChartTheme(): ManagerReportsChartTheme {
+  if (typeof document === 'undefined') return DEFAULT_THEME;
+  const root = document.documentElement;
+  const isDark = root.classList.contains('dark');
+  const style = window.getComputedStyle(root);
+  const primary = readCssToken(style, '--chart-primary', DEFAULT_THEME.primary);
+  const success = readCssToken(style, '--chart-success', DEFAULT_THEME.success);
+  const warning = readCssToken(style, '--chart-warning', DEFAULT_THEME.warning);
+  const info = readCssToken(style, '--chart-info', DEFAULT_THEME.info);
+  const secondary = readCssToken(style, '--chart-secondary', DEFAULT_THEME.secondary);
+  const danger = readCssToken(style, '--chart-danger', DEFAULT_THEME.danger);
+
+  return {
+    isDark,
+    primary,
+    success,
+    warning,
+    info,
+    secondary,
+    danger,
+    grid: readCssToken(style, '--chart-grid', DEFAULT_THEME.grid),
+    tooltipBg: readCssToken(style, '--chart-tooltip-bg', DEFAULT_THEME.tooltipBg),
+    textSecondary: readCssToken(style, '--color-text-secondary', DEFAULT_THEME.textSecondary),
+    textPrimary: readCssToken(style, '--color-text-primary', DEFAULT_THEME.textPrimary),
+    cardBg: readCssToken(style, '--chart-surface', DEFAULT_THEME.cardBg),
+    donutSliceColors: [primary, success, warning, info, secondary, danger],
+  };
+}
 
 export function useManagerDashboardReportsChartTheme(): ManagerReportsChartTheme {
-  const [theme, setTheme] = useState<ManagerReportsChartTheme>(DARK_THEME);
+  const [theme, setTheme] = useState<ManagerReportsChartTheme>(DEFAULT_THEME);
 
   useEffect(() => {
-    const updateTheme = () => {
-      const isLight = document.documentElement.classList.contains('light');
-      setTheme(isLight ? LIGHT_THEME : DARK_THEME);
-    };
-
+    const updateTheme = () => setTheme(readActiveChartTheme());
     updateTheme();
-
-    const observer = new MutationObserver(() => updateTheme());
+    const observer = new MutationObserver(updateTheme);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['class', 'data-theme'],
     });
-
     return () => observer.disconnect();
   }, []);
 
   return theme;
 }
-

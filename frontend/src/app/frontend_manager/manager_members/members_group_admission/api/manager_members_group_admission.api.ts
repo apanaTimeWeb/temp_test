@@ -70,7 +70,8 @@ export async function fetchManagerGroupAdmissionBatches() {
 
 export async function fetchManagerGroupAdmissionOptions(): Promise<GroupAdmissionOptionsPayload> {
   const branchRes = await apiFetch<{ id?: string; branchId?: string }>(MANAGER_MEMBERS_GROUP_ADMISSION_API.BRANCH_INFO);
-  const branchId = branchRes.data?.branchId ?? branchRes.data?.id;
+  const branchData = unwrapManagerApiResponse(branchRes, 'Unable to load branch context.');
+  const branchId = branchData?.branchId ?? branchData?.id;
   const optionsUrl = branchId
     ? `${MANAGER_MEMBERS_GROUP_ADMISSION_API.OPTIONS}?branchId=${encodeURIComponent(branchId)}`
     : MANAGER_MEMBERS_GROUP_ADMISSION_API.OPTIONS;

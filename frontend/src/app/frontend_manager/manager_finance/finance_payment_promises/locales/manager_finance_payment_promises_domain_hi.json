@@ -448,15 +448,38 @@
         "enter_valid_amount": "कृपया मान्य राशि दर्ज करें।",
         "transaction_reference_required": "लेन-देन संदर्भ आवश्यक है।",
         "validation_field_required": "यह फ़ील्ड आवश्यक है।",
-        "confirm_leave_with_unsaved_changes": "تغييرات تحصيل الرسوم غير محفوظة. هل تريد مغادرة الصفحة والتخلص منها؟",
-        "no_records_found": "कोई रिकॉर्ड उपलब्ध नहीं है।"
+        "confirm_leave_with_unsaved_changes": "आपके शुल्क संग्रह में सहेजे न गए परिवर्तन हैं। क्या आप यह पृष्ठ छोड़कर उन्हें हटाना चाहते हैं?",
+        "no_records_found": "कोई रिकॉर्ड उपलब्ध नहीं है।",
+        "confirm_fulfillment_note": "यह डेटाबेस में इस भुगतान वादे को पूर्ण (Paid) के रूप में दर्ज करेगा।",
+        "confirm_mark_paid": "भुगतान पूर्ण चिह्नित करें",
+        "mark_paid_failed_notice": "वादे को भुगतान पूर्ण चिह्नित नहीं किया जा सका।",
+        "whatsapp_opened_for_student": "{name} के लिए WhatsApp रिमाइंडर खोला गया",
+        "whatsapp_invalid_phone": "{name} के लिए कोई मान्य फ़ोन नंबर दर्ज नहीं है।",
+        "whatsapp_popup_blocked": "ब्राउज़र ने WhatsApp पॉपअप रोक दिया। कृपया पॉपअप की अनुमति दें और फिर प्रयास करें।",
+        "whatsapp_no_valid_due_phones": "आज देय छात्रों में कोई मान्य फ़ोन नंबर नहीं मिला।",
+        "whatsapp_due_opened_single": "{name} के लिए WhatsApp खोला गया ({validCount} मान्य में से 1; बिना मान्य फ़ोन के {skippedCount} छोड़े गए)।",
+        "retry_label": "पुनः प्रयास करें",
+        "active_promises_desk": "सक्रिय वादे डेस्क",
+        "exported_promises_csv": "{count} भुगतान वादे CSV में निर्यात किए गए।",
+        "export_csv_label": "CSV निर्यात करें",
+        "print_promises_notice": "भुगतान वादों की सारांश रिपोर्ट प्रिंटर / PDF के लिए भेजी गई।",
+        "print_pdf_label": "प्रिंट / PDF",
+        "record_payment_promise": "भुगतान वादा दर्ज करें",
+        "promises_loaded_status": "{count} भुगतान वादे लोड किए गए।",
+        "clear_search_label": "खोज साफ़ करें",
+        "reset_filters_label": "रीसेट",
+        "no_phone_recorded": "{name} के लिए कोई फ़ोन नंबर दर्ज नहीं है।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
         "GENERIC_BODY": "अप्रत्याशित त्रुटि आई। कृपया फिर से प्रयास करें।",
         "RETRY": "पुनः प्रयास करें",
         "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।",
-        "MODULE_ERROR_TITLE": "वित्त मॉड्यूल में त्रुटि"
+        "MODULE_ERROR_TITLE": "वित्त मॉड्यूल में त्रुटि",
+        "LOAD_FAILED": "भुगतान वादे लोड नहीं किए जा सके। कृपया पुनः प्रयास करें।",
+        "CREATE_FAILED": "भुगतान वादा दर्ज नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+        "UPDATE_FAILED": "भुगतान वादा अपडेट नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+        "MARK_PAID_FAILED": "भुगतान वादे को पूर्ण चिह्नित नहीं किया जा सका। कृपया पुनः प्रयास करें।"
       }
     }
   }

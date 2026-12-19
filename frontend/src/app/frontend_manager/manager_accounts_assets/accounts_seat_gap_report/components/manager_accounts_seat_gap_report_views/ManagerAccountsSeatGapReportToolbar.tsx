@@ -1,7 +1,9 @@
 'use client';
-
+// RESPONSIBILITY: Shift filter tabs, debounced search input, status/floor selects, and reset control.
 import '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css';
-import { Clock,Moon,RotateCcw,Search,Sun,Sunrise,X } from 'lucide-react';
+import { MANAGER_SEAT_GAP_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/constants/ManagerAccountsSeatGapReportConstants';
+import { Clock, Moon, RotateCcw, Search, Sun, Sunrise, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ManagerAccountsSeatGapReportToolbarProps {
   shiftFilter: string;
@@ -13,12 +15,7 @@ interface ManagerAccountsSeatGapReportToolbarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   floors: string[];
-  counts: {
-    all: number;
-    morning: number;
-    afternoon: number;
-    night: number;
-  };
+  counts: { all: number; morning: number; afternoon: number; night: number };
   onResetFilters: () => void;
 }
 
@@ -35,24 +32,20 @@ export function ManagerAccountsSeatGapReportToolbar({
   counts,
   onResetFilters,
 }: ManagerAccountsSeatGapReportToolbarProps) {
-  const isFiltered =
-    shiftFilter !== 'all' ||
-    statusFilter !== 'all' ||
-    floorFilter !== 'all' ||
-    searchQuery.trim() !== '';
+  const tUi = useTranslations('manager.manager_seat_gap_report.ui');
+  const isFiltered = shiftFilter !== 'all' || statusFilter !== 'all' || floorFilter !== 'all' || searchQuery.trim() !== '';
 
   const shiftTabs = [
-    { id: 'all', label: 'All Shifts', count: counts.all, icon: Clock, activeClass: 'sgr-pill-indigo-active' },
-    { id: 'Morning', label: 'Morning', count: counts.morning, icon: Sunrise, activeClass: 'sgr-pill-emerald-active' },
-    { id: 'Afternoon', label: 'Afternoon', count: counts.afternoon, icon: Sun, activeClass: 'sgr-pill-amber-active' },
-    { id: 'Night', label: 'Night', count: counts.night, icon: Moon, activeClass: 'sgr-pill-purple-active' },
+    { id: 'all', label: tUi('all_shifts'), count: counts.all, icon: Clock, activeClass: 'sgr-pill-indigo-active' },
+    { id: 'Morning', label: tUi('morning'), count: counts.morning, icon: Sunrise, activeClass: 'sgr-pill-emerald-active' },
+    { id: 'Afternoon', label: tUi('afternoon'), count: counts.afternoon, icon: Sun, activeClass: 'sgr-pill-amber-active' },
+    { id: 'Night', label: tUi('night'), count: counts.night, icon: Moon, activeClass: 'sgr-pill-purple-active' },
   ];
 
   return (
-    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
-      {/* Top Row: Segmented Shift Pills with Glowing Color Halo */}
+    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" role="group" aria-label={tUi('shift')}>
           {shiftTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = shiftFilter === tab.id;
@@ -60,24 +53,17 @@ export function ManagerAccountsSeatGapReportToolbar({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onShiftChange(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? `${tab.activeClass} border shadow-sm`
+                    ? `${tab.activeClass} border font-bold`
                     : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
-                <Icon size={14} className="shrink-0" />
+                <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
-                <span
-                  className={`text-micro px-1.5 py-0.5 rounded-full font-bold motion-safe:transition-colors ${
-                    isActive
-                      ? tab.id === 'Afternoon'
-                        ? 'bg-card text-warning-text'
-                        : 'bg-card text-text-secondary dark:text-on-primary'
-                      : 'bg-surface-highlight text-text-secondary'
-                  }`}
-                >
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold bg-card text-text-primary border border-border">
                   {tab.count}
                 </span>
               </button>
@@ -89,66 +75,60 @@ export function ManagerAccountsSeatGapReportToolbar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="self-end sm:self-auto inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer"
-            title="Reset all active filters"
+            className="self-start sm:self-auto inline-flex min-h-11 items-center gap-1.5 text-xs text-text-secondary hover:text-danger-text hover:bg-danger-bg px-3 py-2 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <RotateCcw size={12} />
-            <span>Reset Filters</span>
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('reset_filters')}</span>
           </button>
         )}
       </div>
 
-      {/* Bottom Row: Search and Secondary Filters */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        {/* Search Input with non-overlapping padding and clear button */}
         <div className="relative flex-1 flex items-center">
-          <input maxLength={100}
+          <Search size={18} strokeWidth={2} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" aria-hidden="true" />
+          <input
+            maxLength={MANAGER_SEAT_GAP_LIMITS.SEARCH_MAX}
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search seat number, floor, or shift..."
-            className="w-full text-xs rounded-xl bg-card border border-border py-2 !pl-10 !pr-9 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary motion-safe:transition-all"
-          />
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            aria-label={tUi('search_placeholder')}
+            placeholder={tUi('search_placeholder')}
+            className="w-full min-h-11 text-xs rounded-xl bg-input border border-border py-2 pl-11 pr-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors z-10"
-              title="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              aria-label={tUi('clear_search')}
+              title={tUi('clear_search')}
             >
-              <X size={14} />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Status Filter & Floor Filter */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
           <select
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary cursor-pointer w-full sm:w-auto"
-            aria-label="Filter by condition status"
+            className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto"
+            aria-label={tUi('filter_by_status_aria')}
           >
-            <option value="all">All Statuses</option>
-            <option value="vacant">Vacant Seats</option>
-            <option value="maintenance">Under Maintenance</option>
+            <option value="all">{tUi('all_statuses')}</option>
+            <option value="vacant">{tUi('vacant_seats')}</option>
+            <option value="maintenance">{tUi('under_maintenance')}</option>
           </select>
 
           <select
             value={floorFilter}
             onChange={(e) => onFloorChange(e.target.value)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary cursor-pointer w-full sm:w-auto"
-            aria-label="Filter by floor"
+            className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto"
+            aria-label={tUi('filter_by_floor_aria')}
           >
-            <option value="all">All Floors</option>
-            {floors.map((f) => (
-              <option key={f} value={f}>
-                {f.toLowerCase().includes('floor') ? f : `${f} Floor`}
-              </option>
+            <option value="all">{tUi('all_floors')}</option>
+            {floors.filter(Boolean).map((f) => (
+              <option key={f} value={f}>{f}</option>
             ))}
           </select>
         </div>

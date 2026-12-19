@@ -11,20 +11,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/api')>();
-  return {
-    ...actual,
-    apiFetch: vi.fn(),
-  };
+  return { ...actual, apiFetch: vi.fn() };
 });
 
 const mockApiFetch = vi.mocked(apiModule.apiFetch) as unknown as ReturnType<typeof vi.fn>;
 
 describe('manager_accounts_seat_gap_report.api contracts', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+  beforeEach(() => { vi.clearAllMocks(); });
 
-  it('validates seat gap rows via Zod schema', async () => {
+  it('validates seat gap rows via Zod schema and clamps limit <= 100', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
@@ -32,7 +27,11 @@ describe('manager_accounts_seat_gap_report.api contracts', () => {
       data: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_SCENARIOS.populated,
     });
 
-    const res = await fetchManagerSeatGapReport();
+    const res = await fetchManagerSeatGapReport({ limit: 500 });
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      `${MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.LIST}?limit=100`,
+      { method: 'GET' },
+    );
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data[0].seatNo).toBe('A-12');
@@ -40,31 +39,54 @@ describe('manager_accounts_seat_gap_report.api contracts', () => {
     }
   });
 
-  it('returns invalidContractResponse when payload fails Zod validation', async () => {
-    mockApiFetch.mockResolvedValueOnce({
-      success: true,
-      message: 'OK',
-      requestId: 'req-bad',
-      data: { bad: true },
-    });
+  it('returns INVALID_RESPONSE_SCHEMA when payload fails Zod validation', async () => {
+    mockApiFetch.mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'req-bad', data: { bad: true } });
+    const res = await fetchManagerSeatGapReport();
+    expect(res.success).toBe(false);
+    if (!res.success) expect(res.errorCode).toBe('INVALID_RESPONSE_SCHEMA');
+  });
 
+  it('normalizes thrown ApiResponseError using real host signature', async () => {
+    mockApiFetch.mockRejectedValueOnce(
+      new apiModule.ApiResponseError('Unauthorized', {
+        errorCode: 'UNAUTHORIZED',
+        statusCode: 401,
+        requestId: 'req-401',
+      }),
+    );
     const res = await fetchManagerSeatGapReport();
     expect(res.success).toBe(false);
     if (!res.success) {
-      expect(res.errorCode).toBe('INVALID_RESPONSE_SCHEMA');
+      expect(res.statusCode).toBe(401);
+      expect(res.errorCode).toBe('UNAUTHORIZED');
     }
   });
 
-  it('normalizes enquiries and CSV export payloads', async () => {
+  it('normalizes enquiries without inventing defaults and validates CSV export payloads', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
       requestId: 'req-2',
-      data: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_SCENARIOS.enquiries,
+      data: [
+        {
+          id: 'lead-nulls',
+          name: null,
+          phone: null,
+          preferredShift: null,
+          preferredFloor: null,
+          budget: null,
+          status: 'FOLLOW_UP',
+          enquiryDate: null,
+          createdAt: '2026-04-12T10:00:00Z',
+        },
+      ],
     });
     const leads = await fetchManagerSeatGapEnquiries();
     expect(leads.success).toBe(true);
     if (leads.success) {
+      expect(leads.data[0].name).toBe('');
+      expect(leads.data[0].preferredShift).toBe('');
+      expect(leads.data[0].inquiryDate).toBe('2026-04-12');
       expect(leads.data[0].intent).toBe('Hot');
     }
 
@@ -76,35 +98,10 @@ describe('manager_accounts_seat_gap_report.api contracts', () => {
     });
     const csv = await exportManagerSeatGapReport();
     expect(csv.success).toBe(true);
-    if (csv.success) {
-      expect(csv.data.filename).toBe('seat-gap.csv');
-    }
+    if (csv.success) expect(csv.data.filename).toBe('seat-gap.csv');
   });
 
-  it('normalizes null enquiryDate and forwards PATCH idempotencyKey on status toggle', async () => {
-    mockApiFetch.mockResolvedValueOnce({
-      success: true,
-      message: 'OK',
-      requestId: 'req-4',
-      data: [
-        {
-          id: 'lead-null-date',
-          name: 'Kiran Rao',
-          phone: null,
-          preferredShift: null,
-          status: 'FOLLOW_UP',
-          enquiryDate: null,
-          createdAt: '2026-04-12T10:00:00Z',
-        },
-      ],
-    });
-    const leads = await fetchManagerSeatGapEnquiries();
-    expect(leads.success).toBe(true);
-    if (leads.success) {
-      expect(leads.data[0].inquiryDate).toBe('2026-04-12');
-      expect(leads.data[0].intent).toBe('Hot');
-    }
-
+  it('forwards PATCH idempotencyKey on status toggle', async () => {
     const rowId = '550e8400-e29b-41d4-a716-446655440099';
     mockApiFetch.mockResolvedValueOnce({
       success: true,
@@ -116,10 +113,7 @@ describe('manager_accounts_seat_gap_report.api contracts', () => {
     expect(updated.success).toBe(true);
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.UPDATE_STATUS(rowId),
-      expect.objectContaining({
-        method: 'PATCH',
-        idempotencyKey: 'idem-seat-gap-1',
-      }),
+      expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-seat-gap-1' }),
     );
   });
 });

@@ -71,15 +71,15 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
 
   const downloadTemplate = () => {
     const headers = ['Name', 'Phone', 'Email', 'Plan', 'Shift'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
-    const sampleRow1 = ['Rahul Sharma', '9876543210', 'rahul@example.com', `Pro Monthly (${formatGroupAdmissionInr(1500)}/mo)`, 'Morning (06:00 AM – 02:00 PM)'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
-    const sampleRow2 = ['Priya Verma', '9876543211', 'priya@example.com', `Basic Monthly (${formatGroupAdmissionInr(1000)}/mo)`, 'Evening (02:00 PM – 10:00 PM)'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
-    const csv = `${headers}\n${sampleRow1}\n${sampleRow2}\n`;
+    const sampleRow1 = ['Student One', '9000000001', 'student1@example.invalid', `Pro Monthly (${formatGroupAdmissionInr(1500)}/mo)`, 'Morning (06:00 AM – 02:00 PM)'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
+    const sampleRow2 = ['Student Two', '9000000002', 'student2@example.invalid', `Basic Monthly (${formatGroupAdmissionInr(1000)}/mo)`, 'Evening (02:00 PM – 10:00 PM)'].map(sanitizeManagerGroupAdmissionCsvCell).join(',');
+    const csv = `\uFEFF${headers}\n${sampleRow1}\n${sampleRow2}\n`;
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'student-group-admission-template.csv';
+    anchor.download = 'manager_group_admission_template.csv';
     anchor.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast.success('Sample CSV template downloaded successfully.', { id: 'group-csv-template' });
   };
 
@@ -105,9 +105,9 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
       data-route-id={_routeQuery.id}
     >
       {isError && (
-        <div role="alert" className="mb-4 p-3 rounded-xl border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
+        <div role="alert" className="mb-4 p-3 rounded-xl border border-danger bg-danger-bg text-danger-text flex items-center justify-between gap-3 text-xs">
           <span>{error || 'Unable to load group admission data from server.'}</span>
-          <button type="button" onClick={() => void refreshBatches()} className="mgr-btn-ghost mgr-btn-sm">
+          <button type="button" onClick={() => void refreshBatches()} className="mgr-btn-ghost mgr-btn-sm min-h-11">
             Retry
           </button>
         </div>
@@ -121,11 +121,11 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
           <p className="mgr-page-subtitle">Batch admission for study groups, coaching batches, and institution groups with special group pricing.</p>
         </div>
         <div className="mgr-page-actions flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
-          <button type="button" className="mgr-btn-ghost flex items-center justify-center gap-2 flex-1 sm:flex-initial" onClick={downloadTemplate}>
-            <Download size={16} className="text-primary shrink-0" />
+          <button type="button" className="mgr-btn-ghost min-h-11 flex items-center justify-center gap-2 flex-1 sm:flex-initial" onClick={downloadTemplate}>
+            <Download size={16} className="text-primary-text shrink-0" />
             <span>{tManagerUi('download_csv_template')}</span>
           </button>
-          <button type="button" onClick={() => setShowManualModal(true)} className="mgr-btn-primary flex items-center justify-center gap-2 flex-1 sm:flex-initial">
+          <button type="button" onClick={() => setShowManualModal(true)} className="mgr-btn-primary min-h-11 flex items-center justify-center gap-2 flex-1 sm:flex-initial">
             <Plus size={16} className="text-on-primary shrink-0" />
             <span>New Group Admission</span>
           </button>
@@ -136,14 +136,14 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* Bulk Upload Card */}
         <div className="mgr-card p-4 sm:p-6 flex flex-col items-center justify-center text-center gap-4 border-dashed border-2 border-primary bg-floating hover:border-primary motion-safe:transition-all">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary-subtle flex items-center justify-center text-primary mb-1">
-            <Upload size={28} className="text-primary" />
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary-subtle flex items-center justify-center text-primary-text mb-1">
+            <Upload size={28} className="text-primary-text" />
           </div>
           <div>
-            <h3 className="text-primary font-bold text-base sm:text-lg mb-1">{tManagerUi('bulk_upload_excel_csv')}</h3>
+            <h3 className="text-primary-text font-bold text-base sm:text-lg mb-1">{tManagerUi('bulk_upload_excel_csv')}</h3>
             <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Upload bulk student records in CSV or Excel format to register multiple candidates at once.</p>
           </div>
-          <button type="button" onClick={() => setShowBulkModal(true)} className="mgr-btn-primary mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
+          <button type="button" onClick={() => setShowBulkModal(true)} className="mgr-btn-primary min-h-11 mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
             <FileSpreadsheet size={16} className="text-on-primary shrink-0" />
             <span>Upload CSV File</span>
           </button>
@@ -151,14 +151,14 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
 
         {/* Manual Group Entry Card */}
         <div className="mgr-card p-4 sm:p-6 flex flex-col items-center justify-center text-center gap-4 border-dashed border-2 border-border bg-floating hover:border-success motion-safe:transition-all">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-success-bg flex items-center justify-center text-success mb-1">
-            <Users2 size={28} className="text-success" />
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-success-bg flex items-center justify-center text-success-text mb-1">
+            <Users2 size={28} className="text-success-text" />
           </div>
           <div>
-            <h3 className="text-primary font-bold text-base sm:text-lg mb-1">{tManagerUi('manual_group_entry')}</h3>
+            <h3 className="text-primary-text font-bold text-base sm:text-lg mb-1">{tManagerUi('manual_group_entry')}</h3>
             <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Enter student details manually in an interactive batch spreadsheet and register together.</p>
           </div>
-          <button type="button" onClick={() => setShowManualModal(true)} className="mgr-btn-primary mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
+          <button type="button" onClick={() => setShowManualModal(true)} className="mgr-btn-primary min-h-11 mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
             <Plus size={16} className="text-on-primary shrink-0" />
             <span>Start Manual Entry</span>
           </button>

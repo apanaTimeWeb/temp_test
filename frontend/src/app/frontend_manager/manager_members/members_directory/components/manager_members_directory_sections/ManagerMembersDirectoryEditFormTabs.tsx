@@ -123,7 +123,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-xs font-semibold text-text-secondary">Shift Timing (Select Multiple Shifts) *</label>
-            <span className="text-micro text-info font-medium">{formData.shift ? 'Multi-Shift Active' : 'Select at least 1 shift'}</span>
+            <span className="text-xs text-info font-medium">{formData.shift ? 'Multi-Shift Active' : 'Select at least 1 shift'}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {SHIFT_OPTIONS.map((shift) => {
@@ -135,7 +135,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
                   onClick={() => toggleShift(shift.id)}
                   aria-pressed={isSelected}
                   className={`p-2.5 rounded-xl border text-left flex items-center justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none cursor-pointer ${
-                    isSelected ? 'border-primary bg-primary-subtle shadow-xs ring-1 ring-focus-ring text-primary' : 'border-border bg-card hover:bg-surface-hover text-text-secondary'
+                    isSelected ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring text-primary' : 'border-border bg-card hover:bg-surface-hover text-text-secondary'
                   }`}
                 >
                   <div>
@@ -143,9 +143,9 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
                       {isSelected ? <Check size={13} className="text-primary" /> : null}
                       {shift.label}
                     </p>
-                    <p className="text-micro text-text-secondary mt-0.5">{shift.hours}</p>
+                    <p className="text-xs text-text-secondary mt-0.5">{shift.hours}</p>
                   </div>
-                  <span className={`text-micro font-semibold px-2 py-0.5 rounded-full ${isSelected ? 'bg-primary text-on-primary' : 'bg-surface border border-border'}`}>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isSelected ? 'bg-primary text-on-primary' : 'bg-surface border border-border'}`}>
                     {shift.badge}
                   </span>
                 </button>
@@ -153,7 +153,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
             })}
           </div>
           {formData.shift && (
-            <p className="text-micro text-text-secondary mt-1.5 bg-surface-highlight p-2 rounded-lg border border-border font-mono">
+            <p className="text-xs text-text-secondary mt-1.5 bg-surface-highlight p-2 rounded-lg border border-border font-mono">
               Selected: <span className="font-semibold text-primary">{formData.shift}</span>
             </p>
           )}

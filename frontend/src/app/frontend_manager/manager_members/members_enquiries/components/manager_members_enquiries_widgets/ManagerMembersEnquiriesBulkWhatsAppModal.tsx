@@ -81,15 +81,15 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="bulk-whatsapp-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="fixed inset-0 bg-overlay backdrop-blur-xs" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 bg-card border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
+      <div className="fixed inset-0 bg-page/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
         {/* Header */}
-        <div className="px-6 py-4 bg-success text-on-primary flex items-center justify-between">
+        <div className="px-6 py-4 bg-success text-on-success flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-surface-highlight text-text-primary flex items-center justify-center font-bold">
-              <MessageCircle size={22} className="text-success" />
+              <MessageCircle size={22} className="text-success-text" aria-hidden="true" />
             </div>
             <div>
               <h2 id="bulk-whatsapp-modal-title" className="font-extrabold text-base sm:text-lg leading-tight">
@@ -136,7 +136,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
                   key={tmpl.id}
                   type="button"
                   onClick={() => setTemplate(tmpl.text)}
-                  className="px-2 py-0.5 rounded-md border border-border bg-card hover:border-primary text-micro font-semibold text-text-primary motion-safe:transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-md border border-border bg-card hover:border-primary text-xs font-semibold text-text-primary motion-safe:transition-colors cursor-pointer"
                 >
                   {tmpl.label}
                 </button>
@@ -149,7 +149,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
             rows={3}
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
-            className="w-full p-3 text-xs sm:text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-card text-text-primary resize-none leading-relaxed"
+            className="w-full p-3 text-xs sm:text-sm border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-focus-ring bg-card text-text-primary resize-none leading-relaxed"
             placeholder="Type your WhatsApp message..."
           />
         </div>
@@ -182,7 +182,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={handleResetProgress}
-                className="text-micro text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer"
+                className="text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer"
                 title="Reset queue checklist"
               >
                 <RotateCcw size={11} />
@@ -227,13 +227,13 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={handleAllDone}
-                className="px-5 py-2 text-xs font-extrabold rounded-xl bg-success hover:opacity-90 text-on-primary flex items-center gap-1.5 shadow-xs motion-safe:transition-transform active:scale-95 cursor-pointer"
+                className="min-h-11 px-5 py-2 text-xs font-extrabold rounded-xl bg-success hover:opacity-90 text-on-success flex items-center gap-1.5 shadow-sm motion-safe:transition-transform active:scale-95 cursor-pointer"
               >
                 <CheckCircle size={15} />
                 <span>All Done & Clear Selection</span>
               </button>
             ) : (
-              <p className="text-micro text-text-secondary">
+              <p className="text-xs text-text-secondary">
                 Click each lead above to launch their WhatsApp chat.
               </p>
             )}

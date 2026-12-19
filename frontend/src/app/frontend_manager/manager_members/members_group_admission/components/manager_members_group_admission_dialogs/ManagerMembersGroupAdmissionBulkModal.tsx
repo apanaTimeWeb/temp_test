@@ -2,7 +2,7 @@
 import type { GroupStudentEntry as ManualGroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
 import { autoAllocateAdjacentSeats } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { Armchair, CheckCircle2, FileSpreadsheet, Upload, Users, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface BulkParsedCsvRow {
@@ -31,6 +31,20 @@ export function ManagerMembersGroupAdmissionBulkModal({
   const [parsedRows, setParsedRows] = useState<BulkParsedCsvRow[]>([]);
   const [batchName, setBatchName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      openerRef.current?.focus();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -139,13 +153,13 @@ export function ManagerMembersGroupAdmissionBulkModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="bulk-upload-title">
-      <div className="w-full max-w-2xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-dialog space-y-4 sm:space-y-5 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="bulk-upload-title">
+      <div className="w-full max-w-2xl rounded-2xl border border-border bg-overlay p-4 sm:p-6 shadow-dialog space-y-4 sm:space-y-5 max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
-          <h2 id="bulk-upload-title" className="text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
-            <FileSpreadsheet size={20} className="text-primary shrink-0" /> Bulk Group CSV Import
+          <h2 id="bulk-upload-title" className="text-lg sm:text-xl font-bold text-primary-text flex items-center gap-2">
+            <FileSpreadsheet size={20} className="text-primary-text shrink-0" /> Bulk Group CSV Import
           </h2>
-          <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded">
+          <button type="button" onClick={onClose} aria-label="Close modal" className="min-h-11 min-w-11 flex items-center justify-center text-text-secondary hover:text-primary-text p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <X size={20} />
           </button>
         </div>
@@ -205,7 +219,7 @@ export function ManagerMembersGroupAdmissionBulkModal({
                       <td className="p-2 font-mono text-primary font-bold flex items-center gap-1.5">
                         <Armchair size={13} className="text-primary" />
                         <span>{row.seat || `S-${String(idx + 1).padStart(2, '0')}`}</span>
-                        {idx > 0 && <span className="text-micro text-success font-sans font-normal">(Adjacent)</span>}
+                        {idx > 0 && <span className="text-xs text-success-text font-sans font-normal">(Adjacent)</span>}
                       </td>
                     </tr>
                   ))}
@@ -216,14 +230,14 @@ export function ManagerMembersGroupAdmissionBulkModal({
         )}
 
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 pt-3 border-t border-border shrink-0">
-          <button type="button" onClick={onClose} className="mgr-btn-ghost text-xs py-2 px-3">
+          <button type="button" onClick={onClose} className="mgr-btn-ghost min-h-11 text-xs py-2 px-3">
             Cancel
           </button>
           <button
             type="button"
             onClick={confirmBulkUpload}
             disabled={parsedRows.length === 0 || isSubmitting}
-            className="mgr-btn-primary flex items-center justify-center gap-2 text-xs py-2 px-3 disabled:opacity-50"
+            className="mgr-btn-primary min-h-11 flex items-center justify-center gap-2 text-xs py-2 px-3 disabled:opacity-50"
           >
             <CheckCircle2 size={16} /> Confirm & Import {parsedRows.length > 0 ? `(${parsedRows.length})` : ''}
           </button>

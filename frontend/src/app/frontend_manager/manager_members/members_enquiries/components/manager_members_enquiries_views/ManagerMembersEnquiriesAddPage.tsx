@@ -59,8 +59,8 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
         ...(values.notes?.trim() ? { notes: values.notes.trim() } : {}),
       });
       router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST);
-    } catch (err) {
-      setDraftFeedback(err instanceof Error ? err.message : tManagerUi('crm_mutations_unavailable_host_contract'));
+    } catch {
+      setDraftFeedback(tManagerUi('crm_mutations_unavailable_host_contract'));
     }
   });
   const handleClose = () => {
@@ -72,11 +72,11 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   useManagerEnquiriesDialogFocus(dialogRef, handleClose);
 
   return <>
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4" onClick={handleClose}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onClick={handleClose}>
       <div
         ref={dialogRef as unknown as React.RefObject<HTMLDivElement>}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-dialog space-y-4 max-h-[90vh] flex flex-col pointer-events-auto"
+        className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-6 shadow-dialog space-y-4 max-h-[90vh] flex flex-col pointer-events-auto"
         role="dialog"
         aria-labelledby="crm-new-enquiry-title"
         aria-modal="true"
@@ -98,7 +98,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             <X size={18} />
           </button>
         </div>
-        {draftFeedback && <p className="crm-contract-warning text-xs p-2.5 rounded-xl bg-warning-bg border border-warning text-warning" role="status" aria-live="polite" data-testid="manager-crm-create-draft-feedback">{draftFeedback}</p>}
+        {draftFeedback && <p className="crm-contract-warning text-xs p-2.5 rounded-xl bg-warning-bg border border-warning text-warning-text" role="status" aria-live="polite" data-testid="manager-crm-create-draft-feedback">{draftFeedback}</p>}
         <form onSubmit={onValidateDraft} noValidate className="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
           <div className="space-y-3">
             <div className="crm-field">

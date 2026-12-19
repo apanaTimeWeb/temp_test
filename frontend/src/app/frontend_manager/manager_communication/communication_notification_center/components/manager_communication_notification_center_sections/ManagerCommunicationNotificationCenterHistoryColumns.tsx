@@ -1,13 +1,16 @@
 'use client';
+// RESPONSIBILITY: Localized table column definitions for notification history rows with semantic badges and 44px actions.
 
 import type {
+  ManagerCommunicationNotificationCenterNotificationHistoryRow,
   NativeCellParams,
   NativeColumn,
-} from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_table_parts/ManagerCommunicationNotificationCenterNativeTable';
-import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import { displayValue } from '@/lib/display_value';
 import { AlertCircle, CheckCheck, Clock, Eye, Mail, MessageSquare, RotateCcw, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useMemo } from 'react';
+import type React from 'react';
+import { useMemo } from 'react';
 
 export function useNotificationHistoryColumns({
   onInspectRow,
@@ -16,29 +19,27 @@ export function useNotificationHistoryColumns({
   onInspectRow: (row: ManagerCommunicationNotificationCenterNotificationHistoryRow) => void;
   onResend: (row: ManagerCommunicationNotificationCenterNotificationHistoryRow, e?: React.MouseEvent) => void;
 }): NativeColumn[] {
-  const tManagerUi = useTranslations('manager.manager_notification_center.ui');
+  const tUi = useTranslations('manager.manager_notification_center.ui');
 
   return useMemo(() => {
     const typeLabels: Record<string, string> = {
-      'Due reminder': tManagerUi('due_reminder'),
-      'Overdue reminder': tManagerUi('overdue_reminder'),
-      'Reservation ready': tManagerUi('reservation_ready'),
-      'Membership expiry reminder': tManagerUi('membership_expiry_reminder'),
-      'Manual member notification': tManagerUi('manual_member_notification'),
-      Announcement: tManagerUi('tab_announcements'),
+      'Due reminder': tUi('due_reminder'),
+      'Overdue reminder': tUi('overdue_reminder'),
+      'Reservation ready': tUi('reservation_ready'),
+      'Membership expiry reminder': tUi('membership_expiry_reminder'),
+      'Manual member notification': tUi('manual_member_notification'),
+      Announcement: tUi('tab_announcements'),
     };
 
     return [
       {
         field: 'recipient',
-        headerName: tManagerUi('recipient'),
-        flex: 2,
-        minWidth: 160,
+        headerName: tUi('recipient'),
         cellRenderer: (p: NativeCellParams) => {
-          const name = String(p.value ?? '—');
+          const name = displayValue(p.value);
           return (
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-full bg-primary-subtle text-text-primary font-bold text-xs flex items-center justify-center border border-border shrink-0">
+              <div className="w-7 h-7 rounded-full bg-surface text-text-primary font-bold text-xs flex items-center justify-center border border-border shrink-0">
                 {name.charAt(0).toUpperCase()}
               </div>
               <span className="text-xs sm:text-sm font-bold text-text-primary truncate">{name}</span>
@@ -48,76 +49,71 @@ export function useNotificationHistoryColumns({
       },
       {
         field: 'type',
-        headerName: tManagerUi('message_type'),
-        flex: 1.8,
-        minWidth: 150,
+        headerName: tUi('message_type'),
         cellRenderer: (p: NativeCellParams) => (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-highlight border border-border text-text-secondary">
-            {typeLabels[String(p.value)] ?? p.value}
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface border border-border text-text-secondary">
+            {typeLabels[String(p.value)] ?? displayValue(p.value)}
           </span>
         ),
       },
       {
         field: 'channel',
-        headerName: tManagerUi('channel'),
-        width: 125,
+        headerName: tUi('channel'),
         cellRenderer: (p: NativeCellParams) => {
           if (p.value === 'Email') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info border border-info">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-info">
                 <Mail size={12} aria-hidden="true" />
-                <span>{tManagerUi('email')}</span>
+                <span>{tUi('email')}</span>
               </span>
             );
           }
           if (p.value === 'SMS') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
                 <MessageSquare size={12} aria-hidden="true" />
-                <span>{tManagerUi('sms')}</span>
+                <span>{tUi('sms')}</span>
               </span>
             );
           }
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
               <Smartphone size={12} aria-hidden="true" />
-              <span>{tManagerUi('whatsapp')}</span>
+              <span>{tUi('whatsapp')}</span>
             </span>
           );
         },
       },
       {
         field: 'date',
-        headerName: tManagerUi('date'),
-        width: 150,
+        headerName: tUi('date'),
         cellRenderer: (p: NativeCellParams) => (
           <div className="flex items-center gap-1.5 text-xs text-text-secondary font-mono">
-            <Clock size={12} className="opacity-70 shrink-0" />
-            <span>{String(p.value ?? '—')}</span>
+            <Clock size={12} className="opacity-70 shrink-0" aria-hidden="true" />
+            <span>{displayValue(p.value)}</span>
           </div>
         ),
       },
       {
         field: 'status',
-        headerName: tManagerUi('status'),
-        width: 120,
+        headerName: tUi('status'),
         cellRenderer: (p: NativeCellParams) =>
           p.value === 'Delivered' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
-              <CheckCheck size={12} />
-              <span>Delivered</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+              <CheckCheck size={12} aria-hidden="true" />
+              <span>{tUi('delivered')}</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger">
-              <AlertCircle size={12} />
-              <span>Failed</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
+              <AlertCircle size={12} aria-hidden="true" />
+              <span>{tUi('failed')}</span>
             </span>
           ),
       },
       {
-        field: 'actions' as keyof ManagerCommunicationNotificationCenterNotificationHistoryRow,
-        headerName: 'Actions',
-        width: 130,
+        field: 'actions',
+        headerName: tUi('actions'),
+        sortable: false,
         cellRenderer: (p: NativeCellParams) => {
           const row = p.data as ManagerCommunicationNotificationCenterNotificationHistoryRow;
           return (
@@ -128,25 +124,25 @@ export function useNotificationHistoryColumns({
                   e.stopPropagation();
                   onInspectRow(row);
                 }}
-                className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-                title="View notification details"
-                aria-label="View details"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                title={tUi('view_details_title')}
+                aria-label={tUi('view_details_aria')}
               >
-                <Eye size={13} />
+                <Eye size={15} aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={(e) => onResend(row, e)}
-                className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-primary hover:bg-primary-soft motion-safe:transition-colors cursor-pointer"
-                title="Resend this message"
-                aria-label="Resend notification"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                title={tUi('resend_title')}
+                aria-label={tUi('resend_aria')}
               >
-                <RotateCcw size={13} />
+                <RotateCcw size={15} aria-hidden="true" />
               </button>
             </div>
           );
         },
       },
     ];
-  }, [onInspectRow, onResend, tManagerUi]);
+  }, [onInspectRow, onResend, tUi]);
 }

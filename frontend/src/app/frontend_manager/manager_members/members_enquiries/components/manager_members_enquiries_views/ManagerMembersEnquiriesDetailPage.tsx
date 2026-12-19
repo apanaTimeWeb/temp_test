@@ -3,7 +3,7 @@ import { useLocale,useTranslations } from 'next-intl';
 
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
-import { ButtonLoader,LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ArrowLeft, Loader2, XCircle } from 'lucide-react';
 import { useManagerMembersEnquiriesDetail } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import { ManagerMembersEnquiriesFollowUpFormPanel } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_forms/ManagerMembersEnquiriesFollowUpFormPanel';
 import { ManagerMembersEnquiriesActivityTimeline } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_sections/ManagerMembersEnquiriesActivityTimeline';
@@ -18,7 +18,6 @@ import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manage
 import { getManagerEnquiriesDemoPassWhatsAppUrl,getManagerEnquiriesLocalDateInputMinimum,getManagerEnquiriesLocationWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { readBrowserSessionStorageItem, writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft,XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -65,11 +64,11 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   if (enquiryQuery.isPending) {
     return (
       <div className="crm-page crm-empty-state flex items-center justify-center p-16" role="status">
-        <LibraryLoader size="md" icon="search" variant="breath" />
+        <Loader2 size={28} className="text-primary-text motion-safe:animate-spin" aria-hidden="true" />
       </div>
     );
   }
-  if (enquiryQuery.isError) return <div className="crm-page crm-empty-state crm-not-found" role="alert"><XCircle size={40} className="crm-empty-icon" /><p className="crm-empty-title">{tManagerUi('unable_to_load_enquiry')}</p><p className="crm-empty-sub">{tManagerUi('the_enquiry_could_not_be_loaded_for_id')}{id}.</p><button type="button" className="crm-btn-primary crm-mt-12 inline-flex items-center gap-1.5" onClick={() => { void enquiryQuery.refetch(); }} disabled={enquiryQuery.isFetching}>{enquiryQuery.isFetching ? <ButtonLoader icon="search" /> : null}<span>{enquiryQuery.isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button><button type="button" className="crm-btn-ghost crm-mt-12" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)}><ArrowLeft size={15} />{tManagerUi('back_to_pipeline')}</button></div>;
+  if (enquiryQuery.isError) return <div className="crm-page crm-empty-state crm-not-found" role="alert"><XCircle size={40} className="crm-empty-icon" /><p className="crm-empty-title">{tManagerUi('unable_to_load_enquiry')}</p><p className="crm-empty-sub">{tManagerUi('the_enquiry_could_not_be_loaded_for_id')}{id}.</p><button type="button" className="crm-btn-primary crm-mt-12 inline-flex items-center gap-1.5" onClick={() => { void enquiryQuery.refetch(); }} disabled={enquiryQuery.isFetching}>{enquiryQuery.isFetching ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}<span>{enquiryQuery.isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button><button type="button" className="crm-btn-ghost crm-mt-12" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)}><ArrowLeft size={15} />{tManagerUi('back_to_pipeline')}</button></div>;
   if (!enquiry) return <div className="crm-page crm-empty-state crm-not-found"><XCircle size={40} className="crm-empty-icon" /><p className="crm-empty-title">{tManagerUi('enquiry_not_found')}</p><p className="crm-empty-sub">{tManagerUi('the_enquiry_could_not_be_loaded_for_id')}{id}.</p><button type="button" className="crm-btn-ghost crm-mt-12" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)}><ArrowLeft size={15} />{tManagerUi('back_to_pipeline')}</button></div>;
 
   const effectiveStatus = currentStatus ?? enquiry.status;

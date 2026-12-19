@@ -20,15 +20,15 @@ export function ManagerDashboardReportsAttendanceChart({
   const chartTheme = useManagerDashboardReportsChartTheme();
 
   const titlePrefix = dateRange === 'This Month'
-    ? 'Monthly'
+    ? tManagerUi('period_monthly')
     : dateRange === 'This Week'
-      ? 'Weekly'
+      ? tManagerUi('period_weekly')
       : dateRange === 'This Year'
-        ? 'Yearly'
+        ? tManagerUi('period_yearly')
         : dateRange && dateRange !== 'Today'
           ? dateRange
-          : 'Daily';
-  const chartTitle = `${titlePrefix} Attendance Trend`;
+          : tManagerUi('period_daily');
+  const chartTitle = tManagerUi('attendance_trend_titled', { period: titlePrefix });
 
   const options: ApexOptions = {
     chart: {
@@ -77,7 +77,7 @@ export function ManagerDashboardReportsAttendanceChart({
     <div className="mgr-chart-card">
       <h3 className="mgr-chart-title">{chartTitle}</h3>
       {data.length === 0 ? (
-        <p className="p-6 text-sm text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
+        <p className="p-6 text-sm text-text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
       ) : (
         <>
           <Chart

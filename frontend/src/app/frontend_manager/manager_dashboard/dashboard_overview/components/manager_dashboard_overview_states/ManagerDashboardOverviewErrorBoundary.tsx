@@ -1,15 +1,18 @@
 'use client';
-// RESPONSIBILITY: Contain rendering failures within the components feature subtree. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Contain rendering failures within dashboard overview widgets with structured logging.
 
-// RESPONSIBILITY: Contain rendering failures within the components feature subtree. It does not own backend persistence or cross-feature business logic.
 import { ManagerDashboardOverviewErrorFallback } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_error_boundary/ManagerDashboardOverviewErrorFallback';
-import type { ManagerDashboardOverviewErrorBoundaryProps,ManagerDashboardOverviewErrorBoundaryState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
-import { Component,type ErrorInfo } from 'react';
+import type {
+  ManagerDashboardOverviewErrorBoundaryProps,
+  ManagerDashboardOverviewErrorBoundaryState,
+} from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
+import { logger } from '@/lib/logger';
+import { Component, type ErrorInfo } from 'react';
 
-
-
-
-export class ManagerDashboardOverviewErrorBoundary extends Component<ManagerDashboardOverviewErrorBoundaryProps, ManagerDashboardOverviewErrorBoundaryState> {
+export class ManagerDashboardOverviewErrorBoundary extends Component<
+  ManagerDashboardOverviewErrorBoundaryProps,
+  ManagerDashboardOverviewErrorBoundaryState
+> {
   public state: ManagerDashboardOverviewErrorBoundaryState = { hasError: false };
 
   public static getDerivedStateFromError(): ManagerDashboardOverviewErrorBoundaryState {
@@ -17,6 +20,10 @@ export class ManagerDashboardOverviewErrorBoundary extends Component<ManagerDash
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    logger.error('dashboard_overview.section_error', {
+      name: error.name,
+      componentStack: errorInfo.componentStack?.slice(0, 200),
+    });
     this.props.onError?.(error, errorInfo);
   }
 
@@ -24,7 +31,6 @@ export class ManagerDashboardOverviewErrorBoundary extends Component<ManagerDash
     if (this.state.hasError) {
       return <ManagerDashboardOverviewErrorFallback onRetry={() => this.setState({ hasError: false })} />;
     }
-
     return this.props.children;
   }
 }

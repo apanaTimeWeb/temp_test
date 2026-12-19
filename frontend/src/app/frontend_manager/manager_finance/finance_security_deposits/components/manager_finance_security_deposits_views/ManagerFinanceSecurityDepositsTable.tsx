@@ -2,7 +2,7 @@
 
 import { ManagerFinanceSecurityDepositsEmptyState } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_empty_states/ManagerFinanceSecurityDepositsEmptyState';
 import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
-import { Minus,Undo2 } from 'lucide-react';
+import { Lock, Minus, Undo2 } from 'lucide-react';
 import React from 'react';
 
 const STATUS_BADGE: Record<string, string> = {
@@ -78,7 +78,7 @@ export default function ManagerFinanceSecurityDepositsTable({
             <tr>
               <td colSpan={9}>
                 <ManagerFinanceSecurityDepositsEmptyState className="fin-empty-state">
-                  <div className="fin-empty-state__icon">🔒</div>
+                  <div className="fin-empty-state__icon"><Lock size={28} aria-hidden="true" /></div>
                   <p className="fin-empty-state__title">{labels.noDeposits}</p>
                 </ManagerFinanceSecurityDepositsEmptyState>
               </td>
@@ -111,23 +111,23 @@ export default function ManagerFinanceSecurityDepositsTable({
                         type="button"
                         data-testid={`refund-deposit-btn-${d.id}`}
                         onClick={() => onOpenRefund(d)}
-                        className="fin-badge fin-badge--success cursor-pointer hover:opacity-90 flex items-center gap-1"
+                        className="fin-badge fin-badge--success min-h-9 cursor-pointer hover:opacity-90 flex items-center gap-1"
                         title="Process mandatory exit clearance and deposit return to student"
                       >
-                        <Undo2 size={11} /> Exit Clearance & Refund
+                        <Undo2 size={11} aria-hidden="true" /> Exit Clearance & Refund
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenDeduct(d)}
-                        className="fin-badge fin-badge--warning cursor-pointer hover:opacity-90 flex items-center gap-1"
+                        className="fin-badge fin-badge--warning min-h-9 cursor-pointer hover:opacity-90 flex items-center gap-1"
                         title="Add penalty or damage deduction"
                       >
-                        <Minus size={11} /> Deduct
+                        <Minus size={11} aria-hidden="true" /> Deduct
                       </button>
                     </div>
                   )}
                   {d.status === 'refunded' && (
-                    <span className="fin-cell-subtext text-success font-medium">✓ Refunded {d.refundedDate}</span>
+                    <span className="fin-cell-subtext text-success-text font-medium">✓ Refunded {d.refundedDate}</span>
                   )}
                 </td>
               </tr>
@@ -146,7 +146,7 @@ export default function ManagerFinanceSecurityDepositsTable({
               type="button"
               disabled={effectivePage === 0}
               onClick={onPrevPage}
-              className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+              className="min-h-11 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             >
               Previous
             </button>
@@ -157,7 +157,7 @@ export default function ManagerFinanceSecurityDepositsTable({
               type="button"
               disabled={effectivePage >= pageCount - 1}
               onClick={onNextPage}
-              className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+              className="min-h-11 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             >
               Next
             </button>

@@ -1,12 +1,16 @@
 'use client';
+// RESPONSIBILITY: Renders accessible double-verification confirmation dialog before submitting a shift settlement.
 
 import '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_styles/ManagerAccountsDailySettlementStyles.css';
-import { AlertTriangle,CheckCircle2,X } from 'lucide-react';
-import { useEffect,useRef } from 'react';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { AlertTriangle, CheckCircle2, Loader2, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
 
 export interface ManagerAccountsDailySettlementConfirmModalProps {
   isOpen: boolean;
   shiftName: string | null;
+  isSubmitting?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -14,18 +18,41 @@ export interface ManagerAccountsDailySettlementConfirmModalProps {
 export function ManagerAccountsDailySettlementConfirmModal({
   isOpen,
   shiftName,
+  isSubmitting = false,
   onConfirm,
   onCancel,
 }: ManagerAccountsDailySettlementConfirmModalProps) {
+  const tUi = useTranslations('manager.manager_daily_settlement.ui');
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const confirmBtnRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useModalScrollLock(isOpen && Boolean(shiftName));
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !shiftName) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isSubmitting) {
         e.preventDefault();
         onCancel();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
       }
     };
 
@@ -34,8 +61,9 @@ export function ManagerAccountsDailySettlementConfirmModal({
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus?.();
     };
-  }, [isOpen, onCancel]);
+  }, [isOpen, shiftName, isSubmitting, onCancel]);
 
   if (!isOpen || !shiftName) return null;
 
@@ -45,58 +73,68 @@ export function ManagerAccountsDailySettlementConfirmModal({
       aria-modal="true"
       aria-labelledby="settlement-confirm-title"
       aria-describedby="settlement-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-fast"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCancel();
+        if (e.target === e.currentTarget && !isSubmitting) onCancel();
       }}
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 motion-safe:animate-in zoom-in-95 motion-safe:duration-fast">
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog space-y-4"
+      >
         <button
           type="button"
           onClick={onCancel}
-          className="absolute right-4 top-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-          aria-label="Close dialog"
+          disabled={isSubmitting}
+          className="absolute end-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50"
+          aria-label={tUi('close_dialog')}
         >
-          <X size={18} />
+          <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
 
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-warning-bg text-warning-text border border-warning-border flex items-center justify-center shrink-0">
-            <AlertTriangle size={22} />
+        <div className="flex items-center gap-3 pe-10">
+          <div className="w-11 h-11 rounded-xl bg-warning-bg text-warning-text border border-warning flex items-center justify-center shrink-0">
+            <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
           </div>
           <div>
             <h2 id="settlement-confirm-title" className="text-base font-bold text-text-primary">
-              Confirm Shift Settlement
+              {tUi('confirm_modal_title')}
             </h2>
             <p className="text-xs text-text-secondary mt-0.5">
-              Shift: <span className="font-semibold text-text-primary">{shiftName}</span>
+              {tUi('confirm_modal_shift_label')}{' '}
+              <span className="font-semibold text-text-primary">{shiftName}</span>
             </p>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-warning border border-warning text-xs text-text-secondary leading-relaxed">
+        <div className="p-3.5 rounded-xl bg-warning-bg border border-warning text-xs text-warning-text leading-relaxed">
           <p id="settlement-confirm-desc">
-            Are you sure you want to finalize and settle <strong className="text-text-primary font-semibold">{shiftName}</strong>?
-            This marks physical cash drawer verification as completed and closes register discrepancies for this shift. This session action cannot be undone.
+            {tUi('confirm_modal_body', { shift: shiftName })}
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-2 flex-wrap">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            disabled={isSubmitting}
+            className="min-h-11 px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card disabled:opacity-50"
           >
-            Cancel
+            {tUi('cancel')}
           </button>
           <button
             ref={confirmBtnRef}
             type="button"
             onClick={onConfirm}
-            className="mds-btn-glow-emerald inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:bg-success text-on-success text-xs font-semibold shadow-sm motion-safe:transition-all cursor-pointer"
+            disabled={isSubmitting}
+            className="mds-btn-glow-emerald inline-flex min-h-11 min-w-40 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <CheckCircle2 size={14} />
-            <span>Confirm Settlement</span>
+            {isSubmitting ? (
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
+            )}
+            <span>{tUi('confirm_modal_submit')}</span>
           </button>
         </div>
       </div>

@@ -42,7 +42,7 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (shift) {
       case 'Morning':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-warning-bg text-warning border border-warning-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
             <Sun size={10} className="text-warning" />
             {label}
           </span>
@@ -50,28 +50,28 @@ export function ManagerMembersEnquiriesMobileCards({
       case 'Afternoon':
       case 'Evening':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary border border-primary">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary">
             <Sunset size={10} className="text-primary" />
             {label}
           </span>
         );
       case 'Night':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-accent-subtle text-accent border border-accent">
-            <Moon size={10} className="text-accent" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary">
+            <Moon size={10} className="text-primary-text" />
             {label}
           </span>
         );
       case 'Full Day':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-info-bg text-info border border-info-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info border border-info-border">
             <Clock size={10} className="text-info" />
             {label}
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-surface text-text-secondary border border-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-surface text-text-secondary border border-border">
             {label}
           </span>
         );
@@ -83,28 +83,28 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (status) {
       case 'New':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-info-bg text-info border border-info-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-info-bg text-info border border-info-border">
             <UserPlus size={10} className="text-info" />
             {label}
           </span>
         );
       case 'Visited':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-warning-bg text-warning border border-warning-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning">
             <MapPin size={10} className="text-warning" />
             {label}
           </span>
         );
       case 'Interested':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-accent-subtle text-accent border border-accent">
-            <Flame size={10} className="text-accent" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary-text border border-primary">
+            <Flame size={10} className="text-primary-text" />
             {label}
           </span>
         );
       case 'Converted':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-success-bg text-success border border-success-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success">
             <CheckCircle2 size={10} className="text-success" />
             {label}
           </span>
@@ -112,13 +112,13 @@ export function ManagerMembersEnquiriesMobileCards({
       case 'Lost':
         return (
           <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-danger-bg text-danger border border-danger-border"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-danger"
             title={lostReason ? `Lost Reason: ${lostReason}` : undefined}
           >
             <XCircle size={10} className="text-danger" />
             {label}
             {lostReason && (
-              <span className="text-micro font-normal text-danger ml-1">
+              <span className="text-xs font-normal text-danger ml-1">
                 ({lostReason.split('/')[0].trim()})
               </span>
             )}
@@ -142,7 +142,7 @@ export function ManagerMembersEnquiriesMobileCards({
                     </span>
                     <span className="font-bold text-text-primary text-sm">{enq.name}</span>
                   </div>
-                  <span className="text-xs font-mono text-warning bg-warning-bg px-2 py-0.5 rounded-md border border-warning-border">
+                  <span className="text-xs font-mono text-warning bg-warning-bg px-2 py-0.5 rounded-md border border-warning">
                     {maskManagerEnquiriesPhone(enq.phone)}
                   </span>
                 </div>
@@ -151,22 +151,22 @@ export function ManagerMembersEnquiriesMobileCards({
 
             <div className="crm-mobile-enquiry-meta text-xs text-text-secondary grid grid-cols-2 gap-2.5 py-2.5 border-t border-b border-border my-2">
               <div>
-                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('shift')}</span>
+                <span className="text-text-secondary text-xs uppercase font-semibold block mb-1">{tManagerUi('shift')}</span>
                 {renderShiftBadge(enq.shift)}
               </div>
               <div>
-                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('status')}</span>
+                <span className="text-text-secondary text-xs uppercase font-semibold block mb-1">{tManagerUi('status')}</span>
                 {renderStatusBadge(enq.status, enq.lostReason)}
               </div>
               <div>
-                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('handled_by')}</span>
+                <span className="text-text-secondary text-xs uppercase font-semibold block mb-1">{tManagerUi('handled_by')}</span>
                 <span className="inline-flex items-center gap-1 text-text-primary">
                   <User size={12} className="text-primary" />
                   {enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}
                 </span>
               </div>
               <div>
-                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('date_added')}</span>
+                <span className="text-text-secondary text-xs uppercase font-semibold block mb-1">{tManagerUi('date_added')}</span>
                 <span className="inline-flex items-center gap-1 text-text-primary">
                   <Calendar size={12} className="text-text-secondary" />
                   {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
@@ -178,7 +178,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* WhatsApp Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success-border hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
                 aria-label={`WhatsApp: ${enq.name}`}
                 title="Send WhatsApp"
                 onClick={(e) => onSendWhatsApp(e, enq)}
@@ -213,7 +213,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* Close / Mark Lost Button */}
               <button
                 type="button"
-                className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-danger-bg text-danger border border-danger-border motion-safe:transition-all shadow-sm ${
+                className={`inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg bg-danger-bg text-danger-text border border-danger motion-safe:transition-all shadow-sm ${
                   enq.status === 'Lost'
                     ? 'opacity-40 cursor-not-allowed'
                     : 'hover:opacity-90 cursor-pointer opacity-90 hover:opacity-100'

@@ -1,3 +1,5 @@
+// RESPONSIBILITY: Branded not-found boundary for Monthly Attendance History.
+
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/config/manager_attendance_monthly_history.url_config';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -10,7 +12,7 @@ export default async function NotFound() {
       <p className="text-sm text-text-secondary">{tManagerUi('not_found_body')}</p>
       <Link
         href={MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES.root}
-        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         {tManagerUi('title')}
       </Link>

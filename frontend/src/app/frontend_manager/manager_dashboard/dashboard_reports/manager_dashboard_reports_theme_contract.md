@@ -1,56 +1,25 @@
 # manager_dashboard_reports — Theme Contract
 
-# manager_dashboard_reports — Theme Contract
+## Governing Source
 
-# manager_reports — Theme Portability Contract
+- `WEB_FRONTEND_UI_UX_DESIGN.md` & `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`.
+- Host Tailwind CSS: `^3.4.14` (native `var(--...)` CSS only — zero `theme(--...)`, `@theme inline`, or `color-mix()`).
 
-## Governing source
+## Stylesheet & Chart Theme
 
-Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` as the architecture source. Do not invent token names or colors.
+- Stylesheet: `components/manager_dashboard_reports_styles/ManagerDashboardReportsManager_reports.css`
+- Dynamic chart token hook: `hooks/useManagerDashboardReportsChartTheme.ts` (reads `--chart-*` and `--color-*` live via `getComputedStyle(document.documentElement)`, watching `class`/`data-theme` mutations).
 
-## Current module stylesheet inventory
+## Semantic CSS Variables Consumed
 
-- `components/manager_dashboard_reports_styles/ManagerDashboardReportsManager_reports.css`
+- `--color-border`, `--color-card`, `--color-input`, `--color-surface-hover`, `--color-skeleton-base`, `--color-focus-ring`
+- `--color-primary-subtle`, `--color-primary-text`, `--color-text-primary`, `--color-text-secondary`
+- `--color-success-text`, `--color-danger-text`, `--color-warning-text`, `--color-info-text`
+- `--radius-md`, `--radius-lg`, `--shadow-card` (with safe CSS fallbacks)
+- `--chart-primary`, `--chart-success`, `--chart-warning`, `--chart-info`, `--chart-secondary`, `--chart-danger`, `--chart-grid`, `--chart-tooltip-bg`, `--chart-surface`
+- Print stylesheet uses CSS system keywords (`Canvas` / `CanvasText`) — zero hex literals.
 
-## Semantic token references found in module CSS
+## Verification Status
 
-- `--border`
-- `--text-primary`
-- `--text-secondary`
-
-## Required invariants
-
-- Colors, spacing, radius, shadow, typography, focus, elevation and motion must use tokens defined by the supplied design system or approved Tailwind utilities.
-- Do not use inline `style={{...}}`, arbitrary palette values, or locally invented CSS variables.
-- Keep responsive behavior, visible focus, keyboard operability and reduced-motion behavior intact.
-- Preserve official third-party brand colors only where the integration explicitly requires the brand treatment; document the exact selector and source evidence before allowing an exception.
-- Keep module CSS inside `{n}_components/{n}_styles/`; do not import feature styles from role-wide business buckets.
-- A static token scan is not visual proof. Browser checks across supported viewport sizes and themes remain `DEFERRED_TO_HOST_RUNTIME` until executed.
-
-## Verification status
-
-- CSS file location: checked by the source inventory.
-- Token names: listed from CSS `var()` references only; names are not asserted as valid unless defined in the supplied design system/host tokens.
-- Visual/runtime compliance: `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## Autonomous Submodule Boundary
-
-- Owning terminal submodule: `manager_dashboard_reports/`.
-- This document is scoped to the `manager_reports` primary route and its current supplied behavior.
-- Sibling submodules must not be imported or used as shared runtime dependencies. Duplicate small helpers locally when needed.
-- API operations not supported by the supplied contract remain disabled or explicitly blocked; no endpoint is inferred.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
+- Static token/CSS scan: passed (`scan_u15.mjs`: 0 Tailwind v4 syntax, 0 hex, 0 `rgba()`).
+- Browser visual regression across light/dark themes and viewports: waived / `DEFERRED_TO_HOST_RUNTIME`.

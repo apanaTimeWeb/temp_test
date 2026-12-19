@@ -1,6 +1,7 @@
 'use client';
 
-import { Clock,X } from 'lucide-react';
+import { Clock, X } from 'lucide-react';
+import { useId } from 'react';
 
 export type ManagerRenewalsTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -31,6 +32,9 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
   onCustomEndDateChange,
   activeCount,
 }: ManagerFinanceRenewalsTimeHorizonBarProps) {
+  const startId = useId();
+  const endId = useId();
+  const errorId = useId();
   const isInvalidDateRange = Boolean(customStartDate && customEndDate && customStartDate > customEndDate);
 
   return (
@@ -40,7 +44,7 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Renewal Period:
         </span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success">
           <span className="w-1.5 h-1.5 rounded-full bg-success" />
           {activeCount} {activeCount === 1 ? 'Renewal Due' : 'Renewals Due'}
         </span>
@@ -68,32 +72,32 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
         {/* Custom Date Range Picker */}
         {timeHorizon === 'custom' && (
           <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
-            <label className="flex items-center gap-1 text-text-secondary" htmlFor="manager-renewals-start-date">
+            <label className="flex items-center gap-1 text-text-secondary" htmlFor={startId}>
               <span>From:</span>
               <input
-                id="manager-renewals-start-date"
+                id={startId}
                 type="date"
                 value={customStartDate}
                 aria-invalid={isInvalidDateRange}
-                aria-describedby={isInvalidDateRange ? "manager-renewals-date-error" : undefined}
+                aria-describedby={isInvalidDateRange ? errorId : undefined}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
-                className={`px-2 py-1 bg-card border rounded text-xs text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isInvalidDateRange ? 'border-danger' : 'border-border'}`}
+                className={`min-h-11 px-2 py-1 bg-input border rounded text-xs text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isInvalidDateRange ? 'border-danger' : 'border-border'}`}
               />
             </label>
-            <label className="flex items-center gap-1 text-text-secondary" htmlFor="manager-renewals-end-date">
+            <label className="flex items-center gap-1 text-text-secondary" htmlFor={endId}>
               <span>To:</span>
               <input
-                id="manager-renewals-end-date"
+                id={endId}
                 type="date"
                 value={customEndDate}
                 aria-invalid={isInvalidDateRange}
-                aria-describedby={isInvalidDateRange ? "manager-renewals-date-error" : undefined}
+                aria-describedby={isInvalidDateRange ? errorId : undefined}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
-                className={`px-2 py-1 bg-card border rounded text-xs text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isInvalidDateRange ? 'border-danger' : 'border-border'}`}
+                className={`min-h-11 px-2 py-1 bg-input border rounded text-xs text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isInvalidDateRange ? 'border-danger' : 'border-border'}`}
               />
             </label>
             {isInvalidDateRange && (
-              <span id="manager-renewals-date-error" className="text-danger font-medium text-xs px-1" role="alert">
+              <span id={errorId} className="text-danger-text font-medium text-xs px-1" role="alert">
                 Start date must be before or equal to end date
               </span>
             )}
@@ -104,8 +108,9 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
                   onCustomStartDateChange('');
                   onCustomEndDateChange('');
                 }}
-                className="p-1 text-text-secondary hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-text-secondary hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded cursor-pointer"
                 title="Clear custom dates"
+                aria-label="Clear custom dates"
               >
                 <X size={13} />
               </button>

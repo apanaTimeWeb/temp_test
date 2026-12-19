@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import { Calendar, X } from 'lucide-react';

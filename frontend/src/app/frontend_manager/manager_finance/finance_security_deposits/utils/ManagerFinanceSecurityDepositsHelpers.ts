@@ -41,11 +41,11 @@ export function exportSecurityDepositsCsv(rows: ManagerFinanceSecurityDepositsSa
       ].join(',')
     );
   }
-  const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([`\uFEFF${csvLines.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `security_deposits_${Date.now()}.csv`);
+  link.setAttribute('download', `manager_security_deposits_${Date.now()}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

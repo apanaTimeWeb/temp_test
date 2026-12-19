@@ -95,7 +95,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           <div className="mgr-sec-panel-surface hidden md:block overflow-hidden rounded-xl border">
             <div className="w-full overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-border bg-surface-highlight text-micro font-semibold text-text-secondary whitespace-nowrap">
+                <thead className="border-b border-border bg-surface-highlight text-xs font-semibold text-text-secondary whitespace-nowrap">
                   <tr>
                     <th className="px-4 py-2.5">Timestamp</th>
                     <th className="px-4 py-2.5">Status</th>
@@ -111,11 +111,11 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-text-primary">{item.timestamp}</td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {item.status === 'success' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.2 text-micro font-bold text-success">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.2 text-xs font-bold text-success">
                             <CheckCircle2 size={10} /> Success
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.2 text-micro font-bold text-danger">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.2 text-xs font-bold text-danger">
                             <XCircle size={10} /> Failed
                           </span>
                         )}
@@ -127,7 +127,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                           <span className="text-text-secondary">({item.browser})</span>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-micro text-text-secondary">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-text-secondary">
                         <div className="flex items-center gap-1">
                           <Globe size={11} className="text-text-secondary" />
                           <span>{item.ip}</span>
@@ -162,11 +162,11 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-text-primary">{item.timestamp}</span>
                   {item.status === 'success' ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.2 text-micro font-bold text-success">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.2 text-xs font-bold text-success">
                       <CheckCircle2 size={10} /> Success
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger px-2 py-0.2 text-micro font-bold text-danger">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger px-2 py-0.2 text-xs font-bold text-danger">
                       <XCircle size={10} /> Failed
                     </span>
                   )}
@@ -176,13 +176,13 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                   <span>{item.device}</span>
                   <span className="text-text-secondary">({item.browser})</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-micro text-text-secondary pt-1 border-t border-border">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary pt-1 border-t border-border">
                   <span className="font-mono">{item.ip}</span>
                   <span>•</span>
                   <span>{item.location}</span>
                 </div>
                 {item.failureReason && (
-                  <p className="text-micro text-danger font-medium flex items-center gap-1">
+                  <p className="text-xs text-danger font-medium flex items-center gap-1">
                     <AlertTriangle size={11} />
                     {item.failureReason}
                   </p>
@@ -197,7 +197,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 {filteredHistory.length === 0 ? 'Showing 0 records' : `Showing ${startItem}–${endItem} of ${filteredHistory.length} records`}
               </span>
               <div className="flex items-center gap-1.5 ml-2">
-                <span className="text-micro text-text-secondary">Rows:</span>
+                <span className="text-xs text-text-secondary">Rows:</span>
                 <select
                   value={pageSize}
                   onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}

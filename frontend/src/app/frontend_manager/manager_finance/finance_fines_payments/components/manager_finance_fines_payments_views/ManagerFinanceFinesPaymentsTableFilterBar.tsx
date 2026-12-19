@@ -65,7 +65,7 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
           aria-label={selectAriaLabel}
           value={selectValue}
           onChange={(e) => onSelectChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
+          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary shadow-sm cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
         >
           {selectOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>

@@ -1,37 +1,50 @@
 'use client';
 // DATA FLOW: attendance_monthly_history page -> TanStack Query v5 -> attendance_monthly_history.api -> backend.
+// RESPONSIBILITY: Fetch tenant/branch/user-scoped monthly attendance summaries without placeholderData leakage or queryFn toasts.
 
 import { fetchManagerAttendanceMonthlyHistory } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/api/manager_attendance_monthly_history.api';
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/api/manager_attendance_monthly_history.query_keys';
+import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
 import type {
+  ManagerAttendanceMonthlyHistoryErrorKey,
   ManagerAttendanceMonthlyHistoryTenantScope,
   Student,
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import {
+  MonthlyHistoryRequestError,
+  resolveMonthlyHistoryErrorKey,
+} from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
 
 export function useManagerAttendanceMonthlyHistoryData(
   resolvedMonth: string | undefined,
   scope: ManagerAttendanceMonthlyHistoryTenantScope = {},
 ) {
-  const tErrors = useTranslations('manager.manager_attendance_monthly_history.errors');
-  const tenantScope = useMemo(
-    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
-    [scope.tenantId, scope.branchId, scope.userId],
+  const sessionUser = getCurrentUser('manager');
+  const tenantScope = useMemo<ManagerAttendanceMonthlyHistoryTenantScope>(
+    () => ({
+      tenantId: scope.tenantId ?? sessionUser?.tenantId ?? sessionUser?.libraryId ?? null,
+      branchId: scope.branchId ?? sessionUser?.branchId ?? null,
+      userId: scope.userId ?? sessionUser?.id ?? null,
+    }),
+    [scope.tenantId, scope.branchId, scope.userId, sessionUser?.tenantId, sessionUser?.libraryId, sessionUser?.branchId, sessionUser?.id],
   );
 
   const query = useQuery({
     queryKey: MANAGER_ATTENDANCE_MONTHLY_HISTORY_QUERY_KEYS.byMonth(resolvedMonth, tenantScope),
-    placeholderData: keepPreviousData,
     staleTime: 30_000,
     queryFn: async (): Promise<Student[]> => {
-      const res = await fetchManagerAttendanceMonthlyHistory(resolvedMonth);
+      const res = await fetchManagerAttendanceMonthlyHistory({
+        month: resolvedMonth,
+        branchId: tenantScope.branchId ?? undefined,
+      });
       if (!res.success) {
-        const msg = res.message || tErrors('LOAD_FAILED');
-        toast.error(msg, { id: 'attendance-monthly-history-fetch-error' });
-        throw new Error(msg);
+        throw new MonthlyHistoryRequestError(
+          res.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
+          res.errorCode || 'LOAD_FAILED',
+        );
       }
       const rows = Array.isArray(res.data)
         ? res.data
@@ -42,11 +55,20 @@ export function useManagerAttendanceMonthlyHistoryData(
     },
   });
 
+  const errorKey: ManagerAttendanceMonthlyHistoryErrorKey | null = query.isError
+    ? resolveMonthlyHistoryErrorKey(
+        query.error instanceof MonthlyHistoryRequestError ? query.error.statusCode : undefined,
+        'LOAD_FAILED',
+      )
+    : null;
+
   return {
     students: query.data ?? [],
+    tenantScope,
     isLoading: query.isPending,
+    isFetching: query.isFetching,
     isError: query.isError,
-    error: query.error instanceof Error ? query.error.message : null,
+    errorKey,
     refetch: query.refetch,
   };
 }

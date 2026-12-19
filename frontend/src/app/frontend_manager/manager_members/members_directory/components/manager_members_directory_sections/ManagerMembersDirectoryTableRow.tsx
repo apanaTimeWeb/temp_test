@@ -58,7 +58,7 @@ export function ManagerMembersDirectoryTableRow({
           </button>
           <div>
             <span className="block leading-tight">{member.name}</span>
-            <span className="text-micro text-text-text-secondary font-normal block">
+            <span className="text-xs text-text-secondary font-normal block">
               {member.seat ? `${tManagerUi('seat_prefix')} ${member.seat}` : tManagerUi('general_study')} · {member.shift || tManagerUi('shift_morning')}
             </span>
           </div>
@@ -79,7 +79,7 @@ export function ManagerMembersDirectoryTableRow({
           <button
             type="button"
             onClick={(e) => onQuickCollectFee(e, member)}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 rounded-lg bg-success-bg text-success-text border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             aria-label={`${tManagerUi('action_collect_fee')} ${member.name}`}
           >
             <IndianRupee size={18} strokeWidth={2} aria-hidden="true" />
@@ -94,7 +94,7 @@ export function ManagerMembersDirectoryTableRow({
                 onQuickWhatsApp(member);
               }}
               aria-label={`${tManagerUi('action_whatsapp')} ${member.name}`}
-              className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-success-bg text-success border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+              className="inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 rounded-lg bg-success-bg text-success-text border border-success hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             >
               <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
               <span className="hidden sm:inline text-xs font-semibold ml-1">{tManagerUi('action_whatsapp')}</span>
@@ -107,10 +107,10 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onPreviewMember(member);
             }}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-accent-subtle text-accent border border-accent hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 rounded-lg bg-primary-subtle text-primary-text border border-primary hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             title={`Preview Photo & KYC for ${member.name}`}
           >
-            <ShieldCheck size={13} />
+            <ShieldCheck size={13} aria-hidden="true" />
             <span className="hidden md:inline text-xs font-semibold ml-1">KYC</span>
           </button>
 
@@ -120,7 +120,7 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onSelectMemberProfile(member.id);
             }}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-info-bg text-info border border-info hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 rounded-lg bg-info-bg text-info-text border border-info hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
             title={`View profile of ${member.name}`}
           >
             <Eye size={13} />

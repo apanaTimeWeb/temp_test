@@ -49,7 +49,7 @@ export function ManagerSeatsMatrixAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       onClick={onClose}

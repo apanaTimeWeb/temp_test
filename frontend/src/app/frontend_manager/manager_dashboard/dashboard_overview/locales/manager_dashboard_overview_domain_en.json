@@ -127,7 +127,14 @@
         "action_priority_follow_up": "Follow Up",
         "action_desc_default": "Manager daily task",
         "action_priority_pending": "Pending",
-        "loading_dashboard": "Loading manager dashboard overview"
+        "loading_dashboard": "Loading manager dashboard overview",
+        "birthdays_invalid_phone": "Valid 10-digit phone number missing for {name}.",
+        "birthdays_greeting_message": "Happy Birthday, {name}! Wishing you a wonderful year ahead.",
+        "recent_admissions_subtitle": "Latest member registrations • Scope: {scope}",
+        "recent_enquiries_subtitle": "Prospects inquiring for seats • Scope: {scope}",
+        "filter_time_range": "Time range filter",
+        "filter_start_date": "Start date",
+        "filter_end_date": "End date"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -137,7 +144,12 @@
         "MODULE_ERROR_TITLE": "Dashboard Error",
         "network": "Connection failed. Please check your internet.",
         "timeout": "Request timed out. Please try again.",
-        "unexpected": "An unexpected error occurred."
+        "unexpected": "An unexpected error occurred.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to view the dashboard overview.",
+        "SERVER_ERROR": "The server encountered an error while loading the dashboard.",
+        "LOAD_FAILED": "Unable to load dashboard overview right now. Please retry.",
+        "INVALID_RESPONSE_SCHEMA": "Received unexpected data format from dashboard service."
       }
     }
   }

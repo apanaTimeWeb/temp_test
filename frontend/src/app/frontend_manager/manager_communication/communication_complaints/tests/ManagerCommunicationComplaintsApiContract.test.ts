@@ -5,6 +5,7 @@ import {
 } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { MANAGER_COMMUNICATION_COMPLAINTS_API } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
 import { MANAGER_COMMUNICATION_COMPLAINTS_SCENARIOS } from '@/app/frontend_manager/manager_communication/communication_complaints/mocks/scenarios/manager_communication_complaints.scenarios';
+import { ComplaintsRequestError } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsErrorHelpers';
 import * as apiModule from '@/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,7 +24,7 @@ describe('manager_communication_complaints.api contracts', () => {
     vi.clearAllMocks();
   });
 
-  it('normalizes backend complaints without synthetic resolution strings', async () => {
+  it('normalizes backend complaints without synthetic resolution strings and forwards branchId', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
@@ -31,8 +32,10 @@ describe('manager_communication_complaints.api contracts', () => {
       data: MANAGER_COMMUNICATION_COMPLAINTS_SCENARIOS.backendRows,
     });
 
-    const list = await fetchManagerCommunicationComplaints();
-    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?limit=100`);
+    const list = await fetchManagerCommunicationComplaints('branch-42');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      `${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?limit=100&branchId=branch-42`,
+    );
     expect(list).toHaveLength(2);
     expect(list[0].status).toBe('Open');
     expect(list[0].priority).toBe('Urgent');
@@ -41,17 +44,37 @@ describe('manager_communication_complaints.api contracts', () => {
     expect(list[1].resolvedBy).toBe('Branch Manager');
   });
 
-  it('throws backend error when fetchManagerCommunicationComplaints fails', async () => {
+  it('throws safe ComplaintsRequestError without leaking raw backend message', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: false,
       data: null,
-      message: 'Complaints service unavailable',
+      message: 'Internal SQL stack trace secret',
       errorCode: 'SERVICE_UNAVAILABLE',
       statusCode: 503,
       requestId: 'req-err',
     });
 
-    await expect(fetchManagerCommunicationComplaints()).rejects.toThrow('Complaints service unavailable');
+    await expect(fetchManagerCommunicationComplaints()).rejects.toSatisfy((err: unknown) => {
+      return (
+        err instanceof ComplaintsRequestError &&
+        err.statusCode === 503 &&
+        err.errorCode === 'SERVICE_UNAVAILABLE' &&
+        !err.message.includes('SQL')
+      );
+    });
+  });
+
+  it('rejects records with missing createdAt instead of synthesizing today date', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-bad-date',
+      data: [{ id: 'cmp-bad', subject: 'No date', description: 'Missing timestamp', status: 'OPEN' }],
+    });
+
+    await expect(fetchManagerCommunicationComplaints()).rejects.toSatisfy(
+      (err: unknown) => err instanceof ComplaintsRequestError && err.errorCode === 'INVALID_RESPONSE_SCHEMA',
+    );
   });
 
   it('forwards mandatory idempotencyKey on createManagerComplaint and updateManagerComplaintStatus', async () => {

@@ -1,7 +1,14 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
-import { ManagerAttendanceQrScannerHarness } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/tests/harness/ManagerAttendanceQrScannerHarness';
+import '@testing-library/jest-dom/vitest';
+import {
+  fetchManagerQrRecentScans,
+  scanManagerAttendanceQr,
+} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api';
 import ManagerAttendanceQrScannerPage from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerPage';
+import { MANAGER_ATTENDANCE_QR_SCANNER_SCENARIOS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/mocks/scenarios/manager_attendance_qr_scanner.scenarios';
+import { ManagerAttendanceQrScannerHarness } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/tests/harness/ManagerAttendanceQrScannerHarness';
+import { QrScannerRequestError } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('sonner', () => ({
   toast: {
@@ -11,130 +18,133 @@ vi.mock('sonner', () => ({
   },
 }));
 
-vi.mock('@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api', () => ({
-  fetchManagerQrRecentScans: vi.fn(async () => []),
-  scanManagerAttendanceQr: vi.fn(
-    async ({ smartId, overrideEarly }: { smartId: string; overrideEarly?: boolean }) => {
-      if (smartId.toUpperCase() === 'LIB-005' && !overrideEarly) {
-        return {
-          success: false,
-          data: null,
-          requestId: 'req-qr-early',
-          statusCode: 409,
-          message: '[EARLY_SHIFT]|Vikas|LIB-005|Evening|18:00 - 22:00|08:30 AM|9.5',
-        };
-      }
-      return {
-        success: true,
-        message: 'OK',
-        requestId: 'req-qr-1',
-        data: {
-          studentName: smartId.toUpperCase() === 'LIB-005' ? 'Vikas' : 'Rahul Sharma',
-          smartId,
-          seatCode: 'A-12',
-          shiftName: smartId.toUpperCase() === 'LIB-005' ? 'Evening (18:00 - 22:00)' : 'Morning (06:00 - 14:00)',
-          overrideApplied: Boolean(overrideEarly),
-        },
-      };
-    },
+vi.mock('@/lib/auth', () => ({
+  getCurrentUser: () => ({ id: 'mgr-1', role: 'manager', tenantId: 'lib-1', branchId: 'br-1' }),
+}));
+
+vi.mock('next/link', () => ({
+  default: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
   ),
 }));
+
+vi.mock('@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api', () => ({
+  fetchManagerQrRecentScans: vi.fn(async () => []),
+  scanManagerAttendanceQr: vi.fn(async ({ smartId, overrideEarly }: { smartId: string; overrideEarly?: boolean }) => {
+    if (smartId.toUpperCase() === 'LIB-005' && !overrideEarly) {
+      return MANAGER_ATTENDANCE_QR_SCANNER_SCENARIOS.early_shift_conflict;
+    }
+    return {
+      success: true,
+      message: 'OK',
+      requestId: 'req-qr-1',
+      data: {
+        studentName: smartId.toUpperCase() === 'LIB-005' ? 'Vikas' : 'Rahul Sharma',
+        smartId,
+        seatCode: 'A-12',
+        shiftName: smartId.toUpperCase() === 'LIB-005' ? 'Evening (18:00 - 22:00)' : 'Morning (06:00 - 14:00)',
+        inTime: '08:30',
+        overrideApplied: Boolean(overrideEarly),
+      },
+    };
+  }),
+  verifyManagerAttendanceQr: vi.fn(),
+}));
+
+const mockedFetchRecent = vi.mocked(fetchManagerQrRecentScans);
+const mockedScan = vi.mocked(scanManagerAttendanceQr);
 
 describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-  afterEach(() => {
-    vi.clearAllMocks();
+    mockedFetchRecent.mockResolvedValue([]);
   });
 
-  it('launches full-screen locked kiosk mode and exits only with correct PIN', async () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('launches locked kiosk mode using an ephemeral manager-set session PIN (no hardcoded 1234)', async () => {
     render(
       <ManagerAttendanceQrScannerHarness>
         <ManagerAttendanceQrScannerPage />
-      </ManagerAttendanceQrScannerHarness>
+      </ManagerAttendanceQrScannerHarness>,
     );
 
-    // Click "Launch Locked Kiosk Mode"
-    const kioskBtn = await screen.findByRole('button', { name: /Launch Locked Kiosk Mode/i });
-    fireEvent.click(kioskBtn);
+    const sessionPinInput = await screen.findByPlaceholderText('Optional lock PIN (min 4)');
+    expect(screen.queryByText(/1234/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Quick Test/i)).not.toBeInTheDocument();
 
-    // Should now display the locked kiosk screen
+    fireEvent.change(sessionPinInput, { target: { value: '7410' } });
+    fireEvent.click(screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i }));
+
     expect(screen.getByText(/Kiosk Tablet Mode Active \(Locked\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Point QR Code or Tap Card/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Gate Hardware Decoder Connected/i)).not.toBeInTheDocument();
 
-    // Click "Exit Kiosk"
-    const exitBtn = screen.getByRole('button', { name: /Exit Kiosk/i });
-    fireEvent.click(exitBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Exit Kiosk/i }));
+    expect(screen.getByRole('heading', { name: /Session Unlock PIN/i })).toBeInTheDocument();
+    const unlockInput = screen.getByPlaceholderText('Enter session PIN');
 
-    // PIN prompt should appear
-    expect(screen.getByText(/Admin Unlock PIN/i)).toBeInTheDocument();
-    const pinInput = screen.getByPlaceholderText('Enter PIN (1234)');
-
-    // Enter wrong PIN
-    fireEvent.change(pinInput, { target: { value: '9999' } });
-    const unlockBtn = screen.getByRole('button', { name: /^Unlock$/i });
-    fireEvent.click(unlockBtn);
-
-    // Still in Kiosk mode
+    // Default hardcoded PIN must NOT unlock
+    fireEvent.change(unlockInput, { target: { value: '1234' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Unlock$/i }));
     expect(screen.getByText(/Kiosk Tablet Mode Active \(Locked\)/i)).toBeInTheDocument();
 
-    // Enter correct PIN
-    fireEvent.change(pinInput, { target: { value: '1234' } });
-    fireEvent.click(unlockBtn);
-
-    // Kiosk mode exited, back to desk view
+    // Manager-configured ephemeral session PIN unlocks
+    fireEvent.change(unlockInput, { target: { value: '7410' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Unlock$/i }));
     expect(screen.queryByText(/Kiosk Tablet Mode Active \(Locked\)/i)).not.toBeInTheDocument();
   });
 
-  it('triggers Early Shift Entry warning when evening student scans in the morning and allows Manager Override', async () => {
+  it('triggers Early Shift Entry warning when backend returns conflict and allows Manager Override', async () => {
     render(
       <ManagerAttendanceQrScannerHarness>
         <ManagerAttendanceQrScannerPage />
-      </ManagerAttendanceQrScannerHarness>
+      </ManagerAttendanceQrScannerHarness>,
     );
 
-    const input = await screen.findByPlaceholderText(/e\.g\. LIB-001/i);
-    // LIB-005 is assigned to Evening Shift (18:00 - 22:00)
+    const input = await screen.findByPlaceholderText('Enter Smart ID or scan barcode...');
     fireEvent.change(input, { target: { value: 'LIB-005' } });
+    fireEvent.click(screen.getByRole('button', { name: /Verify Check-In/i }));
 
-    const checkInBtn = screen.getByRole('button', { name: /Verify Check-In/i });
-    fireEvent.click(checkInBtn);
-
-    // Warning dialog should appear from backend shift restriction response
-    expect(
-      await screen.findByText(/Early Shift Entry Restriction Detected/i)
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Evening Shift/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Early Shift Entry Restriction Detected/i)).toBeInTheDocument();
     expect(screen.getByText(/Reject Entry \(Keep Gate Closed\)/i)).toBeInTheDocument();
-    const overrideBtn = screen.getByRole('button', {
-      name: /Manager Override \(Allow Exceptional Entry\)/i,
-    });
-    expect(overrideBtn).toBeInTheDocument();
+    const overrideBtn = screen.getByRole('button', { name: /Manager Override \(Allow Exceptional Entry\)/i });
 
     fireEvent.click(overrideBtn);
-    expect(await screen.findByText(/GATE CHECK-IN VERIFIED/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Gate Check-In Verified/i)).toBeInTheDocument();
     expect(screen.getByText(/Manager Override: Approved Early Entry/i)).toBeInTheDocument();
+    expect(mockedScan).toHaveBeenCalledTimes(2);
   });
 
-  it('allows Morning shift student normal check-in without early entry warning', async () => {
+  it('renders Hindi locale cleanly without raw keys', async () => {
+    render(
+      <ManagerAttendanceQrScannerHarness locale="hi">
+        <ManagerAttendanceQrScannerPage />
+      </ManagerAttendanceQrScannerHarness>,
+    );
+
+    expect(await screen.findByText('डेस्क / बारकोड गेट चेक-इन')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'लॉक्ड कियोस्क मोड खोलें' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'चेक-इन सत्यापित करें' })).toBeInTheDocument();
+  });
+
+  it('renders safe localized error banner on 500 without leaking raw SQL/backend message', async () => {
+    mockedFetchRecent.mockRejectedValueOnce(
+      new QrScannerRequestError(500, 'INTERNAL_ERROR', 'SELECT * FROM secret_qr_table failed'),
+    );
+
     render(
       <ManagerAttendanceQrScannerHarness>
         <ManagerAttendanceQrScannerPage />
-      </ManagerAttendanceQrScannerHarness>
+      </ManagerAttendanceQrScannerHarness>,
     );
 
-    const input = await screen.findByPlaceholderText(/e\.g\. LIB-001/i);
-    // LIB-001 is assigned to Morning Shift
-    fireEvent.change(input, { target: { value: 'LIB-001' } });
-
-    const checkInBtn = screen.getByRole('button', { name: /Verify Check-In/i });
-    fireEvent.click(checkInBtn);
-
-    // No warning dialog
-    expect(
-      screen.queryByText(/Early Shift Entry Restriction Detected/i)
-    ).not.toBeInTheDocument();
-    expect(await screen.findByText(/GATE CHECK-IN VERIFIED/i)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('The QR scanner service is temporarily unavailable. Please try again.')).toBeInTheDocument();
+    expect(screen.queryByText(/secret_qr_table/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 });

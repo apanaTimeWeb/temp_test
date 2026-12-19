@@ -3,10 +3,10 @@ feature: "manager_members_id_card_generator"
 owner_role: "manager"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+last_verified_date: "2026-12-19"
+last_verified_commit: "source-audited-unit-28"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "SOURCE_VERIFIED (live host runtime waived by user)"
 ---
 # manager_members_id_card_generator — Feature Contract
 
@@ -14,7 +14,7 @@ portability_score: "NOT_VERIFIED (host runtime unavailable)"
 
 This module is the autonomous primary sidebar owner for **ID Card Generator**. Its canonical route is `/frontend_manager/manager_members/members_id_card_generator`. The module-root `page.tsx` delegates to `ManagerIdCardGeneratorMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
 
-Terminal owner: `members_id_card_generator`. Current physical inventory: 52 files total (46 non-Markdown, 6 Markdown). Components: 6; API implementations: 1; query-key registries: 1; hooks: 2; schemas: 1; tests: 11; mock/fixture/scenario files: 4; host stubs: 1.
+Terminal owner: `members_id_card_generator`. Current physical inventory: 62 files total, 28 counted business files (single cohesive ID-card generator workflow with front/back printable templates across 4 plan tiers, side flipper, PVC CR-80/A4 print modes, and bulk WhatsApp dispatch modal). Architecture sizing note: `countedBusinessFiles: 28` (>25 soft note) is cohesive to one workflow and not split arbitrarily.
 
 Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
 
@@ -48,7 +48,14 @@ Current component inventory (source paths):
 
 ## 4. API Contract
 
-- `api/manager_members_id_card_generator.api.ts` exports: `fetchManagerIdCardGenerator`, `fetchManagerStudentById`, and `createManagerStudent` (which fails closed without making a request because no authoritative create contract was supplied).
+- `api/manager_members_id_card_generator.api.ts` exports: `fetchManagerIdCardGenerator`, `fetchManagerStudentById`, `generateManagerIdCard`, `recordManagerIdCardPrint`.
+- Verified backend endpoints (READ-ONLY controllers `manager-members-id-card-generator-query.controller.ts` & `manager-members-id-card-generator-command.controller.ts`, 5 total):
+  1. `GET /api/v1/manager/members/id-cards` (`ISSUED_LIST`)
+  2. `GET /api/v1/manager/members/id-cards/candidates` (`LIST`)
+  3. `GET /api/v1/manager/members/id-cards/:id` (`DETAIL`)
+  4. `POST /api/v1/manager/members/id-cards` (`ISSUE`, mandatory `Idempotency-Key`)
+  5. `PATCH /api/v1/manager/members/id-cards/:id/print` (`RECORD_PRINT`, mandatory `Idempotency-Key`)
+- Retry-safe `Idempotency-Key` lifecycle in `useManagerMembersIdCardGenerator.ts`: separate `issueKeyRef` (`POST`) and `printKeyRef` (`PATCH`) reused across failed retries, cleared on success, double-submit guarded via `printMutation.isPending`.
 
 - Exact URL config source: `config/manager_members_id_card_generator.url_config.ts`.
 - If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
@@ -69,9 +76,8 @@ Only API behavior supported by current source artifacts is described. Backend co
 ## 6. Mutation Inventory
 
 - Module-owned API files: 1.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) observed in this submodule: 0.
-- Unverified write actions must remain disabled/fail-closed until an authoritative contract is supplied.
-- Backend idempotency, ownership checks and persistence are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- MSW v2 handlers (`mocks/manager_members_id_card_generator_handlers/ManagerMembersIdCardGeneratorHandlers.ts`): covers all 5 verified backend endpoints (3 GET + 1 POST + 1 PATCH with mandatory `Idempotency-Key`).
+- Backend idempotency, ownership checks and persistence remain `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
 
 ## 7. Permissions and Role Rules
 

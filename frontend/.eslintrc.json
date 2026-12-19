@@ -1,0 +1,4 @@
+{
+  "extends": ["next/core-web-vitals"],
+  "ignorePatterns": [".next/", "node_modules/", "*_e2e/", "**/contracts/host-stubs.d.ts"]
+}

@@ -2,8 +2,10 @@
 // RESPONSIBILITY: Renders the Next.js native error boundary for the settings_branch_info module.
 // DATA FLOW: Next.js Router -> error.tsx
 
+import { logger } from '@/lib/logger';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 
 export default function ManagerSettingsBranchInfoError({
   error,
@@ -13,7 +15,10 @@ export default function ManagerSettingsBranchInfoError({
   reset: () => void;
 }) {
   const tManagerUi = useTranslations('manager.manager_branch_info.errors');
-  void error;
+
+  useEffect(() => {
+    logger.error('ManagerSettingsBranchInfo route error', { digest: error?.digest });
+  }, [error]);
 
   return (
     <main className="min-h-64 bg-surface p-6 flex items-center justify-center">

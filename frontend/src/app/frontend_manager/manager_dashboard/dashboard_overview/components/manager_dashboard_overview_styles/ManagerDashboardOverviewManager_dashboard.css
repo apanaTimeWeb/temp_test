@@ -1,49 +1,120 @@
-/* Dashboard-owned seat matrix and dashboard layout styles. */
-@layer components {
+/* Tailwind v3.4.14 safe semantic stylesheet for manager dashboard overview. */
 
+@layer components {
   .mgr-dashboard-theme .mgr-seat-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
     gap: 10px;
   }
-  .mgr-dashboard-theme .mgr-seat-cell {
-    width: 56px; height: 56px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; cursor: pointer;
-    transition: transform theme(--animate-duration-fast); border: 2px solid transparent;
-  }
-  .mgr-dashboard-theme .mgr-seat-cell:hover  { transform: scale(1.07); }
-  .mgr-dashboard-theme .mgr-seat-available   { background-color: color-mix(in srgb, theme(--color-success) 15%, transparent); border-color: color-mix(in srgb, theme(--color-success) 40%, transparent); color: theme(--color-success-text); }
-  .mgr-dashboard-theme .mgr-seat-occupied    { background-color: color-mix(in srgb, theme(--color-danger) 15%, transparent); border-color: color-mix(in srgb, theme(--color-danger) 40%, transparent); color: theme(--color-danger-text);  }
-  .mgr-dashboard-theme .mgr-seat-expiring    { background-color: color-mix(in srgb, theme(--color-warning) 15%, transparent); border-color: color-mix(in srgb, theme(--color-warning) 40%, transparent); color: theme(--color-warning-text); }
 
-  .mgr-dashboard-theme .mgr-seat-legend      { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
-  .mgr-dashboard-theme .mgr-seat-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: theme(--color-text-secondary); }
-  .mgr-dashboard-theme .mgr-seat-legend-dot  { width: 10px; height: 10px; border-radius: 3px; }
-  .mgr-dashboard-theme .mgr-seat-legend-dot--available { background-color: theme(--color-success); }
-  .mgr-dashboard-theme .mgr-seat-legend-dot--occupied  { background-color: theme(--color-danger);  }
-  .mgr-dashboard-theme .mgr-seat-legend-dot--expiring  { background-color: theme(--color-warning); }
-.mgr-dashboard-theme .mgr-dashboard-grid-panel { height: 280px; min-width: 0; }
-.mgr-dashboard-theme .mgr-seat-cell-button { border: 0; font: inherit; cursor: pointer; }
+  .mgr-dashboard-theme .mgr-seat-cell {
+    min-height: 56px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid var(--border);
+  }
+
+  .mgr-dashboard-theme .mgr-seat-available {
+    background-color: var(--success-bg);
+    border-color: var(--success);
+    color: var(--success-text);
+  }
+
+  .mgr-dashboard-theme .mgr-seat-occupied {
+    background-color: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger-text);
+  }
+
+  .mgr-dashboard-theme .mgr-seat-expiring {
+    background-color: var(--warning-bg);
+    border-color: var(--warning);
+    color: var(--warning-text);
+  }
+
+  .mgr-dashboard-theme .mgr-seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .mgr-dashboard-theme .mgr-seat-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .mgr-dashboard-theme .mgr-seat-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .mgr-dashboard-theme .mgr-seat-legend-dot--available {
+    background-color: var(--success);
+  }
+
+  .mgr-dashboard-theme .mgr-seat-legend-dot--occupied {
+    background-color: var(--danger);
+  }
+
+  .mgr-dashboard-theme .mgr-seat-legend-dot--expiring {
+    background-color: var(--warning);
+  }
+
+  .mgr-dashboard-theme .mgr-dashboard-grid-panel {
+    height: 280px;
+    min-width: 0;
+  }
+
+  .mgr-dashboard-theme .mgr-seat-cell-button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .mgr-action-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mgr-action-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mgr-action-link:hover {
+    text-decoration: underline;
+  }
+
+  .mgr-cash-drawer-surface,
+  .mgr-kpi-surface--indigo,
+  .mgr-kpi-surface--amber,
+  .mgr-kpi-surface--emerald,
+  .mgr-kpi-surface--sky,
+  .mgr-kpi-surface--purple {
+    background-color: var(--bg-card);
+  }
 }
 
-
-/* Feature-owned rules migrated from the role shell during RBG 1. */
-@layer components {.mgr-action-right { display: flex; align-items: center; gap: 8px; } .mgr-action-link {
-    color: theme(--color-primary); text-decoration: none;
-    font-size: 12px; font-weight: 500;
-    display: inline-flex; align-items: center; gap: 4px;
-  } .mgr-action-link:hover { text-decoration: underline; }}
-
-
-/* Feature-owned rules migrated from the role shell during RBG 1. */
-/* RBG3 accessibility baseline: visible keyboard focus within the owning feature. */
 .mgr-dashboard-theme :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid theme(--color-focus-ring);
+  outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
 
-/* RBG3: honor reduced-motion preferences without changing feature state. */
 @media (prefers-reduced-motion: reduce) {
   .mgr-dashboard-theme *,
   .mgr-dashboard-theme *::before,
@@ -54,58 +125,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-
-.mgr-cash-drawer-surface {
-  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.5), var(--color-success-bg), var(--color-info-bg));
-}
-
-html.light .mgr-theme .mgr-cash-drawer-surface,
-html:not(.dark) .mgr-theme .mgr-cash-drawer-surface {
-  background-image: linear-gradient(to bottom right, var(--color-success-bg), var(--color-text-primary), var(--color-success-bg));
-}
-
-.mgr-kpi-surface--indigo {
-  background-image: linear-gradient(to bottom right, rgba(30, 27, 75, 0.8), var(--color-info-bg), rgba(49, 46, 129, 0.6));
-}
-
-.mgr-kpi-surface--amber {
-  background-image: linear-gradient(to bottom right, rgba(69, 26, 3, 0.8), var(--color-warning-bg), rgba(120, 53, 15, 0.6));
-}
-
-.mgr-kpi-surface--emerald {
-  background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.8), var(--color-success-bg), rgba(6, 95, 70, 0.6));
-}
-
-.mgr-kpi-surface--sky {
-  background-image: linear-gradient(to bottom right, rgba(8, 47, 73, 0.8), var(--color-info-bg), rgba(12, 74, 110, 0.6));
-}
-
-.mgr-kpi-surface--purple {
-  background-image: linear-gradient(to bottom right, rgba(59, 7, 100, 0.8), var(--color-purple-bg), rgba(88, 28, 135, 0.6));
-}
-
-html.light .mgr-theme .mgr-kpi-surface--indigo,
-html:not(.dark) .mgr-theme .mgr-kpi-surface--indigo {
-  background-image: linear-gradient(to bottom right, var(--color-primary-subtle), var(--color-text-primary), var(--color-primary-subtle));
-}
-
-html.light .mgr-theme .mgr-kpi-surface--amber,
-html:not(.dark) .mgr-theme .mgr-kpi-surface--amber {
-  background-image: linear-gradient(to bottom right, var(--color-warning-bg), var(--color-text-primary), var(--color-warning-bg));
-}
-
-html.light .mgr-theme .mgr-kpi-surface--emerald,
-html:not(.dark) .mgr-theme .mgr-kpi-surface--emerald {
-  background-image: linear-gradient(to bottom right, var(--color-success-bg), var(--color-text-primary), var(--color-success-bg));
-}
-
-html.light .mgr-theme .mgr-kpi-surface--sky,
-html:not(.dark) .mgr-theme .mgr-kpi-surface--sky {
-  background-image: linear-gradient(to bottom right, var(--color-info-bg), var(--color-text-primary), var(--color-info-bg));
-}
-
-html.light .mgr-theme .mgr-kpi-surface--purple,
-html:not(.dark) .mgr-theme .mgr-kpi-surface--purple {
-  background-image: linear-gradient(to bottom right, var(--color-purple-bg), var(--color-text-primary), var(--color-purple-bg));
-}
-

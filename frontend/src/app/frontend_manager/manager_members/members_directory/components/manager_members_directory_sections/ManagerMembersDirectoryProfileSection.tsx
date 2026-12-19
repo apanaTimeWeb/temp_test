@@ -135,7 +135,7 @@ export function ManagerMembersDirectoryProfileSection({
           : {}),
       });
       toast.success(
-        `🎉 ${targetMember.name} graduated to Alumni! ${details.releaseSeat && targetMember.seat ? `Seat ${targetMember.seat} released.` : ''}`,
+        `${targetMember.name} graduated to Alumni! ${details.releaseSeat && targetMember.seat ? `Seat ${targetMember.seat} released.` : ''}`,
         { id: `manager-members-graduate-${targetMember.id}` },
       );
     } else {
@@ -171,11 +171,11 @@ export function ManagerMembersDirectoryProfileSection({
   const memberStatusLabel = member ? (memberStatusLabels[member.status] ?? member.status) : '';
   const statusConfig = member
     ? {
-        Active: { container: 'bg-success-bg border-success text-success', icon: <CheckCircle size={13} aria-hidden="true" /> },
-        Expired: { container: 'bg-danger-bg border-danger text-danger', icon: <Clock size={13} aria-hidden="true" /> },
-        Suspended: { container: 'bg-warning-bg border-warning text-warning', icon: <AlertTriangle size={13} aria-hidden="true" /> },
-        Blocked: { container: 'bg-danger-bg border-danger text-danger', icon: <AlertTriangle size={13} aria-hidden="true" /> },
-        'On Leave': { container: 'bg-info-bg border-info text-info', icon: <PauseCircle size={13} aria-hidden="true" /> },
+        Active: { container: 'bg-success-bg border-success text-success-text', icon: <CheckCircle size={13} aria-hidden="true" /> },
+        Expired: { container: 'bg-danger-bg border-danger text-danger-text', icon: <Clock size={13} aria-hidden="true" /> },
+        Suspended: { container: 'bg-warning-bg border-warning text-warning-text', icon: <AlertTriangle size={13} aria-hidden="true" /> },
+        Blocked: { container: 'bg-danger-bg border-danger text-danger-text', icon: <AlertTriangle size={13} aria-hidden="true" /> },
+        'On Leave': { container: 'bg-info-bg border-info text-info-text', icon: <PauseCircle size={13} aria-hidden="true" /> },
       }[member.status] ?? { container: 'bg-card border-border text-primary', icon: <CheckCircle size={13} aria-hidden="true" /> }
     : { container: 'bg-card border-border text-primary', icon: <CheckCircle size={13} aria-hidden="true" /> };
 
@@ -226,7 +226,7 @@ export function ManagerMembersDirectoryProfileSection({
                   <h3 className="text-xl sm:text-2xl font-black text-primary tracking-tight truncate" title={member.name}>{member.name}</h3>
                   <div className="flex items-center gap-2 flex-wrap mt-1.5">
                     <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-primary-subtle text-primary border border-primary">{member.id}</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-accent-subtle text-accent border border-accent">{membershipTypeLabel} {tManagerUi('plan')}</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-primary-subtle text-primary-text border border-primary">{membershipTypeLabel} {tManagerUi('plan')}</span>
                     <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md border ${statusConfig.container}`}>{statusConfig.icon}<span>{memberStatusLabel}</span></span>
                   </div>
                 </div>
@@ -251,7 +251,7 @@ export function ManagerMembersDirectoryProfileSection({
                 <button type="button" onClick={() => setIsEditModalOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-info-bg text-info border border-info hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
                   <Pencil size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_edit_profile')}</span>
                 </button>
-                <button type="button" onClick={() => setIsGraduateModalOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-accent-subtle text-accent border border-accent hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
+                <button type="button" onClick={() => setIsGraduateModalOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-primary-subtle text-primary-text border border-primary hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer">
                   <GraduationCap size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('action_convert_alumni')}</span>
                 </button>
               </div>

@@ -1,4 +1,5 @@
 import enMessages from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/locales/manager_attendance_absentee_report_domain_en.json';
+import hiMessages from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/locales/manager_attendance_absentee_report_domain_hi.json';
 import { QueryClient } from '@tanstack/react-query';
 
 export function createAttendanceAbsenteeReportTestQueryClient() {
@@ -11,3 +12,4 @@ export function createAttendanceAbsenteeReportTestQueryClient() {
 }
 
 export const MANAGER_ATTENDANCE_ABSENTEE_REPORT_TEST_MESSAGES = enMessages;
+export const MANAGER_ATTENDANCE_ABSENTEE_REPORT_TEST_MESSAGES_HI = hiMessages;

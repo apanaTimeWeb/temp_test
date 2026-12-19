@@ -55,8 +55,10 @@ describe('managerBranchInfoDraftSchema', () => {
   });
 
   it('provides default wifi configuration when wifi fields are omitted', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { wifiSsid, wifiPassword, wifiSecurity, ...withoutWifi } = validDraft;
+    const withoutWifi: Record<string, unknown> = { ...validDraft };
+    delete withoutWifi.wifiSsid;
+    delete withoutWifi.wifiPassword;
+    delete withoutWifi.wifiSecurity;
     const result = managerBranchInfoDraftSchema.safeParse(withoutWifi);
     expect(result.success).toBe(true);
     if (result.success) {

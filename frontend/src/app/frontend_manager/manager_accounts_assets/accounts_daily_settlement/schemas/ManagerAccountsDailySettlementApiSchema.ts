@@ -1,36 +1,57 @@
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
+import {
+  SETTLEMENT_MAX_BANK_REF_LENGTH,
+  SETTLEMENT_MAX_NAME_LENGTH,
+  SETTLEMENT_MAX_NOTES_LENGTH,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/constants/ManagerAccountsDailySettlementConstants';
+import type {
+  Entry,
+  ManagerDailySettlementStatusBucket,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import { z } from 'zod';
 
-const RawSettlementEntrySchema = z.object({
-  id: z.union([z.number(), z.string()]),
-  branchId: z.string().optional(),
-  settlementDate: z.string().optional(),
-  shift: z.string().optional(),
-  shiftName: z.string().optional(),
-  openingBalance: z.coerce.number().optional(),
-  openingCashMinor: z.coerce.number().optional(),
-  cashCollected: z.coerce.number().optional(),
-  cashCollectedMinor: z.coerce.number().optional(),
-  upiCollected: z.coerce.number().optional(),
-  upiCollectedMinor: z.coerce.number().optional(),
-  expenses: z.coerce.number().optional(),
-  expensesPaidMinor: z.coerce.number().optional(),
-  closingBalance: z.coerce.number().optional(),
-  expectedClosingCashMinor: z.coerce.number().optional(),
-  settledBy: z.string().nullable().optional(),
-  managerName: z.string().nullable().optional(),
-  status: z.string().optional().default('pending'),
-}).passthrough();
+const RawSettlementEntrySchema = z
+  .object({
+    id: z.union([z.number(), z.string()]),
+    branchId: z.string().optional(),
+    settlementDate: z.string().optional(),
+    shift: z.string().optional(),
+    shiftName: z.string().optional(),
+    openingBalance: z.coerce.number().optional(),
+    openingCashMinor: z.coerce.number().optional(),
+    cashCollected: z.coerce.number().optional(),
+    cashCollectedMinor: z.coerce.number().optional(),
+    upiCollected: z.coerce.number().optional(),
+    upiCollectedMinor: z.coerce.number().optional(),
+    expenses: z.coerce.number().optional(),
+    expensesPaidMinor: z.coerce.number().optional(),
+    closingBalance: z.coerce.number().optional(),
+    expectedClosingCashMinor: z.coerce.number().optional(),
+    actualHandoverCashMinor: z.coerce.number().optional(),
+    differenceMinor: z.coerce.number().optional(),
+    currency: z.string().optional(),
+    bankDepositSlipUrl: z.string().nullable().optional(),
+    bankReferenceNumber: z.string().nullable().optional(),
+    managerNotes: z.string().nullable().optional(),
+    settledBy: z.string().nullable().optional(),
+    managerName: z.string().nullable().optional(),
+    status: z.string().optional().default('PENDING'),
+  })
+  .passthrough();
 
-function normalizeStatus(raw: string): 'pending' | 'settled' {
-  const s = raw.trim().toLowerCase();
-  return s === 'settled' || s === 'submitted' || s === 'approved' ? 'settled' : 'pending';
+function normalizeStatus(raw: string): ManagerDailySettlementStatusBucket {
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'variance' || normalized === 'discrepancy_flagged') {
+    return 'variance';
+  }
+  if (normalized === 'settled' || normalized === 'submitted' || normalized === 'approved') {
+    return 'settled';
+  }
+  return 'pending';
 }
 
-function normalizeEntry(row: z.infer<typeof RawSettlementEntrySchema>, index: number): Entry {
-  const numId = typeof row.id === 'number' ? row.id : Number.parseInt(String(row.id).replace(/\D/g, ''), 10);
+function normalizeEntry(row: z.infer<typeof RawSettlementEntrySchema>): Entry {
   return {
-    id: Number.isFinite(numId) && numId > 0 ? numId : index + 1,
+    id: row.id,
     branchId: row.branchId,
     settlementDate: row.settlementDate,
     shift: row.shiftName ?? row.shift ?? '',
@@ -39,13 +60,20 @@ function normalizeEntry(row: z.infer<typeof RawSettlementEntrySchema>, index: nu
     upiCollected: row.upiCollectedMinor ?? row.upiCollected ?? 0,
     expenses: row.expensesPaidMinor ?? row.expenses ?? 0,
     closingBalance: row.expectedClosingCashMinor ?? row.closingBalance ?? 0,
+    actualHandoverCashMinor: row.actualHandoverCashMinor,
+    differenceMinor: row.differenceMinor,
+    currency: row.currency ?? 'INR',
+    bankDepositSlipUrl: row.bankDepositSlipUrl ?? null,
+    bankReferenceNumber: row.bankReferenceNumber ?? null,
+    managerNotes: row.managerNotes ?? null,
     settledBy: row.managerName ?? row.settledBy ?? '',
     status: normalizeStatus(row.status),
+    rawStatus: row.status,
   };
 }
 
 export const ManagerDailySettlementItemSchema = RawSettlementEntrySchema.transform((row) =>
-  normalizeEntry(row, 0),
+  normalizeEntry(row),
 );
 
 export const ManagerDailySettlementsListSchema = z
@@ -55,30 +83,78 @@ export const ManagerDailySettlementsListSchema = z
   ])
   .transform((payload): Entry[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
-    return rows.map((row, index) => normalizeEntry(row, index));
+    return rows.map((row) => normalizeEntry(row));
   });
 
-export const ManagerDailySettlementKpisSchema = z.object({
-  totalCashCollected: z.coerce.number().optional(),
-  totalCashCollectedMinor: z.coerce.number().optional(),
-  totalUpiCollected: z.coerce.number().optional(),
-  totalUpiCollectedMinor: z.coerce.number().optional(),
-  totalExpenses: z.coerce.number().optional(),
-  totalExpensesMinor: z.coerce.number().optional(),
-  netClosingBalance: z.coerce.number().optional(),
-  netExpectedCashMinor: z.coerce.number().optional(),
-}).passthrough().transform((raw) => ({
-  totalCashCollected: raw.totalCashCollectedMinor ?? raw.totalCashCollected ?? 0,
-  totalUpiCollected: raw.totalUpiCollectedMinor ?? raw.totalUpiCollected ?? 0,
-  totalExpenses: raw.totalExpensesMinor ?? raw.totalExpenses ?? 0,
-  netClosingBalance: raw.netExpectedCashMinor ?? raw.netClosingBalance ?? 0,
-}));
+export const ManagerDailySettlementKpisSchema = z
+  .object({
+    totalCashCollected: z.coerce.number().optional(),
+    totalCashCollectedMinor: z.coerce.number().optional(),
+    totalUpiCollected: z.coerce.number().optional(),
+    totalUpiCollectedMinor: z.coerce.number().optional(),
+    totalExpenses: z.coerce.number().optional(),
+    totalExpensesMinor: z.coerce.number().optional(),
+    netClosingBalance: z.coerce.number().optional(),
+    netExpectedCashMinor: z.coerce.number().optional(),
+    pendingCount: z.coerce.number().optional(),
+    settledCount: z.coerce.number().optional(),
+  })
+  .passthrough()
+  .transform((raw) => ({
+    totalCashCollected: raw.totalCashCollectedMinor ?? raw.totalCashCollected ?? 0,
+    totalUpiCollected: raw.totalUpiCollectedMinor ?? raw.totalUpiCollected ?? 0,
+    totalExpenses: raw.totalExpensesMinor ?? raw.totalExpenses ?? 0,
+    netClosingBalance: raw.netExpectedCashMinor ?? raw.netClosingBalance ?? 0,
+    pendingCount: raw.pendingCount ?? 0,
+    settledCount: raw.settledCount ?? 0,
+  }));
 
-export const ManagerDailySettlementExportCsvSchema = z.object({
-  filename: z.string(),
-  csv: z.string(),
-  count: z.coerce.number(),
-}).passthrough();
+export const ManagerDailySettlementExportCsvSchema = z
+  .object({
+    filename: z.string(),
+    csv: z.string(),
+    count: z.coerce.number(),
+  })
+  .passthrough();
+
+const nonNegativeIntSchema = z.coerce
+  .number()
+  .int('validation_integer_required')
+  .min(0, 'validation_non_negative');
+
+export const ManagerDailySettlementHandoverFormSchema = z.object({
+  counts: z.object({
+    n500: nonNegativeIntSchema,
+    n200: nonNegativeIntSchema,
+    n100: nonNegativeIntSchema,
+    n50: nonNegativeIntSchema,
+    n20: nonNegativeIntSchema,
+    n10: nonNegativeIntSchema,
+    coins: nonNegativeIntSchema,
+  }),
+  retainedFloat: nonNegativeIntSchema,
+  ownerName: z
+    .string()
+    .trim()
+    .min(1, 'validation_owner_required')
+    .max(SETTLEMENT_MAX_NAME_LENGTH, 'validation_max_length'),
+  managerName: z
+    .string()
+    .trim()
+    .min(1, 'validation_manager_required')
+    .max(SETTLEMENT_MAX_NAME_LENGTH, 'validation_max_length'),
+  bankReferenceNumber: z
+    .string()
+    .trim()
+    .max(SETTLEMENT_MAX_BANK_REF_LENGTH, 'validation_max_length')
+    .optional(),
+  managerNotes: z
+    .string()
+    .trim()
+    .max(SETTLEMENT_MAX_NOTES_LENGTH, 'validation_max_length')
+    .optional(),
+});
 
 export type ManagerDailySettlementKpis = z.infer<typeof ManagerDailySettlementKpisSchema>;
 export type ManagerDailySettlementExportCsvResult = z.infer<typeof ManagerDailySettlementExportCsvSchema>;
+export type ManagerDailySettlementHandoverFormValues = z.infer<typeof ManagerDailySettlementHandoverFormSchema>;

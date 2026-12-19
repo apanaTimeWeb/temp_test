@@ -1,7 +1,13 @@
 'use client';
+// RESPONSIBILITY: Accessible modal displaying verified notification log details with safe copy, print, and resend.
 
+import { useManagerNotificationCenterDialogFocus } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterDialogFocus';
 import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import { displayValue } from '@/lib/display_value';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Copy, Mail, MessageSquare, Printer, Send, Smartphone, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
 import { toast } from 'sonner';
 
 interface ManagerCommunicationNotificationCenterHistoryInspectModalProps {
@@ -10,113 +16,129 @@ interface ManagerCommunicationNotificationCenterHistoryInspectModalProps {
   onResend: (row: ManagerCommunicationNotificationCenterNotificationHistoryRow) => void;
 }
 
-/** Modal slip preview for inspecting and re-dispatching a notification history record. */
 export function ManagerCommunicationNotificationCenterHistoryInspectModal({
   row,
   onClose,
   onResend,
 }: ManagerCommunicationNotificationCenterHistoryInspectModalProps) {
+  const tUi = useTranslations('manager.manager_notification_center.ui');
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useModalScrollLock(true);
+  useManagerNotificationCenterDialogFocus(dialogRef, onClose, true);
+
+  const handleCopy = async () => {
+    const text = [
+      `${tUi('recipient')}: ${row.recipient}`,
+      `${tUi('message_type')}: ${row.type}`,
+      `${tUi('channel')}: ${row.channel}`,
+      `${tUi('date')}: ${row.date}`,
+      `${tUi('status')}: ${row.status}`,
+      row.message ? `${tUi('message')}: ${row.message}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(tUi('toast_summary_copied'), { id: 'manager-notif-history-copy' });
+    } catch {
+      toast.error(tUi('toast_copy_failed'), { id: 'manager-notif-history-copy-error' });
+    }
+  };
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
+      aria-labelledby="notif-history-inspect-title"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5">
-        <div className="flex items-start justify-between pb-3 border-b border-border">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
-                Dispatch Log #{row.id}
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-dialog space-y-5"
+      >
+        <div className="flex items-start justify-between pb-3 border-b border-border gap-3">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface text-text-primary border border-border">
+                {tUi('dispatch_log_id', { id: row.id })}
               </span>
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                   row.status === 'Delivered'
-                    ? 'bg-success-bg text-success border-success'
-                    : 'bg-danger-bg text-danger border-danger'
+                    ? 'bg-success-bg text-success-text border-success'
+                    : 'bg-danger-bg text-danger-text border-danger'
                 }`}
               >
-                {row.status}
+                {row.status === 'Delivered' ? tUi('delivered') : tUi('failed')}
               </span>
             </div>
-            <h3 className="text-lg font-bold text-text-primary">Notification Details</h3>
+            <h3 id="notif-history-inspect-title" className="text-lg font-bold text-text-primary">
+              {tUi('inspect_modal_title')}
+            </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
-            aria-label="Close dialog"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors shrink-0"
+            aria-label={tUi('close')}
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
         <div className="space-y-3.5 text-xs sm:text-sm">
-          <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-surface border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-surface border border-border">
             <div>
-              <span className="text-micro text-text-secondary font-semibold">Recipient</span>
-              <p className="font-bold text-text-primary mt-0.5">{row.recipient}</p>
+              <span className="text-xs text-text-secondary font-semibold">{tUi('recipient')}</span>
+              <p className="font-bold text-text-primary mt-0.5">{displayValue(row.recipient)}</p>
             </div>
             <div>
-              <span className="text-micro text-text-secondary font-semibold">Channel</span>
+              <span className="text-xs text-text-secondary font-semibold">{tUi('channel')}</span>
               <p className="font-bold text-text-primary mt-0.5 flex items-center gap-1.5">
-                {row.channel === 'WhatsApp' && <Smartphone size={13} className="text-success" />}
-                {row.channel === 'SMS' && <MessageSquare size={13} className="text-warning" />}
-                {row.channel === 'Email' && <Mail size={13} className="text-info" />}
+                {row.channel === 'WhatsApp' && <Smartphone size={13} className="text-success-text" aria-hidden="true" />}
+                {row.channel === 'SMS' && <MessageSquare size={13} className="text-warning-text" aria-hidden="true" />}
+                {row.channel === 'Email' && <Mail size={13} className="text-info-text" aria-hidden="true" />}
                 <span>{row.channel}</span>
               </p>
             </div>
             <div>
-              <span className="text-micro text-text-secondary font-semibold">Message Type</span>
-              <p className="font-medium text-text-secondary mt-0.5">{row.type}</p>
+              <span className="text-xs text-text-secondary font-semibold">{tUi('message_type')}</span>
+              <p className="font-medium text-text-secondary mt-0.5">{displayValue(row.type)}</p>
             </div>
             <div>
-              <span className="text-micro text-text-secondary font-semibold">Timestamp</span>
-              <p className="font-mono text-text-secondary mt-0.5">{row.date}</p>
+              <span className="text-xs text-text-secondary font-semibold">{tUi('date_time')}</span>
+              <p className="font-mono text-text-secondary mt-0.5">{displayValue(row.date)}</p>
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl bg-surface border border-border space-y-1.5">
-            <span className="text-micro font-semibold text-text-secondary">Dispatched Message Body</span>
-            <p className="text-xs sm:text-sm text-text-primary leading-relaxed bg-card p-3 rounded-lg border border-border font-mono">
-              {`Hello ${row.recipient.split(' ')[0]}, your library ${row.type.toLowerCase()} notice has been recorded in the system. Ref #${row.id} on ${row.date}.`}
+            <span className="text-xs font-semibold text-text-secondary">{tUi('dispatched_message_body')}</span>
+            <p className="text-xs sm:text-sm text-text-primary leading-relaxed bg-card p-3 rounded-lg border border-border font-mono whitespace-pre-wrap break-words">
+              {displayValue(row.message)}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  `Recipient: ${row.recipient}\nType: ${row.type}\nChannel: ${row.channel}\nDate: ${row.date}\nStatus: ${row.status}`
-                );
-                toast.success('Notification summary copied to clipboard', { id: 'manager-notif-history-copy' });
-              }}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
-            >
-              <Copy size={12} />
-              <span>Copy</span>
+            <button type="button" onClick={() => void handleCopy()} className="mgr-btn-outline text-xs">
+              <Copy size={13} aria-hidden="true" />
+              <span>{tUi('copy_btn')}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
-            >
-              <Printer size={12} />
-              <span>Print Slip</span>
+            <button type="button" onClick={() => window.print()} className="mgr-btn-outline text-xs">
+              <Printer size={13} aria-hidden="true" />
+              <span>{tUi('print_slip_btn')}</span>
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onResend(row)}
-            className="mgr-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-4 rounded-xl bg-primary text-on-primary hover:opacity-95 motion-safe:transition-all cursor-pointer shadow-xs"
-          >
-            <Send size={12} />
-            <span>Resend Now</span>
+          <button type="button" onClick={() => onResend(row)} className="mgr-btn-primary text-xs px-4">
+            <Send size={13} aria-hidden="true" />
+            <span>{tUi('resend_now_btn')}</span>
           </button>
         </div>
       </div>

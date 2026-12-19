@@ -3,7 +3,7 @@ export function sanitizeManagerRenewalsCsvCell(value: unknown): string {
   const text = String(value ?? '');
   // A leading apostrophe prevents spreadsheet formula evaluation, including when
   // a formula marker is preceded by whitespace, control characters, or a BOM.
-  const safe = /^[\u0000-\u0020\uFEFF]*[=+\-@]/.test(text) ? `'${text}` : text;
+  const safe = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
@@ -22,10 +22,10 @@ export function exportManagerRenewalsCsv(
     sanitizeManagerRenewalsCsvCell(r.lastPaymentDate),
     sanitizeManagerRenewalsCsvCell(r.due),
   ]);
-  const blob = new Blob([[headers.join(','), ...rows.map((row) => row.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([`\uFEFF${[headers.join(','), ...rows.map((row) => row.join(','))].join('\n')}`], { type: 'text/csv;charset=utf-8;' });
   const anchor = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(blob),
-    download: `renewals_${filter}_${new Date().toISOString().slice(0, 10)}.csv`,
+    download: `manager_renewals_${filter}_${new Date().toISOString().slice(0, 10)}.csv`,
   });
   document.body.appendChild(anchor);
   anchor.click();

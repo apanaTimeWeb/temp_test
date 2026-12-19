@@ -26,12 +26,12 @@ export function ManagerSettingsBranchInfoFacilityCard({
               Facility &amp; Regional Parameters
             </h3>
           </div>
-          <span className="text-micro font-mono text-text-secondary">Read-Only</span>
+          <span className="text-xs font-mono text-text-secondary">Read-Only</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div className="p-2.5 rounded-lg bg-warning-bg border border-warning-border flex flex-col justify-between">
-            <span className="text-micro text-warning font-medium">Branch Code</span>
+          <div className="p-2.5 rounded-lg bg-warning-bg border border-warning flex flex-col justify-between">
+            <span className="text-xs text-warning font-medium">Branch Code</span>
             <div className="flex items-center justify-between mt-1">
               <span className="font-mono font-bold text-warning">{branchData.branchCode}</span>
               <button
@@ -45,65 +45,65 @@ export function ManagerSettingsBranchInfoFacilityCard({
             </div>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-accent-subtle border border-accent flex flex-col justify-between">
-            <span className="text-micro text-accent font-medium">Facility Classification</span>
-            <span className="font-bold text-accent mt-1">{branchData.libraryType || 'Private Study Hub'}</span>
+          <div className="p-2.5 rounded-lg bg-primary-subtle border border-primary flex flex-col justify-between">
+            <span className="text-xs text-primary-text font-medium">Facility Classification</span>
+            <span className="font-bold text-primary-text mt-1">{branchData.libraryType || 'Private Study Hub'}</span>
           </div>
 
           <div className="p-2.5 rounded-lg bg-info-bg border border-info-border flex flex-col justify-between">
-            <span className="text-micro text-info font-medium">Time Zone (IST)</span>
+            <span className="text-xs text-info font-medium">Time Zone (IST)</span>
             <span className="font-semibold text-info mt-1">{branchData.timezone || 'Asia/Kolkata (IST)'}</span>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-success-bg border border-success-border flex flex-col justify-between">
-            <span className="text-micro text-success font-medium">Billing Currency</span>
+          <div className="p-2.5 rounded-lg bg-success-bg border border-success flex flex-col justify-between">
+            <span className="text-xs text-success font-medium">Billing Currency</span>
             <span className="font-bold font-mono text-success mt-1">{branchData.currency || DEFAULT_BRANCH_CURRENCY}</span>
           </div>
         </div>
 
         <div className="space-y-2 pt-1 border-t border-border">
-          <span className="text-micro font-bold text-text-secondary flex items-center gap-1.5">
+          <span className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
             <Clock size={12} className="text-info" />
             <span>Operating Shift Slots</span>
           </span>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <div className="p-2.5 rounded-lg bg-warning-bg border border-warning-border">
-              <div className="flex items-center gap-1.5 text-micro font-bold text-warning uppercase tracking-wide">
+            <div className="p-2.5 rounded-lg bg-warning-bg border border-warning">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-warning uppercase tracking-wide">
                 <Sun size={11} /> Morning Shift
               </div>
               <span className="font-bold text-text-primary block text-xs mt-1">06:00 AM – 02:00 PM</span>
-              <span className="text-micro text-text-secondary block mt-0.5">8h Duration</span>
+              <span className="text-xs text-text-secondary block mt-0.5">8h Duration</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-accent-subtle border border-accent">
-              <div className="flex items-center gap-1.5 text-micro font-bold text-accent uppercase tracking-wide">
+            <div className="p-2.5 rounded-lg bg-primary-subtle border border-primary">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-primary-text uppercase tracking-wide">
                 <Moon size={11} /> Evening Shift
               </div>
               <span className="font-bold text-text-primary block text-xs mt-1">02:00 PM – 10:00 PM</span>
-              <span className="text-micro text-text-secondary block mt-0.5">8h Duration</span>
+              <span className="text-xs text-text-secondary block mt-0.5">8h Duration</span>
             </div>
 
             <div className="p-2.5 rounded-lg bg-info-bg border border-info-border">
-              <div className="flex items-center gap-1.5 text-micro font-bold text-info uppercase tracking-wide">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-info uppercase tracking-wide">
                 <Clock size={11} /> Full Day (24h)
               </div>
               <span className="font-bold text-text-primary block text-xs mt-1">Dedicated Desks</span>
-              <span className="text-micro text-text-secondary block mt-0.5">Reserved Seat</span>
+              <span className="text-xs text-text-secondary block mt-0.5">Reserved Seat</span>
             </div>
           </div>
         </div>
 
         <div className="p-3 rounded-lg bg-card border border-border space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-micro font-bold text-text-secondary flex items-center gap-1.5">
+            <span className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
               <MapPin size={12} className="text-warning" />
               <span>Physical Address</span>
             </span>
             <button
               type="button"
               onClick={() => onCopy(branchData.address, 'Address', 'address_btn')}
-              className="text-micro text-warning hover:opacity-80 font-medium inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs text-warning hover:opacity-80 font-medium inline-flex items-center gap-1 cursor-pointer"
             >
               {copiedKey === 'address_btn' ? <Check size={11} className="text-success" /> : <Copy size={11} />}
               <span>{copiedKey === 'address_btn' ? 'Copied' : 'Copy'}</span>

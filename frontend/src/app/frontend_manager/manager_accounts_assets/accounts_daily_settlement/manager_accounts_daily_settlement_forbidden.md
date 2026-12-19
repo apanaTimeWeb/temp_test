@@ -1,66 +1,23 @@
-# manager_accounts_daily_settlement — Forbidden Rules
+# manager_accounts_daily_settlement — Forbidden Patterns & AI Repair Guardrails
 
-# manager_accounts_daily_settlement — Forbidden Rules
+## Module Boundary
+- Keep all settlement-owned components, hooks, API clients, types, schemas, constants, utilities, locales, fixtures, scenarios, and tests strictly inside `accounts_daily_settlement/`.
+- Do **NOT** import from sibling sub-modules (`accounts_expenses`, `accounts_seat_gap_report`, `assets_maintenance`, `assets_register`), other roles, or role-level business folders (including `@/app/frontend_manager/components/ManagerLoader`).
+- Do **NOT** create parent shared folders (`manager_accounts_assets/common/` or `shared/`). Duplicate small business helpers locally (Strict WET).
+- Do **NOT** create barrel files (`index.ts` or re-export facades). Use direct `@/` absolute imports.
 
-# manager_daily_settlement — Forbidden Patterns and AI Repair Guardrails
+## Contract & Financial Integrity Traps
+- Do **NOT** strip non-digits from backend UUID `id` values (`parseInt` collision bug).
+- Do **NOT** add UPI collections into expected physical cash drawer closing balance (`opening + cash - expenses`).
+- Do **NOT** collapse `DISCREPANCY_FLAGGED` / `VARIANCE` statuses into `settled` or `pending`.
+- Do **NOT** close the handover modal or show a success toast before `onConfirmSettlement` resolves successfully.
+- Do **NOT** prefill fake owner/manager names, branch labels, or phone numbers in forms or printable receipts.
+- Do **NOT** pass raw `error.message` or stack traces into UI or toasts.
+- Do **NOT** generate a new `Idempotency-Key` on retry of the same settlement intent.
+- Do **NOT** hardcode API URLs outside `config/manager_accounts_daily_settlement.url_config.ts`.
+- Do **NOT** modify `backend/` files from a frontend repair task.
 
-## Module boundary
-
-- Keep all accounting-owned components, hooks, API clients, types, schemas, constants, stores, utilities, locales, fixtures, handlers and tests inside `manager_daily_settlement/`.
-- Do not put accounting-specific behavior in `manager_navigation/`, a sibling module, or a role-wide `manager_*` business bucket.
-- Do not create generic child folders such as `components/`, `hooks/`, `constants/`, `api/`, `types/`, `schemas/`, `store/`, `utils/`, `mocks/`, `tests/` or `locales/`.
-- Keep the single `components/*Main.tsx` orchestrator at the components root; group all other component files into module-prefixed logical subfolders. Do not flatten page, form, dialog, chart, table or state components into the root.
-- Do not create a second/nested `page.tsx`; route subviews must use the module's existing view-dispatch and URL config.
-
-## Contract and data traps specific to this module
-
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
-- Do not describe mock/sample data as persisted backend data.
-- Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
-- Do not add schema fields that are not supported by the current module types, form fields or approved API contract.
-- Do not report disabled actions as functional; retain visible explanation until an authoritative contract exists.
-- Do not remove `loading.tsx` or `error.tsx` just because the static archive cannot execute the host application.
-
-## Source-discovered feature vocabulary
-
-The following component paths exist in the current source tree. This list is an inventory only; it does not imply every component is runtime-mounted.
-
-- `components/ManagerAccountsDailySettlementMain.tsx`
-- `components/manager_accounts_daily_settlement_table_parts/ManagerAccountsDailySettlementNativeTable.tsx`
-- `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementPage.tsx`
-
-## Verification prohibitions
-
-- Never claim host build, semantic TypeScript, Vitest, Playwright, API, keyboard or visual runtime checks passed without executing them.
-- Never use `TODO`, ellipsis truncation, fake imports, fake CSS variables, invented APIs or fabricated test results in delivered source.
-- If the contract is missing, document `BLOCKED BY SUPPLIED SCOPE` for the product decision and continue every source-level repair that does not require that decision.
-
-
-## Autonomous Submodule Boundary
-
-- Owning terminal submodule: `manager_accounts_daily_settlement/`.
-- This document is scoped to the `manager_daily_settlement` primary route and its current supplied behavior.
-- Sibling submodules must not be imported or used as shared runtime dependencies. Duplicate small helpers locally when needed.
-- API operations not supported by the supplied contract remain disabled or explicitly blocked; no endpoint is inferred.
-
-
-## V2.11 Terminal Boundary
-
-- Do not place business implementation at `manager_daily_settlement/` root.
-- Do not import sibling business components, hooks, stores, schemas, fixtures or tests.
-- Do not invent API endpoints, request/response fields, persistence or backend authorization guarantees.
-- Do not treat mock/sample repositories as live backend data.
-- Do not enable unverified finance, payment, refund, admission or messaging writes.
-- Do not remove a legacy view until its screen/API contract parity and canonical owner are evidenced.
-- Do not claim semantic typecheck, lint, unit tests, production build, browser E2E or accessibility runtime checks passed unless executed.
-
-
-## V2.11 Terminal Boundary
-
-- Do not place business implementation at `manager_daily_settlement/` root.
-- Do not import sibling business components, hooks, stores, schemas, fixtures or tests.
-- Do not invent API endpoints, request/response fields, persistence or backend authorization guarantees.
-- Do not treat mock/sample repositories as live backend data.
-- Do not enable unverified finance, payment, refund, admission or messaging writes.
-- Do not remove a legacy view until its screen/API contract parity and canonical owner are evidenced.
-- Do not claim semantic typecheck, lint, unit tests, production build, browser E2E or accessibility runtime checks passed unless executed.
+## Styling & Localization Traps
+- Do **NOT** use raw hex/RGB/`rgba()`, raw Tailwind colors (`emerald-*`, `slate-*`), undefined classes (`border-success-border`, `text-micro`, `shadow-xs`), or semantic opacity modifiers (`bg-success/10`).
+- Do **NOT** hardcode user-facing English strings in JSX; add keys to both `manager_accounts_daily_settlement_domain_en.json` and `manager_accounts_daily_settlement_domain_hi.json` and sync `src/lib/locales/manager_merged_{en,hi}.json`.
+- Do **NOT** claim live backend/browser E2E checks passed unless executed against a running server.

@@ -1,75 +1,35 @@
 # manager_dashboard_overview — Forbidden Rules
 
-# manager_dashboard_overview — Forbidden Rules
+## Module Boundary
 
-# manager_dashboard — Forbidden Patterns and AI Repair Guardrails
+- Keep all dashboard-overview-owned components, hooks, API clients, types, schemas, constants, utilities, locales, mocks, and tests inside `frontend_manager/manager_dashboard/dashboard_overview/`.
+- Do not place business logic in `manager_dashboard/` root or import sibling feature modules.
+- Do not create barrel files (`index.ts`/`index.tsx` or `export * from`).
+- Keep `components/ManagerDashboardOverviewMain.tsx` as the orchestrator; group subviews/widgets/sections/states into `manager_dashboard_overview_*` subfolders.
+- Do not create nested route `page.tsx` files inside this leaf.
 
-## Module boundary
+## API and Data Integrity
 
-- Keep all dashboard-owned components, hooks, API clients, types, schemas, constants, stores, utilities, locales, fixtures, handlers and tests inside `manager_dashboard/`.
-- Do not put dashboard-specific behavior in `manager_navigation/`, a sibling module, or a role-wide `manager_*` business bucket.
-- Do not create generic child folders such as `components/`, `hooks/`, `constants/`, `api/`, `types/`, `schemas/`, `store/`, `utils/`, `mocks/`, `tests/` or `locales/`.
-- Keep the single `components/*Main.tsx` orchestrator at the components root; group all other component files into module-prefixed logical subfolders. Do not flatten page, form, dialog, chart, table or state components into the root.
-- Do not create a second/nested `page.tsx`; route subviews must use the module's existing view-dispatch and URL config.
+- Only call the 5 verified backend endpoints declared in `config/manager_dashboard_overview.url_config.ts` (`MANAGER_DASHBOARD_OVERVIEW_API`), backed 1:1 by `manager-dashboard-overview.controller.ts`.
+- Only use `@/lib/api` `apiFetch<unknown>` — never raw `fetch`/`axios` or double-wrapped `apiFetch<ApiResponse<unknown>>`.
+- Do not re-introduce `keepPreviousData` (prevents cross-branch/period stale data leaks).
+- Do not fall back to mock/sample payloads in production error states; MSW handlers remain strictly inside `mocks/` and `tests/`.
+- Do not hardcode magic HTTP status numbers; use typed `HTTP_STATUS` constants.
 
-## Contract and data traps specific to this module
+## Security, Privacy, and UX
 
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
-- Do not describe mock/sample data as persisted backend data.
-- Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
-- Do not add schema fields that are not supported by the current module types, form fields or approved API contract.
-- Do not report disabled actions as functional; retain visible explanation until an authoritative contract exists.
-- Do not remove `loading.tsx` or `error.tsx` just because the static archive cannot execute the host application.
+- Always mask member phone numbers with `maskManagerDashboardPhone`.
+- Never open `https://wa.me/` without validating at least 10 numeric digits; always pass `noopener,noreferrer` and set `popup.opener = null`.
+- Never send confirmation toast text (`birthdays_wish_sent`) as the outgoing WhatsApp greeting; use `birthdays_greeting_message`.
+- Never use `console.*`, `dangerouslySetInnerHTML`, `localStorage`, or `sessionStorage`.
+- Never hardcode user-facing English strings or `aria-label` values; maintain strict EN/HI parity and sync `manager.manager_dashboard` into `src/lib/locales/manager_merged_{en,hi}.json`.
 
-## Source-discovered feature vocabulary
+## Styling Prohibitions
 
-The following component paths exist in the current source tree. This list is an inventory only; it does not imply every component is runtime-mounted.
+- Never use Tailwind v4 syntax (`theme(--...)`, `@theme inline`, `color-mix()`): the host runs Tailwind CSS `^3.4.14`.
+- Never use raw hex colors, `rgba()` literals, `z-50`, `bg-overlay-backdrop`, or `bg-warning`/`text-warning` directly on `*-bg` surfaces (use `text-warning-text`/`text-info-text`).
 
-- `components/ManagerDashboardOverviewEmptyState.tsx`
-- `components/ManagerDashboardOverviewMain.tsx`
-- `components/manager_dashboard_overview_error_boundary/ManagerDashboardOverviewErrorFallback.tsx`
-- `components/manager_dashboard_overview_sections/ManagerDashboardOverviewKpiGrid.tsx`
-- `components/manager_dashboard_overview_sections/ManagerDashboardOverviewQuickLinks.tsx`
-- `components/manager_dashboard_overview_sections/ManagerDashboardOverviewRecentActivity.tsx`
-- `components/manager_dashboard_overview_states/ManagerDashboardOverviewErrorBoundary.tsx`
-- `components/manager_dashboard_overview_states/ManagerDashboardOverviewErrorState.tsx`
-- `components/manager_dashboard_overview_states/ManagerDashboardOverviewLoadingState.tsx`
-- `components/manager_dashboard_overview_views/ManagerDashboardOverviewClient.tsx`
-- `components/manager_dashboard_overview_widgets/ManagerDashboardOverviewActionItems.tsx`
-- `components/manager_dashboard_overview_widgets/ManagerDashboardOverviewSeatMatrix.tsx`
+## Verification Prohibitions
 
-## Verification prohibitions
-
-- Never claim host build, semantic TypeScript, Vitest, Playwright, API, keyboard or visual runtime checks passed without executing them.
-- Never use `TODO`, ellipsis truncation, fake imports, fake CSS variables, invented APIs or fabricated test results in delivered source.
-- If the contract is missing, document `BLOCKED BY SUPPLIED SCOPE` for the product decision and continue every source-level repair that does not require that decision.
-
-
-## Autonomous Submodule Boundary
-
-- Owning terminal submodule: `manager_dashboard_overview/`.
-- This document is scoped to the `manager_dashboard` primary route and its current supplied behavior.
-- Sibling submodules must not be imported or used as shared runtime dependencies. Duplicate small helpers locally when needed.
-- API operations not supported by the supplied contract remain disabled or explicitly blocked; no endpoint is inferred.
-
-
-## V2.11 Terminal Boundary
-
-- Do not place business implementation at `manager_dashboard/` root.
-- Do not import sibling business components, hooks, stores, schemas, fixtures or tests.
-- Do not invent API endpoints, request/response fields, persistence or backend authorization guarantees.
-- Do not treat mock/sample repositories as live backend data.
-- Do not enable unverified finance, payment, refund, admission or messaging writes.
-- Do not remove a legacy view until its screen/API contract parity and canonical owner are evidenced.
-- Do not claim semantic typecheck, lint, unit tests, production build, browser E2E or accessibility runtime checks passed unless executed.
-
-
-## V2.11 Terminal Boundary
-
-- Do not place business implementation at `manager_dashboard/` root.
-- Do not import sibling business components, hooks, stores, schemas, fixtures or tests.
-- Do not invent API endpoints, request/response fields, persistence or backend authorization guarantees.
-- Do not treat mock/sample repositories as live backend data.
-- Do not enable unverified finance, payment, refund, admission or messaging writes.
-- Do not remove a legacy view until its screen/API contract parity and canonical owner are evidenced.
-- Do not claim semantic typecheck, lint, unit tests, production build, browser E2E or accessibility runtime checks passed unless executed.
+- Never claim live browser/API runtime verification executed when it was waived (`DEFERRED_TO_HOST_RUNTIME`).
+- Never leave `TODO`/`FIXME`/`HACK` or fabricated assertions in source or tests.

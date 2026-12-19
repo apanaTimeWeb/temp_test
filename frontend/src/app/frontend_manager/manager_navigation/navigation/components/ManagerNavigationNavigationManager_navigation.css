@@ -75,7 +75,7 @@
     font-family: inherit;
     cursor: pointer;
     box-shadow: var(--shadow-card);
-    transition: all theme(--animate-duration-fast);
+    transition: all var(--animate-duration-fast, 150ms);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -89,15 +89,15 @@
 
   .mgr-btn-ghost {
     background: transparent;
-    border: 1px solid theme(--color-border);
-    color: theme(--color-text-primary);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
     border-radius: 8px;
     padding: 10px 20px;
     font-size: 14px;
     font-weight: 500;
     font-family: inherit;
     cursor: pointer;
-    transition: border-color theme(--animate-duration-fast), background-color theme(--animate-duration-fast);
+    transition: border-color var(--animate-duration-fast, 150ms), background-color var(--animate-duration-fast, 150ms);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -105,13 +105,13 @@
   }
 
   .mgr-btn-ghost:hover {
-    border-color: theme(--color-primary);
-    background-color: theme(--color-primary-subtle);
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-subtle);
   }
 
   .mgr-btn-danger {
-    background-color: theme(--color-danger);
-    color: theme(--color-on-danger);
+    background-color: var(--color-danger);
+    color: var(--color-text-on-danger);
     border: none;
     border-radius: 8px;
     padding: 10px 20px;
@@ -122,7 +122,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: opacity theme(--animate-duration-fast);
+    transition: opacity var(--animate-duration-fast, 150ms);
   }
 
   .mgr-btn-danger:hover {
@@ -132,23 +132,23 @@
   .mgr-btn-icon {
     width: 44px;
     height: 44px;
-    min-width: calc(theme(--spacing) * 11);
-    min-height: calc(theme(--spacing) * 11);
+    min-width: calc(var(--spacing, 4px) * 11);
+    min-height: calc(var(--spacing, 4px) * 11);
     border-radius: 8px;
-    border: 1px solid theme(--color-border);
+    border: 1px solid var(--color-border);
     background: transparent;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color theme(--animate-duration-fast), color theme(--animate-duration-fast);
+    transition: background-color var(--animate-duration-fast, 150ms), color var(--animate-duration-fast, 150ms);
     flex-shrink: 0;
   }
 
   .mgr-btn-icon:hover {
-    background-color: theme(--color-primary-subtle);
-    color: theme(--color-primary);
+    background-color: var(--color-primary-subtle);
+    color: var(--color-primary);
   }
 
   .mgr-btn-primary.mgr-btn-sm,
@@ -173,43 +173,43 @@
   /* ═══════════════ FORM ELEMENTS ═══════════════ */
 
   .mgr-input {
-    background-color: theme(--color-input);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-input);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 10px 14px;
     font-size: 14px;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     width: 100%;
     outline: none;
     font-family: inherit;
-    transition: border-color theme(--animate-duration-fast), box-shadow theme(--animate-duration-fast);
+    transition: border-color var(--animate-duration-fast, 150ms), box-shadow var(--animate-duration-fast, 150ms);
   }
 
   .mgr-input:focus {
-    border-color: theme(--color-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-primary) 15%, transparent);
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-primary-subtle);
   }
 
   .mgr-input::placeholder {
-    color: theme(--color-text-disabled);
+    color: var(--color-text-disabled);
   }
 
   .mgr-select {
-    background-color: theme(--color-input);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-input);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 13px;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     outline: none;
     cursor: pointer;
     font-family: inherit;
     width: 100%;
-    transition: border-color theme(--animate-duration-fast);
+    transition: border-color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-select:focus {
-    border-color: theme(--color-border-focus);
+    border-color: var(--color-border-focus);
   }
 
   .mgr-select:disabled {
@@ -220,7 +220,7 @@
   .mgr-label {
     font-size: 13px;
     font-weight: 500;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     display: block;
     margin-bottom: 6px;
   }
@@ -233,39 +233,39 @@
 
   .mgr-error {
     font-size: 12px;
-    color: theme(--color-danger);
+    color: var(--color-danger);
     margin-top: 4px;
   }
 
   .mgr-textarea {
-    background-color: theme(--color-input);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-input);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 10px 14px;
     font-size: 14px;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     width: 100%;
     outline: none;
     font-family: inherit;
     resize: vertical;
-    transition: border-color theme(--animate-duration-fast), box-shadow theme(--animate-duration-fast);
+    transition: border-color var(--animate-duration-fast, 150ms), box-shadow var(--animate-duration-fast, 150ms);
   }
 
   .mgr-textarea:focus {
-    border-color: theme(--color-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-primary) 15%, transparent);
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-primary-subtle);
   }
 
   .mgr-textarea::placeholder {
-    color: theme(--color-text-disabled);
+    color: var(--color-text-disabled);
   }
 
   .mgr-input-error {
-    border-color: theme(--color-danger) !important;
+    border-color: var(--color-danger) !important;
   }
 
   .mgr-input-error:focus {
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-danger) 15%, transparent) !important;
+    box-shadow: 0 0 0 3px var(--color-danger-bg) !important;
   }
 
   .mgr-input-icon-wrap {
@@ -277,7 +277,7 @@
   .mgr-input-icon {
     position: absolute;
     left: 12px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     flex-shrink: 0;
     pointer-events: none;
   }
@@ -295,14 +295,14 @@
   /* ═══════════════ CARDS & PANELS ═══════════════ */
 
   .mgr-card {
-    background-color: theme(--color-card);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
     border-radius: 12px;
   }
 
   .mgr-card-header {
     padding: 16px 20px;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var(--color-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -338,39 +338,39 @@
   }
 
   .mgr-badge--success {
-    color: theme(--color-success-text);
-    background-color: theme(--color-success-bg);
-    border: 1px solid color-mix(in srgb, theme(--color-success) 30%, transparent);
+    color: var(--color-success-text);
+    background-color: var(--color-success-bg);
+    border: 1px solid var(--color-success-bg);
   }
 
   .mgr-badge--warning {
-    color: theme(--color-warning-text);
-    background-color: theme(--color-warning-bg);
-    border: 1px solid color-mix(in srgb, theme(--color-warning) 30%, transparent);
+    color: var(--color-warning-text);
+    background-color: var(--color-warning-bg);
+    border: 1px solid var(--color-warning-bg);
   }
 
   .mgr-badge--danger {
-    color: theme(--color-danger-text);
-    background-color: theme(--color-danger-bg);
-    border: 1px solid color-mix(in srgb, theme(--color-danger) 30%, transparent);
+    color: var(--color-danger-text);
+    background-color: var(--color-danger-bg);
+    border: 1px solid var(--color-danger-bg);
   }
 
   .mgr-badge--info {
-    color: theme(--color-info-text);
-    background-color: theme(--color-info-bg);
-    border: 1px solid color-mix(in srgb, theme(--color-info) 30%, transparent);
+    color: var(--color-info-text);
+    background-color: var(--color-info-bg);
+    border: 1px solid var(--color-info-bg);
   }
 
   .mgr-badge--primary {
-    color: theme(--color-primary);
-    background-color: theme(--color-primary-subtle);
-    border: 1px solid color-mix(in srgb, theme(--color-primary) 30%, transparent);
+    color: var(--color-primary);
+    background-color: var(--color-primary-subtle);
+    border: 1px solid var(--color-primary-subtle);
   }
 
   .mgr-badge--purple {
-    color: theme(--color-purple-text);
-    background-color: theme(--color-purple-bg);
-    border: 1px solid color-mix(in srgb, theme(--color-purple-text) 30%, transparent);
+    color: var(--color-purple-text);
+    background-color: var(--color-purple-bg);
+    border: 1px solid var(--color-purple-text);
   }
 
 
@@ -391,7 +391,7 @@
 
   .mgr-breadcrumb {
     font-size: 12px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     margin-bottom: 4px;
     line-height: 1.4;
   }
@@ -399,42 +399,42 @@
   .mgr-page-title {
     font-size: 22px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     line-height: 1.2;
     margin: 0;
   }
 
   .mgr-page-subtitle {
     font-size: 13px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     margin-top: 4px;
   }
 
   .mgr-section-title {
     font-size: 15px;
     font-weight: 600;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     margin: 0;
   }
 
   .mgr-text-secondary {
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
   }
 
   .mgr-text-success {
-    color: theme(--color-success-text);
+    color: var(--color-success-text);
   }
 
   .mgr-text-danger {
-    color: theme(--color-danger-text);
+    color: var(--color-danger-text);
   }
 
   .mgr-text-warning {
-    color: theme(--color-warning-text);
+    color: var(--color-warning-text);
   }
 
   .mgr-text-primary {
-    color: theme(--color-primary);
+    color: var(--color-primary);
   }
 
 
@@ -464,28 +464,28 @@
   }
 
   .mgr-kpi-icon--primary {
-    background-color: color-mix(in srgb, theme(--color-primary) 12%, transparent);
-    color: theme(--color-primary);
+    background-color: var(--color-primary-subtle);
+    color: var(--color-primary);
   }
 
   .mgr-kpi-icon--success {
-    background-color: color-mix(in srgb, theme(--color-success) 12%, transparent);
-    color: theme(--color-success-text);
+    background-color: var(--color-success-bg);
+    color: var(--color-success-text);
   }
 
   .mgr-kpi-icon--info {
-    background-color: theme(--color-info-bg);
-    color: theme(--color-info-text);
+    background-color: var(--color-info-bg);
+    color: var(--color-info-text);
   }
 
   .mgr-kpi-icon--warning {
-    background-color: color-mix(in srgb, theme(--color-warning) 12%, transparent);
-    color: theme(--color-warning-text);
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning-text);
   }
 
   .mgr-kpi-icon--danger {
-    background-color: color-mix(in srgb, theme(--color-danger) 12%, transparent);
-    color: theme(--color-danger-text);
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger-text);
   }
 
   .mgr-kpi-top-row {
@@ -498,7 +498,7 @@
   .mgr-kpi-label {
     font-size: 11px;
     font-weight: 500;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.07em;
     margin-bottom: 2px;
@@ -507,7 +507,7 @@
   .mgr-kpi-value {
     font-size: 28px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     line-height: 1;
   }
 
@@ -519,8 +519,8 @@
     padding: 2px 8px;
     font-size: 11px;
     font-weight: 600;
-    color: theme(--color-danger);
-    background-color: theme(--color-danger-bg);
+    color: var(--color-danger);
+    background-color: var(--color-danger-bg);
   }
 
   .mgr-trend-neutral {
@@ -531,8 +531,8 @@
     padding: 2px 8px;
     font-size: 11px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
-    background-color: theme(--color-surface-highlight);
+    color: var(--color-text-secondary);
+    background-color: var(--color-surface-highlight);
   }
 
 
@@ -570,8 +570,8 @@
   /* ═══════════════ CHART CARD ═══════════════ */
 
   .mgr-chart-card {
-    background-color: theme(--color-card);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 24px;
   }
@@ -579,7 +579,7 @@
   .mgr-chart-title {
     font-size: 15px;
     font-weight: 600;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     margin-bottom: 16px;
   }
 
@@ -594,27 +594,27 @@
 
   .mgr-activity-table thead tr,
   .mgr-table thead tr {
-    background: color-mix(in srgb, theme(--color-primary) 8%, transparent);
+    background: var(--color-primary-subtle);
   }
 
   .mgr-activity-table th,
   .mgr-table th {
     font-size: 11px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.07em;
     padding: 10px 14px;
     text-align: left;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .mgr-activity-table td,
   .mgr-table td {
     font-size: 13px;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     padding: 12px 14px;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var(--color-border);
     vertical-align: middle;
   }
 
@@ -625,18 +625,18 @@
 
   .mgr-activity-table tbody tr:hover td,
   .mgr-table tbody tr:hover td {
-    background-color: color-mix(in srgb, theme(--color-primary) 4%, transparent);
+    background-color: var(--color-primary-subtle);
   }
 
   .mgr-table-id {
-    color: theme(--color-primary);
+    color: var(--color-primary);
     font-weight: 500;
   }
 
   .mgr-table-wrapper {
     border-radius: 12px;
     overflow: visible;
-    border: 1px solid theme(--color-border);
+    border: 1px solid var(--color-border);
   }
 
 
@@ -650,7 +650,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 0;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .mgr-action-item:last-child {
@@ -659,7 +659,7 @@
 
   .mgr-action-label {
     font-size: 14px;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     font-weight: 500;
   }
 
@@ -676,18 +676,18 @@
   }
 
   .mgr-action-count {
-    background-color: theme(--color-info-bg);
-    color: theme(--color-info-text);
+    background-color: var(--color-info-bg);
+    color: var(--color-info-text);
   }
 
   .mgr-action-count--warning {
-    background-color: theme(--color-warning-bg);
-    color: theme(--color-warning-text);
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning-text);
   }
 
   .mgr-action-count--danger {
-    background-color: theme(--color-danger-bg);
-    color: theme(--color-danger-text);
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger-text);
   }
 
 
@@ -699,7 +699,7 @@
   .mgr-progress-track {
     width: 100%;
     height: 6px;
-    background-color: theme(--color-border);
+    background-color: var(--color-border);
     border-radius: 9999px;
     overflow: hidden;
   }
@@ -707,8 +707,8 @@
   .mgr-progress-fill {
     height: 100%;
     border-radius: 9999px;
-    background: theme(--color-primary);
-    transition: width theme(--animate-duration-slow);
+    background: var(--color-primary);
+    transition: width var(--animate-duration-slow, 300ms);
   }
 
 
@@ -731,13 +731,13 @@
   .mgr-empty-title {
     font-size: 16px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     margin-bottom: 6px;
   }
 
   .mgr-empty-sub {
     font-size: 13px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
   }
 
 
@@ -765,7 +765,7 @@
     max-width: 100%;
     width: 100%;
     box-sizing: border-box;
-    transition: margin-left theme(--animate-duration-slow);
+    transition: margin-left var(--animate-duration-slow, 300ms);
   }
 
   .mgr-shell-content {
@@ -791,9 +791,9 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 20px;
-    background-color: theme(--color-header);
-    border-bottom: 1px solid theme(--color-border);
-    transition: left theme(--animate-duration-slow);
+    background-color: var(--color-bg-header);
+    border-bottom: 1px solid var(--color-border);
+    transition: left var(--animate-duration-slow, 300ms);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
@@ -814,17 +814,17 @@
     display: none;
     padding: 6px;
     border-radius: 8px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     background: none;
     border: none;
     cursor: pointer;
     align-items: center;
     justify-content: center;
-    transition: color theme(--animate-duration-fast);
+    transition: color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-mobile-menu-btn:hover {
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
   }
 
   .mgr-header-branch {
@@ -834,36 +834,36 @@
     padding: 6px 12px;
     border-radius: 8px;
     cursor: pointer;
-    background-color: theme(--color-input);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-input);
+    border: 1px solid var(--color-border);
   }
 
   .mgr-header-branch-name {
     font-size: 13px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
   }
 
   .mgr-header-branch-icon {
-    color: theme(--color-primary);
+    color: var(--color-primary);
   }
 
   .mgr-header-chevron {
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
   }
 
   .mgr-bell-btn {
     position: relative;
     padding: 8px;
     border-radius: 8px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     background: none;
     border: none;
     cursor: pointer;
-    transition: color theme(--animate-duration-fast);
+    transition: color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-bell-btn:hover {
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
   }
 
   .mgr-bell-dot {
@@ -873,7 +873,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background-color: theme(--color-danger);
+    background-color: var(--color-danger);
   }
 
 
@@ -887,9 +887,9 @@
     z-index: 40;
     display: flex;
     flex-direction: column;
-    background-color: theme(--color-sidebar);
-    border-right: 1px solid theme(--color-border);
-    transition: width theme(--animate-duration-slow), transform theme(--animate-duration-slow);
+    background-color: var(--color-bg-sidebar);
+    border-right: 1px solid var(--color-border);
+    transition: width var(--animate-duration-slow, 300ms), transform var(--animate-duration-slow, 300ms);
     overflow: hidden;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -898,7 +898,7 @@
   .mgr-sidebar-overlay {
     position: fixed;
     inset: 0;
-    background: theme(--color-overlay);
+    background: var(--color-overlay-backdrop);
     z-index: 39;
     backdrop-filter: blur(2px);
   }
@@ -910,13 +910,13 @@
     padding: 0 12px;
     height: 64px;
     flex-shrink: 0;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .mgr-sidebar-logo-text {
     font-size: 14px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -925,19 +925,19 @@
   .mgr-menu-btn {
     padding: 6px;
     border-radius: 8px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     background: none;
     border: none;
     cursor: pointer;
     flex-shrink: 0;
-    transition: color theme(--animate-duration-fast);
+    transition: color var(--animate-duration-fast, 150ms);
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .mgr-menu-btn:hover {
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
   }
 
   .mgr-sidebar-nav {
@@ -952,7 +952,7 @@
   .mgr-sidebar-footer {
     padding: 12px;
     flex-shrink: 0;
-    border-top: 1px solid theme(--color-border);
+    border-top: 1px solid var(--color-border);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -967,7 +967,7 @@
   .mgr-sidebar-user-name {
     font-size: 13px;
     font-weight: 600;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -975,25 +975,25 @@
 
   .mgr-sidebar-user-email {
     font-size: 12px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .mgr-logout-btn {
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     background: none;
     border: none;
     cursor: pointer;
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    transition: color theme(--animate-duration-fast);
+    transition: color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-logout-btn:hover {
-    color: theme(--color-danger);
+    color: var(--color-danger);
   }
 
 
@@ -1007,16 +1007,16 @@
     border-radius: 8px;
     font-size: 14px;
     font-weight: 500;
-    color: theme(--color-text-secondary);
-    transition: background-color theme(--animate-duration-fast), color theme(--animate-duration-fast);
+    color: var(--color-text-secondary);
+    transition: background-color var(--animate-duration-fast, 150ms), color var(--animate-duration-fast, 150ms);
     cursor: pointer;
     text-decoration: none;
     white-space: nowrap;
   }
 
   .mgr-nav-item:hover {
-    background-color: theme(--color-primary-subtle);
-    color: theme(--color-text-primary);
+    background-color: var(--color-primary-subtle);
+    color: var(--color-text-primary);
   }
 
   .mgr-nav-item.active {
@@ -1047,28 +1047,28 @@
     font: inherit;
     font-size: 10px;
     font-weight: 700;
-    color: theme(--color-primary);
+    color: var(--color-primary);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     padding: 12px 14px 6px;
     border-radius: 6px;
-    transition: background-color theme(--animate-duration-fast), color theme(--animate-duration-fast);
+    transition: background-color var(--animate-duration-fast, 150ms), color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-nav-group-label:hover {
-    background-color: theme(--color-surface-hover);
-    color: theme(--color-text-primary);
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-primary);
   }
 
   .mgr-nav-group-label:focus-visible {
-    outline: 2px solid theme(--color-focus-ring);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: -2px;
     border-radius: 6px;
   }
 
   .mgr-nav-group-chevron {
     flex-shrink: 0;
-    transition: transform theme(--animate-duration-fast);
+    transition: transform var(--animate-duration-fast, 150ms);
   }
 
   .mgr-nav-group-chevron.is-expanded {
@@ -1089,7 +1089,7 @@
 
   .mgr-sidebar-search {
     padding: 10px 12px;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var(--color-border);
     flex-shrink: 0;
   }
 
@@ -1114,21 +1114,21 @@
     padding: 6px 28px 6px 32px;
     font-size: 13px;
     line-height: 1.4;
-    background-color: theme(--color-input);
-    color: theme(--color-text-primary);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-input);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     outline: none;
-    transition: border-color theme(--animate-duration-fast), box-shadow theme(--animate-duration-fast);
+    transition: border-color var(--animate-duration-fast, 150ms), box-shadow var(--animate-duration-fast, 150ms);
   }
 
   .mgr-sidebar-search-input:focus {
-    border-color: theme(--color-border-focus);
-    box-shadow: 0 0 0 2px color-mix(in srgb, theme(--color-primary) 15%, transparent);
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 2px var(--color-primary-subtle);
   }
 
   .mgr-sidebar-search-input::placeholder {
-    color: theme(--color-text-disabled);
+    color: var(--color-text-disabled);
     font-size: 12px;
   }
 
@@ -1141,22 +1141,22 @@
     padding: 4px;
     background: transparent;
     border: 0;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     cursor: pointer;
     border-radius: 4px;
-    transition: color theme(--animate-duration-fast), background-color theme(--animate-duration-fast);
+    transition: color var(--animate-duration-fast, 150ms), background-color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-sidebar-search-clear:hover {
-    color: theme(--color-text-primary);
-    background-color: theme(--color-surface-hover);
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-hover);
   }
 
   .mgr-sidebar-search-collapsed {
     padding: 10px 0;
     display: flex;
     justify-content: center;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var(--color-border);
     flex-shrink: 0;
   }
 
@@ -1169,14 +1169,14 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: 8px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     cursor: pointer;
-    transition: background-color theme(--animate-duration-fast), color theme(--animate-duration-fast);
+    transition: background-color var(--animate-duration-fast, 150ms), color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-sidebar-search-collapsed-btn:hover {
-    background-color: theme(--color-primary-subtle);
-    color: theme(--color-primary);
+    background-color: var(--color-primary-subtle);
+    color: var(--color-primary);
   }
 
   .mgr-nav-search-empty {
@@ -1190,7 +1190,7 @@
   }
 
   .mgr-nav-search-empty-icon {
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     opacity: 0.6;
     margin-bottom: 4px;
   }
@@ -1198,13 +1198,13 @@
   .mgr-nav-search-empty-title {
     font-size: 13px;
     font-weight: 600;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     margin: 0;
   }
 
   .mgr-nav-search-empty-sub {
     font-size: 11px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     margin: 0;
     word-break: break-word;
   }
@@ -1215,15 +1215,15 @@
     padding: 4px 10px;
     border-radius: 6px;
     background: transparent;
-    border: 1px solid theme(--color-border);
-    color: theme(--color-primary);
+    border: 1px solid var(--color-border);
+    color: var(--color-primary);
     cursor: pointer;
-    transition: background-color theme(--animate-duration-fast), border-color theme(--animate-duration-fast);
+    transition: background-color var(--animate-duration-fast, 150ms), border-color var(--animate-duration-fast, 150ms);
   }
 
   .mgr-nav-search-empty-btn:hover {
-    background-color: theme(--color-primary-subtle);
-    border-color: theme(--color-primary);
+    background-color: var(--color-primary-subtle);
+    border-color: var(--color-primary);
   }
 
 
@@ -1249,8 +1249,8 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background-color: theme(--color-primary);
-    color: theme(--color-on-primary);
+    background-color: var(--color-primary);
+    color: var(--color-text-on-primary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1260,20 +1260,20 @@
   }
 
   .mgr-avatar-sm--purple {
-    background-color: theme(--color-purple-bg);
-    color: theme(--color-purple-text);
+    background-color: var(--color-purple-bg);
+    color: var(--color-purple-text);
   }
 
   .mgr-cell-name {
     font-size: 13px;
     font-weight: 600;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     margin: 0;
   }
 
   .mgr-cell-sub {
     font-size: 11px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     margin: 0;
   }
 
@@ -1283,8 +1283,8 @@
   .mgr-modal-overlay {
     position: fixed;
     inset: 0;
-    background: theme(--color-overlay);
-    z-index: 1000;
+    background: var(--color-overlay-backdrop);
+    z-index: 30;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1292,8 +1292,8 @@
   }
 
   .mgr-modal {
-    background-color: theme(--color-card);
-    border: 1px solid theme(--color-border);
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
     border-radius: 16px;
     padding: 28px;
     width: 100%;
@@ -1306,13 +1306,13 @@
   .mgr-modal-title {
     font-size: 18px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var(--color-text-primary);
     margin: 0;
   }
 
   .mgr-modal-desc {
     font-size: 14px;
-    color: theme(--color-text-secondary);
+    color: var(--color-text-secondary);
     line-height: 1.5;
     margin: 0;
   }
@@ -1396,13 +1396,13 @@
    SECTION 4 — AG Grid Tokens
 ───────────────────────────────────────────── */
 .mgr-theme {
-  --ag-bg: theme(--color-card);
-  --ag-fg: theme(--color-text-primary);
-  --ag-header-bg: theme(--color-surface-highlight);
-  --ag-header-text: theme(--color-text-secondary);
-  --ag-border: theme(--color-border);
-  --ag-odd-row-bg: theme(--color-surface-zebra);
-  --ag-row-hover: theme(--color-surface-hover);
+  --ag-bg: var(--color-bg-card);
+  --ag-fg: var(--color-text-primary);
+  --ag-header-bg: var(--color-surface-highlight);
+  --ag-header-text: var(--color-text-secondary);
+  --ag-border: var(--color-border);
+  --ag-odd-row-bg: var(--color-surface-zebra);
+  --ag-row-hover: var(--color-surface-hover);
   --ag-font: Inter, sans-serif;
 }
 
@@ -1430,7 +1430,7 @@
 
   .mgr-sidebar.mgr-sidebar-mobile-open {
     transform: translateX(0);
-    box-shadow: theme(--shadow-dialog);
+    box-shadow: var(--shadow-dialog);
   }
 
   .mgr-main-offset {
@@ -1544,8 +1544,8 @@
 }
 
 .mgr-skeleton {
-  background: theme(--color-skeleton-base);
-  border-radius: theme(--radius-md);
+  background: var(--color-skeleton-base);
+  border-radius: var(--radius-md, 8px);
 }
 
 .mgr-skeleton-title {
@@ -1574,26 +1574,26 @@
   flex: 1 1 auto;
   min-height: 100vh;
   min-width: 0;
-  margin-left: calc(theme(--spacing) * 60);
-  width: calc(100% - calc(theme(--spacing) * 60));
-  max-width: calc(100% - calc(theme(--spacing) * 60));
+  margin-left: calc(var(--spacing, 4px) * 60);
+  width: calc(100% - calc(var(--spacing, 4px) * 60));
+  max-width: calc(100% - calc(var(--spacing, 4px) * 60));
   overflow-x: hidden;
-  transition: margin-left theme(--animate-duration-slow), width theme(--animate-duration-slow), max-width theme(--animate-duration-slow);
+  transition: margin-left var(--animate-duration-slow, 300ms), width var(--animate-duration-slow, 300ms), max-width var(--animate-duration-slow, 300ms);
 }
 
 .mgr-main-offset.mgr-main-offset-collapsed,
 .mgr-main-offset-collapsed {
-  margin-left: calc(theme(--spacing) * 16);
-  width: calc(100% - calc(theme(--spacing) * 16));
-  max-width: calc(100% - calc(theme(--spacing) * 16));
+  margin-left: calc(var(--spacing, 4px) * 16);
+  width: calc(100% - calc(var(--spacing, 4px) * 16));
+  max-width: calc(100% - calc(var(--spacing, 4px) * 16));
 }
 
 .mgr-header {
-  left: calc(theme(--spacing) * 60);
+  left: calc(var(--spacing, 4px) * 60);
 }
 
 .mgr-header-collapsed {
-  left: calc(theme(--spacing) * 16);
+  left: calc(var(--spacing, 4px) * 16);
 }
 
 .mgr-header-left,
@@ -1637,7 +1637,7 @@
 .mgr-header-branch-name {
   font-size: 14px;
   font-weight: 700;
-  color: theme(--color-text-primary);
+  color: var(--color-text-primary);
 }
 
 .mgr-header-branch-badge {
@@ -1655,8 +1655,8 @@
 .mgr-help-btn,
 .mgr-bell-btn,
 .mgr-logout-btn {
-  min-width: calc(theme(--spacing) * 11);
-  min-height: calc(theme(--spacing) * 11);
+  min-width: calc(var(--spacing, 4px) * 11);
+  min-height: calc(var(--spacing, 4px) * 11);
 }
 
 .mgr-mobile-menu-btn {
@@ -1668,10 +1668,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid theme(--color-border);
-  background: theme(--color-input);
-  color: theme(--color-text-secondary);
-  border-radius: theme(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-input);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-md, 8px);
   text-decoration: none;
 }
 
@@ -1679,14 +1679,14 @@
 .mgr-help-btn:focus-visible,
 .mgr-bell-btn:hover,
 .mgr-bell-btn:focus-visible {
-  color: theme(--color-text-primary);
-  border-color: theme(--color-border-focus);
-  background: theme(--color-surface-hover);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-focus);
+  background: var(--color-surface-hover);
 }
 
 .mgr-bell-btn {
   position: relative;
-  border-radius: theme(--radius-full);
+  border-radius: var(--radius-full, 9999px);
 }
 
 .mgr-bell-dot {
@@ -1696,21 +1696,21 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: theme(--color-danger);
-  border: 2px solid theme(--color-input);
+  background: var(--color-danger);
+  border: 2px solid var(--color-bg-input);
 }
 
 .mgr-avatar-wrapper {
   gap: 10px;
   padding: 6px 10px;
-  border: 1px solid theme(--color-border);
-  border-radius: theme(--radius-md);
-  background: theme(--color-input);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-bg-input);
 }
 
 .mgr-avatar-header {
-  background: theme(--color-primary);
-  color: theme(--color-on-primary);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
 }
 
 .mgr-avatar-details {
@@ -1720,30 +1720,30 @@
 }
 
 .mgr-avatar-details span {
-  color: theme(--color-text-secondary);
+  color: var(--color-text-secondary);
   font-size: 11px;
   line-height: 1;
 }
 
 .mgr-avatar-details strong {
-  color: theme(--color-text-primary);
+  color: var(--color-text-primary);
   font-size: 13px;
   font-weight: 600;
 }
 
 .mgr-sidebar {
-  width: calc(theme(--spacing) * 60);
+  width: calc(var(--spacing, 4px) * 60);
 }
 
 .mgr-sidebar.mgr-sidebar-collapsed {
-  width: calc(theme(--spacing) * 16);
+  width: calc(var(--spacing, 4px) * 16);
 }
 
 .mgr-sidebar-brand {
   gap: 10px;
   text-decoration: none;
   min-width: 0;
-  color: theme(--color-text-primary);
+  color: var(--color-text-primary);
 }
 
 .mgr-sidebar-brand-mark {
@@ -1778,7 +1778,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all theme(--animate-duration-fast);
+  transition: all var(--animate-duration-fast, 150ms);
 }
 
 .mgr-nav-item:hover .mgr-nav-icon-badge {
@@ -1807,23 +1807,23 @@
   justify-content: center;
   flex-shrink: 0;
   padding: 8px;
-  border: 1px solid theme(--color-border);
-  border-radius: theme(--radius-md);
-  background: theme(--color-danger-bg);
-  color: theme(--color-danger-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
   cursor: pointer;
 }
 
 .mgr-logout-btn:hover,
 .mgr-logout-btn:focus-visible {
-  background: theme(--color-danger);
-  color: theme(--color-on-danger);
-  border-color: theme(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-text-on-danger);
+  border-color: var(--color-danger);
 }
 
 .mgr-logout-modal {
-  max-width: calc(theme(--spacing) * 120);
-  width: min(calc(100vw - 24px), calc(theme(--spacing) * 120));
+  max-width: calc(var(--spacing, 4px) * 120);
+  width: min(calc(100vw - 24px), calc(var(--spacing, 4px) * 120));
 }
 
 .mgr-modal-footer {
@@ -1834,13 +1834,13 @@
 }
 
 .mgr-modal-title {
-  color: theme(--color-text-primary);
+  color: var(--color-text-primary);
   font-size: 18px;
   font-weight: 700;
 }
 
 .mgr-modal-desc {
-  color: theme(--color-text-secondary);
+  color: var(--color-text-secondary);
   margin-top: 8px;
   font-size: 14px;
 }
@@ -1850,10 +1850,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid theme(--color-border);
-    background: theme(--color-input);
-    color: theme(--color-text-primary);
-    border-radius: theme(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-input);
+    color: var(--color-text-primary);
+    border-radius: var(--radius-md, 8px);
     cursor: pointer;
   }
 
@@ -1893,7 +1893,7 @@
     position: fixed;
     inset: 0;
     z-index: 39;
-    background: theme(--color-overlay);
+    background: var(--color-overlay-backdrop);
     border: 0;
     padding: 0;
   }
@@ -1932,26 +1932,26 @@
 }
 
 .mgr-state-card-error {
-  background: theme(--color-danger-bg);
-  color: theme(--color-danger-text);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
 }
 
 .mgr-state-title {
   font-size: 16px;
   font-weight: 600;
-  color: theme(--color-text-primary);
+  color: var(--color-text-primary);
 }
 
 .mgr-state-description {
   max-width: 520px;
-  color: theme(--color-text-secondary);
+  color: var(--color-text-secondary);
 }
 
 
 .mgr-toast {
-  background: theme(--color-card) !important;
-  color: theme(--color-text-primary) !important;
-  border: 1px solid theme(--color-border) !important;
+  background: var(--color-bg-card) !important;
+  color: var(--color-text-primary) !important;
+  border: 1px solid var(--color-border) !important;
   font-size: 13px !important;
 }
 
@@ -2058,7 +2058,7 @@
 .mgr-menu-btn:focus-visible,
 .mgr-nav-item:focus-visible,
 .mgr-logout-btn:focus-visible {
-  outline: 2px solid theme(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -2127,13 +2127,13 @@
 .mgr-avatar-wrapper {
   gap: 10px;
   padding: 6px 12px;
-  border: 1px solid theme(--color-border);
-  border-radius: theme(--radius-md);
-  background: theme(--color-input);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-bg-input);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  transition: all theme(--animate-duration-fast);
+  transition: all var(--animate-duration-fast, 150ms);
   color: inherit;
   font-family: inherit;
   text-align: left;
@@ -2147,8 +2147,8 @@
 }
 
 .mgr-avatar-chevron {
-  color: theme(--color-text-secondary);
-  transition: transform theme(--animate-duration-fast);
+  color: var(--color-text-secondary);
+  transition: transform var(--animate-duration-fast, 150ms);
   margin-left: 2px;
 }
 
@@ -2169,7 +2169,7 @@
   border-radius: 14px;
   padding: 10px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7), 0 0 30px rgba(99, 102, 241, 0.1);
-  z-index: 1050;
+  z-index: 40;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2200,7 +2200,7 @@
   border: 1px solid rgba(99, 102, 241, 0.25);
   border-radius: 16px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7), 0 0 30px rgba(99, 102, 241, 0.1);
-  z-index: 1050;
+  z-index: 40;
   display: flex;
   flex-direction: column;
   animation: mgr-dropdown-fade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -2291,12 +2291,12 @@
 }
 
 .mgr-profile-info-label {
-  color: theme(--color-text-secondary);
+  color: var(--color-text-secondary);
   font-weight: 500;
 }
 
 .mgr-profile-info-value {
-  color: theme(--color-text-primary);
+  color: var(--color-text-primary);
   font-weight: 600;
 }
 
@@ -2337,7 +2337,7 @@
   text-align: left;
   font-size: 12px;
   font-weight: 500;
-  transition: all theme(--animate-duration-fast);
+  transition: all var(--animate-duration-fast, 150ms);
   font-family: inherit;
 }
 
@@ -2390,7 +2390,7 @@
   background: var(--color-overlay-backdrop) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  z-index: 999999 !important;
+  z-index: 50 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2537,7 +2537,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all theme(--animate-duration-fast);
+  transition: all var(--animate-duration-fast, 150ms);
   font-family: inherit;
 }
 
@@ -2562,7 +2562,7 @@
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
-  transition: all theme(--animate-duration-fast);
+  transition: all var(--animate-duration-fast, 150ms);
   font-family: inherit;
 }
 

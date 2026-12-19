@@ -1,35 +1,66 @@
+// RESPONSIBILITY: Safe CSV export helpers with formula-injection neutralization and filename sanitization.
+
 import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 
-function escapeCsvCell(v: unknown): string {
+/** Escapes CSV fields and neutralizes formula triggers inside quotes. */
+export function escapeAbsenteeCsvCell(v: unknown): string {
   const s = String(v ?? '');
-  return /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `'"${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`;
+  const safe = /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
-export function exportManagerAbsenteeReportCsv(filtered: ManagerAttendanceAbsenteeReportSampleAbsentee[]): void {
-  const headers = [
-    'Student Name', 'Smart ID', 'Shift', 'Days Absent', 'Last Seen',
-    'Parent Phone', 'Parent Email', 'Alert Status', 'Excused Status', 'Leave Reason',
-  ].map(escapeCsvCell).join(',');
-
-  const rows = filtered
-    .map((item) => [
-      item.name, item.smartId, item.shift, item.daysAbsent, item.lastSeen,
-      item.parentPhone, item.parentEmail,
-      item.notified ? 'Notified' : 'Pending Alert',
-      item.excused ? 'Excused Leave' : 'Unexcused',
-      item.leaveReason || '',
-    ].map(escapeCsvCell).join(','))
-    .join('\r\n');
-
-  const blob = new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' });
+function triggerCsvDownload(csvText: string, filename: string): void {
+  const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_') || 'absentee_report.csv';
+  const content = csvText.startsWith('\uFEFF') ? csvText : `\uFEFF${csvText}`;
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), {
-    href: url,
-    download: `absentee_report_${new Date().toISOString().slice(0, 10)}.csv`,
-    hidden: true,
-  });
+  const a = Object.assign(document.createElement('a'), { href: url, download: safeName, hidden: true });
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function exportManagerAbsenteeReportCsv(
+  filtered: ManagerAttendanceAbsenteeReportSampleAbsentee[],
+  headers?: readonly string[],
+): void {
+  const headerLabels = headers ?? [
+    'Student Name',
+    'Smart ID',
+    'Shift',
+    'Days Absent',
+    'Last Seen',
+    'Parent Phone',
+    'Parent Email',
+    'Alert Status',
+    'Excused Status',
+    'Leave Reason',
+  ];
+
+  const headerLine = headerLabels.map(escapeAbsenteeCsvCell).join(',');
+  const rows = filtered
+    .map((item) =>
+      [
+        item.name,
+        item.smartId,
+        item.shift,
+        item.daysAbsent,
+        item.lastSeen,
+        item.parentPhone,
+        item.parentEmail,
+        item.notified ? 'Notified' : 'Pending Alert',
+        item.excused ? 'Excused Leave' : 'Unexcused',
+        item.leaveReason ?? '',
+      ]
+        .map(escapeAbsenteeCsvCell)
+        .join(','),
+    )
+    .join('\r\n');
+
+  triggerCsvDownload(`${headerLine}\r\n${rows}`, `absentee_report_${new Date().toISOString().slice(0, 10)}.csv`);
+}
+
+export function downloadServerAbsenteeReportCsv(csv: string, filename: string): void {
+  triggerCsvDownload(csv, filename);
 }

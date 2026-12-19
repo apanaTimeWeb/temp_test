@@ -1,7 +1,19 @@
 'use client';
+// RESPONSIBILITY: Renders status filter tabs, debounced search input, shift filter select, and CSV export trigger.
 
 import '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_styles/ManagerAccountsDailySettlementStyles.css';
-import { CheckCircle2,Clock,Download,Layers,RotateCcw,Search,X } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Download,
+  Layers,
+  Loader2,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export interface ManagerAccountsDailySettlementToolbarProps {
   filteredCount: number;
@@ -16,17 +28,17 @@ export interface ManagerAccountsDailySettlementToolbarProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
   onExportCsv: () => void;
+  isExporting?: boolean;
   counts?: {
     all: number;
     settled: number;
     pending: number;
+    variance?: number;
   };
 }
 
 export function ManagerAccountsDailySettlementToolbar({
-  filteredCount,
   totalCount,
-  dateScopeLabel,
   searchQuery,
   setSearchQuery,
   statusFilter,
@@ -36,37 +48,46 @@ export function ManagerAccountsDailySettlementToolbar({
   hasActiveFilters,
   onResetFilters,
   onExportCsv,
+  isExporting = false,
   counts,
 }: ManagerAccountsDailySettlementToolbarProps) {
+  const tUi = useTranslations('manager.manager_daily_settlement.ui');
+
   const statusTabs = [
     {
       id: 'all',
-      label: 'All Shifts',
+      label: tUi('tab_all_shifts'),
       count: counts ? counts.all : totalCount,
       icon: Layers,
       activeClass: 'mds-pill-indigo-active',
     },
     {
       id: 'settled',
-      label: 'Settled & Verified',
+      label: tUi('tab_settled_verified'),
       count: counts ? counts.settled : 0,
       icon: CheckCircle2,
       activeClass: 'mds-pill-emerald-active',
     },
     {
       id: 'pending',
-      label: 'Pending Verification',
+      label: tUi('tab_pending_verification'),
       count: counts ? counts.pending : 0,
       icon: Clock,
       activeClass: 'mds-pill-amber-active',
     },
+    {
+      id: 'variance',
+      label: tUi('tab_variance'),
+      count: counts?.variance ?? 0,
+      icon: AlertTriangle,
+      activeClass: 'mds-pill-purple-active',
+    },
   ];
 
   return (
-    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
-      {/* Top Row: Segmented Status Pills with Glowing Color Halos */}
+    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card print:hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 max-w-full">
           {statusTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = statusFilter.toLowerCase() === tab.id;
@@ -74,28 +95,25 @@ export function ManagerAccountsDailySettlementToolbar({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   isActive
-                    ? `${tab.activeClass} border shadow-sm`
+                    ? `${tab.activeClass} border shadow-card`
                     : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
-                <Icon size={14} className="shrink-0" />
+                <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
-                {typeof tab.count === 'number' && (
-                  <span
-                    className={`text-micro px-1.5 py-0.5 rounded-full font-bold motion-safe:transition-colors ${
-                      isActive
-                        ? tab.id === 'pending'
-                          ? 'bg-card text-warning-text'
-                          : 'bg-card text-text-primary dark:text-on-primary'
-                        : 'bg-surface-highlight text-text-secondary'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
+                <span
+                  className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                    isActive
+                      ? 'bg-card text-text-primary'
+                      : 'bg-surface-highlight text-text-secondary'
+                  }`}
+                >
+                  {tab.count}
+                </span>
               </button>
             );
           })}
@@ -105,66 +123,76 @@ export function ManagerAccountsDailySettlementToolbar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="self-end sm:self-auto inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer"
-            title="Reset all active filters"
+            className="self-end sm:self-auto inline-flex min-h-11 items-center gap-1.5 text-xs text-text-secondary hover:text-danger-text hover:bg-danger-bg px-3 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+            title={tUi('reset_filters_title')}
           >
-            <RotateCcw size={12} />
-            <span>Reset Filters</span>
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('reset_filters')}</span>
           </button>
         )}
       </div>
 
-      {/* Bottom Row: Non-Overlapping Search & Secondary Filters */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Search Input with Guaranteed Non-Overlapping Icon & Clear Button */}
-        <div className="relative flex-1 flex items-center">
-          <input maxLength={100}
+        <div className="relative flex-1 flex items-center min-w-0">
+          <label htmlFor="daily-settlement-search" className="sr-only">
+            {tUi('search_placeholder')}
+          </label>
+          <Search
+            size={18}
+            strokeWidth={2}
+            aria-hidden="true"
+            className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
+          />
+          <input
+            id="daily-settlement-search"
+            maxLength={100}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search shift name or settled by manager..."
-            className="w-full text-xs rounded-xl bg-card border border-border py-2 !pl-10 !pr-9 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary motion-safe:transition-all"
-          />
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            placeholder={tUi('search_placeholder')}
+            className="w-full min-h-11 text-xs rounded-xl bg-input border border-border py-2 ps-10 pe-11 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors cursor-pointer z-10"
-              title="Clear search"
+              className="absolute end-1 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+              aria-label={tUi('clear_search')}
+              title={tUi('clear_search')}
             >
-              <X size={14} />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Secondary Filter Controls: Shift Dropdown & Export Button */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
           <select
-            aria-label="Filter by Shift"
+            aria-label={tUi('filter_by_shift')}
             value={shiftFilter}
             onChange={(e) => setShiftFilter(e.target.value)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary cursor-pointer w-full sm:w-auto"
+            className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus cursor-pointer w-full sm:w-auto"
           >
-            <option value="all">All Shifts</option>
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-            <option value="Night">Night</option>
-            <option value="Full Day">Full Day</option>
+            <option value="all">{tUi('all_shifts')}</option>
+            <option value="Morning">{tUi('shift_morning')}</option>
+            <option value="Afternoon">{tUi('shift_afternoon')}</option>
+            <option value="Evening">{tUi('shift_evening')}</option>
+            <option value="Night">{tUi('shift_night')}</option>
+            <option value="Full Day">{tUi('shift_full_day')}</option>
           </select>
 
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer shrink-0"
-            title="Export Daily Settlement as CSV"
+            disabled={isExporting}
+            className="inline-flex min-h-11 min-w-28 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+            title={tUi('export_csv_title')}
           >
-            <Download size={14} />
-            <span>Export CSV</span>
+            {isExporting ? (
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+            ) : (
+              <Download size={18} strokeWidth={2} aria-hidden="true" />
+            )}
+            <span>{tUi('export_csv')}</span>
           </button>
         </div>
       </div>

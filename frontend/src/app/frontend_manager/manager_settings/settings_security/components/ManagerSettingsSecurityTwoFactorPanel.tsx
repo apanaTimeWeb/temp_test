@@ -204,14 +204,14 @@ export function ManagerSettingsSecurityTwoFactorPanel({
             <div className="flex items-center gap-1.5">
               <button
                 type="button" onClick={handleCopyBackupCodes}
-                className="inline-flex items-center gap-1 text-micro font-semibold px-2.5 py-1 rounded-md border border-border bg-surface-highlight hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md border border-border bg-surface-highlight hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer"
               >
                 {copiedCodes ? <Check size={11} className="text-success" /> : <Copy size={11} />}
                 <span>Copy All</span>
               </button>
               <button
                 type="button" onClick={handleRegenerateCodes}
-                className="inline-flex items-center gap-1 text-micro font-semibold px-2.5 py-1 rounded-md border border-border bg-surface-highlight hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md border border-border bg-surface-highlight hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer"
               >
                 <RefreshCw size={11} />
                 <span>Regenerate</span>
@@ -226,7 +226,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
                 className="flex items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-1.5 font-mono text-xs font-semibold text-text-primary"
               >
                 <span>{code}</span>
-                <span className="text-micro text-text-secondary">#{index + 1}</span>
+                <span className="text-xs text-text-secondary">#{index + 1}</span>
               </div>
             ))}
           </div>
@@ -234,7 +234,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
       )}
 
       {showDisableModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4">
+        <div role="dialog" aria-modal="true" aria-label="Disable Two-Factor Authentication" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4">
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl">
             <div className="flex items-center gap-2.5 text-danger">
               <AlertTriangle size={20} />

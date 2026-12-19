@@ -97,12 +97,12 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
                   {opt.label}
                 </span>
                 {isDuesOption && studentHasDues && (
-                  <span className="fin-badge fin-badge--danger text-micro px-1 py-0">
+                  <span className="fin-badge fin-badge--danger text-xs px-1 py-0">
                     {formatCollectFeeInr(studentDueMajor)}
                   </span>
                 )}
               </div>
-              <div className="text-micro text-text-secondary mt-1 leading-snug">{opt.description}</div>
+              <div className="text-xs text-text-secondary mt-1 leading-snug">{opt.description}</div>
             </button>
           );
         })}
@@ -169,7 +169,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               <span>Partial Payment Mode Active: Settle part of the target amount (Target: {formatCollectFeeInr(targetReconciliationAmount)}).</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-micro text-text-secondary">Quick amounts:</span>
+              <span className="text-xs text-text-secondary">Quick amounts:</span>
               {quickChips.map((chipVal) => (
                 <button
                   type="button"
@@ -190,7 +190,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
 
         {collectionType === 'locker' && (
           <div className="text-text-primary font-medium flex items-center gap-1.5">
-            <Archive size={14} className="shrink-0 text-accent" />
+            <Archive size={14} className="shrink-0 text-primary-text" />
             <span>
               Auto-fetched Locker Fee: <strong>{formatCollectFeeInr(400, true)}</strong> for monthly locker allocation.
             </span>

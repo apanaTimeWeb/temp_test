@@ -1,24 +1,62 @@
-export const MONTH_OPTIONS = [
-  { id: '2026-11', label: 'November 2026 (Current)' },
-  { id: '2026-10', label: 'October 2026' },
-  { id: '2026-09', label: 'September 2026' },
+// RESPONSIBILITY: Domain constants, HTTP status map, DTO limits, and dynamic month helpers for monthly attendance history.
+
+export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS = {
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER_ERROR: 500,
+  BAD_GATEWAY: 502,
+} as const;
+
+export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS = {
+  SMART_ID_MAX: 64,
+  SEARCH_MAX: 100,
+  PAGE_LIMIT_MAX: 100,
+  DEFAULT_MONTH_COUNT: 3,
+  DEBOUNCE_MS: 300,
+  ATTENDANCE_HIGH_RATE: 90,
+  ATTENDANCE_GOOD_RATE: 85,
+  ATTENDANCE_LOW_RATE: 75,
+  ATTENDANCE_WARNING_RATE: 70,
+} as const;
+
+export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_MONTH_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_SHIFT_FILTERS = [
+  'All',
+  'Morning',
+  'Afternoon',
+  'Evening',
+  'Night',
+  'Full Day',
+] as const;
+
+export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_STATUS_FILTERS = [
+  'all',
+  'present',
+  'absent',
+  'late',
 ] as const;
 
 export const ATTENDANCE_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
-export const ATTENDANCE_SHIFT_TIMINGS: Record<string, { in: string; out: string; hours: number }> = {
-  Morning: { in: '06:15', out: '14:00', hours: 7.75 },
-  Afternoon: { in: '13:00', out: '18:00', hours: 5.0 },
-  Evening: { in: '18:00', out: '22:00', hours: 4.0 },
-  Night: { in: '22:00', out: '06:00', hours: 8.0 },
-  'Full Day': { in: '08:00', out: '20:00', hours: 12.0 },
-};
+export function getCurrentMonthId(referenceDate: Date = new Date()): string {
+  const year = referenceDate.getFullYear();
+  const month = String(referenceDate.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
 
-export function pseudoAttendanceHash(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash << 5) - hash + seed.charCodeAt(i);
-    hash |= 0;
+export function buildMonthOptionIds(
+  referenceDate: Date = new Date(),
+  count: number = MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS.DEFAULT_MONTH_COUNT,
+): string[] {
+  const safeCount = Math.max(1, Math.min(12, Math.floor(count)));
+  const ids: string[] = [];
+  for (let offset = 0; offset < safeCount; offset += 1) {
+    const d = new Date(referenceDate.getFullYear(), referenceDate.getMonth() - offset, 1);
+    ids.push(getCurrentMonthId(d));
   }
-  return Math.abs(hash);
+  return ids;
 }

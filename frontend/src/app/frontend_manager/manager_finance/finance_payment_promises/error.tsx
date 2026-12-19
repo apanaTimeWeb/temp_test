@@ -3,17 +3,20 @@
 // RESPONSIBILITY: Renders the Next.js native error boundary for the manager_payment_promises module.
 // DATA FLOW: Next.js Router -> error.tsx
 
+import { logger } from '@/lib/logger';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 export default function ErrorBoundary({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const tErrors = useTranslations('manager.manager_payment_promises.errors');
-  useEffect(() => { void error; }, [error]);
+  useEffect(() => {
+    logger.error('manager_payment_promises.error_boundary', error);
+  }, [error]);
 
   return (
     <div className="flex h-full min-h-64 flex-col items-center justify-center gap-4 p-8 text-center" role="alert">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger-text">
         <AlertTriangle size={20} strokeWidth={2} aria-hidden="true" />
       </div>
       <div className="space-y-1">

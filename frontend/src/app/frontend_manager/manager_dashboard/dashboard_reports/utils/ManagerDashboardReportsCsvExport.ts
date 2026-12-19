@@ -3,7 +3,7 @@ import type { ManagerDashboardReportsData } from '@/app/frontend_manager/manager
 function escapeReportCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return `"${safeText.replace(/"/g, '""')}"`;
 }
 
@@ -73,7 +73,7 @@ export function exportManagerDashboardReportsCsv(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `library_owner_report_${activeDateScope.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `manager_report_${activeDateScope.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
   a.hidden = true;
   document.body.append(a);
   a.click();

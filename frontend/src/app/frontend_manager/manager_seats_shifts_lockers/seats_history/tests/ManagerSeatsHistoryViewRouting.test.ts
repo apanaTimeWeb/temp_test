@@ -1,4 +1,5 @@
 import { parseManagerSeatHistoryView } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryMainTypes';
+import { describe, expect, it } from 'vitest';
 
 describe('seats_history route view isolation', () => {
   it('accepts only the view key owned by this route', () => {

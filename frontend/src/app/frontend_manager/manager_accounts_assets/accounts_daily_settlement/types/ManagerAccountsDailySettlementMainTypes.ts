@@ -3,9 +3,11 @@ export type ManagerAccountsDailySettlementQueryValue = string | string[] | undef
 export interface ManagerAccountsDailySettlementSearchParams {
   view?: ManagerAccountsDailySettlementQueryValue;
   id?: ManagerAccountsDailySettlementQueryValue;
-  name?: ManagerAccountsDailySettlementQueryValue;
-  phone?: ManagerAccountsDailySettlementQueryValue;
-  smartId?: ManagerAccountsDailySettlementQueryValue;
+  date?: ManagerAccountsDailySettlementQueryValue;
+  horizon?: ManagerAccountsDailySettlementQueryValue;
+  status?: ManagerAccountsDailySettlementQueryValue;
+  shift?: ManagerAccountsDailySettlementQueryValue;
+  q?: ManagerAccountsDailySettlementQueryValue;
 }
 
 export interface ManagerAccountsDailySettlementMainProps {

@@ -1,7 +1,6 @@
 'use client';
 
-import { ButtonLoader, LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import { Armchair } from 'lucide-react';
+import { Armchair, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -202,13 +201,13 @@ export function ManagerSeatsHistoryClient() {
             onClick={() => historyQuery.refetch()}
             disabled={historyQuery.isFetching}
           >
-            {historyQuery.isFetching ? <ButtonLoader icon="history" /> : null}
+            {historyQuery.isFetching ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}
             <span>{tManagerUi('retry')}</span>
           </button>
         </div>
       ) : historyQuery.isPending ? (
-        <div className="ss-empty-state p-12 rounded-2xl bg-card border border-border flex items-center justify-center" role="status">
-          <LibraryLoader size="md" icon="history" variant="contra" />
+        <div className="ss-empty-state p-12 rounded-2xl bg-card border border-border flex items-center justify-center" role="status" aria-label={tManagerUi('seat_history')}>
+          <Loader2 size={28} className="text-primary motion-safe:animate-spin" aria-hidden="true" />
         </div>
       ) : filtered.length === 0 ? (
         <ManagerSeatsHistoryEmptyState className="ss-empty-state p-12 rounded-2xl bg-card border border-border text-center space-y-2">

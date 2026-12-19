@@ -1,18 +1,25 @@
-import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
+// RESPONSIBILITY: Zod boundary validation schemas for manager assets_maintenance API responses.
+import type {
+  MaintenanceAssetOption,
+  MaintenanceLogItem,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { z } from 'zod';
 
 const RawMaintenanceLogSchema = z.object({
   id: z.union([z.number(), z.string()]),
+  backendId: z.string().optional(),
+  assetId: z.string().optional(),
   assetName: z.string().optional().default(''),
   issue: z.string().optional().default(''),
-  reportedDate: z.string().nullable().optional().transform((v) => v ?? ''),
-  scheduledDate: z.string().nullable().optional().transform((v) => v ?? ''),
+  reportedDate: z.string().nullable().optional(),
+  scheduledDate: z.string().nullable().optional(),
   vendor: z.string().nullable().optional(),
   vendorName: z.string().nullable().optional(),
   cost: z.coerce.number().optional(),
   costMinor: z.coerce.number().optional(),
   status: z.string().optional().default('pending'),
   priority: z.enum(['routine', 'urgent', 'emergency']).optional(),
+  type: z.enum(['preventive', 'breakdown', 'inspection']).optional(),
   maintenanceType: z.enum(['preventive', 'breakdown', 'inspection']).optional(),
   autoPostToExpenses: z.boolean().optional(),
   expensePaymentSource: z.enum(['petty_cash', 'bank_direct']).optional(),
@@ -20,11 +27,11 @@ const RawMaintenanceLogSchema = z.object({
 
 const RawAssetOptionSchema = z.object({
   id: z.union([z.string(), z.number()]).optional(),
-  name: z.string().optional().default('Asset'),
-  category: z.string().optional().default('Equipment'),
+  name: z.string().optional().default(''),
+  category: z.string().optional().default(''),
   location: z.string().nullable().optional(),
   locationWithinBranch: z.string().nullable().optional(),
-  status: z.string().optional().default('Operational'),
+  status: z.string().optional().default(''),
 }).passthrough();
 
 function normalizeStatus(raw: string): MaintenanceLogItem['status'] {
@@ -35,18 +42,24 @@ function normalizeStatus(raw: string): MaintenanceLogItem['status'] {
 }
 
 function normalizeLog(row: z.infer<typeof RawMaintenanceLogSchema>, idx: number): MaintenanceLogItem {
-  const numId = typeof row.id === 'number' ? row.id : Number.parseInt(String(row.id).replace(/\D/g, ''), 10);
+  const rawBackendId = row.backendId?.trim() || String(row.id);
+  const isPureNumeric = /^\d+$/.test(String(row.id));
+  const numId = typeof row.id === 'number' ? row.id : isPureNumeric ? Number.parseInt(String(row.id), 10) : idx + 1;
   return {
-    ...(row as unknown as MaintenanceLogItem),
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
-    backendId: String(row.id),
+    backendId: rawBackendId,
+    ...(row.assetId ? { assetId: row.assetId } : {}),
     assetName: row.assetName,
     issue: row.issue,
-    reportedDate: row.reportedDate,
-    scheduledDate: row.scheduledDate,
-    vendor: row.vendor ?? row.vendorName ?? '',
+    reportedDate: row.reportedDate?.trim() ?? '',
+    scheduledDate: row.scheduledDate?.trim() ?? '',
+    vendor: row.vendor?.trim() ?? row.vendorName?.trim() ?? '',
     cost: row.cost ?? row.costMinor ?? 0,
     status: normalizeStatus(row.status),
+    ...(row.priority ? { priority: row.priority } : {}),
+    ...(row.type || row.maintenanceType ? { type: row.type ?? row.maintenanceType } : {}),
+    ...(row.autoPostToExpenses !== undefined ? { autoPostToExpenses: row.autoPostToExpenses } : {}),
+    ...(row.expensePaymentSource ? { expensePaymentSource: row.expensePaymentSource } : {}),
   };
 }
 
@@ -69,13 +82,13 @@ export const ManagerMaintenanceAssetsOptionsSchema = z
     z.array(RawAssetOptionSchema),
     z.object({ items: z.array(RawAssetOptionSchema) }).passthrough(),
   ])
-  .transform((payload) => {
+  .transform((payload): MaintenanceAssetOption[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
     return rows.map((r) => ({
       ...(r.id != null ? { id: String(r.id) } : {}),
       name: r.name,
       category: r.category,
-      location: r.locationWithinBranch ?? r.location ?? 'Main Hall',
+      location: r.locationWithinBranch?.trim() ?? r.location?.trim() ?? '',
       status: r.status,
     }));
   });
@@ -86,4 +99,10 @@ export const ManagerAssetsMaintenanceExportCsvSchema = z.object({
   count: z.coerce.number(),
 }).passthrough();
 
+export const ManagerAssetsMaintenanceDeleteSchema = z.object({
+  id: z.string().optional(),
+  deleted: z.boolean().optional(),
+}).passthrough();
+
 export type ManagerAssetsMaintenanceExportCsvResult = z.infer<typeof ManagerAssetsMaintenanceExportCsvSchema>;
+export type ManagerAssetsMaintenanceDeleteResult = z.infer<typeof ManagerAssetsMaintenanceDeleteSchema>;

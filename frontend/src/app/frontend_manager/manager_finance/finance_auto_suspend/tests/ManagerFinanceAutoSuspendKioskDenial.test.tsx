@@ -1,6 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
 import ManagerFinanceAutoSuspendKioskModal from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendKioskModal';
+import messages from '@/app/frontend_manager/manager_finance/finance_auto_suspend/locales/manager_finance_auto_suspend_domain_en.json';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { describe, expect, it, vi } from 'vitest';
 
 describe('Module 19: Auto Suspend - QR Kiosk Block Sync & Access Denied Simulation', () => {
   const sampleSuspended = [
@@ -16,54 +19,45 @@ describe('Module 19: Auto Suspend - QR Kiosk Block Sync & Access Denied Simulati
     },
   ];
 
+  const renderModal = (props: React.ComponentProps<typeof ManagerFinanceAutoSuspendKioskModal>) =>
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <ManagerFinanceAutoSuspendKioskModal {...props} />
+      </NextIntlClientProvider>,
+    );
+
   it('triggers bright red ACCESS DENIED screen and alert buzzer for suspended student', () => {
     const handleClose = vi.fn();
 
-    render(
-      <ManagerFinanceAutoSuspendKioskModal
-        isOpen={true}
-        onClose={handleClose}
-        suspendedStudents={sampleSuspended}
-        initialStudent={sampleSuspended[0]}
-      />
-    );
+    renderModal({
+      isOpen: true,
+      onClose: handleClose,
+      suspendedStudents: sampleSuspended,
+      initialStudent: sampleSuspended[0],
+    });
 
-    // Verify modal title
     expect(screen.getByText('Entrance Gate QR Kiosk Simulator')).toBeInTheDocument();
 
-    // Click Scan QR button
-    const scanBtn = screen.getByTestId('simulate-kiosk-scan-btn');
-    fireEvent.click(scanBtn);
+    fireEvent.click(screen.getByTestId('simulate-kiosk-scan-btn'));
 
-    // Verify ACCESS DENIED screen appears
-    const deniedScreen = screen.getByTestId('kiosk-access-denied-screen');
-    expect(deniedScreen).toBeInTheDocument();
+    expect(screen.getByTestId('kiosk-access-denied-screen')).toBeInTheDocument();
     expect(screen.getByText('ACCESS DENIED - CONTACT DESK')).toBeInTheDocument();
     expect(screen.getByText(/Turnstile Flap Barred \(100% Synced\)/)).toBeInTheDocument();
     expect(screen.getByText(/Audio Alert Buzzer Ringing At Entrance/)).toBeInTheDocument();
   });
 
   it('triggers ACCESS GRANTED for active regular student', () => {
-    render(
-      <ManagerFinanceAutoSuspendKioskModal
-        isOpen={true}
-        onClose={vi.fn()}
-        suspendedStudents={sampleSuspended}
-      />
-    );
+    renderModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      suspendedStudents: sampleSuspended,
+    });
 
-    // Select active student option via SearchableCombobox
-    const selectTrigger = screen.getByTestId('kiosk-student-select');
-    fireEvent.click(selectTrigger);
+    fireEvent.click(screen.getByTestId('kiosk-student-select'));
     fireEvent.click(screen.getByText(/Vikram Malhotra/));
+    fireEvent.click(screen.getByTestId('simulate-kiosk-scan-btn'));
 
-    // Scan
-    const scanBtn = screen.getByTestId('simulate-kiosk-scan-btn');
-    fireEvent.click(scanBtn);
-
-    // Verify ACCESS GRANTED screen
-    const grantedScreen = screen.getByTestId('kiosk-access-granted-screen');
-    expect(grantedScreen).toBeInTheDocument();
+    expect(screen.getByTestId('kiosk-access-granted-screen')).toBeInTheDocument();
     expect(screen.getByText('ACCESS GRANTED - WELCOME')).toBeInTheDocument();
     expect(screen.getByText(/Turnstile Gate Flap Opened/)).toBeInTheDocument();
   });

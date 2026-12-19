@@ -1,30 +1,78 @@
-import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES,MANAGER_ACCOUNTING_PAYMENT_MODES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
+// RESPONSIBILITY: Zod validation schemas aligned to backend CreateManagerExpenseDto bounds.
+import {
+  MANAGER_ACCOUNTING_EXPENSE_CATEGORIES,
+  MANAGER_ACCOUNTING_PAYMENT_MODES,
+  MANAGER_EXPENSE_SOURCES,
+  MANAGER_EXPENSES_LIMITS,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { z } from 'zod';
 
-/** Local draft validation only; not a backend request/response contract. */
+const MAX_MAJOR_AMOUNT = MANAGER_EXPENSES_LIMITS.AMOUNT_MINOR_MAX / 100;
+
+function isValidPositiveCurrencyInput(value: string): boolean {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(value)) return false;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 && parsed <= MAX_MAJOR_AMOUNT;
+}
+
+/** Local draft validation aligned with backend DTO field limits. */
 export const managerAccountingExpenseDraftSchema = z.object({
-  date: z.string().trim().min(1),
+  date: z.string().trim().min(1, 'validation_date_required'),
   category: z.enum(MANAGER_ACCOUNTING_EXPENSE_CATEGORIES),
-  description: z.string().trim().min(1),
-  amount: z.string().trim().min(1).refine((value) => Number.isFinite(Number(value)) && Number(value) > 0 && /^\d+(?:\.\d{1,2})?$/.test(value), 'enter_valid_amount'),
-  paidBy: z.string().trim().min(1),
+  description: z
+    .string()
+    .trim()
+    .min(1, 'validation_description_required')
+    .max(MANAGER_EXPENSES_LIMITS.DESCRIPTION_MAX, 'validation_description_too_long'),
+  amount: z
+    .string()
+    .trim()
+    .min(1, 'validation_amount_required')
+    .refine(isValidPositiveCurrencyInput, 'validation_amount_invalid'),
+  paidBy: z
+    .string()
+    .trim()
+    .min(1, 'validation_paid_by_required')
+    .max(MANAGER_EXPENSES_LIMITS.PAID_BY_MAX, 'validation_paid_by_too_long'),
   mode: z.enum(MANAGER_ACCOUNTING_PAYMENT_MODES),
-  notes: z.string().max(2000),
+  notes: z.string().max(MANAGER_EXPENSES_LIMITS.NOTES_MAX, 'validation_notes_too_long'),
 });
 
 export type ManagerAccountsExpensesExpenseDraft = z.infer<typeof managerAccountingExpenseDraftSchema>;
 
+/** Modal create-expense schema returning i18n keys for all validation messages. */
 export const managerAccountsExpensesAddExpenseModalSchema = z.object({
-  category: z.string().trim().min(1, 'Expense category is required.'),
-  description: z.string().trim().min(1, 'Expense description is required.'),
-  amount: z.string().trim().min(1, 'Amount is required.').refine((val) => {
-    const n = Number(val);
-    return Number.isFinite(n) && n > 0;
-  }, 'Valid positive expense amount is required.'),
-  mode: z.enum(['cash', 'upi', 'card', 'bank']),
-  source: z.enum(['petty_cash', 'bank_direct']).optional().default('petty_cash'),
-  paidBy: z.string().trim().default('Manager Counter'),
-  voucherNo: z.string().trim().optional().default(''),
+  category: z
+    .string()
+    .trim()
+    .min(1, 'validation_category_required')
+    .max(MANAGER_EXPENSES_LIMITS.CATEGORY_NAME_MAX, 'validation_category_too_long'),
+  description: z
+    .string()
+    .trim()
+    .min(1, 'validation_description_required')
+    .max(MANAGER_EXPENSES_LIMITS.DESCRIPTION_MAX, 'validation_description_too_long'),
+  amount: z
+    .string()
+    .trim()
+    .min(1, 'validation_amount_required')
+    .refine(isValidPositiveCurrencyInput, 'validation_amount_invalid'),
+  mode: z.enum(MANAGER_ACCOUNTING_PAYMENT_MODES),
+  source: z.enum(MANAGER_EXPENSE_SOURCES).optional().default('petty_cash'),
+  paidBy: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.PAID_BY_MAX, 'validation_paid_by_too_long')
+    .optional()
+    .default(''),
+  voucherNo: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.VOUCHER_NO_MAX, 'validation_voucher_too_long')
+    .optional()
+    .default(''),
 });
 
-export type ManagerAccountsExpensesAddExpenseModalFormData = z.infer<typeof managerAccountsExpensesAddExpenseModalSchema>;
+export type ManagerAccountsExpensesAddExpenseModalFormData = z.infer<
+  typeof managerAccountsExpensesAddExpenseModalSchema
+>;

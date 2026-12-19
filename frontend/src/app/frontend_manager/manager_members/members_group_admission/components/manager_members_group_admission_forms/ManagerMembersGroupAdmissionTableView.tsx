@@ -69,7 +69,7 @@ export function ManagerMembersGroupAdmissionTableView({
                     pattern="[6-9][0-9]{9}"
                     maxLength={10}
                     className={`mgr-input py-1.5 text-xs font-mono ${isPhoneBad ? 'border-danger focus:border-danger' : ''}`}
-                    placeholder="9876543210"
+                    placeholder="10-digit mobile (6-9)"
                     value={row.phone}
                     onChange={(e) =>
                       updateStudent(
@@ -141,7 +141,7 @@ export function ManagerMembersGroupAdmissionTableView({
                     type="button"
                     onClick={() => removeStudent(index)}
                     disabled={manualRows.length <= 1}
-                    className="text-danger hover:text-danger-text disabled:opacity-30 p-1.5 rounded"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center text-danger-text hover:text-danger disabled:opacity-30 p-1.5 rounded"
                     title="Remove Student"
                   >
                     <Trash2 size={15} />

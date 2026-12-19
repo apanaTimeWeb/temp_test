@@ -1,19 +1,44 @@
+// RESPONSIBILITY: Boundary Zod validation and normalization for assets_register API responses.
+// DATA FLOW: apiFetch response -> ManagerAssetsRegister*Schema.safeParse -> typed domain models.
+
+import {
+  MANAGER_ASSETS_REGISTER_LIMITS,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/constants/ManagerAssetsRegisterConstants';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { z } from 'zod';
 
-const RawAssetSchema = z.object({
-  id: z.union([z.number(), z.string()]),
-  name: z.string().optional().default(''),
-  category: z.string().optional().default('General'),
-  purchaseDate: z.string().nullable().optional().transform((v) => v ?? ''),
-  purchaseValue: z.coerce.number().optional(),
-  purchaseCostMinor: z.coerce.number().optional(),
-  currentValue: z.coerce.number().optional(),
-  currentBookValueMinor: z.coerce.number().optional(),
-  location: z.string().nullable().optional(),
-  locationWithinBranch: z.string().nullable().optional(),
-  status: z.string().optional().default('active'),
-}).passthrough();
+const RawAssetSchema = z
+  .object({
+    id: z.union([z.number(), z.string()]),
+    backendId: z.string().optional(),
+    branchId: z.string().nullable().optional(),
+    name: z.string().max(MANAGER_ASSETS_REGISTER_LIMITS.NAME_MAX).optional().default(''),
+    category: z.string().max(MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX).optional().default(''),
+    purchaseDate: z
+      .string()
+      .nullable()
+      .optional()
+      .transform((v) => v ?? ''),
+    purchaseValue: z.coerce.number().optional(),
+    purchaseCostMinor: z.coerce.number().optional(),
+    currentValue: z.coerce.number().optional(),
+    currentBookValueMinor: z.coerce.number().optional(),
+    location: z.string().max(MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX).nullable().optional(),
+    locationWithinBranch: z
+      .string()
+      .max(MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX)
+      .nullable()
+      .optional(),
+    vendorName: z.string().max(MANAGER_ASSETS_REGISTER_LIMITS.VENDOR_NAME_MAX).nullable().optional(),
+    serialNumber: z
+      .string()
+      .max(MANAGER_ASSETS_REGISTER_LIMITS.SERIAL_NUMBER_MAX)
+      .nullable()
+      .optional(),
+    notes: z.string().max(MANAGER_ASSETS_REGISTER_LIMITS.NOTES_MAX).nullable().optional(),
+    status: z.string().max(MANAGER_ASSETS_REGISTER_LIMITS.STATUS_MAX).optional().default('active'),
+  })
+  .passthrough();
 
 function normalizeStatus(raw: string): ManagerAssetsRegisterAsset['status'] {
   const lower = raw.trim().toLowerCase();
@@ -27,19 +52,23 @@ function normalizeStatus(raw: string): ManagerAssetsRegisterAsset['status'] {
 }
 
 function normalizeAsset(row: z.infer<typeof RawAssetSchema>, idx: number): ManagerAssetsRegisterAsset {
-  const numId = typeof row.id === 'number' ? row.id : Number.parseInt(String(row.id).replace(/\D/g, ''), 10);
+  const numId =
+    typeof row.id === 'number' ? row.id : Number.parseInt(String(row.id).replace(/\D/g, ''), 10);
   const purchaseVal = row.purchaseValue ?? row.purchaseCostMinor ?? 0;
   return {
-    ...(row as unknown as ManagerAssetsRegisterAsset),
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
-    backendId: String(row.id),
+    backendId: row.backendId?.trim() || String(row.id),
+    ...(row.branchId ? { branchId: row.branchId } : {}),
     name: row.name,
     category: row.category,
     purchaseDate: row.purchaseDate,
     purchaseValue: purchaseVal,
     currentValue: row.currentValue ?? row.currentBookValueMinor ?? purchaseVal,
-    location: row.location ?? row.locationWithinBranch ?? 'Main Hall',
+    location: row.location ?? row.locationWithinBranch ?? '',
     status: normalizeStatus(row.status),
+    ...(row.vendorName ? { vendorName: row.vendorName } : {}),
+    ...(row.serialNumber ? { serialNumber: row.serialNumber } : {}),
+    ...(row.notes ? { notes: row.notes } : {}),
   };
 }
 
@@ -57,10 +86,20 @@ export const ManagerAssetsRegisterListSchema = z
     return rows.map((row, idx) => normalizeAsset(row, idx));
   });
 
-export const ManagerAssetsRegisterExportCsvSchema = z.object({
-  filename: z.string(),
-  csv: z.string(),
-  count: z.coerce.number(),
-}).passthrough();
+export const ManagerAssetsRegisterDeleteSchema = z
+  .object({
+    id: z.string().optional(),
+    deleted: z.boolean(),
+  })
+  .passthrough();
 
+export const ManagerAssetsRegisterExportCsvSchema = z
+  .object({
+    filename: z.string().min(1),
+    csv: z.string(),
+    count: z.coerce.number().int().min(0),
+  })
+  .passthrough();
+
+export type ManagerAssetsRegisterDeleteResult = z.infer<typeof ManagerAssetsRegisterDeleteSchema>;
 export type ManagerAssetsRegisterExportCsvResult = z.infer<typeof ManagerAssetsRegisterExportCsvSchema>;

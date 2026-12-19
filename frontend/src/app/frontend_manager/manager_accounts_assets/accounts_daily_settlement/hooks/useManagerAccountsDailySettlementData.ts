@@ -1,137 +1,111 @@
 'use client';
-// DATA FLOW: Tenant scope + settlementDate -> TanStack Query v5 -> accounts_daily_settlement.api -> backend; reconciles shift settlement authoritatively.
+// DATA FLOW: Session QueryTenantScope + settlementDate -> TanStack Query v5 queries -> mutations hook.
 
 import {
   fetchManagerDailySettlementKpis,
   fetchManagerDailySettlements,
-  settleManagerDailyShift,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/api/manager_accounts_daily_settlement.api';
 import { MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/api/manager_accounts_daily_settlement.query_keys';
+import { SETTLEMENT_MAX_QUERY_LIMIT } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/constants/ManagerAccountsDailySettlementConstants';
+import {
+  useManagerAccountsDailySettlementMutations,
+  type SettleShiftOptions,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementMutations';
 import type { ManagerDailySettlementKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
-import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import type {
+  Entry,
+  ManagerDailySettlementQueryScope,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
+import { resolveSettlementErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useMemo } from 'react';
 
-export interface SettleShiftOptions {
-  actualHandoverCashMinor?: number;
-  managerName?: string;
-  managerNotes?: string;
-}
+export type { SettleShiftOptions };
 
+/**
+ * @description Owns tenant-scoped TanStack Query v5 list & KPI reads and composes settlement mutations.
+ * @dependencies Requires QueryClientProvider, NextIntlClientProvider, and active manager auth session.
+ * @edge-case Includes tenantId/branchId/userId in every query key to prevent cross-tenant cache leaks.
+ */
 export function useManagerAccountsDailySettlementData(settlementDate: string, libraryId?: string) {
+  const tErrors = useTranslations('manager.manager_daily_settlement.errors');
   const queryClient = useQueryClient();
-  const settleKeyRef = useRef<{ shift: string; key: string } | null>(null);
-  const listKey = MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.list(libraryId, settlementDate);
-  const kpisKey = MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.kpis(libraryId, settlementDate);
+  const sessionUser = getCurrentUser('manager');
+
+  const scope = useMemo<ManagerDailySettlementQueryScope>(
+    () => ({
+      tenantId: libraryId ?? sessionUser?.libraryId ?? sessionUser?.tenantId ?? 'active',
+      branchId: sessionUser?.branchId ?? null,
+      userId: sessionUser?.userId ?? sessionUser?.id ?? 'anon',
+    }),
+    [libraryId, sessionUser?.libraryId, sessionUser?.tenantId, sessionUser?.branchId, sessionUser?.userId, sessionUser?.id],
+  );
 
   const query = useQuery({
-    queryKey: listKey,
-    placeholderData: keepPreviousData,
+    queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.scopedList(scope, settlementDate, 'all', 1, SETTLEMENT_MAX_QUERY_LIMIT),
     staleTime: 30_000,
     queryFn: async (): Promise<Entry[]> => {
-      const res = await fetchManagerDailySettlements(settlementDate);
+      const res = await fetchManagerDailySettlements({
+        date: settlementDate || undefined,
+        branchId: scope.branchId ?? undefined,
+        page: 1,
+        limit: SETTLEMENT_MAX_QUERY_LIMIT,
+      });
       if (!res.success) {
-        const msg = res.message || 'Failed to load daily settlements.';
-        toast.error(msg, { id: 'manager-settlement-fetch-error' });
-        throw new Error(msg);
+        throw new Error(resolveSettlementErrorMessage(res.errorCode, res.statusCode, res.message, tErrors, 'LOAD_FAILED'));
       }
       return res.data;
     },
   });
 
   const kpisQuery = useQuery({
-    queryKey: kpisKey,
-    placeholderData: keepPreviousData,
+    queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.scopedKpis(scope, settlementDate),
     staleTime: 30_000,
     queryFn: async (): Promise<ManagerDailySettlementKpis> => {
-      const res = await fetchManagerDailySettlementKpis(settlementDate);
+      const res = await fetchManagerDailySettlementKpis({
+        date: settlementDate || undefined,
+        branchId: scope.branchId ?? undefined,
+      });
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load daily settlement KPIs.');
+        throw new Error(resolveSettlementErrorMessage(res.errorCode, res.statusCode, res.message, tErrors, 'LOAD_FAILED'));
       }
       return res.data;
     },
   });
 
   const entries = query.data ?? [];
-
-  const settleMutation = useMutation({
-    mutationFn: async (input: { shiftToSettle: string; options?: SettleShiftOptions }) => {
-      const { shiftToSettle, options } = input;
-      if (!settleKeyRef.current || settleKeyRef.current.shift !== shiftToSettle) {
-        settleKeyRef.current = { shift: shiftToSettle, key: createIdempotencyKey() };
-      }
-      const targetEntry = entries.find((e) => e.shift === shiftToSettle);
-      const branchId = targetEntry?.branchId ?? libraryId;
-      const actualHandoverCashMinor =
-        options?.actualHandoverCashMinor ??
-        Math.max(0, Math.round(Number(targetEntry?.cashCollected ?? 0)));
-      const res = await settleManagerDailyShift(
-        shiftToSettle,
-        {
-          branchId,
-          settlementDate: targetEntry?.settlementDate || settlementDate || new Date().toISOString().slice(0, 10),
-          actualHandoverCashMinor,
-          openingCashMinor: targetEntry?.openingBalance,
-          managerName: options?.managerName,
-          managerNotes: options?.managerNotes,
-        },
-        settleKeyRef.current.key,
-      );
-      if (!res.success) throw new Error(res.message || `Failed to settle shift "${shiftToSettle}"`);
-      return res.data;
-    },
-    onSuccess: async (_data, vars) => {
-      settleKeyRef.current = null;
-      toast.success(`Shift "${vars.shiftToSettle}" settlement confirmed successfully! (Physical cash verified)`, {
-        id: 'manager-settlement-confirm-shift',
-      });
-      await queryClient.invalidateQueries({ queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.all });
-    },
-  });
-
-  const confirmSettleShift = useCallback(
-    async (shiftToSettle: string, options?: SettleShiftOptions): Promise<Entry | null> => {
-      try {
-        return await settleMutation.mutateAsync({ shiftToSettle, options });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to settle shift "${shiftToSettle}"`, {
-          id: 'manager-settlement-confirm-error',
-        });
-        return null;
-      }
-    },
-    [settleMutation],
-  );
+  const mutations = useManagerAccountsDailySettlementMutations(scope, settlementDate, entries);
 
   const syncBalances = useCallback(async (): Promise<void> => {
     const [listRes, kpiRes] = await Promise.all([query.refetch(), kpisQuery.refetch()]);
-    if (listRes.isError) {
-      throw listRes.error;
-    }
-    if (kpiRes.isError) {
-      throw kpiRes.error;
-    }
+    if (listRes.isError) throw listRes.error;
+    if (kpiRes.isError) throw kpiRes.error;
   }, [query, kpisQuery]);
 
   const markEntrySettled = useCallback(
     (shiftName: string) => {
-      void queryClient.invalidateQueries({ queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.scopedAll(scope) });
       void shiftName;
     },
-    [queryClient],
+    [queryClient, scope],
   );
 
   return {
     entries,
     kpis: kpisQuery.data ?? null,
-    confirmSettleShift,
+    branchLabel: sessionUser?.branchName || sessionUser?.libraryName || undefined,
+    sessionManagerName: sessionUser?.displayName || sessionUser?.name || '',
+    ...mutations,
     syncBalances,
     markEntrySettled,
-    isLoading: query.isLoading,
+    refetchAll: syncBalances,
+    isLoading: query.isPending,
+    isKpisLoading: kpisQuery.isPending,
     isFetching: query.isFetching || kpisQuery.isFetching,
-    isSettling: settleMutation.isPending,
-    error: query.error instanceof Error ? query.error.message : null,
+    isError: query.isError,
+    isKpisError: kpisQuery.isError,
+    error: query.isError ? tErrors('LOAD_FAILED') : null,
   };
 }

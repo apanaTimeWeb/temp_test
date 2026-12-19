@@ -1,20 +1,32 @@
 'use client';
+// RESPONSIBILITY: Next.js route error boundary for WhatsApp templates with structured logging and retry.
 
-// RESPONSIBILITY: Renders the Next.js native error boundary for the communication_whatsapp_templates module.
-// DATA FLOW: Next.js Router -> error.tsx
-
+import { logger } from '@/lib/logger';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
-export default function ManagerCommunicationWhatsappTemplatesError({ error, reset }: { error?: Error & { digest?: string }; reset: () => void }) {
+export default function ManagerCommunicationWhatsappTemplatesError({
+  error,
+  reset,
+}: {
+  error?: Error & { digest?: string };
+  reset: () => void;
+}) {
   const tErrors = useTranslations('manager.manager_whatsapp_templates.errors');
-  useEffect(() => { void error; }, [error]);
+  useEffect(() => {
+    if (error) {
+      logger.error('whatsapp_templates.route_error', {
+        name: error.name,
+        digest: error.digest,
+      });
+    }
+  }, [error]);
 
   return (
     <main className="flex min-h-64 h-full items-center justify-center bg-surface p-8" role="alert">
       <section className="max-w-md rounded-xl border border-border bg-card p-6 text-center shadow-card space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger-text">
           <AlertTriangle size={20} strokeWidth={2} aria-hidden="true" />
         </div>
         <div className="space-y-1">
@@ -24,7 +36,7 @@ export default function ManagerCommunicationWhatsappTemplatesError({ error, rese
         <button
           type="button"
           onClick={reset}
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-on-primary motion-safe:transition-colors hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
         >
           {tErrors('RETRY')}
         </button>

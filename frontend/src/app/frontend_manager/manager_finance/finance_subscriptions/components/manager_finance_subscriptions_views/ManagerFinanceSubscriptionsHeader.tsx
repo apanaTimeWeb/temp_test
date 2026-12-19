@@ -30,7 +30,7 @@ export default function ManagerFinanceSubscriptionsHeader({
       <div>
         <div className="flex items-center gap-3">
           <h1 className="fin-page-title">{title}</h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
             <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
             Active Registry
           </span>
@@ -42,7 +42,7 @@ export default function ManagerFinanceSubscriptionsHeader({
       <div className="flex gap-2.5 flex-wrap items-center">
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-xs cursor-pointer motion-safe:transition-all active:scale-[0.98]"
+          className="min-h-11 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm cursor-pointer motion-safe:transition-all active:scale-[0.98]"
           onClick={onQuickRenew}
           title="Renew Student Subscription Plan"
         >
@@ -51,7 +51,7 @@ export default function ManagerFinanceSubscriptionsHeader({
         </button>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all"
           onClick={onExportCsv}
           title="Export CSV"
         >
@@ -60,7 +60,7 @@ export default function ManagerFinanceSubscriptionsHeader({
         </button>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all"
           onClick={onPrint}
           title="Print Subscription Summary"
         >
@@ -69,7 +69,7 @@ export default function ManagerFinanceSubscriptionsHeader({
         </button>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all"
           onClick={onImport}
           title={importLabel}
         >
@@ -79,25 +79,28 @@ export default function ManagerFinanceSubscriptionsHeader({
         <div className="flex items-center gap-1.5 pl-3 border-l border-border">
           <button
             type="button"
-            className="fin-sub-wa-icon p-2 rounded-xl border border-border bg-card hover:bg-success-bg motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center fin-sub-wa-icon p-2 rounded-xl border border-border bg-card hover:bg-success-bg motion-safe:transition-colors cursor-pointer shadow-sm"
             onClick={onWhatsApp}
             title="Send WhatsApp Notice"
+            aria-label="Send WhatsApp Notice"
           >
             <MessageSquare size={14} />
           </button>
           <button
             type="button"
-            className="fin-sub-sms-icon p-2 rounded-xl border border-border bg-card hover:bg-info-bg motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center fin-sub-sms-icon p-2 rounded-xl border border-border bg-card hover:bg-info-bg motion-safe:transition-colors cursor-pointer shadow-sm"
             onClick={onSms}
             title="Dispatch SMS Notice"
+            aria-label="Dispatch SMS Notice"
           >
             <Smartphone size={14} />
           </button>
           <button
             type="button"
-            className="p-2 rounded-xl border border-border bg-card hover:bg-accent-subtle text-accent motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-xl border border-border bg-card hover:bg-info-bg text-info-text motion-safe:transition-colors cursor-pointer shadow-sm"
             onClick={onEmail}
             title="Dispatch Email Statement"
+            aria-label="Dispatch Email Statement"
           >
             <Mail size={14} />
           </button>

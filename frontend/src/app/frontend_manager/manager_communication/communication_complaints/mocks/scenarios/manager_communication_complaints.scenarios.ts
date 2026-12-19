@@ -27,4 +27,25 @@ export const MANAGER_COMMUNICATION_COMPLAINTS_SCENARIOS = {
       resolvedNote: 'Router restarted and firmware updated.',
     },
   ],
+  ACTIVE_RECORDS: {
+    status: 200,
+    success: true,
+    data: [
+      {
+        id: 'cmp-1',
+        subject: 'AC cooling issue',
+        description: 'Reading Hall 2 AC needs servicing',
+        status: 'OPEN',
+        priority: 'URGENT',
+        studentName: 'Aarav Sharma',
+        studentPhone: '9876500001',
+        seatNumber: 'B-12',
+        createdAt: '2026-04-12T10:00:00.000Z',
+      },
+    ],
+  },
+  EMPTY_DATA: { status: 200, success: true, data: [] },
+  SERVER_500_ERROR: { status: 500, success: false, errorCode: 'SERVER_ERROR', data: null },
+  NETWORK_TIMEOUT: { status: 504, success: false, errorCode: 'NETWORK_TIMEOUT', data: null },
+  UNAUTHORIZED_401: { status: 401, success: false, errorCode: 'UNAUTHORIZED', data: null },
 } as const;

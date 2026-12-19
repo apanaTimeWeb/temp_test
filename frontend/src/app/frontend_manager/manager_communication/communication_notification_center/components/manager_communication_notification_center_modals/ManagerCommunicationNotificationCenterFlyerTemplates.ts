@@ -1,4 +1,4 @@
-'use client';
+// RESPONSIBILITY: Printable A4 noticeboard preset templates using semantic Tailwind v3 contrast tokens.
 
 export interface NoticeboardTemplate {
   id: string;
@@ -16,7 +16,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'holiday_closure',
     category: 'HOLIDAY NOTICE / अवकाश सूचना',
-    badgeColor: 'border-warning text-warning bg-warning-bg',
+    badgeColor: 'border-warning text-warning-text bg-warning-bg',
     title: 'अवकाश सूचना / Library Holiday Closure Notice',
     subtitle: 'पुस्तकालय अध्ययन कक्ष बंद रहने की आधिकारिक सूचना',
     body: 'समस्त विद्यार्थियों एवं सदस्यों को सूचित किया जाता है कि निर्धारित अवकाश अवधि के दौरान पुस्तकालय के अध्ययन कक्ष (Study Halls) एवं शिफ्ट्स बंद रहेंगी।',
@@ -31,7 +31,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'maintenance_notice',
     category: 'MAINTENANCE DOWNTIME / रखरखाव सूचना',
-    badgeColor: 'border-danger text-danger bg-danger-bg',
+    badgeColor: 'border-danger text-danger-text bg-danger-bg',
     title: 'विद्युत व AC रखरखाव सूचना / AC & Power Maintenance',
     subtitle: 'नियमित तकनीकी सर्विसिंग एवं डीप क्लीनिंग सूचना',
     body: 'पुस्तकालय के अध्ययन हॉल में एयर कंडीशनिंग डक्ट्स, इलेक्ट्रिकल बैकअप तथा डीप क्लीनिंग का कार्य निर्धारित है।',
@@ -46,7 +46,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'discipline_silence',
     category: 'CODE OF CONDUCT / अनुशासन व शांत क्षेत्र',
-    badgeColor: 'border-primary text-text-primary bg-primary-soft',
+    badgeColor: 'border-border-focus text-text-primary bg-surface',
     title: 'शांत क्षेत्र नियम व अनुशासन निर्देशिका / Silent Zone Protocol',
     subtitle: 'गंभीर प्रतियोगी परीक्षाओं की तैयारी हेतु अनिवार्य नियम',
     body: 'पुस्तकालय पूर्णतः शांत अध्ययन क्षेत्र (Strict Silent Study Zone) है। सभी सदस्यों से अनुशासन एवं मर्यादा बनाए रखने का विनम्र अनुरोध है।',
@@ -62,7 +62,7 @@ export const NOTICEBOARD_PRESET_TEMPLATES: NoticeboardTemplate[] = [
   {
     id: 'exam_special_hours',
     category: 'EXAM SPECIAL / परीक्षा विशेष संचालन',
-    badgeColor: 'border-success text-success bg-success-bg',
+    badgeColor: 'border-success text-success-text bg-success-bg',
     title: 'आगामी परीक्षाओं हेतु 24x7 अध्ययन सुविधा / 24x7 Exam Study Hours',
     subtitle: 'मुख्य परीक्षाओं हेतु विस्तारित अध्ययन समय व्यवस्था',
     body: 'छात्रों की मांग एवं आगामी प्रतियोगी परीक्षाओं को ध्यान में रखते हुए पुस्तकालय में 24 घंटे विशेष अध्ययन सत्र उपलब्ध कराया जा रहा है।',

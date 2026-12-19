@@ -451,14 +451,37 @@
         "transaction_reference_required": "Transaction reference required.",
         "validation_field_required": "This field is required.",
         "confirm_leave_with_unsaved_changes": "You have unsaved fee-collection changes. Leave this page and discard them?",
-        "no_records_found": "No records available."
+        "no_records_found": "No records available.",
+        "loading_trust_scores_label": "Loading trust scores leaderboard",
+        "active_reliability_desk": "Active Reliability Desk",
+        "export_csv_label": "Export CSV",
+        "export_csv_title": "Export trust rankings to CSV spreadsheet",
+        "exported_csv_notice": "Trust scores CSV exported successfully.",
+        "print_pdf_label": "Print / PDF",
+        "print_pdf_title": "Print or save as PDF",
+        "clear_search_label": "Clear search",
+        "reset_filters_label": "Reset Filters",
+        "trust_scores_loaded_status": "{count} trust score records shown.",
+        "empty_search_results": "No students found matching your search query.",
+        "pagination_showing": "Showing {start}-{end} of {total} results",
+        "rows_per_page_label": "Rows per page:",
+        "previous_label": "Previous",
+        "next_label": "Next",
+        "pagination_page_of": "Page {current} of {total}",
+        "kpi_total_ranked_badge": "Total Ranked",
+        "kpi_total_ranked_caption": "Student profiles with reliability tracking",
+        "kpi_high_risk_badge": "High Risk",
+        "kpi_high_risk_caption": "Low reliability profiles requiring advance deposit",
+        "kpi_campus_standing_badge": "Campus Standing",
+        "kpi_campus_standing_caption": "Campus-wide reliability benchmark"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Finance module error"
+        "MODULE_ERROR_TITLE": "Finance module error",
+        "LOAD_FAILED": "Unable to load trust scores from server. Please try again."
       }
     }
   }

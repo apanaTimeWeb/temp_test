@@ -17,7 +17,7 @@ export function ManagerSeatsMatrixModalHistoryTab({
         <div className="p-3 rounded-xl bg-surface border border-border">
           <div className="flex items-center justify-between font-semibold text-text-primary mb-1">
             <span>Current Allotment</span>
-            <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success font-mono">
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success font-mono">
               Active
             </span>
           </div>
@@ -30,7 +30,7 @@ export function ManagerSeatsMatrixModalHistoryTab({
         <div className="p-3 rounded-xl bg-surface border border-border">
           <div className="flex items-center justify-between font-semibold text-text-primary mb-1">
             <span>Maintenance Check</span>
-            <span className="text-text-secondary text-micro font-mono">2026-01-05</span>
+            <span className="text-text-secondary text-xs font-mono">2026-01-05</span>
           </div>
           <p className="text-text-secondary">Routine electrical safety inspection and chair armrest tightening completed.</p>
         </div>
@@ -38,7 +38,7 @@ export function ManagerSeatsMatrixModalHistoryTab({
         <div className="p-3 rounded-xl bg-surface border border-border">
           <div className="flex items-center justify-between font-semibold text-text-primary mb-1">
             <span>Previous Occupant (Priya Verma)</span>
-            <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-warning-bg text-warning border border-warning font-mono">
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning-bg text-warning border border-warning font-mono">
               Expired
             </span>
           </div>

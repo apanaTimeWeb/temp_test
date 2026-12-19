@@ -23,15 +23,15 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
         <div>
           <p className="text-text-secondary font-medium">Student</p>
           <p className="text-sm font-bold text-text-primary mt-0.5">{promise.studentName}</p>
-          <p className="font-mono text-text-secondary text-micro">{promise.smartId}</p>
+          <p className="font-mono text-text-secondary text-xs">{promise.smartId}</p>
         </div>
         <span
-          className={`px-2.5 py-1 rounded-full text-micro font-semibold border ${
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
             promise.status === 'fulfilled'
-              ? 'bg-success-bg text-success border-success'
+              ? 'bg-success-bg text-success-text border-success'
               : promise.status === 'overdue'
-              ? 'bg-danger-bg text-danger border-danger'
-              : 'bg-warning-bg text-warning border-warning'
+              ? 'bg-danger-bg text-danger-text border-danger'
+              : 'bg-warning-bg text-warning-text border-warning'
           }`}
         >
           {promise.status === 'fulfilled'
@@ -65,9 +65,9 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
           <span
             className={`font-semibold mt-0.5 flex items-center gap-1 ${
               promise.daysUntilDue < 0
-                ? 'text-danger font-bold'
+                ? 'text-danger-text font-bold'
                 : promise.daysUntilDue <= 2
-                ? 'text-warning font-bold'
+                ? 'text-warning-text font-bold'
                 : 'text-text-primary'
             }`}
           >
@@ -100,7 +100,7 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           Close
         </button>
@@ -108,7 +108,7 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
           <button
             type="button"
             onClick={onSwitchToEdit}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <Edit3 size={13} /> Edit Commitment
           </button>

@@ -17,7 +17,7 @@ export function ManagerDashboardOverviewRecentActivity({
 }: ManagerDashboardOverviewRecentActivityProps) {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
   const enquiryKeys = createManagerDashboardRecentEnquiryKeys(enquiries);
-  const activeScopeBadge = timeRangeLabel || 'Today';
+  const activeScopeBadge = timeRangeLabel || tManagerUi('period_today');
 
   const localizeShift = (value: string) => {
     const keys: Record<string, string> = {
@@ -81,7 +81,7 @@ export function ManagerDashboardOverviewRecentActivity({
         <div>
           <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-warning-bg border border-border text-warning flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-warning-bg border border-border text-warning-text flex items-center justify-center font-bold">
                 <UserCheck size={20} />
               </div>
               <div>
@@ -89,17 +89,17 @@ export function ManagerDashboardOverviewRecentActivity({
                   <h2 className="text-base sm:text-lg font-bold text-text-primary">
                     {tManagerUi('recent_new_admissions')}
                   </h2>
-                  <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                  <span className="text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                     [{activeScopeBadge}]
                   </span>
                 </div>
-                <p className="text-xs text-text-secondary">Latest member registrations • Scope: {activeScopeBadge}</p>
+                <p className="text-xs text-text-secondary">{tManagerUi('recent_admissions_subtitle', { scope: activeScopeBadge })}</p>
               </div>
             </div>
 
             <Link
               href={studentsHref}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline group"
+              className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <span>{tManagerUi('view_all')}</span>
               <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" />
@@ -108,7 +108,7 @@ export function ManagerDashboardOverviewRecentActivity({
 
           {admissions.length === 0 ? (
             <ManagerDashboardOverviewEmptyState
-              className="mgr-dashboard-grid-panel p-6 text-sm text-secondary text-center"
+              className="mgr-dashboard-grid-panel p-6 text-sm text-text-secondary text-center"
               testId="manager-dashboard-recent-admissions-empty"
             >
               {tManagerUi('no_recent_admissions_available')}
@@ -117,7 +117,7 @@ export function ManagerDashboardOverviewRecentActivity({
             <div className="w-full mgr-table-wrapper overflow-x-auto">
               <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
                 <thead className="whitespace-nowrap">
-                  <tr className="border-b border-border text-text-secondary uppercase text-micro font-semibold tracking-wider">
+                  <tr className="border-b border-border text-text-secondary uppercase text-xs font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('smart_id')}</th>
                     <th scope="col" className="w-3/12 pb-2.5 text-right">{tManagerUi('shift')}</th>
@@ -128,19 +128,19 @@ export function ManagerDashboardOverviewRecentActivity({
                     <tr key={row.smartId} className="hover:bg-surface-hover motion-safe:transition-colors">
                       <td className="w-5/12 py-3 truncate font-semibold text-text-primary">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-warning-bg text-warning-text font-bold text-micro flex items-center justify-center shrink-0">
+                          <div className="w-6 h-6 rounded-full bg-warning-bg text-warning-text font-bold text-xs flex items-center justify-center shrink-0">
                             {row.name.charAt(0)}
                           </div>
                           <span className="truncate">{row.name}</span>
                         </div>
                       </td>
                       <td className="w-4/12 py-3">
-                        <span className="mgr-table-id font-mono text-micro font-semibold px-2 py-0.5 rounded bg-surface-highlight text-text-primary">
+                        <span className="mgr-table-id font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-highlight text-text-primary">
                           {row.smartId || '—'}
                         </span>
                       </td>
                       <td className="w-3/12 py-3 text-right">
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-micro font-semibold border ${getShiftBadge(row.shift)}`}>
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold border ${getShiftBadge(row.shift)}`}>
                           {localizeShift(row.shift)}
                         </span>
                       </td>
@@ -158,7 +158,7 @@ export function ManagerDashboardOverviewRecentActivity({
         <div>
           <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-info-bg border border-border text-info flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-info-bg border border-border text-info-text flex items-center justify-center font-bold">
                 <PhoneCall size={20} />
               </div>
               <div>
@@ -166,17 +166,17 @@ export function ManagerDashboardOverviewRecentActivity({
                   <h2 className="text-base sm:text-lg font-bold text-text-primary">
                     {tManagerUi('recent_enquiries')}
                   </h2>
-                  <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                  <span className="text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                     [{activeScopeBadge}]
                   </span>
                 </div>
-                <p className="text-xs text-text-secondary">Prospects inquiring for seats • Scope: {activeScopeBadge}</p>
+                <p className="text-xs text-text-secondary">{tManagerUi('recent_enquiries_subtitle', { scope: activeScopeBadge })}</p>
               </div>
             </div>
 
             <Link
               href={enquiriesHref}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline group"
+              className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <span>{tManagerUi('view_all')}</span>
               <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" />
@@ -185,7 +185,7 @@ export function ManagerDashboardOverviewRecentActivity({
 
           {enquiries.length === 0 ? (
             <ManagerDashboardOverviewEmptyState
-              className="mgr-dashboard-grid-panel p-6 text-sm text-secondary text-center"
+              className="mgr-dashboard-grid-panel p-6 text-sm text-text-secondary text-center"
               testId="manager-dashboard-recent-enquiries-empty"
             >
               {tManagerUi('no_recent_enquiries_available')}
@@ -194,7 +194,7 @@ export function ManagerDashboardOverviewRecentActivity({
             <div className="w-full mgr-table-wrapper overflow-x-auto">
               <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
                 <thead className="whitespace-nowrap">
-                  <tr className="border-b border-border text-text-secondary uppercase text-micro font-semibold tracking-wider">
+                  <tr className="border-b border-border text-text-secondary uppercase text-xs font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('phone')}</th>
                     <th scope="col" className="w-3/12 pb-2.5 text-right">{tManagerUi('status')}</th>
@@ -205,20 +205,20 @@ export function ManagerDashboardOverviewRecentActivity({
                     <tr key={enquiryKeys[index]} className="hover:bg-surface-hover motion-safe:transition-colors">
                       <td className="w-5/12 py-3 truncate font-semibold text-text-primary">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-info-bg text-info font-bold text-micro flex items-center justify-center shrink-0">
+                          <div className="w-6 h-6 rounded-full bg-info-bg text-info-text font-bold text-xs flex items-center justify-center shrink-0">
                             {row.name.charAt(0)}
                           </div>
                           <span className="truncate">{row.name}</span>
                         </div>
                       </td>
-                      <td className="w-4/12 py-3 font-mono text-micro text-text-secondary">
+                      <td className="w-4/12 py-3 font-mono text-xs text-text-secondary">
                         <span className="inline-flex items-center gap-1">
                           <Phone size={10} className="text-primary" />
                           {maskManagerDashboardPhone(row.phone)}
                         </span>
                       </td>
                       <td className="w-3/12 py-3 text-right">
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-micro font-semibold border ${getStatusBadge(row.status)}`}>
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadge(row.status)}`}>
                           {localizeStatus(row.status)}
                         </span>
                       </td>

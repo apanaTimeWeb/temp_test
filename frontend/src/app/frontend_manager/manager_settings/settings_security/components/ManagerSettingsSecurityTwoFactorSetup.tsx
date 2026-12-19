@@ -1,7 +1,6 @@
 'use client';
 
-import { LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import { Check, Copy, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Loader2, ShieldCheck } from 'lucide-react';
 import React from 'react';
 
 interface ManagerSettingsSecurityTwoFactorSetupProps {
@@ -40,19 +39,19 @@ export function ManagerSettingsSecurityTwoFactorSetup({
                 <path d={qrSvg.path} className="fill-current text-text-primary" />
               </svg>
             ) : (
-              <div className="flex items-center justify-center w-full h-full" role="status">
-                <LibraryLoader size="sm" icon="key-round" variant="contra" />
+              <div className="flex items-center justify-center w-full h-full" role="status" aria-label="Loading 2FA QR code">
+                <Loader2 size={24} className="text-primary motion-safe:animate-spin" aria-hidden="true" />
               </div>
             )}
           </div>
-          <p className="text-micro text-text-secondary">
+          <p className="text-xs text-text-secondary">
             Scan with <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong>
           </p>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="text-micro font-semibold text-text-secondary block mb-1">
+            <label className="text-xs font-semibold text-text-secondary block mb-1">
               Or enter Secret Key manually:
             </label>
             <div className="flex items-center gap-1.5">

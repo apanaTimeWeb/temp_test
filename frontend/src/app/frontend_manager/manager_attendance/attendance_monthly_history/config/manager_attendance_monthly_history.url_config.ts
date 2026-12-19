@@ -13,6 +13,5 @@ export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES = {
 
 export const MANAGER_ATTENDANCE_MONTHLY_HISTORY_API = {
   LIST: '/api/v1/manager/attendance/monthly-history' as const,
-  MEMBER_DETAIL: (id: string) => `/api/v1/manager/attendance/monthly-history/${encodeURIComponent(id)}` as const,
   EXPORT_CSV: '/api/v1/manager/attendance/monthly-history/export-csv' as const,
 } as const;

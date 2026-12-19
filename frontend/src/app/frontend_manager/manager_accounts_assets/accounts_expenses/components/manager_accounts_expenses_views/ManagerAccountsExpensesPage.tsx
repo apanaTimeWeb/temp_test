@@ -1,66 +1,74 @@
 'use client';
-
+// RESPONSIBILITY: Main view composing time horizon, KPIs, filters, toolbar, ledger, and modals for accounts_expenses.
 import { ManagerAccountsExpensesLoadingState } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/ManagerAccountsExpensesLoadingState';
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerAccountsExpensesAddExpenseModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_dialogs/ManagerAccountsExpensesAddExpenseModal';
+import { ManagerAccountsExpensesDeleteConfirmModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_dialogs/ManagerAccountsExpensesDeleteConfirmModal';
 import { ManagerAccountsExpensesDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_dialogs/ManagerAccountsExpensesDetailsModal';
 import { ManagerAccountsExpensesCategoryReview } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesCategoryReview';
 import ManagerAccountsExpensesExpenseCategoryFilter from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesExpenseCategoryFilter';
 import ManagerAccountsExpensesExpenseSummaryCards from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesExpenseSummaryCards';
+import { ManagerAccountsExpensesHeader } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesHeader';
+import { ManagerAccountsExpensesSectionErrorBoundary } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesSectionErrorBoundary';
 import { ManagerAccountsExpensesTimeHorizonBar } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesTimeHorizonBar';
 import { ManagerAccountsExpensesToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_sections/ManagerAccountsExpensesToolbar';
 import { createManagerExpensesExpenseColumnDefinitions } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_table_parts/ManagerAccountsExpensesExpenseColumnDefinitions';
 import type { NativeColumn } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_table_parts/ManagerAccountsExpensesNativeTable';
 import ManagerAccountsExpensesExpenseLedger from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_widgets/ManagerAccountsExpensesExpenseLedger';
-import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
-import { useManagerAccountsExpensesData } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesData';
+import {
+  MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as CATEGORIES,
+  type ManagerExpensesTimeHorizon,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { useManagerExpensesCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesFormattingHook';
+import { useManagerAccountsExpensesData } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesData';
+import { useManagerAccountsExpensesFilters } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesFilters';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import type { ManagerAccountsExpensesMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesMainTypes';
-import {
-  exportExpensesToCsv,
-  getExpensesTimeHorizonLabel,
-  isExpenseInTimeHorizon,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
-import { Plus, Printer, RefreshCw } from 'lucide-react';
+import { resolveExpensesErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesErrorHelpers';
+import { exportExpensesToCsv, isExpenseInTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-export type ManagerExpensesTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
-
-const TIME_HORIZON_OPTIONS: Array<{ id: ManagerExpensesTimeHorizon; label: string }> = [
-  { id: 'all', label: 'All Time' },
-  { id: 'today', label: 'Today' },
-  { id: 'this_week', label: 'This Week' },
-  { id: 'this_month', label: 'This Month' },
-  { id: 'custom', label: 'Custom Range' },
-];
+export type { ManagerExpensesTimeHorizon };
 
 export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccountsExpensesMainProps) {
-  const tManagerUi = useTranslations('manager.manager_expenses.ui');
-  const formatManagerExpensesCurrency = useManagerExpensesCurrencyFormatter();
-  const { expenses, addExpense, removeExpense, syncExpenses, isLoading, error } = useManagerAccountsExpensesData();
-  const [catFilter, setCatFilter] = useState('all');
-  const [modeFilter, setModeFilter] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const tUi = useTranslations('manager.manager_expenses.ui');
+  const tErrors = useTranslations('manager.manager_expenses.errors');
+  const formatCurrency = useManagerExpensesCurrencyFormatter();
+  const data = useManagerAccountsExpensesData();
+  const filters = useManagerAccountsExpensesFilters();
+
   const [isCategoryReviewOpen, setIsCategoryReviewOpen] = useState(false);
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
-  const [timeHorizon, setTimeHorizon] = useState<ManagerExpensesTimeHorizon>('all');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
+  const [pendingDeleteExpense, setPendingDeleteExpense] = useState<Expense | null>(null);
+
+  const timeHorizonOptions = useMemo<Array<{ id: ManagerExpensesTimeHorizon; label: string }>>(
+    () => [
+      { id: 'all', label: tUi('horizon_all_time') },
+      { id: 'today', label: tUi('horizon_today') },
+      { id: 'this_week', label: tUi('horizon_this_week') },
+      { id: 'this_month', label: tUi('horizon_this_month') },
+      { id: 'custom', label: tUi('horizon_custom_range') },
+    ],
+    [tUi],
+  );
+
+  const timeHorizonLabel = useMemo(() => {
+    if (filters.timeHorizon === 'custom' && filters.customStartDate && filters.customEndDate) {
+      return `${filters.customStartDate} - ${filters.customEndDate}`;
+    }
+    return timeHorizonOptions.find((h) => h.id === filters.timeHorizon)?.label ?? tUi('horizon_all_time');
+  }, [filters.timeHorizon, filters.customStartDate, filters.customEndDate, timeHorizonOptions, tUi]);
 
   const handleSyncExpenses = async () => {
     setIsSyncing(true);
     try {
-      await syncExpenses();
-      toast.success('Expense ledger synced with general ledger', { id: 'manager-expenses-sync' });
+      await data.syncExpenses();
+      toast.success(tUi('toast_sync_success'), { id: 'manager-expenses-sync' });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to sync expense ledger', {
-        id: 'manager-expenses-sync',
-      });
+      toast.error(resolveExpensesErrorMessage(err, tErrors), { id: 'manager-expenses-sync' });
     } finally {
       setIsSyncing(false);
     }
@@ -68,215 +76,183 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
 
   const visible = useMemo(
     () =>
-      expenses.filter(
+      data.expenses.filter(
         (e) =>
-          (catFilter === 'all' || e.category === catFilter) &&
-          isExpenseInTimeHorizon(e.date, timeHorizon, customStartDate, customEndDate)
+          (filters.catFilter === 'all' || e.category === filters.catFilter) &&
+          isExpenseInTimeHorizon(e.date, filters.timeHorizon, filters.customStartDate, filters.customEndDate),
       ),
-    [expenses, catFilter, timeHorizon, customStartDate, customEndDate]
+    [data.expenses, filters.catFilter, filters.timeHorizon, filters.customStartDate, filters.customEndDate],
   );
 
   const searchedExpenses = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = filters.debouncedSearchQuery.trim().toLowerCase();
     return visible.filter((e) => {
-      const matchMode = modeFilter === 'all' || e.mode.toLowerCase() === modeFilter.toLowerCase();
+      const matchMode = filters.modeFilter === 'all' || e.mode.toLowerCase() === filters.modeFilter.toLowerCase();
       const matchQ =
         !q ||
         e.description.toLowerCase().includes(q) ||
         e.category.toLowerCase().includes(q) ||
         e.paidBy.toLowerCase().includes(q) ||
         e.mode.toLowerCase().includes(q) ||
-        (e.source && e.source.toLowerCase().includes(q)) ||
+        Boolean(e.voucherNo && e.voucherNo.toLowerCase().includes(q)) ||
+        Boolean(e.source && e.source.toLowerCase().includes(q)) ||
         (q === 'petty' && (e.source === 'petty_cash' || (!e.source && e.mode === 'cash'))) ||
         (q === 'bank' && (e.source === 'bank_direct' || (!e.source && e.mode !== 'cash')));
       return matchMode && matchQ;
     });
-  }, [visible, modeFilter, searchQuery]);
+  }, [visible, filters.modeFilter, filters.debouncedSearchQuery]);
 
-  const hasActiveFilters = Boolean(searchQuery.trim() !== '' || catFilter !== 'all' || modeFilter !== 'all' || timeHorizon !== 'all');
-  const timeHorizonLabel = useMemo(
-    () => getExpensesTimeHorizonLabel(timeHorizon, customStartDate, customEndDate),
-    [timeHorizon, customStartDate, customEndDate]
+  const handleRequestDelete = useCallback((expense: Expense) => {
+    setSelectedExpense(null);
+    setPendingDeleteExpense(expense);
+  }, []);
+
+  const handleConfirmDelete = useCallback(
+    async (expense: Expense) => {
+      const ok = await data.removeExpense(expense);
+      if (ok) setPendingDeleteExpense(null);
+    },
+    [data],
   );
 
   const handleExportCsv = () => {
     exportExpensesToCsv(searchedExpenses, timeHorizonLabel);
-    toast.success('Expenses exported to CSV successfully', { id: 'manager-expenses-export-csv' });
+    toast.success(tUi('toast_csv_exported'), { id: 'manager-expenses-export-csv' });
   };
 
-  const handleAddExpense = async (newExpense: Expense, amt: number): Promise<boolean> => {
-    return addExpense(newExpense, amt);
+  const handleResetFilters = () => {
+    filters.resetFilters();
+    toast.info(tUi('toast_filters_reset'), { id: 'manager-expenses-reset-filters' });
   };
-
-  const handleDeleteExpense = useCallback(
-    async (idToDelete: number) => {
-      const ok = await removeExpense(idToDelete);
-      if (ok) {
-        setSelectedExpense((prev) => (prev && prev.id === idToDelete ? null : prev));
-      }
-    },
-    [removeExpense],
-  );
 
   const colDefs: NativeColumn<Expense>[] = useMemo(
     () =>
       createManagerExpensesExpenseColumnDefinitions(
         {
-          date: tManagerUi('date'),
-          category: tManagerUi('category'),
-          description: tManagerUi('description'),
-          amount: tManagerUi('amount_inr'),
-          mode: tManagerUi('mode'),
-          paidBy: tManagerUi('paid_by'),
-          actions: tManagerUi('actions'),
-          deleteUnavailable: tManagerUi('delete_unavailable_verified_backend_mutation_contract_no_e31d2b'),
+          date: tUi('date'),
+          category: tUi('category'),
+          description: tUi('description'),
+          amount: tUi('amount_inr'),
+          mode: tUi('mode'),
+          paidBy: tUi('paid_by'),
+          actions: tUi('actions'),
+          deleteUnavailable: tUi('delete_unavailable_verified_backend_mutation_contract_no_e31d2b'),
+          pettyCashBadge: tUi('petty_cash_badge'),
+          bankOwnerBadge: tUi('bank_owner_badge'),
+          viewVoucherLabel: (description) => tUi('view_voucher_aria', { description }),
+          deleteVoucherTitle: tUi('delete_voucher_title'),
+          deleteVoucherLabel: (rowId) => tUi('delete_voucher_aria', { id: rowId }),
+          modeLabels: { cash: tUi('cash'), upi: tUi('upi'), card: tUi('card'), bank: tUi('bank_transfer') },
         },
-        formatManagerExpensesCurrency,
+        formatCurrency,
         (expense) => setSelectedExpense(expense),
-        handleDeleteExpense
+        handleRequestDelete,
       ),
-    [tManagerUi, formatManagerExpensesCurrency, handleDeleteExpense]
+    [tUi, formatCurrency, handleRequestDelete],
   );
 
-  const handleResetFilters = () => {
-    setSearchQuery('');
-    setCatFilter('all');
-    setModeFilter('all');
-    setTimeHorizon('all');
-    setCustomStartDate('');
-    setCustomEndDate('');
-    toast.info('Filters have been reset to default.', { id: 'manager-expenses-reset-filters' });
-  };
-
-  if (isLoading && expenses.length === 0) {
+  if (data.isPending && data.expenses.length === 0) {
     return <ManagerAccountsExpensesLoadingState />;
   }
 
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
-      {error && expenses.length === 0 && (
-        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-danger">{error}</span>
+      {data.error && data.expenses.length === 0 && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger-text">{data.error}</span>
           <button
             type="button"
-            onClick={handleSyncExpenses}
-            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger hover:bg-surface-hover cursor-pointer"
+            onClick={() => void handleSyncExpenses()}
+            className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            Retry
+            {tErrors('RETRY')}
           </button>
         </div>
       )}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('expense_ledger')}</h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary font-bold border border-border">
-              {searchedExpenses.length} Records
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            Track, audit, and disburse library operational expenses, petty cash, and fiscal ledger vouchers.
-          </p>
-        </div>
 
-        <div className="flex items-center flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
-            title="Print Expense Ledger"
-          >
-            <Printer size={14} />
-            <span>Print Report</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSyncExpenses}
-            disabled={isSyncing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-60"
-            title="Sync Expense Ledger"
-          >
-            {isSyncing ? <ButtonLoader icon="receipt" /> : <RefreshCw size={14} />}
-            <span>{isSyncing ? 'Syncing...' : 'Sync Balances'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsAddExpenseOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
-          >
-            <Plus size={15} />
-            <span>Add Expense</span>
-          </button>
-        </div>
-      </div>
-
-      <ManagerAccountsExpensesTimeHorizonBar
-        timeHorizon={timeHorizon}
-        setTimeHorizon={setTimeHorizon}
-        timeHorizonOptions={TIME_HORIZON_OPTIONS}
-        customStartDate={customStartDate}
-        setCustomStartDate={setCustomStartDate}
-        customEndDate={customEndDate}
-        setCustomEndDate={setCustomEndDate}
+      <ManagerAccountsExpensesHeader
+        recordsCount={searchedExpenses.length}
+        isSyncing={isSyncing}
+        onPrint={() => window.print()}
+        onSync={() => void handleSyncExpenses()}
+        onOpenAdd={() => setIsAddExpenseOpen(true)}
       />
 
-      <ManagerAccountsExpensesExpenseSummaryCards
-        expenses={expenses}
-        visibleExpenses={visible}
-        formatCurrency={formatManagerExpensesCurrency}
-        labels={{
-          totalExpenses: tManagerUi('total_expenses'),
-          thisMonth: TIME_HORIZON_OPTIONS.find((h) => h.id === timeHorizon)?.label ?? tManagerUi('this_month'),
-          entries: tManagerUi('entries'),
-          categories: tManagerUi('categories'),
-        }}
-        timeHorizonLabel={timeHorizonLabel}
-      />
+      <ManagerAccountsExpensesSectionErrorBoundary sectionName="time_horizon" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsExpensesTimeHorizonBar
+          timeHorizon={filters.timeHorizon}
+          setTimeHorizon={filters.setTimeHorizon}
+          timeHorizonOptions={timeHorizonOptions}
+          customStartDate={filters.customStartDate}
+          setCustomStartDate={filters.setCustomStartDate}
+          customEndDate={filters.customEndDate}
+          setCustomEndDate={filters.setCustomEndDate}
+        />
+      </ManagerAccountsExpensesSectionErrorBoundary>
 
-      <ManagerAccountsExpensesExpenseCategoryFilter
-        categories={CATEGORIES}
-        value={catFilter}
-        onChange={setCatFilter}
-        onViewCategories={() => setIsCategoryReviewOpen(true)}
-        labels={{
-          filterByCategory: tManagerUi('filter_by_category'),
-          allCategories: tManagerUi('all_categories'),
-          viewCategories: tManagerUi('view_categories'),
-        }}
-      />
+      <ManagerAccountsExpensesSectionErrorBoundary sectionName="summary_cards" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsExpensesExpenseSummaryCards
+          expenses={data.expenses}
+          visibleExpenses={visible}
+          formatCurrency={formatCurrency}
+          labels={{
+            totalExpenses: tUi('total_expenses'),
+            thisMonth: timeHorizonLabel,
+            entries: tUi('entries'),
+            categories: tUi('categories'),
+            cumulativeRecordedOutflow: tUi('cumulative_recorded_outflow'),
+            pettyCashFloat: tUi('petty_cash_float'),
+            counterDrawerCash: (count) => tUi('counter_drawer_cash', { count }),
+            bankOwnerAccount: tUi('bank_owner_account'),
+            directBankUpi: (count) => tUi('direct_bank_upi', { count }),
+          }}
+          timeHorizonLabel={timeHorizonLabel}
+        />
+      </ManagerAccountsExpensesSectionErrorBoundary>
 
-      <ManagerAccountsExpensesCategoryReview isOpen={isCategoryReviewOpen} categories={CATEGORIES} onClose={() => setIsCategoryReviewOpen(false)} />
+      <ManagerAccountsExpensesSectionErrorBoundary sectionName="filters" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsExpensesExpenseCategoryFilter
+          categories={CATEGORIES}
+          value={filters.catFilter}
+          onChange={filters.setCatFilter}
+          onViewCategories={() => setIsCategoryReviewOpen(true)}
+          labels={{ filterByCategory: tUi('filter_by_category'), allCategories: tUi('all_categories'), viewCategories: tUi('view_categories'), moreCategories: tUi('more_categories') }}
+        />
+        <ManagerAccountsExpensesCategoryReview isOpen={isCategoryReviewOpen} categories={CATEGORIES} onClose={() => setIsCategoryReviewOpen(false)} />
+      </ManagerAccountsExpensesSectionErrorBoundary>
 
       <ManagerAccountsExpensesToolbar
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        modeFilter={modeFilter}
-        setModeFilter={setModeFilter}
-        hasActiveFilters={hasActiveFilters}
+        searchQuery={filters.searchQuery}
+        setSearchQuery={filters.setSearchQuery}
+        modeFilter={filters.modeFilter}
+        setModeFilter={filters.setModeFilter}
+        hasActiveFilters={filters.hasActiveFilters}
         onResetFilters={handleResetFilters}
         searchedCount={searchedExpenses.length}
-        totalCount={expenses.length}
+        totalCount={data.expenses.length}
         timeHorizonLabel={timeHorizonLabel}
         onExportCsv={handleExportCsv}
+        onExportServerCsv={() => void data.exportServerCsv()}
+        isExportingCsv={data.isExportingCsv}
       />
 
-      <ManagerAccountsExpensesExpenseLedger
-        emptyMessage={hasActiveFilters ? `No expenses recorded for ${timeHorizonLabel} matching the selected criteria.` : tManagerUi('no_matching_expenses_found')}
-        rows={searchedExpenses}
-        columnDefs={colDefs}
-      />
+      <ManagerAccountsExpensesSectionErrorBoundary sectionName="ledger" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsExpensesExpenseLedger
+          emptyMessage={filters.hasActiveFilters ? tUi('no_expenses_for_criteria', { horizon: timeHorizonLabel }) : tUi('no_matching_expenses_found')}
+          emptyDescription={filters.hasActiveFilters ? tUi('empty_filtered_hint') : tUi('empty_ledger_hint')}
+          isFiltered={filters.hasActiveFilters}
+          onResetFilters={handleResetFilters}
+          rows={searchedExpenses}
+          columnDefs={colDefs}
+          onViewDetails={(expense) => setSelectedExpense(expense)}
+          onRequestDelete={handleRequestDelete}
+          formatCurrency={formatCurrency}
+        />
+      </ManagerAccountsExpensesSectionErrorBoundary>
 
-      <ManagerAccountsExpensesAddExpenseModal isOpen={isAddExpenseOpen} onClose={() => setIsAddExpenseOpen(false)} onAddExpense={handleAddExpense} />
-
-      <ManagerAccountsExpensesDetailsModal
-        isOpen={Boolean(selectedExpense)}
-        expense={selectedExpense}
-        formatCurrency={formatManagerExpensesCurrency}
-        onClose={() => setSelectedExpense(null)}
-        onDeleteExpense={handleDeleteExpense}
-      />
+      <ManagerAccountsExpensesAddExpenseModal isOpen={isAddExpenseOpen} isCreating={data.isCreating} onClose={() => setIsAddExpenseOpen(false)} onAddExpense={(expense) => data.addExpense(expense)} />
+      <ManagerAccountsExpensesDetailsModal isOpen={Boolean(selectedExpense)} expense={selectedExpense} formatCurrency={formatCurrency} onClose={() => setSelectedExpense(null)} onRequestDelete={handleRequestDelete} />
+      <ManagerAccountsExpensesDeleteConfirmModal expense={pendingDeleteExpense} isDeleting={data.isDeleting} formatCurrency={formatCurrency} onCancel={() => { if (!data.isDeleting) setPendingDeleteExpense(null); }} onConfirm={handleConfirmDelete} />
     </div>
   );
 }

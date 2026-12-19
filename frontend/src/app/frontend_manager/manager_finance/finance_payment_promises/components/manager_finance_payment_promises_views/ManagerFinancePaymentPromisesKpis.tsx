@@ -36,7 +36,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'amber',
       label: 'Pending Promises',
       value: String(pendingCount),
-      valClass: 'text-warning',
+      valClass: 'text-warning-text',
       chip: 'Awaiting Due',
       subtitle: 'Scheduled for upcoming collection',
       Icon: Clock,
@@ -46,7 +46,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'rose',
       label: 'Broken / Overdue',
       value: String(overdueCount),
-      valClass: 'text-danger',
+      valClass: 'text-danger-text',
       chip: 'Action Needed',
       subtitle: 'Commitment deadline passed',
       Icon: AlertTriangle,
@@ -56,7 +56,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'emerald',
       label: 'Fulfilled Commitments',
       value: String(fulfilledCount),
-      valClass: 'text-success',
+      valClass: 'text-success-text',
       chip: 'Cleared',
       subtitle: 'Successfully collected promises',
       Icon: CheckCircle2,
@@ -80,14 +80,14 @@ export function ManagerFinancePaymentPromisesKpis({
           <div className="relative z-10">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{label}</span>
-              <div className="fin-promise-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+              <div className="fin-promise-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-sm">
                 <Icon size={20} />
               </div>
             </div>
             <div className="mt-3">
               <div className="flex items-center justify-between gap-2">
                 <div className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${valClass}`}>{value}</div>
-                <span className="fin-promise-kpi-chip text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border">
+                <span className="fin-promise-kpi-chip text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border">
                   {chip}
                 </span>
               </div>

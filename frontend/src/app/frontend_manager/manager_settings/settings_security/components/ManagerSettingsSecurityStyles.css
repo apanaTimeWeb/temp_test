@@ -1,20 +1,20 @@
 .mgr-sec-hero-surface {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
   background: var(--color-info-bg);
 }
 
 .mgr-sec-tabs-surface {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
   background-color: var(--color-card);
 }
 
 .mgr-sec-panel-surface {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
   background-color: var(--color-info-bg);
 }
 
 .mgr-sec-session-card {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
   background-color: var(--color-card);
 }
 
@@ -23,6 +23,6 @@
 }
 
 .mgr-sec-modal-surface {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
   background-color: var(--color-info-bg);
 }

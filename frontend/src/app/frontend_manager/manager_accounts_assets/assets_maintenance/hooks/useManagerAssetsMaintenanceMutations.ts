@@ -1,0 +1,149 @@
+'use client';
+// RESPONSIBILITY: Idempotent create, status-transition, delete, and server CSV export mutations.
+import {
+  createManagerAssetsMaintenanceOrder,
+  deleteManagerAssetsMaintenanceOrder,
+  exportManagerAssetsMaintenanceReport,
+  updateManagerAssetsMaintenanceStatus,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.api';
+import {
+  MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS,
+  type ManagerAssetsMaintenanceQueryTenantScope,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.query_keys';
+import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
+import {
+  MaintenanceDomainError,
+  resolveMaintenanceErrorMessage,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceErrorHelpers';
+import {
+  downloadServerMaintenanceCsv,
+  formatMaintenanceMinorInr,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
+import { createIdempotencyKey } from '@/lib/api';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useRef } from 'react';
+import { toast } from 'sonner';
+
+interface Params {
+  sessionScope: ManagerAssetsMaintenanceQueryTenantScope;
+  logsList: readonly MaintenanceLogItem[];
+}
+
+export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }: Params) {
+  const queryClient = useQueryClient();
+  const tUi = useTranslations('manager.manager_assets_maintenance.ui');
+  const tErrors = useTranslations('manager.manager_assets_maintenance.errors');
+  const createKeyRef = useRef<string | null>(null);
+  const statusKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
+
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedAll(sessionScope) });
+
+  const createMutation = useMutation({
+    mutationFn: async (newLog: MaintenanceLogItem) => {
+      if (!createKeyRef.current) createKeyRef.current = createIdempotencyKey();
+      const res = await createManagerAssetsMaintenanceOrder(
+        {
+          assetId: String(newLog.assetId ?? newLog.id),
+          issue: newLog.issue,
+          scheduledDate: newLog.scheduledDate || undefined,
+          vendorName: newLog.vendor || undefined,
+          costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
+        },
+        createKeyRef.current,
+      );
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+      return { newLog, created: res.data };
+    },
+    onSuccess: async ({ newLog, created }) => {
+      createKeyRef.current = null;
+      const sourceLabel = newLog.expensePaymentSource === 'bank_direct' ? tUi('bank_owner_direct') : tUi('petty_cash_float');
+      const msg = newLog.cost > 0 && newLog.autoPostToExpenses !== false
+        ? tUi('toast_created_with_expense', { amount: formatMaintenanceMinorInr(newLog.cost), source: sourceLabel })
+        : tUi('toast_created', { assetName: newLog.assetName });
+      toast.success(msg, { id: `manager-maintenance-create-${created.backendId ?? created.id}` });
+      await invalidate();
+    },
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: async (vars: { logItem: MaintenanceLogItem; nextStatus: string }) => {
+      const idStr = vars.logItem.backendId ?? String(vars.logItem.id);
+      if (!statusKeyRef.current || statusKeyRef.current.id !== idStr) {
+        statusKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+      }
+      const backendStatus = vars.nextStatus === 'completed' ? 'COMPLETED' : vars.nextStatus === 'in-progress' ? 'IN_PROGRESS' : 'PENDING';
+      const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+      return vars;
+    },
+    onSuccess: async ({ logItem, nextStatus }) => {
+      statusKeyRef.current = null;
+      toast.success(tUi('toast_status_updated', { assetName: logItem.assetName, status: nextStatus.toUpperCase() }), {
+        id: `manager-maintenance-status-${logItem.backendId ?? logItem.id}`,
+      });
+      await invalidate();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (logId: number) => {
+      const target = logsList.find((l) => l.id === logId);
+      const idStr = target?.backendId ?? String(logId);
+      if (!deleteKeyRef.current || deleteKeyRef.current.id !== idStr) {
+        deleteKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+      }
+      const res = await deleteManagerAssetsMaintenanceOrder(idStr, deleteKeyRef.current.key);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+      return { logId, idStr, assetName: target?.assetName ?? idStr };
+    },
+    onSuccess: async ({ idStr, assetName }) => {
+      deleteKeyRef.current = null;
+      toast.success(tUi('toast_deleted', { assetName }), { id: `manager-maintenance-del-${idStr}` });
+      await invalidate();
+    },
+  });
+
+  const exportCsvMutation = useMutation({
+    mutationFn: async () => {
+      const res = await exportManagerAssetsMaintenanceReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
+      if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+      downloadServerMaintenanceCsv(res.data.filename, res.data.csv);
+      return res.data;
+    },
+    onSuccess: (exported) => toast.success(tUi('toast_server_csv_exported', { count: exported.count }), { id: 'manager-maintenance-export-server-csv' }),
+    onError: (err) => toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-export-server-csv-error' }),
+  });
+
+  const createOrder = useCallback(async (newLog: MaintenanceLogItem): Promise<boolean> => {
+    try { await createMutation.mutateAsync(newLog); return true; }
+    catch (err) { toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-create-error' }); return false; }
+  }, [createMutation, tErrors]);
+
+  const updateOrderStatus = useCallback(async (logItem: MaintenanceLogItem, nextStatus: string): Promise<boolean> => {
+    try { await statusMutation.mutateAsync({ logItem, nextStatus }); return true; }
+    catch (err) { toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-status-error' }); return false; }
+  }, [statusMutation, tErrors]);
+
+  const deleteOrder = useCallback(async (logId: number): Promise<boolean> => {
+    try { await deleteMutation.mutateAsync(logId); return true; }
+    catch (err) { toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-delete-error' }); return false; }
+  }, [deleteMutation, tErrors]);
+
+  const exportServerCsv = useCallback(async (): Promise<boolean> => {
+    try { await exportCsvMutation.mutateAsync(); return true; } catch { return false; }
+  }, [exportCsvMutation]);
+
+  return {
+    createOrder,
+    updateOrderStatus,
+    deleteOrder,
+    exportServerCsv,
+    isCreating: createMutation.isPending,
+    isUpdatingStatus: statusMutation.isPending,
+    isDeleting: deleteMutation.isPending,
+    isExportingCsv: exportCsvMutation.isPending,
+  };
+}

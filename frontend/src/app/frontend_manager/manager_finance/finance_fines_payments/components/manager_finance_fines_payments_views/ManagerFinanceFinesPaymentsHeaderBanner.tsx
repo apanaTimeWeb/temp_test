@@ -1,7 +1,6 @@
 'use client';
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import { Download,Printer,Receipt,RefreshCw } from 'lucide-react';
+import { Download, Loader2, Printer, Receipt, RefreshCw } from 'lucide-react';
 
 export interface ManagerFinanceFinesPaymentsHeaderBannerProps {
   receiptsCount?: number;
@@ -35,7 +34,7 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary flex items-center gap-2.5">
               <span>{finesPaymentsTitle}</span>
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-border">
               <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
               Active Treasury Desk
             </span>
@@ -79,7 +78,7 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
             className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
             title="Sync Financial Ledger"
           >
-            {isSyncing ? <ButtonLoader icon="banknote" /> : <RefreshCw size={14} />}
+            {isSyncing ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
             <span>{isSyncing ? 'Syncing...' : 'Sync Ledger'}</span>
           </button>
 

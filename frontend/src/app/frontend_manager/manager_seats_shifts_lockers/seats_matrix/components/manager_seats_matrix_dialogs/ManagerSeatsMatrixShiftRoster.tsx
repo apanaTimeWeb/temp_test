@@ -40,7 +40,7 @@ export function ManagerSeatsMatrixShiftRoster({ selectedSeat }: { selectedSeat: 
           <Layers size={13} className="text-text-primary" />
           <span>Shift Sharing Roster (Seat {selectedSeat.id})</span>
         </span>
-        <span className="text-micro font-semibold text-success">Multi-Shift Enabled</span>
+        <span className="text-xs font-semibold text-success">Multi-Shift Enabled</span>
       </div>
       <div className="space-y-1.5 text-xs">
         {SHIFT_ROSTER_ITEMS.map(({ key, label, dotClass }) => {
@@ -52,10 +52,10 @@ export function ManagerSeatsMatrixShiftRoster({ selectedSeat }: { selectedSeat: 
                 <span className="font-semibold text-text-primary">{label}</span>
               </div>
               <span
-                className={`font-mono text-micro px-2 py-0.5 rounded font-semibold ${
+                className={`font-mono text-xs px-2 py-0.5 rounded font-semibold ${
                   slot.isBooked
-                    ? 'bg-danger-bg text-danger border border-danger-border'
-                    : 'bg-success-bg text-success border border-success-border'
+                    ? 'bg-danger-bg text-danger border border-danger'
+                    : 'bg-success-bg text-success border border-success'
                 }`}
               >
                 {slot.label}

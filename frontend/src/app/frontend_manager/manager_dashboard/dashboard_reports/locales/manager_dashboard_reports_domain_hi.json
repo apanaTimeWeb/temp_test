@@ -7,7 +7,7 @@
         "daily_attendance_trend": "दैनिक उपस्थिति रुझान",
         "complaints_status": "शिकायतों की स्थिति",
         "student_growth_trend": "विद्यार्थी वृद्धि रुझान",
-        "loading_reports": "लोड हो रहा है रिपोर्ट...",
+        "loading_reports": "शाखा प्रदर्शन रिपोर्ट लोड हो रही है",
         "unable_to_load_reports": "रिपोर्ट लोड नहीं हो सकीं।",
         "retry": "पुनः प्रयास करें",
         "manager_reports": "प्रबंधक › रिपोर्ट",
@@ -89,7 +89,20 @@
         "col_monthly_fee": "मासिक शुल्क",
         "col_gross_monthly_revenue": "कुल मासिक राजस्व",
         "col_collection_rate": "संग्रह दर",
-        "loading_reports": "शाखा प्रदर्शन रिपोर्ट लोड हो रही है"
+        "period_monthly": "मासिक",
+        "period_weekly": "साप्ताहिक",
+        "period_yearly": "वार्षिक",
+        "period_daily": "दैनिक",
+        "attendance_trend_titled": "{period} उपस्थिति रुझान",
+        "col_profitability_margin": "लाभप्रदता मार्जिन",
+        "margin_high": "उच्च मार्जिन",
+        "margin_good": "अच्छा मार्जिन",
+        "margin_moderate": "मध्यम मार्जिन",
+        "shift_profitability_title": "शिफ्ट-वार लाभप्रदता और राजस्व विवरण ({scope})",
+        "sort_ascending": "आरोही",
+        "sort_descending": "अवरोही",
+        "sort_unsorted": "अक्रमित",
+        "sort_by_column": "{column} द्वारा क्रमबद्ध करें, वर्तमान में {state}"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -98,7 +111,13 @@
         "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।",
         "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
         "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
-        "unexpected": "अप्रत्याशित त्रुटि हुई।"
+        "unexpected": "अप्रत्याशित त्रुटि हुई।",
+        "UNAUTHORIZED": "आपका सत्र समाप्त हो गया है। कृपया फिर से लॉग इन करें।",
+        "FORBIDDEN": "आपको डैशबोर्ड रिपोर्ट देखने की अनुमति नहीं है।",
+        "SERVICE_UNAVAILABLE": "रिपोर्ट सेवा अस्थायी रूप से अनुपलब्ध है। कृपया पुनः प्रयास करें।",
+        "ERR_INTERNAL_500": "रिपोर्ट तैयार करते समय सर्वर में त्रुटि आई।",
+        "ERR_TIMEOUT": "रिपोर्ट अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+        "LOAD_FAILED": "अभी डैशबोर्ड रिपोर्ट लोड नहीं हो सकीं। कृपया पुनः प्रयास करें।"
       }
     }
   }

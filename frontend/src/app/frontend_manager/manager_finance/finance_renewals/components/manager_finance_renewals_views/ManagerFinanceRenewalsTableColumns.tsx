@@ -39,7 +39,7 @@ export function buildRenewalColumns({
         const row = p.data as { isSeatReleased?: boolean };
         if (row?.isSeatReleased) {
           return (
-            <span className="inline-flex items-center gap-1 text-micro font-bold text-text-secondary">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-text-secondary">
               ✓ Seat Vacated
             </span>
           );
@@ -51,7 +51,7 @@ export function buildRenewalColumns({
               <span className="fin-text-danger font-semibold">
                 {tManagerUi('days_ago_count', { count: Math.abs(daysLeft) })}
               </span>
-              <span className={`text-micro font-bold ${isOverduePastGrace ? 'text-danger' : 'text-warning'}`}>
+              <span className={`text-xs font-bold ${isOverduePastGrace ? 'text-danger-text' : 'text-warning-text'}`}>
                 {isOverduePastGrace ? 'Release Timer: Overdue' : `Grace: ${3 + daysLeft}d left`}
               </span>
             </div>
@@ -95,17 +95,17 @@ export function buildRenewalColumns({
             <button
               type="button"
               onClick={() => onRemindStudent(row.studentName)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border border-border bg-card hover:bg-surface-hover text-text-secondary motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border border-border bg-card hover:bg-surface-hover text-text-secondary motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title={`Send reminder to ${row.studentName}`}
             >
-              <Send size={12} className="text-warning" /> Remind
+              <Send size={12} className="text-warning-text" /> Remind
             </button>
             {isEligibleForRelease && onReleaseSeat && (
               <button
                 type="button"
                 data-testid={`release-seat-btn-${row.id}`}
                 onClick={() => onReleaseSeat(row.id, row.studentName)}
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded bg-danger-bg text-danger hover:opacity-90 border border-danger motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded bg-danger-bg text-danger-text hover:opacity-90 border border-danger motion-safe:transition-colors cursor-pointer"
                 title={`Release seat for ${row.studentName} due to grace period expiration`}
               >
                 <UserX size={12} /> Release Seat

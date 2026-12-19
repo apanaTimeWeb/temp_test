@@ -4,6 +4,7 @@ import { changeManagerPassword } from '@/app/frontend_manager/manager_settings/s
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
 import { createIdempotencyKey } from '@/lib/api';
 import { clearMustChangePassword } from '@/lib/auth';
+import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
@@ -19,11 +20,11 @@ export function useManagerSettingsSecurityPassword() {
       newPassword: string;
       confirmPassword: string;
     }) => {
-      const key = passwordKeyRef.current ?? createIdempotencyKey();
-      passwordKeyRef.current = key;
+      const key = (passwordKeyRef.current ??= createIdempotencyKey());
       const res = await changeManagerPassword(body, key);
       if (!res.success) {
-        throw new Error(res.message || 'Unable to update password.');
+        logger.warn('Manager password change failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new Error('Unable to update password.');
       }
       return res.data;
     },
@@ -35,21 +36,21 @@ export function useManagerSettingsSecurityPassword() {
         id: 'manager-security-password-updated',
       });
     },
-    onError: (err) => {
-      const msg = err instanceof Error ? err.message : 'Unable to update password.';
-      toast.error(msg, { id: 'manager-security-password-error' });
+    onError: () => {
+      toast.error('Unable to update password. Please verify your current password and try again.', {
+        id: 'manager-security-password-error',
+      });
     },
   });
 
   const submitPasswordChange = useCallback(
     async (body: { currentPassword: string; newPassword: string; confirmPassword: string }) => {
+      if (mutation.isPending) return { ok: false as const, error: 'Request already in progress.' };
       try {
-        passwordKeyRef.current = createIdempotencyKey();
         await mutation.mutateAsync(body);
         return { ok: true as const };
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to update password.';
-        return { ok: false as const, error: msg };
+      } catch {
+        return { ok: false as const, error: 'Unable to update password. Please verify your current password and try again.' };
       }
     },
     [mutation],

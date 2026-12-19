@@ -1,0 +1,21 @@
+// RESPONSIBILITY: Stable constants, HTTP status codes, and verified DTO limits for WhatsApp delivery logs.
+
+export const MANAGER_WHATSAPP_LOGS_HTTP_STATUS = {
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER_ERROR: 500,
+  BAD_GATEWAY: 502,
+} as const;
+
+export const MANAGER_WHATSAPP_LOGS_LIMITS = {
+  STATUS_MAX: 32,
+  SEARCH_MAX: 100,
+  LIST_LIMIT_MAX: 100,
+  DEBOUNCE_MS: 300,
+} as const;
+
+export const MANAGER_WHATSAPP_LOGS_PAGE_SIZES = [10, 25, 50] as const;

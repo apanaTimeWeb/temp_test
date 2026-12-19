@@ -38,12 +38,12 @@ export function ManagerFinanceSubscriptionsRenewDurationSelector({
               }`}
             >
               {dur.badge && (
-                <span className="absolute -top-2 right-1 px-1.5 py-0.5 rounded-full text-micro font-bold bg-warning text-on-primary">
+                <span className="absolute -top-2 right-1 px-1.5 py-0.5 rounded-full text-xs font-bold bg-warning text-on-primary">
                   {dur.badge}
                 </span>
               )}
               <span className="text-sm block">{dur.label}</span>
-              <span className="text-micro opacity-75 block">Valid for {dur.months * 30} days</span>
+              <span className="text-xs opacity-75 block">Valid for {dur.months * 30} days</span>
             </button>
           );
         })}

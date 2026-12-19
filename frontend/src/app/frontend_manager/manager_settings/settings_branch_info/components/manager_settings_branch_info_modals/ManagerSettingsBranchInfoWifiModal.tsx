@@ -51,8 +51,26 @@ export function ManagerSettingsBranchInfoWifiModal({
   const [isEditing, setIsEditing] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const dialogPanelRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const printTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogPanelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [isOpen, onClose]);
 
   useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); if (printTimerRef.current !== null) window.clearTimeout(printTimerRef.current); }, []);
 
@@ -159,24 +177,24 @@ export function ManagerSettingsBranchInfoWifiModal({
       role="dialog"
       aria-modal="true"
       aria-label="Student Wi-Fi Connect QR Code"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md overflow-y-auto no-print"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-page/80 backdrop-blur-md overflow-y-auto no-print"
       onClick={onClose}
     >
-      <div className="mgr-wifi-modal-surface relative w-full max-w-4xl rounded-2xl border text-text-primary shadow-2xl overflow-hidden my-auto" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogPanelRef} tabIndex={-1} className="mgr-wifi-modal-surface relative w-full max-w-4xl rounded-2xl border text-text-primary shadow-2xl overflow-hidden my-auto focus:outline-none" onClick={(e) => e.stopPropagation()}>
         <div className="mgr-wifi-modal-header flex items-center justify-between px-5 py-4 border-b">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-warning-bg border border-warning-border text-warning flex items-center justify-center shadow-xs"><Wifi size={20} /></div>
+            <div className="w-10 h-10 rounded-xl bg-warning-bg border border-warning text-warning flex items-center justify-center shadow-sm"><Wifi size={20} /></div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight">Student Wi-Fi Connect QR Code</h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success-border">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
                   <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />Front Desk Standee
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">Printable desk standee &amp; scannable QR code for library students</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary flex items-center justify-center motion-safe:transition-colors cursor-pointer" title="Close modal"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="min-h-11 min-w-11 w-11 h-11 rounded-lg bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary flex items-center justify-center motion-safe:transition-colors cursor-pointer" title="Close modal"><X size={18} /></button>
         </div>
 
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -190,18 +208,18 @@ export function ManagerSettingsBranchInfoWifiModal({
               <button type="button" onClick={handleDownloadSvg} className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Download vector SVG file">
                 <Download size={14} className="text-info" /><span>Download SVG</span>
               </button>
-              <button type="button" onClick={copyFullShareText} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-accent-subtle hover:opacity-90 text-accent border border-accent font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Copy formatted Wi-Fi text for WhatsApp">
+              <button type="button" onClick={copyFullShareText} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-primary-subtle hover:opacity-90 text-primary-text border border-primary font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Copy formatted Wi-Fi text for WhatsApp">
                 <Copy size={14} /><span>Copy Text</span>
               </button>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-3.5 space-y-2">
-              <span className="text-micro font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Smartphone size={12} className="text-info" /><span>Student Connect Instructions</span></span>
+              <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Smartphone size={12} className="text-info" /><span>Student Connect Instructions</span></span>
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 {CONNECT_STEPS.map((item) => (
                   <div key={item.step} className="p-2 rounded-lg bg-surface border border-border">
-                    <span className={`w-5 h-5 rounded-full font-bold text-micro inline-flex items-center justify-center mb-1 ${item.badgeCls}`}>{item.step}</span>
-                    <p className="text-micro text-text-secondary font-medium">{item.text}</p>
+                    <span className={`w-5 h-5 rounded-full font-bold text-xs inline-flex items-center justify-center mb-1 ${item.badgeCls}`}>{item.step}</span>
+                    <p className="text-xs text-text-secondary font-medium">{item.text}</p>
                   </div>
                 ))}
               </div>
@@ -209,16 +227,16 @@ export function ManagerSettingsBranchInfoWifiModal({
 
             <ManagerSettingsBranchInfoWifiCredentialsCard ssid={ssid} setSsid={setSsid} password={password} setPassword={setPassword} security={security} setSecurity={setSecurity} showPassword={showPassword} setShowPassword={setShowPassword} isEditing={isEditing} setIsEditing={setIsEditing} copiedKey={copiedKey} onCopy={copyToClipboard} onSaveEdit={handleSaveEdit} onResetEdit={handleResetEdit} />
 
-            <div className="p-3 rounded-xl bg-warning-bg border border-warning-border text-xs text-warning flex items-start gap-2.5">
+            <div className="p-3 rounded-xl bg-warning-bg border border-warning text-xs text-warning flex items-start gap-2.5">
               <Info size={16} className="text-warning shrink-0 mt-0.5" />
-              <p className="text-micro leading-relaxed"><strong>Operations Tip:</strong> Place the printed standee at the reception desk. New students can connect their phones in seconds without asking the manager repeatedly for credentials.</p>
+              <p className="text-xs leading-relaxed"><strong>Operations Tip:</strong> Place the printed standee at the reception desk. New students can connect their phones in seconds without asking the manager repeatedly for credentials.</p>
             </div>
           </div>
         </div>
 
         <div className="mgr-wifi-modal-footer flex items-center justify-between px-5 py-3 border-t text-xs">
-          <span className="text-text-secondary text-micro flex items-center gap-1.5"><ShieldCheck size={13} className="text-success" /><span>Standard ISO/IEC 18004 Wi-Fi Connect Protocol</span></span>
-          <button type="button" onClick={onClose} className="px-4 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs cursor-pointer motion-safe:transition-colors">Close</button>
+          <span className="text-text-secondary text-xs flex items-center gap-1.5"><ShieldCheck size={13} className="text-success" /><span>Standard ISO/IEC 18004 Wi-Fi Connect Protocol</span></span>
+          <button type="button" onClick={onClose} className="min-h-11 px-4 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs cursor-pointer motion-safe:transition-colors">Close</button>
         </div>
       </div>
     </div>

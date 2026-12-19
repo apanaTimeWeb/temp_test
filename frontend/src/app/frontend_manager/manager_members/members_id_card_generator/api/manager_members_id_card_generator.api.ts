@@ -30,7 +30,7 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
           : 'Active';
   const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
   const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? new Date().toISOString().slice(0, 10);
-  const phoneVal = optStr(r.phone) ?? '0000000';
+  const phoneVal = optStr(r.phone) ?? 'Not set';
   return {
     ...r,
     id: String(r.id ?? ''),

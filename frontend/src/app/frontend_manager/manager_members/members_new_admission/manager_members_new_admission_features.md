@@ -3,10 +3,10 @@ feature: "manager_members_new_admission"
 owner_role: "manager"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+last_verified_date: "2026-12-19"
+last_verified_commit: "source-audited-unit-29"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "SOURCE_VERIFIED (live host runtime waived by user)"
 ---
 # manager_members_new_admission — Feature Contract
 
@@ -14,7 +14,7 @@ portability_score: "NOT_VERIFIED (host runtime unavailable)"
 
 This module is the autonomous primary sidebar owner for **New Admission**. Its canonical route is `/frontend_manager/manager_members/members_new_admission`. The module-root `page.tsx` delegates to `ManagerNewAdmissionMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
 
-Terminal owner: `members_new_admission`. Current physical inventory: 61 files total (55 non-Markdown, 6 Markdown). Components: 8; API implementations: 1; query-key registries: 1; hooks: 9; schemas: 2; tests: 10; mock/fixture/scenario files: 4; host stubs: 1.
+Terminal owner: `members_new_admission`. Current physical inventory: 70 files total, 40 counted business files (single cohesive new-admission wizard workflow with personal, enrollment, KYC document, payment/deposit/promise, coupon validation, live pricing engine, and success receipt banner). Architecture sizing note: `countedBusinessFiles: 40` (>25 soft note) is cohesive to one end-to-end member admission transaction and not split arbitrarily. Split oversized helpers into `utils/ManagerMembersNewAdmissionLivePricing.ts`, `utils/ManagerMembersNewAdmissionPayloadBuilder.ts`, and `hooks/useManagerMembersNewAdmissionCoupon.ts` to keep every file within hard line limits.
 
 Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
 
@@ -49,7 +49,13 @@ Current component inventory (source paths):
 
 ## 4. API Contract
 
-- `api/manager_members_new_admission.api.ts` exports: `fetchManagerNewAdmission`, `fetchManagerStudentById`, `createManagerStudent`.
+- `api/manager_members_new_admission.api.ts` exports: `fetchManagerNewAdmissionBranchInfo`, `fetchManagerNewAdmissionOptions`, `validateManagerNewAdmissionCoupon`, `submitManagerNewAdmission`.
+- Verified backend endpoints (READ-ONLY controllers `manager-members-new-admission-query.controller.ts` & `manager-members-new-admission-command.controller.ts`, 4 total):
+  1. `GET /api/v1/manager/members/new-admission/branch-context` (`BRANCH_INFO`)
+  2. `GET /api/v1/manager/members/new-admission/options` (`OPTIONS` / `OPTIONS_FOR_BRANCH`)
+  3. `GET /api/v1/manager/members/new-admission/coupons/validate` (`VALIDATE_COUPON`)
+  4. `POST /api/v1/manager/members/new-admission` (`CREATE`, mandatory `Idempotency-Key`)
+- Retry-safe `Idempotency-Key` lifecycle in `useManagerMembersNewAdmissionLiveData.ts`: `submitKeyRef.current ??= createIdempotencyKey()`, cleared only in `onSuccess`.
 
 - Exact URL config source: `config/manager_members_new_admission.url_config.ts`.
 - If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
@@ -70,9 +76,8 @@ Only API behavior supported by current source artifacts is described. Backend co
 ## 6. Mutation Inventory
 
 - Module-owned API files: 1.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) observed in this submodule: 0.
-- Unverified write actions must remain disabled/fail-closed until an authoritative contract is supplied.
-- Backend idempotency, ownership checks and persistence are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- MSW v2 handlers (`mocks/manager_members_new_admission_handlers/ManagerMembersNewAdmissionHandlers.ts`): covers all 4 verified backend endpoints (3 GET + 1 POST with mandatory `Idempotency-Key`).
+- Backend idempotency, ownership checks and persistence remain `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
 
 ## 7. Permissions and Role Rules
 

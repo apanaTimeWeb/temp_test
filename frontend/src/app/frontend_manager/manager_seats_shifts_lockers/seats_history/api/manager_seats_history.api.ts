@@ -1,6 +1,7 @@
 import { MANAGER_SEATS_HISTORY_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/config/manager_seats_history.url_config';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 import { apiFetch } from '@/lib/api';
+import { logger } from '@/lib/logger';
 import { z } from 'zod';
 
 const recordSchema = z.record(z.string(), z.unknown());
@@ -20,9 +21,14 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
     return recordArraySchema.parse(response);
   }
   if (response && typeof response === 'object') {
-    const envelope = response as { data?: unknown; success?: boolean; message?: string; error?: string };
+    const envelope = response as { data?: unknown; success?: boolean; errorCode?: string; statusCode?: number; requestId?: string };
     if (envelope.success === false) {
-      throw new Error(envelope.error || envelope.message || 'Unable to load seats history data.');
+      logger.warn('Seats history API returned failure envelope', {
+        errorCode: envelope.errorCode,
+        statusCode: envelope.statusCode,
+        requestId: envelope.requestId,
+      });
+      throw new Error('Unable to load seats history data.');
     }
     if ('data' in response) {
       return recordArraySchema.parse(envelope.data);

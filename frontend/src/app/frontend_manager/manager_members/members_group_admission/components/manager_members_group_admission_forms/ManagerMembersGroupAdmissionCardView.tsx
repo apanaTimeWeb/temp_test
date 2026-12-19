@@ -28,11 +28,11 @@ export function ManagerMembersGroupAdmissionCardView({
       {manualRows.map((row, index) => (
         <div
           key={row.id}
-          className="p-3.5 sm:p-4 rounded-xl border border-border bg-card shadow-xs space-y-3 relative hover:border-primary motion-safe:transition-colors"
+          className="p-3.5 sm:p-4 rounded-xl border border-border bg-card shadow-card space-y-3 relative hover:border-primary motion-safe:transition-colors"
         >
           <div className="flex items-center justify-between border-b border-border pb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary-subtle text-primary flex items-center justify-center text-xs">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-primary-subtle text-primary-text flex items-center justify-center text-xs">
                 {index + 1}
               </span>
               Student Admission Form #{index + 1}
@@ -41,9 +41,9 @@ export function ManagerMembersGroupAdmissionCardView({
               type="button"
               onClick={() => removeStudent(index)}
               disabled={manualRows.length <= 1}
-              className="text-danger hover:text-danger-text text-xs flex items-center gap-1.5 disabled:opacity-30 p-1 rounded motion-safe:transition-colors"
+              className="min-h-11 text-danger-text hover:text-danger text-xs flex items-center gap-1.5 disabled:opacity-30 px-2 rounded motion-safe:transition-colors"
             >
-              <Trash2 size={14} className="text-danger shrink-0" />
+              <Trash2 size={14} className="text-danger-text shrink-0" />
               <span>Remove Form</span>
             </button>
           </div>
@@ -69,7 +69,7 @@ export function ManagerMembersGroupAdmissionCardView({
                 />
               </div>
               {row.name.length > 0 && row.name.trim().length < 2 && (
-                <p className="text-micro text-danger mt-1">Min 2 letters required</p>
+                <p className="text-xs text-danger-text mt-1">Min 2 letters required</p>
               )}
             </div>
 
@@ -91,10 +91,10 @@ export function ManagerMembersGroupAdmissionCardView({
                 />
               </div>
               {row.phone.length > 0 && !/^[6-9]/.test(row.phone) && (
-                <p className="text-micro text-danger mt-1">Must start with 6, 7, 8, or 9</p>
+                <p className="text-xs text-danger-text mt-1">Must start with 6, 7, 8, or 9</p>
               )}
               {row.phone.length > 0 && /^[6-9]/.test(row.phone) && row.phone.length < 10 && (
-                <p className="text-micro text-danger mt-1">
+                <p className="text-xs text-danger-text mt-1">
                   {10 - row.phone.length} more digit(s) needed (10 total)
                 </p>
               )}
@@ -168,7 +168,7 @@ export function ManagerMembersGroupAdmissionCardView({
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-text-secondary">Assigned Seat *</label>
                 {index > 0 && isAdjacentSeat(row.seatPreference, manualRows[index - 1]?.seatPreference || '') && (
-                  <span className="text-micro font-bold text-success bg-success-bg border border-success-border px-1.5 py-0.2 rounded">
+                  <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-1.5 py-0.5 rounded">
                     Adjacent Pair
                   </span>
                 )}

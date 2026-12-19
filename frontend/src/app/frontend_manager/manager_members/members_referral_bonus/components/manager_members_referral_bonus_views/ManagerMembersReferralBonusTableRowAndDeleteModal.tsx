@@ -2,6 +2,7 @@
 
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { Calendar, CheckCircle2, Clock, Gift, Receipt, Trash2, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 export function ManagerMembersReferralBonusTableRow({
   row,
@@ -71,22 +72,33 @@ export function ManagerMembersReferralBonusDeleteModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const openerRef = useRef<HTMLElement | null>(null);
+  const isOpen = Boolean(deleteTarget);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => { window.removeEventListener('keydown', onKeyDown); openerRef.current?.focus(); };
+  }, [isOpen, onCancel]);
+
   if (!deleteTarget) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay backdrop-blur-xs motion-safe:animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby="delete-referral-dialog-title">
-      <div className="w-full max-w-sm bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-2xl motion-safe:animate-in zoom-in-95 flex flex-col items-center text-center">
-        <div className="w-12 h-12 rounded-full bg-danger-bg text-danger border border-border flex items-center justify-center mb-3.5 shrink-0">
-          <Trash2 size={22} className="text-danger shrink-0" />
+    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm motion-safe:animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby="delete-referral-dialog-title">
+      <div className="w-full max-w-sm bg-overlay border border-border rounded-2xl p-5 sm:p-6 shadow-dialog motion-safe:animate-in zoom-in-95 flex flex-col items-center text-center">
+        <div className="w-12 h-12 rounded-full bg-danger-bg text-danger-text border border-border flex items-center justify-center mb-3.5 shrink-0">
+          <Trash2 size={22} className="text-danger-text shrink-0" />
         </div>
-        <h3 id="delete-referral-dialog-title" className="text-base font-bold text-primary">Remove Referral Record?</h3>
+        <h3 id="delete-referral-dialog-title" className="text-base font-bold text-primary-text">Remove Referral Record?</h3>
         <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
-          Are you sure you want to remove referral <strong className="text-primary font-semibold">{deleteTarget.id}</strong> for <strong className="text-primary font-semibold">{deleteTarget.referred}</strong>? This action cannot be undone.
+          Are you sure you want to remove referral <strong className="text-primary-text font-semibold">{deleteTarget.id}</strong> for <strong className="text-primary-text font-semibold">{deleteTarget.referred}</strong>? This action cannot be undone.
         </p>
         <div className="grid grid-cols-2 gap-2.5 w-full mt-5">
-          <button type="button" onClick={onCancel} className="mgr-btn mgr-btn-secondary text-xs h-9 px-3 rounded-lg font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <button type="button" onClick={onCancel} className="mgr-btn mgr-btn-secondary min-h-11 text-xs px-3 rounded-lg font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer">
             <X size={14} className="text-text-secondary shrink-0" /><span>Cancel</span>
           </button>
-          <button type="button" onClick={onConfirm} className="inline-flex items-center justify-center gap-1.5 text-xs h-9 px-3 rounded-lg font-semibold bg-danger text-on-danger hover:opacity-90 motion-safe:transition-colors shadow-sm cursor-pointer">
+          <button type="button" onClick={onConfirm} className="min-h-11 inline-flex items-center justify-center gap-1.5 text-xs px-3 rounded-lg font-semibold bg-danger text-on-danger hover:opacity-90 motion-safe:transition-colors shadow-card cursor-pointer">
             <Trash2 size={14} className="text-on-danger shrink-0" /><span>Delete</span>
           </button>
         </div>

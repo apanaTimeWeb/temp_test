@@ -1,16 +1,9 @@
 'use client';
+// RESPONSIBILITY: Localized quick template picker chips for notification draft composition.
 
+import type { NotificationQuickTemplate } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 import { CalendarClock, CreditCard, Megaphone, Tag } from 'lucide-react';
-
-export interface NotificationQuickTemplate {
-  id: string;
-  name: string;
-  iconKey?: 'fee' | 'renewal' | 'announcement';
-  type: 'Due reminder' | 'Membership expiry reminder' | 'Manual member notification';
-  channel: 'SMS' | 'WhatsApp' | 'Email';
-  text: string;
-  badgeStyle: string;
-}
+import { useTranslations } from 'next-intl';
 
 const TEMPLATE_ICONS = {
   fee: CreditCard,
@@ -27,16 +20,18 @@ export function ManagerCommunicationNotificationCenterQuickTemplates({
   isLoading?: boolean;
   onApplyTemplate: (template: NotificationQuickTemplate) => void;
 }) {
+  const tUi = useTranslations('manager.manager_notification_center.ui');
+
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-micro font-semibold text-text-secondary flex items-center gap-1">
-        <Tag size={11} className="text-warning" />
-        <span>Quick templates:</span>
+      <span className="text-xs font-semibold text-text-secondary flex items-center gap-1">
+        <Tag size={12} className="text-warning-text" aria-hidden="true" />
+        <span>{tUi('quick_templates_label')}</span>
       </span>
       {isLoading ? (
-        <span className="text-xs text-text-secondary">Loading templates...</span>
+        <span className="text-xs text-text-secondary">{tUi('loading_templates')}</span>
       ) : templates.length === 0 ? (
-        <span className="text-xs text-text-secondary">No saved templates yet</span>
+        <span className="text-xs text-text-secondary">{tUi('no_saved_templates')}</span>
       ) : (
         templates.map((tmpl) => {
           const IconComponent = TEMPLATE_ICONS[tmpl.iconKey ?? 'announcement'];
@@ -45,10 +40,10 @@ export function ManagerCommunicationNotificationCenterQuickTemplates({
               key={tmpl.id}
               type="button"
               onClick={() => onApplyTemplate(tmpl)}
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-border bg-card motion-safe:transition-all cursor-pointer ${tmpl.badgeStyle}`}
-              title="Click to fill template"
+              className={`inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold px-3 rounded-lg border border-border bg-card motion-safe:transition-colors cursor-pointer ${tmpl.badgeStyle}`}
+              title={tUi('apply_template_title')}
             >
-              <IconComponent size={12} />
+              <IconComponent size={13} aria-hidden="true" />
               <span>{tmpl.name}</span>
             </button>
           );

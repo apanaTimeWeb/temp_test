@@ -3,6 +3,7 @@ import type { ManagerSeatsMatrixAllocationRow, RegisteredStudentCandidate, SeatD
 import { normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
 import { apiFetch } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 export async function releaseManagerMatrixSeat(seatId: string, idempotencyKey: string) {
   return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_RELEASE(seatId), {
@@ -88,9 +89,14 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
     return recordArraySchema.parse(response);
   }
   if (response && typeof response === 'object') {
-    const envelope = response as { data?: unknown; success?: boolean; message?: string; error?: string };
+    const envelope = response as { data?: unknown; success?: boolean; errorCode?: string; statusCode?: number; requestId?: string };
     if (envelope.success === false) {
-      throw new Error(envelope.error || envelope.message || 'Unable to load seats/shifts/lockers data.');
+      logger.warn('Seats matrix API returned failure envelope', {
+        errorCode: envelope.errorCode,
+        statusCode: envelope.statusCode,
+        requestId: envelope.requestId,
+      });
+      throw new Error('Unable to load seats/shifts/lockers data.');
     }
     if ('data' in response) {
       return recordArraySchema.parse(envelope.data);

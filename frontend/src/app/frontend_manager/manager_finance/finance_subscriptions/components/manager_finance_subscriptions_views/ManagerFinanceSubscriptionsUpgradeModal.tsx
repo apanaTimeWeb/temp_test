@@ -1,9 +1,8 @@
 'use client';
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { formatSubscriptionInr } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
-import { Calculator, CheckCircle2, TrendingUp, X } from 'lucide-react';
-import React, { useState } from 'react';
+import { Calculator, CheckCircle2, Loader2, TrendingUp, X } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface SubscriptionRecord {
@@ -42,15 +41,10 @@ export interface ManagerFinanceSubscriptionsUpgradeModalProps {
   onClose: () => void;
   subscription: SubscriptionRecord | null;
   onConfirmUpgrade: (id: number | string, newPlanName: string, newShift: string, netPayable: number) => void;
-  onConfirmUpgradeAsync?: (
-    id: number | string,
-    newPlanName: string,
-    newShift: string,
-    netPayable: number,
-    paymentMode: string
-  ) => Promise<boolean>;
+  onConfirmUpgradeAsync?: (id: number | string, newPlanName: string, newShift: string, netPayable: number, paymentMode: string) => Promise<boolean>;
 }
 
+/** Accessible pro-rata plan/shift upgrade calculator dialog. */
 export default function ManagerFinanceSubscriptionsUpgradeModal({
   isOpen,
   onClose,
@@ -58,9 +52,25 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   onConfirmUpgrade,
   onConfirmUpgradeAsync,
 }: ManagerFinanceSubscriptionsUpgradeModalProps) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [selectedTargetId, setSelectedTargetId] = useState<string>('shift-12h-fullday');
   const [paymentMode, setPaymentMode] = useState<'cash' | 'upi' | 'card'>('upi');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !subscription) return;
+    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (prevFocus?.isConnected) prevFocus.focus();
+    };
+  }, [isOpen, subscription, onClose]);
 
   if (!isOpen || !subscription) return null;
 
@@ -79,20 +89,11 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
     setIsSubmitting(true);
     try {
       if (onConfirmUpgradeAsync) {
-        const ok = await onConfirmUpgradeAsync(
-          subscription.id,
-          targetOption.name,
-          targetOption.shift,
-          netProRataPayable,
-          paymentMode.toUpperCase()
-        );
+        const ok = await onConfirmUpgradeAsync(subscription.id, targetOption.name, targetOption.shift, netProRataPayable, paymentMode.toUpperCase());
         if (!ok) return;
       }
       onConfirmUpgrade(subscription.id, targetOption.name, targetOption.shift, netProRataPayable);
-      toast.success(
-        `Plan upgraded for ${subscription.studentName}: ${targetOption.name} activated! Pro-rata collected: ${formatSubscriptionInr(netProRataPayable)}`,
-        { id: 'subscriptions-upgrade-success' }
-      );
+      toast.success(`Plan upgraded for ${subscription.studentName}: ${targetOption.name} activated! Pro-rata collected: ${formatSubscriptionInr(netProRataPayable)}`, { id: 'subscriptions-upgrade-success' });
       onClose();
     } finally {
       setIsSubmitting(false);
@@ -100,53 +101,43 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="upgrade-plan-title"
-      data-testid="manager-finance-upgrade-modal"
-    >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4 motion-safe:animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby={titleId} data-testid="manager-finance-upgrade-modal">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-overlay p-6 shadow-dialog space-y-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-primary-subtle text-primary">
-              <TrendingUp size={18} />
-            </div>
+            <div className="p-2 rounded-xl bg-primary-subtle text-primary-text"><TrendingUp size={18} aria-hidden="true" /></div>
             <div>
-              <h2 id="upgrade-plan-title" className="text-base font-bold text-primary">
-                Pro-Rata Plan Upgrade Calculator
-              </h2>
+              <h2 id={titleId} className="text-base font-bold text-text-primary">Pro-Rata Plan Upgrade Calculator</h2>
               <p className="text-xs text-text-secondary">Mid-month shift &amp; plan upgrade with auto-adjusted remaining days.</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-hover">
-            <X size={18} />
+          <button type="button" onClick={onClose} aria-label="Close modal" className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleUpgrade} className="space-y-4">
-          <div className="p-3.5 rounded-xl border border-border bg-surface-highlight space-y-2 text-xs">
-            <div className="flex justify-between items-center">
+          <div className="p-3.5 rounded-xl border border-border bg-card space-y-2 text-xs">
+            <div className="flex justify-between items-center gap-2">
               <span className="text-text-secondary">Student:</span>
-              <span className="font-bold text-primary">
-                {subscription.studentName} ({subscription.smartId})
-              </span>
+              <span className="font-bold text-text-primary">{subscription.studentName} ({subscription.smartId})</span>
             </div>
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-2">
               <span className="text-text-secondary">Current Shift / Plan:</span>
-              <span className="font-semibold text-primary">
-                {subscription.shift} ({subscription.plan}) • {formatSubscriptionInr(currentMonthlyRate)}/mo
-              </span>
+              <span className="font-semibold text-text-primary">{subscription.shift} ({subscription.plan}) • {formatSubscriptionInr(currentMonthlyRate)}/mo</span>
             </div>
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-2">
               <span className="text-text-secondary">Remaining Active Days:</span>
-              <span className="font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded">{remainingDays} Days remaining</span>
+              <span className="font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded">{remainingDays} Days remaining</span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-primary block">Select Target Upgrade Shift:</label>
+            <span className="text-xs font-bold text-text-primary block">Select Target Upgrade Shift:</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {SHIFT_PLAN_TIERS.map((tier) => {
                 const isSelected = tier.id === selectedTargetId;
@@ -157,20 +148,16 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                     key={tier.id}
                     disabled={isSameShift}
                     onClick={() => setSelectedTargetId(tier.id)}
-                    className={`p-3 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-primary bg-primary-subtle ring-2 ring-focus-ring'
-                        : isSameShift
-                          ? 'border-border bg-surface-highlight opacity-50 cursor-not-allowed'
-                          : 'border-border bg-card hover:bg-surface-hover'
+                    className={`min-h-11 p-3 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
+                      isSelected ? 'border-primary bg-primary-subtle ring-2 ring-focus-ring' : isSameShift ? 'border-border bg-surface-highlight opacity-50 cursor-not-allowed' : 'border-border bg-card hover:bg-surface-hover'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-primary">{tier.shift}</span>
-                      <span className="text-xs font-bold text-primary">{formatSubscriptionInr(tier.monthlyRate)}/mo</span>
+                      <span className="text-xs font-bold text-text-primary">{tier.shift}</span>
+                      <span className="text-xs font-bold text-text-primary">{formatSubscriptionInr(tier.monthlyRate)}/mo</span>
                     </div>
-                    <p className="text-micro text-text-secondary mt-0.5">{tier.hours} Hours Daily</p>
-                    {isSameShift && <span className="text-micro text-text-secondary font-medium">(Current Plan)</span>}
+                    <p className="text-xs text-text-secondary mt-0.5">{tier.hours} Hours Daily</p>
+                    {isSameShift && <span className="text-xs text-text-secondary font-medium">(Current Plan)</span>}
                   </button>
                 );
               })}
@@ -178,42 +165,31 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-primary-subtle space-y-2.5 text-xs" data-testid="pro-rata-calculator-breakdown">
-            <div className="flex items-center gap-1.5 text-primary font-bold">
-              <Calculator size={15} />
+            <div className="flex items-center gap-1.5 text-primary-text font-bold">
+              <Calculator size={15} aria-hidden="true" />
               <span>Pro-Rata Adjustment Formula Breakdown</span>
             </div>
             <div className="space-y-1.5 pt-1 border-t border-border">
               <div className="flex justify-between text-text-secondary">
-                <span>
-                  Unused credit of current plan ({remainingDays} days @ {formatSubscriptionInr(currentDailyRate, 1)}/day):
-                </span>
-                <span className="font-medium text-success">- {formatSubscriptionInr(unusedCredit)}</span>
+                <span>Unused credit of current plan ({remainingDays} days @ {formatSubscriptionInr(currentDailyRate, 1)}/day):</span>
+                <span className="font-medium text-success-text">- {formatSubscriptionInr(unusedCredit)}</span>
               </div>
               <div className="flex justify-between text-text-secondary">
-                <span>
-                  Cost of new plan ({remainingDays} days @ {formatSubscriptionInr(targetDailyRate, 1)}/day):
-                </span>
-                <span className="font-medium text-primary">+ {formatSubscriptionInr(targetCostForRemainingDays)}</span>
+                <span>Cost of new plan ({remainingDays} days @ {formatSubscriptionInr(targetDailyRate, 1)}/day):</span>
+                <span className="font-medium text-text-primary">+ {formatSubscriptionInr(targetCostForRemainingDays)}</span>
               </div>
-              <div className="flex justify-between items-center pt-2 border-t border-border text-sm font-black text-primary">
+              <div className="flex justify-between items-center pt-2 border-t border-border text-sm font-black text-text-primary">
                 <span>Net Upgrade Amount Payable:</span>
-                <span className="text-base text-success">{formatSubscriptionInr(netProRataPayable)}</span>
+                <span className="text-base text-success-text">{formatSubscriptionInr(netProRataPayable)}</span>
               </div>
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-primary block mb-1">Payment Mode</label>
+            <span className="text-xs font-semibold text-text-primary block mb-1">Payment Mode</span>
             <div className="grid grid-cols-3 gap-2">
               {(['cash', 'upi', 'card'] as const).map((m) => (
-                <button
-                  type="button"
-                  key={m}
-                  onClick={() => setPaymentMode(m)}
-                  className={`py-2 text-xs font-semibold rounded-lg border text-center uppercase motion-safe:transition-colors ${
-                    paymentMode === m ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'
-                  }`}
-                >
+                <button type="button" key={m} onClick={() => setPaymentMode(m)} className={`min-h-11 py-2 text-xs font-semibold rounded-lg border text-center uppercase cursor-pointer motion-safe:transition-colors ${paymentMode === m ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'}`}>
                   {m}
                 </button>
               ))}
@@ -221,16 +197,9 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
           </div>
 
           <div className="flex justify-end gap-2.5 pt-3 border-t border-border">
-            <button type="button" onClick={onClose} className="mgr-btn-ghost text-xs">
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting || targetOption.shift === subscription.shift}
-              data-testid="confirm-pro-rata-upgrade-btn"
-              className="mgr-btn-primary text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? <ButtonLoader icon="repeat" /> : <CheckCircle2 size={14} />}
+            <button type="button" onClick={onClose} className="mgr-btn-ghost min-h-11 text-xs">Cancel</button>
+            <button type="submit" disabled={isSubmitting || targetOption.shift === subscription.shift} data-testid="confirm-pro-rata-upgrade-btn" className="mgr-btn-primary min-h-11 text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              {isSubmitting ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle2 size={14} aria-hidden="true" />}
               <span>{isSubmitting ? 'Upgrading...' : `Confirm Plan Upgrade (${formatSubscriptionInr(netProRataPayable)})`}</span>
             </button>
           </div>

@@ -13,7 +13,7 @@ const STATUS_CLASS: Record<LockerStatus, string> = {
   Free: 'ss-badge ss-badge--success',
   Occupied: 'ss-badge ss-badge--danger',
   Maintenance: 'ss-badge ss-badge--warning',
-  Expired: 'ss-badge bg-warning-bg text-warning border border-warning-border',
+  Expired: 'ss-badge bg-warning-bg text-warning border border-warning',
 };
 
 export function LockerIdCell(props: { value?: unknown }) {
@@ -47,7 +47,7 @@ export function LockerStatusCell(props: { value?: unknown; data?: Locker }) {
     <span
       className={
         isOverdue
-          ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning-border'
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning'
           : STATUS_CLASS[status] ?? 'ss-badge ss-badge--inactive'
       }
     >
@@ -68,7 +68,7 @@ export function KeyNumberCell(props: { data?: Locker }) {
         {keyTag}
       </span>
       {data.lostKeyReported && (
-        <span className="px-1.5 py-0.2 rounded text-micro font-bold bg-danger-bg text-danger border border-danger-border">
+        <span className="px-1.5 py-0.2 rounded text-xs font-bold bg-danger-bg text-danger border border-danger">
           Lost (-{formatManagerLockerInr(data.lostKeyFine || 150)})
         </span>
       )}
@@ -88,7 +88,7 @@ export function ExpiryCell(props: { data?: Locker }) {
         {data.expiryDate}
       </span>
       {isPast && data.status !== 'Free' && (
-        <span className="block text-micro text-warning font-semibold">Plan Ended</span>
+        <span className="block text-xs text-warning font-semibold">Plan Ended</span>
       )}
     </div>
   );
@@ -163,7 +163,7 @@ export function getLockerColumns({
             {data.status === 'Free' && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors cursor-pointer shadow-card"
                 aria-label={tManagerUi('assign_student')}
                 title="Allot Locker to Student"
                 onClick={() => onShowAssign(data)}
@@ -188,7 +188,7 @@ export function getLockerColumns({
                   <button
                     type="button"
                     data-testid="manager-locker-table-lost-key-btn"
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border border-danger-border text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border border-danger text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
                     title="Report Lost Key and Impose Fine"
                     onClick={() => onReportLostKey(data)}
                   >
@@ -209,7 +209,7 @@ export function getLockerColumns({
               </div>
             )}
             {data.status === 'Maintenance' && (
-              <span className="text-micro font-medium text-warning px-2 py-0.5 rounded-full bg-warning-subtle">
+              <span className="text-xs font-medium text-warning px-2 py-0.5 rounded-full bg-warning-subtle">
                 In Service
               </span>
             )}

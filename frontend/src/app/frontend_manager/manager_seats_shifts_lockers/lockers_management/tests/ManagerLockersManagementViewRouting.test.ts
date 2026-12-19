@@ -1,4 +1,5 @@
 import { parseManagerLockersView } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementMainTypes';
+import { describe, expect, it } from 'vitest';
 
 describe('lockers_management route view isolation', () => {
   it('accepts only the view key owned by this route', () => {

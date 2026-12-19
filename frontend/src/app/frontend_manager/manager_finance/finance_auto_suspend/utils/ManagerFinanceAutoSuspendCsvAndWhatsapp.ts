@@ -1,8 +1,23 @@
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 
+const DEFAULT_COUNTRY_CODE = '91';
+const LOCAL_PHONE_LEN = 10;
+const LEADING_ZERO_LEN = 11;
+
+export function normalizeWhatsAppDigits(rawPhone: string | null | undefined): string | null {
+  let clean = (rawPhone || '').replace(/\D/g, '');
+  if (clean.length === LEADING_ZERO_LEN && clean.startsWith('0')) {
+    clean = clean.slice(1);
+  }
+  if (clean.length < LOCAL_PHONE_LEN) return null;
+  return clean.length === LOCAL_PHONE_LEN ? `${DEFAULT_COUNTRY_CODE}${clean}` : clean;
+}
+
 function escapeCsvCell(value: unknown): string {
   const s = String(value ?? '');
-  return /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `'"${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`;
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const safe = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 /** Export filtered suspended students to a sanitized CSV download. */
@@ -24,21 +39,31 @@ export function exportAutoSuspendCsv(rows: SuspendedStudent[]): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Dispatch WhatsApp overdue suspension reminder for filtered students. */
-export function dispatchBulkSuspendedWhatsApp(rows: SuspendedStudent[]): void {
-  rows.forEach((student, i) => {
-    setTimeout(() => {
-      const rawPhone = student.phone || '9876543210';
-      let clean = rawPhone.replace(/\D/g, '');
-      if (clean.length === 11 && clean.startsWith('0')) clean = clean.slice(1);
-      const targetPhone = clean.length === 10 ? `91${clean}` : clean;
-      const msg = encodeURIComponent(
-        `Namaste ${student.studentName} (ID: ${student.smartId}),\n\nOfficial notice from Library Administration: Your library seat ${student.seat} (${student.shift} Shift) is suspended due to overdue fee payment (${student.daysOverdue} days overdue).\n\nPlease clear pending dues to restore your seat access immediately.\n— Library Management`
-      );
-      if (i === 0) {
-        const popup = window.open(`https://wa.me/${targetPhone}?text=${msg}`, '_blank', 'noopener,noreferrer');
-        if (popup) popup.opener = null;
-      }
-    }, i * 300);
-  });
+export interface BulkWhatsAppResult {
+  opened: boolean;
+  skippedNoPhone: number;
+  studentName?: string;
+}
+
+/**
+ * Safely opens a single WhatsApp Web reminder draft for the first filtered student with a valid phone.
+ * Never falls back to fabricated numbers or spawns misleading bulk timers.
+ */
+export function dispatchBulkSuspendedWhatsApp(
+  rows: SuspendedStudent[],
+  buildMessage: (student: SuspendedStudent) => string,
+): BulkWhatsAppResult {
+  const skippedNoPhone = rows.filter((student) => !normalizeWhatsAppDigits(student.phone)).length;
+  const firstReachable = rows.find((student) => Boolean(normalizeWhatsAppDigits(student.phone)));
+  if (!firstReachable) {
+    return { opened: false, skippedNoPhone };
+  }
+  const targetPhone = normalizeWhatsAppDigits(firstReachable.phone);
+  if (!targetPhone) {
+    return { opened: false, skippedNoPhone };
+  }
+  const msg = encodeURIComponent(buildMessage(firstReachable));
+  const popup = window.open(`https://wa.me/${targetPhone}?text=${msg}`, '_blank', 'noopener,noreferrer');
+  if (popup) popup.opener = null;
+  return { opened: true, skippedNoPhone, studentName: firstReachable.studentName };
 }

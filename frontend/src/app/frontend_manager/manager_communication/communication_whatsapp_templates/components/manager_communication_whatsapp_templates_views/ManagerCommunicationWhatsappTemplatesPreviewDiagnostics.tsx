@@ -1,7 +1,9 @@
 'use client';
+// RESPONSIBILITY: Localized variable diagnostics alerts (alias auto-fix + unknown variable warning).
 
 import type { VariableDiagnostics } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 import { AlertCircle, AlertTriangle, CheckCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ManagerCommunicationWhatsappTemplatesPreviewDiagnosticsProps {
   diagnostics: VariableDiagnostics;
@@ -14,16 +16,23 @@ export function ManagerCommunicationWhatsappTemplatesPreviewDiagnostics({
   onFixAliases,
   showFixButton,
 }: ManagerCommunicationWhatsappTemplatesPreviewDiagnosticsProps) {
+  const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
+
   return (
     <>
       {diagnostics.aliasTokens.length > 0 && (
-        <div className="p-3 rounded-xl bg-warning-bg border border-warning text-warning text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div
+          role="alert"
+          className="p-3 rounded-xl bg-warning-bg border border-warning text-warning-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        >
           <div className="flex items-start gap-2">
-            <AlertTriangle size={15} className="text-warning shrink-0 mt-0.5" />
+            <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-warning">Non-standard variable token detected</p>
-              <p className="text-micro text-warning mt-0.5">
-                {diagnostics.aliasTokens.map((a) => `"${a.token}" → "${a.suggested}"`).join(', ')}. Messages may fail on standard dispatch if not normalized.
+              <p className="font-semibold">{tUi('diag_alias_heading')}</p>
+              <p className="text-xs mt-0.5">
+                {tUi('diag_alias_desc', {
+                  pairs: diagnostics.aliasTokens.map((a) => `"${a.token}" → "${a.suggested}"`).join(', '),
+                })}
               </p>
             </div>
           </div>
@@ -31,25 +40,26 @@ export function ManagerCommunicationWhatsappTemplatesPreviewDiagnostics({
             <button
               type="button"
               onClick={onFixAliases}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning-bg hover:bg-warning-bg text-warning border border-warning text-xs font-semibold cursor-pointer shrink-0 motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 rounded-lg bg-card text-warning-text border border-warning text-xs font-semibold cursor-pointer shrink-0 motion-safe:transition-colors hover:bg-surface-hover"
             >
-              <CheckCheck size={13} />
-              <span>Auto-Fix All Aliases</span>
+              <CheckCheck size={13} aria-hidden="true" />
+              <span>{tUi('diag_fix_aliases_btn')}</span>
             </button>
           )}
         </div>
       )}
 
       {diagnostics.unknownTokens.length > 0 && (
-        <div className="p-3 rounded-xl bg-danger-bg border border-danger text-danger text-xs flex items-start gap-2">
-          <AlertCircle size={15} className="text-danger shrink-0 mt-0.5" />
+        <div
+          role="alert"
+          className="p-3 rounded-xl bg-danger-bg border border-danger text-danger-text text-xs flex items-start gap-2"
+        >
+          <AlertCircle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-danger">
-              Unrecognized variables detected: {diagnostics.unknownTokens.join(', ')}
+            <p className="font-semibold">
+              {tUi('diag_unknown_heading', { tokens: diagnostics.unknownTokens.join(', ') })}
             </p>
-            <p className="text-micro text-danger mt-0.5">
-              These will appear literally in brackets to the student. Please replace them with valid tokens from the chips above (e.g. &#123;name&#125;, &#123;amount&#125;).
-            </p>
+            <p className="text-xs mt-0.5">{tUi('diag_unknown_desc')}</p>
           </div>
         </div>
       )}

@@ -29,7 +29,7 @@ export function ManagerSettingsBranchInfoStandeePreview({
 }: ManagerSettingsBranchInfoStandeePreviewProps) {
   return (
     <div className="lg:col-span-6 flex flex-col items-center">
-      <span className="text-micro font-bold uppercase tracking-wider text-warning mb-2 flex items-center gap-1.5 self-start">
+      <span className="text-xs font-bold uppercase tracking-wider text-warning mb-2 flex items-center gap-1.5 self-start">
         <Wifi size={12} />
         <span>Front Desk Acrylic Standee Preview</span>
       </span>
@@ -48,7 +48,7 @@ export function ManagerSettingsBranchInfoStandeePreview({
           <h3 className="text-base font-extrabold text-text-primary mt-1 tracking-tight">
             {branchName}
           </h3>
-          <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-surface border border-border text-micro font-mono font-bold text-text-secondary">
+          <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-surface border border-border text-xs font-mono font-bold text-text-secondary">
             <span>{branchCode}</span>
             <span>•</span>
             <span>Study Zone Free Access</span>
@@ -72,29 +72,29 @@ export function ManagerSettingsBranchInfoStandeePreview({
           </div>
         </div>
 
-        <div className="w-full py-1.5 px-3 rounded-lg bg-warning-bg border border-warning-border mb-3 flex items-center justify-center gap-1.5 text-micro font-bold text-warning">
+        <div className="w-full py-1.5 px-3 rounded-lg bg-warning-bg border border-warning mb-3 flex items-center justify-center gap-1.5 text-xs font-bold text-warning">
           <Smartphone size={13} className="text-warning shrink-0" />
           <span>Scan with Phone Camera to Auto-Connect</span>
         </div>
 
         <div className="w-full rounded-xl bg-surface border border-border p-2.5 text-left space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-micro font-bold uppercase text-text-secondary">Wi-Fi Network (SSID):</span>
+            <span className="text-xs font-bold uppercase text-text-secondary">Wi-Fi Network (SSID):</span>
             <span className="font-mono font-black text-text-primary text-xs">{ssid}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-micro font-bold uppercase text-text-secondary">Password:</span>
+            <span className="text-xs font-bold uppercase text-text-secondary">Password:</span>
             <span className="font-mono font-black text-text-primary text-xs">
               {password || '(No Password / Open)'}
             </span>
           </div>
-          <div className="flex items-center justify-between pt-1 border-t border-border text-micro text-text-secondary">
+          <div className="flex items-center justify-between pt-1 border-t border-border text-xs text-text-secondary">
             <span>Frequency: {initialFrequency}</span>
             <span className="font-semibold text-success">● 5G Online</span>
           </div>
         </div>
 
-        <div className="mt-3 pt-2 border-t border-dashed border-border w-full text-micro text-text-secondary flex items-center justify-between">
+        <div className="mt-3 pt-2 border-t border-dashed border-border w-full text-xs text-text-secondary flex items-center justify-between">
           <span>Authorized Library Facility</span>
           {managerName && <span>Manager: {managerName}</span>}
         </div>

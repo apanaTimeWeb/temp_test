@@ -64,7 +64,7 @@ export function ManagerDashboardReportsTablesGrid({
       { field: 'converted', headerName: tManagerUi('converted') },
       { field: 'rate', headerName: tManagerUi('rate'), cellClass: 'mgr-cell-success' },
     ],
-    [tManagerUi]
+    [tManagerUi, locale]
   );
 
   const seat = useMemo<NativeColumn<ManagerDashboardReportsSeatRow>[]>(
@@ -123,24 +123,30 @@ export function ManagerDashboardReportsTablesGrid({
       },
       {
         field: 'marginRating',
-        headerName: 'Profitability Margin',
+        headerName: tManagerUi('col_profitability_margin'),
         cellRenderer: (p) => {
           const val = String(p.value);
           const colorClass =
             val === 'High'
-              ? 'bg-success-bg text-success-text border-success-border'
+              ? 'bg-success-bg text-success-text border-border'
               : val === 'Good'
-              ? 'bg-info-bg text-info-text border-info-border'
-              : 'bg-warning-bg text-warning-text border-warning-border';
+                ? 'bg-info-bg text-info-text border-border'
+                : 'bg-warning-bg text-warning-text border-border';
+          const badgeLabel =
+            val === 'High'
+              ? tManagerUi('margin_high')
+              : val === 'Good'
+                ? tManagerUi('margin_good')
+                : tManagerUi('margin_moderate');
           return (
-            <span className={`inline-block px-2 py-0.5 rounded-full text-micro font-bold border ${colorClass}`}>
-              {val} Margin
+            <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold border ${colorClass}`}>
+              {badgeLabel}
             </span>
           );
         },
       },
     ],
-    []
+    [tManagerUi]
   );
 
   return (
@@ -148,7 +154,7 @@ export function ManagerDashboardReportsTablesGrid({
       {data.shiftProfitabilityRows && data.shiftProfitabilityRows.length > 0 && (
         <div className="mgr-reports-table-full">
           <ManagerDashboardReportsTableCard<ManagerDashboardReportsShiftProfitabilityRow>
-            title={`Shift-wise Profitability & Revenue Breakdown (Morning vs Evening vs Night) [${dateRange}]`}
+            title={tManagerUi('shift_profitability_title', { scope: dateRange })}
             emptyMessage={tManagerUi('no_report_data_available')}
             rows={data.shiftProfitabilityRows}
             columns={profitabilityColumns}

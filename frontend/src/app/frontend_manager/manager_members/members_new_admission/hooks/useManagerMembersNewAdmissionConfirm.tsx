@@ -40,7 +40,7 @@ export function useManagerMembersNewAdmissionConfirm() {
   useManagerNewAdmissionDialogFocus(dialogRef, () => settle(false), Boolean(pending));
 
   const dialog = pending ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4" data-testid="managermembersnewadmission-unsaved-confirm-overlay">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" data-testid="managermembersnewadmission-unsaved-confirm-overlay">
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -51,8 +51,8 @@ export function useManagerMembersNewAdmissionConfirm() {
       >
         <h2 id={titleId} className="text-lg font-semibold text-text-primary">{pending.message}</h2>
         <div className="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
-          <button type="button" className="mgr-btn-ghost" onClick={() => settle(false)} data-testid="managermembersnewadmission-unsaved-confirm-cancel">{pending.cancelLabel}</button>
-          <button type="button" className="mgr-btn-primary" onClick={() => settle(true)} data-testid="managermembersnewadmission-unsaved-confirm-continue">{pending.continueLabel}</button>
+          <button type="button" className="mgr-btn-ghost min-h-11" onClick={() => settle(false)} data-testid="managermembersnewadmission-unsaved-confirm-cancel">{pending.cancelLabel}</button>
+          <button type="button" className="mgr-btn-primary min-h-11" onClick={() => settle(true)} data-testid="managermembersnewadmission-unsaved-confirm-continue">{pending.continueLabel}</button>
         </div>
       </div>
     </div>

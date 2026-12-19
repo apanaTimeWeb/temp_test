@@ -4,9 +4,11 @@ import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/front
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, ArrowRight, Calendar, DoorClosed, Key, KeyRound, ShieldCheck, User, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import type React from 'react';
 
 export interface ManagerLockersManagementStudentModalProps {
   locker: Locker | null;
+  dialogRef?: React.Ref<HTMLDivElement>;
   onClose: () => void;
   onVacate: (locker: Locker) => void;
   onReportLostKey?: (locker: Locker) => void;
@@ -14,6 +16,7 @@ export interface ManagerLockersManagementStudentModalProps {
 
 export function ManagerLockersManagementStudentModal({
   locker,
+  dialogRef,
   onClose,
   onVacate,
   onReportLostKey,
@@ -28,14 +31,16 @@ export function ManagerLockersManagementStudentModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="locker-student-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-dialog space-y-4 motion-safe:animate-in fade-in-50 zoom-in-95 max-h-[92vh] overflow-y-auto"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog space-y-4 motion-safe:animate-in fade-in-50 zoom-in-95 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -50,9 +55,9 @@ export function ManagerLockersManagementStudentModal({
                   Locker #{locker.lockerId}
                 </h2>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-micro font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                     isPlanExpired
-                      ? 'bg-warning-bg text-warning border border-warning-border'
+                      ? 'bg-warning-bg text-warning border border-warning'
                       : isOccupied
                       ? 'bg-danger-bg text-danger'
                       : locker.status === 'Free'
@@ -80,11 +85,11 @@ export function ManagerLockersManagementStudentModal({
 
         {/* Plan Overdue Warning */}
         {isPlanExpired && (
-          <div className="p-3 rounded-xl bg-warning-bg border border-warning-border text-warning text-xs flex items-start gap-2.5">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning text-warning text-xs flex items-start gap-2.5">
             <AlertTriangle size={16} className="text-warning shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Student Seat Plan Ended without Key Return</p>
-              <p className="text-micro text-warning mt-0.5">
+              <p className="text-xs text-warning mt-0.5">
                 Seat plan expired on <strong>{locker.expiryDate}</strong>. Physical key <strong>{keyTag}</strong> has not been handed over.
               </p>
             </div>
@@ -145,7 +150,7 @@ export function ManagerLockersManagementStudentModal({
 
             {/* Lost key report indicator if already flagged */}
             {locker.lostKeyReported && (
-              <div className="p-2.5 rounded-xl bg-danger-bg border border-danger-border text-danger text-xs flex items-center justify-between">
+              <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger text-xs flex items-center justify-between">
                 <span>🚨 Lost Key Fine Recorded:</span>
                 <strong className="font-mono">{formatManagerLockerInr(locker.lostKeyFine || 150, true)} Penalty</strong>
               </div>
@@ -161,7 +166,7 @@ export function ManagerLockersManagementStudentModal({
                     onClose();
                     onReportLostKey(locker);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-danger-border text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-danger text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
                   title="Report Lost Key & Apply Fine"
                 >
                   <KeyRound size={13} />

@@ -1,7 +1,10 @@
 'use client';
 
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
+import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
 import { ArrowRight, CheckCircle2, MessageSquare, Printer } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useId } from 'react';
 import { toast } from 'sonner';
 
 export interface FeeReceiptLineItem {
@@ -37,96 +40,102 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
   billingPeriod,
   lineItems = [],
 }: ManagerFinanceCollectFeePostPaymentModalProps) {
+  const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handlePrintThermal = () => {
-    toast.success(`Thermal print command dispatched for Receipt ${receiptNumber}`, { id: 'collect-fee-post-print' });
-    if (typeof window !== 'undefined') {
-      window.print();
-    }
+    toast.success(tManagerUi('toast_thermal_print', { receiptNumber }), { id: 'collect-fee-post-print' });
+    if (typeof window !== 'undefined') window.print();
   };
 
   const handleSendWhatsApp = () => {
-    let cleanPhone = phone.replace(/\D/g, '');
-    if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const targetPhone = normalizeCollectFeePhone(phone);
+    if (!targetPhone) {
+      toast.error(tManagerUi('toast_invalid_phone'), { id: 'collect-fee-post-wa-invalid' });
+      return;
+    }
 
     const itemsSummary =
       lineItems.length > 0
         ? lineItems.map((item) => `  • ${item.label}: ${formatCollectFeeInr(item.amount)}`).join('\n')
-        : `  • Fee Collection: ${formatCollectFeeInr(totalAmount)}`;
+        : `  • ${tManagerUi('fee_collection_item')}: ${formatCollectFeeInr(totalAmount)}`;
 
     const text = encodeURIComponent(
-      `Hello ${studentName},\n` +
-        `Thank you for your fee payment at Library!\n\n` +
-        `• Receipt No: ${receiptNumber}\n` +
-        `• Smart ID: ${smartId}\n` +
-        `• Total Amount Paid: ${formatCollectFeeInr(totalAmount)}\n` +
-        `• Items:\n${itemsSummary}\n` +
-        `• Mode: ${paymentMode.toUpperCase()}${txnId ? ` (Ref: ${txnId})` : ''}\n` +
-        (billingPeriod ? `• Billing Cycle: ${billingPeriod}\n` : '') +
-        `• Date: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}\n\n` +
-        `Official receipt verified. Thank you!\n— Library Management`
+      tManagerUi('wa_receipt_message', {
+        name: studentName,
+        receiptNumber,
+        smartId,
+        total: formatCollectFeeInr(totalAmount),
+        items: itemsSummary,
+        mode: paymentMode.toUpperCase() + (txnId ? ` (Ref: ${txnId})` : ''),
+        cycle: billingPeriod ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod}` : '',
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      }),
     );
 
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    toast.success(`WhatsApp receipt opened for ${studentName} (+91 ${targetPhone.slice(-10)})`, {
-      id: 'collect-fee-post-wa',
-    });
+    toast.success(tManagerUi('toast_wa_receipt_opened', { name: studentName }), { id: 'collect-fee-post-wa' });
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-base"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4 motion-safe:animate-in fade-in motion-safe:duration-base"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="post-payment-title"
+      aria-labelledby={titleId}
       data-testid="manager-finance-post-payment-modal"
     >
-      <div className="w-full max-w-md rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-14 h-14 rounded-full bg-success-bg border-2 border-success flex items-center justify-center text-success">
-            <CheckCircle2 size={32} className="stroke-[2.5]" />
+          <div className="w-14 h-14 rounded-full bg-success-bg border-2 border-success flex items-center justify-center text-success-text">
+            <CheckCircle2 size={32} className="stroke-[2.5]" aria-hidden="true" />
           </div>
-          <h2 id="post-payment-title" className="text-xl font-black tracking-tight text-primary">
-            Fee Collected Successfully!
+          <h2 id={titleId} className="text-xl font-black tracking-tight text-text-primary">
+            {tManagerUi('post_payment_title')}
           </h2>
-          <p className="text-xs text-text-secondary font-medium">
-            Receipt voucher issued and recorded in financial ledgers.
-          </p>
-          <div className="inline-flex items-center gap-1.5 text-micro font-semibold text-success-text bg-success-bg px-3 py-1 rounded-full border border-success-border">
-            <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-            <span>System API: Auto-dispatched 1x Receipt SMS &amp; WhatsApp to student</span>
+          <p className="text-xs text-text-secondary font-medium">{tManagerUi('post_payment_subtitle')}</p>
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-success-text bg-success-bg px-3 py-1 rounded-full border border-border">
+            <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
+            <span>{tManagerUi('post_payment_auto_dispatch_badge')}</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3 text-xs">
           <div className="flex justify-between items-center pb-2 border-b border-border">
-            <span className="text-text-secondary font-medium">Receipt Number:</span>
-            <span className="font-mono font-bold text-primary bg-surface px-2 py-0.5 rounded border border-border">
+            <span className="text-text-secondary font-medium">{tManagerUi('receipt_number')}</span>
+            <span className="font-mono font-bold text-text-primary bg-card px-2 py-0.5 rounded border border-border">
               {receiptNumber}
             </span>
           </div>
-
           <div className="flex justify-between items-center">
-            <span className="text-text-secondary">Student Name:</span>
-            <span className="font-bold text-primary">
+            <span className="text-text-secondary">{tManagerUi('student')}:</span>
+            <span className="font-bold text-text-primary">
               {studentName} ({smartId})
             </span>
           </div>
-
           <div className="flex justify-between items-center">
-            <span className="text-text-secondary">Payment Mode:</span>
-            <span className="font-semibold text-primary capitalize">
+            <span className="text-text-secondary">{tManagerUi('payment_mode')}</span>
+            <span className="font-semibold text-text-primary capitalize">
               {paymentMode} {txnId ? `• Ref: ${txnId}` : ''}
             </span>
           </div>
 
           {lineItems.length > 0 && (
             <div className="pt-2 border-t border-border space-y-1">
-              <span className="text-micro font-bold text-text-secondary uppercase tracking-wider">
-                Line Items (Composite Bill):
+              <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">
+                {tManagerUi('line_items_label')}
               </span>
               {lineItems.map((item) => (
                 <div key={item.id} className="flex justify-between text-xs text-text-primary">
@@ -137,8 +146,8 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
             </div>
           )}
 
-          <div className="flex justify-between items-center pt-2 border-t border-border text-sm font-black text-success">
-            <span>Total Collected:</span>
+          <div className="flex justify-between items-center pt-2 border-t border-border text-sm font-black text-success-text">
+            <span>{tManagerUi('total_collected')}:</span>
             <span>{formatCollectFeeInr(totalAmount)}</span>
           </div>
         </div>
@@ -148,31 +157,31 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
             type="button"
             onClick={handlePrintThermal}
             data-testid="manager-finance-post-payment-print"
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+            className="w-full min-h-11 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <Printer size={16} />
-            <span>Print Thermal Receipt</span>
+            <Printer size={16} aria-hidden="true" />
+            <span>{tManagerUi('btn_print_thermal')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleSendWhatsApp}
             data-testid="manager-finance-post-payment-whatsapp"
-            title="Share or resend receipt via WhatsApp Web (100% Free • Zero API Cost)"
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-success hover:bg-success text-on-primary shadow-sm motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
+            title={tManagerUi('title_send_wa_receipt_free')}
+            className="w-full min-h-11 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-success text-on-success hover:opacity-90 motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <MessageSquare size={16} />
-            <span>Send WhatsApp Receipt (Free Web)</span>
+            <MessageSquare size={16} aria-hidden="true" />
+            <span>{tManagerUi('btn_send_wa_receipt_web')}</span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
             data-testid="manager-finance-post-payment-done"
-            className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-medium text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="w-full min-h-11 inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <span>Done / Next Student</span>
-            <ArrowRight size={14} />
+            <span>{tManagerUi('btn_done_next_student')}</span>
+            <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -1,20 +1,24 @@
 'use client';
+// RESPONSIBILITY: Asset details dialog with barcode tag preview, optional DTO metadata, print, and maintenance handoff.
 
+import { useManagerAssetsRegisterDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterDialogA11y';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import { displayValue } from '@/lib/display_value';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import {
-Archive,
-Calendar,
-CheckCircle2,
-IndianRupee,
-MapPin,
-Package,
-Printer,
-QrCode,
-Tag,
-Wrench,
-X
+  Archive,
+  Calendar,
+  CheckCircle2,
+  MapPin,
+  Package,
+  Printer,
+  QrCode,
+  Tag,
+  Wrench,
+  X,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
 
 interface ManagerAssetsRegisterDetailsModalProps {
   isOpen: boolean;
@@ -35,17 +39,11 @@ export function ManagerAssetsRegisterDetailsModal({
   onClose,
   onScheduleMaintenance,
 }: ManagerAssetsRegisterDetailsModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const tUi = useTranslations('manager.manager_assets_register.ui');
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useModalScrollLock(isOpen && Boolean(asset));
+  useManagerAssetsRegisterDialogA11y(isOpen && Boolean(asset), dialogRef, onClose);
 
   if (!isOpen || !asset) return null;
 
@@ -54,28 +52,30 @@ export function ManagerAssetsRegisterDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="asset-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text border border-primary flex items-center justify-center shrink-0">
-              <Package size={20} />
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto"
+      >
+        <div className="flex items-start justify-between border-b border-border pb-3 gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text border border-primary flex items-center justify-center shrink-0">
+              <Package size={20} strokeWidth={2} aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
-                  ASSET #{asset.id}
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
+                  {tUi('asset_badge_id', { id: asset.id })}
                 </span>
-                <span className="text-micro px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-text-secondary uppercase font-semibold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-text-secondary uppercase font-semibold">
                   {categoryLabel(asset.category)}
                 </span>
               </div>
-              <h2 id="asset-details-title" className="text-base font-bold text-text-primary mt-1">
+              <h2 id="asset-details-title" className="text-base font-bold text-text-primary mt-1 break-words">
                 {asset.name}
               </h2>
             </div>
@@ -83,111 +83,124 @@ export function ManagerAssetsRegisterDetailsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-            aria-label="Close dialog"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            aria-label={tUi('close_dialog')}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Operational Status Banner */}
         <div className="flex items-center justify-between p-3 rounded-xl bg-surface-highlight border border-border">
-          <span className="text-xs text-text-secondary font-medium">Operational Status:</span>
+          <span className="text-xs text-text-secondary font-medium">{tUi('details_status_label')}</span>
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               asset.status === 'active'
                 ? 'bg-success-bg text-success-text border border-success'
                 : asset.status === 'maintenance'
-                ? 'bg-warning-bg text-warning-text border border-warning'
-                : 'bg-surface-highlight text-text-secondary border border-border'
+                  ? 'bg-warning-bg text-warning-text border border-warning'
+                  : 'bg-surface-highlight text-text-secondary border border-border'
             }`}
           >
             {asset.status === 'active' ? (
-              <>
-                <CheckCircle2 size={13} /> {statusLabel(asset.status)}
-              </>
+              <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
             ) : asset.status === 'maintenance' ? (
-              <>
-                <Wrench size={13} /> {statusLabel(asset.status)}
-              </>
+              <Wrench size={14} strokeWidth={2} aria-hidden="true" />
             ) : (
-              <>
-                <Archive size={13} /> {statusLabel(asset.status)}
-              </>
+              <Archive size={14} strokeWidth={2} aria-hidden="true" />
             )}
+            <span>{statusLabel(asset.status)}</span>
           </span>
         </div>
 
-        {/* Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-              <MapPin size={12} className="text-text-primary" /> Location
+            <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium">
+              <MapPin size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+              {tUi('col_location')}
             </span>
-            <p className="font-semibold text-text-primary">{asset.location}</p>
+            <p className="font-semibold text-text-primary">{displayValue(asset.location)}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-              <Calendar size={12} className="text-text-primary" /> Purchase Date
+            <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium">
+              <Calendar size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+              {tUi('col_purchase_date')}
             </span>
-            <p className="font-semibold text-text-primary">{asset.purchaseDate}</p>
+            <p className="font-semibold text-text-primary">{displayValue(asset.purchaseDate)}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-              <IndianRupee size={12} className="text-success-text" /> Purchase Value
-            </span>
+            <span className="text-xs text-text-secondary font-medium">{tUi('details_purchase_value')}</span>
             <p className="font-semibold text-success-text font-mono text-sm">
               {formatCurrency(asset.purchaseValue)}
             </p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-              <Tag size={12} className="text-text-primary" /> Current Book Value
+            <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium">
+              <Tag size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+              {tUi('details_book_value')}
             </span>
             <p className="font-semibold text-text-primary font-mono text-sm">
               {formatCurrency(asset.currentValue)}
             </p>
           </div>
+
+          {asset.vendorName && (
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-xs text-text-secondary font-medium">{tUi('field_vendor')}</span>
+              <p className="font-semibold text-text-primary">{asset.vendorName}</p>
+            </div>
+          )}
+
+          {asset.serialNumber && (
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-xs text-text-secondary font-medium">{tUi('field_serial')}</span>
+              <p className="font-semibold text-text-primary font-mono">{asset.serialNumber}</p>
+            </div>
+          )}
         </div>
 
-        {/* Asset Tag Simulation */}
+        {asset.notes && (
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border text-xs space-y-1">
+            <span className="text-text-secondary font-medium">{tUi('field_notes')}</span>
+            <p className="text-text-primary break-words">{asset.notes}</p>
+          </div>
+        )}
+
         <div className="p-3.5 rounded-xl bg-surface-highlight border border-dashed border-border flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-micro font-semibold text-text-secondary flex items-center gap-1.5">
-              <QrCode size={13} className="text-text-primary" /> Library Asset Barcode Tag
+          <div className="space-y-1 min-w-0">
+            <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
+              <QrCode size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+              {tUi('barcode_tag_title')}
             </span>
             <p className="text-xs font-mono text-text-primary font-bold">
               LIB-AST-{String(asset.id).padStart(6, '0')}
             </p>
-            <p className="text-micro text-text-secondary">
-              Scan tag with branch reader to view service history
-            </p>
+            <p className="text-xs text-text-secondary">{tUi('barcode_tag_hint')}</p>
           </div>
-          <div className="w-14 h-14 bg-card border border-border rounded-lg p-1.5 flex items-center justify-center shrink-0 shadow-xs">
-            <QrCode size={46} className="text-text-primary" />
+          <div className="w-14 h-14 bg-card border border-border rounded-lg p-1.5 flex items-center justify-center shrink-0 shadow-card">
+            <QrCode size={42} strokeWidth={1.75} className="text-text-primary" aria-hidden="true" />
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-border">
           <button
             type="button"
             onClick={() => window.print()}
-            className="mgr-btn-ghost flex items-center justify-center gap-1.5 text-xs font-semibold py-2"
+            className="mgr-btn-ghost inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold py-2 px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <Printer size={14} /> Print Asset Tag
+            <Printer size={16} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('print_asset_tag')}</span>
           </button>
 
           <div className="flex items-center gap-2 justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="mgr-btn-ghost text-xs px-3.5 py-2 font-medium"
+              className="mgr-btn-ghost min-h-11 text-xs px-3.5 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
-              Close
+              {tUi('close')}
             </button>
             {asset.status === 'active' && onScheduleMaintenance && (
               <button
@@ -196,9 +209,10 @@ export function ManagerAssetsRegisterDetailsModal({
                   onClose();
                   onScheduleMaintenance(asset);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-warning bg-warning-bg text-warning-text hover:bg-warning-bg shadow-xs cursor-pointer motion-safe:transition-all"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-warning bg-warning-bg text-warning-text shadow-card cursor-pointer motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
-                <Wrench size={14} /> Send to Maintenance
+                <Wrench size={16} strokeWidth={2} aria-hidden="true" />
+                <span>{tUi('send_to_maintenance')}</span>
               </button>
             )}
           </div>

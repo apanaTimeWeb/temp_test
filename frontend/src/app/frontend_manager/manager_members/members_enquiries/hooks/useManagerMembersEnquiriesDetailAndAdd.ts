@@ -11,11 +11,12 @@ import { MANAGER_CRM_QUERY_KEYS } from '@/app/frontend_manager/manager_members/m
 import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { createIdempotencyKey } from '@/lib/api';
 import { readBrowserStorageItem } from '@/lib/browserStorage';
+import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
-/** DATA FLOW: Enquiry Add/Detail forms -> TanStack Query v5 useMutation with useRef Idempotency-Key -> invalidated cache. */
+/** DATA FLOW: Enquiry Add/Detail forms -> TanStack Query v5 useMutation with retry-safe Idempotency-Key -> invalidated cache. */
 
 /** Handles branch resolution and idempotent enquiry creation for AddPage. */
 export function useManagerMembersEnquiriesAdd() {
@@ -32,8 +33,7 @@ export function useManagerMembersEnquiriesAdd() {
       handledBy?: string;
       notes?: string;
     }) => {
-      const key = createKeyRef.current ?? createIdempotencyKey();
-      createKeyRef.current = key;
+      const key = (createKeyRef.current ??= createIdempotencyKey());
       return createManagerEnquiriesEnquiry(input, key);
     },
     onSuccess: async () => {
@@ -62,7 +62,6 @@ export function useManagerMembersEnquiriesAdd() {
       if (!branchId) {
         throw new Error('Select an active branch before creating an enquiry.');
       }
-      createKeyRef.current = createIdempotencyKey();
       return createMutation.mutateAsync({ ...input, branchId });
     },
     [createMutation],
@@ -85,8 +84,7 @@ export function useManagerMembersEnquiriesDetail(id: string) {
 
   const followUpMutation = useMutation({
     mutationFn: async (data: { date: string; remark: string }) => {
-      const key = followUpKeyRef.current ?? createIdempotencyKey();
-      followUpKeyRef.current = key;
+      const key = (followUpKeyRef.current ??= createIdempotencyKey());
       return createManagerEnquiriesEnquiryFollowUp(id, { date: data.date, remark: data.remark, byStaffName: 'Manager (Desk)' }, key);
     },
     onSuccess: async () => {
@@ -95,14 +93,14 @@ export function useManagerMembersEnquiriesDetail(id: string) {
       await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiries() });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to save follow-up', { id: 'enquiry-followup-error' });
+      logger.warn('Failed to save enquiry follow-up', { isErrorInstance: err instanceof Error });
+      toast.error('Failed to save follow-up', { id: 'enquiry-followup-error' });
     },
   });
 
   const statusMutation = useMutation({
     mutationFn: async ({ status, reason }: { status: ManagerMembersEnquiriesEnquiryStatus; reason?: string }) => {
-      const key = statusKeyRef.current ?? createIdempotencyKey();
-      statusKeyRef.current = key;
+      const key = (statusKeyRef.current ??= createIdempotencyKey());
       return updateManagerEnquiriesEnquiryStatus(id, status, reason, key);
     },
     onSuccess: async () => {
@@ -111,17 +109,16 @@ export function useManagerMembersEnquiriesDetail(id: string) {
       await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiries() });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update enquiry status', { id: 'enquiry-status-error' });
+      logger.warn('Failed to update enquiry status', { isErrorInstance: err instanceof Error });
+      toast.error('Failed to update enquiry status', { id: 'enquiry-status-error' });
     },
   });
 
   const addFollowUp = useCallback(async (data: { date: string; remark: string }) => {
-    followUpKeyRef.current = createIdempotencyKey();
     await followUpMutation.mutateAsync(data).catch(() => undefined);
   }, [followUpMutation]);
 
   const changeStatus = useCallback(async (status: ManagerMembersEnquiriesEnquiryStatus, reason?: string) => {
-    statusKeyRef.current = createIdempotencyKey();
     return statusMutation.mutateAsync({ status, reason }).then(() => true).catch(() => false);
   }, [statusMutation]);
 

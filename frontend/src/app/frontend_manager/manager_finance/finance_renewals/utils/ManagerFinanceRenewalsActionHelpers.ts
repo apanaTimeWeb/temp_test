@@ -10,17 +10,41 @@ export interface RenewalMessageItem {
   phone?: string;
 }
 
+export interface RenewalWhatsAppResult {
+  ok: boolean;
+  maskedPhone?: string;
+  reason?: 'missing_phone' | 'invalid_phone' | 'popup_blocked';
+}
+
 export function formatRenewalInr(majorAmount: number): string {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(majorAmount);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(majorAmount);
 }
 
 /** Formats minor-unit renewal dues into major-unit INR display text. */
 export function formatRenewalMinorInr(minorAmount: number): string {
   return formatRenewalInr(Math.round(minorAmount / 100));
+}
+
+export function normalizeRenewalWhatsAppPhone(
+  rawPhone?: string,
+): { digits: string; masked: string } | { reason: 'missing_phone' | 'invalid_phone' } {
+  const trimmed = (rawPhone ?? '').trim();
+  if (!trimmed) return { reason: 'missing_phone' };
+  let digits = trimmed.replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.length < 10 || digits.length > 15) return { reason: 'invalid_phone' };
+  const target = digits.length === 10 ? `91${digits}` : digits;
+  const masked = digits.length >= 4 ? `${digits.slice(0, 2)}••••${digits.slice(-2)}` : '••••';
+  return { digits: target, masked };
+}
+
+export function openRenewalWhatsAppReminder(rawPhone: string | undefined, message: string): RenewalWhatsAppResult {
+  const normalized = normalizeRenewalWhatsAppPhone(rawPhone);
+  if ('reason' in normalized) return { ok: false, reason: normalized.reason };
+  const popup = window.open(`https://wa.me/${normalized.digits}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  if (!popup) return { ok: false, maskedPhone: normalized.masked, reason: 'popup_blocked' };
+  popup.opener = null;
+  return { ok: true, maskedPhone: normalized.masked };
 }
 
 export function getRenewalTemplates() {

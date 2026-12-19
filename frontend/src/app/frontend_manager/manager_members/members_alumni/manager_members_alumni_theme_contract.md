@@ -1,81 +1,20 @@
 # manager_members_alumni — Theme Contract
 
-# manager_members_alumni — Theme Contract
+## Governing Source
+- Host tokens: `frontend/src/app/globals.css` & `frontend/tailwind.config.js` (Tailwind CSS `^3.4.14`).
+- Visual authority: `WEB_FRONTEND_UI_UX_DESIGN.md`.
 
-# manager_alumni — Theme Portability Contract
-
-## Governing source
-
-Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` as the architecture source. Do not invent token names or colors.
-
-## Current module stylesheet inventory
-
+## Stylesheet Inventory
 - `components/manager_members_alumni_styles/ManagerMembersAlumniManager_alumni.css`
 
-## Semantic token references found in module CSS
+## Host Semantic Tokens Consumed
+- Surfaces & text: `--color-page`, `--color-card`, `--color-input`, `--color-border`, `--color-surface-hover`, `--color-text-primary`, `--color-text-secondary`, `--shadow-card`, `--radius-md`.
+- Brand & focus: `--color-primary`, `--color-primary-hover`, `--color-primary-subtle`, `--color-primary-text`, `--color-on-primary`, `--color-on-danger`, `--color-focus-ring`.
+- Status pairs: `--color-success` / `--color-success-bg` / `--color-success-text`, `--color-warning` / `--color-warning-bg` / `--color-warning-text`, `--color-danger` / `--color-danger-bg` / `--color-danger-text`, `--color-info` / `--color-info-bg` / `--color-info-text`.
+- Motion: `--animate-duration-fast` with `@media (prefers-reduced-motion: reduce)`.
 
-- `--animate-duration-base`
-- `--animate-duration-fast`
-- `--animate-duration-slow`
-- `--bg-card`
-- `--bg-input`
-- `--bg-page`
-- `--border`
-- `--danger`
-- `--danger-bg`
-- `--info`
-- `--info-text`
-- `--overlay-backdrop`
-- `--primary`
-- `--primary-subtle`
-- `--purple-text`
-- `--radius-lg`
-- `--success`
-- `--success-bg`
-- `--success-text`
-- `--surface-highlight`
-- `--text-disabled`
-- `--text-on-primary`
-- `--text-primary`
-- `--text-secondary`
-- `--warning-text`
-
-## Required invariants
-
-- Colors, spacing, radius, shadow, typography, focus, elevation and motion must use tokens defined by the supplied design system or approved Tailwind utilities.
-- Do not use inline `style={{...}}`, arbitrary palette values, or locally invented CSS variables.
-- Keep responsive behavior, visible focus, keyboard operability and reduced-motion behavior intact.
-- Preserve official third-party brand colors only where the integration explicitly requires the brand treatment; document the exact selector and source evidence before allowing an exception.
-- Keep module CSS inside `{n}_components/{n}_styles/`; do not import feature styles from role-wide business buckets.
-- A static token scan is not visual proof. Browser checks across supported viewport sizes and themes remain `DEFERRED_TO_HOST_RUNTIME` until executed.
-
-## Verification status
-
-- CSS file location: checked by the source inventory.
-- Token names: listed from CSS `var()` references only; names are not asserted as valid unless defined in the supplied design system/host tokens.
-- Visual/runtime compliance: `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## Autonomous Submodule Boundary
-
-- Owning terminal submodule: `manager_members_alumni/`.
-- This document is scoped to the `manager_alumni` primary route and its current supplied behavior.
-- Sibling submodules must not be imported or used as shared runtime dependencies. Duplicate small helpers locally when needed.
-- API operations not supported by the supplied contract remain disabled or explicitly blocked; no endpoint is inferred.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
-## Approved brand-color exception
-
-- `#25D366`, `rgba(37,211,102,0.18)`, and `rgba(37,211,102,0.6)` are retained only for WhatsApp-branded actions in this module’s CSS. This is an explicit third-party brand treatment, not a general UI palette. Do not reuse these values for non-WhatsApp UI.
+## Compliance Invariants
+- Zero Tailwind v4 `theme(--...)`, `@theme inline`, `color-mix()`, hex, or `rgba()` literals.
+- Dead ID-card CSS removed; only classes consumed by `members_alumni` are retained.
+- Elevation Layer 3 (`z-30`, `bg-page/80`, `bg-overlay`) applied to both Add and Delete dialogs.
+- Live visual/browser theme regression: `DEFERRED_TO_HOST_RUNTIME`.

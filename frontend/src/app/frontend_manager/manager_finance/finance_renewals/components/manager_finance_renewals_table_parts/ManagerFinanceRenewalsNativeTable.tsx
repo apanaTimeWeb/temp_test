@@ -3,7 +3,7 @@
 // RESPONSIBILITY: Define or render the table structure for the components feature. It does not own backend persistence or cross-feature business logic.
 import { displayValue } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsDisplayValue';
 
-import { useMemo,useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 import type { ManagerFinanceRenewalsNativeTableProps,ManagerFinanceRenewalsSortDirection,NativeCellParams,NativeColumn } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsComponentTypes';
 import { ArrowDown,ArrowUp,ArrowUpDown,Inbox } from 'lucide-react';
@@ -15,6 +15,7 @@ export type { NativeCellParams,NativeColumn };
 
 /** Accessible module-owned table replacement for the unsupported AG Grid dependency. */
 export default function ManagerFinanceRenewalsNativeTable<T extends object>({ rows, columns, getRowKey, labels, emptyMessage }: ManagerFinanceRenewalsNativeTableProps<T>) {
+  const rowsPerPageId = useId();
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<ManagerFinanceRenewalsSortDirection>('asc');
   const [page, setPage] = useState(0);
@@ -82,17 +83,17 @@ export default function ManagerFinanceRenewalsNativeTable<T extends object>({ ro
       </span>
       <div className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center sm:justify-end">
         <div className="flex items-center gap-1.5">
-          <label htmlFor="rows-per-page-managerfinancerenewalsnativetable" className="text-xs text-text-secondary whitespace-nowrap">
+          <label htmlFor={rowsPerPageId} className="text-xs text-text-secondary whitespace-nowrap">
             Rows per page:
           </label>
           <select
-            id="rows-per-page-managerfinancerenewalsnativetable"
+            id={rowsPerPageId}
             value={pageSize}
             onChange={(e) => {
               setPageSize(Number(e.target.value));
               setPage(0);
             }}
-            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
+            className="min-h-11 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -102,7 +103,7 @@ export default function ManagerFinanceRenewalsNativeTable<T extends object>({ ro
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
+            className="min-h-11 px-3 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
             disabled={page <= 0}
             onClick={() => setPage((current) => Math.max(0, current - 1))}
           >
@@ -113,7 +114,7 @@ export default function ManagerFinanceRenewalsNativeTable<T extends object>({ ro
           </span>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
+            className="min-h-11 px-3 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
             disabled={page >= pageCount - 1}
             onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
           >

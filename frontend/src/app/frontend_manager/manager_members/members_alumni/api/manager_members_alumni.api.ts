@@ -4,10 +4,7 @@ import {
   ManagerMembersAlumniMembersListSchema,
   ManagerMembersAlumniRecordsListSchema,
 } from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniApiSchema';
-import {
-  ManagerMembersAlumniListResponseSchema,
-  ManagerStudentDetailResponseSchema,
-} from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniSchema';
+import { ManagerMembersAlumniListResponseSchema } from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';

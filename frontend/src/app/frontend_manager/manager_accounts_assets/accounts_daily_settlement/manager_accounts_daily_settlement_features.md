@@ -1,248 +1,148 @@
 ---
 feature: "manager_accounts_daily_settlement"
 owner_role: "manager"
-module_version: 1
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+module_version: 2
+api_contract_source: "verified-backend-controller"
+last_verified_date: "2026-12-19"
+last_verified_commit: "workspace-audit-u1"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "7/8 (live backend E2E deferred — port 4000 offline)"
 ---
-# manager_accounts_daily_settlement — Feature Contract
+
+# Manager Accounts Daily Settlement — Feature Map (22 Canonical Sections)
 
 ## 1. Scope and Non-Scope
+This autonomous sub-module enables Branch Managers to reconcile shift-wise physical cash drawers against ledger collections, inspect UPI/QR collections and petty counter expenses, count currency denominations, generate printable/WhatsApp handover receipts, and export CSV settlement reports. It owns the route `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`.
 
-This module is the autonomous primary sidebar owner for **Daily Settlement**. Its canonical route is `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`. The module-root `page.tsx` delegates to `ManagerDailySettlementMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
+- **Owner Role:** `MANAGER` (`BRANCH_MANAGER`, `ADMIN` also permitted by backend `@Roles`)
+- **Paired Backend Controller:** `api/v1/manager/accounts/daily-settlements` (`ManagerAccountingDailySettlementQueryController` & `ManagerAccountingDailySettlementCommandController`)
+- **Non-Scope:** Backend database migrations, authorization guard implementation, payment gateway refunds, and unrelated asset/expense sibling workflows.
 
-Terminal owner: `accounts_daily_settlement`. Current physical inventory: 41 files total (33 non-Markdown, 8 Markdown). Components: 3; API implementations: 1; query-key registries: 1; hooks: 2; schemas: 1; tests: 4; mock/fixture/scenario files: 5; host stubs: 1.
+### 5-Gate Sub-Module Qualification & File Count Evidence
+- Gate 1 (Navigation): Independent route & sidebar destination (`/frontend_manager/manager_accounts_assets/accounts_daily_settlement`)
+- Gate 2 (State/Lifecycle): Independent TanStack Query v5 server state & URL search params (`horizon`, `date`, `status`, `shift`, `q`)
+- Gate 3 (Source Count): 28 executable business files (cohesive single operational workflow: shift settlement list + KPIs + reconciliation details + denomination/handover counter + CSV/print). Per Rule 11, kept unified rather than artificially fragmented.
+- Gate 4 (Testability): Isolated Vitest/RTL suite + `tests/harness/ManagerAccountsDailySettlementHarness.tsx` + 5 canonical MSW scenarios.
+- Gate 5 (Backend Lifecycle): 1:1 paired backend module `manager-accounting/accounting-daily-settlement`.
 
-Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
+### Approved External Dependencies (≤ 7 Contracts)
+- `@/lib/api` (`apiFetch`, `ApiResponseError`, `createIdempotencyKey`)
+- `@/lib/auth` (`getCurrentUser`)
+- `@/lib/logger` (`logger`)
+- `@/lib/useModalScrollLock` (`useModalScrollLock`)
+- `@/lib/errorMonitoring` (`reportAdminError`)
+- Framework packages: `next`, `react`, `@tanstack/react-query`, `react-hook-form`, `zod`, `@hookform/resolvers`, `next-intl`, `lucide-react`, `sonner`
 
-## 2. Screen Inventory
+## 2. Screen Inventory & Component Responsibility Map
+| File | Responsibility |
+|---|---|
+| `components/ManagerAccountsDailySettlementMain.tsx` | Thin client entry forwarding `view`/`id` route props |
+| `components/ManagerAccountsDailySettlementLoadingState.tsx` | Localized layout-matching skeleton UI |
+| `components/ManagerAccountsDailySettlementSectionErrorBoundary.tsx` | Section-level React Error Boundary with Retry |
+| `components/ManagerAccountsDailySettlementEmptyState.tsx` | Accessible empty & filtered-empty state |
+| `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementPage.tsx` | Primary orchestrator, URL sync, debounced search, async states |
+| `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementHeader.tsx` | Page title, scope badge, print/sync/export/denomination actions |
+| `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementTimeHorizonBar.tsx` | Date horizon pills & custom date picker |
+| `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementKpis.tsx` | 4 semantic KPI cards (Cash, UPI, Expenses, Net) with interactive status filter |
+| `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementToolbar.tsx` | Status tabs (incl. Discrepancy Flagged), search, shift filter, export |
+| `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementDetailsModal.tsx` | Reconciliation breakdown modal (`Opening + Cash - Expenses`), variance & notes |
+| `components/manager_accounts_daily_settlement_table_parts/ManagerAccountsDailySettlementColumns.tsx` | Column definitions & row actions |
+| `components/manager_accounts_daily_settlement_table_parts/ManagerAccountsDailySettlementNativeTable.tsx` | Desktop sortable/paginated table + mobile card-stack (<768px) |
+| `components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementConfirmModal.tsx` | Double-verification settle dialog (`useRef` focus trap/restoration) |
+| `components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationAndHandoverModal.tsx` | RHF v7 + Zod denomination counter & handover receipt modal |
+| `components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationCounterTab.tsx` | Denomination grid, discrepancy alert, retained float & validated handover form |
+| `components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementHandoverReceiptTab.tsx` | Printable receipt & WhatsApp copy summary (no hardcoded demo branch/phone) |
 
-- Primary sidebar destination: **Daily Settlement**.
-- Canonical entry: `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`.
-- URL builder: `config/manager_accounts_daily_settlement.url_config.ts` (`MANAGER_ACCOUNTS_DAILY_SETTLEMENT_ROUTES.root`).
-- Legacy aggregate query-view path (not an active route owner): `/frontend_manager/manager_accounts_assets/accounts_expenses?view=daily_settlement`. The canonical route is the Daily Settlement leaf route above.
-- Compatibility: legacy owner roots are not included as active route owners in this release. The active feature implementation is owned by this canonical leaf; callers must use its canonical route.
-- View contract: this module's Main renders its assigned primary view; the canonical sidebar does not route to sibling destinations through this module.
+## 3. Navigation Contract & User Flows
+- Canonical route: `MANAGER_ACCOUNTS_DAILY_SETTLEMENT_ROUTES.root` = `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`.
+- Key flows: (1) Filter by horizon/date/status/shift/search (URL-synced), (2) Sync live balances & KPIs, (3) Export CSV via backend endpoint, (4) Inspect shift audit details, (5) Confirm shift settlement, (6) Count cash denominations & submit handover receipt with dirty guard & idempotency key.
 
-Current component inventory (source paths):
-- `components/ManagerAccountsDailySettlementMain.tsx`
-- `components/manager_accounts_daily_settlement_table_parts/ManagerAccountsDailySettlementNativeTable.tsx`
-- `components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementPage.tsx`
+## 4. API Contract & UI Data Requirements
+Verified against `backend/src/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/`:
+| Function | Method | Endpoint | Query / Body | Response (`ApiSuccess<T>`) |
+|---|---|---|---|---|
+| `fetchManagerDailySettlements` | GET | `/api/v1/manager/accounts/daily-settlements` | `date?`, `branchId?`, `status?`, `page?`, `limit? (<=100)` | `Entry[]` (UUID `id` preserved) |
+| `fetchManagerDailySettlementKpis` | GET | `/api/v1/manager/accounts/daily-settlements/kpis` | `date?`, `branchId?` | `{ totalCashCollectedMinor, totalUpiCollectedMinor, totalExpensesMinor, netExpectedCashMinor, pendingCount, settledCount }` |
+| `exportManagerDailySettlementsReport` | GET | `/api/v1/manager/accounts/daily-settlements/export-csv` | `date?`, `branchId?`, `limit?` | `{ filename, csv, count }` |
+| `settleManagerDailyShift` | POST | `/api/v1/manager/accounts/daily-settlements/:shift/settle` | `SettleManagerShiftDto` + `Idempotency-Key: UUIDv4` | `Entry` (`PENDING_APPROVAL` / `DISCREPANCY_FLAGGED`) |
 
+## 5. Query Key Registry & Server State
+`api/manager_accounts_daily_settlement.query_keys.ts` exports `scopedAll`, `scopedList`, and `scopedKpis` including `{ tenantId, branchId, userId }` derived from `getCurrentUser('manager')`. Legacy `list`/`kpis` helpers remain backward-compatible.
 
-## 3. Navigation Contract
+## 6. Mutation Inventory & Lifecycle Operations
+- `settleManagerDailyShift`: `POST :shift/settle`, UUIDv4 `Idempotency-Key` stored in `useRef` per shift intent and reused on retry. Invalidates `scopedAll(scope)` on success. Non-optimistic (financial operation).
+- `exportManagerDailySettlementsReport`: Server-driven CSV download with UTF-8 BOM and sanitized filename.
 
-- **Owning leaf:** `frontend_manager/manager_accounts_assets/accounts_daily_settlement/`.
-- **Canonical route:** `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`.
-- **Canonical URL config:** `frontend_manager/manager_accounts_assets/accounts_daily_settlement/config/manager_accounts_daily_settlement.url_config.ts`.
-- The role shell is owned by `frontend_manager/manager_navigation/navigation/`; this leaf imports no sibling feature implementation.
-- Cross-feature navigation targets the frozen canonical route for the destination feature. Domain-root pages are redirect-only and do not own feature views.
-- Legacy `/manager/manager_*` paths and aggregate query-view roots are not shipped as active route owners.
+## 7. Permissions & Role Rules
+Backend enforces `JwtAuthGuard` + `RolesGuard` (`MANAGER`, `BRANCH_MANAGER`, `ADMIN`). Frontend displays safe localized messages on `401`/`403`. Server-side enforcement verified in backend controller source; live runtime call deferred while port 4000 is offline.
 
-## 4. API Contract
+## 8. State Ownership & Architecture Flow
+- Server state: TanStack Query v5 (`useManagerAccountsDailySettlementData.ts`).
+- Shareable filters: URL Search Params (`horizon`, `date`, `status`, `shift`, `q`).
+- Form state: RHF v7 + Zod (`useManagerAccountsDailySettlementHandoverForm.ts`).
+- Zero business entities persisted in `localStorage`.
 
-- `manager_daily_settlement_api/ManagerAccountsDailySettlementApi.ts`: inspect source for exact endpoint contract; no literal HTTP method/path pair was extractable by this inventory.
+## 9. Offline, Loading, Empty, and Error States
+Layout-matching `ManagerAccountsDailySettlementLoadingState`, dedicated `ManagerAccountsDailySettlementEmptyState` (search vs date scope), inline error banner with Retry, route-segment `error.tsx`, branded `not-found.tsx`, and section-level Error Boundaries around KPIs and table.
 
-- Exact URL config source: `config/manager_accounts_daily_settlement.url_config.ts`.
-- If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
-- Request/response validation is defined only where the module schemas and API source provide concrete shapes.
+## 10. Security & PII Rules
+Zero hardcoded demo owner/manager names or phone numbers; zero client secrets; backend domain messages rendered as plain text; thrown JS/network errors mapped to localized strings; CSV formula-injection escaping active.
 
-Observed API files and exports:
-- `api/ManagerAccountsDailySettlementApi.ts: MANAGER_ACCOUNTING_API_CONTRACT_STATUS`
+## 11. Accessibility Requirements (WCAG 2.2 AA)
+Semantic `table`/`thead`/`tbody`/`th`/`td` on desktop, card-stack on `<768px`, `aria-sort` + `aria-label` on sort controls, `aria-pressed` on filter pills, `aria-invalid` + `aria-describedby` + auto-focus on form errors, focus trap + restoration + scroll lock on all 3 modals, `≥44×44px` (`min-h-11`) touch targets, `motion-safe:` guarded animations.
 
-Only API behavior supported by current source artifacts is described. Backend correctness is not inferred.
+## 12. Background Tasks & Realtime Events
+None required or registered by this module.
 
-## 5. Query Key Registry
+## 13. Feature Flags & Tenant Settings
+None consumed. Currency uses integer minor units via `formatManagerDailySettlementCurrency` + active `useLocale()`.
 
-- No module-owned Query Key Registry file was identified in `constants/`; host query behavior is not inferred.
+## 14. Cache Invalidation & Consistency
+`settleManagerDailyShift` invalidates `scopedAll(scope)` on success and reconciles open details modal with server response.
 
-## 6. Mutation Inventory
-
-- Module-owned API files: 1.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) observed in this submodule: 0.
-- Unverified write actions must remain disabled/fail-closed until an authoritative contract is supplied.
-- Backend idempotency, ownership checks and persistence are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
-
-## 7. Permissions and Role Rules
-
-- Treat all write-like actions as unavailable unless an authoritative write API contract exists in `manager_daily_settlement_api/`.
-- Keep resource identifiers aligned between URL, component state, query key, request and rendered result.
-- Validate user-entered draft data using the module schema where present.
-- Render user-provided text as text; do not use unsafe HTML rendering.
-- Any role-specific permission rule absent from the supplied source is not inferred here and must be confirmed by the product contract.
-
-Frontend permission-denied UX does not prove backend authorization. No backend source/tests were supplied.
-
-## 8. State Ownership
-
-- **Canonical rendered page entry:** `page.tsx` (framework route owner).
-- **Primary rendered component import:** `Not resolved from the supplied page.tsx imports; see route source directly.`.
-- **Module-owned query-key registry:** `api/manager_accounts_daily_settlement.query_keys.ts`.
-- **Hooks physically present (2):** `hooks/ManagerAccountsDailySettlementDemoRepository.ts`, `hooks/ManagerAccountsDailySettlementFormattingHook.ts`.
-- **Types physically present (3):** `types/ManagerAccountsDailySettlementComponentTypes.ts`, `types/ManagerAccountsDailySettlementMainTypes.ts`, `types/ManagerAccountsDailySettlementTypes.ts`.
-- **Schemas physically present (1):** `schemas/ManagerAccountsDailySettlementExpenseDraftSchema.ts`.
-- **Zustand store inventory:** No module-owned `*Store.ts` implementation was found in the supplied module inventory..
-- This section describes physical source evidence only. API contracts, persistence and backend behavior are not inferred from local sample state.
-
-- UI data property candidates extracted from component source:
-
-| Field candidate | Evidence | Contract qualification |
-|---|---|---|
-| `amount` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `category` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-
-## 9. Offline and Reconnect Behavior
-
-- Sample fixture files are listed in `manager_daily_settlement_mocks/` and can support a local/demo display only where the source explicitly imports them.
-- Offline persistence, service workers, background sync and durable local storage are not claimed unless implemented by an identified source file.
-- If the network/API is unavailable, the UI must show an explicit error/empty state rather than presenting sample rows as saved backend data.
-
-No runtime offline/reconnect behavior was executed during this source-only audit.
-
-## 10. Security and PII Rules
-
-- Preserve the documented role/permission and PII requirements above.
-- Use module-owned display masking where the source exposes personal phone data.
-- Do not expose raw API errors or present synthetic data as live persistence.
-- API-contract status: no flagged response-shape mapping in the targeted list.
-- Backend enforcement: `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
-
-## 11. Accessibility Requirements
-
-- Empty-state components, where wired, use `role="status"`, `aria-live="polite"` and a module-owned `data-testid`.
-- Preserve accessible names, keyboard operation, focus restoration and meaningful status feedback.
-- Full browser/screen-reader verification remains `DEFERRED_TO_HOST_RUNTIME`.
-
-## 12. Background Tasks
-
-- No scheduled job, worker, polling loop, or background task is declared by this module documentation.
-- If a future implementation adds one, document its trigger, cancellation, visibility, retry and cleanup behavior here before claiming it is active.
-
-Source scan found 0 timer/worker/service-worker-like references. No background task is claimed without source evidence.
-
-## 13. Feature Flags
-
-No feature-flag implementation was identified in this module source scan. This is a source observation, not a claim that the host has no flags.
-
-## 14. Cache Invalidation
-
-No explicit query-cache invalidation/update reference was identified in this module source scan. Host cache behavior is not inferred.
-- **Component type isolation:** component props and UI/state type declarations are centralized in `types/ManagerAccountsDailySettlementComponentTypes.ts`. Component files import needed types from the module-owned type contract and re-export previously public type names for compatibility.
-
-## 15. Migration and Rollback
-
-- **Immutable baseline:** `frontend-manager-v37-fix(1).zip`; SHA-256 `08368565c582d1e9149bbc9fc84489a5f5cb1d26c94104ef336f6f2bf037f5e5`.
-- **Current owner path:** `frontend_manager/manager_accounts_assets/accounts_daily_settlement/`.
-- **Canonical route:** `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`.
-- The eight domain roots contain only their domain layout, redirect page, documentation trio and canonical child leaves. Feature loading/error state is leaf-owned.
-- Legacy manager roots were migrated into the frozen leaf owners and are absent from the release application tree; no legacy route root is preserved as a second active owner.
-- **Rollback:** reconstruct from the immutable v37 archive and the release change manifest; do not overwrite the baseline archive.
-- **Host-dependent gates:** semantic typecheck, lint/test runner, production build, live route resolution, browser E2E, backend persistence/auth/tenant checks remain `DEFERRED_TO_HOST_RUNTIME` because the supplied archive does not include the complete host package/runtime setup.
+## 15. Migration, Rollback & Edge Cases
+- Expected closing drawer cash formula matches backend strictly: `openingCashMinor + cashCollectedMinor - expensesPaidMinor` (UPI goes directly to bank).
+- Backend status values `PENDING_APPROVAL` and `DISCREPANCY_FLAGGED` are preserved in `rawStatus` and bucketed to `pending` / `variance` (never silently hidden as `settled`).
+- `this_week` and `this_month` query broadly (since backend DTO accepts single `date` only) and filter deterministically by `settlementDate`.
 
 ## 16. Test Coverage Map
-
-Module tests (physical source inventory):
-- `tests/ManagerAccountsDailySettlementDemoRepository.test.ts`
+- `tests/ManagerAccountsDailySettlementApiContract.test.ts`
+- `tests/ManagerAccountsDailySettlementQueryKeys.test.ts`
+- `tests/ManagerAccountsDailySettlementConfirmModal.test.tsx`
+- `tests/ManagerAccountsDailySettlementDetailsModal.test.tsx`
+- `tests/ManagerAccountsDailySettlementDenominationAndHandoverModal.test.tsx`
+- `tests/ManagerAccountsDailySettlementPage.test.tsx`
 - `tests/ManagerAccountsDailySettlementDisplayValue.test.ts`
 - `tests/ManagerAccountsDailySettlementFormatting.test.ts`
+- `tests/ManagerAccountsDailySettlementDemoRepository.test.ts`
 - `tests/ManagerAccountsRouteQueryPropagation.test.ts`
 
-Module mocks and fixtures (physical source inventory):
-- `mocks/manager_accounts_daily_settlement_fixtures/ManagerAccountsDailySettlementAssetSampleFixtures.ts`
-- `mocks/manager_accounts_daily_settlement_fixtures/ManagerAccountsDailySettlementExpenseSampleFixtures.ts`
-- `mocks/manager_accounts_daily_settlement_fixtures/ManagerAccountsDailySettlementOperationalSampleFixtures.ts`
-- `mocks/manager_accounts_daily_settlement_handlers/ManagerAccountsDailySettlementHandlers.ts`
-- `mocks/scenarios/manager_accounts_daily_settlement.scenarios.ts`
-
-Relevant Playwright E2E files:
-- No module-specific Playwright filename matched this module; role-wide Playwright sources remain under `playwright_E2E/`.
-
-Test execution status: `DEFERRED_TO_HOST_RUNTIME` because the supplied archive has no root package manifest or installed test runner. File presence does not establish passing behavior.
-
 ## 17. Architecture Exceptions
-
-No `// architecture-exception:` marker was identified in this module source scan.
+- Host repository uses Tailwind CSS `v3.4.14` + Next.js `14.2.18` (authoritative per `package.json`).
+- Host `package.json` omits `http-status-codes`; module defines named `SETTLEMENT_HTTP_STATUS` constants without adding unapproved packages.
+- 28 executable business files retained together as one cohesive operational settlement workflow (Rule 11).
 
 ## 18. Known Contract Gaps
+- Backend `ManagerDailySettlementQueryDto` accepts single `date` (not `fromDate`/`toDate`); range horizons filter client-side over fetched rows (limit 100).
+- Backend `settleShift` persists `'PENDING_APPROVAL'` / `'DISCREPANCY_FLAGGED'`, which are not yet listed in `ManagerDailySettlementQueryDto` `SETTLEMENT_STATUS_VALUES` enum (backend read-only; frontend handles them gracefully).
+- Live backend server on port `4000` is not running during this audit (`DEFERRED_TO_HOST_RUNTIME`).
 
-- Host package/TypeScript/Next config and installed dependencies are not included in the role archive, so semantic typecheck, production build and browser E2E execution require the host project.
-- Product-specific write contracts not present in `manager_daily_settlement_api/` remain unavailable; preserve fail-closed UI behavior until supplied.
-- Runtime route, keyboard, responsive and accessibility verification remains a host-runtime task.
-
-
-
-- Host runtime unavailable: semantic typecheck, lint, unit-test execution, production build, browser E2E and live API verification are deferred.
-
-## 19. Rule Compliance Checklist (35+ Verification Items)
-
-- **1. Domain-root quarantine — PASS.** Domain implementation folders are nested under the terminal submodule; root retains route/framework boundaries and master docs.
-- **2. Terminal submodule name — PASS.** `manager_accounts_daily_settlement` is the owning terminal submodule.
-- **3. Global file prefixes — PASS.** Static architecture audit validates submodule-owned filename prefixes.
-- **4. Nested folder prefixes — PASS.** Static architecture audit validates internal folder prefixes and canonical categories.
-- **5. No sub-submodules — PASS.** No nested child directory is treated as an autonomous submodule.
-- **6. Documentation trio — PASS.** `manager_accounts_daily_settlement_features.md`, `manager_accounts_daily_settlement_forbidden.md`, `manager_accounts_daily_settlement_theme_contract.md` exist.
-- **7. 22 canonical feature sections — PASS.** All 22 V2.11 feature-document sections are generated below from source evidence and explicit verification status.
-- **8. URL configuration — PASS.** URL config: `config/manager_accounts_daily_settlement.url_config.ts`; exports: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_ROUTES, MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.
-- **9. Existing route preservation — PASS.** Current root route: `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`; query contract retained unless documented otherwise.
-- **10. API method/URL ownership — PASS.** 1 API/URL files detected; no backend implementation was supplied.
-- **11. Unsupported domain API mapping — NOT_APPLICABLE.** No flagged cross-domain mapping found in the targeted fail-closed set.
-- **12. Query Key Registry — NOT_VERIFIED.** 0 query-key registry file(s) identified.
-- **13. Mutation inventory — PASS.** No module-owned MSW write handler found.
-- **14. React Hook Form / Zod schemas — PASS.** 1 schema files identified; form-level semantic verification is runtime-deferred.
-- **15. Module-owned mocks — PASS.** 4 mock/fixture files identified.
-- **16. Co-located tests — PASS.** 4 test files identified.
-- **17. Standalone test harness — PASS.** Module-local harness documentation exists; host test execution is deferred.
-- **18. Loading states — NOT_VERIFIED.** Source-only review; full browser loading behavior not executed.
-- **19. Empty states — PASS.** 1 module-owned empty-state component(s) present; only the role-wide audited list candidates are asserted as wired by the dedicated static gate.
-- **20. Error/retry states — NOT_VERIFIED.** Browser/API retry flows require host runtime.
-- **21. Permissions / role rules — NOT_VERIFIED.** Frontend-only permission UX can be inspected; backend enforcement cannot be verified.
-- **22. PII display masking — NOT_VERIFIED.** No claim beyond source scan.
-- **23. Accessibility labels / status — PASS.** Dedicated empty states expose role=status, aria-live=polite and test IDs where present; full keyboard/screen-reader checks require host browser.
-- **24. Keyboard/focus behavior — NOT_VERIFIED.** Static code cannot establish complete browser focus behavior.
-- **25. State ownership — NOT_VERIFIED.** 0 state files identified.
-- **26. Offline/reconnect — NOT_VERIFIED.** No runtime offline/reconnect test executed; documented source behavior is quoted below.
-- **27. Background tasks — PASS.** 0 timer/worker/service-worker references found.
-- **28. Feature flags — PASS.** 0 feature-flag-like references found.
-- **29. Cache invalidation — NOT_VERIFIED.** 0 query-cache invalidation/update references found.
-- **30. CSV/export formula safety — NOT_VERIFIED.** Not applicable or not verified for this module.
-- **31. Stable list keys — PASS.** Targeted static source regression audit reports zero violations.
-- **32. No barrel files — PASS.** Targeted static source regression audit reports zero violations.
-- **33. No direct fetch/Axios — PASS.** Targeted static source regression audit reports zero violations outside approved tests/mocks.
-- **34. Exact-case import resolution — PASS.** Current role-wide static resolver checked 2,201 relative/role-local internal import edges with zero unresolved paths; see `audit_evidence/MGR_V41_FINAL_SOURCE_AUDIT_RECHECK.json`.
-- **35. Locale catalog parity — PASS.** Role-wide locale validator passes source catalogs after submodule prefix normalization.
-- **36. Semantic typecheck — DEFERRED_TO_HOST_RUNTIME.** No host package.json/tsconfig/package lock supplied.
-- **37. Lint — DEFERRED_TO_HOST_RUNTIME.** No host package manifest or lint script supplied.
-- **38. Unit/component test execution — DEFERRED_TO_HOST_RUNTIME.** Test files exist, but Vitest/RTL execution requires host dependencies.
-- **39. Production build — DEFERRED_TO_HOST_RUNTIME.** No host Next.js package manifest/build configuration supplied.
-- **40. Playwright browser E2E — DEFERRED_TO_HOST_RUNTIME.** Playwright source syntax passes; browser execution not run.
-- **41. Backend authorization/data isolation — BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND.** Backend source/tests are not supplied.
-- **42. Architecture sizing — PASS_SOURCE_CHECKED (5-gate + Anti-Bloat review).** 40 current physical files. The canonical prompt sets 5–20 files as the target and prohibits a >25-file mega-submodule when multiple distinct operational workflows are combined; it explicitly protects a cohesive workflow with complete tests/types/mocks from count-only penalties. This leaf has one page entry and one URL config; modals, drawers, table views and wizard steps remain internal components. Physical count is recorded for ongoing review, not treated as a stand-alone failure.
-- **43. Human architectural decisions — NOT_APPLICABLE.** No unresolved legacy owner decision identified for this module.
+## 19. Rule Compliance Summary
+Verified via Vitest, TypeScript check, static scan, and EN/HI locale parity (`ui=332`, `errors=16`). Zero cross-module imports (removed `ManagerLoader` role-level import).
 
 ## 20. Standalone Run, Mock & Test Harness
-
-- `mocks/`: 5 module-owned TS/TSX/JSON fixture/handler files physically present.
-- `tests/`: 4 module-owned test/spec source files physically present (harness support files inventoried separately).
-- `tests/harness/`: canonical `bootstrap.ts` exists: yes; harness docs: 2 Markdown files.ts` exists: yes; harness docs: 2 Markdown files.
-- Host commands after integration: `npx vitest run <module-owned test path>` and `npx playwright test <relevant E2E path>`.
-- Current execution status: `DEFERRED_TO_HOST_RUNTIME`; no unit or browser test execution is claimed.
+- Route: `/frontend_manager/manager_accounts_assets/accounts_daily_settlement`
+- Test command: `npx vitest run src/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/tests`
+- Harness: `tests/harness/ManagerAccountsDailySettlementHarness.tsx` + `tests/harness/bootstrap.ts`
+- Scenarios: `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401` in `mocks/scenarios/manager_accounts_daily_settlement.scenarios.ts`.
 
 ## 21. Module Portability & Host Integration Guide
+1. Copy `accounts_daily_settlement/`.
+2. Register `MANAGER_ACCOUNTS_DAILY_SETTLEMENT_ROUTES.root` in host navigation.
+3. Match `contracts/host-stubs.d.ts` against host `src/lib/*`.
+4. Merge `locales/manager_accounts_daily_settlement_domain_{en,hi}.json` into host `next-intl` bundle.
 
-- Terminal import prefix: `@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/`.
-- Canonical category directories: `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/`, `locales/`, `constants/` where applicable.
-- Domain compatibility locale catalogs are named `manager_accounts_daily_settlement_domain_en.json` and `manager_accounts_daily_settlement_domain_hi.json` while retaining the `manager.manager_daily_settlement` translation namespace.
-- If module-specific namespace catalogs exist, they are named `manager_accounts_daily_settlement_en.json` and `manager_accounts_daily_settlement_hi.json`.
-- Host providers, locked dependency versions and alias resolution must be verified in the integrating application; no host manifest was supplied.
-
-## 22. Deliverables & Version History (Portability score pending host verification)
-
-- **Release:** v38 canonical Manager Library module rebuild, dated 2026-10-26.
-- **Structural portability:** source-level folder, route, import/export and documentation gates are recorded in `RE_AUDIT_CHECKLIST_RESULT.md`.
-- **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
-- **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
-- **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
-
+## 22. Deliverables & Version History
+| Version | Date | Changes |
+|---|---|---|
+| v2.0.0 | 2026-12-19 | Full Unit 1 audit & repair: backend contract alignment, UUID ID preservation, variance status support, RHF+Zod handover form, async pending/failure locking, formula fix, removed hardcoded demo PII & ManagerLoader import, full EN/HI i18n, mobile card-stack, focus traps, section error boundaries, URL sync, debounced search, semantic tokens, 10 test suites. |

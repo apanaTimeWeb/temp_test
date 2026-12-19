@@ -32,7 +32,17 @@ export function ManagerLockersManagementClient() {
   const [remarks, setRemarks] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const activeDialog = showAddModal ? 'add-locker' : showAssign ? 'assign-locker' : freeTarget ? 'free-locker' : false;
+  const activeDialog = showAddModal
+    ? 'add-locker'
+    : showAssign
+      ? 'assign-locker'
+      : freeTarget
+        ? 'free-locker'
+        : selectedLockerStudent
+          ? 'student-locker'
+          : lostKeyTarget
+            ? 'lost-key-locker'
+            : false;
 
   useManagerLockersDialogFocus(
     dialogRef,
@@ -43,7 +53,7 @@ export function ManagerLockersManagementClient() {
       setSelectedLockerStudent(null);
       setLostKeyTarget(null);
     },
-    activeDialog || Boolean(selectedLockerStudent) || Boolean(lostKeyTarget)
+    activeDialog
   );
 
   const { watch, setValue, reset, clearErrors, formState } = useForm({
@@ -161,7 +171,7 @@ export function ManagerLockersManagementClient() {
   return (
     <>
       <div className="ss-page !p-0 space-y-4 w-full min-w-0">
-        <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
@@ -170,7 +180,7 @@ export function ManagerLockersManagementClient() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-base sm:text-lg font-bold text-text-primary">Lockers Management</h1>
-                  <span className="text-micro font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary">
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary">
                     {filtered.length} {filtered.length === 1 ? 'Locker' : 'Lockers'}
                   </span>
                 </div>
@@ -203,7 +213,7 @@ export function ManagerLockersManagementClient() {
           <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
           {isError && (
-            <div role="alert" className="p-3 rounded-xl border border-danger-border bg-danger-bg text-danger text-xs flex items-center justify-between gap-2.5">
+            <div role="alert" className="p-3 rounded-xl border border-danger bg-danger-bg text-danger text-xs flex items-center justify-between gap-2.5">
               <span>Failed to load live lockers from server.</span>
               <button type="button" onClick={() => void refetch()} className="px-3 py-1 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold hover:bg-surface-hover cursor-pointer">
                 Retry
@@ -212,12 +222,12 @@ export function ManagerLockersManagementClient() {
           )}
 
           {expiredLockersCount > 0 && statusFilter !== 'Expired' && (
-            <div className="p-3.5 rounded-xl border border-warning-border bg-warning-bg text-warning text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
+            <div className="p-3.5 rounded-xl border border-warning bg-warning-bg text-warning text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="text-warning shrink-0" />
                 <span><strong>{expiredLockersCount} Locker(s) with Expired Seat Plans:</strong> Student library tenures have ended, but physical keys are unreturned.</span>
               </div>
-              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-warning-border bg-warning-bg text-warning hover:opacity-80 motion-safe:transition-colors cursor-pointer shrink-0">
+              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-warning bg-warning-bg text-warning hover:opacity-80 motion-safe:transition-colors cursor-pointer shrink-0">
                 View Expired Lockers
               </button>
             </div>
@@ -238,7 +248,7 @@ export function ManagerLockersManagementClient() {
         ) : viewMode === 'grid' ? (
           <ManagerLockersManagementGridView lockers={filtered} onSelectLocker={(l) => setSelectedLockerStudent(l)} onShowAssign={(l) => setShowAssign(l)} />
         ) : (
-          <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 shadow-xs overflow-hidden">
+          <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 shadow-card overflow-hidden">
             <div className="overflow-x-auto -mx-3.5 sm:mx-0 px-3.5 sm:px-0">
               <ManagerLockersManagementNativeTable rows={filtered} columns={colDefs} label={tManagerUi('lockers')} getRowKey={(row) => String(row.lockerId)} />
             </div>

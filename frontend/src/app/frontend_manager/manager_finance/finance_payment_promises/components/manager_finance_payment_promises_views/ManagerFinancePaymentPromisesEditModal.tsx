@@ -4,9 +4,8 @@ import { ManagerFinancePaymentPromisesEditDetailsView } from '@/app/frontend_man
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import { managerFinancePaymentPromiseEditSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
-import { formatPromiseInr, getPromiseMajorUnits } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
-import { AlertCircle, Calendar, CheckCircle, Edit3, Eye, IndianRupee, X } from 'lucide-react';
-import React,{ useEffect,useRef,useState } from 'react';
+import { AlertCircle, CheckCircle, Edit3, Eye, IndianRupee, X } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
 export interface ManagerFinancePaymentPromisesEditModalProps {
   promise: ManagerFinancePaymentPromisesPaymentPromiseSample | null;
@@ -38,6 +37,12 @@ export default function ManagerFinancePaymentPromisesEditModal({
   onSwitchToEdit,
 }: ManagerFinancePaymentPromisesEditModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const amountId = useId();
+  const amountErrId = useId();
+  const dateId = useId();
+  const dateErrId = useId();
+  const remarksId = useId();
   const [fieldErrors, setFieldErrors] = useState<{ amount?: string; date?: string }>({});
 
   useManagerPaymentPromisesDialogFocus(dialogRef, onClose, Boolean(promise));
@@ -74,10 +79,10 @@ export default function ManagerFinancePaymentPromisesEditModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="promise-modal-title"
+      aria-labelledby={titleId}
     >
       <div
         ref={dialogRef}
@@ -92,14 +97,14 @@ export default function ManagerFinancePaymentPromisesEditModal({
             ) : (
               <Edit3 size={18} className="text-text-primary" />
             )}
-            <h2 id="promise-modal-title" className="text-base font-bold text-text-primary">
+            <h2 id={titleId} className="text-base font-bold text-text-primary">
               {isDetails ? 'Payment Commitment Details' : 'Edit Payment Commitment'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-text-secondary hover:text-text-primary rounded-lg p-1 focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-lg p-1 hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -124,59 +129,59 @@ export default function ManagerFinancePaymentPromisesEditModal({
             </div>
 
             <div>
-              <label htmlFor="edit-promised-amount" className="text-xs font-semibold text-text-primary block mb-1">
+              <label htmlFor={amountId} className="text-xs font-semibold text-text-primary block mb-1">
                 Promised Amount (INR) *
               </label>
               <div className="relative">
                 <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
-                  id="edit-promised-amount"
+                  id={amountId}
                   name="promisedAmount"
                   type="number"
                   min="1"
                   required
                   aria-invalid={Boolean(fieldErrors.amount)}
-                  aria-describedby={fieldErrors.amount ? 'edit-amount-error' : undefined}
+                  aria-describedby={fieldErrors.amount ? amountErrId : undefined}
                   className="mgr-input pl-8 text-xs font-mono font-bold w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                   value={editAmount}
                   onChange={(e) => onEditAmountChange(e.target.value)}
                 />
               </div>
               {fieldErrors.amount && (
-                <p id="edit-amount-error" role="alert" className="text-xs text-danger mt-1 flex items-center gap-1">
+                <p id={amountErrId} role="alert" className="text-xs text-danger-text mt-1 flex items-center gap-1">
                   <AlertCircle size={11} /> {fieldErrors.amount}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="edit-expected-date" className="text-xs font-semibold text-text-primary block mb-1">
+              <label htmlFor={dateId} className="text-xs font-semibold text-text-primary block mb-1">
                 Revised Expected Payment Date *
               </label>
               <input
-                id="edit-expected-date"
+                id={dateId}
                 name="expectedDate"
                 type="date"
                 required
                 aria-invalid={Boolean(fieldErrors.date)}
-                aria-describedby={fieldErrors.date ? 'edit-date-error' : undefined}
+                aria-describedby={fieldErrors.date ? dateErrId : undefined}
                 className="mgr-input text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                 value={editDate}
                 onChange={(e) => onEditDateChange(e.target.value)}
               />
               {fieldErrors.date && (
-                <p id="edit-date-error" role="alert" className="text-xs text-danger mt-1 flex items-center gap-1">
+                <p id={dateErrId} role="alert" className="text-xs text-danger-text mt-1 flex items-center gap-1">
                   <AlertCircle size={11} /> {fieldErrors.date}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="edit-remarks" className="text-xs font-semibold text-text-primary block mb-1">
+              <label htmlFor={remarksId} className="text-xs font-semibold text-text-primary block mb-1">
                 Remarks & Student Reason <span className="font-normal text-xs text-text-secondary">(Optional)</span>
               </label>
               <textarea maxLength={1000}
-                id="edit-remarks"
+                id={remarksId}
                 name="remarks"
                 rows={2}
                 className="mgr-input text-xs resize-none w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -190,13 +195,13 @@ export default function ManagerFinancePaymentPromisesEditModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-xs motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <CheckCircle size={14} /> Save Commitment
               </button>

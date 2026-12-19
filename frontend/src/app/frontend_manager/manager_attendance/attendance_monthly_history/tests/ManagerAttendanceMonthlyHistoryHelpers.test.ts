@@ -1,0 +1,58 @@
+import { buildMonthOptionIds, getCurrentMonthId } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
+import {
+  escapeMonthlyCsvCell,
+  sanitizeCsvFilename,
+} from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryCsv';
+import { resolveMonthlyHistoryErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
+import {
+  formatMonthLabel,
+  getStudentMonthlyAttendance,
+  hasAuthoritativeMonthlySummary,
+} from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryUtilities';
+import { describe, expect, it } from 'vitest';
+
+describe('ManagerAttendanceMonthlyHistory Helpers', () => {
+  it('neutralizes CSV formula injection and sanitizes filenames', () => {
+    expect(escapeMonthlyCsvCell('=SUM(A1:A2)')).toBe('"\'=SUM(A1:A2)"');
+    expect(escapeMonthlyCsvCell('+cmd')).toBe('"\'+cmd"');
+    expect(escapeMonthlyCsvCell('normal "value"')).toBe('"normal ""value"""');
+    expect(sanitizeCsvFilename('../report:2026/11', 'fallback.csv')).toBe('_report_2026_11.csv');
+    expect(sanitizeCsvFilename('export.csv', 'fallback.csv')).toBe('export.csv');
+  });
+
+  it('builds dynamic rolling month ids and labels', () => {
+    const ref = new Date(2026, 11, 15);
+    expect(getCurrentMonthId(ref)).toBe('2026-12');
+    expect(buildMonthOptionIds(ref, 3)).toEqual(['2026-12', '2026-11', '2026-10']);
+    expect(formatMonthLabel('2026-11', 'en')).toContain('2026');
+  });
+
+  it('maps HTTP status codes to safe error keys', () => {
+    expect(resolveMonthlyHistoryErrorKey(401)).toBe('UNAUTHORIZED');
+    expect(resolveMonthlyHistoryErrorKey(403)).toBe('FORBIDDEN');
+    expect(resolveMonthlyHistoryErrorKey(404)).toBe('NOT_FOUND');
+    expect(resolveMonthlyHistoryErrorKey(429)).toBe('RATE_LIMITED');
+    expect(resolveMonthlyHistoryErrorKey(500)).toBe('SERVER_ERROR');
+    expect(resolveMonthlyHistoryErrorKey(503)).toBe('SERVER_ERROR');
+    expect(resolveMonthlyHistoryErrorKey(400, 'EXPORT_FAILED')).toBe('EXPORT_FAILED');
+  });
+
+  it('reports authoritative summary availability accurately without fake data', () => {
+    const student = {
+      id: 'mem-1',
+      smartId: 'SL-100',
+      name: 'Test Member',
+      initials: 'TM',
+      shift: 'Morning',
+      consecutiveAbsent: 2,
+      status: null,
+      inTime: '',
+      outTime: '',
+    };
+    expect(hasAuthoritativeMonthlySummary(student, '2026-12')).toBe(false);
+    const fallback = getStudentMonthlyAttendance(student, '2026-12', 'en');
+    expect(fallback.dailyLogs).toHaveLength(0);
+    expect(fallback.presentDays).toBe(0);
+    expect(fallback.totalStudyHours).toBe(0);
+  });
+});

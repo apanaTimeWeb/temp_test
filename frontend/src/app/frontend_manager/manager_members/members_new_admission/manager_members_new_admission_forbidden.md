@@ -14,7 +14,10 @@
 
 ## Contract and data traps specific to this module
 
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
+- Do not shadow `@/components/ui/*` in `contracts/host-stubs.d.ts` (keep only `@/lib/api`, `@/lib/logger`, `@/lib/display_value`, and full 7-export `@/lib/browserStorage`).
+- Do not overwrite `submitKeyRef.current` before `onSuccess` on admission retries.
+- Verified backend endpoints (4 total): `GET /new-admission/branch-context`, `GET /new-admission/options`, `GET /new-admission/coupons/validate`, `POST /new-admission` (`Idempotency-Key` required).
+- `countedBusinessFiles: 40` (>25 soft note) is cohesive to one end-to-end admission transaction workflow.
 - Do not describe mock/sample data as persisted backend data.
 - Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
 - Do not add schema fields that are not supported by the current module types, form fields or approved API contract.

@@ -252,7 +252,7 @@ export default function ManagerSettingsHelpSupportPage() {
               <div className="mgr-card p-6 sm:p-8 border border-border shadow-md">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-border">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-text-primary shrink-0 shadow-xs">
+                    <div className="w-11 h-11 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-text-primary shrink-0 shadow-sm">
                       <LifeBuoy size={22} />
                     </div>
                     <div>

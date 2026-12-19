@@ -3,19 +3,21 @@
 import {
   createManagerAlumniRecord,
   deleteManagerAlumniRecord,
-  fetchManagerAlumniActiveMembers,
   fetchManagerAlumniRecords,
 } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
 import { MANAGER_MEMBERS_ALUMNI_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.query_keys';
-import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
+import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import type { ManagerMembersAlumniTenantScope } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { logger } from '@/lib/logger';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
-/** DATA FLOW: Tenant scope -> TanStack Query v5 alumni & active-members queries -> idempotent POST mutation -> cache reconciliation. */
+export { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
+
+/** DATA FLOW: Tenant scope -> TanStack Query v5 alumni query -> idempotent POST/DELETE mutations -> cache reconciliation. */
 
 function parseArrayPayload(data: unknown): unknown[] {
   if (Array.isArray(data)) return data;
@@ -25,7 +27,21 @@ function parseArrayPayload(data: unknown): unknown[] {
   return [];
 }
 
-/** Manages live alumni records and idempotent alumni creation mutations via TanStack Query v5. */
+function toCreatePayload(row: MembersAlumniRow): Record<string, unknown> {
+  return {
+    memberId: row.memberId ?? row.id,
+    leftDate: row.leftDate,
+    duration: row.duration,
+    exam: row.exam,
+    currentStatus: row.currentStatus,
+    ...(row.designation ? { designation: row.designation } : {}),
+    ...(row.testimonial ? { testimonial: row.testimonial } : {}),
+    ...(row.depositSettlementStatus ? { depositSettlementStatus: row.depositSettlementStatus } : {}),
+    ...(typeof row.depositAmount === 'number' && row.depositAmount > 0 ? { depositAmountMinor: Math.round(row.depositAmount * 100) } : {}),
+  };
+}
+
+/** Manages live alumni records and idempotent alumni create/delete mutations via TanStack Query v5. */
 export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_alumni.errors');
   const queryClient = useQueryClient();
@@ -36,166 +52,88 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
     [scope.tenantId, scope.branchId, scope.userId],
   );
+  const recordsKey = MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope);
 
   const recordsQuery = useQuery({
-    queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope),
-    placeholderData: keepPreviousData,
+    queryKey: recordsKey,
     staleTime: 30_000,
     queryFn: async (): Promise<MembersAlumniRow[]> => {
-      const res = await fetchManagerAlumniRecords();
+      const safeMsg = tErrors('LOAD_FAILED');
+      let res: Awaited<ReturnType<typeof fetchManagerAlumniRecords>>;
+      try {
+        res = await fetchManagerAlumniRecords();
+      } catch (err) {
+        logger.warn('Alumni records query threw an error', { isErrorInstance: err instanceof Error });
+        toast.error(safeMsg, { id: 'alumni-load-error' });
+        throw new Error(safeMsg);
+      }
       if (!res.success) {
-        const msg = res.message || tErrors('LOAD_FAILED');
-        toast.error(msg, { id: 'alumni-load-error' });
-        throw new Error(msg);
+        logger.warn('Failed to fetch alumni records', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        toast.error(safeMsg, { id: 'alumni-load-error' });
+        throw new Error(safeMsg);
       }
       return parseArrayPayload(res.data) as MembersAlumniRow[];
     },
   });
 
-  const records = recordsQuery.data ?? [];
-
   const setRecords = useCallback(
     (updater: SetStateAction<MembersAlumniRow[]>) => {
-      queryClient.setQueryData<MembersAlumniRow[]>(
-        MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope),
-        (prev = []) => (typeof updater === 'function' ? updater(prev) : updater),
-      );
+      queryClient.setQueryData<MembersAlumniRow[]>(recordsKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
     },
-    [queryClient, tenantScope],
+    [queryClient, recordsKey],
   );
 
   const createMutation = useMutation({
     mutationFn: async (newRecord: MembersAlumniRow) => {
-      const key = createKeyRef.current ?? createIdempotencyKey();
-      createKeyRef.current = key;
-      const res = await createManagerAlumniRecord(
-        {
-          memberId: newRecord.memberId ?? newRecord.id,
-          leftDate: newRecord.leftDate,
-          duration: newRecord.duration,
-          exam: newRecord.exam,
-          currentStatus: newRecord.currentStatus,
-          ...(newRecord.designation ? { designation: newRecord.designation } : {}),
-          ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
-          ...(newRecord.depositSettlementStatus ? { depositSettlementStatus: newRecord.depositSettlementStatus } : {}),
-          ...(typeof newRecord.depositAmount === 'number' && newRecord.depositAmount > 0
-            ? { depositAmountMinor: Math.round(newRecord.depositAmount * 100) }
-            : {}),
-        },
-        key,
-      );
+      const key = (createKeyRef.current ??= createIdempotencyKey());
+      const res = await createManagerAlumniRecord(toCreatePayload(newRecord), key);
       if (!res.success || !res.data || typeof res.data !== 'object') {
-        throw new Error(res.message || tErrors('CREATE_FAILED'));
+        logger.warn('Failed to create alumni record', { errorCode: res.success ? 'EMPTY_DATA' : res.errorCode });
+        throw new Error(tErrors('CREATE_FAILED'));
       }
       return { ...newRecord, id: String(res.data.id ?? newRecord.id) };
     },
     onSuccess: async () => {
       createKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope) });
+      await queryClient.invalidateQueries({ queryKey: recordsKey });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error && err.message ? err.message : tErrors('CREATE_FAILED'), {
-        id: 'alumni-create-error',
-      });
-    },
+    onError: () => toast.error(tErrors('CREATE_FAILED'), { id: 'alumni-create-error' }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const key = deleteKeyRef.current ?? createIdempotencyKey();
-      deleteKeyRef.current = key;
+      const key = (deleteKeyRef.current ??= createIdempotencyKey());
       const res = await deleteManagerAlumniRecord(id, key);
       if (!res.success) {
-        throw new Error(res.message || tErrors('DELETE_FAILED'));
+        logger.warn('Failed to delete alumni record', { errorCode: res.errorCode, statusCode: res.statusCode });
+        throw new Error(tErrors('DELETE_FAILED'));
       }
       return res.data;
     },
     onSuccess: async () => {
       deleteKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope) });
+      await queryClient.invalidateQueries({ queryKey: recordsKey });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error && err.message ? err.message : tErrors('DELETE_FAILED'), {
-        id: 'alumni-delete-error',
-      });
-    },
+    onError: () => toast.error(tErrors('DELETE_FAILED'), { id: 'alumni-delete-error' }),
   });
 
-  const createAlumni = useCallback(
-    async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; record?: MembersAlumniRow; error?: string }> => {
-      createKeyRef.current = createIdempotencyKey();
-      try {
-        const created = await createMutation.mutateAsync(newRecord);
-        return { ok: true, record: created };
-      } catch (err) {
-        const msg = err instanceof Error && err.message ? err.message : tErrors('CREATE_FAILED');
-        return { ok: false, error: msg };
-      }
-    },
-    [createMutation, tErrors],
-  );
+  const createAlumni = useCallback(async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; record?: MembersAlumniRow; error?: string }> => {
+    try { return { ok: true, record: await createMutation.mutateAsync(newRecord) }; } catch { return { ok: false, error: tErrors('CREATE_FAILED') }; }
+  }, [createMutation, tErrors]);
 
-  const deleteAlumni = useCallback(
-    async (id: string): Promise<{ ok: boolean; error?: string }> => {
-      deleteKeyRef.current = createIdempotencyKey();
-      try {
-        await deleteMutation.mutateAsync(id);
-        return { ok: true };
-      } catch (err) {
-        const msg = err instanceof Error && err.message ? err.message : tErrors('DELETE_FAILED');
-        return { ok: false, error: msg };
-      }
-    },
-    [deleteMutation, tErrors],
-  );
+  const deleteAlumni = useCallback(async (id: string): Promise<{ ok: boolean; error?: string }> => {
+    try { await deleteMutation.mutateAsync(id); return { ok: true }; } catch { return { ok: false, error: tErrors('DELETE_FAILED') }; }
+  }, [deleteMutation, tErrors]);
 
   return {
-    records,
+    records: recordsQuery.data ?? [],
     setRecords,
     createAlumni,
     deleteAlumni,
     isLoading: recordsQuery.isPending,
     isError: recordsQuery.isError,
-    error: recordsQuery.error instanceof Error ? recordsQuery.error.message : null,
+    error: recordsQuery.isError ? tErrors('LOAD_FAILED') : null,
     refetch: recordsQuery.refetch,
     isMutating: createMutation.isPending || deleteMutation.isPending,
   };
-}
-
-/** Manages active student options for the Add Alumni modal via TanStack Query v5. */
-export function useManagerMembersAlumniActiveMembers(isOpen: boolean, scope: ManagerMembersAlumniTenantScope = {}) {
-  const tErrors = useTranslations('manager.manager_alumni.errors');
-  const tenantScope = useMemo(
-    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
-    [scope.tenantId, scope.branchId, scope.userId],
-  );
-
-  const membersQuery = useQuery({
-    queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.activeMembers(tenantScope),
-    enabled: isOpen,
-    staleTime: 30_000,
-    queryFn: async (): Promise<AlumniStudentOption[]> => {
-      const res = await fetchManagerAlumniActiveMembers();
-      if (!res.success || !res.data) {
-        const msg = res.message || tErrors('LOAD_FAILED');
-        toast.error(msg, { id: 'alumni-members-load-error' });
-        throw new Error(msg);
-      }
-      return parseArrayPayload(res.data).map((raw) => {
-        const r = raw as Record<string, unknown>;
-        return {
-          id: String(r.memberCode ?? r.id ?? ''),
-          memberUuid: typeof r.id === 'string' ? r.id : undefined,
-          name: String(r.name ?? 'Member'),
-          phone: String(r.phone ?? ''),
-          seat: typeof r.seat === 'string' ? r.seat : undefined,
-          securityDeposit: typeof r.securityDeposit === 'number' && r.securityDeposit > 0 ? r.securityDeposit : undefined,
-          department: typeof r.department === 'string' ? r.department : undefined,
-          status: String(r.status ?? 'Active'),
-        };
-      });
-    },
-  });
-
-  return membersQuery.data ?? [];
 }

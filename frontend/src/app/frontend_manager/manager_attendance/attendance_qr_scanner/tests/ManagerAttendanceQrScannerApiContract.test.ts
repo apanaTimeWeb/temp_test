@@ -1,9 +1,13 @@
 import {
+  buildRecentScansQueryString,
   fetchManagerQrRecentScans,
   scanManagerAttendanceQr,
+  verifyManagerAttendanceQr,
 } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api';
 import { MANAGER_ATTENDANCE_QR_SCANNER_SCENARIO_SCAN } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/mocks/scenarios/manager_attendance_qr_scanner.scenarios';
+import { QrScannerRequestError } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/api', () => ({
@@ -41,7 +45,23 @@ describe('ManagerAttendanceQrScanner API Contract', () => {
     );
   });
 
-  it('fetches recent QR scans from backend /recent endpoint with limit=100', async () => {
+  it('supports POST /verify with mandatory idempotencyKey', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: MANAGER_ATTENDANCE_QR_SCANNER_SCENARIO_SCAN,
+      message: 'OK',
+      requestId: 'req-verify-1',
+    });
+
+    const res = await verifyManagerAttendanceQr({ smartId: 'LIB-001', action: 'AUTO' }, 'idem-verify-1');
+    expect(res.success).toBe(true);
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      '/api/v1/manager/attendance/qr-scanner/verify',
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-verify-1' }),
+    );
+  });
+
+  it('fetches recent QR scans with clamped limit and branchId', async () => {
     mockedApiFetch.mockResolvedValueOnce({
       success: true,
       data: [
@@ -59,10 +79,34 @@ describe('ManagerAttendanceQrScanner API Contract', () => {
       requestId: 'req-2',
     });
 
-    const recent = await fetchManagerQrRecentScans();
-    expect(mockedApiFetch).toHaveBeenCalledWith('/api/v1/manager/attendance/qr-scanner/recent?limit=100');
+    const recent = await fetchManagerQrRecentScans({ branchId: 'br-1', limit: 500, page: 2 });
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      '/api/v1/manager/attendance/qr-scanner/recent?limit=100&branchId=br-1&page=2',
+    );
     expect(recent).toHaveLength(1);
     expect(recent[0].smartId).toBe('LIB-001');
     expect(recent[0].action).toBe('CHECK_IN');
+  });
+
+  it('normalizes thrown ApiResponseError on scan POST and recent GET', async () => {
+    mockedApiFetch.mockRejectedValueOnce(
+      new ApiResponseError('Forbidden', { statusCode: 403, errorCode: 'FORBIDDEN', requestId: 'req-403' }),
+    );
+    const scanRes = await scanManagerAttendanceQr({ smartId: 'LIB-001', action: 'CHECK_IN' }, 'idem-403');
+    expect(scanRes.success).toBe(false);
+    if (!scanRes.success) {
+      expect(scanRes.statusCode).toBe(403);
+      expect(scanRes.errorCode).toBe('FORBIDDEN');
+    }
+
+    mockedApiFetch.mockRejectedValueOnce(
+      new ApiResponseError('Boom', { statusCode: 500, errorCode: 'INTERNAL_ERROR' }),
+    );
+    await expect(fetchManagerQrRecentScans()).rejects.toBeInstanceOf(QrScannerRequestError);
+  });
+
+  it('clamps recent scans query limit cleanly', () => {
+    expect(buildRecentScansQueryString({ limit: 0 })).toBe('limit=1');
+    expect(buildRecentScansQueryString({ limit: 999 })).toBe('limit=100');
   });
 });

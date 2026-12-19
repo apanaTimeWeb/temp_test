@@ -89,7 +89,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-text-primary">Seat Available for Allocation</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-success-bg text-success border border-success-border shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success shrink-0">
               {tManagerUi('free')}
             </span>
           </div>
@@ -103,7 +103,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
         <form onSubmit={handleSubmitQuickAssign} noValidate className="p-4 rounded-xl bg-surface border border-border space-y-3.5">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">Quick Allocate Student</h4>
-            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card border border-border text-micro">
+            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card border border-border text-xs">
               <button
                 type="button"
                 onClick={() => setAllocationMode('registered')}
@@ -155,10 +155,10 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                     </div>
                     <div>
                       <p className="font-bold text-text-primary">{selectedCandidate.name}</p>
-                      <p className="text-micro text-text-secondary font-mono">{selectedCandidate.smartId} · {selectedCandidate.exam}</p>
+                      <p className="text-xs text-text-secondary font-mono">{selectedCandidate.smartId} · {selectedCandidate.exam}</p>
                     </div>
                   </div>
-                  <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success-border">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success">
                     {selectedCandidate.gender}
                   </span>
                 </div>

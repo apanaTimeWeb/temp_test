@@ -76,6 +76,8 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 - Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
 - Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
 - Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
-## Approved brand-color exception
+## Brand-color token alignment
 
-- `#25D366`, `rgba(37,211,102,0.18)`, and `rgba(37,211,102,0.6)` are retained only for WhatsApp-branded actions in this module’s CSS. This is an explicit third-party brand treatment, not a general UI palette. Do not reuse these values for non-WhatsApp UI.
+- `ManagerMembersNewAdmissionManager_new_admission.css` converted from Tailwind v4 (`145` `theme(--...)`, `33` `color-mix()`, `z-index: 2000`) to pure Tailwind v3 `var(--color-*)` tokens and `z-index: 30`.
+- All dialogs (`SuccessBanner`, `useManagerMembersNewAdmissionConfirm`) use Layer 3 (`z-30`, `bg-page/80`, `bg-overlay`) with Escape dismissal, focus restoration, and `min-h-11` targets.
+- Undefined classes (`border-destructive/40`, `bg-destructive/10`, `text-destructive`, `border-warning-border`, `border-success-border`, `bg-secondary-bg`, `shadow-xs`, `text-micro`) replaced with defined host tokens.

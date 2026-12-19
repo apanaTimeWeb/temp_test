@@ -22,12 +22,12 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
           <Armchair size={17} className="text-primary shrink-0" />
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-primary">Smart Adjacent Seat Allocation (For Friends & Groups)</h4>
-              <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary">
+              <h4 className="text-xs font-bold text-primary-text">Smart Adjacent Seat Allocation (For Friends & Groups)</h4>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary">
                 Smart Cluster
               </span>
             </div>
-            <p className="text-micro text-text-secondary">
+            <p className="text-xs text-text-secondary">
               Auto-allocate contiguous desks so friends and batchmates sit side-by-side without manual search.
             </p>
           </div>
@@ -35,7 +35,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
         <button
           type="button"
           onClick={() => onAllocateAdjacent(selectedClusterId)}
-          className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer shrink-0"
+          className="min-h-11 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer shrink-0"
           title="Allocate contiguous adjacent seats for all students in this batch"
         >
           <Users size={14} />
@@ -44,7 +44,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
-        <span className="text-micro text-text-secondary font-medium">Select Table / Zone:</span>
+        <span className="text-xs text-text-secondary font-medium">Select Table / Zone:</span>
         {MANAGER_GROUP_SEAT_CLUSTERS.map((cluster) => {
           const isSelected = selectedClusterId === cluster.id;
           const hasCapacity = cluster.seats.length >= manualRows.length;
@@ -53,14 +53,14 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
               key={cluster.id}
               type="button"
               onClick={() => onAllocateAdjacent(cluster.id)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-11 px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${
                 isSelected
-                  ? 'bg-primary-subtle border-primary text-primary font-bold'
-                  : 'bg-card border-border text-text-secondary hover:text-primary hover:border-border-hover'
+                  ? 'bg-primary-subtle border-primary text-primary-text font-bold'
+                  : 'bg-card border-border text-text-secondary hover:text-primary-text hover:border-primary'
               }`}
             >
               <span>{cluster.name.split(' (')[0]}</span>
-              <span className="text-micro opacity-75 font-mono">
+              <span className="text-xs opacity-75 font-mono">
                 ({cluster.seats[0]}–{cluster.seats[Math.min(cluster.seats.length - 1, manualRows.length - 1)]})
               </span>
               {hasCapacity && (
@@ -73,15 +73,15 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
 
       {manualRows.some((r) => r.seatPreference && r.seatPreference !== 'Any Seat') && (
         <div className="p-2 rounded-lg bg-surface border border-border flex items-center gap-2 overflow-x-auto text-xs">
-          <span className="text-micro text-text-secondary font-semibold shrink-0">Assigned Desks:</span>
+          <span className="text-xs text-text-secondary font-semibold shrink-0">Assigned Desks:</span>
           <div className="flex items-center gap-1.5 shrink-0">
             {manualRows.map((row, idx) => (
               <div
                 key={row.id}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary font-mono text-xs font-bold"
+                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary-text font-mono text-xs font-bold"
               >
                 <span>{row.seatPreference || `S-${String(idx + 1).padStart(2, '0')}`}</span>
-                <span className="text-micro font-sans font-normal opacity-80 max-w-[80px] truncate">
+                <span className="text-xs font-sans font-normal opacity-80 max-w-[80px] truncate">
                   ({row.name.trim() || `Student ${idx + 1}`})
                 </span>
                 {idx < manualRows.length - 1 && <span className="text-text-secondary font-sans font-normal ml-1">↔</span>}

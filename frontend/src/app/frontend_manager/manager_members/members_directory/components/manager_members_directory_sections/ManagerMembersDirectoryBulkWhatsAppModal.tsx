@@ -89,7 +89,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-base"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-base"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bulk-members-whatsapp-title"
@@ -97,18 +97,18 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+        className="relative w-full max-w-2xl bg-overlay border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success text-on-primary flex items-center justify-center shadow-sm">
-              <MessageSquare size={20} />
+            <div className="w-10 h-10 rounded-xl bg-success text-on-success flex items-center justify-center shadow-sm">
+              <MessageSquare size={20} aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 id="bulk-members-whatsapp-title" className="text-base font-bold text-text-primary">Bulk WhatsApp Dispatch Queue</h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-primary">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-success">
                   {members.length} Members in Queue
                 </span>
               </div>
@@ -137,9 +137,12 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                 {openedCount} of {totalCount} Messages Opened ({progressPct}%)
               </span>
             </div>
-            <div className="w-32 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border">
-              <div className={`bg-success h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`} />
-            </div>
+            <progress
+              value={openedCount}
+              max={totalCount}
+              aria-label={`WhatsApp queue progress: ${progressPct}%`}
+              className="md-wa-progress"
+            />
           </div>
 
           {/* Preset Template Buttons */}
@@ -199,15 +202,15 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
 
                   <div>
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-on-primary shadow-sm">
-                        <CheckCircle2 size={13} />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-on-success shadow-sm">
+                        <CheckCircle2 size={13} aria-hidden="true" />
                         <span>Opened</span>
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleSendSingle(m)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
                       >
                         <Send size={12} />
                         <span>Send WhatsApp</span>
@@ -239,7 +242,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                   onComplete();
                   toast.success(`Cleared selection of ${count} members.`, { id: 'manager-members-bulk-wa-clear' });
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Clear Selection
               </button>

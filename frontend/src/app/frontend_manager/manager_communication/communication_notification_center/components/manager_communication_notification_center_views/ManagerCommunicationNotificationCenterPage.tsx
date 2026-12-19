@@ -1,28 +1,41 @@
 'use client';
+// RESPONSIBILITY: Top-level notification center workspace with localized tabs, flyer modal, and error boundaries.
 
-import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import { ManagerCommunicationNotificationCenterNotificationDraftForm } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterNotificationDraftForm';
 import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerModal';
 import { ManagerCommunicationNotificationCenterMyNotificationsSection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterMyNotificationsSection';
 import { ManagerCommunicationNotificationCenterNotificationHistorySection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterNotificationHistorySection';
+import { ManagerCommunicationNotificationCenterSectionErrorBoundary } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterSectionErrorBoundary';
+import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import type { ManagerCommunicationNotificationCenterMainProps } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterMainTypes';
-import { Bell,History,Printer,Send } from 'lucide-react';
+import { Bell, History, Printer, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+
+type ActiveTabId = 'my_notifications' | 'member_notifications' | 'notification_history';
 
 export default function ManagerCommunicationNotificationCenterPage({
   view,
   id,
 }: ManagerCommunicationNotificationCenterMainProps) {
-  const tManagerUi = useTranslations('manager.manager_notification_center.ui');
-  const [activeTab, setActiveTab] = useState('My Notifications');
+  const tUi = useTranslations('manager.manager_notification_center.ui');
+  const tErrors = useTranslations('manager.manager_notification_center.errors');
+  const [activeTab, setActiveTab] = useState<ActiveTabId>('my_notifications');
   const [isFlyerModalOpen, setIsFlyerModalOpen] = useState(false);
   const { unreadCount } = useManagerMyNotificationsData();
 
-  const TABS = [
+  const tabs: Array<{
+    id: ActiveTabId;
+    labelKey: string;
+    icon: typeof Bell;
+    badge: string;
+    activeClass: string;
+    activeIcon: string;
+    badgeActiveClass: string;
+  }> = [
     {
-      name: 'My Notifications',
+      id: 'my_notifications',
       labelKey: 'tab_my_notifications',
       icon: Bell,
       badge: String(unreadCount),
@@ -31,21 +44,21 @@ export default function ManagerCommunicationNotificationCenterPage({
       badgeActiveClass: 'mnc-tab-badge--indigo',
     },
     {
-      name: 'Member Notifications',
+      id: 'member_notifications',
       labelKey: 'tab_member_notifications',
       icon: Send,
-      badge: 'Compose',
+      badge: tUi('tab_badge_compose'),
       activeClass: 'mnc-tab--emerald',
-      activeIcon: 'text-success',
+      activeIcon: 'text-success-text',
       badgeActiveClass: 'mnc-tab-badge--emerald',
     },
     {
-      name: 'Notification History',
+      id: 'notification_history',
       labelKey: 'tab_notification_history',
       icon: History,
-      badge: 'Logs',
+      badge: tUi('tab_badge_logs'),
       activeClass: 'mnc-tab--cyan',
-      activeIcon: 'text-info',
+      activeIcon: 'text-info-text',
       badgeActiveClass: 'mnc-tab-badge--cyan',
     },
   ];
@@ -56,87 +69,94 @@ export default function ManagerCommunicationNotificationCenterPage({
       data-route-view={view}
       data-route-id={id}
     >
-      {/* Clean Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-primary-subtle border border-border text-text-primary flex items-center justify-center shrink-0">
-              <Bell size={20} />
+            <span className="w-9 h-9 rounded-xl bg-surface border border-border text-text-primary flex items-center justify-center shrink-0">
+              <Bell size={20} aria-hidden="true" />
             </span>
-            <span>{tManagerUi('notification_center')}</span>
+            <span>{tUi('notification_center')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            {tManagerUi('review_notification_history_and_compose_alerts')}
+            {tUi('review_notification_history_and_compose_alerts')}
           </p>
         </div>
 
-        {/* Quick A4 Noticeboard Flyer Generator Button */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setIsFlyerModalOpen(true)}
-            className="mgr-btn-primary inline-flex items-center gap-2 text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl shadow-sm cursor-pointer"
-            title="Open printable A4 noticeboard flyer generator"
+            className="mgr-btn-primary text-xs sm:text-sm shadow-card"
+            title={tUi('open_flyer_generator_title')}
           >
-            <Printer size={15} />
-            <span>Print Noticeboard Flyer (A4 नोटिस)</span>
+            <Printer size={15} aria-hidden="true" />
+            <span>{tUi('print_noticeboard_flyer_btn')}</span>
           </button>
         </div>
       </div>
 
-      {/* Top Horizontal Segmented Control with Interactive Colorful Active State */}
-      <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none border-b border-border">
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.name;
+      <div
+        role="tablist"
+        aria-label={tUi('notification_center')}
+        className="flex items-center gap-2.5 overflow-x-auto pb-2 border-b border-border"
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
           return (
             <button
-              key={tab.name}
+              key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.name)}
-              aria-pressed={isActive}
-              className={`group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className={`group inline-flex min-h-11 items-center gap-2.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap motion-safe:transition-colors cursor-pointer border ${
                 isActive
                   ? `${tab.activeClass} font-bold`
-                  : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-card hover:border-border-focus'
+                  : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border-focus'
               }`}
             >
               <tab.icon
                 size={16}
-                className={isActive ? tab.activeIcon : 'text-text-secondary group-hover:text-text-primary motion-safe:transition-colors'}
+                aria-hidden="true"
+                className={
+                  isActive
+                    ? tab.activeIcon
+                    : 'text-text-secondary group-hover:text-text-primary motion-safe:transition-colors'
+                }
               />
-              <span>{tManagerUi(tab.labelKey)}</span>
-              {tab.badge && (
-                <span
-                  className={`text-micro font-bold px-1.5 py-0.5 rounded-full border motion-safe:transition-colors ${
-                    isActive
-                      ? tab.badgeActiveClass
-                      : 'bg-surface border-border text-text-secondary group-hover:text-text-primary'
-                  }`}
-                >
-                  {tab.badge}
-                </span>
-              )}
+              <span>{tUi(tab.labelKey)}</span>
+              <span
+                className={`text-xs font-bold px-2 py-0.5 rounded-full border motion-safe:transition-colors ${
+                  isActive
+                    ? tab.badgeActiveClass
+                    : 'bg-surface border-border text-text-secondary group-hover:text-text-primary'
+                }`}
+              >
+                {tab.badge}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* Main Full-Width Card */}
-      <div className="mgr-card p-4 sm:p-6 min-h-96 w-full shadow-sm border border-border">
-        {activeTab === 'My Notifications' && (
-          <ManagerCommunicationNotificationCenterMyNotificationsSection />
-        )}
-
-        {activeTab === 'Member Notifications' && (
-          <ManagerCommunicationNotificationCenterNotificationDraftForm />
-        )}
-
-        {activeTab === 'Notification History' && (
-          <ManagerCommunicationNotificationCenterNotificationHistorySection />
-        )}
+      <div className="mgr-card p-4 sm:p-6 min-h-96 w-full shadow-card border border-border">
+        <ManagerCommunicationNotificationCenterSectionErrorBoundary
+          key={activeTab}
+          fallbackTitle={tErrors('MODULE_ERROR')}
+          retryLabel={tErrors('RETRY')}
+        >
+          {activeTab === 'my_notifications' && (
+            <ManagerCommunicationNotificationCenterMyNotificationsSection />
+          )}
+          {activeTab === 'member_notifications' && (
+            <ManagerCommunicationNotificationCenterNotificationDraftForm />
+          )}
+          {activeTab === 'notification_history' && (
+            <ManagerCommunicationNotificationCenterNotificationHistorySection />
+          )}
+        </ManagerCommunicationNotificationCenterSectionErrorBoundary>
       </div>
 
-      {/* Printable A4 Noticeboard Flyer Modal */}
       <ManagerCommunicationNotificationCenterFlyerModal
         isOpen={isFlyerModalOpen}
         onClose={() => setIsFlyerModalOpen(false)}

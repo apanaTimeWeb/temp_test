@@ -5,10 +5,9 @@ import { useTranslations } from 'next-intl';
 
 import { useManagerNewAdmissionFormatting } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionFormatting';
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { MANAGER_MEMBERS_NEW_ADMISSION_ROUTES } from '@/app/frontend_manager/manager_members/members_new_admission/config/manager_members_new_admission.url_config';
 import type { ManagerMembersNewAdmissionAdmissionSummaryProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 export type { ManagerMembersNewAdmissionAdmissionSummaryProps };
 
@@ -48,11 +47,11 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
               <div className="mgr-summary-divider" />
               {breakdown && breakdown.length > 0 ? (
                 <div className="space-y-1.5 py-1">
-                  <p className="text-micro font-bold uppercase tracking-wider text-text-secondary">Itemized Invoice</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">Itemized Invoice</p>
                   {breakdown.map((item) => (
                     <div key={`${item.label}-${item.amount}`} className="flex items-center justify-between text-xs">
                       <span className="text-text-secondary">{item.label}</span>
-                      <span className={item.isNegative ? 'mgr-text-warning font-semibold' : 'font-semibold text-primary'}>
+                      <span className={item.isNegative ? 'mgr-text-warning font-semibold' : 'font-semibold text-primary-text'}>
                         {item.isNegative ? '− ' : ''}{formatCurrency(item.amount * 100, currency)}
                       </span>
                     </div>
@@ -72,7 +71,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
                   <span className="mgr-summary-label">{tManagerUi('balance_due')}</span>
                   <div className="flex items-center gap-1.5">
                     <span className="mgr-text-danger">{formatCurrency(balanceMinor, currency)}</span>
-                    <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-warning-bg text-warning border border-warning-border">
+                    <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-warning-bg text-warning-text border border-warning">
                       Auto Promise
                     </span>
                   </div>
@@ -88,12 +87,12 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
               disabled={isSubmitting}
               title={!canSubmit ? 'Click to validate required fields (Name, Phone, Gender, Shift, Seat, Plan, Amount)' : undefined}
               aria-label={isSubmitting ? 'Confirming Admission' : 'Confirm Admission'}
-              className={`mgr-btn-primary mgr-btn-full flex items-center justify-center gap-2${isSubmitting ? ' cursor-not-allowed opacity-50' : ''}`}
+              className={`mgr-btn-primary mgr-btn-full min-h-11 flex items-center justify-center gap-2${isSubmitting ? ' cursor-not-allowed opacity-50' : ''}`}
             >
-              {isSubmitting ? <ButtonLoader icon="user-check" /> : <CheckCircle size={18} strokeWidth={2} />}
+              {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle size={18} strokeWidth={2} />}
               {isSubmitting ? tManagerUi('confirming') : tManagerUi('confirm_admission')}
             </button>
-            <Link href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.LIST} className="mgr-btn-ghost mgr-btn-full">{tManagerUi('cancel')}</Link>
+            <Link href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.LIST} className="mgr-btn-ghost mgr-btn-full min-h-11 flex items-center justify-center">{tManagerUi('cancel')}</Link>
           </div>
         </div>
       </div>

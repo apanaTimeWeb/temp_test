@@ -1,8 +1,9 @@
 'use client';
-
+// RESPONSIBILITY: Auto-expense ledger posting toggle and fund source picker for maintenance orders.
 import { formatMaintenanceInrRupees } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
+import { useTranslations } from 'next-intl';
 
-interface ManagerAssetsMaintenanceAutoExpenseCardProps {
+interface Props {
   costValue: number;
   autoPostToExpenses: boolean;
   setAutoPostToExpenses: (checked: boolean) => void;
@@ -11,51 +12,48 @@ interface ManagerAssetsMaintenanceAutoExpenseCardProps {
 }
 
 export function ManagerAssetsMaintenanceAutoExpenseCard({
-  costValue,
-  autoPostToExpenses,
-  setAutoPostToExpenses,
-  expensePaymentSource,
-  setExpensePaymentSource,
-}: ManagerAssetsMaintenanceAutoExpenseCardProps) {
+  costValue, autoPostToExpenses, setAutoPostToExpenses, expensePaymentSource, setExpensePaymentSource,
+}: Props) {
+  const tUi = useTranslations('manager.manager_assets_maintenance.ui');
   if (costValue <= 0) return null;
 
   return (
     <div className="p-3 rounded-xl border border-success bg-success-bg space-y-2">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-success-text flex items-center gap-2 cursor-pointer">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-xs font-bold text-success-text flex items-center gap-2 cursor-pointer min-h-11">
           <input
             type="checkbox"
             checked={autoPostToExpenses}
             onChange={(e) => setAutoPostToExpenses(e.target.checked)}
-            className="rounded border-border text-success-text focus:ring-focus-ring w-4 h-4 cursor-pointer"
+            className="rounded border-border text-success-text focus:ring-border-focus w-4 h-4 cursor-pointer"
           />
-          <span>Auto-Post to Operating Expenses</span>
+          <span>{tUi('auto_post_expenses_title')}</span>
         </label>
         <span className="text-xs text-success-text font-mono font-bold">{formatMaintenanceInrRupees(costValue)}</span>
       </div>
-      <p className="text-micro text-success-text opacity-80 leading-relaxed pl-6">
-        Automatically logs a &quot;Maintenance&quot; expense voucher into Operating Expenses so repair costs are never omitted from accounts ledger.
-      </p>
+      <p className="text-xs text-success-text leading-relaxed pl-6">{tUi('auto_post_expenses_desc')}</p>
       {autoPostToExpenses && (
         <div className="pl-6 pt-1 flex items-center gap-2 text-xs flex-wrap">
-          <span className="text-micro text-text-secondary font-medium">Expense Fund Source:</span>
+          <span className="text-text-secondary font-medium">{tUi('expense_fund_source')}</span>
           <button
             type="button"
+            aria-pressed={expensePaymentSource === 'petty_cash'}
             onClick={() => setExpensePaymentSource('petty_cash')}
-            className={`px-2.5 py-1 rounded-lg text-micro font-semibold border motion-safe:transition-all cursor-pointer ${
-              expensePaymentSource === 'petty_cash' ? 'bg-success-bg text-success-text border-success shadow-xs' : 'bg-card text-text-secondary border-border'
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+              expensePaymentSource === 'petty_cash' ? 'bg-success text-on-success border-success' : 'bg-card text-text-secondary border-border'
             }`}
           >
-            Petty Cash Float
+            {tUi('petty_cash_float')}
           </button>
           <button
             type="button"
+            aria-pressed={expensePaymentSource === 'bank_direct'}
             onClick={() => setExpensePaymentSource('bank_direct')}
-            className={`px-2.5 py-1 rounded-lg text-micro font-semibold border motion-safe:transition-all cursor-pointer ${
-              expensePaymentSource === 'bank_direct' ? 'bg-info-bg text-info-text border-info shadow-xs' : 'bg-card text-text-secondary border-border'
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+              expensePaymentSource === 'bank_direct' ? 'bg-info text-on-info border-info' : 'bg-card text-text-secondary border-border'
             }`}
           >
-            Bank / Owner Direct
+            {tUi('bank_owner_direct')}
           </button>
         </div>
       )}

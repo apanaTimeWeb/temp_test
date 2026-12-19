@@ -1,20 +1,28 @@
 'use client';
+// RESPONSIBILITY: Responsive assets table (desktop sticky thead table + mobile card stack) with sorting and pagination.
 
 import { ManagerAssetsRegisterEmptyState } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_empty_states/ManagerAssetsRegisterEmptyState';
 import { ManagerAssetsRegisterTablePagination } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterTablePagination';
 import { ManagerAssetsRegisterTableRow } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterTableRow';
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
-import { ArrowDown, ArrowUp, ArrowUpDown, Package } from 'lucide-react';
+import type {
+  ManagerAssetsRegisterAsset,
+  ManagerAssetsRegisterSortField,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import { displayValue } from '@/lib/display_value';
+import {
+  Archive,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CheckCircle2,
+  Eye,
+  Package,
+  Trash2,
+  Wrench,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export type AssetSortField =
-  | 'name'
-  | 'category'
-  | 'purchaseDate'
-  | 'purchaseValue'
-  | 'currentValue'
-  | 'location'
-  | 'status';
+export type AssetSortField = ManagerAssetsRegisterSortField;
 
 interface ManagerAssetsRegisterTableProps {
   paginated: ManagerAssetsRegisterAsset[];
@@ -30,6 +38,7 @@ interface ManagerAssetsRegisterTableProps {
   onViewDetails?: (asset: ManagerAssetsRegisterAsset) => void;
   onToggleStatus?: (asset: ManagerAssetsRegisterAsset) => void;
   onDeleteAsset?: (id: number) => void;
+  isBusy?: boolean;
   page: number;
   pageSize: number;
   pageCount: number;
@@ -51,13 +60,14 @@ export function ManagerAssetsRegisterTable({
   onViewDetails,
   onToggleStatus,
   onDeleteAsset,
+  isBusy = false,
   page,
   pageSize,
   pageCount,
   onPageChange,
   onPageSizeChange,
 }: ManagerAssetsRegisterTableProps) {
-  const tManagerUi = useTranslations('manager.manager_assets.ui');
+  const tUi = useTranslations('manager.manager_assets_register.ui');
   const effectivePage = Math.min(page, Math.max(0, pageCount - 1));
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
@@ -65,9 +75,10 @@ export function ManagerAssetsRegisterTable({
   const renderSortableHeader = (
     field: AssetSortField,
     label: string,
-    align: 'left' | 'right' = 'left'
+    align: 'left' | 'right' = 'left',
   ) => {
     const isActive = sortField === field;
+    const nextDir = isActive && sortDirection === 'asc' ? 'descending' : 'ascending';
     return (
       <th
         scope="col"
@@ -78,24 +89,23 @@ export function ManagerAssetsRegisterTable({
           type="button"
           onClick={() => onToggleSort(field)}
           aria-pressed={isActive}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer ${
             align === 'right' ? 'ml-auto' : ''
           }`}
-          aria-label={`${label}, sort ${
-            isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'
-          }`}
+          aria-label={tUi('sort_aria', { label, direction: nextDir })}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} strokeWidth={2} className="text-text-primary shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} strokeWidth={2} className="text-text-primary shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown
               size={14}
-              className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0"
+              strokeWidth={2}
+              className="text-text-secondary opacity-50 group-hover:opacity-100 motion-safe:transition-opacity shrink-0"
               aria-hidden="true"
             />
           )}
@@ -105,19 +115,116 @@ export function ManagerAssetsRegisterTable({
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-      <div className="w-full overflow-x-auto">
+    <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+      {/* Mobile card stack */}
+      <div className="md:hidden divide-y divide-border">
+        {filteredCount === 0 ? (
+          <div className="p-6">
+            <ManagerAssetsRegisterEmptyState>
+              <Package size={32} strokeWidth={1.75} className="text-text-secondary" aria-hidden="true" />
+              <p className="text-xs font-medium text-text-secondary">
+                {searchQuery ? tUi('empty_filtered') : tUi('empty_default')}
+              </p>
+            </ManagerAssetsRegisterEmptyState>
+          </div>
+        ) : (
+          paginated.map((a) => (
+            <div key={a.id} className="p-4 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-text-primary truncate">{displayValue(a.name)}</p>
+                  <p className="text-xs text-text-secondary">
+                    {categoryLabel(a.category)} · {displayValue(a.location)}
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
+                    a.status === 'active'
+                      ? 'bg-success-bg text-success-text border border-success'
+                      : a.status === 'maintenance'
+                        ? 'bg-warning-bg text-warning-text border border-warning'
+                        : 'bg-surface-highlight text-text-secondary border border-border'
+                  }`}
+                >
+                  {a.status === 'active' ? (
+                    <CheckCircle2 size={12} strokeWidth={2} aria-hidden="true" />
+                  ) : a.status === 'maintenance' ? (
+                    <Wrench size={12} strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <Archive size={12} strokeWidth={2} aria-hidden="true" />
+                  )}
+                  <span>{statusLabel(a.status)}</span>
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs text-text-secondary">
+                <span>{displayValue(a.purchaseDate)}</span>
+                <span className="font-mono font-semibold text-success-text">
+                  {formatCurrency(a.purchaseValue)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                {onViewDetails && (
+                  <button
+                    type="button"
+                    onClick={() => onViewDetails(a)}
+                    className="inline-flex min-h-11 items-center gap-1 px-3 rounded-lg border border-border text-xs font-semibold text-info-text"
+                    aria-label={tUi('view_details_aria', { name: a.name })}
+                  >
+                    <Eye size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>{tUi('action_view')}</span>
+                  </button>
+                )}
+                {onToggleStatus && a.status !== 'disposed' && (
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => onToggleStatus(a)}
+                    className="inline-flex min-h-11 items-center gap-1 px-3 rounded-lg border border-border text-xs font-semibold text-warning-text disabled:opacity-50"
+                  >
+                    {a.status === 'active' ? (
+                      <>
+                        <Wrench size={14} strokeWidth={2} aria-hidden="true" />
+                        <span>{tUi('action_service')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
+                        <span>{tUi('action_restore')}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+                {onDeleteAsset && (
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => onDeleteAsset(a.id)}
+                    className="inline-flex min-h-11 items-center gap-1 px-3 rounded-lg border border-danger text-xs font-semibold text-danger-text disabled:opacity-50"
+                    aria-label={tUi('delete_aria', { name: a.name })}
+                  >
+                    <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>{tUi('action_delete')}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden md:block w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
-          <thead className="whitespace-nowrap">
-            <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
-              {renderSortableHeader('name', tManagerUi('asset_name'), 'left')}
-              {renderSortableHeader('category', tManagerUi('category'), 'left')}
-              {renderSortableHeader('purchaseDate', tManagerUi('purchase_date'), 'left')}
-              {renderSortableHeader('purchaseValue', tManagerUi('purchase_value_inr'), 'right')}
-              {renderSortableHeader('location', tManagerUi('location'), 'left')}
-              {renderSortableHeader('status', tManagerUi('status'), 'left')}
+          <thead className="sticky top-0 z-10 whitespace-nowrap bg-surface-highlight">
+            <tr className="border-b border-border text-xs uppercase text-text-secondary font-semibold">
+              {renderSortableHeader('name', tUi('col_asset_name'), 'left')}
+              {renderSortableHeader('category', tUi('col_category'), 'left')}
+              {renderSortableHeader('purchaseDate', tUi('col_purchase_date'), 'left')}
+              {renderSortableHeader('purchaseValue', tUi('col_purchase_value'), 'right')}
+              {renderSortableHeader('location', tUi('col_location'), 'left')}
+              {renderSortableHeader('status', tUi('col_status'), 'left')}
               <th scope="col" className="text-right py-3 px-4">
-                {tManagerUi('action') || 'Action'}
+                {tUi('col_action')}
               </th>
             </tr>
           </thead>
@@ -125,12 +232,10 @@ export function ManagerAssetsRegisterTable({
             {filteredCount === 0 ? (
               <tr>
                 <td colSpan={7} className="p-8 text-center">
-                  <ManagerAssetsRegisterEmptyState className="fin-empty-state">
-                    <div className="fin-empty-state__icon flex justify-center py-2">
-                      <Package size={36} className="text-text-secondary" aria-hidden="true" />
-                    </div>
-                    <p className="fin-empty-state__title">
-                      {searchQuery ? 'No assets matching your search query.' : tManagerUi('no_assets_found')}
+                  <ManagerAssetsRegisterEmptyState>
+                    <Package size={36} strokeWidth={1.75} className="text-text-secondary" aria-hidden="true" />
+                    <p className="text-xs font-medium text-text-secondary">
+                      {searchQuery ? tUi('empty_filtered') : tUi('empty_default')}
                     </p>
                   </ManagerAssetsRegisterEmptyState>
                 </td>
@@ -146,6 +251,7 @@ export function ManagerAssetsRegisterTable({
                   onViewDetails={onViewDetails}
                   onToggleStatus={onToggleStatus}
                   onDeleteAsset={onDeleteAsset}
+                  isBusy={isBusy}
                 />
               ))
             )}
@@ -153,7 +259,6 @@ export function ManagerAssetsRegisterTable({
         </table>
       </div>
 
-      {/* Pagination Footer */}
       <ManagerAssetsRegisterTablePagination
         totalRows={totalRows}
         startItem={startItem}

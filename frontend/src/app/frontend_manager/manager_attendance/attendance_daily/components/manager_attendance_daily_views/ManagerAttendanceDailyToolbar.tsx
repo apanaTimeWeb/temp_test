@@ -1,6 +1,11 @@
 'use client';
+// RESPONSIBILITY: Date navigator, debounced search, shift filter, status badges, and CSV export trigger.
 
-import { Calendar,Download,Search,X } from 'lucide-react';
+import {
+  DAILY_SHIFT_KEYS,
+  MANAGER_ATTENDANCE_DAILY_LIMITS,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
+import { Calendar, Download, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerAttendanceDailyToolbarProps {
@@ -18,7 +23,6 @@ interface ManagerAttendanceDailyToolbarProps {
   startItem: number;
   endItem: number;
   totalRows: number;
-  dateLabel: string;
   onExportCsv: () => void;
   onResetPage: () => void;
 }
@@ -38,25 +42,34 @@ export function ManagerAttendanceDailyToolbar({
   startItem,
   endItem,
   totalRows,
-  dateLabel,
   onExportCsv,
   onResetPage,
 }: ManagerAttendanceDailyToolbarProps) {
-  const tManagerUi = useTranslations('manager.manager_attendance.ui');
+  const tUi = useTranslations('manager.manager_attendance.ui');
+
+  const shiftLabel = (id: string) => {
+    const map: Record<string, string> = {
+      All: tUi('all'),
+      Morning: tUi('morning'),
+      Afternoon: tUi('afternoon'),
+      Evening: tUi('evening'),
+      Night: tUi('night'),
+      'Full Day': tUi('full_day'),
+    };
+    return map[id] ?? id;
+  };
 
   return (
     <>
-      {/* ── Specific Date Navigator Bar ── */}
-      <div className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Calendar size={16} className="text-primary shrink-0" />
+          <Calendar size={16} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
           <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-            Register Roll Date:
+            {tUi('roll_date_label')}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Quick Date Selectors: Today | Yesterday */}
           <div className="inline-flex bg-surface-highlight p-1 rounded-xl border border-border">
             <button
               type="button"
@@ -64,13 +77,13 @@ export function ManagerAttendanceDailyToolbar({
                 setDate(todayStr);
                 onResetPage();
               }}
-              className={`min-h-8 px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all ${
+              className={`min-h-11 px-3 py-1.5 text-xs font-medium rounded-lg motion-safe:transition-colors cursor-pointer ${
                 date === todayStr
-                  ? 'bg-primary text-on-primary font-semibold shadow-sm'
-                  : 'text-text-secondary hover:text-primary'
+                  ? 'bg-primary text-on-primary font-semibold shadow-card'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              Today
+              {tUi('date_today')}
             </button>
             <button
               type="button"
@@ -78,45 +91,49 @@ export function ManagerAttendanceDailyToolbar({
                 setDate(yesterdayStr);
                 onResetPage();
               }}
-              className={`min-h-8 px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all ${
+              className={`min-h-11 px-3 py-1.5 text-xs font-medium rounded-lg motion-safe:transition-colors cursor-pointer ${
                 date === yesterdayStr
-                  ? 'bg-primary text-on-primary font-semibold shadow-sm'
-                  : 'text-text-secondary hover:text-primary'
+                  ? 'bg-primary text-on-primary font-semibold shadow-card'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              Yesterday
+              {tUi('date_yesterday')}
             </button>
           </div>
 
-          {/* Date Picker Input */}
           <div className="flex items-center gap-1.5 bg-surface-highlight p-1 rounded-xl border border-border">
             <input
-              id="rbg4-managerengagementattendancepage-103"
+              id="daily-attendance-date-picker"
               type="date"
-              className="px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-semibold text-primary outline-none focus:border-primary cursor-pointer"
+              className="min-h-11 px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-semibold text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
               value={date}
               onChange={(e) => {
                 setDate(e.target.value);
                 onResetPage();
               }}
-              aria-label={tManagerUi('date')}
+              aria-label={tUi('date')}
             />
           </div>
         </div>
       </div>
 
-      {/* ── Filters & Search Toolbar ── */}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
-            {/* Search */}
             <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-              <input maxLength={100}
+              <Search
+                size={16}
+                strokeWidth={2}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                maxLength={MANAGER_ATTENDANCE_DAILY_LIMITS.SEARCH_MAX}
                 id="daily-att-search"
                 type="text"
-                placeholder="Search student name or smart ID..."
-                className="w-full pl-9 pr-8 py-1.5 bg-surface-highlight border border-border rounded-lg text-xs text-primary outline-none focus:border-primary focus:bg-card"
+                placeholder={tUi('search_placeholder')}
+                aria-label={tUi('search_aria')}
+                className="w-full min-h-11 pl-9 pr-11 py-1.5 bg-surface-highlight border border-border rounded-lg text-xs text-text-primary outline-none focus:ring-2 focus:ring-border-focus focus:bg-card"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -130,64 +147,58 @@ export function ManagerAttendanceDailyToolbar({
                     setSearchQuery('');
                     onResetPage();
                   }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary cursor-pointer p-0.5"
-                  title="Clear search"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer"
+                  aria-label={tUi('clear_search')}
                 >
-                  <X size={13} />
+                  <X size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            {/* Shift Selector */}
-            <div className="flex items-center gap-1.5">
-              <select
-                id="rbg4-managerengagementattendancepage-108"
-                className="min-h-9 py-1 px-3 bg-input border border-border rounded-lg text-xs font-medium text-primary outline-none focus:border-primary focus:bg-card cursor-pointer"
-                value={shift}
-                onChange={(e) => {
-                  setShift(e.target.value);
-                  onResetPage();
-                }}
-              >
-                <option value="All">{tManagerUi('all')}</option>
-                <option value="Morning">{tManagerUi('morning')}</option>
-                <option value="Afternoon">{tManagerUi('afternoon')}</option>
-                <option value="Evening">{tManagerUi('evening')}</option>
-                <option value="Night">Night</option>
-                <option value="Full Day">Full Day</option>
-              </select>
-            </div>
+            <select
+              id="daily-attendance-shift-filter"
+              aria-label={tUi('shift_filter_aria')}
+              className="min-h-11 py-1.5 px-3 bg-input border border-border rounded-lg text-xs font-medium text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
+              value={shift}
+              onChange={(e) => {
+                setShift(e.target.value);
+                onResetPage();
+              }}
+            >
+              {DAILY_SHIFT_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {shiftLabel(key)}
+                </option>
+              ))}
+            </select>
 
-            {/* Status Counter Badges */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="px-2 py-0.5 rounded-full font-bold bg-success-bg text-success border border-border">
-                {present} {tManagerUi('present')}
+              <span className="px-2 py-0.5 rounded-full font-bold bg-success-bg text-success-text border border-success">
+                {present} {tUi('present')}
               </span>
-              <span className="px-2 py-0.5 rounded-full font-bold bg-danger-bg text-danger border border-border">
-                {absent} {tManagerUi('absent')}
+              <span className="px-2 py-0.5 rounded-full font-bold bg-danger-bg text-danger-text border border-danger">
+                {absent} {tUi('absent')}
               </span>
-              <span className="px-2 py-0.5 rounded-full font-bold bg-warning-bg text-warning border border-border">
-                {late} {tManagerUi('late')}
+              <span className="px-2 py-0.5 rounded-full font-bold bg-warning-bg text-warning-text border border-warning">
+                {late} {tUi('late')}
               </span>
               <span className="text-xs font-semibold text-text-secondary px-1 shrink-0">
-                Showing {startItem}–{endItem} of {totalRows} students
+                {tUi('showing_students', { start: startItem, end: endItem, total: totalRows })}
               </span>
             </div>
           </div>
 
-          {/* Export CSV Button */}
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:border-primary hover:bg-surface-hover motion-safe:transition-all shadow-2xs shrink-0 cursor-pointer active:scale-95"
-            title="Export Attendance Register as CSV"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0 cursor-pointer"
+            title={tUi('export_csv_title')}
           >
-            <Download size={13} />
-            <span>Export CSV</span>
+            <Download size={16} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('export_csv')}</span>
           </button>
         </div>
       </div>
     </>
   );
 }
-

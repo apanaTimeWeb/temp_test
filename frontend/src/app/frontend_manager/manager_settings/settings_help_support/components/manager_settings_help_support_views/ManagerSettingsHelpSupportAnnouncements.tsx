@@ -106,7 +106,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
                     <span>{resolveText(ann.tagKey)}</span>
                   </span>
                   {idx === 0 && (
-                    <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
+                    <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
                       Latest
                     </span>
                   )}

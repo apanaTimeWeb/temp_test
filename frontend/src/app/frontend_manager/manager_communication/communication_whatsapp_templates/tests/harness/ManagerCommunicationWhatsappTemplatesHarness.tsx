@@ -9,11 +9,17 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
-export function ManagerCommunicationWhatsappTemplatesHarness({ children }: { children: ReactNode }) {
+export function ManagerCommunicationWhatsappTemplatesHarness({
+  children,
+  locale = 'en',
+}: {
+  children: ReactNode;
+  locale?: 'en' | 'hi';
+}) {
   const [queryClient] = useState(() => createTestQueryClient());
   return (
     <QueryClientProvider client={queryClient}>
-      <NextIntlClientProvider locale="en" messages={whatsappTemplatesTestMessages}>
+      <NextIntlClientProvider locale={locale} messages={whatsappTemplatesTestMessages[locale]}>
         {children}
       </NextIntlClientProvider>
     </QueryClientProvider>

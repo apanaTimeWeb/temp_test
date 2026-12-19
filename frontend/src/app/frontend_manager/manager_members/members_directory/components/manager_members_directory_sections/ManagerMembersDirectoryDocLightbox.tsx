@@ -29,11 +29,11 @@ export function ManagerMembersDirectoryDocLightbox({
     <>
       {isZoomed && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center bg-overlay-backdrop p-4"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
           onClick={() => setIsZoomed(false)}
         >
           <div
-            className="relative max-w-md w-full p-2 bg-card rounded-2xl border border-border shadow-2xl text-center space-y-3"
+            className="relative max-w-md w-full p-2 bg-overlay rounded-2xl border border-border shadow-2xl text-center space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative w-full h-80 overflow-hidden rounded-xl bg-primary-subtle flex items-center justify-center">
@@ -64,11 +64,11 @@ export function ManagerMembersDirectoryDocLightbox({
 
       {selectedDocPreview && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center bg-overlay-backdrop p-4"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
           onClick={() => setSelectedDocPreview(null)}
         >
           <div
-            className="relative max-w-lg w-full p-6 bg-card rounded-2xl border border-border shadow-2xl space-y-4"
+            className="relative max-w-lg w-full p-6 bg-overlay rounded-2xl border border-border shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-border pb-2">
@@ -84,7 +84,7 @@ export function ManagerMembersDirectoryDocLightbox({
             <div className="h-48 rounded-xl bg-surface-zebra border border-dashed border-border flex flex-col items-center justify-center text-center p-4">
               <FileText size={36} className="text-primary mb-2" />
               <p className="text-xs font-semibold text-primary">Verified Official Identity Proof Attached</p>
-              <p className="text-micro text-text-secondary mt-1">Uploaded during admission on {memberJoinDate}</p>
+              <p className="text-xs text-text-secondary mt-1">Uploaded during admission on {memberJoinDate}</p>
             </div>
             <div className="text-right">
               <button

@@ -53,7 +53,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
         {timeHorizon === 'custom' && (
           <div className="menq-inset-bar flex items-center gap-2 flex-wrap text-xs p-1.5 rounded-xl border">
             <label className="flex items-center gap-1.5 text-text-secondary">
-              <span className="text-micro font-medium text-text-secondary">From:</span>
+              <span className="text-xs font-medium text-text-secondary">From:</span>
               <input maxLength={100}
                 type="date"
                 value={customStartDate}
@@ -62,7 +62,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
               />
             </label>
             <label className="flex items-center gap-1.5 text-text-secondary">
-              <span className="text-micro font-medium text-text-secondary">To:</span>
+              <span className="text-xs font-medium text-text-secondary">To:</span>
               <input maxLength={100}
                 type="date"
                 value={customEndDate}

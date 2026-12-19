@@ -450,14 +450,21 @@
         "validation_field_required": "This field is required.",
         "confirm_leave_with_unsaved_changes": "You have unsaved fee-collection changes. Leave this page and discard them?",
         "no_records_found": "No records available.",
-        "no_security_deposits_found": "No security deposits found"
+        "no_security_deposits_found": "No security deposits found",
+        "retry_label": "Retry",
+        "deposits_loaded_status": "{count} security deposits loaded.",
+        "refund_failed_notice": "Unable to refund security deposit.",
+        "deduction_failed_notice": "Unable to record deposit deduction."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Finance module error"
+        "MODULE_ERROR_TITLE": "Finance module error",
+        "LOAD_FAILED": "Unable to load security deposits. Please try again.",
+        "REFUND_FAILED": "Unable to refund security deposit. Please try again.",
+        "DEDUCT_FAILED": "Unable to record deposit deduction. Please try again."
       }
     }
   }

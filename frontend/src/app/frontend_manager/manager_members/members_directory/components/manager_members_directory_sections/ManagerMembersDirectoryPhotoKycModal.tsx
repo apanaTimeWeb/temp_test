@@ -63,14 +63,14 @@ export function ManagerMembersDirectoryPhotoKycModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="kyc-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-dialog max-h-[90vh] flex flex-col space-y-5"
+        className="w-full max-w-2xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog max-h-[90vh] flex flex-col space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -90,8 +90,8 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 <span
                   className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                     member.status === 'Active'
-                      ? 'bg-success-bg text-success'
-                      : 'bg-danger-bg text-danger'
+                      ? 'bg-success-bg text-success-text'
+                      : 'bg-danger-bg text-danger-text'
                   }`}
                 >
                   {member.status}
@@ -122,11 +122,11 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 title="Click to View Pass"
               >
                 <span className="text-3xl font-black text-primary tracking-wider">{initials}</span>
-                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-on-primary gap-1 font-semibold text-micro">
+                <div className="absolute inset-0 bg-page/80 opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-text-primary gap-1 font-semibold text-xs">
                   <ZoomIn size={14} /> Zoom
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-micro font-semibold text-success bg-success-bg px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full">
                 <CheckCircle2 size={12} /> Photo Verified
               </span>
             </div>
@@ -195,7 +195,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-primary truncate">{doc.type}</p>
-                        <p className="text-micro text-text-secondary truncate">{doc.number ?? doc.fileName} · {doc.status}</p>
+                        <p className="text-xs text-text-secondary truncate">{doc.number ?? doc.fileName} · {doc.status}</p>
                       </div>
                     </div>
                     <button

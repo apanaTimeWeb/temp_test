@@ -11,7 +11,8 @@ import { MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS } from '@/app/frontend_manag
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
 import type { ManagerMembersGroupAdmissionTenantScope } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { logger } from '@/lib/logger';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
@@ -32,7 +33,6 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
   const batchesQuery = useQuery({
     queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.batches(tenantScope),
     queryFn: fetchManagerGroupAdmissionBatches,
-    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
 
@@ -44,8 +44,7 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
 
   const createBatchMutation = useMutation({
     mutationFn: async (payload: CreateManagerGroupAdmissionPayload) => {
-      const key = batchKeyRef.current ?? createIdempotencyKey();
-      batchKeyRef.current = key;
+      const key = (batchKeyRef.current ??= createIdempotencyKey());
       return createManagerGroupAdmissionBatch(payload, key);
     },
     onSuccess: async () => {
@@ -53,9 +52,9 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
       await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
-      toast.error(err instanceof Error && err.message ? err.message : tErrors('CREATE_FAILED'), {
-        id: 'group-manual-error',
-      });
+      const status = typeof err === 'object' && err !== null && 'status' in err ? err.status : undefined;
+      logger.warn('Failed to create group admission batch', { status });
+      toast.error(tErrors('CREATE_FAILED'), { id: 'group-manual-error' });
     },
   });
 
@@ -106,7 +105,6 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
         return false;
       }
 
-      batchKeyRef.current = createIdempotencyKey();
       const created = await createBatchMutation
         .mutateAsync({
           branchId,
@@ -143,7 +141,7 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
     refreshBatches,
     isLoading: batchesQuery.isPending || optionsQuery.isPending,
     isError: batchesQuery.isError || optionsQuery.isError,
-    error: batchesQuery.error instanceof Error ? batchesQuery.error.message : optionsQuery.error instanceof Error ? optionsQuery.error.message : null,
+    error: batchesQuery.isError ? tErrors('LOAD_FAILED') : optionsQuery.isError ? tErrors('OPTIONS_INSUFFICIENT') : null,
     isSubmitting: createBatchMutation.isPending,
   };
 }

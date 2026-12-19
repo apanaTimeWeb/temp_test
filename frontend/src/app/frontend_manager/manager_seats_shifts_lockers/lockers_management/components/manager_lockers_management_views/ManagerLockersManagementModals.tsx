@@ -103,6 +103,7 @@ export function ManagerLockersManagementModals({
       {selectedLockerStudent && (
         <ManagerLockersManagementStudentModal
           locker={selectedLockerStudent}
+          dialogRef={dialogRef}
           onClose={onCloseStudent}
           onVacate={onTriggerFreeFromStudent}
           onReportLostKey={onTriggerLostKeyFromStudent}
@@ -113,6 +114,7 @@ export function ManagerLockersManagementModals({
         <ManagerLockersManagementLostKeyModal
           isOpen={Boolean(lostKeyTarget)}
           locker={lostKeyTarget}
+          dialogRef={dialogRef}
           onClose={onCloseLostKey}
           onConfirmLostKey={onConfirmLostKey}
         />

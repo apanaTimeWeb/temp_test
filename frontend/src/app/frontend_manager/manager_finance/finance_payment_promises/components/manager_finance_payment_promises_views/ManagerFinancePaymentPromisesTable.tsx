@@ -5,8 +5,7 @@ import { ManagerFinancePaymentPromisesDesktopRowActions } from '@/app/frontend_m
 import { ManagerFinancePaymentPromisesPagination } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesPagination';
 import { MANAGER_FINANCE_PAYMENT_PROMISE_STATUS_BADGE } from '@/app/frontend_manager/manager_finance/finance_payment_promises/constants/ManagerFinancePaymentPromisesPaymentPromiseConstants';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
-import { formatPromiseInr, getPromiseMajorUnits } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
-import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle, Edit3, Eye, IndianRupee, MessageCircle, PhoneCall } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 
 export type PromiseSortField = 'studentName' | 'promisedAmount' | 'expectedDate' | 'daysUntilDue' | 'status' | 'timesChanged';
 
@@ -82,7 +81,7 @@ export default function ManagerFinancePaymentPromisesTable({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+    <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
       <div className="w-full overflow-x-auto">
         <table className="w-full min-w-[950px] text-left border-collapse" role="table">
           <thead className="whitespace-nowrap">
@@ -164,7 +163,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="py-3 px-4">
                     <div className="font-semibold text-text-primary">{p.studentName}</div>
-                    <div className="text-micro font-mono text-text-secondary">{p.smartId}</div>
+                    <div className="text-xs font-mono text-text-secondary">{p.smartId}</div>
                   </td>
                   <td className="py-3 px-4 text-right font-mono font-bold text-text-primary">
                     {formatCurrency(p.promisedAmount)}
@@ -176,7 +175,7 @@ export default function ManagerFinancePaymentPromisesTable({
                     <span
                       className={
                         p.daysUntilDue < 0
-                          ? 'font-bold text-danger'
+                          ? 'font-bold text-danger-text'
                           : p.daysUntilDue <= 2
                           ? 'font-semibold text-warning-text'
                           : 'text-text-secondary'

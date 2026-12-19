@@ -1,6 +1,7 @@
 'use client';
+// RESPONSIBILITY: Accessible RHF + Zod asset creation modal with DTO limits, dirty-exit guard, and invalid focus/scroll.
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ManagerAssetsRegisterAddModalFields } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterAddModalFields';
 import {
   ManagerAssetsRegisterCategorySelector,
   ManagerAssetsRegisterStatusSelector,
@@ -8,15 +9,18 @@ import {
   type StatusType,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterOptionSelectors';
 import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import { useManagerAssetsRegisterDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterDialogA11y';
 import {
   managerAssetsRegisterAssetFormSchema,
   type ManagerAssetsRegisterAssetFormData,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { IndianRupee, Plus, ShieldCheck, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Loader2, Plus, ShieldCheck, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useForm, type FieldErrors } from 'react-hook-form';
 
 interface ManagerAssetsRegisterAddModalProps {
   isOpen: boolean;
@@ -24,52 +28,96 @@ interface ManagerAssetsRegisterAddModalProps {
   onAddAsset: (newAsset: ManagerAssetsRegisterAsset) => void;
 }
 
-export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: ManagerAssetsRegisterAddModalProps) {
+const VALIDATION_KEYS = new Set([
+  'validation_name_min', 'validation_name_max', 'validation_category_invalid',
+  'validation_cost_invalid', 'validation_cost_positive', 'validation_cost_max',
+  'validation_location_required', 'validation_location_max', 'validation_date_required',
+  'validation_date_format', 'validation_vendor_max', 'validation_serial_max', 'validation_notes_max',
+]);
+
+const DEFAULT_VALUES: () => ManagerAssetsRegisterAssetFormData = () => ({
+  name: '',
+  category: 'Appliance',
+  purchaseValue: 0,
+  location: '',
+  purchaseDate: new Date().toISOString().slice(0, 10),
+  status: 'active',
+  vendorName: '',
+  serialNumber: '',
+  notes: '',
+});
+
+const FIELD_ID_MAP: Record<string, string> = {
+  name: 'asset-name',
+  purchaseValue: 'asset-value',
+  purchaseDate: 'asset-date',
+  location: 'asset-location',
+  vendorName: 'asset-vendor',
+  serialNumber: 'asset-serial',
+  notes: 'asset-notes',
+};
+
+export function ManagerAssetsRegisterAddModal({
+  isOpen,
+  onClose,
+  onAddAsset,
+}: ManagerAssetsRegisterAddModalProps) {
+  const tUi = useTranslations('manager.manager_assets_register.ui');
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<CategoryType>('Appliance');
   const [selectedStatus, setSelectedStatus] = useState<StatusType>('active');
+  const [showDiscardBanner, setShowDiscardBanner] = useState(false);
 
   const {
     register,
     handleSubmit,
     setValue,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<ManagerAssetsRegisterAssetFormData>({
     resolver: zodResolver(managerAssetsRegisterAssetFormSchema),
-    defaultValues: {
-      name: '',
-      category: 'Appliance',
-      purchaseValue: 0,
-      location: 'North Reading Hall (AC)',
-      purchaseDate: new Date().toISOString().slice(0, 10),
-      status: 'active',
-    },
+    defaultValues: DEFAULT_VALUES(),
   });
 
+  useModalScrollLock(isOpen);
+
   useEffect(() => {
-    if (isOpen) {
-      setSelectedCategory('Appliance');
-      setSelectedStatus('active');
-      reset({
-        name: '',
-        category: 'Appliance',
-        purchaseValue: 0,
-        location: 'North Reading Hall (AC)',
-        purchaseDate: new Date().toISOString().slice(0, 10),
-        status: 'active',
-      });
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
+    if (!isOpen) return;
+    setSelectedCategory('Appliance');
+    setSelectedStatus('active');
+    setShowDiscardBanner(false);
+    reset(DEFAULT_VALUES());
+  }, [isOpen, reset]);
+
+  useEffect(() => {
+    if (!isOpen || !isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
     };
-    if (isOpen) window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, reset, onClose]);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isOpen, isDirty]);
+
+  const requestClose = useCallback(() => {
+    if (isDirty) setShowDiscardBanner(true);
+    else onClose();
+  }, [isDirty, onClose]);
+
+  useManagerAssetsRegisterDialogA11y(isOpen, dialogRef, requestClose);
 
   if (!isOpen) return null;
+
+  const translateErr = (msg?: string): string | undefined =>
+    msg ? (VALIDATION_KEYS.has(msg) ? tUi(msg) : tUi('validation_field_invalid')) : undefined;
+
+  const onInvalidSubmit = (fieldErrors: FieldErrors<ManagerAssetsRegisterAssetFormData>) => {
+    const firstKey = Object.keys(fieldErrors)[0];
+    const elId = firstKey ? FIELD_ID_MAP[firstKey] : undefined;
+    const el = elId ? document.getElementById(elId) : null;
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.focus();
+  };
 
   const onValidSubmit = (data: ManagerAssetsRegisterAssetFormData) => {
     const valInPaise = Math.round(Number(data.purchaseValue) * 100);
@@ -80,144 +128,120 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
       purchaseDate: data.purchaseDate,
       purchaseValue: valInPaise,
       currentValue: valInPaise,
-      location: data.location.trim() || 'Main Branch Hall',
+      location: data.location.trim(),
       status: data.status,
+      ...(data.vendorName?.trim() ? { vendorName: data.vendorName.trim() } : {}),
+      ...(data.serialNumber?.trim() ? { serialNumber: data.serialNumber.trim() } : {}),
+      ...(data.notes?.trim() ? { notes: data.notes.trim() } : {}),
     });
+    setShowDiscardBanner(false);
     reset();
     onClose();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-asset-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto"
+      >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text border border-primary flex items-center justify-center shrink-0">
-              <ShieldCheck size={20} />
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text border border-primary flex items-center justify-center shrink-0">
+              <ShieldCheck size={20} strokeWidth={2} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="add-asset-title" className="text-base font-bold text-text-primary">Add Library Physical Asset</h2>
-              <p className="text-xs text-text-secondary mt-0.5">Register asset into branch inventory with tracking parameters</p>
+              <h2 id="add-asset-title" className="text-base font-bold text-text-primary">
+                {tUi('add_modal_title')}
+              </h2>
+              <p className="text-xs text-text-secondary mt-0.5">{tUi('add_modal_subtitle')}</p>
             </div>
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
-            aria-label="Close dialog"
+            onClick={requestClose}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            aria-label={tUi('close_dialog')}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onValidSubmit)} className="space-y-4" noValidate>
+        {showDiscardBanner && (
+          <div
+            role="alert"
+            className="rounded-xl border border-warning bg-warning-bg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-warning-text"
+          >
+            <span className="font-medium">{tUi('unsaved_changes_prompt')}</span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowDiscardBanner(false)}
+                className="min-h-11 px-3 rounded-lg border border-border bg-card text-text-primary font-semibold cursor-pointer"
+              >
+                {tUi('keep_editing')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDiscardBanner(false);
+                  onClose();
+                }}
+                className="min-h-11 px-3 rounded-lg bg-danger text-on-danger font-semibold cursor-pointer"
+              >
+                {tUi('discard')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)} className="space-y-4" noValidate>
           <ManagerAssetsRegisterCategorySelector
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
             setValue={setValue}
-            errorMessage={errors.category?.message}
+            errorMessage={translateErr(errors.category?.message)}
           />
 
-          <div>
-            <label htmlFor="asset-name" className="text-xs font-semibold text-text-secondary block mb-1">Asset Name / Model Description *</label>
-            <input
-              maxLength={100}
-              id="asset-name"
-              type="text"
-              className={`mgr-input w-full text-xs ${errors.name ? 'border-danger' : ''}`}
-              placeholder="e.g. Daikin Inverter Split AC 1.5 Ton"
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'asset-name-error' : undefined}
-              {...register('name')}
-            />
-            {errors.name && (
-              <p id="asset-name-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.name.message}</p>
-            )}
-          </div>
+          <ManagerAssetsRegisterAddModalFields
+            register={register}
+            errors={errors}
+            translateErr={translateErr}
+          />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="asset-value" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
-                <IndianRupee size={13} className="text-success-text" />
-                Purchase Cost (INR) *
-              </label>
-              <div className="relative">
-                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-                <input
-                  id="asset-value"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  className={`mgr-input pl-8 w-full text-xs font-mono font-bold ${errors.purchaseValue ? 'border-danger' : ''}`}
-                  placeholder="0.00"
-                  aria-invalid={Boolean(errors.purchaseValue)}
-                  aria-describedby={errors.purchaseValue ? 'asset-value-error' : undefined}
-                  {...register('purchaseValue')}
-                />
-              </div>
-              {errors.purchaseValue && (
-                <p id="asset-value-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.purchaseValue.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="asset-date" className="text-xs font-semibold text-text-secondary block mb-1">Purchase Date *</label>
-              <input
-                id="asset-date"
-                type="date"
-                className={`mgr-input w-full text-xs ${errors.purchaseDate ? 'border-danger' : ''}`}
-                aria-invalid={Boolean(errors.purchaseDate)}
-                aria-describedby={errors.purchaseDate ? 'asset-date-error' : undefined}
-                {...register('purchaseDate')}
-              />
-              {errors.purchaseDate && (
-                <p id="asset-date-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.purchaseDate.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="asset-location" className="text-xs font-semibold text-text-secondary block mb-1">Installation Location *</label>
-            <input
-              maxLength={120}
-              id="asset-location"
-              type="text"
-              className={`mgr-input w-full text-xs ${errors.location ? 'border-danger' : ''}`}
-              placeholder="e.g. North Reading Hall / 2nd Floor Cabin 4"
-              aria-invalid={Boolean(errors.location)}
-              aria-describedby={errors.location ? 'asset-location-error' : undefined}
-              {...register('location')}
-            />
-            {errors.location && (
-              <p id="asset-location-error" role="alert" className="text-danger text-micro mt-1 font-medium">{errors.location.message}</p>
-            )}
-          </div>
-
-          <ManagerAssetsRegisterStatusSelector selectedStatus={selectedStatus} setSelectedStatus={setSelectedStatus} setValue={setValue} />
+          <ManagerAssetsRegisterStatusSelector
+            selectedStatus={selectedStatus}
+            setSelectedStatus={setSelectedStatus}
+            setValue={setValue}
+          />
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
             <button
               type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              onClick={requestClose}
+              className="min-h-11 px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
-              Cancel
+              {tUi('cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-on-primary text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="mar-btn-glow-indigo inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
-              {isSubmitting ? <ButtonLoader icon="clipboard-list" /> : <Plus size={14} />}
-              <span>{isSubmitting ? 'Registering...' : 'Register Asset'}</span>
+              {isSubmitting ? (
+                <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              ) : (
+                <Plus size={16} strokeWidth={2} aria-hidden="true" />
+              )}
+              <span>{isSubmitting ? tUi('registering') : tUi('register_asset')}</span>
             </button>
           </div>
         </form>

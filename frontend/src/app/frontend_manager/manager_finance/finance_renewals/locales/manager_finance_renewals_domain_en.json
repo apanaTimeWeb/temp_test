@@ -453,14 +453,28 @@
         "transaction_reference_required": "Transaction reference required.",
         "validation_field_required": "This field is required.",
         "confirm_leave_with_unsaved_changes": "You have unsaved fee-collection changes. Leave this page and discard them?",
-        "no_records_found": "No records available."
+        "no_records_found": "No records available.",
+        "whatsapp_popup_blocked": "Browser blocked the WhatsApp popup. Please allow popups and retry.",
+        "whatsapp_invalid_phone": "No valid phone number recorded for this student.",
+        "csv_import_unavailable_notice": "Bulk CSV import is not connected to a backend endpoint yet.",
+        "bulk_email_unavailable_notice": "Bulk email dispatch endpoint is not configured yet. Please use WhatsApp reminders.",
+        "bulk_sms_unavailable_confirm": "Bulk Server SMS is not configured for renewals yet. Switch to WhatsApp reminders instead?",
+        "use_whatsapp_instead": "Use WhatsApp Instead",
+        "bulk_sms_unavailable_notice": "Bulk SMS dispatch is unavailable until a verified backend endpoint is configured.",
+        "dismiss_label": "Dismiss",
+        "retry_label": "Retry"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Finance module error"
+        "MODULE_ERROR_TITLE": "Finance module error",
+        "LOAD_FAILED": "Unable to load renewals. Please try again.",
+        "RENEW_FAILED": "Unable to renew subscription. Please try again.",
+        "REMINDER_FAILED": "Unable to log renewal reminder. Please try again.",
+        "RELEASE_SEAT_FAILED": "Unable to release seat. Please try again.",
+        "AUTO_RELEASE_FAILED": "Unable to auto-release expired seats. Please try again."
       }
     }
   }

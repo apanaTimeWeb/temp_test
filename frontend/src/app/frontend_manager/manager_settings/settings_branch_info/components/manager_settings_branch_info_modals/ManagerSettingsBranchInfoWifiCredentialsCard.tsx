@@ -40,14 +40,14 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
   return (
     <div className="rounded-xl border border-border bg-card p-3.5 space-y-2.5">
       <div className="flex items-center justify-between border-b border-border pb-2">
-        <span className="text-micro font-bold text-text-primary flex items-center gap-1.5">
+        <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
           <Radio size={13} className="text-warning" />
           <span>Active Wi-Fi Credentials</span>
         </span>
         <button
           type="button"
           onClick={() => setIsEditing(!isEditing)}
-          className="text-micro text-warning hover:opacity-80 font-semibold inline-flex items-center gap-1 cursor-pointer"
+          className="text-xs text-warning hover:opacity-80 font-semibold inline-flex items-center gap-1 cursor-pointer"
         >
           <Edit3 size={11} />
           <span>{isEditing ? 'Cancel Edit' : 'Edit Credentials'}</span>
@@ -58,7 +58,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-border">
             <div>
-              <span className="text-micro text-text-secondary block">Network Name (SSID)</span>
+              <span className="text-xs text-text-secondary block">Network Name (SSID)</span>
               <span className="font-mono font-bold text-warning text-xs">{ssid}</span>
             </div>
             <button
@@ -73,7 +73,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
 
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-border">
             <div>
-              <span className="text-micro text-text-secondary block">Wi-Fi Password</span>
+              <span className="text-xs text-text-secondary block">Wi-Fi Password</span>
               <span className="font-mono font-bold text-text-primary text-xs">
                 {showPassword ? password : '••••••••••••'}
               </span>
@@ -98,7 +98,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-micro text-text-secondary pt-1">
+          <div className="flex items-center justify-between text-xs text-text-secondary pt-1">
             <span>Security: <strong className="text-text-primary">{security}</strong></span>
             <span>Frequency: <strong className="text-text-primary">5 GHz &amp; 2.4 GHz</strong></span>
           </div>
@@ -106,7 +106,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
       ) : (
         <form onSubmit={onSaveEdit} className="space-y-3 pt-1">
           <div>
-            <label className="text-micro text-text-secondary font-semibold block mb-1">
+            <label className="text-xs text-text-secondary font-semibold block mb-1">
               Network Name (SSID) *
             </label>
             <input
@@ -121,7 +121,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
           </div>
 
           <div>
-            <label className="text-micro text-text-secondary font-semibold block mb-1">
+            <label className="text-xs text-text-secondary font-semibold block mb-1">
               Wi-Fi Password
             </label>
             <input
@@ -135,7 +135,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
           </div>
 
           <div>
-            <label className="text-micro text-text-secondary font-semibold block mb-1">
+            <label className="text-xs text-text-secondary font-semibold block mb-1">
               Security Encryption
             </label>
             <select

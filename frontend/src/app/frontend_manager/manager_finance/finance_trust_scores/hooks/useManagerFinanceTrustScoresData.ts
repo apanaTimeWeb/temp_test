@@ -5,7 +5,9 @@
 import { fetchManagerTrustScores, type FetchManagerTrustScoresParams } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.api';
 import { MANAGER_FINANCE_TRUST_SCORES_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.query_keys';
 import type { TrustScoreStudentRecord } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { logger } from '@/lib/logger';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
 
@@ -17,6 +19,7 @@ export interface UseManagerFinanceTrustScoresDataOptions extends FetchManagerTru
 
 /** Manages live trust score records fetching via TanStack Query v5. */
 export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrustScoresDataOptions = {}) {
+  const tErrors = useTranslations('manager.manager_trust_scores.errors');
   const queryParams = useMemo<FetchManagerTrustScoresParams>(
     () => ({ badge: options.badge, search: options.search }),
     [options.badge, options.search],
@@ -25,14 +28,25 @@ export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrust
 
   const query = useQuery({
     queryKey: listKey,
-    placeholderData: keepPreviousData,
     staleTime: 30_000,
     queryFn: async (): Promise<TrustScoreStudentRecord[]> => {
-      const res = await fetchManagerTrustScores(queryParams);
+      const safeMsg = tErrors('LOAD_FAILED');
+      let res: Awaited<ReturnType<typeof fetchManagerTrustScores>>;
+      try {
+        res = await fetchManagerTrustScores(queryParams);
+      } catch (err) {
+        logger.warn('Trust scores query threw an error', { isErrorInstance: err instanceof Error });
+        toast.error(safeMsg, { id: 'trust-scores-load-error' });
+        throw new Error(safeMsg);
+      }
       if (!res.success) {
-        const msg = res.message || 'Failed to load trust scores';
-        toast.error(msg, { id: 'trust-scores-load-error' });
-        throw new Error(msg);
+        logger.warn('Failed to fetch manager trust scores', {
+          errorCode: res.errorCode,
+          statusCode: res.statusCode,
+          requestId: res.requestId,
+        });
+        toast.error(safeMsg, { id: 'trust-scores-load-error' });
+        throw new Error(safeMsg);
       }
       return res.data;
     },
@@ -43,7 +57,7 @@ export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrust
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
-    error: query.error instanceof Error ? query.error.message : null,
+    error: query.isError ? tErrors('LOAD_FAILED') : null,
     refetch: query.refetch,
   };
 }

@@ -96,7 +96,7 @@ export function ManagerSeatsMatrixModalActionsTab({
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-text-primary">Seat Under Maintenance</h3>
-              <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-surface text-text-secondary border border-border shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-surface text-text-secondary border border-border shrink-0">
                 {tManagerUi('maintenance')}
               </span>
             </div>
@@ -152,8 +152,8 @@ export function ManagerSeatsMatrixModalActionsTab({
           <span
             className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${
               selectedSeat.status === 'expiring'
-                ? 'bg-warning-bg text-warning border border-warning-border'
-                : 'bg-danger-bg text-danger border border-danger-border'
+                ? 'bg-warning-bg text-warning border border-warning'
+                : 'bg-danger-bg text-danger border border-danger'
             }`}
           >
             {selectedSeat.status === 'expiring' ? tManagerUi('expiring_soon') : tManagerUi('occupied')}
@@ -162,13 +162,13 @@ export function ManagerSeatsMatrixModalActionsTab({
 
         <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-border text-xs">
           <div className="p-2.5 rounded-lg bg-card border border-border">
-            <span className="text-micro text-text-secondary uppercase font-semibold block mb-0.5">
+            <span className="text-xs text-text-secondary uppercase font-semibold block mb-0.5">
               {tManagerUi('shift_469d5b')}
             </span>
             <span className="font-semibold text-text-primary">{shiftLabel}</span>
           </div>
           <div className="p-2.5 rounded-lg bg-card border border-border">
-            <span className="text-micro text-text-secondary uppercase font-semibold block mb-0.5">
+            <span className="text-xs text-text-secondary uppercase font-semibold block mb-0.5">
               {tManagerUi('expires')}
             </span>
             <span className={`font-semibold ${selectedSeat.status === 'expiring' ? 'text-danger font-bold' : 'text-text-primary'}`}>

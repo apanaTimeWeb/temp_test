@@ -23,7 +23,7 @@ export function ManagerSettingsBranchInfoHero({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
         <div className="flex items-center gap-3.5">
           {branchData.libraryLogo ? (
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl border border-warning-border overflow-hidden shrink-0 bg-card flex items-center justify-center shadow-md">
+            <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl border border-warning overflow-hidden shrink-0 bg-card flex items-center justify-center shadow-md">
               <Image
                 src={branchData.libraryLogo}
                 alt={branchData.branchName}
@@ -34,7 +34,7 @@ export function ManagerSettingsBranchInfoHero({
               />
             </div>
           ) : (
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-warning-bg border border-warning-border text-warning flex items-center justify-center shrink-0 shadow-md">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-warning-bg border border-warning text-warning flex items-center justify-center shrink-0 shadow-md">
               <Building size={24} />
             </div>
           )}
@@ -44,17 +44,17 @@ export function ManagerSettingsBranchInfoHero({
               <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
                 {branchData.branchName}
               </h2>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success-border">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
                 <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 Active Branch
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-micro">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <button
                 type="button"
                 onClick={() => onCopy(branchData.branchCode, 'Branch Code', 'hero_code')}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warning-bg hover:opacity-80 text-warning font-mono font-semibold border border-warning-border motion-safe:transition-colors cursor-pointer group"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warning-bg hover:opacity-80 text-warning font-mono font-semibold border border-warning motion-safe:transition-colors cursor-pointer group"
                 title="Click to copy code"
               >
                 <Hash size={11} className="text-warning" />
@@ -66,8 +66,8 @@ export function ManagerSettingsBranchInfoHero({
                 )}
               </button>
 
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent-subtle text-accent font-medium border border-accent">
-                <CheckCircle2 size={11} className="text-accent" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-subtle text-primary-text font-medium border border-primary">
+                <CheckCircle2 size={11} className="text-primary-text" />
                 {branchData.libraryType || 'Private Study Hub'}
               </span>
 
@@ -89,11 +89,11 @@ export function ManagerSettingsBranchInfoHero({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-card border border-border text-micro shrink-0 self-start md:self-auto">
+        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-card border border-border text-xs shrink-0 self-start md:self-auto">
           <ShieldCheck size={16} className="text-success shrink-0" />
           <div className="leading-tight">
             <span className="text-text-primary font-semibold block">Central Master Record</span>
-            <span className="text-text-secondary text-micro block">Governed by SuperAdmin</span>
+            <span className="text-text-secondary text-xs block">Governed by SuperAdmin</span>
           </div>
         </div>
       </div>

@@ -14,7 +14,9 @@
 
 ## Contract and data traps specific to this module
 
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
+- Do not shadow `@/components/ui/*` in `contracts/host-stubs.d.ts` (keep only `@/lib/api`, `@/lib/logger`, `@/lib/display_value`, and full 7-export `@/lib/browserStorage`).
+- Do not overwrite `approveKeyRef` / `createKeyRef` / `deleteKeyRef` before `onSuccess` on retries.
+- Verified backend endpoints (6 total): `GET /referral-bonus`, `GET /referral-bonus/member-options`, `GET /referral-bonus/export-csv`, `POST /referral-bonus`, `PATCH /referral-bonus/:id/approve`, `DELETE /referral-bonus/:id`.
 - Do not describe mock/sample data as persisted backend data.
 - Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
 - Do not add schema fields that are not supported by the current module types, form fields or approved API contract.

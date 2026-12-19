@@ -1,12 +1,14 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
-import { createManagerAbsenteeReportAbsenteeColumns } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_table_parts/ManagerAttendanceAbsenteeReportColumns';
+import '@testing-library/jest-dom/vitest';
 import { ManagerAttendanceAbsenteeDetailsModal } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeDetailsModal';
-import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/mocks/manager_attendance_absentee_report_fixtures/ManagerAttendanceAbsenteeReportSampleFixtures';
+import { createManagerAbsenteeReportAbsenteeColumns } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_table_parts/ManagerAttendanceAbsenteeReportColumns';
+import { ManagerAttendanceAbsenteeReportHarness } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/tests/harness/ManagerAttendanceAbsenteeReportHarness';
+import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 describe('ManagerAttendanceAbsenteeExcusedLeave', () => {
   const mockAbsentee: ManagerAttendanceAbsenteeReportSampleAbsentee = {
-    id: '2',
+    id: '550e8400-e29b-41d4-a716-446655440102',
     name: 'Sneha Patel',
     initials: 'SP',
     smartId: 'SL-004',
@@ -19,39 +21,35 @@ describe('ManagerAttendanceAbsenteeExcusedLeave', () => {
     excused: false,
   };
 
-  it('renders leave approval option in Details Modal and invokes onMarkExcused with reason and duration', () => {
+  it('renders leave approval option in Details Modal and invokes onMarkExcused with masked phone', () => {
     const handleMarkExcused = vi.fn();
 
     render(
-      <ManagerAttendanceAbsenteeDetailsModal
-        isOpen={true}
-        absentee={mockAbsentee}
-        onClose={vi.fn()}
-        onSendWhatsApp={vi.fn()}
-        onMarkExcused={handleMarkExcused}
-        onRevokeExcused={vi.fn()}
-      />
+      <ManagerAttendanceAbsenteeReportHarness locale="en">
+        <ManagerAttendanceAbsenteeDetailsModal
+          isOpen={true}
+          absentee={mockAbsentee}
+          onClose={vi.fn()}
+          onSendWhatsApp={vi.fn()}
+          onMarkExcused={handleMarkExcused}
+          onRevokeExcused={vi.fn()}
+        />
+      </ManagerAttendanceAbsenteeReportHarness>,
     );
 
-    // Click "+ Mark as Excused Leave"
-    const openLeaveBtn = screen.getByText('+ Mark as Excused Leave');
-    fireEvent.click(openLeaveBtn);
+    // Phone must be masked in UI (no raw 9700005678 visible)
+    expect(screen.queryByText(/9700005678/)).toBeNull();
+    expect(screen.getByText(/5678/)).toBeInTheDocument();
 
-    // Verify presets
-    expect(screen.getByText('Visiting Village / Hometown (10 Days)')).toBeInTheDocument();
-
-    // Duration input
+    fireEvent.click(screen.getByText('+ Mark as Excused Leave'));
     const durationInput = screen.getByPlaceholderText('e.g. 10 Days');
-    expect(durationInput).toHaveValue('10');
-
-    // Click Approve & Mark Excused
-    const approveBtn = screen.getByText('Approve & Mark Excused');
-    fireEvent.click(approveBtn);
+    fireEvent.change(durationInput, { target: { value: '10 Days' } });
+    fireEvent.click(screen.getByText('Approve & Mark Excused'));
 
     expect(handleMarkExcused).toHaveBeenCalledWith(
       'SL-004',
-      'Visiting Village / Hometown (10 Days) (10 Days)',
-      '10'
+      'Visiting Village / Hometown (10 Days)',
+      '10 Days',
     );
   });
 
@@ -73,23 +71,20 @@ describe('ManagerAttendanceAbsenteeExcusedLeave', () => {
         parentContact: 'Parent Contact',
         actions: 'Actions',
         samplePreviouslyNotified: 'Notified',
-        parentAlertsUnavailable: 'Unavailable',
-        alertUnavailable: 'Alert',
+        excusedLeave: 'Excused Leave',
+        approved: 'Approved',
+        whatsappButton: 'WhatsApp',
+        viewProfileAria: (name) => `View ${name}`,
+        emailParentAria: (name) => `Email ${name}`,
+        whatsappAria: (name) => `WhatsApp ${name}`,
         locale: 'en',
       },
       { Morning: 'Morning' },
-      () => 'badge-danger'
+      () => 'badge-danger',
     );
 
     const daysCol = cols.find((c) => c.field === 'daysAbsent');
-    expect(daysCol).toBeDefined();
-
-    const rendered = daysCol?.cellRenderer?.({
-      value: 8,
-      data: excusedAbsentee,
-      rowIndex: 0,
-    } as Parameters<NonNullable<NonNullable<typeof daysCol>['cellRenderer']>>[0]);
-
+    const rendered = daysCol?.cellRenderer?.({ value: 8, data: excusedAbsentee });
     const { container } = render(<div>{rendered}</div>);
     expect(container.textContent).toContain('Excused Leave');
     expect(container.textContent).toContain('Visiting Village (10 Days)');

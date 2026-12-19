@@ -1,19 +1,22 @@
 'use client';
 // DATA FLOW: Renewals page -> useManagerFinanceRenewalsActions -> finance_renewals.api -> backend.
 
-import {
-  autoReleaseManagerRenewalSeats,
-  releaseManagerRenewalSeat,
-  renewManagerStudentSubscription,
-  sendManagerRenewalReminder,
-} from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
+import { autoReleaseManagerRenewalSeats, releaseManagerRenewalSeat, renewManagerStudentSubscription, sendManagerRenewalReminder } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { MANAGER_FINANCE_RENEWALS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.query_keys';
 import type { RenewalRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
-import { formatRenewalMinorInr } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
+import { formatRenewalMinorInr, openRenewalWhatsAppReminder } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
 import { createIdempotencyKey } from '@/lib/api';
+import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from 'sonner';
+
+type ActionErrorCode = 'RENEW_FAILED' | 'REMINDER_FAILED' | 'RELEASE_SEAT_FAILED' | 'AUTO_RELEASE_FAILED';
+
+class RenewalActionError extends Error {
+  constructor(public readonly code: ActionErrorCode) { super(code); this.name = 'RenewalActionError'; }
+}
 
 interface UseRenewalsActionsParams<T extends RenewalRecord> {
   renewalsList: T[];
@@ -25,148 +28,115 @@ interface UseRenewalsActionsParams<T extends RenewalRecord> {
   tManagerUi: (key: string) => string;
 }
 
+/** Coordinates idempotent renewal, reminder, and seat-release mutations for finance_renewals. */
 export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
-  renewalsList, setRenewalsList, pastGraceList, confirm, setFeedbackMsg, refreshRenewals, tManagerUi,
+  renewalsList, pastGraceList, confirm, setFeedbackMsg, refreshRenewals, tManagerUi,
 }: UseRenewalsActionsParams<T>) {
+  const tErrors = useTranslations('manager.manager_renewals.errors');
   const queryClient = useQueryClient();
-  const renewIdempotencyKeyRef = useRef<string | null>(null);
-  const renewIntentTargetRef = useRef<string | null>(null);
-  const reminderIdempotencyKeyRef = useRef<string | null>(null);
-  const reminderIntentTargetRef = useRef<string | null>(null);
-  const releaseIdempotencyKeyRef = useRef<{ id: string; key: string } | null>(null);
-  const autoReleaseIdempotencyKeyRef = useRef<string | null>(null);
+  const renewKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const reminderKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const releaseKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const autoReleaseKeyRef = useRef<string | null>(null);
+
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_RENEWALS_QUERY_KEYS.all });
+    if (refreshRenewals) await refreshRenewals();
+  };
+  const fail = (tag: string, code: ActionErrorCode, res: { statusCode: number; errorCode: string; requestId: string }): RenewalActionError => {
+    logger.warn(tag, { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
+    return new RenewalActionError(code);
+  };
+  const reportError = (code: ActionErrorCode, toastId: string, setNotice = true) => {
+    const msg = tErrors(code);
+    toast.error(msg, { id: toastId });
+    if (setNotice) setFeedbackMsg(msg);
+  };
 
   const renewMutation = useMutation({
-    mutationFn: async (vars: { id: string; planId?: string; amountPaidMinor: number; paymentMode: string; idempotencyKey: string }) => {
-      const res = await renewManagerStudentSubscription(vars.id, { planId: vars.planId, amountPaidMinor: vars.amountPaidMinor, paymentMode: vars.paymentMode }, vars.idempotencyKey);
-      if (!res.success) throw new Error(res.message || 'Failed to renew subscription.');
+    mutationFn: async (v: { id: string; planId?: string; amountPaidMinor: number; paymentMode: string; idempotencyKey: string }) => {
+      const res = await renewManagerStudentSubscription(v.id, { planId: v.planId, amountPaidMinor: v.amountPaidMinor, paymentMode: v.paymentMode }, v.idempotencyKey);
+      if (!res.success) throw fail('manager_renewals.renew_failed', 'RENEW_FAILED', res);
       return res.data;
     },
-    onSuccess: async () => {
-      renewIdempotencyKeyRef.current = null;
-      renewIntentTargetRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_RENEWALS_QUERY_KEYS.all });
-      if (refreshRenewals) await refreshRenewals();
-    },
+    onSuccess: async () => { renewKeyRef.current = null; await invalidate(); },
   });
 
   const reminderMutation = useMutation({
-    mutationFn: async (vars: { id: string; idempotencyKey: string }) => {
-      const res = await sendManagerRenewalReminder(vars.id, vars.idempotencyKey);
-      if (!res.success) throw new Error(res.message || 'Failed to log renewal reminder.');
+    mutationFn: async (v: { id: string; idempotencyKey: string }) => {
+      const res = await sendManagerRenewalReminder(v.id, v.idempotencyKey);
+      if (!res.success) throw fail('manager_renewals.reminder_failed', 'REMINDER_FAILED', res);
       return res.data;
     },
-    onSuccess: () => {
-      reminderIdempotencyKeyRef.current = null;
-      reminderIntentTargetRef.current = null;
-    },
+    onSuccess: () => { reminderKeyRef.current = null; },
   });
 
   const releaseSeatMutation = useMutation({
     mutationFn: async (id: string) => {
-      if (!releaseIdempotencyKeyRef.current || releaseIdempotencyKeyRef.current.id !== id) {
-        releaseIdempotencyKeyRef.current = { id, key: createIdempotencyKey() };
-      }
-      const res = await releaseManagerRenewalSeat(id, releaseIdempotencyKeyRef.current.key);
-      if (!res.success) throw new Error(res.message || 'Failed to release seat.');
+      if (!releaseKeyRef.current || releaseKeyRef.current.id !== id) releaseKeyRef.current = { id, key: createIdempotencyKey() };
+      const res = await releaseManagerRenewalSeat(id, releaseKeyRef.current.key);
+      if (!res.success) throw fail('manager_renewals.release_seat_failed', 'RELEASE_SEAT_FAILED', res);
       return res.data;
     },
-    onSuccess: async () => {
-      releaseIdempotencyKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_RENEWALS_QUERY_KEYS.all });
-      if (refreshRenewals) await refreshRenewals();
-    },
+    onSuccess: async () => { releaseKeyRef.current = null; await invalidate(); },
   });
 
   const autoReleaseMutation = useMutation({
     mutationFn: async () => {
-      if (!autoReleaseIdempotencyKeyRef.current) {
-        autoReleaseIdempotencyKeyRef.current = createIdempotencyKey();
-      }
-      const res = await autoReleaseManagerRenewalSeats(autoReleaseIdempotencyKeyRef.current);
-      if (!res.success) throw new Error(res.message || 'Failed to auto-release expired seats.');
+      if (!autoReleaseKeyRef.current) autoReleaseKeyRef.current = createIdempotencyKey();
+      const res = await autoReleaseManagerRenewalSeats(autoReleaseKeyRef.current);
+      if (!res.success) throw fail('manager_renewals.auto_release_failed', 'AUTO_RELEASE_FAILED', res);
       return res.data;
     },
-    onSuccess: async () => {
-      autoReleaseIdempotencyKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_RENEWALS_QUERY_KEYS.all });
-      if (refreshRenewals) await refreshRenewals();
-    },
+    onSuccess: async () => { autoReleaseKeyRef.current = null; await invalidate(); },
   });
 
   const handleAutoReleaseSeats = async () => {
     const count = pastGraceList.length;
     if (count === 0) return;
-    const ok = await confirm(`Release ${count} seats overdue by > 3 days? These seats will become vacant immediately for new admissions.`, tManagerUi('cancel') || 'Cancel', `Release ${count} Seats`);
-    if (!ok) return;
+    if (!(await confirm(`Release ${count} seats overdue by > 3 days? These seats will become vacant immediately for new admissions.`, tManagerUi('cancel') || 'Cancel', `Release ${count} Seats`))) return;
     try {
       const result = await autoReleaseMutation.mutateAsync();
       setFeedbackMsg(`Successfully released ${result.releasedCount || count} seats past 3-day grace period.`);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to auto-release expired seats.';
-      toast.error(msg, { id: 'renewals-auto-release-error' });
-      setFeedbackMsg(msg);
-    }
+    } catch { reportError('AUTO_RELEASE_FAILED', 'renewals-auto-release-error'); }
   };
 
   const handleReleaseSingleSeat = async (id: number | string, studentName: string) => {
-    const ok = await confirm(`Release seat for ${studentName} (overdue > 3 days)? This will mark their seat as vacant.`, tManagerUi('cancel') || 'Cancel', 'Release Seat');
-    if (!ok) return;
+    if (!(await confirm(`Release seat for ${studentName} (overdue > 3 days)? This will mark their seat as vacant.`, tManagerUi('cancel') || 'Cancel', 'Release Seat'))) return;
     try {
       await releaseSeatMutation.mutateAsync(String(id));
       setFeedbackMsg(`Seat for ${studentName} successfully vacated and released.`);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : `Failed to release seat for ${studentName}.`;
-      toast.error(msg, { id: 'renewals-release-seat-error' });
-      setFeedbackMsg(msg);
-    }
+    } catch { reportError('RELEASE_SEAT_FAILED', 'renewals-release-seat-error'); }
   };
 
   const handleRenewStudent = async (id: number | string, studentName: string) => {
-    const confirmed = await confirm(`Confirm subscription renewal: Extend subscription for ${studentName} by 30 days?`, tManagerUi('cancel') || 'Cancel', 'Renew (+30 Days)');
-    if (!confirmed) return;
+    if (!(await confirm(`Confirm subscription renewal: Extend subscription for ${studentName} by 30 days?`, tManagerUi('cancel') || 'Cancel', 'Renew (+30 Days)'))) return;
     const idStr = String(id);
-    if (renewIntentTargetRef.current !== idStr || !renewIdempotencyKeyRef.current) {
-      renewIntentTargetRef.current = idStr;
-      renewIdempotencyKeyRef.current = createIdempotencyKey();
-    }
+    if (!renewKeyRef.current || renewKeyRef.current.id !== idStr) renewKeyRef.current = { id: idStr, key: createIdempotencyKey() };
     const target = renewalsList.find((item) => String(item.id) === idStr);
     const planId = (target as { planId?: string } | undefined)?.planId || undefined;
-    const rawDue = Number(target?.due ?? 0);
-    const amountPaidMinor = rawDue > 0 ? Math.max(100, Math.round(rawDue)) : 120000;
+    const amountPaidMinor = Math.max(0, Math.round(Number(target?.due ?? 0)));
     try {
-      await renewMutation.mutateAsync({ id: idStr, planId, amountPaidMinor, paymentMode: 'CASH', idempotencyKey: renewIdempotencyKeyRef.current });
+      await renewMutation.mutateAsync({ id: idStr, planId, amountPaidMinor, paymentMode: 'CASH', idempotencyKey: renewKeyRef.current.key });
       setFeedbackMsg(`Subscription renewed successfully for ${studentName} (+30 days added).`);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : `Failed to renew subscription for ${studentName}.`;
-      toast.error(msg, { id: 'renewals-renew-error' });
-      setFeedbackMsg(msg);
-    }
+    } catch { reportError('RENEW_FAILED', 'renewals-renew-error'); }
   };
 
   const handleRemindStudent = async (studentName: string) => {
     const student = renewalsList.find((r) => r.studentName === studentName);
-    if (student) {
-      const idStr = String(student.id);
-      if (reminderIntentTargetRef.current !== idStr || !reminderIdempotencyKeyRef.current) {
-        reminderIntentTargetRef.current = idStr;
-        reminderIdempotencyKeyRef.current = createIdempotencyKey();
-      }
-      const text = encodeURIComponent(`Hello ${student.studentName}, your Library subscription (${student.smartId} • ${student.plan}) ${student.daysLeft < 0 ? `expired ${Math.abs(student.daysLeft)} days ago` : `expires in ${student.daysLeft} days`}. Amount due: ${formatRenewalMinorInr(student.due)}. Please renew to maintain your seat access. — Library Administration`);
-      let digits = ((student as { phone?: string }).phone || '').replace(/\D/g, '');
-      if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-      const targetPhone = digits.length === 10 ? `91${digits}` : digits;
-      if (targetPhone) {
-        const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
-        if (popup) popup.opener = null;
-      }
-      try {
-        await reminderMutation.mutateAsync({ id: idStr, idempotencyKey: reminderIdempotencyKeyRef.current });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to log renewal reminder for ${studentName}.`, { id: 'renewals-reminder-error' });
-      }
+    if (!student) return;
+    const msgText = `Hello ${student.studentName}, your Library subscription (${student.smartId} • ${student.plan}) ${student.daysLeft < 0 ? `expired ${Math.abs(student.daysLeft)} days ago` : `expires in ${student.daysLeft} days`}. Amount due: ${formatRenewalMinorInr(student.due)}. Please renew to maintain your seat access. — Library Administration`;
+    const wa = openRenewalWhatsAppReminder((student as { phone?: string }).phone, msgText);
+    if (!wa.ok) {
+      setFeedbackMsg(wa.reason === 'popup_blocked' ? tManagerUi('whatsapp_popup_blocked') : tManagerUi('whatsapp_invalid_phone'));
+      return;
     }
-    setFeedbackMsg(`Renewal WhatsApp message opened for ${studentName}.`);
+    const idStr = String(student.id);
+    if (!reminderKeyRef.current || reminderKeyRef.current.id !== idStr) reminderKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+    try {
+      await reminderMutation.mutateAsync({ id: idStr, idempotencyKey: reminderKeyRef.current.key });
+      setFeedbackMsg(`Renewal WhatsApp message opened for ${studentName}.`);
+    } catch { reportError('REMINDER_FAILED', 'renewals-reminder-error', false); }
   };
 
   return {

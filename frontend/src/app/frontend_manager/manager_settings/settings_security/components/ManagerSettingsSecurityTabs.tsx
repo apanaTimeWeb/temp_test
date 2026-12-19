@@ -79,7 +79,7 @@ export function ManagerSettingsSecurityTabs({
 
               {tab.badge !== undefined && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-micro font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                     tab.badgeVariant === 'success'
                       ? 'bg-success-bg text-success'
                       : tab.badgeVariant === 'warning'

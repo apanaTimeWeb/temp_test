@@ -1,3 +1,7 @@
+/* Module-local semantic styling helpers for manager accounts_daily_settlement.
+ * Consumes host design tokens only; zero hardcoded colors or raw shadows.
+ */
+
 .mds-kpi-emerald {
   background: var(--color-success-bg);
 }
@@ -15,45 +19,45 @@
 }
 
 .mds-pill-indigo-active {
-  box-shadow: 0 0 16px rgba(99, 102, 241, 0.45);
+  box-shadow: var(--shadow-card);
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--color-text-primary);
-}
-
-.mds-pill-emerald-active {
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
-  background-color: var(--color-success);
-  border-color: var(--color-success);
-  color: var(--color-text-primary);
-}
-
-.mds-pill-sky-active {
-  box-shadow: 0 0 16px rgba(14, 165, 233, 0.45);
-  background-color: var(--color-info);
-  border-color: var(--color-info);
-  color: var(--color-text-primary);
-}
-
-.mds-pill-amber-active {
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
-  background-color: var(--color-warning);
-  border-color: var(--color-warning);
   color: var(--color-text-on-primary);
 }
 
+.mds-pill-emerald-active {
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-text-on-success);
+}
+
+.mds-pill-sky-active {
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-info);
+  border-color: var(--color-info);
+  color: var(--color-text-on-info);
+}
+
+.mds-pill-amber-active {
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-warning);
+  border-color: var(--color-warning);
+  color: var(--color-text-on-warning);
+}
+
 .mds-pill-purple-active {
-  box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
-  background-color: var(--color-purple-text);
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-purple-bg);
   border-color: var(--color-purple-text);
-  color: var(--color-text-primary);
+  color: var(--color-purple-text);
 }
 
 .mds-date-custom-glow {
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+  box-shadow: var(--shadow-card);
   border-color: var(--color-warning);
 }
 
 .mds-btn-glow-emerald {
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+  box-shadow: var(--shadow-card);
 }

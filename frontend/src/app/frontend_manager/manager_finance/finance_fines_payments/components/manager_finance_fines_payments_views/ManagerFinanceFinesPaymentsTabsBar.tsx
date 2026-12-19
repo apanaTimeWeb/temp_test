@@ -22,31 +22,31 @@ function getTabStyles(tabId: string, isActive: boolean) {
       return {
         btn: isActive ? 'bg-danger text-on-danger shadow-md ring-1 ring-danger' : 'bg-card border border-border text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg',
         icon: isActive ? 'text-on-primary' : 'text-danger',
-        badge: isActive ? 'bg-card text-danger shadow-xs' : 'bg-danger-bg text-danger border border-danger',
+        badge: isActive ? 'bg-card text-danger shadow-sm' : 'bg-danger-bg text-danger border border-danger',
       };
     case 'paid':
       return {
         btn: isActive ? 'bg-success text-on-success shadow-md ring-1 ring-success' : 'bg-card border border-border text-text-secondary hover:text-success hover:border-success hover:bg-success-bg',
         icon: isActive ? 'text-on-primary' : 'text-success',
-        badge: isActive ? 'bg-card text-success shadow-xs' : 'bg-success-bg text-success border border-success',
+        badge: isActive ? 'bg-card text-success shadow-sm' : 'bg-success-bg text-success border border-success',
       };
     case 'partiallyPaid':
       return {
         btn: isActive ? 'bg-warning text-on-warning shadow-md ring-1 ring-warning' : 'bg-card border border-border text-text-secondary hover:text-warning hover:border-warning hover:bg-warning-bg',
         icon: isActive ? 'text-on-primary' : 'text-warning',
-        badge: isActive ? 'bg-card text-warning shadow-xs' : 'bg-warning-bg text-warning border border-warning',
+        badge: isActive ? 'bg-card text-warning shadow-sm' : 'bg-warning-bg text-warning border border-warning',
       };
     case 'receipts':
       return {
         btn: isActive ? 'bg-info text-on-info shadow-md ring-1 ring-info' : 'bg-card border border-border text-text-secondary hover:text-info hover:border-info hover:bg-info-bg',
         icon: isActive ? 'text-on-primary' : 'text-info',
-        badge: isActive ? 'bg-card text-info shadow-xs' : 'bg-info-bg text-info border border-info',
+        badge: isActive ? 'bg-card text-info shadow-sm' : 'bg-info-bg text-info border border-info',
       };
     default:
       return {
         btn: isActive ? 'bg-primary text-on-primary shadow-md ring-1 ring-focus-ring' : 'bg-card border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover',
         icon: isActive ? 'text-on-primary' : 'text-text-secondary',
-        badge: isActive ? 'bg-primary-subtle text-text-primary shadow-xs' : 'bg-surface-highlight text-text-secondary',
+        badge: isActive ? 'bg-primary-subtle text-text-primary shadow-sm' : 'bg-surface-highlight text-text-secondary',
       };
   }
 }
@@ -73,7 +73,7 @@ export default function ManagerFinanceFinesPaymentsTabsBar({
             <tab.icon size={15} className={tabStyle.icon} />
             <span>{getTabLabel(tab.labelKey)}</span>
             {tab.count !== null && (
-              <span className={`px-2 py-0.5 rounded-full text-micro font-bold ${tabStyle.badge}`}>{tab.count}</span>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${tabStyle.badge}`}>{tab.count}</span>
             )}
           </button>
         );

@@ -1,4 +1,15 @@
+// RESPONSIBILITY: Zod boundary validation schemas matching backend QR scanner DTOs and domain responses.
+
+import { MANAGER_ATTENDANCE_QR_SCANNER_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
 import { z } from 'zod';
+
+export const ManagerAttendanceQrScanRequestSchema = z.object({
+  branchId: z.string().uuid().optional(),
+  memberId: z.string().uuid().optional(),
+  smartId: z.string().trim().min(1).max(MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SMART_ID_MAX).optional(),
+  action: z.enum(['AUTO', 'CHECK_IN', 'CHECK_OUT']).optional(),
+  overrideEarly: z.boolean().optional(),
+});
 
 export const ManagerAttendanceQrScanResponseSchema = z
   .object({

@@ -1,5 +1,5 @@
 'use client';
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { Loader2 } from 'lucide-react';
 import { ManagerSeatsMatrixModals } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModals';
 import { ManagerSeatsMatrixGridView } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridView';
 import { ManagerSeatsMatrixTableView, type SeatSortField } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixTableView';
@@ -180,7 +180,7 @@ export function ManagerSeatsMatrixClient() {
           onClick={() => { void refetch(); }}
           disabled={isFetching}
         >
-          {isFetching ? <ButtonLoader icon="grid-3x3" /> : null}
+          {isFetching ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}
           <span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span>
         </button>
       </section>

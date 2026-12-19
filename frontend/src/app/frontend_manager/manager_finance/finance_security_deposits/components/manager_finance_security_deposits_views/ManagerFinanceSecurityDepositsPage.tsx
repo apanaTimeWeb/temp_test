@@ -4,7 +4,9 @@ import { ManagerFinanceSecurityDepositsLoadingState } from '@/app/frontend_manag
 import ManagerFinanceSecurityDepositsDeductionModal from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsDeductionModal';
 import ManagerFinanceSecurityDepositsHeader from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsHeader';
 import { ManagerFinanceSecurityDepositsKpis } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsKpis';
-import ManagerFinanceSecurityDepositsRefundModal from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsRefundModal';
+import ManagerFinanceSecurityDepositsRefundModal, {
+  type RefundDamageDeductionPayload,
+} from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsRefundModal';
 import ManagerFinanceSecurityDepositsTable from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsTable';
 import ManagerFinanceSecurityDepositsTimeHorizonBar, {
   type ManagerDepositsTimeHorizon,
@@ -22,13 +24,15 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 const URL_FILTERS = { status: { defaultValue: 'all', allowedValues: ['all', 'held', 'refunded', 'forfeited'] } as const };
 type DepositSortField = 'studentName' | 'depositAmount' | 'status' | 'collectedBy' | 'collectedDate' | 'deductionAmount' | 'refundedDate';
 
 export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerFinanceSecurityDepositsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_security_deposits.ui');
+  const searchInputId = useId();
+  const statusSelectId = useId();
   const { formatCurrency } = useManagerSecurityDepositsFormatting();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSecurityDepositsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
@@ -138,16 +142,23 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     );
   };
 
-  const confirmRefund = async (e: React.FormEvent) => {
+  const confirmRefund = async (e: React.FormEvent, damageDeduction?: RefundDamageDeductionPayload) => {
     e.preventDefault();
     if (!refundTarget) return;
     const target = refundTarget;
+    if (damageDeduction && damageDeduction.amountMajor > 0) {
+      const deductRes = await deductDeposit(target, damageDeduction.amountMajor, damageDeduction.reason);
+      if (!deductRes.ok) {
+        showToast(deductRes.error || tManagerUi('deduction_failed_notice'));
+        return;
+      }
+    }
     const result = await refundDeposit(target, refundMode.toUpperCase(), refundRef.trim() || undefined);
     if (!result.ok) {
-      showToast(result.error || 'Failed to refund deposit.');
+      showToast(result.error || tManagerUi('refund_failed_notice'));
       return;
     }
-    const netRefund = target.depositAmount - (target.deductionAmount || 0);
+    const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0) - (damageDeduction?.amountMajor ?? 0));
     showToast(`Refund of ${formatDepositInr(netRefund)} processed for ${target.studentName} via ${refundMode.toUpperCase()}!`);
     setRefundRef('');
     setRefundTarget(null);
@@ -161,10 +172,10 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     const reasonText = deductionReason.trim() || 'Penalty';
     const result = await deductDeposit(target, amt, reasonText);
     if (!result.ok) {
-      showToast(result.error || 'Failed to record deduction.');
+      showToast(result.error || tManagerUi('deduction_failed_notice'));
       return;
     }
-    showToast(`Deduction of ${formatDepositInr(amt)} logged for ${target.studentName} (${deductionReason})!`);
+    showToast(`Deduction of ${formatDepositInr(amt)} logged for ${target.studentName} (${reasonText})!`);
     setDeductionTarget(null);
   };
 
@@ -173,16 +184,16 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   }
 
   return (
-    <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+    <div className="space-y-6" data-testid="manager-finance-security-deposits-page" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+            className="min-h-11 px-3 py-1 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer"
           >
-            Retry
+            {tManagerUi('retry_label')}
           </button>
         </div>
       )}
@@ -196,35 +207,34 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
       <ManagerFinanceSecurityDepositsTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate} onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={filtered.length} />
       <ManagerFinanceSecurityDepositsKpis deposits={timeFilteredDeposits} timeHorizonLabel={timeHorizonLabel} />
 
-      <div className="hidden" role="status">
-        <span>Sample security deposit records loaded for preview under active contract.</span>
-        <button type="button" disabled className="mgr-btn-outline text-xs opacity-50 cursor-not-allowed">Export Unavailable</button>
-      </div>
-
-      {toastMessage && (
-        <div className="p-3 rounded-xl bg-success-bg border border-border text-success text-xs font-semibold flex items-center gap-2" role="status">
+      {toastMessage ? (
+        <div className="p-3 rounded-xl bg-success-bg border border-border text-success-text text-xs font-semibold flex items-center gap-2" role="status" aria-live="polite">
           <span>{toastMessage}</span>
+        </div>
+      ) : (
+        <div className="sr-only" role="status" aria-live="polite">
+          {tManagerUi('deposits_loaded_status', { count: filtered.length })}
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} id="security-deposits-search-input" name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} id={searchInputId} name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded-full hover:bg-surface-hover motion-safe:transition-colors" title="Clear search" aria-label="Clear search">
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded-full hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" title="Clear search" aria-label="Clear search">
               <X size={13} />
             </button>
           )}
         </div>
-        <select id="security-deposits-status-filter" name="statusFilter" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none" value={statusFilter} onChange={(e) => { setUrlFilter('status', e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
+        <select id={statusSelectId} name="statusFilter" className="min-h-11 rounded-lg border border-border bg-input px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto min-w-[130px] outline-none" value={statusFilter} onChange={(e) => { setUrlFilter('status', e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
           <option value="all">{tManagerUi('all_status')}</option>
           <option value="held">{tManagerUi('held')}</option>
           <option value="refunded">{tManagerUi('refunded')}</option>
           <option value="forfeited">{tManagerUi('forfeited')}</option>
         </select>
         {(statusFilter !== 'all' || searchQuery.trim() !== '') && (
-          <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setPage(0); }} className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs outline-none motion-safe:transition-colors">
+          <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setPage(0); }} className="min-h-11 w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm outline-none motion-safe:transition-colors">
             <X size={13} /> Reset Filters
           </button>
         )}

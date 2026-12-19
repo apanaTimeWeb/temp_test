@@ -19,7 +19,7 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
   const initials = studentName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'ST';
   return (
     <div
-      className="fixed inset-0 z-80 flex items-center justify-center bg-overlay-backdrop p-4"
+      className="fixed inset-0 z-80 flex items-center justify-center bg-page/80 p-4"
       onClick={onClose}
     >
       <div
@@ -39,7 +39,7 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
         <div className="flex justify-between items-center px-1">
           <div>
             <span className="font-bold text-xs text-text-primary block text-left">{studentName}</span>
-            <span className="font-mono text-micro text-text-secondary block text-left">{smartId}</span>
+            <span className="font-mono text-xs text-text-secondary block text-left">{smartId}</span>
           </div>
           <button
             type="button"

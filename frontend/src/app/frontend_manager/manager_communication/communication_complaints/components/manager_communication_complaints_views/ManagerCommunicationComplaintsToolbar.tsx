@@ -1,12 +1,17 @@
 'use client';
+// RESPONSIBILITY: Render localized status filter tabs, search input, category select, and CSV/Excel/Print controls.
 
-import '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_styles/ManagerCommunicationComplaintsManager_complaints.css';
-import { AlertCircle,CheckCircle2,Clock,Download,FileSpreadsheet,Layers,Printer,Search,X } from 'lucide-react';
-import { MANAGER_COMMUNICATION_COMPLAINT_TABS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
+import {
+  MANAGER_COMMUNICATION_COMPLAINT_TABS,
+  MANAGER_COMMUNICATION_COMPLAINTS_LIMITS,
+  MANAGER_COMPLAINT_CATEGORY_FILTERS,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import type {
   ManagerCommunicationComplaintsComplaint,
   ManagerCommunicationComplaintsComplaintStatus,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
+import { AlertCircle, CheckCircle2, Clock, Download, FileSpreadsheet, Layers, Printer, Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ManagerCommunicationComplaintsToolbarProps {
   tab: ManagerCommunicationComplaintsComplaintStatus | 'All';
@@ -24,6 +29,23 @@ interface ManagerCommunicationComplaintsToolbarProps {
   onResetPage: () => void;
 }
 
+const TAB_LABEL_KEYS: Record<string, string> = {
+  All: 'all',
+  Open: 'open',
+  'In-Progress': 'in_progress',
+  Resolved: 'resolved',
+};
+
+const TAB_CONFIG: Record<
+  string,
+  { icon: typeof Layers; iconClass: string; activeClass: string; badgeActiveClass: string }
+> = {
+  All: { icon: Layers, iconClass: 'text-primary', activeClass: 'mc-tab--indigo-active', badgeActiveClass: 'mc-tab-badge--indigo-active' },
+  Open: { icon: AlertCircle, iconClass: 'text-danger-text', activeClass: 'mc-tab--rose-active', badgeActiveClass: 'mc-tab-badge--rose-active' },
+  'In-Progress': { icon: Clock, iconClass: 'text-warning-text', activeClass: 'mc-tab--amber-active', badgeActiveClass: 'mc-tab-badge--amber-active' },
+  Resolved: { icon: CheckCircle2, iconClass: 'text-success-text', activeClass: 'mc-tab--emerald-active', badgeActiveClass: 'mc-tab-badge--emerald-active' },
+};
+
 export function ManagerCommunicationComplaintsToolbar({
   tab,
   setTab,
@@ -39,51 +61,17 @@ export function ManagerCommunicationComplaintsToolbar({
   onPrint,
   onResetPage,
 }: ManagerCommunicationComplaintsToolbarProps) {
-  const TAB_CONFIG: Record<
-    string,
-    {
-      icon: typeof Layers;
-      iconClass: string;
-      activeClass: string;
-      badgeActiveClass: string;
-    }
-  > = {
-    All: {
-      icon: Layers,
-      iconClass: 'text-text-primary',
-      activeClass: 'mc-tab--indigo-active',
-      badgeActiveClass: 'mc-tab-badge--indigo-active',
-    },
-    Open: {
-      icon: AlertCircle,
-      iconClass: 'text-danger',
-      activeClass: 'mc-tab--rose-active',
-      badgeActiveClass: 'mc-tab-badge--rose-active',
-    },
-    'In-Progress': {
-      icon: Clock,
-      iconClass: 'text-warning',
-      activeClass: 'mc-tab--amber-active',
-      badgeActiveClass: 'mc-tab-badge--amber-active',
-    },
-    Resolved: {
-      icon: CheckCircle2,
-      iconClass: 'text-success',
-      activeClass: 'mc-tab--emerald-active',
-      badgeActiveClass: 'mc-tab-badge--emerald-active',
-    },
-  };
+  const tUi = useTranslations('manager.manager_complaints.ui');
 
   return (
-    <div className="flex flex-col gap-3.5 mb-5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
-      {/* Top Row: Segmented Status Pills with Visual Glowing Color Fill When Clicked */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-border">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
           {MANAGER_COMMUNICATION_COMPLAINT_TABS.map((item) => {
             const count =
               item === 'All' ? allComplaints.length : allComplaints.filter((c) => c.status === item).length;
             const isActive = tab === item;
-            const config = TAB_CONFIG[item] || TAB_CONFIG.All;
+            const config = TAB_CONFIG[item] ?? TAB_CONFIG.All;
             const TabIcon = config.icon;
             return (
               <button
@@ -93,23 +81,18 @@ export function ManagerCommunicationComplaintsToolbar({
                   setTab(item);
                   onResetPage();
                 }}
-                className={`group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
+                aria-pressed={isActive}
+                className={`inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap motion-safe:transition-colors cursor-pointer border ${
                   isActive
                     ? `${config.activeClass} font-bold`
-                    : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border-focus'
+                    : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
-                aria-pressed={isActive}
               >
-                <TabIcon
-                  size={14}
-                  className={isActive ? config.iconClass : 'text-text-secondary group-hover:text-text-primary'}
-                />
-                <span>{item}</span>
+                <TabIcon size={14} className={isActive ? config.iconClass : 'text-text-secondary'} aria-hidden="true" />
+                <span>{tUi(TAB_LABEL_KEYS[item] ?? 'all')}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-micro font-bold border motion-safe:transition-colors ${
-                    isActive
-                      ? config.badgeActiveClass
-                      : 'bg-surface border-border text-text-secondary group-hover:text-text-primary'
+                  className={`px-1.5 py-0.5 rounded-full text-xs font-bold border ${
+                    isActive ? config.badgeActiveClass : 'bg-surface border-border text-text-secondary'
                   }`}
                 >
                   {count}
@@ -119,54 +102,54 @@ export function ManagerCommunicationComplaintsToolbar({
           })}
         </div>
 
-        {/* Action Controls: Export CSV, Excel & Print */}
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
           {onPrint && (
             <button
               type="button"
               onClick={onPrint}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
-              title="Print Complaints"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+              title={tUi('print_complaints_title')}
             >
-              <Printer size={13} />
-              <span>Print</span>
+              <Printer size={14} aria-hidden="true" />
+              <span>{tUi('print_short')}</span>
             </button>
           )}
           <button
             type="button"
             onClick={onExportCsv}
-            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-success-bg hover:border-success hover:text-success motion-safe:transition-colors cursor-pointer"
-            title="Export Complaints CSV"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 rounded-xl border border-border bg-card hover:bg-success-bg hover:border-success hover:text-success-text motion-safe:transition-colors cursor-pointer"
+            title={tUi('export_csv_title')}
           >
-            <Download size={13} />
-            <span>CSV</span>
+            <Download size={14} aria-hidden="true" />
+            <span>{tUi('export_csv_short')}</span>
           </button>
           {onExportExcel && (
             <button
               type="button"
               onClick={onExportExcel}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-success bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors cursor-pointer"
-              title="Export Complaints Excel"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 rounded-xl border border-success bg-success-bg text-success-text motion-safe:transition-colors cursor-pointer"
+              title={tUi('export_excel_title')}
             >
-              <FileSpreadsheet size={13} />
-              <span>Excel</span>
+              <FileSpreadsheet size={14} aria-hidden="true" />
+              <span>{tUi('export_excel_short')}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Bottom Row: Non-Overlapping Search Box & Category Filters */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Search Input with Guaranteed Non-Overlapping Icon & Clear Button */}
         <div className="relative flex-1 min-w-[220px] flex items-center">
           <Search
             size={15}
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            aria-hidden="true"
           />
-          <input maxLength={100}
+          <input
+            maxLength={MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.SEARCH_MAX}
             type="search"
-            placeholder="Search complaint, student name, seat, or issue..."
-            className={`mgr-input mgr-input-with-icon h-10 !pl-10 ${searchQuery ? '!pr-9' : '!pr-4'} text-xs sm:text-sm w-full rounded-xl bg-surface border border-border focus:border-primary`}
+            aria-label={tUi('search_complaints_aria')}
+            placeholder={tUi('search_complaints_placeholder')}
+            className="min-h-11 pl-10 pr-10 text-xs sm:text-sm w-full rounded-xl bg-surface border border-border text-text-primary outline-none focus:border-border-focus"
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -180,43 +163,40 @@ export function ManagerCommunicationComplaintsToolbar({
                 setSearchQuery('');
                 onResetPage();
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
-              aria-label="Clear search"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
+              aria-label={tUi('clear_search')}
             >
-              <X size={13} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Category Dropdown and Reset Filter Button */}
         <div className="flex items-center gap-2 w-full md:w-auto">
           <select
-            aria-label="Filter by Category"
+            aria-label={tUi('filter_by_category')}
             value={categoryFilter}
             onChange={(e) => {
               setCategoryFilter(e.target.value);
               onResetPage();
             }}
-            className="mgr-select h-10 text-xs sm:text-sm py-1.5 px-3 min-w-[160px] rounded-xl bg-surface border border-border focus:border-primary cursor-pointer w-full md:w-auto"
+            className="min-h-11 text-xs sm:text-sm py-1.5 px-3 min-w-[170px] rounded-xl bg-surface border border-border text-text-primary outline-none focus:border-border-focus cursor-pointer w-full md:w-auto"
           >
-            <option value="all">📂 All Categories</option>
-            <option value="AC">❄️ Air Conditioning / AC</option>
-            <option value="WiFi">📶 Wi-Fi & Internet</option>
-            <option value="Noise">🤫 Noise & Silence</option>
-            <option value="Cleanliness">🧹 Cleanliness & Hygiene</option>
-            <option value="Facility">🪑 Facility & Desk / Chair</option>
-            <option value="Lighting">💡 Lighting & Electrical</option>
+            {MANAGER_COMPLAINT_CATEGORY_FILTERS.map((cat) => (
+              <option key={cat.value} value={cat.value}>
+                {tUi(cat.labelKey)}
+              </option>
+            ))}
           </select>
 
           {hasActiveFilters && (
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg cursor-pointer motion-safe:transition-colors whitespace-nowrap"
-              title="Reset all filters"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-danger-text hover:border-danger hover:bg-danger-bg cursor-pointer motion-safe:transition-colors whitespace-nowrap"
+              title={tUi('reset_filters_title')}
             >
-              <X size={13} />
-              <span>Reset</span>
+              <X size={14} aria-hidden="true" />
+              <span>{tUi('reset_filters')}</span>
             </button>
           )}
         </div>
@@ -224,4 +204,3 @@ export function ManagerCommunicationComplaintsToolbar({
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type { ManagerMembersDirectoryDocumentRecord, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { formatManagerMemberDirectoryCalendarDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
@@ -38,11 +38,11 @@ export function ManagerMembersDirectoryProfileContactGrid({
         <p className="text-xs font-bold uppercase text-text-secondary tracking-wider">Membership Validity</p>
         <div className="grid grid-cols-2 gap-3 text-xs sm:text-sm">
           <div className="bg-surface p-3 rounded-lg border border-border min-w-0">
-            <span className="text-micro text-text-secondary font-medium block uppercase tracking-wider mb-1">{tManagerUi('joined')}</span>
+            <span className="text-xs text-text-secondary font-medium block uppercase tracking-wider mb-1">{tManagerUi('joined')}</span>
             <span className="text-primary font-bold block truncate">{formatManagerMemberDirectoryCalendarDate(member.joinDate, locale)}</span>
           </div>
           <div className="bg-surface p-3 rounded-lg border border-border min-w-0">
-            <span className="text-micro text-text-secondary font-medium block uppercase tracking-wider mb-1">{tManagerUi('expires')}</span>
+            <span className="text-xs text-text-secondary font-medium block uppercase tracking-wider mb-1">{tManagerUi('expires')}</span>
             <span className="text-primary font-bold block truncate">{formatManagerMemberDirectoryCalendarDate(member.expiryDate, locale)}</span>
           </div>
         </div>

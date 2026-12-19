@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import { MessageCircle, X } from 'lucide-react';
@@ -22,7 +22,7 @@ export function ManagerMembersDirectoryBulkToolbar({
 
   return (
     <div
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-auto min-w-[280px] sm:min-w-[340px] max-w-[95vw] px-4 py-3 md-surface-panel border border-primary shadow-2xl rounded-2xl flex items-center justify-between gap-4 motion-safe:transition-all motion-safe:duration-base"
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-auto min-w-[280px] sm:min-w-[340px] max-w-[95vw] px-4 py-3 md-surface-panel border border-primary shadow-2xl rounded-2xl flex items-center justify-between gap-4 motion-safe:transition-all motion-safe:duration-base"
       role="region"
       aria-label="Bulk actions toolbar"
     >
@@ -47,7 +47,7 @@ export function ManagerMembersDirectoryBulkToolbar({
         <button
           type="button"
           onClick={onOpenBulkWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
         >
           <MessageCircle size={13} />
           <span>Launch WhatsApp Queue ({selectedCount})</span>
@@ -56,7 +56,7 @@ export function ManagerMembersDirectoryBulkToolbar({
         <button
           type="button"
           onClick={onClearSelection}
-          className="p-1.5 rounded-lg text-text-secondary hover:text-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-danger-text hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
           title="Clear Selection"
           aria-label="Clear selection"
         >

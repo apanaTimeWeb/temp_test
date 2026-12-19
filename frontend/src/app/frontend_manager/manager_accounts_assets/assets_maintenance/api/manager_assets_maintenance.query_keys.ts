@@ -1,7 +1,42 @@
+// RESPONSIBILITY: Session-scoped TanStack Query v5 key factory for manager assets_maintenance.
+export interface ManagerAssetsMaintenanceQueryTenantScope {
+  tenantId?: string;
+  branchId?: string;
+  userId?: string;
+}
+
+const BASE_KEY = ['manager', 'accounts_assets', 'assets_maintenance'] as const;
+
 export const MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS = {
-  all: ['manager', 'accounts_assets', 'assets_maintenance'] as const,
+  all: BASE_KEY,
+  scopedAll: (scope: ManagerAssetsMaintenanceQueryTenantScope) =>
+    [
+      ...BASE_KEY,
+      'scope',
+      scope.tenantId ?? 'unknown-tenant',
+      scope.branchId ?? 'active',
+      scope.userId ?? 'anonymous',
+    ] as const,
+  scopedList: (scope: ManagerAssetsMaintenanceQueryTenantScope) =>
+    [
+      ...BASE_KEY,
+      'scope',
+      scope.tenantId ?? 'unknown-tenant',
+      scope.branchId ?? 'active',
+      scope.userId ?? 'anonymous',
+      'list',
+    ] as const,
+  scopedAssets: (scope: ManagerAssetsMaintenanceQueryTenantScope) =>
+    [
+      ...BASE_KEY,
+      'scope',
+      scope.tenantId ?? 'unknown-tenant',
+      scope.branchId ?? 'active',
+      scope.userId ?? 'anonymous',
+      'assets',
+    ] as const,
   list: (libraryId: string | undefined) =>
-    ['manager', 'accounts_assets', 'assets_maintenance', 'list', libraryId ?? 'active'] as const,
+    [...BASE_KEY, 'list', libraryId ?? 'active'] as const,
   assets: (libraryId: string | undefined) =>
-    ['manager', 'accounts_assets', 'assets_maintenance', 'assets', libraryId ?? 'active'] as const,
+    [...BASE_KEY, 'assets', libraryId ?? 'active'] as const,
 } as const;

@@ -100,7 +100,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <label className="fin-label" htmlFor="rbg4-managerfinancecollectfeepage-137">
               {labels.amountLabel} <span className="fin-text-danger">*</span>
             </label>
-            <span className="text-micro text-primary font-medium">
+            <span className="text-xs text-primary font-medium">
               {collectionType === 'dues'
                 ? 'Auto-filled Due'
                 : collectionType === 'monthly'
@@ -177,7 +177,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <span>
               {labels.transactionId} <span className="fin-text-danger">*</span>
             </span>
-            <span className="text-micro text-text-secondary">Mandatory for {mode.toUpperCase()}</span>
+            <span className="text-xs text-text-secondary">Mandatory for {mode.toUpperCase()}</span>
           </label>
           <input
             maxLength={100}

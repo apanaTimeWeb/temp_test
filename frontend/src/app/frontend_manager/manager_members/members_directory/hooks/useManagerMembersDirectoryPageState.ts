@@ -1,13 +1,15 @@
+'use client';
+
 import { fetchManagerMembersDirectory } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import { MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
 import { useManagerMembersDirectoryMutations } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryMutations';
 import type {
-  ManagerMembersDirectoryRecord,
   ManagerMembersDirectoryTab,
   ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { mapManagerDirectoryRows } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { logger } from '@/lib/logger';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -82,17 +84,24 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
 
   const directoryQuery = useQuery({
     queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, {}),
+    staleTime: 30_000,
     queryFn: async () => {
-      const res = await fetchManagerMembersDirectory();
+      const safeMsg = tErrors('LOAD_FAILED');
+      let res: Awaited<ReturnType<typeof fetchManagerMembersDirectory>>;
+      try {
+        res = await fetchManagerMembersDirectory();
+      } catch (err) {
+        logger.warn('Members directory query threw an error', { isErrorInstance: err instanceof Error });
+        toast.error(safeMsg, { id: 'members-directory-load-error' });
+        throw new Error(safeMsg);
+      }
       if (!res.success) {
-        const msg = res.message || tErrors('LOAD_FAILED');
-        toast.error(msg, { id: 'members-directory-load-error' });
-        throw new Error(msg);
+        logger.warn('Failed to fetch members directory', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        toast.error(safeMsg, { id: 'members-directory-load-error' });
+        throw new Error(safeMsg);
       }
       return mapManagerDirectoryRows(res.data);
     },
-    placeholderData: keepPreviousData,
-    staleTime: 30_000,
   });
 
   const members = directoryQuery.data ?? [];
@@ -134,7 +143,7 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
     profileSearch, setProfileSearch, members, filteredMembers, profileMember,
     updateMember, updateMemberStatus, graduateMember, isLoading: directoryQuery.isPending,
-    isError: directoryQuery.isError, error: directoryQuery.error,
+    isError: directoryQuery.isError, error: directoryQuery.isError ? tErrors('LOAD_FAILED') : null,
     refetch: directoryQuery.refetch, isMutating,
   };
 }

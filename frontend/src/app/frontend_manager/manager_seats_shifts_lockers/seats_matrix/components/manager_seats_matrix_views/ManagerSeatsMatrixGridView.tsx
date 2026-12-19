@@ -1,9 +1,8 @@
 'use client';
 
-import { LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerSeatsMatrixGridLegend } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridLegend';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { Armchair } from 'lucide-react';
+import { Armchair, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerSeatsMatrixGridViewProps {
@@ -71,10 +70,10 @@ export function ManagerSeatsMatrixGridView({
       {query && (
         <div className="my-3 p-3 rounded-xl bg-primary-subtle border border-primary text-xs text-text-primary flex items-center justify-between">
           <span className="font-medium">
-            Search active: Matched <strong className="font-bold">{matchingSeats.length}</strong> seat(s) for "{searchQuery}"
+            Search active: Matched <strong className="font-bold">{matchingSeats.length}</strong> seat(s) for &quot;{searchQuery}&quot;
           </span>
           {matchingSeats.length > 0 && (
-            <span className="text-micro text-text-secondary">
+            <span className="text-xs text-text-secondary">
               Highlighting: {matchingSeats.map((s) => `S-${s.id}`).join(', ')}
             </span>
           )}
@@ -95,18 +94,18 @@ export function ManagerSeatsMatrixGridView({
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface text-text-primary border border-border">
               {visibleGridSeats.length} {visibleGridSeats.length === 1 ? 'seat' : 'seats'}
             </span>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-success-bg text-success border border-success-border">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-success-bg text-success border border-success">
               {visibleGridSeats.filter((s) => s.status === 'free').length} Free
             </span>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger border border-danger-border">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger border border-danger">
               {visibleGridSeats.filter((s) => s.status === 'occupied' || s.status === 'expiring').length} Booked
             </span>
           </div>
         </div>
 
         {isPending ? (
-          <div className="flex items-center justify-center py-20" role="status">
-            <LibraryLoader size="md" icon="grid-3x3" variant="contra" />
+          <div className="flex items-center justify-center py-20" role="status" aria-label={tManagerUi('a_wing_floor_plan')}>
+            <Loader2 size={28} className="text-primary motion-safe:animate-spin" aria-hidden="true" />
           </div>
         ) : visibleGridSeats.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
@@ -140,11 +139,11 @@ export function ManagerSeatsMatrixGridView({
                         : 'hover:scale-105 active:scale-95'
                   } ${
                     seat.status === 'free'
-                      ? 'bg-surface border border-success-border text-success hover:bg-success-bg hover:border-success'
+                      ? 'bg-surface border border-success text-success hover:bg-success-bg hover:border-success'
                       : seat.status === 'occupied'
-                        ? 'bg-surface border border-danger-border text-danger hover:bg-danger-bg hover:border-danger'
+                        ? 'bg-surface border border-danger text-danger hover:bg-danger-bg hover:border-danger'
                         : seat.status === 'expiring'
-                          ? 'bg-surface border border-warning-border text-warning hover:bg-warning-bg hover:border-warning'
+                          ? 'bg-surface border border-warning text-warning hover:bg-warning-bg hover:border-warning'
                           : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
                   }`}
                   title={
@@ -161,18 +160,18 @@ export function ManagerSeatsMatrixGridView({
 
                   {seat.student ? (
                     <span
-                      className={`text-micro truncate max-w-full leading-none px-1 ${
+                      className={`text-xs truncate max-w-full leading-none px-1 ${
                         seat.status === 'expiring' ? 'text-warning font-bold' : 'text-text-secondary font-medium'
                       }`}
                     >
                       {seat.student.split(' ')[0]}
                     </span>
                   ) : seat.status === 'maintenance' ? (
-                    <span className="text-micro text-text-secondary italic">Maint.</span>
+                    <span className="text-xs text-text-secondary italic">Maint.</span>
                   ) : seat.status === 'unknown' ? (
-                    <span className="text-micro text-text-secondary italic">Unknown</span>
+                    <span className="text-xs text-text-secondary italic">Unknown</span>
                   ) : (
-                    <span className="text-micro text-success font-bold">Free</span>
+                    <span className="text-xs text-success font-bold">Free</span>
                   )}
 
                   <div className="flex items-center justify-center gap-1 w-full pt-1 border-t border-border">
@@ -199,7 +198,7 @@ export function ManagerSeatsMatrixGridView({
                                 ? `${shiftTitleName}: Booked (Occupied)`
                                 : `${shiftTitleName}: Vacant (Available to book)`
                           }
-                          className={`text-micro font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
+                          className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
                             isMaint
                               ? 'bg-surface text-text-secondary border border-border opacity-50'
                               : isBooked

@@ -1,9 +1,12 @@
 'use client';
+// RESPONSIBILITY: Accessible test WhatsApp dispatch modal with scroll lock, focus trap, and neutral placeholder.
 
-import { Send, Smartphone, X } from 'lucide-react';
-import React, { useRef } from 'react';
+import { MANAGER_WHATSAPP_TEMPLATES_LIMITS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesConstants';
 import { useManagerWhatsappTemplatesDialogFocus } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDialogFocus';
 import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { Send, Smartphone, X } from 'lucide-react';
+import { useRef } from 'react';
 
 interface ManagerCommunicationWhatsappTemplatesTestModalProps {
   isOpen: boolean;
@@ -13,6 +16,7 @@ interface ManagerCommunicationWhatsappTemplatesTestModalProps {
   testPhone: string;
   setTestPhone: (phone: string) => void;
   onSendTest: () => void;
+  isSending?: boolean;
   previewText: string;
   tManagerUi: (k: string) => string;
 }
@@ -20,23 +24,26 @@ interface ManagerCommunicationWhatsappTemplatesTestModalProps {
 export function ManagerCommunicationWhatsappTemplatesTestModal({
   isOpen,
   onClose,
-  activeTemplate,
   templateLabel,
   testPhone,
   setTestPhone,
   onSendTest,
+  isSending = false,
   previewText,
   tManagerUi,
 }: ManagerCommunicationWhatsappTemplatesTestModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  useModalScrollLock(isOpen);
   useManagerWhatsappTemplatesDialogFocus(dialogRef, onClose, isOpen);
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4"
-      onClick={onClose}
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSending) onClose();
+      }}
     >
       <div
         ref={dialogRef}
@@ -44,30 +51,27 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="manager-wa-test-title"
-        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
-        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog space-y-4"
       >
-        <div className="flex items-center justify-between border-b border-border pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-success-bg text-success flex items-center justify-center border border-success">
-              <Smartphone size={16} />
+        <div className="flex items-center justify-between border-b border-border pb-3.5 gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-success-bg text-success-text flex items-center justify-center border border-success shrink-0">
+              <Smartphone size={16} aria-hidden="true" />
             </div>
-            <div>
-              <h2 id="manager-wa-test-title" className="text-base font-bold text-text-primary">
+            <div className="min-w-0">
+              <h2 id="manager-wa-test-title" className="text-base font-bold text-text-primary truncate">
                 {tManagerUi('send_test_message')}
               </h2>
-              <p className="text-micro text-text-secondary">
-                {templateLabel}
-              </p>
+              <p className="text-xs text-text-secondary truncate">{templateLabel}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer shrink-0"
             aria-label={tManagerUi('close')}
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -81,41 +85,35 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           </label>
           <input
             id="test-phone-number-input"
-            className="mgr-input h-11 text-sm font-mono w-full rounded-xl px-3.5"
-            placeholder="9876543210"
+            className="mgr-input text-sm font-mono"
+            placeholder={tManagerUi('test_phone_placeholder')}
             type="tel"
             inputMode="numeric"
-            maxLength={10}
+            maxLength={MANAGER_WHATSAPP_TEMPLATES_LIMITS.PHONE_LEN}
             value={testPhone}
-            onChange={(e) => setTestPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-            autoFocus
+            onChange={(e) => setTestPhone(e.target.value.replace(/\D/g, '').slice(0, MANAGER_WHATSAPP_TEMPLATES_LIMITS.PHONE_LEN))}
           />
         </div>
 
-        <div className="p-3.5 rounded-xl bg-surface-highlight border border-border text-xs text-text-secondary space-y-1">
-          <span className="font-semibold text-text-primary block text-micro uppercase tracking-wider">
-            Message Preview:
+        <div className="p-3.5 rounded-xl bg-surface border border-border text-xs text-text-secondary space-y-1">
+          <span className="font-semibold text-text-primary block text-xs uppercase tracking-wider">
+            {tManagerUi('message_preview_label')}
           </span>
-          <p className="line-clamp-3 text-xs leading-relaxed italic text-text-secondary">
-            {previewText}
-          </p>
+          <p className="line-clamp-3 text-xs leading-relaxed italic text-text-secondary">{previewText}</p>
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-border">
-          <button
-            type="button"
-            onClick={onClose}
-            className="mgr-btn-secondary text-xs sm:text-sm h-10 px-4 rounded-xl cursor-pointer w-full sm:w-auto"
-          >
+          <button type="button" onClick={onClose} className="mgr-btn-secondary text-xs sm:text-sm w-full sm:w-auto">
             {tManagerUi('cancel')}
           </button>
           <button
             type="button"
+            disabled={isSending}
             onClick={onSendTest}
-            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-5 rounded-xl bg-success hover:opacity-90 text-on-success shadow-md cursor-pointer motion-safe:transition-colors w-full sm:w-auto"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold px-5 rounded-xl bg-success hover:opacity-90 text-on-success cursor-pointer motion-safe:transition-opacity w-full sm:w-auto disabled:opacity-55"
           >
-            <Send size={14} />
-            <span>{tManagerUi('send_test')}</span>
+            <Send size={14} aria-hidden="true" />
+            <span>{isSending ? tManagerUi('sending_btn') : tManagerUi('send_test')}</span>
           </button>
         </div>
       </div>

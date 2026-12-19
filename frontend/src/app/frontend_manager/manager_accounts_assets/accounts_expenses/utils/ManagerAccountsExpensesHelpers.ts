@@ -1,17 +1,10 @@
-import type { ManagerExpensesTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_views/ManagerAccountsExpensesPage';
+// RESPONSIBILITY: Pure date-window, CSV export, and currency display helpers for accounts_expenses.
+import type { ManagerExpensesTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 
-const INR_RUPEES_FORMATTER = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
-});
-
-const INR_FIXED_TWO = new Intl.NumberFormat('en-IN', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  useGrouping: false,
-});
+const INR_RUPEES_FORMATTER = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const INR_FIXED_TWO = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+const MS_PER_DAY = 86_400_000;
 
 export function formatExpensesInrRupees(rupees: number): string {
   return INR_RUPEES_FORMATTER.format(rupees);
@@ -31,7 +24,7 @@ export function isExpenseInTimeHorizon(
   dateStr: string,
   timeHorizon: ManagerExpensesTimeHorizon,
   customStartDate: string,
-  customEndDate: string
+  customEndDate: string,
 ): boolean {
   if (timeHorizon === 'all') return true;
   const parsed = Date.parse(dateStr);
@@ -39,17 +32,15 @@ export function isExpenseInTimeHorizon(
   const d = new Date(parsed);
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
-  if (timeHorizon === 'today') return d.getTime() >= startOfToday && d.getTime() < startOfToday + 86400000;
+  if (timeHorizon === 'today') return d.getTime() >= startOfToday && d.getTime() < startOfToday + MS_PER_DAY;
   if (timeHorizon === 'this_week') {
-    const startOfWeek = startOfToday - ((now.getDay() || 7) - 1) * 86400000;
-    return d.getTime() >= startOfWeek && d.getTime() <= startOfWeek + 7 * 86400000;
+    const startOfWeek = startOfToday - ((now.getDay() || 7) - 1) * MS_PER_DAY;
+    return d.getTime() >= startOfWeek && d.getTime() <= startOfWeek + 7 * MS_PER_DAY;
   }
   if (timeHorizon === 'this_month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
   if (timeHorizon === 'custom') {
     if (customStartDate && d.getTime() < new Date(`${customStartDate}T00:00:00`).getTime()) return false;
     if (customEndDate && d.getTime() > new Date(`${customEndDate}T23:59:59`).getTime()) return false;
-    return true;
   }
   return true;
 }
@@ -57,7 +48,7 @@ export function isExpenseInTimeHorizon(
 export function getExpensesTimeHorizonLabel(
   timeHorizon: ManagerExpensesTimeHorizon,
   customStartDate: string,
-  customEndDate: string
+  customEndDate: string,
 ): string {
   switch (timeHorizon) {
     case 'all': return 'All Time';
@@ -69,25 +60,48 @@ export function getExpensesTimeHorizonLabel(
   }
 }
 
-function escapeCsvCell(v: unknown): string {
+/** Escapes CSV cells against quotes and spreadsheet formula injection (leading quote stays inside). */
+export function escapeExpensesCsvCell(v: unknown): string {
   const s = String(v ?? '');
-  return /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `'"${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`;
+  const escaped = s.replace(/"/g, '""');
+  return /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `"'${escaped}"` : `"${escaped}"`;
 }
 
-export function exportExpensesToCsv(expenses: Expense[], timeHorizonLabel: string): void {
-  const h = ['Date', 'Description', 'Category', 'Amount (INR)', 'Payment Mode', 'Paid By'].map(escapeCsvCell).join(',');
-  const r = expenses
-    .map((e) => [e.date, e.description, e.category, INR_FIXED_TWO.format(e.amount / 100), e.mode, e.paidBy].map(escapeCsvCell).join(','))
-    .join('\r\n');
-  const blob = new Blob([`\uFEFF${h}\r\n${r}`], { type: 'text/csv;charset=utf-8' });
+function triggerCsvDownload(csvText: string, filename: string): void {
+  const safeName = filename.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^_+/, '') || 'expenses_ledger.csv';
+  const content = csvText.startsWith('\uFEFF') ? csvText : `\uFEFF${csvText}`;
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement('a'), {
     href: url,
-    download: `expenses_ledger_${timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`,
+    download: safeName.endsWith('.csv') ? safeName : `${safeName}.csv`,
     hidden: true,
   });
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadServerExpensesCsv(filename: string, csv: string): void {
+  triggerCsvDownload(csv, filename);
+}
+
+export function exportExpensesToCsv(expenses: Expense[], timeHorizonLabel: string): void {
+  const header = ['Date', 'Description', 'Voucher #', 'Category', 'Amount (INR)', 'Payment Mode', 'Fund Source', 'Paid By']
+    .map(escapeExpensesCsvCell).join(',');
+  const rows = expenses
+    .map((e) => [
+      e.date,
+      e.description,
+      e.voucherNo ?? '',
+      e.category,
+      INR_FIXED_TWO.format(e.amount / 100),
+      e.mode,
+      e.source ?? (e.mode === 'cash' ? 'petty_cash' : 'bank_direct'),
+      e.paidBy,
+    ].map(escapeExpensesCsvCell).join(','))
+    .join('\r\n');
+  const slug = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  triggerCsvDownload(`${header}\r\n${rows}`, `expenses_ledger_${slug}_${new Date().toISOString().slice(0, 10)}.csv`);
 }
