@@ -21,7 +21,7 @@ export default async function SuperadminSystemProfileRoutePage({ searchParams }:
   const tCopy = await getTranslations("SUPERADMIN_SYSTEM");
   return (
     <div className="min-w-0" data-feature-module="superadmin_libraries" data-feature-route="libraries_profile_configuration">
-      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
         <SuperadminLibrariesProfileConfigurationScreen id={id} />
       </Suspense>
     </div>

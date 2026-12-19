@@ -54,25 +54,31 @@ export function SuperadminUsageQuotaRequestsRejectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
-      <div className="w-full max-w-md rounded-2xl border border-danger-border bg-card p-6 shadow-card space-y-4 max-h-[90vh] overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reject-quota-modal-title"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
+    >
+      <div className="w-full max-w-md rounded-2xl border border-danger-border bg-overlay p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-danger-border shadow-xs">
-              <XCircle className="h-5 w-5" />
+              <XCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Reject Quota Request</h3>
+              <h3 id="reject-quota-modal-title" className="text-sm font-bold text-text-primary">Reject Quota Request</h3>
               <p className="text-xs text-text-secondary">{request.libraryName}</p>
             </div>
           </div>
           <button
             type="button"
+            aria-label="Close reject modal"
             onClick={onClose}
             className="rounded-xl p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -129,7 +135,7 @@ export function SuperadminUsageQuotaRequestsRejectModal({
             <button
               type="submit"
               disabled={isRejecting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger-bg border border-danger-border hover:bg-surface-hover text-danger-text text-xs font-bold motion-safe:transition-all shadow-md cursor-pointer disabled:opacity-50 active:scale-95"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger-bg border border-danger-border hover:bg-surface-hover text-danger-text text-xs font-bold motion-safe:transition-all shadow-md cursor-pointer disabled:opacity-50 motion-safe:active:scale-95"
             >
               {isRejecting ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
               Confirm Rejection

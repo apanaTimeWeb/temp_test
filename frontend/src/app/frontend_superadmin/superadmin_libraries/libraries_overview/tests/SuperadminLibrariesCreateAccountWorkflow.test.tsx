@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // RESPONSIBILITY: Comprehensive test validating the Create New Library Account wizard, Section A, B, C, D, and automated tenant provisioning.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import messages from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/locales/superadmin_libraries_overview_en.json';
@@ -27,10 +28,13 @@ vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/s
 
 describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
   it('renders Create New Library Account CTA in overview page and opens modal', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <SuperadminLibrariesOverviewPageClient />
-      </NextIntlClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SuperadminLibrariesOverviewPageClient />
+        </NextIntlClientProvider>
+      </QueryClientProvider>
     );
 
     const createBtn = await screen.findByText('Create New Library Account');

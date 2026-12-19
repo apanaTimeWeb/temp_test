@@ -12,6 +12,7 @@ import { SuperadminSecurityOverviewComplianceCard } from '@/app/frontend_superad
 import { SuperadminSecurityOverviewTenantIsolationCard } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewTenantIsolationCard';
 import { SuperadminSecurityOverviewGovernanceCard } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewGovernanceCard';
 import { SuperadminSecurityOverviewThreatEventsTable } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewThreatEventsTable';
+import SuperadminSecurityOverviewSectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewSectionBoundary';
 import { useSuperadminSecurityOverview } from '@/app/frontend_superadmin/superadmin_security/security_overview/hooks/useSuperadminSecurityOverview';
 
 export default function SuperadminSecurityOverviewPageClient() {
@@ -24,6 +25,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     threatEvents,
     isScanning,
     threatSearch,
+    debouncedThreatSearch,
     setThreatSearch,
     severityFilter,
     setSeverityFilter,
@@ -142,33 +144,44 @@ export default function SuperadminSecurityOverviewPageClient() {
               type="button"
               onClick={handleRunThreatScan}
               disabled={isScanning}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               data-testid="superadmin-security-overview-scan-threats"
             >
-              <Radar size={14} className={isScanning ? 'motion-safe:animate-spin' : ''} />
+              <Radar size={14} className={isScanning ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isScanning ? 'Scanning...' : 'Scan Threats'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      <SuperadminSecurityOverviewMetricsGrid metrics={metrics} />
-      <SuperadminSecurityOverviewComplianceCard />
-      <SuperadminSecurityOverviewTenantIsolationCard />
-      <SuperadminSecurityOverviewGovernanceCard />
+      <SuperadminSecurityOverviewSectionBoundary title="Security metrics could not be displayed.">
+        <SuperadminSecurityOverviewMetricsGrid metrics={metrics} />
+      </SuperadminSecurityOverviewSectionBoundary>
+      <SuperadminSecurityOverviewSectionBoundary title="Compliance controls could not be displayed.">
+        <SuperadminSecurityOverviewComplianceCard />
+      </SuperadminSecurityOverviewSectionBoundary>
+      <SuperadminSecurityOverviewSectionBoundary title="Tenant isolation monitor could not be displayed.">
+        <SuperadminSecurityOverviewTenantIsolationCard />
+      </SuperadminSecurityOverviewSectionBoundary>
+      <SuperadminSecurityOverviewSectionBoundary title="Governance safeguards could not be displayed.">
+        <SuperadminSecurityOverviewGovernanceCard />
+      </SuperadminSecurityOverviewSectionBoundary>
 
-      <SuperadminSecurityOverviewThreatEventsTable
-        events={threatEvents}
-        threatSearch={threatSearch}
-        onSearchChange={setThreatSearch}
-        severityFilter={severityFilter}
-        onSeverityChange={setSeverityFilter}
-        page={page}
-        onPageChange={setPage}
-        pageSize={pageSize}
-        onPageSizeChange={setPageSize}
-        onExportCsv={handleExportSecurityAudit}
-      />
+      <SuperadminSecurityOverviewSectionBoundary title="Threat events log could not be displayed.">
+        <SuperadminSecurityOverviewThreatEventsTable
+          events={threatEvents}
+          threatSearch={threatSearch}
+          searchQuery={debouncedThreatSearch}
+          onSearchChange={setThreatSearch}
+          severityFilter={severityFilter}
+          onSeverityChange={setSeverityFilter}
+          page={page}
+          onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          onExportCsv={handleExportSecurityAudit}
+        />
+      </SuperadminSecurityOverviewSectionBoundary>
     </div>
   );
 }

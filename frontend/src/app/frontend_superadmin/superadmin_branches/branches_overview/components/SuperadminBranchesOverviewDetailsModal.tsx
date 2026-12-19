@@ -24,7 +24,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -43,7 +43,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
               <h2 className="text-lg font-bold text-text-primary">{branch.name}</h2>
               <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-primary-subtle text-primary-text border border-border">{branch.code}</span>
             </div>
-            <p className="text-xs text-secondary">Parent Organization: {branch.libraryName} ({branch.libraryId})</p>
+            <p className="text-xs text-text-secondary">Parent Organization: {branch.libraryName} ({branch.libraryId})</p>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
             <div className="p-3.5 rounded-xl border border-border bg-card">
               <p className="font-bold text-primary-text mb-1">Authorized Library Admin</p>
               <p className="font-semibold text-text-primary">{branch.adminName}</p>
-              <p className="text-secondary mt-0.5">{branch.adminEmail}</p>
+              <p className="text-text-secondary mt-0.5">{branch.adminEmail}</p>
               <p className="text-xs text-text-secondary mt-1">Supervises all branches under {branch.libraryName}.</p>
             </div>
           </div>

@@ -2,6 +2,16 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_features/features_overview/locales/superadmin_features_overview_en.json';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 import {
   INITIAL_PLATFORM_MODULE_STATES,
   INITIAL_TENANT_OVERRIDES,
@@ -36,7 +46,7 @@ import {
 
 describe('Superadmin Features Overview - Client Interactive Controls', () => {
   it('renders all 16 library module cards initially in grid view', () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     expect(screen.getByText('07. Feature & Module Control')).toBeDefined();
     expect(screen.getByText('Total Library Modules')).toBeDefined();
@@ -61,7 +71,7 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   });
 
   it('switches between Card Grid view and Matrix Table view', () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     // Table view button with exact title "Matrix Table View"
     const tableBtn = screen.getByTitle('Matrix Table View');
@@ -76,7 +86,7 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   });
 
   it('filters modules using search bar and category tabs', () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     const searchInput = screen.getByPlaceholderText('Search 16 modules, endpoints, or descriptions...');
     fireEvent.change(searchInput, { target: { value: 'WhatsApp' } });
@@ -96,7 +106,7 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   });
 
   it('switches governance scope to a specific library and shows bulk actions', async () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     fireEvent.click(screen.getByText(/Platform-Wide Defaults/i));
     await waitFor(() => {
@@ -111,7 +121,7 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   });
 
   it('opens and closes Custom Exception Override Modal from module card', () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     const overrideButtons = screen.getAllByText('Manage Custom Override');
     fireEvent.click(overrideButtons[0]);
@@ -127,7 +137,7 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   });
 
   it('toggles platform default switch when switch is clicked in card grid view', () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     const dashboardToggle = screen.getByLabelText('Platform default toggle for Dashboard');
     expect(dashboardToggle).toBeDefined();
@@ -143,7 +153,7 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   });
 
   it('toggles library module switch when scope is set to a library', async () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     fireEvent.click(screen.getByText(/Platform-Wide Defaults/i));
     await waitFor(() => {
@@ -161,7 +171,7 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
   });
 
   it('invokes live reload endpoints when clicking Refresh button', async () => {
-    render(<SuperadminFeaturesOverviewPageClient />);
+    renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
     const initialPlatformCalls = vi.mocked(fetchPlatformModuleStates).mock.calls.length;
     const initialOverridesCalls = vi.mocked(fetchTenantOverrides).mock.calls.length;

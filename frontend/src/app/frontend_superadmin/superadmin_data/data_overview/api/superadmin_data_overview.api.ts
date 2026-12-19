@@ -2,7 +2,7 @@
 // API service client for Superadmin Data Overview
 
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractDataOverviewArray } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewEnvelope';
 import { SUPERADMIN_DATA_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_data/data_overview/config/superadmin_data_overview.url_config';
 import {
   SuperadminDataOverviewActivityItemSchema,
@@ -60,36 +60,38 @@ export async function fetchSuperadminDataOverviewRpoRto(): Promise<ApiResponse<S
 export async function fetchSuperadminDataOverviewActivity(): Promise<ApiResponse<SuperadminDataOverviewActivityItem[]>> {
   const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getRecentActivity);
   assertNotFailureEnvelope(res);
-  const items = extractSuperadminArray(res);
+  const items = extractDataOverviewArray(res);
   const rawList = items ?? (Array.isArray(unwrapPayload(res)) ? (unwrapPayload(res) as unknown[]) : null);
   if (!rawList) {
-    if (res && typeof res === 'object' && (res as { success?: boolean }).success) {
-      return { success: true, message: '', data: [], requestId: '' };
-    }
     throw new Error('Unexpected response from recent activity endpoint');
   }
-  const validated = rawList
-    .map((item) => SuperadminDataOverviewActivityItemSchema.safeParse(item))
-    .filter((r): r is { success: true; data: SuperadminDataOverviewActivityItem } => r.success)
-    .map((r) => r.data);
+  const validated: SuperadminDataOverviewActivityItem[] = [];
+  for (const item of rawList) {
+    const parsed = SuperadminDataOverviewActivityItemSchema.safeParse(item);
+    if (!parsed.success) {
+      throw new Error('Malformed activity item received from server');
+    }
+    validated.push(parsed.data);
+  }
   return { success: true, message: '', data: validated, requestId: '' };
 }
 
 export async function fetchSuperadminDataOverviewStorage(): Promise<ApiResponse<SuperadminDataOverviewStorageCategory[]>> {
   const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getStorageBreakdown);
   assertNotFailureEnvelope(res);
-  const items = extractSuperadminArray(res);
+  const items = extractDataOverviewArray(res);
   const rawList = items ?? (Array.isArray(unwrapPayload(res)) ? (unwrapPayload(res) as unknown[]) : null);
   if (!rawList) {
-    if (res && typeof res === 'object' && (res as { success?: boolean }).success) {
-      return { success: true, message: '', data: [], requestId: '' };
-    }
     throw new Error('Unexpected response from storage breakdown endpoint');
   }
-  const validated = rawList
-    .map((item) => SuperadminDataOverviewStorageCategorySchema.safeParse(item))
-    .filter((r): r is { success: true; data: SuperadminDataOverviewStorageCategory } => r.success)
-    .map((r) => r.data);
+  const validated: SuperadminDataOverviewStorageCategory[] = [];
+  for (const item of rawList) {
+    const parsed = SuperadminDataOverviewStorageCategorySchema.safeParse(item);
+    if (!parsed.success) {
+      throw new Error('Malformed storage breakdown item received from server');
+    }
+    validated.push(parsed.data);
+  }
   return { success: true, message: '', data: validated, requestId: '' };
 }
 

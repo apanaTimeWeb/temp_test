@@ -1,21 +1,18 @@
 'use client';
 
-// DATA FLOW: Onboarding Wizard state & API persistence -> PageClient -> Step1..4 Forms.
-import { useCallback, useEffect, useState } from 'react';
+// DATA FLOW: Onboarding Wizard state & retry-safe API persistence -> PageClient -> Step1..4 Forms.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/config/superadmin_libraries_onboarding_setup.url_config';
 import {
   fetchOnboardingState,
   saveOnboardingStep,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/api/superadmin_libraries_onboarding_setup.api';
+import { extractOnboardingObject } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/utils/SuperadminLibrariesOnboardingSetupEnvelope';
 import type {
-  BranchDetailsData,
-  ShiftsData,
-  SeatsData,
-  PlansData,
+  BranchDetailsData, ShiftsData, SeatsData, PlansData,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/types/SuperadminLibrariesOnboardingSetupTypes';
 import { SUPERADMIN_SETUP_WIZARD_STEPS as STEPS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/constants/SuperadminLibrariesOnboardingSetupConstants';
 import { useSuperadminLibrariesOnboardingSetupUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/hooks/useSuperadminLibrariesOnboardingSetupUnsavedChangesGuard';
@@ -34,15 +31,23 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
   const [isLaunching, setIsLaunching] = useState(false);
   const [showSkipModal, setShowSkipModal] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const intentKeysRef = useRef<Map<string, string>>(new Map());
 
-  const { allowNavigationOnce } = useSuperadminLibrariesOnboardingSetupUnsavedChangesGuard(
-    hasUnsavedChanges,
-    unsavedWarning,
-  );
+  const { allowNavigationOnce } = useSuperadminLibrariesOnboardingSetupUnsavedChangesGuard(hasUnsavedChanges, unsavedWarning);
+  const handleWizardDirtyChange = useCallback((dirty: boolean) => { if (dirty) setHasUnsavedChanges(true); }, []);
 
-  const handleWizardDirtyChange = useCallback((dirty: boolean) => {
-    if (dirty) setHasUnsavedChanges(true);
-  }, []);
+  const getStepKey = useCallback((stepNum: number) => {
+    const slot = `step:${libraryId}:${stepNum}`;
+    const existing = intentKeysRef.current.get(slot);
+    if (existing) return existing;
+    const next = createIdempotencyKey();
+    intentKeysRef.current.set(slot, next);
+    return next;
+  }, [libraryId]);
+
+  const clearStepKey = useCallback((stepNum: number) => {
+    intentKeysRef.current.delete(`step:${libraryId}:${stepNum}`);
+  }, [libraryId]);
 
   const [branch, setBranch] = useState<BranchDetailsData>({ name: '', address: '', city: '', gst: '' });
   const [shifts, setShifts] = useState<ShiftsData>({ shifts: [] });
@@ -55,64 +60,43 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
     void fetchOnboardingState(libraryId)
       .then((res) => {
         if (!active) return;
-        const payloadObj = extractSuperadminObject(res);
+        const payloadObj = extractOnboardingObject(res);
         if (res.success && payloadObj) {
-          const remote = payloadObj as Partial<{
-            branch: BranchDetailsData;
-            shifts: ShiftsData;
-            seats: SeatsData;
-            plans: PlansData;
-          }>;
+          const remote = payloadObj as Partial<{ branch: BranchDetailsData; shifts: ShiftsData; seats: SeatsData; plans: PlansData }>;
           if (remote.branch) setBranch(remote.branch);
           if (remote.shifts) setShifts(remote.shifts);
           if (remote.seats) setSeats(remote.seats);
           if (remote.plans) setPlans(remote.plans);
         } else if (!res.success && res.statusCode && res.statusCode !== 404) {
-          toast.error(res.message || 'Failed to restore saved onboarding draft', {
-            id: 'superadmin-onboarding-load-error',
-          });
+          toast.error('Failed to restore saved onboarding draft', { id: 'superadmin-onboarding-load-error' });
         }
       })
       .catch(() => undefined)
-      .finally(() => {
-        if (active) setIsHydrating(false);
-      });
+      .finally(() => { if (active) setIsHydrating(false); });
     return () => { active = false; };
   }, [libraryId]);
 
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   const nextStep = useCallback(async (
-    overrides?: Partial<{
-      branch: BranchDetailsData;
-      shifts: ShiftsData;
-      seats: SeatsData;
-      plans: PlansData;
-    }>,
+    overrides?: Partial<{ branch: BranchDetailsData; shifts: ShiftsData; seats: SeatsData; plans: PlansData }>,
   ) => {
     if (isSavingStep) return;
-    const nextBranch = overrides?.branch ?? branch;
-    const nextShifts = overrides?.shifts ?? shifts;
-    const nextSeats = overrides?.seats ?? seats;
-    const nextPlans = overrides?.plans ?? plans;
     setIsSavingStep(true);
     try {
       const res = await saveOnboardingStep(
-        buildOnboardingStepPayload(libraryId, step, nextBranch, nextShifts, nextSeats, nextPlans),
-        createIdempotencyKey(),
+        buildOnboardingStepPayload(libraryId, step, overrides?.branch ?? branch, overrides?.shifts ?? shifts, overrides?.seats ?? seats, overrides?.plans ?? plans),
+        getStepKey(step),
       );
-      if (!res.success) {
-        throw new Error(res.message || 'Operation failed');
-      }
+      if (!res.success) throw new Error(res.message || 'Operation failed');
+      clearStepKey(step);
       setStep((s) => Math.min(STEPS.length, s + 1));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Operation failed', {
-        id: 'superadmin-onboarding-save-step-error',
-      });
+      toast.error('Operation failed', { id: 'superadmin-onboarding-save-step-error' });
     } finally {
       setIsSavingStep(false);
     }
-  }, [isSavingStep, libraryId, step, branch, shifts, seats, plans]);
+  }, [isSavingStep, libraryId, step, branch, shifts, seats, plans, getStepKey, clearStepKey]);
 
   const prevStep = useCallback(() => setStep((s) => Math.max(1, s - 1)), []);
 
@@ -121,8 +105,12 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
     setIsLaunching(true);
     setLaunchNotice('');
     try {
-      const res = await saveOnboardingStep(buildOnboardingStepPayload(libraryId, STEPS.length, branch, shifts, seats, plans), createIdempotencyKey());
+      const res = await saveOnboardingStep(
+        buildOnboardingStepPayload(libraryId, STEPS.length, branch, shifts, seats, plans),
+        getStepKey(STEPS.length),
+      );
       if (!res.success) throw new Error(res.message || 'Operation failed');
+      clearStepKey(STEPS.length);
       toast.success(res.message || 'Library setup launched successfully', { id: 'superadmin-onboarding-launch' });
       setHasUnsavedChanges(false);
       allowNavigationOnce();
@@ -134,7 +122,7 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
     } finally {
       setIsLaunching(false);
     }
-  }, [isLaunching, libraryId, branch, shifts, seats, plans, allowNavigationOnce, router]);
+  }, [isLaunching, libraryId, branch, shifts, seats, plans, getStepKey, clearStepKey, allowNavigationOnce, router]);
 
   const handleSkipToDashboard = useCallback(() => {
     allowNavigationOnce();
@@ -142,29 +130,11 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
   }, [allowNavigationOnce, router]);
 
   return {
-    step,
-    setStep,
-    progress,
-    isHydrating,
-    isSavingStep,
-    branch,
-    setBranch,
-    shifts,
-    setShifts,
-    seats,
-    setSeats,
-    plans,
-    setPlans,
-    launchNotice,
-    isLaunching,
-    showSkipModal,
+    step, setStep, progress, isHydrating, isSavingStep,
+    branch, setBranch, shifts, setShifts, seats, setSeats, plans, setPlans,
+    launchNotice, isLaunching, showSkipModal,
     openSkipModal: () => setShowSkipModal(true),
     closeSkipModal: useCallback(() => setShowSkipModal(false), []),
-    setHasUnsavedChanges,
-    handleWizardDirtyChange,
-    nextStep,
-    prevStep,
-    handleLaunch,
-    handleSkipToDashboard,
+    setHasUnsavedChanges, handleWizardDirtyChange, nextStep, prevStep, handleLaunch, handleSkipToDashboard,
   };
 }

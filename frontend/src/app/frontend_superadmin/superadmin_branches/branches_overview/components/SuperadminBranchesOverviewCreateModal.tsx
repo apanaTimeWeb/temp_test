@@ -46,7 +46,7 @@ export default function SuperadminBranchesOverviewCreateModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -60,6 +60,7 @@ export default function SuperadminBranchesOverviewCreateModal({
         <button
           type="button"
           onClick={onClose}
+          aria-label="Close create branch dialog"
           className="absolute top-4 right-4 text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
         >
           <X size={18} />
@@ -77,7 +78,7 @@ export default function SuperadminBranchesOverviewCreateModal({
                 PROVISIONING
               </span>
             </div>
-            <p className="text-xs text-secondary">Scoped branch provisioning with duplicate code protection</p>
+            <p className="text-xs text-text-secondary">Scoped branch provisioning with duplicate code protection</p>
           </div>
         </div>
 
@@ -114,7 +115,7 @@ export default function SuperadminBranchesOverviewCreateModal({
           {/* Branch Name & Code */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-xl border border-border bg-card">
-              <label className="block text-xs font-semibold text-secondary mb-1">Branch Name *</label>
+              <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Name *</label>
               <input
                 maxLength={100}
                 type="text"
@@ -126,7 +127,7 @@ export default function SuperadminBranchesOverviewCreateModal({
               />
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
-              <label className="block text-xs font-semibold text-secondary mb-1">Unique Branch Code *</label>
+              <label className="block text-xs font-semibold text-text-secondary mb-1">Unique Branch Code *</label>
               <input
                 maxLength={30}
                 type="text"
@@ -172,7 +173,7 @@ export default function SuperadminBranchesOverviewCreateModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

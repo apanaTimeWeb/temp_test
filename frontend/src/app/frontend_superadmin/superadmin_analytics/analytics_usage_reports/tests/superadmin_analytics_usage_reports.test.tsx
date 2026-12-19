@@ -5,6 +5,8 @@ import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/locales/superadmin_analytics_usage_reports_en.json';
 import { SuperadminAnalyticsUsageReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsMain';
 import { SuperadminAnalyticsUsageReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsKpiGrid';
 import { SuperadminAnalyticsUsageReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsFilterBar';
@@ -21,7 +23,11 @@ function renderWithClient(ui: React.ReactElement) {
       },
     },
   });
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    </NextIntlClientProvider>
+  );
 }
 
 describe('SuperadminAnalyticsUsageReports Component Tests', () => {
@@ -38,7 +44,11 @@ describe('SuperadminAnalyticsUsageReports Component Tests', () => {
       consumptionBreakdown: [],
     };
 
-    render(<SuperadminAnalyticsUsageReportsKpiGrid kpis={mockKpis} />);
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsUsageReportsKpiGrid kpis={mockKpis} />
+      </NextIntlClientProvider>
+    );
 
     expect(screen.getByText(/Total Members/i)).toBeDefined();
     expect(screen.getByText(/Active Staff & Operators/i)).toBeDefined();
@@ -74,20 +84,26 @@ describe('SuperadminAnalyticsUsageReports Component Tests', () => {
 
   it('does not inject hardcoded mock plan options when filterOptions is undefined', () => {
     render(
-      <SuperadminAnalyticsUsageReportsFilterBar
-        filters={DEFAULT_USAGE_REPORTS_FILTERS}
-        searchInput=""
-        onSearchChange={() => {}}
-        onFilterChange={() => {}}
-        onResetFilters={() => {}}
-      />
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsUsageReportsFilterBar
+          filters={DEFAULT_USAGE_REPORTS_FILTERS}
+          searchInput=""
+          onSearchChange={() => {}}
+          onFilterChange={() => {}}
+          onResetFilters={() => {}}
+        />
+      </NextIntlClientProvider>
     );
     expect(screen.queryByText('Starter Library')).toBeNull();
     expect(screen.queryByText('Multi-Branch Enterprise')).toBeNull();
   });
 
   it('renders explicit empty states when chart usage arrays are empty', () => {
-    render(<SuperadminAnalyticsUsageReportsCharts usageTrends={[]} consumptionBreakdown={[]} />);
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsUsageReportsCharts usageTrends={[]} consumptionBreakdown={[]} />
+      </NextIntlClientProvider>
+    );
     expect(screen.getByText(/No API or messaging ingress trajectory for the selected period/i)).toBeDefined();
     expect(screen.getByText(/No quota consumption breakdown available for the selected filters/i)).toBeDefined();
   });
@@ -100,12 +116,14 @@ describe('SuperadminAnalyticsUsageReports Component Tests', () => {
       });
 
     render(
-      <SuperadminAnalyticsUsageReportsExportModal
-        isOpen
-        onClose={() => {}}
-        records={[]}
-        onExportReport={pendingExport}
-      />
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsUsageReportsExportModal
+          isOpen
+          onClose={() => {}}
+          records={[]}
+          onExportReport={pendingExport}
+        />
+      </NextIntlClientProvider>
     );
 
     const csvBtn = screen.getByTestId('usage-export-csv-btn') as HTMLButtonElement;

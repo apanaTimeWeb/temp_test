@@ -35,15 +35,16 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
   const { sort, setSort, setPage, filterText, setFilterText, sortedRows, pageCount, activePage, visibleRows } = useSuperadminSubscriptionsOverviewSemanticTableState({ rowData, paginationPageSize, pageIndex, onPageChange , paginationEnabled: pagination});
   const columns = (columnDefs ?? []).filter((column) => !column.hide);
   return (
-    <div className={`overflow-x-auto ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
+    <div className={`w-full ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {!hideFilter && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-3 bg-surface">
           <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             {tCopy('COPY.SUBSCRIPTIONS')}
           </span>
           <div className="relative flex items-center">
-            <Search className="absolute left-3 h-4 w-4 text-primary-text pointer-events-none" />
-            <input maxLength={100}
+            <Search className="absolute left-3 h-4 w-4 text-primary-text pointer-events-none" aria-hidden="true" />
+            <input
+              maxLength={120}
               type="search"
               value={filterText}
               onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); onPageChange?.(0); }}
@@ -56,9 +57,9 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
                 type="button"
                 onClick={() => { setFilterText(''); setPage(0); onPageChange?.(0); }}
                 className="absolute right-2.5 text-text-secondary hover:text-text-primary"
-                aria-label="Clear filter"
+                aria-label={tCopy('COPY.FILTER_CLEAR_SEARCH')}
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -119,7 +120,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
                 onClick={() => onRowClick?.(row)}
                 onKeyDown={(event) => { if (onRowClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onRowClick(row); } }}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`motion-safe:transition-colors hover:bg-surface-hover ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                className={`${onRowClick ? 'cursor-pointer ' : ''}motion-safe:transition-colors hover:bg-surface-hover ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
                 data-testid="superadmin-superadmin-subscriptions-overview-semantic-table-tr-line-43"
               >
                 {columns.map((column, index) => {

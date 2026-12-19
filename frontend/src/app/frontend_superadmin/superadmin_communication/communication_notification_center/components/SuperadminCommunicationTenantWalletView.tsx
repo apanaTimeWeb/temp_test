@@ -187,7 +187,7 @@ export function SuperadminCommunicationTenantWalletView() {
 
       {/* Top-up Modal */}
       {selectedWallet && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md">
+        <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md">
           <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
             <div className="flex items-center gap-2 mb-4 border-b border-border pb-3">
               <Wallet className="text-success-text" size={20} />

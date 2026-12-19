@@ -85,7 +85,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
               type="button"
               onClick={() => void handleOptimizeCompute()}
               disabled={optimizingCompute || !onExecuteAction}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
             >
               <Sliders size={12} className={optimizingCompute ? 'motion-safe:animate-spin' : ''} />
               <span>{optimizingCompute ? 'Refreshing...' : 'Autoscale Pool'}</span>
@@ -152,7 +152,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
               type="button"
               onClick={() => void handleOptimizeDb()}
               disabled={optimizingDb || !onExecuteAction}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
             >
               <RefreshCw size={12} className={optimizingDb ? 'motion-safe:animate-spin' : ''} />
               <span>{optimizingDb ? 'Checking...' : 'Optimize Pool'}</span>

@@ -13,7 +13,6 @@ import {
   XCircle,
   Copy,
   Database,
-  ArrowRight,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -41,7 +40,7 @@ export function SuperadminDataImportMigrationValidationCard({
       <div className="flex items-center justify-between pb-4 border-b border-border">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-success-bg text-success-text">
-            <CheckCircle2 className="w-5 h-5" />
+            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-text-primary">
@@ -58,7 +57,7 @@ export function SuperadminDataImportMigrationValidationCard({
           aria-label="Dismiss validation results"
           className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
@@ -66,28 +65,28 @@ export function SuperadminDataImportMigrationValidationCard({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
         <div className="p-3 rounded-xl bg-surface border border-border">
           <span className="text-xs font-medium text-text-secondary">Total Rows</span>
-          <p className="text-lg font-bold text-text-primary mt-1">
+          <p className="text-lg font-bold text-text-primary mt-1 tabular-nums">
             {formatNumberWithCommas(result.totalRows)}
           </p>
         </div>
 
         <div className="p-3 rounded-xl bg-success-bg border border-border">
           <span className="text-xs font-medium text-success-text">Valid Rows</span>
-          <p className="text-lg font-bold text-success-text mt-1">
+          <p className="text-lg font-bold text-success-text mt-1 tabular-nums">
             {formatNumberWithCommas(result.validRows)}
           </p>
         </div>
 
         <div className="p-3 rounded-xl bg-danger-bg border border-border">
           <span className="text-xs font-medium text-danger-text">Invalid Rows</span>
-          <p className="text-lg font-bold text-danger-text mt-1">
+          <p className="text-lg font-bold text-danger-text mt-1 tabular-nums">
             {formatNumberWithCommas(result.invalidRows)}
           </p>
         </div>
 
         <div className="p-3 rounded-xl bg-warning-bg border border-border">
           <span className="text-xs font-medium text-warning-text">Duplicates Detected</span>
-          <p className="text-lg font-bold text-warning-text mt-1">
+          <p className="text-lg font-bold text-warning-text mt-1 tabular-nums">
             {formatNumberWithCommas(result.duplicateRows)}
           </p>
         </div>
@@ -106,11 +105,11 @@ export function SuperadminDataImportMigrationValidationCard({
                 className="p-2.5 flex items-start gap-2.5 hover:bg-surface-hover"
               >
                 {issue.severity === 'ERROR' ? (
-                  <XCircle className="w-4 h-4 text-danger-text shrink-0 mt-0.5" />
+                  <XCircle className="w-4 h-4 text-danger-text shrink-0 mt-0.5" aria-hidden="true" />
                 ) : issue.severity === 'DUPLICATE' ? (
-                  <Copy className="w-4 h-4 text-warning-text shrink-0 mt-0.5" />
+                  <Copy className="w-4 h-4 text-warning-text shrink-0 mt-0.5" aria-hidden="true" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-info-text shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-info-text shrink-0 mt-0.5" aria-hidden="true" />
                 )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -141,7 +140,7 @@ export function SuperadminDataImportMigrationValidationCard({
             className="rounded text-success-text focus:ring-focus-ring"
           />
           <span className="flex items-center gap-1 font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-success-text shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-success-text shrink-0" aria-hidden="true" />
             Create automated rollback snapshot before committing data
           </span>
         </label>
@@ -160,7 +159,7 @@ export function SuperadminDataImportMigrationValidationCard({
             disabled={!result.canProceed || isCommitting}
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-lg shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <Database className="w-3.5 h-3.5" />
+            <Database className="w-3.5 h-3.5" aria-hidden="true" />
             {isCommitting ? 'Committing Migration...' : 'Commit Ingestion'}
           </button>
         </div>

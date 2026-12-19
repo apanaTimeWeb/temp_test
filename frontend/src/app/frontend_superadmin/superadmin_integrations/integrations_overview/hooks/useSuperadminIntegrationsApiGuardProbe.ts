@@ -2,10 +2,13 @@
 // RESPONSIBILITY: TanStack Query orchestration for live libraries lookup & backend API guard policy evaluation.
 // DATA FLOW: superadmin_integrations_overview.api.ts -> useSuperadminIntegrationsApiGuardProbe -> SuperadminIntegrationsOverviewApiGuardSimulatorModal
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  extractIntegrationsArray,
+  readIntegrationsScope,
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewEnvelope';
 import {
   fetchIntegrationsLibraries,
   runApiGuardProbe,
@@ -20,16 +23,17 @@ export type HttpMethod = 'POST' | 'GET' | 'PUT' | 'DELETE';
 export function useSuperadminIntegrationsApiGuardProbe(enabled: boolean) {
   const [selectedLibraryId, setSelectedLibraryId] = useState('');
   const idempotencyKeyRef = useRef<string | null>(null);
+  const scope = useMemo(() => readIntegrationsScope(), []);
 
   const librariesQuery = useQuery({
-    queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.libraries(),
+    queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedLibraries(scope),
     enabled,
     queryFn: async (): Promise<IntegrationsLibraryOption[]> => {
       const res = await fetchIntegrationsLibraries();
       if (!res.success) {
         throw new Error(res.message || 'Failed to load library tenants');
       }
-      const rawItems = extractSuperadminArray(res) ?? [];
+      const rawItems = extractIntegrationsArray(res) ?? [];
       return rawItems
         .map((raw) => {
           const rec = (raw ?? {}) as Record<string, unknown>;

@@ -67,25 +67,25 @@ export default function SuperadminBranchesOverviewSemanticTable({
                   <span>{sortField === 'name' ? (sortAsc ? '↑' : '↓') : ''}</span>
                 </button>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-28">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-28">
                 <button type="button" onClick={() => handleSort('libraryName')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
                   <span>Parent Library</span>
                   <span>{sortField === 'libraryName' ? (sortAsc ? '↑' : '↓') : ''}</span>
                 </button>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
                 <span>Location</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
                 <span>Manager</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24 text-right">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24 text-right">
                 <span>Capacity</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
                 <span>Status</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-[190px]">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-[190px]">
                 <span>Actions</span>
               </th>
             </tr>
@@ -126,7 +126,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
                   </td>
 
                   {/* Location */}
-                  <td data-label="Location" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-secondary">
+                  <td data-label="Location" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-text-secondary">
                     <p className="font-medium text-text-primary">{branch.city || '—'}</p>
                     <span className="text-xs text-text-secondary">{branch.state || '—'}</span>
                   </td>
@@ -164,7 +164,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
       </div>
 
       {/* Pagination Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-border bg-card text-xs text-secondary">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-border bg-card text-xs text-text-secondary">
         <div className="flex items-center gap-3">
           <span className="text-muted">
             Showing {sorted.length === 0 ? 0 : activePage * pageSize + 1} to {Math.min((activePage + 1) * pageSize, sorted.length)} of {sorted.length} branches

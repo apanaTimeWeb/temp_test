@@ -1,7 +1,7 @@
 // FLOW: Feature caller -> superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
 /** Responsibility: Communication Notices read API boundary; owns only the notices resource. */
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractCommunicationNoticesArray } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesEnvelope';
 import { parseSuperadminCommunicationNoticesApiResponse } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesApiResponse';
 import { SUPERADMIN_COMMUNICATION_NOTICES_API as __SUPERADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/config/superadmin_communication_notices.url_config';
 import {
@@ -35,7 +35,7 @@ function parseMutationResult<T>(payload: unknown, schema: { parse: (val: unknown
 /** Fetches and runtime-validates the currently documented notice-list response. */
 export async function fetchSuperadminCommunicationNotices(): Promise<SuperadminCommunicationNotice[]> {
   const payload: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST);
-  const unwrapped = extractSuperadminArray(payload);
+  const unwrapped = extractCommunicationNoticesArray(payload);
   const rows = unwrapped
     ? SuperadminCommunicationNoticesResponseSchema.parse(unwrapped)
     : parseSuperadminCommunicationNoticesApiResponse(payload, (data) => SuperadminCommunicationNoticesResponseSchema.parse(data));

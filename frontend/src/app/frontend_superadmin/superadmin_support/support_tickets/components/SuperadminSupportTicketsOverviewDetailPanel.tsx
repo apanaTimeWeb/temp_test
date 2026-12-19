@@ -73,7 +73,7 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
 
   const panelContent = (
     <div
-      className="fixed inset-0 z-[9999] bg-overlay-backdrop backdrop-blur-md flex justify-center items-center p-2 sm:p-4 md:p-6 overflow-y-auto motion-safe:animate-in motion-safe:fade-in motion-reduce:animate-none"
+      className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex justify-center items-center p-2 sm:p-4 md:p-6 overflow-y-auto motion-safe:animate-in motion-safe:fade-in motion-reduce:animate-none"
       onClick={requestClose}
       data-testid="superadmin-superadmin-support-tickets-overview-detail-panel-div-line-72"
     >

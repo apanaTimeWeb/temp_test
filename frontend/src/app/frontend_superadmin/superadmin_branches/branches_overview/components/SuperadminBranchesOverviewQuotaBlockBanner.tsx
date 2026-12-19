@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, Send, ShieldAlert } from 'lucide-react';
-import { SUPERADMIN_BRANCHES_OVERVIEW_URLS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
+import { SUPERADMIN_BRANCHES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
 import type { SuperadminLibraryOption } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 interface SuperadminBranchesOverviewQuotaBlockBannerProps {
@@ -55,7 +55,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
         <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-border">
           {/* Upgrade Plan CTA */}
           <Link
-            href={SUPERADMIN_BRANCHES_OVERVIEW_URLS.PLANS_CATALOG}
+            href={SUPERADMIN_BRANCHES_OVERVIEW_ROUTES.SUPERADMIN_BRANCHES_OVERVIEW_URLS.PLANS_CATALOG}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning text-on-warning text-xs font-bold motion-safe:transition-all shadow-xs hover:bg-warning"
           >
             Upgrade Plan <ArrowUpRight className="w-3.5 h-3.5" />
@@ -76,7 +76,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
       {/* Inline Branch Expansion Request Form */}
       {showRequestForm && !isSubmitted && (
         <form onSubmit={handleSendRequest} className="mt-2.5 p-3 rounded-lg bg-card border border-border space-y-2.5">
-          <label className="block text-2xs font-semibold text-secondary uppercase tracking-wider">
+          <label className="block text-2xs font-semibold text-text-secondary uppercase tracking-wider">
             Business Justification for 4th Branch
           </label>
           <textarea

@@ -2,11 +2,12 @@
 // RESPONSIBILITY: TanStack Query orchestration, debounced filtering, pagination & CSV export for security_audit_logs.
 // DATA FLOW: superadmin_security_audit_logs.api.ts -> useSuperadminSecurityAuditLogs -> SuperadminSecurityAuditLogsMain
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { fetchSecurityAuditLogs } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/api/superadmin_security_audit_logs.api';
 import { SUPERADMIN_SECURITY_AUDIT_LOGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/api/superadmin_security_audit_logs.query_keys';
+import { readSecurityAuditLogsCacheScope } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/utils/SuperadminSecurityAuditLogsScope';
 
 export function useSuperadminSecurityAuditLogs() {
   const [operationInput, setOperationInputState] = useState('');
@@ -35,8 +36,10 @@ export function useSuperadminSecurityAuditLogs() {
     setPage(1);
   };
 
+  const cacheScope = useMemo(() => readSecurityAuditLogsCacheScope(), []);
+
   const query = useQuery({
-    queryKey: SUPERADMIN_SECURITY_AUDIT_LOGS_QUERY_KEYS.list({
+    queryKey: SUPERADMIN_SECURITY_AUDIT_LOGS_QUERY_KEYS.scopedList(cacheScope, {
       operation: debouncedOperation,
       actorId: debouncedActorId,
       page,
@@ -113,7 +116,7 @@ export function useSuperadminSecurityAuditLogs() {
         id: 'superadmin:security_audit_logs:export-success',
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to export security audit logs.', {
+      toast.error('Failed to export security audit logs.', {
         id: 'superadmin:security_audit_logs:export-error',
       });
     } finally {

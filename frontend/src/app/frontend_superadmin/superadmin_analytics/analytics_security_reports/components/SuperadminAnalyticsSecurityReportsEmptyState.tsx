@@ -3,20 +3,21 @@
 
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export function SuperadminAnalyticsSecurityReportsEmptyState() {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_SECURITY_REPORTS');
   return (
     <div
       className="p-8 sm:p-12 text-center rounded-2xl border border-dashed border-border bg-card space-y-3 shadow-card"
       data-testid="security-reports-empty-state"
     >
       <div className="w-14 h-14 mx-auto rounded-2xl bg-success-bg text-success-text flex items-center justify-center border border-border shadow-card">
-        <ShieldCheck size={26} />
+        <ShieldCheck size={26} aria-hidden="true" />
       </div>
-      <h3 className="text-base font-bold text-text-primary tracking-tight">No Security Events Found</h3>
+      <h3 className="text-base font-bold text-text-primary tracking-tight">{t('EMPTY_TITLE')}</h3>
       <p className="text-xs text-text-secondary max-w-sm mx-auto">
-        No login attempts, lockout incidents, or threat anomalies match the selected query criteria.
-        Try adjusting your search keywords or filter criteria.
+        {t('EMPTY_BODY')}
       </p>
     </div>
   );

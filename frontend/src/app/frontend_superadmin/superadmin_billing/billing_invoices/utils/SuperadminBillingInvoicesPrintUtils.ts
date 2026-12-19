@@ -65,7 +65,7 @@ export function printSuperadminInvoicesRoster(
       <div class="header">
         <div>
           <h1 class="title">${escapeHtml(title)}</h1>
-          <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${new Date().toLocaleString('en-IN')}</p>
+          <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${escapeHtml(new Date().toLocaleString('en-IN'))}</p>
         </div>
         <div class="no-print" style="display:flex;gap:8px;">
           <button onclick="window.print()" style="background:rgb(79, 70, 229);color:white;border:none;padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Print Statement</button>

@@ -1,12 +1,12 @@
 ---
 feature: "superadmin_subscriptions_overview"
 owner_role: "superadmin"
-module_version: 2
-api_contract_source: "supplied-scope"
-last_verified_date: "2026-10-29"
-last_verified_commit: "commit-sha-or-host-unavailable"
+module_version: 3
+api_contract_source: "verified-backend-controllers"
+last_verified_date: "2026-12-19"
+last_verified_commit: "post-eaa1f1b49"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED"
+portability_score: "8/8-static"
 ---
 
 # subscriptions_overview — Feature Specification
@@ -37,9 +37,19 @@ portability_score: "NOT_VERIFIED"
 ## API Contract
 
 - Module API boundary: `superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api.ts`.
-- Status: `BLOCKED_BY_SUPPLIED_SCOPE` while the authoritative request/write contract is outside the supplied scope.
-- This module intentionally makes no new network request and invents no endpoint, request/response field, permission, or persistence behavior.
-- Plan creation/editing and its validation contract belong to `superadmin_plans/plans_pricing_catalog`; this overview leaf has no plan-editor route, consumer, or write contract and does not duplicate that schema/type surface.
+- Status: `VERIFIED` — 1:1 paired with backend `SuperadminSubscriptionsOverviewQueryController` & `SuperadminSubscriptionsOverviewCommandController` (`api/v1/superadmin/subscriptions/overview`).
+- Verified endpoints (strictly owned by `subscriptions_overview`, Rule 11):
+  - `GET /api/v1/superadmin/subscriptions/overview` (`list`)
+  - `GET /api/v1/superadmin/subscriptions/overview/summary` (`summary`)
+  - `GET /api/v1/superadmin/subscriptions/overview/plans` (`plansCatalog`)
+  - `GET /api/v1/superadmin/subscriptions/overview/promotions/validate?code&amount` (`validatePromotion`)
+  - `GET /api/v1/superadmin/subscriptions/overview/:subscriptionId` (`detail`)
+  - `GET /api/v1/superadmin/subscriptions/overview/:subscriptionId/history` (`history`)
+  - `POST /api/v1/superadmin/subscriptions/overview` (`create`, `Idempotency-Key: UUIDv4`)
+  - `PATCH /api/v1/superadmin/subscriptions/overview/:subscriptionId` (`update`, `Idempotency-Key: UUIDv4`)
+  - `POST /api/v1/superadmin/subscriptions/overview/actions` (`actions`, `Idempotency-Key: UUIDv4`)
+- `config/superadmin_subscriptions_overview.url_config.ts` exports strictly `SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES` and `SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API` (2 exports only).
+- Development/testing MSW mocks remain isolated inside `mocks/`; zero production mock fallback data is returned on API failures.
 
 ### UI Data Requirements
 
@@ -98,8 +108,10 @@ Screen/component evidence:
 
 ## Mutation Inventory
 
-- No verified write method is declared in this module API boundary.
-- Write controls must remain disabled/read-only or explicitly preview/unavailable; local state changes must not be presented as durable server success.
+- `createSubscription(payload, idempotencyKey)` → `POST /api/v1/superadmin/subscriptions/overview` (`Idempotency-Key: UUIDv4`, single-intent key reused on retry, form resets & closes only on confirmed success).
+- `updateSubscription(subscriptionId, payload, idempotencyKey)` → `PATCH /api/v1/superadmin/subscriptions/overview/:subscriptionId` (`Idempotency-Key: UUIDv4`).
+- `applySubscriptionAction(payload, idempotencyKey)` → `POST /api/v1/superadmin/subscriptions/overview/actions` (`Idempotency-Key: UUIDv4`, destructive status transitions `Suspended`/`Cancelled`/`Expired` require `useSuperadminSubscriptionsOverviewConfirm()`).
+- Successful mutations invalidate `SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all` and surface backend `res.message` with deduplicated `sonner` toast IDs.
 
 ## Permissions and Role Rules
 

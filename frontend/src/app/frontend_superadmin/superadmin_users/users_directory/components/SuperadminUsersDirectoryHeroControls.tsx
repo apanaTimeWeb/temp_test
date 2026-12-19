@@ -106,7 +106,7 @@ export default function SuperadminUsersDirectoryHeroControls({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm disabled:opacity-50"
               title="Refresh users directory"
             >
-              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           )}

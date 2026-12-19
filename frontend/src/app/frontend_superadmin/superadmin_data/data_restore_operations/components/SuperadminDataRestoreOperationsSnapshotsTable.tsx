@@ -19,7 +19,7 @@ import {
   Layers,
   Building,
 } from 'lucide-react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminDataRestoreOperationsPagination from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsPagination';
 import type { BackupSnapshotRecord } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 import {
   displayValue,
@@ -117,7 +117,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
 
           {/* Search input */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
@@ -136,13 +136,13 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface text-xs font-semibold text-text-secondary uppercase tracking-wider">
-              <th className="py-3 px-4">Snapshot ID</th>
-              <th className="py-3 px-4">Scope & Partition</th>
-              <th className="py-3 px-4">Created Time</th>
-              <th className="py-3 px-4">Size</th>
-              <th className="py-3 px-4">SHA-256 Hash</th>
-              <th className="py-3 px-4">Verification</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th scope="col" className="py-3 px-4">Snapshot ID</th>
+              <th scope="col" className="py-3 px-4">Scope & Partition</th>
+              <th scope="col" className="py-3 px-4">Created Time</th>
+              <th scope="col" className="py-3 px-4">Size</th>
+              <th scope="col" className="py-3 px-4">SHA-256 Hash</th>
+              <th scope="col" className="py-3 px-4">Verification</th>
+              <th scope="col" className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-xs">
@@ -153,7 +153,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
-                    <Database className="w-4 h-4 text-info-text shrink-0" />
+                    <Database className="w-4 h-4 text-info-text shrink-0" aria-hidden="true" />
                     <div>
                       <span className="font-semibold text-text-primary">
                         {s.snapshotNumber}
@@ -169,13 +169,13 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                   {s.scope === 'TENANT_ISOLATED' ? (
                     <div className="flex items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-success-bg text-success-text">
-                        <Building className="w-3 h-3" />
+                        <Building className="w-3 h-3" aria-hidden="true" />
                         {displayValue(s.tenantName)}
                       </span>
                     </div>
                   ) : (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-surface text-text-primary border border-border">
-                      <Layers className="w-3 h-3" />
+                      <Layers className="w-3 h-3" aria-hidden="true" />
                       {s.scope === 'FULL' ? 'Platform Full' : 'Incremental'}
                     </span>
                   )}
@@ -185,7 +185,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                   {formatTimestamp(s.createdAt)}
                 </td>
 
-                <td className="py-3 px-4 font-mono text-text-primary">
+                <td className="py-3 px-4 font-mono text-text-primary tabular-nums">
                   {formatBytes(s.sizeBytes)}
                 </td>
 
@@ -200,7 +200,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                         aria-label="Copy full SHA-256 checksum"
                         className="p-1 hover:text-text-primary motion-safe:transition-colors cursor-pointer"
                       >
-                        <Copy className="w-3 h-3" />
+                        <Copy className="w-3 h-3" aria-hidden="true" />
                       </button>
                       {copiedHash === s.sha256Checksum && (
                         <span className="text-xs text-success-text">Copied</span>
@@ -214,12 +214,12 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                 <td className="py-3 px-4">
                   {s.verificationStatus === 'VERIFIED' ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success-text">
-                      <CheckCircle className="w-3 h-3" />
+                      <CheckCircle className="w-3 h-3" aria-hidden="true" />
                       Verified
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning-text">
-                      <ShieldAlert className="w-3 h-3" />
+                      <ShieldAlert className="w-3 h-3" aria-hidden="true" />
                       Untested
                     </span>
                   )}
@@ -234,7 +234,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                         disabled={isVerifyingChecksum}
                         className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-info-text bg-info-bg hover:opacity-90 disabled:opacity-50 rounded-lg motion-safe:transition-opacity cursor-pointer"
                       >
-                        <ShieldCheck className="w-3 h-3" />
+                        <ShieldCheck className="w-3 h-3" aria-hidden="true" />
                         Verify Checksum
                       </button>
                     )}
@@ -243,7 +243,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                       onClick={() => onSelectRestore(s)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-danger-text bg-danger-bg hover:opacity-90 rounded-lg motion-safe:transition-opacity cursor-pointer"
                     >
-                      <RotateCcw className="w-3 h-3" />
+                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
                       Restore
                     </button>
                   </div>
@@ -253,7 +253,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminDataRestoreOperationsPagination
         page={page}
         pageSize={pageSize}
         totalItems={snapshots.length}

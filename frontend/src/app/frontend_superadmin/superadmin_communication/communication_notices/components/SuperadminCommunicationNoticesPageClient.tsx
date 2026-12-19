@@ -22,6 +22,7 @@ import {
 import type { SuperadminCommunicationNotice as Notice } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/types/SuperadminCommunicationNoticesTypes';
 import SuperadminCommunicationNoticesSemanticTable from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesSemanticTable';
 import { SuperadminCommunicationNoticesHeader } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesHeader';
+import { SuperadminCommunicationNoticesSectionBoundary } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesSectionBoundary';
 import { SuperadminCommunicationNoticesFilters } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesFilters';
 import { SuperadminCommunicationNoticesModals } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesModals';
 import { useSuperadminCommunicationNoticesColumns } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesTableColumns';
@@ -113,8 +114,8 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       reset({ title: '', message: '', validTill: '' });
       setEditItem(null);
       setShowAdd(false);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save notice', {
+    } catch {
+      toast.error('Failed to save notice', {
         id: 'superadmin:communication_notices:save-error',
       });
     }
@@ -129,8 +130,8 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       }
       showToast(`Deleted notice "${deleteItem.title}"`);
       setDeleteItem(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete notice', {
+    } catch {
+      toast.error('Failed to delete notice', {
         id: 'superadmin:communication_notices:delete-error',
       });
     }
@@ -145,8 +146,8 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       }
       showToast(`Broadcast dispatched for "${broadcastItem.title}"`);
       setBroadcastItem(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to broadcast notice', {
+    } catch {
+      toast.error('Failed to broadcast notice', {
         id: 'superadmin:communication_notices:broadcast-error',
       });
     }
@@ -208,6 +209,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       )}
 
       {/* Hero Header & KPI Cards */}
+      <SuperadminCommunicationNoticesSectionBoundary sectionName="Notices Header">
       <SuperadminCommunicationNoticesHeader
         stats={stats}
         matchedCount={filteredNotices.length}
@@ -221,6 +223,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
         onExportExcel={handleExportExcel}
         onPrint={handlePrint}
       />
+      </SuperadminCommunicationNoticesSectionBoundary>
 
       {/* Cost Protection Notice Banner */}
       <div className="flex items-start sm:items-center gap-2 rounded-xl border border-border bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text">

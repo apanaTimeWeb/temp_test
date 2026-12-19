@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Typed API client for superadmin_navigation/navigation_shell wired 1:1 to /api/v1/superadmin/navigation/shell.
 // FLOW: Shell hook/components -> superadmin_navigation_shell.api.ts -> apiFetch -> SuperadminNavigationShell controllers
 import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractShellObject } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/utils/SuperadminNavigationShellEnvelope';
 import { SUPERADMIN_NAVIGATION_SHELL_API } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config';
 import {
   NavigationShellAlertsListSchema,
@@ -29,7 +29,7 @@ export async function fetchNavigationShellContext(): Promise<NavigationShellCont
   if (!res.success) {
     throw new Error(res.message || 'Failed to load navigation shell context.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellContextSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid navigation shell context payload from server.');
@@ -48,7 +48,7 @@ export async function fetchNavigationShellAlerts(
   if (!res.success) {
     throw new Error(res.message || 'Failed to load platform alerts.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellAlertsListSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid navigation alerts payload from server.');
@@ -69,7 +69,7 @@ export async function updateNavigationShellPreferences(
   if (!res.success) {
     throw new Error(res.message || 'Failed to save display density preference.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellPreferencesSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid preferences response payload.');
@@ -89,7 +89,7 @@ export async function markNavigationShellAlertRead(
   if (!res.success) {
     throw new Error(res.message || 'Failed to mark alert as read.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellMarkReadSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid mark-read response payload.');
@@ -108,7 +108,7 @@ export async function markAllNavigationShellAlertsRead(
   if (!res.success) {
     throw new Error(res.message || 'Failed to mark all alerts as read.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellMarkAllReadSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid mark-all-read response payload.');
@@ -127,7 +127,7 @@ export async function signOutNavigationShell(
   if (!res.success) {
     throw new Error(res.message || 'Failed to sign out.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellSignOutSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid sign-out response payload.');

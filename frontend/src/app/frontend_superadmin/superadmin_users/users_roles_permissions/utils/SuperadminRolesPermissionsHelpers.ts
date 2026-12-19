@@ -97,11 +97,11 @@ export function syncRoleMutation(
     .then((res) => {
       if (!res.success) {
         rollback();
-        toast.error(res.message || fallbackMsg, { id: toastId });
+        toast.error(fallbackMsg, { id: toastId });
       }
     })
     .catch((err) => {
       rollback();
-      toast.error(err instanceof Error ? err.message : fallbackMsg, { id: toastId });
+      toast.error(fallbackMsg, { id: toastId });
     });
 }

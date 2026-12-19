@@ -1,18 +1,32 @@
-// RESPONSIBILITY: Define the typed API/query boundary for plans pricing catalog; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * Canonical query-key namespace for the plans_pricing_catalog leaf.
- * @remarks The root key scopes this leaf's server-state cache without asserting an API endpoint or backend contract.
- */
+// RESPONSIBILITY: Define the typed, session/tenant-scoped query-key registry for plans_pricing_catalog.
+// FLOW: Feature query hooks -> superadmin_plans_pricing_catalog.query_keys.ts -> TanStack Query v5 cache keys.
+
+export interface PlansPricingCatalogQueryScope {
+  userId?: string;
+  tenantId?: string;
+  branchId?: string | null;
+}
+
 export const SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS = {
-  /** Prefix for every query owned by this leaf. */
   all: ['superadmin', 'superadmin_plans', 'plans_pricing_catalog'] as const,
-  /** Prefix for list queries owned by this leaf. */
+  scopedAll: (scope: PlansPricingCatalogQueryScope) =>
+    [
+      'superadmin',
+      'superadmin_plans',
+      'plans_pricing_catalog',
+      scope.tenantId ?? 'platform',
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+    ] as const,
   lists: () => [...SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.all, 'list'] as const,
-  /** Key for a list query with typed, serializable filter values. */
-  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.lists(), filters] as const,
-  /** Prefix for detail queries owned by this leaf. */
+  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) =>
+    [...SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.lists(), filters] as const,
+  scopedList: (
+    scope: PlansPricingCatalogQueryScope,
+    filters: Readonly<Record<string, string | number | boolean | null | undefined>>,
+  ) => [...SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.scopedAll(scope), 'list', filters] as const,
   details: () => [...SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.all, 'detail'] as const,
-  /** Key for a detail query for a stable record identifier. */
   detail: (id: string) => [...SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.details(), id] as const,
+  scopedDetail: (scope: PlansPricingCatalogQueryScope, id: string) =>
+    [...SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.scopedAll(scope), 'detail', id] as const,
 } as const;

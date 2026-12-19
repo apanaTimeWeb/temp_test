@@ -2,7 +2,7 @@
 // FLOW: Feature caller -> superadmin_security/security_password_policy/api/superadmin_security_password_policy.api.ts -> apiFetch -> Zod validation -> backend controller.
 import { z } from 'zod';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractPasswordPolicyObject } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/utils/SuperadminSecurityPasswordPolicyEnvelope';
 import { SUPERADMIN_SECURITY_PASSWORD_POLICY_API } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/config/superadmin_security_password_policy.url_config';
 import {
   PasswordPolicyResponseSchema,
@@ -27,7 +27,7 @@ function assertApiOk(res: unknown, fallbackMessage: string): void {
 export async function fetchPasswordPolicy(): Promise<z.infer<typeof PasswordPolicyResponseSchema>> {
   const res = await apiFetch<unknown>(SUPERADMIN_SECURITY_PASSWORD_POLICY_API.GET);
   assertApiOk(res, 'Failed to load password policy');
-  const obj = extractSuperadminObject(res);
+  const obj = extractPasswordPolicyObject(res);
   const parsed = PasswordPolicyResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid password policy payload');
@@ -49,7 +49,7 @@ export async function updatePasswordPolicy(
     body: JSON.stringify(reqParsed.data),
   });
   assertApiOk(res, 'Failed to update password policy');
-  const obj = extractSuperadminObject(res);
+  const obj = extractPasswordPolicyObject(res);
   const parsed = PasswordPolicyResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid updated password policy payload');

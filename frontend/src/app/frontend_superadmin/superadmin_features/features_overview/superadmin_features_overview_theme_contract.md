@@ -1,19 +1,41 @@
-# Feature & Module Control - Theme Contract
+# features_overview — Theme Contract
 
-## Surface & Hierarchy Tokens
-- **Background**: `--bg-page: #050505` (Canonical dark page surface)
-- **Card**: `--bg-card: #111111` (Feature card elevation)
-- **Surface Elevated**: `--bg-surface-elevated: #1a1a1a` (Hover states and chip backgrounds)
-- **Primary Accent**: `--primary: #FACC15` (Luxury Gold)
-- **Border**: `--border: #222222`
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Status & Governance Level Badges
-- **Platform Killswitch Active**: `bg-danger-bg text-danger border-danger-border`
-- **Plan Entitled (Active)**: `bg-success-bg text-success border-success-border`
-- **Custom Override (Force-Enabled)**: `bg-info-bg text-info border-info-border`
-- **Custom Override (Force-Disabled)**: `bg-warning-bg text-warning border-warning-border`
-- **Not Entitled**: `bg-surface text-muted border-border`
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Typography & Motion
-- Font Scale: Body `text-xs` / `text-sm`, Headings `text-base` / `text-lg`
-- Transitions: Strictly guarded with `motion-safe:` prefixes
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
+
+| Semantic Tailwind token | Exact local source evidence |
+|---|---|
+| `bg-card` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:28`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:28`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:65`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:77`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:89`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:101` (+6 more) |
+| `bg-danger` | `components/SuperadminFeaturesOverviewConfirmModal.tsx:39`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:74`, `components/SuperadminFeaturesOverviewErrorFallback.tsx:15`, `components/SuperadminFeaturesOverviewErrorFallback.tsx:16`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:92`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:186` (+3 more) |
+| `bg-info` | `components/SuperadminFeaturesOverviewHeaderKpis.tsx:39`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:68`, `components/SuperadminFeaturesOverviewModuleCard.tsx:97`, `components/SuperadminFeaturesOverviewScopeSelector.tsx:40`, `components/SuperadminFeaturesOverviewScopeSelector.tsx:94`, `components/SuperadminFeaturesOverviewScopeSelector.tsx:131` |
+| `bg-input` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:39`, `components/SuperadminFeaturesOverviewOverrideModal.tsx:230`, `components/SuperadminFeaturesOverviewOverrideModal.tsx:248`, `not-found.tsx:9` |
+| `bg-overlay` | `components/SuperadminFeaturesOverviewConfirmModal.tsx:24`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:33`, `components/SuperadminFeaturesOverviewOverrideModal.tsx:88`, `components/SuperadminFeaturesOverviewOverrideModal.tsx:97`, `components/SuperadminFeaturesOverviewPageClient.tsx:84` |
+| `bg-primary` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:55`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:68`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:90`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:75`, `components/SuperadminFeaturesOverviewErrorFallback.tsx:29`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:31` (+2 more) |
+| `bg-skeleton-base` | `components/SuperadminFeaturesOverviewListSkeleton.tsx:8`, `components/SuperadminFeaturesOverviewListSkeleton.tsx:13`, `components/SuperadminFeaturesOverviewListSkeleton.tsx:18`, `components/SuperadminFeaturesOverviewListSkeleton.tsx:21`, `components/SuperadminFeaturesOverviewListSkeleton.tsx:26` |
+| `bg-success` | `components/SuperadminFeaturesOverviewHeaderKpis.tsx:80`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:136`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:153`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:170`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:182`, `components/SuperadminFeaturesOverviewScopeSelector.tsx:111` (+1 more) |
+| `bg-surface` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:48`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:91`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:55`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:65`, `components/SuperadminFeaturesOverviewExistingOverrides.tsx:24`, `components/SuperadminFeaturesOverviewExistingOverrides.tsx:38` (+23 more) |
+| `bg-warning` | `components/SuperadminFeaturesOverviewConfirmModal.tsx:40`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:104`, `components/SuperadminFeaturesOverviewModuleCard.tsx:254`, `components/SuperadminFeaturesOverviewOverrideModal.tsx:102`, `components/SuperadminFeaturesOverviewScopeSelector.tsx:99` |
+| `border-border` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:28`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:39`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:48`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:90`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:91`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:33` (+56 more) |
+| `border-danger` | `components/SuperadminFeaturesOverviewOverrideModal.tsx:230`, `components/SuperadminFeaturesOverviewSectionBoundary.tsx:28`, `components/SuperadminFeaturesOverviewSectionBoundary.tsx:40` |
+| `ring-focus-ring` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:39`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:53`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:66`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:88`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:55`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:65` (+11 more) |
+| `shadow-card` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:28`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:48`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:55`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:68`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:90`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:72` (+13 more) |
+| `shadow-dialog` | `components/SuperadminFeaturesOverviewConfirmModal.tsx:33`, `components/SuperadminFeaturesOverviewOverrideModal.tsx:97`, `components/SuperadminFeaturesOverviewPageClient.tsx:84` |
+| `text-danger-text` | `components/SuperadminFeaturesOverviewConfirmModal.tsx:39`, `components/SuperadminFeaturesOverviewErrorFallback.tsx:16`, `components/SuperadminFeaturesOverviewExistingOverrides.tsx:38`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:92`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:96`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:186` (+10 more) |
+| `text-info-text` | `components/SuperadminFeaturesOverviewHeaderKpis.tsx:39`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:68`, `components/SuperadminFeaturesOverviewModuleCard.tsx:97`, `components/SuperadminFeaturesOverviewPageClient.tsx:89`, `components/SuperadminFeaturesOverviewScopeSelector.tsx:39`, `components/SuperadminFeaturesOverviewScopeSelector.tsx:94` (+1 more) |
+| `text-on-danger` | `components/SuperadminFeaturesOverviewConfirmModal.tsx:74` |
+| `text-on-primary` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:55`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:68`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:90`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:75`, `components/SuperadminFeaturesOverviewErrorFallback.tsx:29`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:31` (+3 more) |
+| `text-success-text` | `components/SuperadminFeaturesOverviewHeaderKpis.tsx:80`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:84`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:136`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:153`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:170`, `components/SuperadminFeaturesOverviewMatrixTable.tsx:182` (+8 more) |
+| `text-text-primary` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:39`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:46`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:56`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:69`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:91`, `components/SuperadminFeaturesOverviewConfirmModal.tsx:33` (+36 more) |
+| `text-text-secondary` | `components/SuperadminFeaturesOverviewCategoryTabs.tsx:32`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:39`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:45`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:56`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:69`, `components/SuperadminFeaturesOverviewCategoryTabs.tsx:91` (+45 more) |
+| `text-warning-text` | `components/SuperadminFeaturesOverviewConfirmModal.tsx:40`, `components/SuperadminFeaturesOverviewExistingOverrides.tsx:31`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:104`, `components/SuperadminFeaturesOverviewHeaderKpis.tsx:108`, `components/SuperadminFeaturesOverviewModuleCard.tsx:254`, `components/SuperadminFeaturesOverviewOverrideModal.tsx:102` (+1 more) |
+
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

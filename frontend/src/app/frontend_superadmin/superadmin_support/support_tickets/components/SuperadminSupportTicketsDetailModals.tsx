@@ -79,7 +79,7 @@ export default function SuperadminSupportTicketsDetailModals({
       {/* Escalate Modal Dialog */}
       {showEscalateModal && (
         <div
-          className="fixed inset-0 z-[10000] bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
+          className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowEscalateModal(false);
           }}
@@ -143,7 +143,7 @@ export default function SuperadminSupportTicketsDetailModals({
       {/* Resolve Modal Dialog */}
       {showResolveModal && (
         <div
-          className="fixed inset-0 z-[10000] bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
+          className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowResolveModal(false);
           }}
@@ -203,7 +203,7 @@ export default function SuperadminSupportTicketsDetailModals({
       {/* Reopen Modal Dialog */}
       {showReopenModal && (
         <div
-          className="fixed inset-0 z-[10000] bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
+          className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowReopenModal(false);
           }}

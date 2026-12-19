@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { Eye, ChevronLeft, ChevronRight, ShieldAlert, ShieldCheck, Lock, Key, FileOutput, AlertTriangle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { SecurityReportTableRecord, SecurityEventType, SecuritySeverity } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
 import { formatSecurityEventLabel } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/utils/SuperadminAnalyticsSecurityReportsFormatters';
 import { SuperadminAnalyticsSecurityReportsEmptyState } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsEmptyState';
@@ -21,19 +22,19 @@ interface Props {
 function getEventIcon(type: SecurityEventType) {
   switch (type) {
     case 'LOGIN_SUCCESS':
-      return <ShieldCheck size={14} className="text-success-text" />;
+      return <ShieldCheck size={14} aria-hidden="true" className="text-success-text" />;
     case 'LOGIN_FAILED':
-      return <ShieldAlert size={14} className="text-warning-text" />;
+      return <ShieldAlert size={14} aria-hidden="true" className="text-warning-text" />;
     case 'ACCOUNT_LOCKED':
-      return <Lock size={14} className="text-danger-text" />;
+      return <Lock size={14} aria-hidden="true" className="text-danger-text" />;
     case 'PERMISSION_CHANGED':
-      return <Key size={14} className="text-purple-text" />;
+      return <Key size={14} aria-hidden="true" className="text-purple-text" />;
     case 'DATA_EXPORTED':
-      return <FileOutput size={14} className="text-info-text" />;
+      return <FileOutput size={14} aria-hidden="true" className="text-info-text" />;
     case 'SUSPICIOUS_ACTIVITY':
-      return <AlertTriangle size={14} className="text-danger-text motion-safe:animate-pulse" />;
+      return <AlertTriangle size={14} aria-hidden="true" className="text-danger-text motion-safe:animate-pulse" />;
     default:
-      return <ShieldAlert size={14} className="text-text-secondary" />;
+      return <ShieldAlert size={14} aria-hidden="true" className="text-text-secondary" />;
   }
 }
 
@@ -61,6 +62,7 @@ export function SuperadminAnalyticsSecurityReportsTable({
   pageSize,
   onPageChange,
 }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_SECURITY_REPORTS');
   if (records.length === 0 && !isLoading) {
     return <SuperadminAnalyticsSecurityReportsEmptyState />;
   }
@@ -76,15 +78,15 @@ export function SuperadminAnalyticsSecurityReportsTable({
       <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-zebra">
         <div>
           <h3 className="text-sm font-bold text-text-primary tracking-tight flex flex-wrap items-center gap-2">
-            <span>Security Audit Trail & Threat Telemetry</span>
-            <span className="px-2 py-0.5 rounded-full bg-danger-bg border border-border text-danger-text font-mono text-xs font-semibold">
-              {totalCount} events
+            <span>{t('TABLE_TITLE')}</span>
+            <span className="px-2 py-0.5 rounded-full bg-danger-bg border border-border text-danger-text font-mono text-xs font-semibold tabular-nums">
+              {t('TABLE_EVENTS_COUNT', { count: totalCount })}
             </span>
           </h3>
-          <p className="text-xs text-text-secondary mt-0.5">High-priority authentication events, risk severity, and access monitoring</p>
+          <p className="text-xs text-text-secondary mt-0.5">{t('TABLE_SUBTITLE')}</p>
         </div>
-        <span className="text-xs text-text-secondary font-medium">
-          Page <span className="text-text-primary font-semibold">{currentPage}</span> of <span className="text-text-primary font-semibold">{totalPages}</span>
+        <span className="text-xs text-text-secondary font-medium tabular-nums">
+          {t('TABLE_PAGE_OF', { current: currentPage, total: totalPages })}
         </span>
       </div>
 
@@ -93,12 +95,12 @@ export function SuperadminAnalyticsSecurityReportsTable({
         <table className="w-full text-left text-xs" data-testid="security-reports-table">
           <thead className="whitespace-nowrap">
             <tr className="bg-surface-zebra text-text-secondary uppercase text-xs tracking-wider border-b border-border font-bold">
-              <th className="py-3.5 px-4">Timestamp</th>
-              <th className="py-3.5 px-4">Security Event</th>
-              <th className="py-3.5 px-4 text-center">Severity</th>
-              <th className="py-3.5 px-4">Library & Branch</th>
-              <th className="py-3.5 px-4">User / Actor</th>
-              <th className="py-3.5 px-4 text-right">Action</th>
+              <th scope="col" className="py-3.5 px-4">{t('COL_TIMESTAMP')}</th>
+              <th scope="col" className="py-3.5 px-4">{t('COL_EVENT')}</th>
+              <th scope="col" className="py-3.5 px-4 text-center">{t('COL_SEVERITY')}</th>
+              <th scope="col" className="py-3.5 px-4">{t('COL_LIBRARY_BRANCH')}</th>
+              <th scope="col" className="py-3.5 px-4">{t('COL_ACTOR')}</th>
+              <th scope="col" className="py-3.5 px-4 text-right">{t('COL_ACTION')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -166,10 +168,10 @@ export function SuperadminAnalyticsSecurityReportsTable({
                       type="button"
                       onClick={() => onSelectRecord(r)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-input hover:bg-surface-hover text-text-primary motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
-                      title="Inspect security audit event"
+                      title={t('TABLE_VIEW_TITLE')}
                     >
-                      <Eye size={13} />
-                      <span>View</span>
+                      <Eye size={13} aria-hidden="true" />
+                      <span>{t('TABLE_VIEW')}</span>
                     </button>
                   </td>
                 </tr>
@@ -182,8 +184,8 @@ export function SuperadminAnalyticsSecurityReportsTable({
 
       {/* ── Table Footer & Pagination ── */}
       <div className="p-3.5 border-t border-border bg-surface-zebra flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary">
-        <div>
-          Showing <span className="text-text-primary font-medium">{records.length}</span> of <span className="text-text-primary font-medium">{totalCount}</span> logged security events
+        <div className="tabular-nums">
+          {t('TABLE_SHOWING', { shown: records.length, total: totalCount })}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -192,11 +194,11 @@ export function SuperadminAnalyticsSecurityReportsTable({
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage <= 1}
             className="p-1.5 rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
-            aria-label="Previous page"
+            aria-label={t('TABLE_PREV_PAGE')}
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={14} aria-hidden="true" />
           </button>
-          <span className="px-2.5 py-1 rounded-lg bg-primary-subtle border border-border font-bold font-mono text-primary-text text-xs">
+          <span className="px-2.5 py-1 rounded-lg bg-primary-subtle border border-border font-bold font-mono text-primary-text text-xs tabular-nums">
             {currentPage}
           </span>
           <button
@@ -204,9 +206,9 @@ export function SuperadminAnalyticsSecurityReportsTable({
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage >= totalPages}
             className="p-1.5 rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
-            aria-label="Next page"
+            aria-label={t('TABLE_NEXT_PAGE')}
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={14} aria-hidden="true" />
           </button>
         </div>
       </div>

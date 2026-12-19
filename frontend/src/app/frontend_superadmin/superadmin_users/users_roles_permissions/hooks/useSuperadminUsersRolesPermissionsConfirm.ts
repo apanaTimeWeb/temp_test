@@ -61,13 +61,13 @@ export function useSuperadminUsersRolesPermissionsConfirm() {
       }
       const body = document.createElement('p');
       body.id = descriptionId;
-      body.className = 'text-sm leading-6 text-secondary';
+      body.className = 'text-sm leading-6 text-text-secondary';
       body.textContent = message;
       const actions = document.createElement('div');
       actions.className = 'flex flex-wrap justify-end gap-3';
       const cancelButton = document.createElement('button');
       cancelButton.type = 'button';
-      cancelButton.className = 'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+      cancelButton.className = 'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
       cancelButton.textContent = options.cancelLabel || t('COPY.CONFIRM_DIALOG_CANCEL');
       const confirmButton = document.createElement('button');
       confirmButton.type = 'button';

@@ -16,50 +16,37 @@ import type {
   SuperadminAnalyticsBillingReportsFilters,
   BillingReportTableRecord,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
+import { readBillingReportsCacheScope } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsScope';
 
 export function useSuperadminAnalyticsBillingReports() {
-  const [filters, setFilters] = useState<SuperadminAnalyticsBillingReportsFilters>(
-    DEFAULT_BILLING_REPORTS_FILTERS
-  );
+  const cacheScope = useMemo(() => readBillingReportsCacheScope(), []);
+  const exportIntentRef = useRef<{ sig: string; key: string } | null>(null);
+  const [filters, setFilters] = useState<SuperadminAnalyticsBillingReportsFilters>(DEFAULT_BILLING_REPORTS_FILTERS);
   const [searchInput, setSearchInput] = useState('');
   const [selectedRecord, setSelectedRecord] = useState<BillingReportTableRecord | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (searchDebounceRef.current) {
-        clearTimeout(searchDebounceRef.current);
-      }
-    };
-  }, []);
+  useEffect(() => () => { if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current); }, []);
 
   const handleSearchChange = useCallback((text: string) => {
     setSearchInput(text);
-    if (searchDebounceRef.current) {
-      clearTimeout(searchDebounceRef.current);
-    }
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(() => {
       setFilters((prev) => ({ ...prev, searchQuery: text, page: 1 }));
     }, 300);
   }, []);
 
-  const queryFilters = useMemo(
-    () => ({
-      ...filters,
-      searchQuery: filters.searchQuery,
-    }),
-    [filters]
-  );
+  const queryFilters = useMemo(() => ({ ...filters, searchQuery: filters.searchQuery }), [filters]);
 
   const { data: response, isPending, isFetching, isError, error, refetch } = useQuery({
-    queryKey: SUPERADMIN_BILLING_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
+    queryKey: SUPERADMIN_BILLING_REPORTS_QUERY_KEYS.scopedOverview(
+      cacheScope,
+      queryFilters as unknown as Record<string, unknown>,
+    ),
     queryFn: async () => {
       const res = await fetchBillingReportsOverview(filters);
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to load billing reports');
-      }
+      if (!res.success) throw new Error(res.message || 'Failed to load billing reports');
       return res;
     },
   });
@@ -95,44 +82,23 @@ export function useSuperadminAnalyticsBillingReports() {
 
   const exportMutation = useMutation({
     mutationFn: async (format: ExportFormatType) => {
-      const res = await requestBillingReportExport({
-        format,
-        filters,
-        idempotencyKey: createIdempotencyKey(),
-      });
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to export billing report');
-      }
+      const sig = JSON.stringify({ format, filters });
+      if (exportIntentRef.current?.sig !== sig) exportIntentRef.current = { sig, key: createIdempotencyKey() };
+      const res = await requestBillingReportExport({ format, filters, idempotencyKey: exportIntentRef.current.key });
+      if (!res.success) throw new Error(res.message || 'Failed to export billing report');
+      exportIntentRef.current = null;
       return res;
     },
   });
 
   const exportReport = useCallback(
-    async (format: ExportFormatType) => {
-      const res = await exportMutation.mutateAsync(format);
-      return res.data?.report;
-    },
+    async (format: ExportFormatType) => (await exportMutation.mutateAsync(format)).data?.report,
     [exportMutation],
   );
 
   return {
-    filters,
-    searchInput,
-    setSearchInput,
-    handleSearchChange,
-    updateFilter,
-    resetFilters,
-    reportData,
-    filteredRecords,
-    isPending,
-    isFetching,
-    isError,
-    error,
-    refetch,
-    exportReport,
-    selectedRecord,
-    setSelectedRecord,
-    isExportModalOpen,
-    setIsExportModalOpen,
+    filters, searchInput, setSearchInput, handleSearchChange, updateFilter, resetFilters,
+    reportData, filteredRecords, isPending, isFetching, isError, error, refetch, exportReport,
+    selectedRecord, setSelectedRecord, isExportModalOpen, setIsExportModalOpen,
   };
 }

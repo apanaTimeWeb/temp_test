@@ -41,11 +41,11 @@ export function SuperadminSettingsGeneralResetConfirmModal({
       aria-modal="true"
       aria-labelledby="reset-modal-title"
       aria-describedby="reset-modal-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-fade-in"
     >
       <div
         ref={modalRef}
-        className="rounded-2xl border border-danger bg-card max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
+        className="rounded-2xl border border-danger bg-overlay max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
       >
         <div className="flex items-start justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">

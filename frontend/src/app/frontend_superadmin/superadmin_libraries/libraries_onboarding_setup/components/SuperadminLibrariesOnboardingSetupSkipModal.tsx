@@ -42,8 +42,8 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
   }, [onClose]);
 
   return (
-    <div className="sa-wizard-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div ref={modalRef} className="sa-wizard-modal relative w-full max-w-lg rounded-2xl border border-border bg-card backdrop-blur-xl p-4 sm:p-6 shadow-dialog space-y-5 motion-safe:animate-in fade-in-0 zoom-in-95 text-center sm:text-left" role="dialog" aria-modal="true" aria-labelledby="setup-skip-modal-title" tabIndex={-1}>
+    <div className="sa-wizard-modal-overlay fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div ref={modalRef} className="sa-wizard-modal relative w-full max-w-lg rounded-2xl border border-border bg-overlay backdrop-blur-xl p-4 sm:p-6 shadow-dialog space-y-5 motion-safe:animate-in fade-in-0 zoom-in-95 text-center sm:text-left" role="dialog" aria-modal="true" aria-labelledby="setup-skip-modal-title" tabIndex={-1}>
         <div className="flex items-center justify-between">
           <div className="sa-wizard-modal-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-warning-bg border border-border text-warning-text">
             <AlertTriangle size={24} className="text-warning-text" />

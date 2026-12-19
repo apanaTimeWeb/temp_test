@@ -89,7 +89,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
             type="button"
             onClick={() => onPing(item.name, item.id)}
             disabled={isPinging}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
             title="Send ping heartbeat probe"
           >
             <RefreshCw size={11} className={isPinging ? 'motion-safe:animate-spin' : ''} />
@@ -99,7 +99,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
           <button
             type="button"
             onClick={() => onInspect(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
             title="Inspect node telemetry & logs"
           >
             <Eye size={11} />
@@ -109,7 +109,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
           <button
             type="button"
             onClick={() => onRestart(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
             title="Graceful restart worker"
           >
             <RotateCw size={11} />

@@ -1,18 +1,23 @@
-// RESPONSIBILITY: Define the typed API/query boundary for users directory; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_users/users_directory/api/superadmin_users_directory.query_keys.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * Canonical query-key namespace for the users_directory leaf.
- * @remarks The root key scopes this leaf's server-state cache without asserting an API endpoint or backend contract.
- */
+// RESPONSIBILITY: Canonical session-scoped query-key namespace for users_directory.
+// FLOW: Feature caller -> superadmin_users_directory.query_keys.ts -> scoped TanStack Query cache keys.
+export interface UsersDirectoryQueryScope {
+  userId?: string;
+  tenantId?: string;
+  branchId?: string | null;
+}
+
+const BASE = ['superadmin', 'superadmin_users', 'users_directory'] as const;
+
 export const SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS = {
-  /** Prefix for every query owned by this leaf. */
-  all: ['superadmin', 'superadmin_users', 'users_directory'] as const,
-  /** Prefix for list queries owned by this leaf. */
-  lists: () => [...SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.all, 'list'] as const,
-  /** Key for a list query with typed, serializable filter values. */
-  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.lists(), filters] as const,
-  /** Prefix for detail queries owned by this leaf. */
-  details: () => [...SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.all, 'detail'] as const,
-  /** Key for a detail query for a stable record identifier. */
-  detail: (id: string) => [...SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.details(), id] as const,
+  all: BASE,
+  lists: () => [...BASE, 'list'] as const,
+  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...BASE, 'list', filters] as const,
+  details: () => [...BASE, 'detail'] as const,
+  detail: (id: string) => [...BASE, 'detail', id] as const,
+  scopedAll: (scope: UsersDirectoryQueryScope) =>
+    [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
+  scopedList: (
+    scope: UsersDirectoryQueryScope,
+    filters: Readonly<Record<string, string | number | boolean | null | undefined>>,
+  ) => [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon', 'list', filters] as const,
 } as const;

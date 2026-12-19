@@ -109,7 +109,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
         <tbody>
           {visibleRows.length === 0 ? (
             <tr>
-              <td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-secondary" role="status">
+              <td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-text-secondary" role="status">
                 <SuperadminCommunicationNoticesEmptyState filtered />
               </td>
             </tr>

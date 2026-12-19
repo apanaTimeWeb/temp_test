@@ -1,15 +1,23 @@
 'use client';
-// RESPONSIBILITY: Own state, query hydration, and filtering for Branch Management (Module 03).
-// DATA FLOW: API (fetchSuperadminBranchesApi) -> useSuperadminBranchesOverview -> SuperadminBranchesOverviewPageClient.
+// RESPONSIBILITY: Own TanStack Query v5 state, session-scoped caching, and filtering for Branch Management.
+// DATA FLOW: API (fetchSuperadminBranchesApi/Libraries/AuditLogs) -> TanStack Query -> PageClient.
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { getCurrentUser } from '@/lib/auth';
 import {
   fetchSuperadminBranchAuditLogsApi,
   fetchSuperadminBranchesApi,
   fetchSuperadminBranchesLibrariesApi,
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api';
+import {
+  SUPERADMIN_BRANCHES_OVERVIEW_QUERY_KEYS,
+  type BranchesOverviewQueryScope,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.query_keys';
 import { useSuperadminBranchesOverviewMutations } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverviewMutations';
+import { extractBranchesArray } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_envelope';
+import { buildLocalAuditEntry, mapLibraryLookupRows } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
+import { filterBranchesByTerm } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 import type {
   SuperadminBranchRecord,
   BranchAuditLog,
@@ -17,79 +25,75 @@ import type {
   SuperadminLibraryOption,
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
+function readSessionScope(): BranchesOverviewQueryScope {
+  const user = getCurrentUser('superadmin');
+  return {
+    userId: typeof user?.userId === 'string' ? user.userId : typeof user?.id === 'string' ? user.id : undefined,
+    tenantId: typeof user?.tenantId === 'string' ? user.tenantId : undefined,
+    branchId: typeof user?.branchId === 'string' ? user.branchId : null,
+  };
+}
+
 export function useSuperadminBranchesOverview() {
-  const [branches, setBranches] = useState<SuperadminBranchRecord[]>([]);
+  const queryClient = useQueryClient();
+  const scope = useMemo(() => readSessionScope(), []);
+  const listKey = useMemo(() => SUPERADMIN_BRANCHES_OVERVIEW_QUERY_KEYS.scopedList(scope, { limit: 100 }), [scope]);
+  const librariesKey = useMemo(() => SUPERADMIN_BRANCHES_OVERVIEW_QUERY_KEYS.scopedLibraries(scope), [scope]);
+
   const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>([]);
-  const [availableLibraries, setAvailableLibraries] = useState<SuperadminLibraryOption[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isFetching, setIsFetching] = useState(false);
-  const [isError, setIsError] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
   const [search, setSearch] = useState('');
   const [selectedLibraryId, setSelectedLibraryId] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | BranchOperatingStatus>('all');
 
-  const refetch = useCallback(async () => {
-    setIsFetching(true);
-    setIsError(false);
-    setError(null);
-    try {
-      const [branchesRes, librariesRes] = await Promise.all([
-        fetchSuperadminBranchesApi(),
-        fetchSuperadminBranchesLibrariesApi(),
-      ]);
-      if (!branchesRes.success) {
-        throw new Error(branchesRes.message || 'Failed to load branches');
-      }
-      const items = extractSuperadminArray(branchesRes);
-      if (items) {
-        setBranches(items as SuperadminBranchRecord[]);
-      }
-      if (librariesRes.success) {
-        const libItems = extractSuperadminArray(librariesRes);
-        if (libItems && libItems.length > 0) {
-          const mapped = libItems
-            .map((raw) => {
-              const lib = raw as Record<string, unknown>;
-              return {
-                id: String(lib.id ?? ''),
-                name: String(lib.name ?? lib.libraryName ?? 'Library'),
-                plan: String(lib.plan ?? 'Pro'),
-                maxBranchesAllowed: Number(lib.maxBranchesAllowed ?? lib.maxBranches ?? 10),
-                currentBranchCount: Number(lib.branches ?? lib.currentBranchCount ?? 0),
-              };
-            })
-            .filter((l) => Boolean(l.id));
-          if (mapped.length > 0) setAvailableLibraries(mapped);
-        }
-      }
-    } catch (err) {
-      const e = err instanceof Error ? err : new Error('Failed to load branches');
-      setIsError(true);
-      setError(e);
-      toast.error(e.message, { id: 'superadmin:branches_overview:load-error' });
-    } finally {
-      setIsLoading(false);
-      setIsFetching(false);
-    }
-  }, []);
+  const branchesQuery = useQuery<SuperadminBranchRecord[]>({
+    queryKey: listKey,
+    queryFn: async () => {
+      const res = await fetchSuperadminBranchesApi();
+      if (!res.success) throw new Error(res.message || 'Failed to load branches');
+      return (extractBranchesArray(res) ?? []) as SuperadminBranchRecord[];
+    },
+  });
+
+  const librariesQuery = useQuery<SuperadminLibraryOption[]>({
+    queryKey: librariesKey,
+    queryFn: async () => {
+      const res = await fetchSuperadminBranchesLibrariesApi();
+      if (!res.success) return [];
+      return mapLibraryLookupRows(extractBranchesArray(res) ?? []);
+    },
+  });
 
   useEffect(() => {
-    void refetch();
-  }, [refetch]);
+    if (branchesQuery.error instanceof Error) {
+      toast.error('Failed to load branches', { id: 'superadmin:branches_overview:load-error' });
+    }
+  }, [branchesQuery.error]);
+
+  const branches = useMemo(() => branchesQuery.data ?? [], [branchesQuery.data]);
+  const availableLibraries = useMemo(() => librariesQuery.data ?? [], [librariesQuery.data]);
+
+  const setBranchesCache = useCallback(
+    (updater: (prev: SuperadminBranchRecord[]) => SuperadminBranchRecord[]) => {
+      queryClient.setQueryData<SuperadminBranchRecord[]>(listKey, (prev) => updater(prev ?? []));
+    },
+    [listKey, queryClient],
+  );
+
+  const refetch = useCallback(async () => {
+    await Promise.all([branchesQuery.refetch(), librariesQuery.refetch()]);
+  }, [branchesQuery, librariesQuery]);
 
   const loadBranchAuditLogs = useCallback(async (branchId: string) => {
     if (typeof fetchSuperadminBranchAuditLogsApi !== 'function') return;
     try {
       const res = await fetchSuperadminBranchAuditLogsApi(branchId);
-      const items = extractSuperadminArray(res);
+      const items = extractBranchesArray(res);
       if (!res.success || !items) return;
       const persisted = items as BranchAuditLog[];
       setAuditLogs((prev) => {
         const sessionLogs = prev.filter((l) => l.branchId !== branchId || l.id.startsWith('log-'));
         const seenIds = new Set(persisted.map((l) => l.id));
-        const merged = [...persisted, ...sessionLogs.filter((l) => !seenIds.has(l.id))];
-        return merged;
+        return [...persisted, ...sessionLogs.filter((l) => !seenIds.has(l.id))];
       });
     } catch {
       // Keep existing session audit logs visible when audit endpoint is unavailable in test mocks.
@@ -97,54 +101,27 @@ export function useSuperadminBranchesOverview() {
   }, []);
 
   const recordAudit = useCallback((log: Omit<BranchAuditLog, 'id' | 'timestamp'>) => {
-    const newLog: BranchAuditLog = {
-      ...log,
-      id: `log-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`,
-      timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
-    };
-    setAuditLogs((prev) => [newLog, ...prev]);
+    setAuditLogs((prev) => [buildLocalAuditEntry(log), ...prev]);
   }, []);
 
   const mutations = useSuperadminBranchesOverviewMutations({
     branches,
-    setBranches,
+    setBranchesCache,
     availableLibraries,
     recordAudit,
   });
 
-  const filteredBranches = useMemo(() => {
-    return branches.filter((b) => {
-      const term = search.trim().toLowerCase();
-      const matchSearch =
-        !term ||
-        (b.name ?? '').toLowerCase().includes(term) ||
-        (b.code ?? '').toLowerCase().includes(term) ||
-        (b.city ?? '').toLowerCase().includes(term) ||
-        (b.libraryName ?? '').toLowerCase().includes(term) ||
-        (b.managerName ?? '').toLowerCase().includes(term);
-      const matchLibrary = selectedLibraryId === 'all' || b.libraryId === selectedLibraryId;
-      const matchStatus = statusFilter === 'all' || b.status === statusFilter;
-      return matchSearch && matchStatus && matchLibrary;
-    });
-  }, [branches, search, selectedLibraryId, statusFilter]);
+  const filteredBranches = useMemo(
+    () => filterBranchesByTerm(branches, search, selectedLibraryId, statusFilter),
+    [branches, search, selectedLibraryId, statusFilter],
+  );
 
   return {
-    branches,
-    filteredBranches,
-    auditLogs,
-    isLoading,
-    isFetching,
-    isError,
-    error,
-    refetch,
-    loadBranchAuditLogs,
-    search,
-    setSearch,
-    selectedLibraryId,
-    setSelectedLibraryId,
-    statusFilter,
-    setStatusFilter,
-    availableLibraries,
-    ...mutations,
+    branches, filteredBranches, auditLogs,
+    isLoading: branchesQuery.isLoading, isFetching: branchesQuery.isFetching || librariesQuery.isFetching,
+    isError: branchesQuery.isError, error: branchesQuery.error instanceof Error ? branchesQuery.error : null,
+    refetch, loadBranchAuditLogs,
+    search, setSearch, selectedLibraryId, setSelectedLibraryId, statusFilter, setStatusFilter,
+    availableLibraries, ...mutations,
   };
 }

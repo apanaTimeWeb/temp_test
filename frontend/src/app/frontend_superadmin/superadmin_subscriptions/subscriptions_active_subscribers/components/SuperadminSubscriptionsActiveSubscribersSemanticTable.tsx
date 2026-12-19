@@ -43,7 +43,7 @@ export default function SuperadminSubscriptionsActiveSubscribersSemanticTable<T 
           </span>
           <div className="relative flex items-center">
             <Search className="absolute left-3 h-4 w-4 text-primary-text pointer-events-none" />
-            <input maxLength={100}
+            <input maxLength={120}
               type="search"
               aria-label={tCopy('COPY.TABLE_FILTER_ROWS')}
               value={filterText}
@@ -57,7 +57,7 @@ export default function SuperadminSubscriptionsActiveSubscribersSemanticTable<T 
                 type="button"
                 onClick={() => { setFilterText(''); setPage(0); onPageChange?.(0); }}
                 className="absolute right-2.5 text-text-secondary hover:text-text-primary cursor-pointer"
-                aria-label="Clear filter"
+                aria-label={tCopy('COPY.FILTER_CLEAR_SEARCH_ARIA')}
               >
                 <X className="h-3.5 w-3.5" />
               </button>

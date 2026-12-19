@@ -1,18 +1,21 @@
-// RESPONSIBILITY: Define the typed API/query boundary for settings branding; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_settings/settings_branding/api/superadmin_settings_branding.query_keys.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * Canonical query-key namespace for the settings_branding leaf.
- * @remarks The root key scopes this leaf's server-state cache without asserting an API endpoint or backend contract.
- */
+// RESPONSIBILITY: Canonical session-scoped query-key namespace for settings_branding.
+// FLOW: Feature caller -> superadmin_settings_branding.query_keys.ts -> TanStack Query keys.
+export interface SettingsBrandingQueryScope {
+  userId?: string;
+  tenantId?: string;
+  branchId?: string | null;
+}
+
+const BASE = ['superadmin', 'superadmin_settings', 'settings_branding'] as const;
+
 export const SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS = {
-  /** Prefix for every query owned by this leaf. */
-  all: ['superadmin', 'superadmin_settings', 'settings_branding'] as const,
-  /** Prefix for list queries owned by this leaf. */
-  lists: () => [...SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.all, 'list'] as const,
-  /** Key for a list query with typed, serializable filter values. */
-  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.lists(), filters] as const,
-  /** Prefix for detail queries owned by this leaf. */
-  details: () => [...SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.all, 'detail'] as const,
-  /** Key for a detail query for a stable record identifier. */
-  detail: (id: string) => [...SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.details(), id] as const,
+  all: BASE,
+  lists: () => [...BASE, 'list'] as const,
+  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...BASE, 'list', filters] as const,
+  details: () => [...BASE, 'detail'] as const,
+  detail: (id: string) => [...BASE, 'detail', id] as const,
+  scopedAll: (scope: SettingsBrandingQueryScope) =>
+    [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
+  scopedDetail: (scope: SettingsBrandingQueryScope, id = 'global') =>
+    [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon', 'detail', id] as const,
 } as const;

@@ -53,8 +53,8 @@ export default function SuperadminLibrariesImpersonateModal({
         id: `superadmin:libraries_overview:impersonate-success:${library.id}`,
       });
       onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to launch impersonated admin session.', {
+    } catch {
+      toast.error('Unable to launch impersonated admin session.', {
         id: 'superadmin:libraries_overview:impersonate-error',
       });
     } finally {
@@ -67,7 +67,7 @@ export default function SuperadminLibrariesImpersonateModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="impersonate-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
     >
       <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-dialog text-text-primary">
         <button

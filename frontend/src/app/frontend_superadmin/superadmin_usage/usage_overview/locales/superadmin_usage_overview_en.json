@@ -1,0 +1,32 @@
+{
+  "SUPERADMIN_USAGE_OVERVIEW": {
+    "error_load": "Failed to load usage & limit monitoring telemetry.",
+    "retry": "Retry",
+    "boundary_kpis": "Usage KPIs",
+    "boundary_table": "Usage Quota Table",
+    "loading_telemetry": "Loading real-time resource telemetry across libraries...",
+    "route_error_title": "Usage Monitoring Telemetry Unavailable",
+    "route_error_desc": "Failed to aggregate resource metrics across library nodes. Please retry connection.",
+    "route_error_retry": "Retry Telemetry Sync",
+    "empty_title": "No Library Quota Records Found",
+    "empty_desc": "No registered library accounts match your search query or selected plan filter.",
+    "empty_reset": "Reset Filter Criteria",
+    "banner_guarantee_title": "Zero Silent Extra Billing Guarantee:",
+    "banner_guarantee_desc": "Strict hard-stops are enforced when plan quotas (e.g. 3/3 branches) are reached. No surprise fee charges occur without explicit SuperAdmin approval and plan upgrade.",
+    "banner_exceeded_title": "Quota Limit Reached & Creation Blocked",
+    "banner_exceeded_badge": "Hard Stop Active",
+    "banner_exceeded_desc": "{count} library tenant(s) have reached assigned plan quota limits with automatic creation hard-stops active.",
+    "banner_pending_suffix": " {pending} add-on quota request(s) await SuperAdmin review.",
+    "banner_review_cta": "Review {pending} Quota Request",
+    "kpi_branches": "1. Branches",
+    "kpi_admins_staff": "2-3. Admins & Staff",
+    "kpi_members": "4. Members",
+    "kpi_storage": "5-6. Cloud Storage",
+    "kpi_comms": "7-9. Communication",
+    "kpi_apis_backups": "10-12. APIs & Backups",
+    "kpi_healthy": "Healthy",
+    "kpi_cap_suffix": "{count} cap",
+    "kpi_apis_suffix": "{count}k APIs",
+    "kpi_snapshots_suffix": "{count} Snapshots"
+  }
+}

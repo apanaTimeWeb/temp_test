@@ -1,13 +1,16 @@
-// RESPONSIBILITY: Define the typed API/query boundary for plans promotions wired to backend-superadmin.
-// FLOW: Feature caller -> superadmin_plans/plans_promotions/api/superadmin_plans_promotions.api.ts -> apiFetch -> backend /api/v1/superadmin/plans/promotions
+// RESPONSIBILITY: Define the typed API/query boundary for plans_promotions wired 1:1 to backend-superadmin.
+// FLOW: Hooks -> superadmin_plans_promotions.api.ts -> apiFetch -> backend /api/v1/superadmin/plans/promotions
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { SUPERADMIN_PLANS_PROMOTIONS_API } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/config/superadmin_plans_promotions.url_config';
 import {
   PromotionsItemDtoSchema,
   PromotionsPaginationMetaSchema,
   type PromotionsPaginationMeta,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
+import {
+  unwrapPromotionsArray,
+  unwrapPromotionsObject,
+} from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsEnvelope';
 
 export interface SuperadminPlansPromotionsItemDto {
   id: string;
@@ -25,6 +28,7 @@ export interface SuperadminPlansPromotionsItemDto {
   revision: number;
 }
 
+/** Aligned strictly to backend `PromotionCreateRequestSchema`. */
 export interface SuperadminPlansPromotionsCreatePayload {
   code: string;
   description: string | null;
@@ -32,9 +36,9 @@ export interface SuperadminPlansPromotionsCreatePayload {
   discountKind: 'PERCENT' | 'FIXED';
   discountAmountMinor: string | null;
   currency: string | null;
-  discountPercent: string | null;
+  discountPercent: number | null;
   expiresAt: string | null;
-  maxUses: number | null;
+  maxUses: number;
 }
 
 export const SUPERADMIN_PLANS_PROMOTIONS_API_CONTRACT_STATUS = {
@@ -59,12 +63,10 @@ export async function fetchPromotions(
     method: 'GET',
   })) as ApiResponse<SuperadminPlansPromotionsItemDto[]> & { meta?: unknown };
   if (!res.success) return res as ApiResponse<SuperadminPlansPromotionsItemDto[]>;
-  const rawItems = extractSuperadminArray(res) ?? [];
+  const rawItems = unwrapPromotionsArray(res) ?? [];
   const parsedItems = rawItems.map((item) => {
     const parsed = PromotionsItemDtoSchema.safeParse(item);
-    if (!parsed.success) {
-      throw new Error('Invalid promotion item received from catalog API.');
-    }
+    if (!parsed.success) throw new Error('Invalid promotion item received from catalog API.');
     return parsed.data;
   });
   const parsedMeta = res.meta !== undefined ? PromotionsPaginationMetaSchema.safeParse(res.meta) : null;
@@ -80,10 +82,8 @@ export async function fetchPromotionById(id: string): Promise<ApiResponse<Supera
     method: 'GET',
   });
   if (!res.success) return res;
-  const parsed = PromotionsItemDtoSchema.safeParse(extractSuperadminObject(res) ?? res.data);
-  if (!parsed.success) {
-    throw new Error('Invalid promotion detail payload received from server.');
-  }
+  const parsed = PromotionsItemDtoSchema.safeParse(unwrapPromotionsObject(res) ?? res.data);
+  if (!parsed.success) throw new Error('Invalid promotion detail payload received from server.');
   return { ...res, data: parsed.data };
 }
 
@@ -98,10 +98,8 @@ export async function createPromotion(
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
   if (!res.success) return res;
-  const parsed = PromotionsItemDtoSchema.safeParse(extractSuperadminObject(res) ?? res.data);
-  if (!parsed.success) {
-    throw new Error('Invalid created promotion payload received from server.');
-  }
+  const parsed = PromotionsItemDtoSchema.safeParse(unwrapPromotionsObject(res) ?? res.data);
+  if (!parsed.success) throw new Error('Invalid created promotion payload received from server.');
   return { ...res, data: parsed.data };
 }
 
@@ -122,9 +120,7 @@ export async function updatePromotion(
     },
   });
   if (!res.success) return res;
-  const parsed = PromotionsItemDtoSchema.safeParse(extractSuperadminObject(res) ?? res.data);
-  if (!parsed.success) {
-    throw new Error('Invalid updated promotion payload received from server.');
-  }
+  const parsed = PromotionsItemDtoSchema.safeParse(unwrapPromotionsObject(res) ?? res.data);
+  if (!parsed.success) throw new Error('Invalid updated promotion payload received from server.');
   return { ...res, data: parsed.data };
 }

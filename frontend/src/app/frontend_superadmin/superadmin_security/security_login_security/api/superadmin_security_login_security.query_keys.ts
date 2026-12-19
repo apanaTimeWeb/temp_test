@@ -15,4 +15,11 @@ export const SUPERADMIN_SECURITY_LOGIN_SECURITY_QUERY_KEYS = {
   details: () => [...SUPERADMIN_SECURITY_LOGIN_SECURITY_QUERY_KEYS.all, 'detail'] as const,
   /** Key for a detail query for a stable record identifier. */
   detail: (id: string) => [...SUPERADMIN_SECURITY_LOGIN_SECURITY_QUERY_KEYS.details(), id] as const,
+  /** Session-scoped login policy key (Rule 18). */
+  scopedPolicy: (scope: string) => [...SUPERADMIN_SECURITY_LOGIN_SECURITY_QUERY_KEYS.all, scope, 'policy'] as const,
+  /** Session-scoped prefix for locked accounts queries (Rule 18). */
+  scopedLockedAll: (scope: string) => [...SUPERADMIN_SECURITY_LOGIN_SECURITY_QUERY_KEYS.all, scope, 'locked'] as const,
+  /** Session-scoped paginated locked accounts key (Rule 18). */
+  scopedLockedAccounts: (scope: string, page: number, limit: number) =>
+    [...SUPERADMIN_SECURITY_LOGIN_SECURITY_QUERY_KEYS.scopedLockedAll(scope), { page, limit }] as const,
 } as const;

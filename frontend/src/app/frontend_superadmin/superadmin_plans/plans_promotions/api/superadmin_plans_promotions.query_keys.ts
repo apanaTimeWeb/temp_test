@@ -1,18 +1,32 @@
-// RESPONSIBILITY: Define the typed API/query boundary for plans promotions; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_plans/plans_promotions/api/superadmin_plans_promotions.query_keys.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * Canonical query-key namespace for the plans_promotions leaf.
- * @remarks The root key scopes this leaf's server-state cache without asserting an API endpoint or backend contract.
- */
+// RESPONSIBILITY: Define the typed, session/tenant-scoped query-key registry for plans_promotions.
+// FLOW: Feature query hooks -> superadmin_plans_promotions.query_keys.ts -> TanStack Query v5 cache keys.
+
+export interface PlansPromotionsQueryScope {
+  userId?: string;
+  tenantId?: string;
+  branchId?: string | null;
+}
+
 export const SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS = {
-  /** Prefix for every query owned by this leaf. */
   all: ['superadmin', 'superadmin_plans', 'plans_promotions'] as const,
-  /** Prefix for list queries owned by this leaf. */
+  scopedAll: (scope: PlansPromotionsQueryScope) =>
+    [
+      'superadmin',
+      'superadmin_plans',
+      'plans_promotions',
+      scope.tenantId ?? 'platform',
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+    ] as const,
   lists: () => [...SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all, 'list'] as const,
-  /** Key for a list query with typed, serializable filter values. */
-  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.lists(), filters] as const,
-  /** Prefix for detail queries owned by this leaf. */
+  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) =>
+    [...SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.lists(), filters] as const,
+  scopedList: (
+    scope: PlansPromotionsQueryScope,
+    filters: Readonly<Record<string, string | number | boolean | null | undefined>>,
+  ) => [...SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.scopedAll(scope), 'list', filters] as const,
   details: () => [...SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all, 'detail'] as const,
-  /** Key for a detail query for a stable record identifier. */
   detail: (id: string) => [...SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.details(), id] as const,
+  scopedDetail: (scope: PlansPromotionsQueryScope, id: string) =>
+    [...SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.scopedAll(scope), 'detail', id] as const,
 } as const;

@@ -21,6 +21,7 @@ import { SuperadminSettingsBrandingLogoUpload } from '@/app/frontend_superadmin/
 import { SuperadminSettingsBrandingHeaderBanner } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingHeaderBanner';
 import { SuperadminSettingsBrandingThemePresets } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingThemePresets';
 import SuperadminSettingsBrandingLivePreviewSection from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingLivePreviewSection';
+import SuperadminSettingsBrandingSectionBoundary from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingSectionBoundary';
 
 export default function SuperadminSettingsBrandingPageClient() {
   const translateValidationMessage = useSuperadminSettingsBrandingValidationMessage();
@@ -73,6 +74,7 @@ export default function SuperadminSettingsBrandingPageClient() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
         {/* Left Column — Settings Form */}
         <div className="xl:col-span-5 space-y-6">
+          <SuperadminSettingsBrandingSectionBoundary sectionName="branding_form">
           <Card>
             <CardHeader>
               <CardTitle>{tCopy('COPY.BRANDING_SETTINGS')}</CardTitle>
@@ -231,8 +233,10 @@ export default function SuperadminSettingsBrandingPageClient() {
               </Button>
             </CardFooter>
           </Card>
+          </SuperadminSettingsBrandingSectionBoundary>
         </div>
 
+        <SuperadminSettingsBrandingSectionBoundary sectionName="live_preview">
         <SuperadminSettingsBrandingLivePreviewSection
           containerRef={containerRef}
           activePreviewTab={activePreviewTab}
@@ -242,6 +246,7 @@ export default function SuperadminSettingsBrandingPageClient() {
           logoUrl={form.logoUrl ?? null}
           tCopy={tCopy}
         />
+        </SuperadminSettingsBrandingSectionBoundary>
       </div>
     </div>
   );

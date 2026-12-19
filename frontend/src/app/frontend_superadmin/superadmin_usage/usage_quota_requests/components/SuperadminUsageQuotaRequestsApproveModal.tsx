@@ -56,25 +56,31 @@ export function SuperadminUsageQuotaRequestsApproveModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
-      <div className="w-full max-w-lg rounded-2xl border border-success bg-card p-6 shadow-dialog space-y-5 max-h-[90vh] overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="approve-quota-modal-title"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
+    >
+      <div className="w-full max-w-lg rounded-2xl border border-success bg-overlay p-6 shadow-dialog space-y-5 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success shadow-xs">
-              <ShieldCheck className="h-5 w-5" />
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Approve Resource Quota Expansion</h3>
+              <h3 id="approve-quota-modal-title" className="text-sm font-bold text-text-primary">Approve Resource Quota Expansion</h3>
               <p className="text-xs text-text-secondary">{request.libraryName}</p>
             </div>
           </div>
           <button
             type="button"
+            aria-label="Close approve modal"
             onClick={onClose}
             className="rounded-xl p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -175,7 +181,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
             <button
               type="submit"
               disabled={isApproving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:brightness-110 text-on-success text-xs font-bold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 active:scale-95"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:brightness-110 text-on-success text-xs font-bold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 motion-safe:active:scale-95"
             >
               {isApproving ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
               Confirm Approval & Expand Quota

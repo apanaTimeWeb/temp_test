@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Safe confirmation state hook replacing native browser dialogs (window.confirm).
+// RESPONSIBILITY: Safe confirmation state hook replacing native browser confirmation dialogs.
 import { useState, useCallback } from 'react';
 
 export interface ConfirmDialogState {

@@ -1,6 +1,8 @@
+// RESPONSIBILITY: Render localized interactive KPI filter cards for SaaS Subscriptions Overview (Rule 70).
 'use client';
 
-import { TrendingUp, CheckCircle, Clock, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { AlertTriangle, CheckCircle, Clock, ShieldCheck, TrendingUp } from 'lucide-react';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 import type { SubscriptionOverviewSummaryDto } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
@@ -9,13 +11,18 @@ interface SuperadminSubscriptionsOverviewKpisProps {
   subscribers: SuperadminSubscriptionRecord[];
   summary?: SubscriptionOverviewSummaryDto;
   locale: string;
+  activeStatusFilter?: string;
+  onSelectStatusFilter?: (status: string) => void;
 }
 
 export default function SuperadminSubscriptionsOverviewKpis({
   subscribers,
   summary,
   locale,
+  activeStatusFilter = 'all',
+  onSelectStatusFilter,
 }: SuperadminSubscriptionsOverviewKpisProps) {
+  const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const totalCount = summary?.totalSubscriptions ?? subscribers.length;
   const totalMrr = summary?.totalMrr ?? subscribers.reduce((acc, row) => acc + (typeof row.mrr === 'number' ? row.mrr : 0), 0);
   const activeCount = summary?.activeCount ?? subscribers.filter((r) => r.status === 'Active' || r.status === 'Paid').length;
@@ -28,89 +35,103 @@ export default function SuperadminSubscriptionsOverviewKpis({
       ? summary.suspendedCount + summary.cancelledOrExpiredCount
       : subscribers.filter((r) => r.status === 'Suspended' || r.status === 'Cancelled' || r.status === 'Expired').length;
 
+  const activeRate = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0;
+
+  const handleToggle = (targetStatus: string) => {
+    if (!onSelectStatusFilter) return;
+    onSelectStatusFilter(activeStatusFilter === targetStatus ? 'all' : targetStatus);
+  };
+
+  const cardBase =
+    'relative overflow-hidden rounded-2xl border bg-card p-5 shadow-card text-left w-full motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer';
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {/* KPI 1: Total MRR */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-success-text">Total Monthly MRR</span>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-success-bg text-success-text">
-            <TrendingUp className="h-4 w-4" />
+      <button
+        type="button"
+        onClick={() => onSelectStatusFilter?.('all')}
+        aria-pressed={activeStatusFilter === 'all'}
+        className={`${cardBase} ${activeStatusFilter === 'all' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-success-text">{t('COPY.KPI_TOTAL_MRR')}</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-success-bg text-success-text">
+            <TrendingUp className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">
           {formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale)}
         </div>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text border border-border">
-            Active Billing
+            {t('COPY.KPI_ACTIVE_BILLING')}
           </span>
-          <span className="text-xs text-text-secondary">Recurring SaaS</span>
+          <span className="text-xs text-text-secondary">{t('COPY.KPI_SHOW_ALL')}</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
-          <div className="h-full sa-w-88 bg-success" />
-        </div>
-      </div>
+      </button>
 
-      {/* KPI 2: Active Good Standing */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">Active Paid Tenants</span>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
-            <CheckCircle className="h-4 w-4" />
+      <button
+        type="button"
+        onClick={() => handleToggle('Active')}
+        aria-pressed={activeStatusFilter === 'Active'}
+        className={`${cardBase} ${activeStatusFilter === 'Active' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">{t('COPY.KPI_ACTIVE_TENANTS')}</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
+            <CheckCircle className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{activeCount}</div>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-medium text-primary-text border border-border">
-            {Math.round((activeCount / Math.max(1, totalCount)) * 100)}% Good Standing
+            {t('COPY.KPI_GOOD_STANDING', { percent: activeRate })}
           </span>
-          <span className="text-xs text-text-secondary">Operational</span>
+          <span className="text-xs text-text-secondary">{t('COPY.KPI_OPERATIONAL')}</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
-          <div className="h-full sa-w-75 bg-primary" />
-        </div>
-      </div>
+      </button>
 
-      {/* KPI 3: Grace Period / Due Soon */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-warning-text">Grace Period / Due</span>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-warning-bg text-warning-text">
-            <Clock className="h-4 w-4" />
+      <button
+        type="button"
+        onClick={() => handleToggle('Grace Period')}
+        aria-pressed={activeStatusFilter === 'Grace Period'}
+        className={`${cardBase} ${activeStatusFilter === 'Grace Period' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-warning-text">{t('COPY.KPI_GRACE_DUE')}</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-warning-bg text-warning-text">
+            <Clock className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{graceCount}</div>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text border border-border">
-            7-Day Safety Buffer
+            {t('COPY.KPI_SAFETY_BUFFER')}
           </span>
-          <span className="text-xs text-text-secondary">No Data Loss</span>
+          <span className="text-xs text-text-secondary">{t('COPY.KPI_NO_DATA_LOSS')}</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
-          <div className="h-full sa-w-40 bg-warning" />
-        </div>
-      </div>
+      </button>
 
-      {/* KPI 4: Restricted / Suspended */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-danger-text">Restricted / Suspended</span>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-danger-bg text-danger-text">
-            <AlertTriangle className="h-4 w-4" />
+      <button
+        type="button"
+        onClick={() => handleToggle('Suspended')}
+        aria-pressed={activeStatusFilter === 'Suspended'}
+        className={`${cardBase} ${activeStatusFilter === 'Suspended' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-danger-text">{t('COPY.KPI_RESTRICTED')}</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-danger-bg text-danger-text">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{suspendedCount}</div>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger-text border border-border">
-            <ShieldCheck size={11} className="text-success-text inline" /> Read-Only Retained
+            <ShieldCheck size={12} className="text-success-text inline" aria-hidden="true" /> {t('COPY.KPI_READ_ONLY')}
           </span>
-          <span className="text-xs text-text-secondary">Export Allowed</span>
+          <span className="text-xs text-text-secondary">{t('COPY.KPI_EXPORT_ALLOWED')}</span>
         </div>
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface">
-          <div className="h-full sa-w-25 bg-danger" />
-        </div>
-      </div>
+      </button>
     </div>
   );
 }

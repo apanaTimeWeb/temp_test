@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security ip firewall.
 // FLOW: Feature caller -> superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api.ts -> apiFetch -> Zod validation -> backend controller.
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  extractIpFirewallArray,
+  extractIpFirewallObject,
+} from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/utils/SuperadminSecurityIpFirewallEnvelope';
 import { SUPERADMIN_SECURITY_IP_FIREWALL_API } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/config/superadmin_security_ip_firewall.url_config';
 import {
   IpFirewallCreateRuleRequestSchema,
@@ -51,7 +54,7 @@ export async function fetchIpFirewallRules(
   const res = await apiFetch<unknown>(url);
   assertApiOk(res, 'Failed to load IP firewall rules');
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractIpFirewallObject(res);
   if (obj && Array.isArray(obj.items)) {
     const parsed = IpFirewallListPayloadSchema.safeParse(obj);
     if (!parsed.success) {
@@ -60,7 +63,7 @@ export async function fetchIpFirewallRules(
     return parsed.data;
   }
 
-  const rawItems = extractSuperadminArray(res);
+  const rawItems = extractIpFirewallArray(res);
   if (!rawItems) {
     throw new Error('Unexpected IP firewall response shape');
   }
@@ -87,7 +90,7 @@ export async function createIpFirewallRule(
   });
   assertApiOk(res, 'Failed to save IP firewall rule');
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractIpFirewallObject(res);
   const parsed = IpFirewallRuleRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid created IP firewall rule response');
@@ -105,7 +108,7 @@ export async function deleteIpFirewallRule(
   });
   assertApiOk(res, 'Failed to remove IP firewall rule');
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractIpFirewallObject(res);
   const parsed = IpFirewallDeletePayloadSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid delete IP firewall rule response');

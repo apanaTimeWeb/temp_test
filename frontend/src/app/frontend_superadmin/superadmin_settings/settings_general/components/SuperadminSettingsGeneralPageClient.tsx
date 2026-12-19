@@ -36,6 +36,7 @@ import { SuperadminSettingsGeneralSubscriptionGraceCard } from '@/app/frontend_s
 import { SuperadminSettingsGeneralGstTaxCard } from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralGstTaxCard';
 import { SuperadminSettingsGeneralResetConfirmModal } from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralResetConfirmModal';
 import { SuperadminSettingsGeneralExportModal } from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralExportModal';
+import SuperadminSettingsGeneralSectionBoundary from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralSectionBoundary';
 
 export default function SuperadminSettingsGeneralPageClient() {
   const activeRouteName = 'General';
@@ -117,7 +118,8 @@ export default function SuperadminSettingsGeneralPageClient() {
 
   return (
     <div className="sa-page-animate flex flex-col gap-6 w-full max-w-full min-w-0 pb-12" data-active-tab={activeRouteName}>
-      <FormProvider {...methods}>
+      <SuperadminSettingsGeneralSectionBoundary sectionName="settings_form">
+        <FormProvider {...methods}>
         <form ref={settingsFormRef} onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="flex flex-col gap-6">
           {/* Hero Header matching Superadmin Support Luxury Palette */}
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
@@ -260,7 +262,8 @@ export default function SuperadminSettingsGeneralPageClient() {
             <input type="hidden" {...methods.register('apiConfig.smsProvider')} />
           </div>
         </form>
-      </FormProvider>
+        </FormProvider>
+      </SuperadminSettingsGeneralSectionBoundary>
 
       {/* Confirmation and Tool Modals */}
       <SuperadminSettingsGeneralResetConfirmModal

@@ -30,7 +30,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="p-2 rounded-lg bg-purple-bg text-purple-text">
-              <Clock size={20} />
+              <Clock size={20} aria-hidden="true" />
             </span>
             <div>
               <h3 className="text-sm font-bold text-text-primary">Recovery Point Objective (RPO)</h3>
@@ -44,7 +44,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
                 : 'bg-danger-bg text-danger-text'
             }`}
           >
-            {rpoRto.rpoStatus === 'COMPLIANT' ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
+            {rpoRto.rpoStatus === 'COMPLIANT' ? <CheckCircle2 size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}
             {rpoRto.rpoStatus}
           </span>
         </div>
@@ -52,14 +52,14 @@ export function SuperadminDataOverviewRpoRtoGauges({
         <div className="grid grid-cols-2 gap-4 py-2 border-y border-border">
           <div>
             <div className="text-xs font-semibold text-text-secondary uppercase">Target RPO SLA</div>
-            <div className="text-xl font-black text-text-primary mt-0.5">
+            <div className="text-xl font-black text-text-primary mt-0.5 tabular-nums">
               ≤ {displayValue(rpoRto.targetRpoMinutes)} mins
             </div>
             <div className="text-xs text-text-secondary">Continuous WAL stream</div>
           </div>
           <div>
             <div className="text-xs font-semibold text-text-secondary uppercase">Actual Current RPO</div>
-            <div className="text-xl font-black text-success-text mt-0.5">
+            <div className="text-xl font-black text-success-text mt-0.5 tabular-nums">
               {displayValue(rpoRto.currentRpoMinutes)} mins
             </div>
             <div className="text-xs text-success-text font-medium">
@@ -79,7 +79,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="p-2 rounded-lg bg-success-bg text-success-text">
-              <RotateCcw size={20} />
+              <RotateCcw size={20} aria-hidden="true" />
             </span>
             <div>
               <h3 className="text-sm font-bold text-text-primary">Recovery Time Objective (RTO)</h3>
@@ -93,7 +93,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
                 : 'bg-danger-bg text-danger-text'
             }`}
           >
-            {rpoRto.rtoStatus === 'COMPLIANT' ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
+            {rpoRto.rtoStatus === 'COMPLIANT' ? <CheckCircle2 size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}
             {rpoRto.rtoStatus}
           </span>
         </div>
@@ -101,14 +101,14 @@ export function SuperadminDataOverviewRpoRtoGauges({
         <div className="grid grid-cols-2 gap-4 py-2 border-y border-border">
           <div>
             <div className="text-xs font-semibold text-text-secondary uppercase">Target RTO SLA</div>
-            <div className="text-xl font-black text-text-primary mt-0.5">
+            <div className="text-xl font-black text-text-primary mt-0.5 tabular-nums">
               ≤ {displayValue(rpoRto.targetRtoMinutes)} mins
             </div>
             <div className="text-xs text-text-secondary">Full platform failover</div>
           </div>
           <div>
             <div className="text-xs font-semibold text-text-secondary uppercase">Tested Sandbox RTO</div>
-            <div className="text-xl font-black text-success-text mt-0.5">
+            <div className="text-xl font-black text-success-text mt-0.5 tabular-nums">
               {displayValue(rpoRto.testedRtoMinutes)} mins
             </div>
             <div className="text-xs text-success-text font-medium">Pass Rate: {rpoRto.lastDrillPassRate}%</div>
@@ -129,13 +129,13 @@ export function SuperadminDataOverviewRpoRtoGauges({
           >
             {isSimulatingDrill ? (
               <>
-                <RotateCcw size={13} className="motion-safe:animate-spin text-on-primary" />
+                <RotateCcw size={13} className="motion-safe:animate-spin text-on-primary" aria-hidden="true" />
                 <span>Drill Running...</span>
               </>
             ) : (
               <>
-                <span className="p-1 rounded-md bg-surface text-text-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
-                  <Play size={12} className="fill-current" />
+                <span className="p-1 rounded-md bg-surface text-text-primary border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">
+                  <Play size={12} className="fill-current" aria-hidden="true" />
                 </span>
                 <span>Run Sandbox Drill</span>
               </>

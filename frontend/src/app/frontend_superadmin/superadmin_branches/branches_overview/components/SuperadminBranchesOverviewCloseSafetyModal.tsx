@@ -9,7 +9,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 interface SuperadminBranchesOverviewCloseSafetyModalProps {
   branch: SuperadminBranchRecord;
   onClose: () => void;
-  onConfirmClose: (id: string, notes: string, forceOverride?: boolean) => { success: boolean; error?: string };
+  onConfirmClose: (id: string, notes: string, forceOverride?: boolean) => Promise<{ success: boolean; error?: string }> | { success: boolean; error?: string };
 }
 
 export default function SuperadminBranchesOverviewCloseSafetyModal({
@@ -32,15 +32,15 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
   const hasBlocker = hasMemberDues;
   const canSubmit = !hasBlocker || isSuperadminOverride;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (hasBlocker && !isSuperadminOverride) {
       setErrorMsg('Cannot proceed with closure while unresolved liabilities exist.');
       return;
     }
     const res = isSuperadminOverride
-      ? onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive', true)
-      : onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive');
+      ? await onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive', true)
+      : await onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive');
     if (!res.success) {
       setErrorMsg(res.error || 'Closure failed');
     } else {
@@ -52,7 +52,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={onClose}
     >
       <div
@@ -92,15 +92,15 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               Internal student fee collection and physical asset custody remain operational duties managed by the Library Admin.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
-              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-secondary">
+              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-text-secondary">
                 <UserX size={13} className="text-warning" />
                 <span>Manager Login Revoked</span>
               </div>
-              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-secondary">
+              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-text-secondary">
                 <Layers size={13} className="text-success" />
                 <span>1 Plan Slot Released</span>
               </div>
-              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-secondary">
+              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-text-secondary">
                 <Database size={13} className="text-info" />
                 <span>100% Records Retained</span>
               </div>
@@ -192,7 +192,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
           {/* Archival Notes Input */}
           <div className="space-y-1.5 pt-2">
-            <label className="block text-secondary font-semibold">
+            <label className="block text-text-secondary font-semibold">
               Mandatory Archival Reason / Closure Justification:
             </label>
             <textarea
@@ -217,7 +217,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-border hover:bg-surface-elevated text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-border hover:bg-surface-elevated text-text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>

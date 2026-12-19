@@ -20,7 +20,7 @@ export default function SuperadminAnalyticsBillingReportsNotFound() {
         href={SUPERADMIN_ANALYTICS_BILLING_REPORTS_ROUTES.root}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all cursor-pointer"
       >
-        <ArrowLeft size={14} />
+        <ArrowLeft size={14} aria-hidden="true" />
         <span>Return to Billing Reports</span>
       </Link>
     </div>

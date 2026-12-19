@@ -98,7 +98,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="superadmin-users-bulk-whatsapp-title"
@@ -106,7 +106,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-dialog overflow-hidden">
+      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5">

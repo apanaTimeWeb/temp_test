@@ -3,6 +3,7 @@
 import { useSuperadminSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/hooks/useSuperadminSystemHealthOverview';
 import SuperadminSystemHealthOverviewHeaderStatus from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewHeaderStatus';
 import SuperadminSystemHealthOverviewDashboardSections from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDashboardSections';
+import { SuperadminSystemHealthOverviewSectionBoundary } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewSectionBoundary';
 import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
 
 export default function SuperadminSystemHealthOverviewMain() {
@@ -35,22 +36,26 @@ export default function SuperadminSystemHealthOverviewMain() {
           </button>
         </div>
       )}
-      <SuperadminSystemHealthOverviewHeaderStatus
-        onRefresh={handleRefresh}
-        onRunDiagnostics={runDiagnostics}
-        lastUpdated={lastUpdated}
-        isRefreshing={isRefreshing}
-        autoRefreshInterval={autoRefreshInterval}
-        setAutoRefreshInterval={setAutoRefreshInterval}
-        services={remoteServices}
-        remoteHealth={remoteHealth}
-      />
-      <SuperadminSystemHealthOverviewDashboardSections
-        refreshTrigger={refreshTrigger}
-        remoteHealth={remoteHealth}
-        onRefresh={handleRefresh}
-        onExecuteAction={executeAction}
-      />
+      <SuperadminSystemHealthOverviewSectionBoundary sectionName="System Health Header">
+        <SuperadminSystemHealthOverviewHeaderStatus
+          onRefresh={handleRefresh}
+          onRunDiagnostics={runDiagnostics}
+          lastUpdated={lastUpdated}
+          isRefreshing={isRefreshing}
+          autoRefreshInterval={autoRefreshInterval}
+          setAutoRefreshInterval={setAutoRefreshInterval}
+          services={remoteServices}
+          remoteHealth={remoteHealth}
+        />
+      </SuperadminSystemHealthOverviewSectionBoundary>
+      <SuperadminSystemHealthOverviewSectionBoundary sectionName="System Health Dashboard">
+        <SuperadminSystemHealthOverviewDashboardSections
+          refreshTrigger={refreshTrigger}
+          remoteHealth={remoteHealth}
+          onRefresh={handleRefresh}
+          onExecuteAction={executeAction}
+        />
+      </SuperadminSystemHealthOverviewSectionBoundary>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { SuperadminCommunicationTenantWalletView } from '@/app/frontend_superadm
 import { SuperadminCommunicationNotificationCenterComposeModal } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterComposeModal';
 import { SuperadminCommunicationNotificationCenterDetailModal } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterDetailModal';
 import { SuperadminCommunicationNotificationCenterTemplateModal } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterTemplateModal';
+import { SuperadminCommunicationNotificationCenterSectionBoundary } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterSectionBoundary';
 import { useSuperadminCommunicationNotificationCenterStore } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/state/useSuperadminCommunicationNotificationCenterStore';
 
 export default function SuperadminCommunicationNotificationCenterMain() {
@@ -33,11 +34,13 @@ export default function SuperadminCommunicationNotificationCenterMain() {
       <SuperadminCommunicationNotificationCenterTabs />
 
       {/* Dynamic Tab Views */}
-      {activeTab === 'overview' && <SuperadminCommunicationNotificationCenterOverview />}
-      {activeTab === 'templates' && <SuperadminCommunicationNotificationCenterTemplatesView />}
-      {activeTab === 'logs' && <SuperadminCommunicationNotificationCenterLogsTable />}
-      {activeTab === 'usage' && <SuperadminCommunicationNotificationCenterUsageView />}
-      {activeTab === 'wallet' && <SuperadminCommunicationTenantWalletView />}
+      <SuperadminCommunicationNotificationCenterSectionBoundary sectionName={`Notification Center (${activeTab})`}>
+        {activeTab === 'overview' && <SuperadminCommunicationNotificationCenterOverview />}
+        {activeTab === 'templates' && <SuperadminCommunicationNotificationCenterTemplatesView />}
+        {activeTab === 'logs' && <SuperadminCommunicationNotificationCenterLogsTable />}
+        {activeTab === 'usage' && <SuperadminCommunicationNotificationCenterUsageView />}
+        {activeTab === 'wallet' && <SuperadminCommunicationTenantWalletView />}
+      </SuperadminCommunicationNotificationCenterSectionBoundary>
 
       {/* Interactive Modals */}
       <SuperadminCommunicationNotificationCenterComposeModal />

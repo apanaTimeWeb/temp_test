@@ -1,12 +1,15 @@
-/** Responsibility: Route adapter for the subscriptions_overview screen; delegates rendering to the module-owned page client. */
-/** Data-Flow: canonical route props -> SuperadminSubscriptionsOverviewScreen -> typed leaf-owned child components; sibling business modules are not required. */
-/** Thin route adapter for `overview` inside the subscriptions_overview autonomous module. */
+// RESPONSIBILITY: Thin route adapter for subscriptions_overview; delegates rendering to PageClient.
+// FLOW: canonical route props -> SuperadminSubscriptionsOverviewScreen -> SuperadminSubscriptionsOverviewPageClient.
 import SuperadminSubscriptionsOverviewPageClient from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewPageClient';
+
+export interface SuperadminSubscriptionsOverviewScreenProps {
+  id?: string;
+  view?: string;
+}
 
 /**
  * Composes the subscriptions overview screen from its leaf-owned presentation and interaction components.
- * @param parameter Input required by the declared feature contract. Declared type: { id?: string; }.
  */
-export default function SuperadminSubscriptionsOverviewScreen({ id }: { id?: string }) {
-  return <SuperadminSubscriptionsOverviewPageClient />;
+export default function SuperadminSubscriptionsOverviewScreen({ id, view }: SuperadminSubscriptionsOverviewScreenProps) {
+  return <SuperadminSubscriptionsOverviewPageClient initialSubscriptionId={id} workflowView={view} />;
 }

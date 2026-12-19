@@ -16,9 +16,12 @@ import { SuperadminDataRestoreOperationsSandboxDrillCard } from '@/app/frontend_
 import { SuperadminDataRestoreOperationsSnapshotsTable } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSnapshotsTable';
 import { SuperadminDataRestoreOperationsRestoreModal } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsRestoreModal';
 import { SuperadminDataRestoreOperationsEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsEmptyState';
+import SuperadminDataRestoreOperationsSectionBoundary from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSectionBoundary';
 import { AlertCircle, RotateCcw, RefreshCw, Database, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export function SuperadminDataRestoreOperationsMain() {
+  const t = useTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS');
   const {
     overview,
     isOverviewPending,
@@ -56,9 +59,9 @@ export function SuperadminDataRestoreOperationsMain() {
         className="p-4 rounded-xl bg-danger-bg border border-border text-danger-text flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
         <div className="flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-danger-text shrink-0" />
+          <AlertCircle className="w-5 h-5 text-danger-text shrink-0" aria-hidden="true" />
           <span className="text-xs font-medium">
-            Failed to load backup snapshots history: {snapshotsError.message}
+            {t('error_load_snapshots')}
           </span>
         </div>
         <button
@@ -66,8 +69,8 @@ export function SuperadminDataRestoreOperationsMain() {
           onClick={() => void refetchAll()}
           className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Retry
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+          {t('retry')}
         </button>
       </div>
     );
@@ -80,9 +83,9 @@ export function SuperadminDataRestoreOperationsMain() {
       {/* Header & Overview Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-text-primary">Point-in-Time Restore & Sandbox Drills</h1>
+          <h1 className="text-lg font-bold text-text-primary">{t('title')}</h1>
           <p className="text-xs text-text-secondary">
-            Cryptographically verified snapshot recovery with tenant-isolated partition enforcement.
+            {t('subtitle')}
           </p>
         </div>
         <button
@@ -91,8 +94,8 @@ export function SuperadminDataRestoreOperationsMain() {
           disabled={isFetching}
           className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover disabled:opacity-50 border border-border rounded-xl motion-safe:transition-colors cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-          Refresh
+          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
+          {t('refresh')}
         </button>
       </div>
 
@@ -100,26 +103,26 @@ export function SuperadminDataRestoreOperationsMain() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="p-4 rounded-2xl bg-card border border-border shadow-card">
             <div className="flex items-center justify-between text-xs text-text-secondary">
-              <span>Total Snapshots Available</span>
-              <Database className="w-4 h-4 text-info-text" />
+              <span>{t('kpi_total_snapshots')}</span>
+              <Database className="w-4 h-4 text-info-text" aria-hidden="true" />
             </div>
-            <p className="text-xl font-bold text-text-primary mt-1 font-mono">
+            <p className="text-xl font-bold text-text-primary mt-1 font-mono tabular-nums">
               {overview.totalSnapshots}
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-card border border-border shadow-card">
             <div className="flex items-center justify-between text-xs text-text-secondary">
-              <span>Checksum Verified</span>
-              <CheckCircle2 className="w-4 h-4 text-success-text" />
+              <span>{t('kpi_verified')}</span>
+              <CheckCircle2 className="w-4 h-4 text-success-text" aria-hidden="true" />
             </div>
-            <p className="text-xl font-bold text-text-primary mt-1 font-mono">
+            <p className="text-xl font-bold text-text-primary mt-1 font-mono tabular-nums">
               {overview.verifiedSnapshots}
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-card border border-border shadow-card">
             <div className="flex items-center justify-between text-xs text-text-secondary">
-              <span>Latest Drill Result</span>
-              <ShieldCheck className="w-4 h-4 text-success-text" />
+              <span>{t('kpi_latest_drill')}</span>
+              <ShieldCheck className="w-4 h-4 text-success-text" aria-hidden="true" />
             </div>
             <p className="text-sm font-bold text-text-primary mt-2">
               {overview.lastDrillResult.status}
@@ -134,37 +137,41 @@ export function SuperadminDataRestoreOperationsMain() {
       />
 
       {/* 2. Automated Restore Verification & Sandbox Drills */}
-      <SuperadminDataRestoreOperationsSandboxDrillCard
-        lastDrill={lastDrill}
-        onTriggerDrill={() => {
-          const targetSnapshotId = snapshots[0]?.id;
-          if (!targetSnapshotId) {
-            toast.error('No backup snapshot available to run sandbox drill.');
-            return;
-          }
-          triggerDrill({
-            snapshotId: targetSnapshotId,
-            notes: 'Weekly automated sandbox disaster recovery verification',
-          });
-        }}
-        isTriggering={isTriggeringDrill}
-      />
+      <SuperadminDataRestoreOperationsSectionBoundary title={t('boundary_drill')}>
+        <SuperadminDataRestoreOperationsSandboxDrillCard
+          lastDrill={lastDrill}
+          onTriggerDrill={() => {
+            const targetSnapshotId = snapshots[0]?.id;
+            if (!targetSnapshotId) {
+              toast.error(t('toast_no_snapshot'));
+              return;
+            }
+            triggerDrill({
+              snapshotId: targetSnapshotId,
+              notes: 'Weekly automated sandbox disaster recovery verification',
+            });
+          }}
+          isTriggering={isTriggeringDrill}
+        />
+      </SuperadminDataRestoreOperationsSectionBoundary>
 
       {/* 3. Backup History Snapshot Catalog */}
-      {snapshots.length === 0 ? (
-        <SuperadminDataRestoreOperationsEmptyState onResetFilters={resetFilters} />
-      ) : (
-        <SuperadminDataRestoreOperationsSnapshotsTable
-          snapshots={snapshots}
-          scopeFilter={scopeFilter}
-          onScopeFilterChange={setScopeFilter}
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
-          onSelectRestore={openRestoreModal}
-          onVerifyChecksum={verifyChecksum}
-          isVerifyingChecksum={isVerifyingChecksum}
-        />
-      )}
+      <SuperadminDataRestoreOperationsSectionBoundary title={t('boundary_catalog')}>
+        {snapshots.length === 0 ? (
+          <SuperadminDataRestoreOperationsEmptyState onResetFilters={resetFilters} />
+        ) : (
+          <SuperadminDataRestoreOperationsSnapshotsTable
+            snapshots={snapshots}
+            scopeFilter={scopeFilter}
+            onScopeFilterChange={setScopeFilter}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            onSelectRestore={openRestoreModal}
+            onVerifyChecksum={verifyChecksum}
+            isVerifyingChecksum={isVerifyingChecksum}
+          />
+        )}
+      </SuperadminDataRestoreOperationsSectionBoundary>
 
       {/* 4. Double Verification Authorized Restore Dialog */}
       <SuperadminDataRestoreOperationsRestoreModal

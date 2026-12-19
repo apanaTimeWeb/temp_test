@@ -1,12 +1,42 @@
-# Superadmin Data Export Management Theme Contract
+# data_export_management — Theme Contract
 
-| Token / Usage | Light Mode | Dark Mode | Semantic Purpose |
-|---|---|---|---|
-| Card Background | `bg-white` | `dark:bg-slate-900` | Base container |
-| Border | `border-slate-200` | `dark:border-slate-800` | Card borders |
-| Tenant Export Accent | `bg-blue-600 hover:bg-blue-700` | `bg-blue-600 hover:bg-blue-700` | Tenant actions |
-| Branch Export Accent | `bg-violet-600 hover:bg-violet-700` | `bg-violet-600 hover:bg-violet-700` | Branch actions |
-| Success Download Badge | `bg-emerald-100 text-emerald-800` | `dark:bg-emerald-950/40 dark:text-emerald-300` | Ready status |
-| Processing Badge | `text-blue-600` | `dark:text-blue-400` | Packaging state |
-| Text Primary | `text-slate-900` | `dark:text-white` | Card headers |
-| Text Muted | `text-slate-500` | `dark:text-slate-400` | Subtitles |
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
+
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
+
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
+
+| Semantic Tailwind token | Exact local source evidence |
+|---|---|
+| `bg-card` | `components/SuperadminDataExportManagementBranchExportCard.tsx:53`, `components/SuperadminDataExportManagementEmptyState.tsx:18`, `components/SuperadminDataExportManagementJobQueueTable.tsx:66`, `components/SuperadminDataExportManagementJobQueueTable.tsx:87`, `components/SuperadminDataExportManagementMain.tsx:78`, `components/SuperadminDataExportManagementPagination.tsx:64` (+7 more) |
+| `bg-danger` | `components/SuperadminDataExportManagementJobQueueTable.tsx:200`, `components/SuperadminDataExportManagementMain.tsx:56`, `components/SuperadminDataExportManagementMain.tsx:66`, `components/SuperadminDataExportManagementSectionBoundary.tsx:40`, `error.tsx:15`, `error.tsx:18` |
+| `bg-info` | `components/SuperadminDataExportManagementEmptyState.tsx:19`, `components/SuperadminDataExportManagementExportModal.tsx:99`, `components/SuperadminDataExportManagementMain.tsx:81`, `components/SuperadminDataExportManagementTenantExportCard.tsx:40` |
+| `bg-input` | `components/SuperadminDataExportManagementExportModal.tsx:160`, `components/SuperadminDataExportManagementExportModal.tsx:182`, `components/SuperadminDataExportManagementExportModal.tsx:205`, `components/SuperadminDataExportManagementExportModal.tsx:264`, `components/SuperadminDataExportManagementJobQueueTable.tsx:101`, `components/SuperadminDataExportManagementPagination.tsx:46` (+1 more) |
+| `bg-overlay` | `components/SuperadminDataExportManagementExportModal.tsx:92`, `components/SuperadminDataExportManagementExportModal.tsx:95` |
+| `bg-primary` | `components/SuperadminDataExportManagementBranchExportCard.tsx:134`, `components/SuperadminDataExportManagementExportModal.tsx:132`, `components/SuperadminDataExportManagementExportModal.tsx:283`, `components/SuperadminDataExportManagementJobQueueTable.tsx:188`, `components/SuperadminDataExportManagementMain.tsx:99`, `components/SuperadminDataExportManagementTenantExportCard.tsx:97` (+2 more) |
+| `bg-purple-bg` | `components/SuperadminDataExportManagementBranchExportCard.tsx:56`, `components/SuperadminDataExportManagementExportModal.tsx:142` |
+| `bg-skeleton-base` | `components/SuperadminDataExportManagementSkeleton.tsx:21`, `components/SuperadminDataExportManagementSkeleton.tsx:22`, `components/SuperadminDataExportManagementSkeleton.tsx:23`, `components/SuperadminDataExportManagementSkeleton.tsx:24`, `components/SuperadminDataExportManagementSkeleton.tsx:27`, `components/SuperadminDataExportManagementSkeleton.tsx:28` (+5 more) |
+| `bg-success` | `components/SuperadminDataExportManagementJobQueueTable.tsx:175`, `components/SuperadminDataExportManagementJobQueueTable.tsx:244`, `components/SuperadminDataExportManagementMain.tsx:90` |
+| `bg-surface` | `components/SuperadminDataExportManagementBranchExportCard.tsx:111`, `components/SuperadminDataExportManagementBranchExportCard.tsx:136`, `components/SuperadminDataExportManagementEmptyState.tsx:31`, `components/SuperadminDataExportManagementExportModal.tsx:115`, `components/SuperadminDataExportManagementExportModal.tsx:133`, `components/SuperadminDataExportManagementExportModal.tsx:143` (+17 more) |
+| `border-border` | `components/SuperadminDataExportManagementBranchExportCard.tsx:53`, `components/SuperadminDataExportManagementBranchExportCard.tsx:55`, `components/SuperadminDataExportManagementBranchExportCard.tsx:111`, `components/SuperadminDataExportManagementBranchExportCard.tsx:129`, `components/SuperadminDataExportManagementBranchExportCard.tsx:136`, `components/SuperadminDataExportManagementEmptyState.tsx:18` (+46 more) |
+| `border-danger` | `components/SuperadminDataExportManagementSectionBoundary.tsx:40`, `components/SuperadminDataExportManagementSectionBoundary.tsx:48` |
+| `ring-focus-ring` | `components/SuperadminDataExportManagementBranchExportCard.tsx:134`, `components/SuperadminDataExportManagementExportModal.tsx:115`, `components/SuperadminDataExportManagementExportModal.tsx:160`, `components/SuperadminDataExportManagementExportModal.tsx:182`, `components/SuperadminDataExportManagementExportModal.tsx:205`, `components/SuperadminDataExportManagementExportModal.tsx:241` (+5 more) |
+| `shadow-card` | `components/SuperadminDataExportManagementBranchExportCard.tsx:53`, `components/SuperadminDataExportManagementBranchExportCard.tsx:134`, `components/SuperadminDataExportManagementExportModal.tsx:283`, `components/SuperadminDataExportManagementJobQueueTable.tsx:66`, `components/SuperadminDataExportManagementJobQueueTable.tsx:87`, `components/SuperadminDataExportManagementMain.tsx:78` (+2 more) |
+| `shadow-dialog` | `components/SuperadminDataExportManagementExportModal.tsx:95` |
+| `text-danger-text` | `components/SuperadminDataExportManagementExportModal.tsx:169`, `components/SuperadminDataExportManagementExportModal.tsx:192`, `components/SuperadminDataExportManagementExportModal.tsx:251`, `components/SuperadminDataExportManagementExportModal.tsx:267`, `components/SuperadminDataExportManagementJobQueueTable.tsx:200`, `components/SuperadminDataExportManagementJobQueueTable.tsx:253` (+5 more) |
+| `text-info-text` | `components/SuperadminDataExportManagementEmptyState.tsx:19`, `components/SuperadminDataExportManagementExportModal.tsx:99`, `components/SuperadminDataExportManagementJobQueueTable.tsx:134`, `components/SuperadminDataExportManagementJobQueueTable.tsx:151`, `components/SuperadminDataExportManagementJobQueueTable.tsx:182`, `components/SuperadminDataExportManagementMain.tsx:81` (+2 more) |
+| `text-on-danger` | `components/SuperadminDataExportManagementMain.tsx:66` |
+| `text-on-primary` | `components/SuperadminDataExportManagementBranchExportCard.tsx:134`, `components/SuperadminDataExportManagementExportModal.tsx:283`, `components/SuperadminDataExportManagementTenantExportCard.tsx:97`, `error.tsx:30`, `not-found.tsx:20` |
+| `text-primary-text` | `components/SuperadminDataExportManagementBranchExportCard.tsx:136`, `components/SuperadminDataExportManagementExportModal.tsx:132`, `components/SuperadminDataExportManagementExportModal.tsx:241`, `components/SuperadminDataExportManagementMain.tsx:99`, `components/SuperadminDataExportManagementTenantExportCard.tsx:99` |
+| `text-purple-text` | `components/SuperadminDataExportManagementBranchExportCard.tsx:56`, `components/SuperadminDataExportManagementBranchExportCard.tsx:113`, `components/SuperadminDataExportManagementExportModal.tsx:142`, `components/SuperadminDataExportManagementJobQueueTable.tsx:156` |
+| `text-success-text` | `components/SuperadminDataExportManagementBranchExportCard.tsx:122`, `components/SuperadminDataExportManagementJobQueueTable.tsx:175`, `components/SuperadminDataExportManagementJobQueueTable.tsx:231`, `components/SuperadminDataExportManagementJobQueueTable.tsx:244`, `components/SuperadminDataExportManagementMain.tsx:90`, `components/SuperadminDataExportManagementTenantExportCard.tsx:85` |
+| `text-text-primary` | `components/SuperadminDataExportManagementBranchExportCard.tsx:60`, `components/SuperadminDataExportManagementBranchExportCard.tsx:72`, `components/SuperadminDataExportManagementBranchExportCard.tsx:90`, `components/SuperadminDataExportManagementBranchExportCard.tsx:116`, `components/SuperadminDataExportManagementEmptyState.tsx:22`, `components/SuperadminDataExportManagementEmptyState.tsx:31` (+37 more) |
+| `text-text-secondary` | `components/SuperadminDataExportManagementBranchExportCard.tsx:63`, `components/SuperadminDataExportManagementBranchExportCard.tsx:112`, `components/SuperadminDataExportManagementEmptyState.tsx:25`, `components/SuperadminDataExportManagementExportModal.tsx:106`, `components/SuperadminDataExportManagementExportModal.tsx:115`, `components/SuperadminDataExportManagementExportModal.tsx:133` (+24 more) |
+
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

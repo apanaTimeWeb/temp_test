@@ -1,0 +1,18 @@
+{
+  "SUPERADMIN_SHELL": {
+    "COPY": {
+      "PLATFORM_ALERTS": "Platform Alerts",
+      "ALL_CAUGHT_UP": "All caught up",
+      "REFRESH_NOTIFICATIONS": "Refresh notifications",
+      "LOADING_PLATFORM_NOTIFICATIONS": "Loading platform notifications...",
+      "NO_ACTIVE_NOTIFICATIONS": "No active notifications",
+      "NEW_COUNT_SUFFIX": "New",
+      "AUTHENTICATED_SESSION": "Authenticated Session",
+      "ROLE_LABEL": "Role:",
+      "STATUS_LABEL": "Status:",
+      "TABLE_DENSITY_LABEL": "Table Density:",
+      "DENSITY_COMPACT": "Compact",
+      "DENSITY_COMFORTABLE": "Comfortable"
+    }
+  }
+}

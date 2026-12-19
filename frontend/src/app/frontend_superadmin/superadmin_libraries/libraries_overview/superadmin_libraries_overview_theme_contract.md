@@ -1,103 +1,45 @@
 # libraries_overview — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Canonical Global Semantic Token Inventory
-
-This inventory is generated from source usage across the complete autonomous leaf (production `.ts`, `.tsx`, `.css`, `.scss`, and `.html` files; tests, mocks, and fixtures are excluded). Only token classes mapped in `WEB_FRONTEND_UI_UX_DESIGN.md` are marked canonical. The host `globals.css` / Tailwind `@theme inline` mapping is not present in the isolated ZIP and remains `NOT_VERIFIED`.
-
-| Tailwind token class | Canonical CSS variable | Source evidence |
-|---|---|---|
-| `bg-card` | `--bg-card` | `components/SuperadminLibrariesOverviewListSkeleton.tsx`, `components/SuperadminLibrariesOverviewSemanticTable.tsx`, `hooks/useSuperadminLibrariesOverviewConfirm.ts`, `page.tsx` |
-| `bg-danger` | `--danger` | `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `bg-danger-bg` | `--danger-bg` | `components/SuperadminLibrariesOverviewErrorFallback.tsx`, `components/SuperadminLibrariesOverviewPageClient.tsx`, `components/SuperadminLibrariesOverviewPanel.tsx` |
-| `bg-input` | `--bg-input` | `components/SuperadminLibrariesOverviewSemanticTable.tsx` |
-| `bg-overlay` | `--bg-overlay` | `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `bg-primary` | `--primary` | `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `bg-primary-subtle` | `--primary-subtle` | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx` |
-| `bg-skeleton-base` | `--skeleton-base` | `components/SuperadminLibrariesOverviewListSkeleton.tsx` |
-| `bg-success-bg` | `--success-bg` | `components/SuperadminLibrariesOverviewPanel.tsx` |
-| `bg-surface-hover` | `--surface-hover` | `components/SuperadminLibrariesOverviewListSkeleton.tsx`, `components/SuperadminLibrariesOverviewPanel.tsx`, `components/SuperadminLibrariesOverviewSemanticTable.tsx`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `bg-warning-bg` | `--warning-bg` | `components/SuperadminLibrariesOverviewPageClient.tsx` |
-| `border-border` | `--border` | `components/SuperadminLibrariesOverviewListSkeleton.tsx`, `components/SuperadminLibrariesOverviewPanel.tsx`, `components/SuperadminLibrariesOverviewSemanticTable.tsx`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOverviewConfirm.ts`, `page.tsx` |
-| `ring-primary` | `--focus-ring` | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `shadow-dialog` | `--shadow-dialog` | `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `text-danger` | `--danger-text` | `components/SuperadminLibrariesOverviewErrorFallback.tsx`, `components/SuperadminLibrariesOverviewPageClient.tsx`, `components/SuperadminLibrariesOverviewPanel.tsx`, `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `text-info` | `--info-text` | `components/SuperadminLibrariesOverviewPanel.tsx` |
-| `text-on-danger` | `--text-on-danger` | `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `text-on-primary` | `--text-on-primary` | `hooks/useSuperadminLibrariesOverviewConfirm.ts` |
-| `text-primary` | `--text-primary` | `components/SuperadminLibrariesOverviewPageClient.tsx`, `components/SuperadminLibrariesOverviewPanel.tsx`, `components/SuperadminLibrariesOverviewSemanticTable.tsx`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOverviewConfirm.ts`, `not-found.tsx` |
-| `text-secondary` | `--text-secondary` | `components/SuperadminLibrariesOverviewEmptyState.tsx`, `components/SuperadminLibrariesOverviewPageClient.tsx`, `components/SuperadminLibrariesOverviewPanel.tsx`, `components/SuperadminLibrariesOverviewSemanticTable.tsx`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOverviewConfirm.ts`, `not-found.tsx`, `page.tsx` |
-| `text-success` | `--success-text` | `components/SuperadminLibrariesOverviewPanel.tsx` |
-| `text-warning` | `--warning-text` | `components/SuperadminLibrariesOverviewPageClient.tsx` |
-
-### Semantic-like classes without an explicit canonical class-to-variable row
-
-These classes are present in production source but are not named as a class-to-variable mapping in the supplied design table. They are documented rather than silently treated as verified host tokens.
-
-| Source class | Status | Source evidence |
-|---|---|---|
-| `bg-surface` | `NOT_VERIFIED` — no exact mapping in supplied design table | `not-found.tsx` |
-| `border-danger` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesOverviewErrorFallback.tsx`, `components/SuperadminLibrariesOverviewPageClient.tsx` |
-| `border-primary` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx` |
-| `border-warning` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesOverviewPageClient.tsx` |
-
-### Token inventory verification boundary
-
-- Source-to-inventory matching is static and scoped to this autonomous leaf; generated tokens are not proof that the host CSS defines them.
-- Any row marked `NOT_VERIFIED` requires the host stylesheet/Tailwind mapping before host-level token compliance can be claimed.
-- Keep the existing semantic foreground/background pairing, focus visibility, responsive behavior, and reduced-motion alternatives; no palette or global stylesheet changes are in this repair scope.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `components/SuperadminLibrariesOverviewListSkeleton.tsx:27`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:39`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:31` |
-| `bg-danger` | `hooks/useSuperadminLibrariesOverviewConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminLibrariesOverviewErrorFallback.tsx:21`, `components/SuperadminLibrariesOverviewPageClient.tsx:128`, `components/SuperadminLibrariesOverviewPanel.tsx:214` |
-| `bg-input` | `components/SuperadminLibrariesOverviewSemanticTable.tsx:37` |
-| `bg-overlay` | `hooks/useSuperadminLibrariesOverviewConfirm.ts:40`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:46`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminLibrariesOverviewConfirm.ts:74` |
-| `bg-primary-subtle` | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38` |
-| `bg-skeleton-base` | `components/SuperadminLibrariesOverviewListSkeleton.tsx:20`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:21`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:24`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:25`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:30`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:35` |
-| `bg-success-bg` | `components/SuperadminLibrariesOverviewPanel.tsx:190`, `components/SuperadminLibrariesOverviewPanel.tsx:214` |
-| `bg-surface-hover` | `components/SuperadminLibrariesOverviewListSkeleton.tsx:29`, `components/SuperadminLibrariesOverviewPanel.tsx:210`, `components/SuperadminLibrariesOverviewPanel.tsx:211`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:48`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminLibrariesOverviewPageClient.tsx:125` |
-| `border-border` | `components/SuperadminLibrariesOverviewErrorFallback.tsx:21`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:24`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:25`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:27`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:29`, `components/SuperadminLibrariesOverviewPageClient.tsx:125`, `components/SuperadminLibrariesOverviewPageClient.tsx:128`, `components/SuperadminLibrariesOverviewPanel.tsx:190`, `components/SuperadminLibrariesOverviewPanel.tsx:208`, `components/SuperadminLibrariesOverviewPanel.tsx:210`, `components/SuperadminLibrariesOverviewPanel.tsx:211`, `components/SuperadminLibrariesOverviewPanel.tsx:214`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:37`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:42`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:48`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:57`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:32`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:40`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:46`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:31` |
-| `border-focus` | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38` |
-| `ring-primary` | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:68`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:73`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:74` |
-| `shadow-dialog` | `hooks/useSuperadminLibrariesOverviewConfirm.ts:40`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:46` |
-| `text-danger` | `components/SuperadminLibrariesOverviewErrorFallback.tsx:21`, `components/SuperadminLibrariesOverviewPageClient.tsx:128`, `components/SuperadminLibrariesOverviewPanel.tsx:137`, `components/SuperadminLibrariesOverviewPanel.tsx:145`, `components/SuperadminLibrariesOverviewPanel.tsx:150`, `components/SuperadminLibrariesOverviewPanel.tsx:157`, `components/SuperadminLibrariesOverviewPanel.tsx:162`, `components/SuperadminLibrariesOverviewPanel.tsx:168`, `components/SuperadminLibrariesOverviewPanel.tsx:174`, `components/SuperadminLibrariesOverviewPanel.tsx:214`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:54` |
-| `text-info` | `components/SuperadminLibrariesOverviewPanel.tsx:205` |
-| `text-on-danger` | `hooks/useSuperadminLibrariesOverviewConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminLibrariesOverviewConfirm.ts:74` |
-| `text-primary` | `components/SuperadminLibrariesOverviewPageClient.tsx:149`, `components/SuperadminLibrariesOverviewPageClient.tsx:75`, `components/SuperadminLibrariesOverviewPageClient.tsx:85`, `components/SuperadminLibrariesOverviewPanel.tsx:128`, `components/SuperadminLibrariesOverviewPanel.tsx:198`, `components/SuperadminLibrariesOverviewPanel.tsx:210`, `components/SuperadminLibrariesOverviewPanel.tsx:211`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:37`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:40`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:49`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:68`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:99`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminLibrariesOverviewEmptyState.tsx:16`, `components/SuperadminLibrariesOverviewPageClient.tsx:149`, `components/SuperadminLibrariesOverviewPageClient.tsx:152`, `components/SuperadminLibrariesOverviewPageClient.tsx:157`, `components/SuperadminLibrariesOverviewPageClient.tsx:76`, `components/SuperadminLibrariesOverviewPageClient.tsx:86`, `components/SuperadminLibrariesOverviewPageClient.tsx:93`, `components/SuperadminLibrariesOverviewPanel.tsx:129`, `components/SuperadminLibrariesOverviewPanel.tsx:136`, `components/SuperadminLibrariesOverviewPanel.tsx:209`, `components/SuperadminLibrariesOverviewPanel.tsx:210`, `components/SuperadminLibrariesOverviewPanel.tsx:211`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:37`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:39`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:48`, `components/SuperadminLibrariesOverviewSemanticTable.tsx:57`, `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:62`, `not-found.tsx:17`, `page.tsx:31` |
-| `text-success` | `components/SuperadminLibrariesOverviewPanel.tsx:194`, `components/SuperadminLibrariesOverviewPanel.tsx:214` |
-| `text-warning` | `components/SuperadminLibrariesOverviewPageClient.tsx:125` |
+| `bg-card` | `components/SuperadminLibrariesBranchAddForm.tsx:59`, `components/SuperadminLibrariesBranchManagerModal.tsx:60`, `components/SuperadminLibrariesBranchManagerModal.tsx:235`, `components/SuperadminLibrariesCreateAccountModal.tsx:154`, `components/SuperadminLibrariesCreateAccountModal.tsx:263`, `components/SuperadminLibrariesCreateAccountModal.tsx:284` (+29 more) |
+| `bg-danger` | `components/SuperadminLibrariesBranchAddForm.tsx:72`, `components/SuperadminLibrariesBranchManagerModal.tsx:119`, `components/SuperadminLibrariesCreateAccountModal.tsx:213`, `components/SuperadminLibrariesCreateStepOrganization.tsx:88`, `components/SuperadminLibrariesOverviewActionButtons.tsx:69`, `components/SuperadminLibrariesOverviewActionButtons.tsx:182` (+7 more) |
+| `bg-info` | `components/SuperadminLibrariesBranchManagerModal.tsx:180`, `components/SuperadminLibrariesCreateStepBranches.tsx:85`, `components/SuperadminLibrariesCreateStepBranches.tsx:110`, `components/SuperadminLibrariesOverviewActionButtons.tsx:123`, `components/SuperadminLibrariesOverviewColumns.tsx:12`, `components/SuperadminLibrariesOverviewFilterBar.tsx:143` (+2 more) |
+| `bg-input` | `components/SuperadminLibrariesBranchAddForm.tsx:16`, `components/SuperadminLibrariesCreateStepAdmin.tsx:15`, `components/SuperadminLibrariesCreateStepBranches.tsx:19`, `components/SuperadminLibrariesCreateStepBranchModules.tsx:42`, `components/SuperadminLibrariesCreateStepOrganization.tsx:16`, `components/SuperadminLibrariesCreateStepOrganization.tsx:89` (+5 more) |
+| `bg-overlay` | `components/SuperadminLibrariesBranchManagerModal.tsx:58`, `components/SuperadminLibrariesCreateAccountModal.tsx:148`, `components/SuperadminLibrariesImpersonateModal.tsx:70`, `components/SuperadminLibrariesManagerModulesModal.tsx:73`, `components/SuperadminLibrariesOverviewPanel.tsx:128`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:42` (+2 more) |
+| `bg-primary` | `components/SuperadminLibrariesBranchAddForm.tsx:173`, `components/SuperadminLibrariesBranchManagerModal.tsx:64`, `components/SuperadminLibrariesBranchManagerModal.tsx:72`, `components/SuperadminLibrariesBranchManagerModal.tsx:141`, `components/SuperadminLibrariesBranchManagerModal.tsx:171`, `components/SuperadminLibrariesCreateAccountModal.tsx:162` (+44 more) |
+| `bg-purple-bg` | `components/SuperadminLibrariesCreateStepAdmin.tsx:150`, `components/SuperadminLibrariesOverviewActionButtons.tsx:110`, `components/SuperadminLibrariesOverviewActionButtons.tsx:133`, `components/SuperadminLibrariesOverviewColumns.tsx:10` |
+| `bg-skeleton-base` | `components/SuperadminLibrariesOverviewListSkeleton.tsx:20`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:28`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:31`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:32`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:38`, `components/SuperadminLibrariesOverviewListSkeleton.tsx:39` (+3 more) |
+| `bg-success` | `components/SuperadminLibrariesBranchManagerModal.tsx:96`, `components/SuperadminLibrariesBranchManagerModal.tsx:102`, `components/SuperadminLibrariesBranchManagerModal.tsx:120`, `components/SuperadminLibrariesBranchManagerModal.tsx:177`, `components/SuperadminLibrariesCreateAccountModal.tsx:168`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:47` (+24 more) |
+| `bg-surface` | `components/SuperadminLibrariesBranchAddForm.tsx:167`, `components/SuperadminLibrariesBranchManagerModal.tsx:62`, `components/SuperadminLibrariesBranchManagerModal.tsx:84`, `components/SuperadminLibrariesBranchManagerModal.tsx:94`, `components/SuperadminLibrariesBranchManagerModal.tsx:166`, `components/SuperadminLibrariesBranchManagerModal.tsx:228` (+50 more) |
+| `bg-warning` | `components/SuperadminLibrariesBranchManagerModal.tsx:96`, `components/SuperadminLibrariesBranchManagerModal.tsx:102`, `components/SuperadminLibrariesBranchManagerModal.tsx:179`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:158`, `components/SuperadminLibrariesImpersonateModal.tsx:112`, `components/SuperadminLibrariesOverviewActionButtons.tsx:146` (+6 more) |
+| `border-border` | `components/SuperadminLibrariesBranchAddForm.tsx:16`, `components/SuperadminLibrariesBranchAddForm.tsx:59`, `components/SuperadminLibrariesBranchAddForm.tsx:60`, `components/SuperadminLibrariesBranchAddForm.tsx:72`, `components/SuperadminLibrariesBranchAddForm.tsx:167`, `components/SuperadminLibrariesBranchManagerModal.tsx:60` (+183 more) |
+| `border-danger` | `components/SuperadminLibrariesCreateAccountModal.tsx:213`, `components/SuperadminLibrariesCreateStepOrganization.tsx:88`, `components/SuperadminLibrariesImpersonateModal.tsx:130`, `components/SuperadminLibrariesImpersonateModal.tsx:151` |
+| `ring-focus-ring` | `components/SuperadminLibrariesBranchAddForm.tsx:16`, `components/SuperadminLibrariesCreateStepAdmin.tsx:15`, `components/SuperadminLibrariesCreateStepAdmin.tsx:225`, `components/SuperadminLibrariesCreateStepBranches.tsx:19`, `components/SuperadminLibrariesCreateStepBranchModules.tsx:26`, `components/SuperadminLibrariesCreateStepOrganization.tsx:16` (+9 more) |
+| `shadow-card` | `components/SuperadminLibrariesBranchAddForm.tsx:173`, `components/SuperadminLibrariesCreateAccountModal.tsx:275`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:107`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:180`, `components/SuperadminLibrariesImpersonateModal.tsx:172`, `components/SuperadminLibrariesManagerModulesModal.tsx:212` (+16 more) |
+| `shadow-dialog` | `components/SuperadminLibrariesBranchManagerModal.tsx:60`, `components/SuperadminLibrariesCreateAccountModal.tsx:154`, `components/SuperadminLibrariesImpersonateModal.tsx:72`, `components/SuperadminLibrariesManagerModulesModal.tsx:75`, `components/SuperadminLibrariesOverviewPanel.tsx:135`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:42` (+1 more) |
+| `text-danger-text` | `components/SuperadminLibrariesBranchAddForm.tsx:72`, `components/SuperadminLibrariesBranchManagerModal.tsx:119`, `components/SuperadminLibrariesCreateAccountModal.tsx:213`, `components/SuperadminLibrariesCreateStepAdmin.tsx:78`, `components/SuperadminLibrariesCreateStepAdmin.tsx:93`, `components/SuperadminLibrariesCreateStepAdmin.tsx:105` (+28 more) |
+| `text-info-text` | `components/SuperadminLibrariesBranchManagerModal.tsx:180`, `components/SuperadminLibrariesBranchManagerModal.tsx:193`, `components/SuperadminLibrariesCreateAccountModal.tsx:198`, `components/SuperadminLibrariesCreateStepBranches.tsx:81`, `components/SuperadminLibrariesCreateStepBranches.tsx:85`, `components/SuperadminLibrariesCreateStepBranches.tsx:110` (+13 more) |
+| `text-on-danger` | `components/SuperadminLibrariesOverviewActionButtons.tsx:69`, `components/SuperadminLibrariesOverviewActionButtons.tsx:182`, `components/SuperadminLibrariesOverviewErrorFallback.tsx:31`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminLibrariesBranchAddForm.tsx:173`, `components/SuperadminLibrariesBranchManagerModal.tsx:141`, `components/SuperadminLibrariesCreateAccountModal.tsx:275`, `components/SuperadminLibrariesCreateStepBranches.tsx:92`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:91`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:107` (+28 more) |
+| `text-primary-text` | `components/SuperadminLibrariesBranchAddForm.tsx:61`, `components/SuperadminLibrariesBranchManagerModal.tsx:64`, `components/SuperadminLibrariesBranchManagerModal.tsx:72`, `components/SuperadminLibrariesBranchManagerModal.tsx:132`, `components/SuperadminLibrariesBranchManagerModal.tsx:141`, `components/SuperadminLibrariesBranchManagerModal.tsx:171` (+59 more) |
+| `text-purple-text` | `components/SuperadminLibrariesBranchManagerModal.tsx:216`, `components/SuperadminLibrariesCreateAccountModal.tsx:193`, `components/SuperadminLibrariesCreateStepAdmin.tsx:59`, `components/SuperadminLibrariesCreateStepAdmin.tsx:66`, `components/SuperadminLibrariesCreateStepAdmin.tsx:92`, `components/SuperadminLibrariesCreateStepAdmin.tsx:116` (+9 more) |
+| `text-secondary` | `components/SuperadminLibrariesOverviewEmptyState.tsx:16`, `components/SuperadminLibrariesOverviewErrorFallback.tsx:28`, `components/SuperadminLibrariesOverviewFilterBar.tsx:65`, `hooks/useSuperadminLibrariesOverviewConfirm.ts:64`, `not-found.tsx:20`, `page.tsx:13` |
+| `text-success-text` | `components/SuperadminLibrariesBranchManagerModal.tsx:96`, `components/SuperadminLibrariesBranchManagerModal.tsx:102`, `components/SuperadminLibrariesBranchManagerModal.tsx:120`, `components/SuperadminLibrariesBranchManagerModal.tsx:177`, `components/SuperadminLibrariesBranchManagerModal.tsx:206`, `components/SuperadminLibrariesBranchManagerModal.tsx:212` (+38 more) |
+| `text-text-primary` | `components/SuperadminLibrariesBranchAddForm.tsx:16`, `components/SuperadminLibrariesBranchAddForm.tsx:65`, `components/SuperadminLibrariesBranchAddForm.tsx:167`, `components/SuperadminLibrariesBranchManagerModal.tsx:60`, `components/SuperadminLibrariesBranchManagerModal.tsx:69`, `components/SuperadminLibrariesBranchManagerModal.tsx:77` (+78 more) |
+| `text-text-secondary` | `components/SuperadminLibrariesBranchAddForm.tsx:16`, `components/SuperadminLibrariesBranchAddForm.tsx:17`, `components/SuperadminLibrariesBranchAddForm.tsx:65`, `components/SuperadminLibrariesBranchAddForm.tsx:167`, `components/SuperadminLibrariesBranchManagerModal.tsx:76`, `components/SuperadminLibrariesBranchManagerModal.tsx:84` (+123 more) |
+| `text-warning-text` | `components/SuperadminLibrariesBranchManagerModal.tsx:96`, `components/SuperadminLibrariesBranchManagerModal.tsx:102`, `components/SuperadminLibrariesBranchManagerModal.tsx:179`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:120`, `components/SuperadminLibrariesCreateStepProvisioning.tsx:159`, `components/SuperadminLibrariesImpersonateModal.tsx:112` (+6 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-| Observed utility | Exact local source evidence |
-|---|---|
-| `border-b-0` | `components/SuperadminLibrariesOverviewSemanticTable.tsx:48` |
-| `border-b-2` | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38` |
-| `border-collapse` | `components/SuperadminLibrariesOverviewSemanticTable.tsx:38` |
-| `border-transparent` | `components/SuperadminLibrariesOverviewWorkflowNavigation.tsx:38` |
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

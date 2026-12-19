@@ -12,7 +12,7 @@ export default async function SettingsLibraryConfigurationRoutePage({ searchPara
   const query = searchParams ? await searchParams : {};
   const id = firstValue(query.id);
   const tCopy = await getTranslations('SUPERADMIN_SYSTEM');
-  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
+  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
   return (
     <div className="min-w-0" data-feature-module="superadmin_settings" data-feature-route="settings_library_configuration">
       <Suspense fallback={fallback}>

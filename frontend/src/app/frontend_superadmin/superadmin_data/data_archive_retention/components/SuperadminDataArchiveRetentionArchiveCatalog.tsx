@@ -7,20 +7,17 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminDataArchiveRetentionPagination from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/components/SuperadminDataArchiveRetentionPagination';
 import {
   Archive,
   RotateCcw,
   Shield,
-  ShieldCheck,
   Building,
-  Layers,
   HardDrive,
   Lock,
 } from 'lucide-react';
 import type { ArchivedRecordItem } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
 import {
-  displayValue,
   formatBytes,
   formatTimestamp,
 } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/utils/superadmin_data_archive_retention_formatters';
@@ -98,14 +95,14 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface text-xs font-semibold text-text-secondary uppercase tracking-wider">
-              <th className="py-3 px-4">Archive Record ID</th>
-              <th className="py-3 px-4">Tenant Scope</th>
-              <th className="py-3 px-4">Entity & Summary</th>
-              <th className="py-3 px-4">Storage Tier</th>
-              <th className="py-3 px-4">Size</th>
-              <th className="py-3 px-4">Archived At</th>
-              <th className="py-3 px-4">Legal Hold Status</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th scope="col" className="py-3 px-4">Archive Record ID</th>
+              <th scope="col" className="py-3 px-4">Tenant Scope</th>
+              <th scope="col" className="py-3 px-4">Entity & Summary</th>
+              <th scope="col" className="py-3 px-4">Storage Tier</th>
+              <th scope="col" className="py-3 px-4">Size</th>
+              <th scope="col" className="py-3 px-4">Archived At</th>
+              <th scope="col" className="py-3 px-4">Legal Hold Status</th>
+              <th scope="col" className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-xs">
@@ -116,7 +113,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
-                    <Archive className="w-4 h-4 text-info-text shrink-0" />
+                    <Archive className="w-4 h-4 text-info-text shrink-0" aria-hidden="true" />
                     <div>
                       <span className="font-semibold text-text-primary font-mono text-xs">
                         {item.recordIdentifier}
@@ -130,7 +127,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
 
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-surface text-text-primary border border-border">
-                    <Building className="w-3 h-3 text-info-text" />
+                    <Building className="w-3 h-3 text-info-text" aria-hidden="true" />
                     {item.tenantName}
                   </span>
                 </td>
@@ -148,12 +145,12 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
 
                 <td className="py-3 px-4 font-mono text-xs text-text-secondary">
                   <span className="inline-flex items-center gap-1">
-                    <HardDrive className="w-3 h-3 text-text-secondary" />
+                    <HardDrive className="w-3 h-3 text-text-secondary" aria-hidden="true" />
                     {item.storageTier}
                   </span>
                 </td>
 
-                <td className="py-3 px-4 font-mono text-text-primary">
+                <td className="py-3 px-4 font-mono text-text-primary tabular-nums">
                   {formatBytes(item.sizeBytes)}
                 </td>
 
@@ -164,7 +161,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                 <td className="py-3 px-4">
                   {item.isLegalHold ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-border">
-                      <Lock className="w-3 h-3" />
+                      <Lock className="w-3 h-3" aria-hidden="true" />
                       Legal Hold Active
                     </span>
                   ) : (
@@ -182,7 +179,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                       disabled={isTogglingHold}
                       className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors cursor-pointer"
                     >
-                      <Shield className="w-3 h-3" />
+                      <Shield className="w-3 h-3" aria-hidden="true" />
                       {item.isLegalHold ? 'Release Hold' : 'Apply Hold'}
                     </button>
                     <button
@@ -192,7 +189,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                       title={item.isLegalHold ? 'Cannot unarchive while under legal hold' : 'Restore record to hot database'}
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-info-text bg-info-bg hover:opacity-90 border border-border rounded-lg disabled:opacity-40 motion-safe:transition-colors cursor-pointer"
                     >
-                      <RotateCcw className="w-3 h-3" />
+                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
                       Unarchive
                     </button>
                   </div>
@@ -202,7 +199,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminDataArchiveRetentionPagination
         page={page}
         pageSize={pageSize}
         totalItems={records.length}

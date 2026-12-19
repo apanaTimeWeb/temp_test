@@ -68,6 +68,29 @@
       "PLAN": "Subscription Plan",
       "TIER": "Tier Level",
       "TOGGLE_ACCESS": "Feature Access"
+    },
+    "COPY": {
+      "HEADER_TITLE": "13. Integration & API Management",
+      "HEADER_BADGE": "SaaS Enterprise Hub",
+      "HEADER_SUBTITLE": "Control payment gateways, SMS, WhatsApp, Email, Cloud Storage, Barcode/QR, Biometrics, Webhooks & API keys.",
+      "TAB_PROVIDERS": "Providers",
+      "TAB_WEBHOOKS": "Webhooks",
+      "TAB_API_KEYS": "API Keys",
+      "TAB_LIVE_LOGS": "Live Logs",
+      "TAB_PLAN_ACCESS": "Plan Access",
+      "REFRESH": "Refresh",
+      "API_GUARD_PROBE": "API Guard Probe",
+      "COST_BANNER_TITLE": "Provider Cost Protection:",
+      "COST_BANNER_BODY": "Server API gateways (Meta WhatsApp Cloud API, MSG91 SMS, Twilio) charge per outbound message to platform provider billing. Automated 1x single dispatches are reserved for critical events; tenant duplicate alerts utilize free client channels.",
+      "CONFIRM_DELETE_WEBHOOK": "Delete Webhook",
+      "CONFIRM_REVOKE_KEY": "Revoke API Key",
+      "KPI_FAILED_RETRIES": "Failed Retries Queue",
+      "KPI_API_CALLS_TODAY": "API Calls Today",
+      "ERROR_TITLE": "Integration Hub Service Error",
+      "ERROR_BODY": "Unable to connect to the integration gateway registry. Please verify backend status and retry.",
+      "ERROR_RETRY": "Retry Connection",
+      "EMPTY_DEFAULT_SUBTITLE": "No integration providers or records match the selected category or search filter.",
+      "MUTATION_ERROR": "Operation failed. Please review your settings and try again."
     }
   }
 }

@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/locales/superadmin_security_audit_logs_en.json';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SUPERADMIN_SECURITY_AUDIT_LOGS_API } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/config/superadmin_security_audit_logs.url_config';
@@ -60,9 +62,11 @@ describe('SuperadminSecurityAuditLogsMain', () => {
   it('renders audit logs from live API response', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <QueryClientProvider client={queryClient}>
-        <SuperadminSecurityAuditLogsMain />
-      </QueryClientProvider>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <SuperadminSecurityAuditLogsMain />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
     );
     const roles = await screen.findAllByText('ROLE_UPDATE');
     expect(roles.length).toBeGreaterThanOrEqual(1);

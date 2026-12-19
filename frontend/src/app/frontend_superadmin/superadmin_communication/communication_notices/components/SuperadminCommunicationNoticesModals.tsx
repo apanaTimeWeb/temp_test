@@ -54,7 +54,10 @@ export function SuperadminCommunicationNoticesModals({
       {/* Add / Edit Notice Modal */}
       {showAdd && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-md p-3 sm:p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="notice-add-edit-title"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-md p-3 sm:p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onCloseAdd();
           }}
@@ -63,9 +66,9 @@ export function SuperadminCommunicationNoticesModals({
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="text-base font-bold text-text-primary flex items-center gap-2.5">
                 <div className="p-1.5 rounded-lg bg-info-bg text-info-text">
-                  <Plus size={18} />
+                  <Plus size={18} aria-hidden="true" />
                 </div>
-                <span>{editItem ? tCopy('COPY.EDIT_NOTICE_ACTION') : tCopy('COPY.POST_NOTICE_ACTION')}</span>
+                <span id="notice-add-edit-title">{editItem ? tCopy('COPY.EDIT_NOTICE_ACTION') : tCopy('COPY.POST_NOTICE_ACTION')}</span>
               </div>
               <button
                 type="button"
@@ -174,15 +177,18 @@ export function SuperadminCommunicationNoticesModals({
       {/* Delete Confirmation Modal */}
       {deleteItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-md p-3 sm:p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="notice-delete-title"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-md p-3 sm:p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onCancelDelete();
           }}
         >
           <div className="w-full max-w-sm rounded-3xl border border-border bg-overlay p-6 shadow-dialog space-y-4 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out">
             <div className="flex items-center gap-2.5 text-danger-text">
-              <AlertTriangle size={20} />
-              <p className="text-base font-bold text-text-primary">{tCopy('COPY.DELETE_NOTICE')}</p>
+              <AlertTriangle size={20} aria-hidden="true" />
+              <p id="notice-delete-title" className="text-base font-bold text-text-primary">{tCopy('COPY.DELETE_NOTICE')}</p>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
               Are you sure you want to delete &quot;{deleteItem.title}&quot;? This action cannot be undone.
@@ -213,15 +219,18 @@ export function SuperadminCommunicationNoticesModals({
       {/* Broadcast Confirmation Modal */}
       {broadcastItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-md p-3 sm:p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="notice-broadcast-title"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-md p-3 sm:p-4 overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onCancelBroadcast();
           }}
         >
           <div className="w-full max-w-sm rounded-3xl border border-border bg-overlay p-6 shadow-dialog space-y-4 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200 ease-out">
             <div className="flex items-center gap-2.5 text-info-text">
-              <Send size={20} />
-              <p className="text-base font-bold text-text-primary">{tCopy('COPY.BROADCAST_VIA_WHATSAPP')}</p>
+              <Send size={20} aria-hidden="true" />
+              <p id="notice-broadcast-title" className="text-base font-bold text-text-primary">{tCopy('COPY.BROADCAST_VIA_WHATSAPP')}</p>
             </div>
             <div className="rounded-xl border border-border bg-info-bg p-2.5 text-xs text-info-text">
               <strong>Cost Protection Notice:</strong> Server API broadcast triggers third-party paid gateway SMS/WhatsApp. For routine announcements, use Free WhatsApp Web (Zero API Cost).

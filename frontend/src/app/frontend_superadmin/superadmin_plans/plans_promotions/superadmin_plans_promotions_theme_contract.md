@@ -1,98 +1,42 @@
 # plans_promotions — Theme Contract
 
-- Preserve semantic design tokens and existing source styling.
-- Preserve keyboard/focus states, accessible names, status semantics, and reduced-motion alternatives.
-- Do not introduce raw hex colors or unsupported opacity variants.
-- Browser-based contrast, responsive, and assistive-technology verification is deferred to the host runtime.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Canonical Global Semantic Token Inventory
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-This inventory is generated from source usage across the complete autonomous leaf (production `.ts`, `.tsx`, `.css`, `.scss`, and `.html` files; tests, mocks, and fixtures are excluded). Only token classes mapped in `WEB_FRONTEND_UI_UX_DESIGN.md` are marked canonical. The host `globals.css` / Tailwind `@theme inline` mapping is not present in the isolated ZIP and remains `NOT_VERIFIED`.
-
-| Tailwind token class | Canonical CSS variable | Source evidence |
-|---|---|---|
-| `bg-card` | `--bg-card` | `hooks/useSuperadminPlansPromotionsConfirm.ts`, `page.tsx` |
-| `bg-danger` | `--danger` | `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `bg-danger-bg` | `--danger-bg` | `components/SuperadminPlansPromotionsErrorFallback.tsx`, `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `bg-floating` | `--bg-floating` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `bg-info-bg` | `--info-bg` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `bg-overlay` | `--bg-overlay` | `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `bg-primary` | `--primary` | `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `bg-skeleton-base` | `--skeleton-base` | `components/SuperadminPlansPromotionsListSkeleton.tsx` |
-| `bg-success` | `--success` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `bg-success-bg` | `--success-bg` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `bg-surface-hover` | `--surface-hover` | `components/SuperadminPlansPromotionsPageClient.tsx`, `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `bg-warning-bg` | `--warning-bg` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `border-border` | `--border` | `components/SuperadminPlansPromotionsPageClient.tsx`, `hooks/useSuperadminPlansPromotionsConfirm.ts`, `page.tsx` |
-| `ring-primary` | `--focus-ring` | `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `shadow-card` | `--shadow-card` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `shadow-dialog` | `--shadow-dialog` | `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `text-danger` | `--danger-text` | `components/SuperadminPlansPromotionsErrorFallback.tsx`, `components/SuperadminPlansPromotionsPageClient.tsx`, `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `text-on-danger` | `--text-on-danger` | `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `text-on-primary` | `--text-on-primary` | `hooks/useSuperadminPlansPromotionsConfirm.ts` |
-| `text-on-success` | `--text-on-success` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `text-primary` | `--text-primary` | `components/SuperadminPlansPromotionsPageClient.tsx`, `hooks/useSuperadminPlansPromotionsConfirm.ts`, `not-found.tsx` |
-| `text-secondary` | `--text-secondary` | `components/SuperadminPlansPromotionsEmptyState.tsx`, `components/SuperadminPlansPromotionsPageClient.tsx`, `hooks/useSuperadminPlansPromotionsConfirm.ts`, `not-found.tsx`, `page.tsx` |
-| `text-success` | `--success-text` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `text-warning` | `--warning-text` | `components/SuperadminPlansPromotionsPageClient.tsx` |
-
-### Semantic-like classes without an explicit canonical class-to-variable row
-
-These classes are present in production source but are not named as a class-to-variable mapping in the supplied design table. They are documented rather than silently treated as verified host tokens.
-
-| Source class | Status | Source evidence |
-|---|---|---|
-| `bg-surface` | `NOT_VERIFIED` — no exact mapping in supplied design table | `not-found.tsx` |
-| `border-danger` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminPlansPromotionsErrorFallback.tsx` |
-| `border-info` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminPlansPromotionsPageClient.tsx` |
-| `border-warning` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminPlansPromotionsPageClient.tsx` |
-
-### Token inventory verification boundary
-
-- Source-to-inventory matching is static and scoped to this autonomous leaf; generated tokens are not proof that the host CSS defines them.
-- Any row marked `NOT_VERIFIED` requires the host stylesheet/Tailwind mapping before host-level token compliance can be claimed.
-- Keep the existing semantic foreground/background pairing, focus visibility, responsive behavior, and reduced-motion alternatives; no palette or global stylesheet changes are in this repair scope.
-
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminPlansPromotionsConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:17` |
-| `bg-danger` | `hooks/useSuperadminPlansPromotionsConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminPlansPromotionsErrorFallback.tsx:22`, `components/SuperadminPlansPromotionsPageClient.tsx:188` |
-| `bg-floating` | `components/SuperadminPlansPromotionsPageClient.tsx:184` |
-| `bg-info-bg` | `components/SuperadminPlansPromotionsPageClient.tsx:155` |
-| `bg-overlay` | `hooks/useSuperadminPlansPromotionsConfirm.ts:40`, `hooks/useSuperadminPlansPromotionsConfirm.ts:46`, `hooks/useSuperadminPlansPromotionsConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminPlansPromotionsConfirm.ts:74` |
+| `bg-card` | `components/SuperadminPlansPromotionsCampaignList.tsx:54`, `components/SuperadminPlansPromotionsErrorFallback.tsx:23`, `components/SuperadminPlansPromotionsKpiGrid.tsx:42`, `components/SuperadminPlansPromotionsKpiGrid.tsx:61`, `components/SuperadminPlansPromotionsKpiGrid.tsx:77`, `components/SuperadminPlansPromotionsKpiGrid.tsx:97` (+6 more) |
+| `bg-danger` | `components/SuperadminPlansPromotionsCampaignList.tsx:98`, `components/SuperadminPlansPromotionsCampaignList.tsx:158`, `components/SuperadminPlansPromotionsCampaignList.tsx:183`, `components/SuperadminPlansPromotionsErrorFallback.tsx:25`, `components/SuperadminPlansPromotionsErrorFallback.tsx:33`, `components/SuperadminPlansPromotionsKpiGrid.tsx:103` (+4 more) |
+| `bg-info` | `components/SuperadminPlansPromotionsKpiGrid.tsx:80`, `components/SuperadminPlansPromotionsKpiGrid.tsx:86`, `not-found.tsx:16` |
+| `bg-input` | `components/SuperadminPlansPromotionsCampaignList.tsx:72`, `components/SuperadminPlansPromotionsCreateModal.tsx:25` |
+| `bg-overlay` | `components/SuperadminPlansPromotionsCreateModal.tsx:46`, `components/SuperadminPlansPromotionsCreateModal.tsx:53`, `hooks/useSuperadminPlansPromotionsConfirm.ts:42`, `hooks/useSuperadminPlansPromotionsConfirm.ts:48`, `hooks/useSuperadminPlansPromotionsConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminPlansPromotionsCampaignList.tsx:83`, `components/SuperadminPlansPromotionsCampaignList.tsx:170`, `components/SuperadminPlansPromotionsCreateModal.tsx:183`, `components/SuperadminPlansPromotionsEmptyState.tsx:17`, `components/SuperadminPlansPromotionsKpiGrid.tsx:64`, `components/SuperadminPlansPromotionsKpiGrid.tsx:70` (+5 more) |
 | `bg-skeleton-base` | `components/SuperadminPlansPromotionsListSkeleton.tsx:19`, `components/SuperadminPlansPromotionsListSkeleton.tsx:21`, `components/SuperadminPlansPromotionsListSkeleton.tsx:23`, `components/SuperadminPlansPromotionsListSkeleton.tsx:25` |
-| `bg-success` | `components/SuperadminPlansPromotionsPageClient.tsx:121`, `components/SuperadminPlansPromotionsPageClient.tsx:238` |
-| `bg-success-bg` | `components/SuperadminPlansPromotionsPageClient.tsx:173`, `components/SuperadminPlansPromotionsPageClient.tsx:188` |
-| `bg-surface-hover` | `components/SuperadminPlansPromotionsPageClient.tsx:156`, `components/SuperadminPlansPromotionsPageClient.tsx:171`, `hooks/useSuperadminPlansPromotionsConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminPlansPromotionsPageClient.tsx:128` |
-| `border-border` | `components/SuperadminPlansPromotionsErrorFallback.tsx:22`, `components/SuperadminPlansPromotionsPageClient.tsx:128`, `components/SuperadminPlansPromotionsPageClient.tsx:131`, `components/SuperadminPlansPromotionsPageClient.tsx:148`, `components/SuperadminPlansPromotionsPageClient.tsx:155`, `components/SuperadminPlansPromotionsPageClient.tsx:171`, `components/SuperadminPlansPromotionsPageClient.tsx:173`, `components/SuperadminPlansPromotionsPageClient.tsx:236`, `hooks/useSuperadminPlansPromotionsConfirm.ts:40`, `hooks/useSuperadminPlansPromotionsConfirm.ts:46`, `hooks/useSuperadminPlansPromotionsConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:17` |
-| `ring-primary` | `hooks/useSuperadminPlansPromotionsConfirm.ts:68`, `hooks/useSuperadminPlansPromotionsConfirm.ts:73`, `hooks/useSuperadminPlansPromotionsConfirm.ts:74` |
-| `shadow-card` | `components/SuperadminPlansPromotionsPageClient.tsx:155` |
-| `shadow-dialog` | `hooks/useSuperadminPlansPromotionsConfirm.ts:40`, `hooks/useSuperadminPlansPromotionsConfirm.ts:46` |
-| `text-danger` | `components/SuperadminPlansPromotionsErrorFallback.tsx:22`, `components/SuperadminPlansPromotionsPageClient.tsx:188`, `components/SuperadminPlansPromotionsPageClient.tsx:215`, `components/SuperadminPlansPromotionsPageClient.tsx:221`, `components/SuperadminPlansPromotionsPageClient.tsx:226`, `components/SuperadminPlansPromotionsPageClient.tsx:232`, `hooks/useSuperadminPlansPromotionsConfirm.ts:54` |
-| `text-on-danger` | `hooks/useSuperadminPlansPromotionsConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminPlansPromotionsConfirm.ts:74` |
-| `text-on-success` | `components/SuperadminPlansPromotionsPageClient.tsx:121`, `components/SuperadminPlansPromotionsPageClient.tsx:238` |
-| `text-primary` | `components/SuperadminPlansPromotionsPageClient.tsx:134`, `components/SuperadminPlansPromotionsPageClient.tsx:140`, `components/SuperadminPlansPromotionsPageClient.tsx:142`, `components/SuperadminPlansPromotionsPageClient.tsx:143`, `components/SuperadminPlansPromotionsPageClient.tsx:155`, `components/SuperadminPlansPromotionsPageClient.tsx:156`, `components/SuperadminPlansPromotionsPageClient.tsx:166`, `components/SuperadminPlansPromotionsPageClient.tsx:177`, `components/SuperadminPlansPromotionsPageClient.tsx:183`, `components/SuperadminPlansPromotionsPageClient.tsx:203`, `components/SuperadminPlansPromotionsPageClient.tsx:231`, `hooks/useSuperadminPlansPromotionsConfirm.ts:40`, `hooks/useSuperadminPlansPromotionsConfirm.ts:49`, `hooks/useSuperadminPlansPromotionsConfirm.ts:68`, `hooks/useSuperadminPlansPromotionsConfirm.ts:99`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminPlansPromotionsEmptyState.tsx:16`, `components/SuperadminPlansPromotionsPageClient.tsx:140`, `components/SuperadminPlansPromotionsPageClient.tsx:141`, `components/SuperadminPlansPromotionsPageClient.tsx:142`, `components/SuperadminPlansPromotionsPageClient.tsx:143`, `components/SuperadminPlansPromotionsPageClient.tsx:156`, `components/SuperadminPlansPromotionsPageClient.tsx:167`, `components/SuperadminPlansPromotionsPageClient.tsx:178`, `components/SuperadminPlansPromotionsPageClient.tsx:183`, `components/SuperadminPlansPromotionsPageClient.tsx:213`, `components/SuperadminPlansPromotionsPageClient.tsx:219`, `components/SuperadminPlansPromotionsPageClient.tsx:224`, `components/SuperadminPlansPromotionsPageClient.tsx:230`, `hooks/useSuperadminPlansPromotionsConfirm.ts:62`, `not-found.tsx:17`, `page.tsx:17` |
-| `text-success` | `components/SuperadminPlansPromotionsPageClient.tsx:141`, `components/SuperadminPlansPromotionsPageClient.tsx:174`, `components/SuperadminPlansPromotionsPageClient.tsx:178`, `components/SuperadminPlansPromotionsPageClient.tsx:188`, `components/SuperadminPlansPromotionsPageClient.tsx:204` |
-| `text-warning` | `components/SuperadminPlansPromotionsPageClient.tsx:128`, `components/SuperadminPlansPromotionsPageClient.tsx:135`, `components/SuperadminPlansPromotionsPageClient.tsx:208` |
+| `bg-success` | `components/SuperadminPlansPromotionsCampaignList.tsx:57`, `components/SuperadminPlansPromotionsCampaignList.tsx:124`, `components/SuperadminPlansPromotionsCampaignList.tsx:158`, `components/SuperadminPlansPromotionsCampaignList.tsx:183`, `components/SuperadminPlansPromotionsKpiGrid.tsx:48`, `components/SuperadminPlansPromotionsKpiGrid.tsx:54` (+2 more) |
+| `bg-surface` | `components/SuperadminPlansPromotionsCampaignList.tsx:84`, `components/SuperadminPlansPromotionsCampaignList.tsx:98`, `components/SuperadminPlansPromotionsCampaignList.tsx:121`, `components/SuperadminPlansPromotionsCampaignList.tsx:183`, `components/SuperadminPlansPromotionsCampaignList.tsx:210`, `components/SuperadminPlansPromotionsCampaignList.tsx:218` (+11 more) |
+| `border-border` | `components/SuperadminPlansPromotionsCampaignList.tsx:54`, `components/SuperadminPlansPromotionsCampaignList.tsx:55`, `components/SuperadminPlansPromotionsCampaignList.tsx:57`, `components/SuperadminPlansPromotionsCampaignList.tsx:72`, `components/SuperadminPlansPromotionsCampaignList.tsx:83`, `components/SuperadminPlansPromotionsCampaignList.tsx:84` (+44 more) |
+| `border-danger` | `components/SuperadminPlansPromotionsCampaignList.tsx:98`, `components/SuperadminPlansPromotionsKpiGrid.tsx:98`, `components/SuperadminPlansPromotionsPageClient.tsx:56`, `components/SuperadminPlansPromotionsPageClient.tsx:64`, `components/SuperadminPlansPromotionsSectionBoundary.tsx:49`, `components/SuperadminPlansPromotionsSectionBoundary.tsx:61` |
+| `border-success` | `components/SuperadminPlansPromotionsKpiGrid.tsx:43`, `components/SuperadminPlansPromotionsPageClient.tsx:83` |
+| `ring-focus-ring` | `components/SuperadminPlansPromotionsCampaignList.tsx:72`, `components/SuperadminPlansPromotionsCampaignList.tsx:81`, `components/SuperadminPlansPromotionsCampaignList.tsx:98`, `components/SuperadminPlansPromotionsCampaignList.tsx:170`, `components/SuperadminPlansPromotionsCampaignList.tsx:182`, `components/SuperadminPlansPromotionsCampaignList.tsx:210` (+15 more) |
+| `shadow-card` | `components/SuperadminPlansPromotionsCampaignList.tsx:54`, `components/SuperadminPlansPromotionsCreateModal.tsx:183`, `components/SuperadminPlansPromotionsErrorFallback.tsx:23`, `components/SuperadminPlansPromotionsErrorFallback.tsx:33`, `components/SuperadminPlansPromotionsKpiGrid.tsx:42`, `components/SuperadminPlansPromotionsKpiGrid.tsx:61` (+7 more) |
+| `shadow-dialog` | `components/SuperadminPlansPromotionsCreateModal.tsx:53`, `hooks/useSuperadminPlansPromotionsConfirm.ts:42`, `hooks/useSuperadminPlansPromotionsConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminPlansPromotionsCampaignList.tsx:98`, `components/SuperadminPlansPromotionsCampaignList.tsx:158`, `components/SuperadminPlansPromotionsCampaignList.tsx:183`, `components/SuperadminPlansPromotionsCreateModal.tsx:27`, `components/SuperadminPlansPromotionsErrorFallback.tsx:25`, `components/SuperadminPlansPromotionsKpiGrid.tsx:102` (+8 more) |
+| `text-info-text` | `components/SuperadminPlansPromotionsKpiGrid.tsx:79`, `components/SuperadminPlansPromotionsKpiGrid.tsx:80`, `components/SuperadminPlansPromotionsKpiGrid.tsx:86`, `not-found.tsx:16` |
+| `text-on-danger` | `components/SuperadminPlansPromotionsErrorFallback.tsx:33`, `hooks/useSuperadminPlansPromotionsConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminPlansPromotionsCampaignList.tsx:83`, `components/SuperadminPlansPromotionsCampaignList.tsx:170`, `components/SuperadminPlansPromotionsCreateModal.tsx:183`, `components/SuperadminPlansPromotionsPageClient.tsx:108`, `hooks/useSuperadminPlansPromotionsConfirm.ts:76`, `not-found.tsx:23` |
+| `text-primary-text` | `components/SuperadminPlansPromotionsCampaignList.tsx:170`, `components/SuperadminPlansPromotionsEmptyState.tsx:17`, `components/SuperadminPlansPromotionsKpiGrid.tsx:63`, `components/SuperadminPlansPromotionsKpiGrid.tsx:64`, `components/SuperadminPlansPromotionsKpiGrid.tsx:70`, `components/SuperadminPlansPromotionsPageClient.tsx:75` (+1 more) |
+| `text-secondary` | `components/SuperadminPlansPromotionsErrorFallback.tsx:30`, `hooks/useSuperadminPlansPromotionsConfirm.ts:64`, `not-found.tsx:21` |
+| `text-success-text` | `components/SuperadminPlansPromotionsCampaignList.tsx:57`, `components/SuperadminPlansPromotionsCampaignList.tsx:124`, `components/SuperadminPlansPromotionsCampaignList.tsx:131`, `components/SuperadminPlansPromotionsCampaignList.tsx:158`, `components/SuperadminPlansPromotionsCampaignList.tsx:183`, `components/SuperadminPlansPromotionsCreateModal.tsx:62` (+6 more) |
+| `text-text-primary` | `components/SuperadminPlansPromotionsCampaignList.tsx:60`, `components/SuperadminPlansPromotionsCampaignList.tsx:72`, `components/SuperadminPlansPromotionsCampaignList.tsx:84`, `components/SuperadminPlansPromotionsCampaignList.tsx:128`, `components/SuperadminPlansPromotionsCampaignList.tsx:136`, `components/SuperadminPlansPromotionsCampaignList.tsx:143` (+24 more) |
+| `text-text-secondary` | `components/SuperadminPlansPromotionsCampaignList.tsx:64`, `components/SuperadminPlansPromotionsCampaignList.tsx:72`, `components/SuperadminPlansPromotionsCampaignList.tsx:84`, `components/SuperadminPlansPromotionsCampaignList.tsx:103`, `components/SuperadminPlansPromotionsCampaignList.tsx:129`, `components/SuperadminPlansPromotionsCampaignList.tsx:145` (+17 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

@@ -1,11 +1,26 @@
-'use client';
 // RESPONSIBILITY: Query hook hydrating registered library tenants for billing_invoices creation modal.
-// DATA FLOW: superadmin_billing_invoices.api.ts -> useSuperadminBillingInvoiceLibraries.ts -> SuperadminBillingCreateInvoiceModal.tsx
+// DATA FLOW: superadmin_billing_invoices.api.ts -> useSuperadminBillingInvoiceLibraries.ts -> CreateInvoiceModal
+'use client';
+
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { getCurrentUser } from '@/lib/auth';
 import { fetchBillingInvoiceLibraries } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
-import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
+import {
+  SUPERADMIN_BILLING_INVOICES_QUERY_KEYS,
+  type BillingInvoicesQueryScope,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
 import type { LibraryTenantOption } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
+import { unwrapBillingInvoicesArray } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesEnvelope';
+
+function readSessionScope(): BillingInvoicesQueryScope {
+  const user = getCurrentUser('superadmin');
+  return {
+    userId: typeof user?.userId === 'string' ? user.userId : typeof user?.id === 'string' ? user.id : undefined,
+    tenantId: typeof user?.tenantId === 'string' ? user.tenantId : undefined,
+    branchId: typeof user?.branchId === 'string' ? user.branchId : null,
+  };
+}
 
 function mapLibraryTenantOption(raw: unknown): LibraryTenantOption | null {
   const rec = (raw ?? {}) as Record<string, unknown>;
@@ -30,17 +45,17 @@ function mapLibraryTenantOption(raw: unknown): LibraryTenantOption | null {
   };
 }
 
-/** Fetches registered library tenants from the billing-invoices backend lookup endpoint. */
 export function useSuperadminBillingInvoiceLibraries(enabled: boolean) {
+  const scope = useMemo(() => readSessionScope(), []);
   const query = useQuery({
-    queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.libraries(),
+    queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.scopedLibraries(scope),
     enabled,
     queryFn: async (): Promise<LibraryTenantOption[]> => {
       const res = await fetchBillingInvoiceLibraries();
       if (!res.success) {
         throw new Error(res.message || 'Failed to load library tenants');
       }
-      const items = extractSuperadminArray(res) ?? [];
+      const items = unwrapBillingInvoicesArray(res) ?? [];
       return items.map(mapLibraryTenantOption).filter((x): x is LibraryTenantOption => x !== null);
     },
   });

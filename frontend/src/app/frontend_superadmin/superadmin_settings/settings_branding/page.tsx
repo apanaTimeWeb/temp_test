@@ -21,7 +21,7 @@ export default async function SuperadminSystemBrandingRoutePage({ searchParams }
   const tCopy = await getTranslations("SUPERADMIN_SYSTEM");
   return (
     <div className="min-w-0" data-feature-module="superadmin_settings" data-feature-route="settings_branding">
-      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
         <SuperadminSettingsBrandingScreen id={id} />
       </Suspense>
     </div>

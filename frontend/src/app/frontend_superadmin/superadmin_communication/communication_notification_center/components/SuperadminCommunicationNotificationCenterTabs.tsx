@@ -3,6 +3,7 @@
 // FLOW: User tab click -> state/useSuperadminCommunicationNotificationCenterStore -> active view.
 
 import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   BellRing,
   FileText,
@@ -28,6 +29,7 @@ interface TabItem {
 }
 
 export function SuperadminCommunicationNotificationCenterTabs() {
+  const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
   const { activeTab, setActiveTab } = useSuperadminCommunicationNotificationCenterStore();
   const { data: notifications } = useSuperadminNotificationsQuery();
   const { data: templates } = useSuperadminTemplatesQuery();
@@ -64,28 +66,28 @@ export function SuperadminCommunicationNotificationCenterTabs() {
   const failedCount = notifications?.filter((n) => n.status === 'FAILED' || n.status === 'BOUNCED').length ?? 0;
 
   const tabs: TabItem[] = [
-    { id: 'overview', label: 'Notification Cockpit', icon: BellRing },
+    { id: 'overview', label: t('TAB_OVERVIEW'), icon: BellRing },
     {
       id: 'templates',
-      label: 'Multi-Channel Templates',
+      label: t('TAB_TEMPLATES'),
       icon: FileText,
       badge: templates?.length ? String(templates.length) : undefined,
     },
     {
       id: 'logs',
-      label: 'Delivery Audit Logs',
+      label: t('TAB_LOGS'),
       icon: History,
-      badge: failedCount > 0 ? `${failedCount} Failed` : undefined,
+      badge: failedCount > 0 ? t('TAB_FAILED_BADGE', { count: failedCount }) : undefined,
       badgeClass: 'bg-danger-bg text-danger-text border border-border',
     },
-    { id: 'usage', label: 'Usage Analytics', icon: BarChart3 },
-    { id: 'wallet', label: 'Prepaid WhatsApp Wallet', icon: Wallet, badge: 'Escrow' },
+    { id: 'usage', label: t('TAB_USAGE'), icon: BarChart3 },
+    { id: 'wallet', label: t('TAB_WALLET'), icon: Wallet, badge: t('TAB_ESCROW_BADGE') },
   ];
 
   return (
     <div className="w-full overflow-x-auto pb-1">
       <nav
-        aria-label="Notification Center Views"
+        aria-label={t('TABS_ARIA')}
         className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-card border border-border shadow-card min-w-max"
       >
         {tabs.map((tab) => {
@@ -104,7 +106,7 @@ export function SuperadminCommunicationNotificationCenterTabs() {
               }`}
               data-testid={`notif-tab-${tab.id}`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-on-primary' : 'text-text-secondary'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-on-primary' : 'text-text-secondary'}`} aria-hidden="true" />
               <span>{tab.label}</span>
               {tab.badge && (
                 <span

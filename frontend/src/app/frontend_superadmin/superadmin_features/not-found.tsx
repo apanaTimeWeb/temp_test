@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SlidersHorizontal, ArrowLeft } from 'lucide-react';
-import { SUPERADMIN_FEATURES_URL_CONFIG } from '@/app/frontend_superadmin/superadmin_features/features_overview/config/superadmin_features_overview.url_config';
+import { SUPERADMIN_FEATURES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_features/features_overview/config/superadmin_features_overview.url_config';
 
 export default function SuperadminFeaturesRootNotFound() {
   return (
@@ -17,7 +17,7 @@ export default function SuperadminFeaturesRootNotFound() {
       <div>
         <Link
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-          href={SUPERADMIN_FEATURES_URL_CONFIG.PAGE_ROUTE}
+          href={SUPERADMIN_FEATURES_OVERVIEW_ROUTES.PAGE_ROUTE}
         >
           <ArrowLeft size={16} />
           <span>Back to Features Overview</span>

@@ -1,10 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+// RESPONSIBILITY: TanStack Query server-state hook for security_overview posture, 300ms debounced threat filtering, threat scan, and CSV export.
+// FLOW: SuperadminSecurityOverviewPageClient -> useSuperadminSecurityOverview -> superadmin_security_overview.api.ts
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { fetchSecurityOverview } from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.api';
+import { SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.query_keys';
 import { SecurityOverviewPostureSchema } from '@/app/frontend_superadmin/superadmin_security/security_overview/schemas/SuperadminSecurityOverviewPolicySchema';
+import { extractSecurityOverviewObject } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewEnvelope';
+import { buildThreatEventsCsv } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewExport';
+import { readSecurityOverviewCacheScope } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewScope';
 import type { ThreatEvent } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewThreatEventsTable';
 
 export interface SecurityOverviewPayload {
@@ -16,102 +23,76 @@ export interface SecurityOverviewPayload {
   threatEvents?: ThreatEvent[];
 }
 
-/**
- * Owns live security overview loading, Zod validation, threat event filtering/pagination state,
- * threat scan execution, refresh, and CSV audit export.
- */
+async function fetchValidatedPosture(): Promise<SecurityOverviewPayload> {
+  const res = await fetchSecurityOverview();
+  if (res && typeof res === 'object' && 'success' in res && !res.success) {
+    throw new Error(res.message || 'Failed to load security overview');
+  }
+  const parsed = SecurityOverviewPostureSchema.safeParse(extractSecurityOverviewObject(res));
+  if (!parsed.success) {
+    throw new Error('Invalid security overview response payload');
+  }
+  return parsed.data;
+}
+
 export function useSuperadminSecurityOverview() {
-  const [loading, setLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const cacheScope = useMemo(() => readSecurityOverviewCacheScope(), []);
+  const postureKey = useMemo(
+    () => SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.scopedPosture(cacheScope),
+    [cacheScope],
+  );
+
   const [isScanning, setIsScanning] = useState(false);
   const [threatSearch, setThreatSearch] = useState('');
+  const [debouncedThreatSearch, setDebouncedThreatSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<string>('All');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
-  const [remoteOverview, setRemoteOverview] = useState<SecurityOverviewPayload | null>(null);
-
-  const loadOverview = useCallback(async (background = false, signal?: { active: boolean }) => {
-    if (background) {
-      setIsRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-    setErrorMessage(null);
-    try {
-      const res = await fetchSecurityOverview();
-      if (res && typeof res === 'object' && 'success' in res && !res.success) {
-        throw new Error(res.message || 'Failed to load security overview');
-      }
-      const payloadObj = extractSuperadminObject(res);
-      const parsed = SecurityOverviewPostureSchema.safeParse(payloadObj);
-      if (!parsed.success) {
-        throw new Error('Invalid security overview response payload');
-      }
-      if (!signal || signal.active) {
-        setRemoteOverview(parsed.data);
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to load security overview';
-      if (!signal || signal.active) setErrorMessage(msg);
-      toast.error(msg, { id: 'superadmin:security_overview:load-error' });
-    } finally {
-      if (!signal || signal.active) {
-        setLoading(false);
-        setIsRefreshing(false);
-      }
-    }
-  }, []);
 
   useEffect(() => {
-    const signal = { active: true };
-    void loadOverview(false, signal);
-    return () => {
-      signal.active = false;
-    };
-  }, [loadOverview]);
+    const timer = setTimeout(() => setDebouncedThreatSearch(threatSearch.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [threatSearch]);
+
+  const overviewQuery = useQuery({
+    queryKey: postureKey,
+    queryFn: fetchValidatedPosture,
+  });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') === 'sensitive-actions') {
-      const el = document.getElementById('threat-events-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('threat-events-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
 
   const refetch = useCallback(() => {
-    void loadOverview(true);
-  }, [loadOverview]);
+    void overviewQuery.refetch();
+  }, [overviewQuery]);
 
+  const remoteOverview = overviewQuery.data ?? null;
   const threatEvents: ThreatEvent[] = remoteOverview?.threatEvents ?? [];
 
   const handleRunThreatScan = useCallback(async () => {
     setIsScanning(true);
     toast.message('Initiating security threat scan across all clusters...', { id: 'threat-scan' });
     try {
-      const res = await fetchSecurityOverview();
-      if (res && typeof res === 'object' && 'success' in res && !res.success) {
-        throw new Error(res.message || 'Security threat scan failed');
-      }
-      const payloadObj = extractSuperadminObject(res);
-      const parsed = SecurityOverviewPostureSchema.safeParse(payloadObj);
-      if (!parsed.success) {
-        throw new Error('Invalid security overview response payload');
-      }
-      setRemoteOverview(parsed.data);
-      const count = parsed.data.activeThreatsCount ?? parsed.data.threatEvents.length ?? 0;
+      const data = await fetchValidatedPosture();
+      queryClient.setQueryData(postureKey, data);
+      const count = data.activeThreatsCount ?? data.threatEvents?.length ?? 0;
       toast.success(`Security scan completed: ${count} active threat(s) detected`, {
         id: 'superadmin:security_overview:threat-scan-complete',
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Security threat scan failed', {
+      toast.error('Security threat scan failed', {
         id: 'superadmin:security_overview:threat-scan-error',
       });
     } finally {
       setIsScanning(false);
     }
-  }, []);
+  }, [postureKey, queryClient]);
 
   const handleExportSecurityAudit = useCallback(() => {
     if (threatEvents.length === 0) {
@@ -120,16 +101,7 @@ export function useSuperadminSecurityOverview() {
       });
       return;
     }
-    const esc = (v: unknown) => {
-      const s = String(v ?? '');
-      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
-    };
-    const csvContent =
-      'EventID,Timestamp,Event,Severity,OriginIP,Target,Status\n' +
-      threatEvents
-        .map((e) => [e.id, e.timestamp, e.event, e.severity, e.originIp, e.targetUser, e.status].map(esc).join(','))
-        .join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([buildThreatEventsCsv(threatEvents)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -141,14 +113,22 @@ export function useSuperadminSecurityOverview() {
     });
   }, [threatEvents]);
 
+  const errorMessage =
+    overviewQuery.error instanceof Error
+      ? overviewQuery.error.message
+      : overviewQuery.error
+        ? 'Failed to load security overview'
+        : null;
+
   return {
-    loading,
-    isRefreshing,
+    loading: overviewQuery.isLoading,
+    isRefreshing: overviewQuery.isFetching && !overviewQuery.isLoading,
     errorMessage,
     remoteOverview,
     threatEvents,
     isScanning,
     threatSearch,
+    debouncedThreatSearch,
     setThreatSearch,
     severityFilter,
     setSeverityFilter,

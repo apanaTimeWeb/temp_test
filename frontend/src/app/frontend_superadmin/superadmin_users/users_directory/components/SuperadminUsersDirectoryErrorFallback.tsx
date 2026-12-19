@@ -28,12 +28,12 @@ export default function SuperadminUsersDirectoryErrorFallback({ onRetry }: Super
       </div>
       <div>
         <h2 className="text-xl font-bold text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">{message}</p>
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">{message}</p>
       </div>
       <div>
         <button
           type="button"
-          className="sa-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all active:scale-95 cursor-pointer"
+          className="sa-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
           onClick={onRetry}
           data-testid="superadmin-users-users-directory-error-retry"
         >

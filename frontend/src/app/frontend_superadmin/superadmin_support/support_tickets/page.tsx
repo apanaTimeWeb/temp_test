@@ -21,7 +21,7 @@ export default async function SuperadminSupportTicketsOverviewRoutePage({ search
   const tCopy = await getTranslations("SUPERADMIN_SUPPORT_TICKETS");
   return (
     <div className="min-w-0" data-feature-module="superadmin_support" data-feature-route="support_tickets">
-      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
         <SuperadminSupportTicketsOverviewScreen id={id} />
       </Suspense>
     </div>

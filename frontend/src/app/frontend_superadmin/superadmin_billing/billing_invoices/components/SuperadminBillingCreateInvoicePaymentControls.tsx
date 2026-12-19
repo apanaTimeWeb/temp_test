@@ -1,58 +1,50 @@
 'use client';
 
-interface Props {
-  method: string;
-  setMethod: (v: string) => void;
-  status: 'Paid' | 'Pending' | 'Overdue';
-  setStatus: (v: 'Paid' | 'Pending' | 'Overdue') => void;
-  billingCycle: 'Monthly' | 'Annual';
-  setBillingCycle: (v: 'Monthly' | 'Annual') => void;
+// RESPONSIBILITY: Payment method, invoice status, and billing cadence selects bound to RHF register.
+import { useTranslations } from 'next-intl';
+import type { UseFormRegister } from 'react-hook-form';
+import type { SuperadminCreateInvoiceFormValues } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/schemas/superadmin_billing_invoices.schema';
+
+interface SuperadminBillingCreateInvoicePaymentControlsProps {
+  register: UseFormRegister<SuperadminCreateInvoiceFormValues>;
 }
 
 export default function SuperadminBillingCreateInvoicePaymentControls({
-  method,
-  setMethod,
-  status,
-  setStatus,
-  billingCycle,
-  setBillingCycle,
-}: Props) {
+  register,
+}: SuperadminBillingCreateInvoicePaymentControlsProps) {
+  const tCopy = useTranslations('SUPERADMIN_BILLING');
+  const selectClass = 'w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary cursor-pointer focus:outline-none focus:ring-2 focus:ring-focus-ring';
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div>
-        <label className="block font-semibold text-secondary mb-1">Payment Method</label>
-        <select
-          value={method}
-          onChange={(e) => setMethod(e.target.value)}
-          className="w-full rounded-xl border border-border bg-input px-3 py-2 text-primary cursor-pointer"
-        >
-          <option value="UPI">UPI (GooglePay / PhonePe)</option>
-          <option value="Card">Credit / Debit Card</option>
-          <option value="NetBanking">Net Banking</option>
-          <option value="Bank Transfer">Direct NEFT/RTGS</option>
+        <label htmlFor="create-invoice-method" className="block font-semibold text-text-secondary mb-1">
+          {tCopy('INVOICES.METHOD_LABEL')}
+        </label>
+        <select id="create-invoice-method" {...register('method')} className={selectClass}>
+          <option value="UPI" className="bg-popover text-text-primary">{tCopy('INVOICES.METHOD_UPI')}</option>
+          <option value="Card" className="bg-popover text-text-primary">{tCopy('INVOICES.METHOD_CARD')}</option>
+          <option value="NetBanking" className="bg-popover text-text-primary">{tCopy('INVOICES.METHOD_NETBANKING')}</option>
+          <option value="Bank Transfer" className="bg-popover text-text-primary">{tCopy('INVOICES.METHOD_BANK')}</option>
         </select>
       </div>
       <div>
-        <label className="block font-semibold text-secondary mb-1">Invoice Status</label>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value as 'Paid' | 'Pending' | 'Overdue')}
-          className="w-full rounded-xl border border-border bg-input px-3 py-2 text-primary cursor-pointer"
-        >
-          <option value="Paid">Paid</option>
-          <option value="Pending">Pending Verification</option>
-          <option value="Overdue">Overdue</option>
+        <label htmlFor="create-invoice-status" className="block font-semibold text-text-secondary mb-1">
+          {tCopy('INVOICES.STATUS_LABEL')}
+        </label>
+        <select id="create-invoice-status" {...register('status')} className={selectClass}>
+          <option value="Paid" className="bg-popover text-text-primary">{tCopy('COPY.PAID')}</option>
+          <option value="Pending" className="bg-popover text-text-primary">{tCopy('INVOICES.STATUS_PENDING_VERIFY')}</option>
+          <option value="Overdue" className="bg-popover text-text-primary">{tCopy('COPY.OVERDUE')}</option>
         </select>
       </div>
       <div>
-        <label className="block font-semibold text-secondary mb-1">Billing Cadence</label>
-        <select
-          value={billingCycle}
-          onChange={(e) => setBillingCycle(e.target.value as 'Monthly' | 'Annual')}
-          className="w-full rounded-xl border border-border bg-input px-3 py-2 text-primary cursor-pointer"
-        >
-          <option value="Monthly">Monthly</option>
-          <option value="Annual">Annual Pre-paid</option>
+        <label htmlFor="create-invoice-cycle" className="block font-semibold text-text-secondary mb-1">
+          {tCopy('INVOICES.CYCLE_LABEL')}
+        </label>
+        <select id="create-invoice-cycle" {...register('billingCycle')} className={selectClass}>
+          <option value="Monthly" className="bg-popover text-text-primary">{tCopy('INVOICES.CYCLE_MONTHLY')}</option>
+          <option value="Annual" className="bg-popover text-text-primary">{tCopy('INVOICES.CYCLE_ANNUAL')}</option>
         </select>
       </div>
     </div>

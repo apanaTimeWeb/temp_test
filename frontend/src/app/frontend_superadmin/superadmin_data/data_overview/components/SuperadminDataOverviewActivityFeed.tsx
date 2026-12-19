@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { History, CheckCircle2, Clock, RotateCcw, ArrowDownToLine, ArrowUpFromLine, Archive } from 'lucide-react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminDataOverviewPagination from '@/app/frontend_superadmin/superadmin_data/data_overview/components/SuperadminDataOverviewPagination';
 import type { DataOverviewActivityFilter } from '@/app/frontend_superadmin/superadmin_data/data_overview/state/useSuperadminDataOverviewStore';
 import type { SuperadminDataOverviewActivityItem } from '@/app/frontend_superadmin/superadmin_data/data_overview/types/superadmin_data_overview.types';
 import {
@@ -43,17 +43,17 @@ export function SuperadminDataOverviewActivityFeed({
   const getIconForType = (type: string) => {
     switch (type) {
       case 'BACKUP':
-        return <Clock size={14} className="text-purple-text" />;
+        return <Clock size={14} className="text-purple-text" aria-hidden="true" />;
       case 'RESTORE':
-        return <RotateCcw size={14} className="text-success-text" />;
+        return <RotateCcw size={14} className="text-success-text" aria-hidden="true" />;
       case 'EXPORT':
-        return <ArrowUpFromLine size={14} className="text-info-text" />;
+        return <ArrowUpFromLine size={14} className="text-info-text" aria-hidden="true" />;
       case 'IMPORT':
-        return <ArrowDownToLine size={14} className="text-primary-text" />;
+        return <ArrowDownToLine size={14} className="text-primary-text" aria-hidden="true" />;
       case 'ARCHIVE':
-        return <Archive size={14} className="text-warning-text" />;
+        return <Archive size={14} className="text-warning-text" aria-hidden="true" />;
       default:
-        return <History size={14} className="text-text-secondary" />;
+        return <History size={14} className="text-text-secondary" aria-hidden="true" />;
     }
   };
 
@@ -62,7 +62,7 @@ export function SuperadminDataOverviewActivityFeed({
       {/* ── Feed Header & Filter Bar ── */}
       <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <History size={18} className="text-purple-text" />
+          <History size={18} className="text-purple-text" aria-hidden="true" />
           <h3 className="text-sm font-bold text-text-primary">Recent Disaster Recovery Operations</h3>
         </div>
 
@@ -99,11 +99,11 @@ export function SuperadminDataOverviewActivityFeed({
             <table className="w-full text-left border-collapse text-xs">
               <thead className="whitespace-nowrap">
                 <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-semibold">
-                  <th className="py-3 px-4">Event & Scope</th>
-                  <th className="py-3 px-4">Target Tenant</th>
-                  <th className="py-3 px-4">Timestamp</th>
-                  <th className="py-3 px-4">Duration</th>
-                  <th className="py-3 px-4 text-right">Verification Status</th>
+                  <th scope="col" className="py-3 px-4">Event & Scope</th>
+                  <th scope="col" className="py-3 px-4">Target Tenant</th>
+                  <th scope="col" className="py-3 px-4">Timestamp</th>
+                  <th scope="col" className="py-3 px-4">Duration</th>
+                  <th scope="col" className="py-3 px-4 text-right">Verification Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -134,7 +134,7 @@ export function SuperadminDataOverviewActivityFeed({
                       </td>
                       <td className="py-3 px-4 text-right">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${badge.bg} ${badge.text}`}>
-                          <CheckCircle2 size={11} />
+                          <CheckCircle2 size={11} aria-hidden="true" />
                           {badge.label}
                         </span>
                       </td>
@@ -144,7 +144,7 @@ export function SuperadminDataOverviewActivityFeed({
               </tbody>
             </table>
           </div>
-          <SuperadminTablePagination
+          <SuperadminDataOverviewPagination
             page={page}
             pageSize={pageSize}
             totalItems={activities.length}

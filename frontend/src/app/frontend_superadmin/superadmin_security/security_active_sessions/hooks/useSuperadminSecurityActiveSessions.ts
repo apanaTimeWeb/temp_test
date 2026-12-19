@@ -1,7 +1,10 @@
 'use client';
 
-// DATA FLOW: fetchActiveSessions / revokeActiveSession / revokeAllActiveSessions -> useSuperadminSecurityActiveSessions -> PageClient & OperationsPanels.
-import { useCallback, useEffect, useState } from 'react';
+// RESPONSIBILITY: TanStack Query server-state hook for security_active_sessions (300ms search debounce, scoped cache, intent-scoped idempotent revocations).
+// FLOW: fetchActiveSessions / revokeActiveSession / revokeAllActiveSessions -> useSuperadminSecurityActiveSessions -> PageClient & OperationsPanels.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
@@ -10,62 +13,31 @@ import {
   revokeActiveSession,
   revokeAllActiveSessions,
 } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.api';
+import { SUPERADMIN_SECURITY_ACTIVE_SESSIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.query_keys';
 import { useSuperadminSecurityActiveSessionsConfirm } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/hooks/useSuperadminSecurityActiveSessionsConfirm';
-import type {
-  ActiveSessionRecordDto,
-  ActiveSessionsPaginationMetaDto,
-  ActiveSessionsScopeCountsDto,
-} from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/schemas/SuperadminSecurityActiveSessionsPolicySchema';
-import type { SuperadminSecuritySession } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/types/SuperadminSecurityActiveSessionsOperationsPanelsComponentTypes';
+import { deriveActiveSessionsView } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/utils/SuperadminSecurityActiveSessionsMapper';
+import { readActiveSessionsCacheScope } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/utils/SuperadminSecurityActiveSessionsScope';
 
 export type SuperadminSessionScope = 'all' | 'superadmin' | 'library_admin';
 
 const DEFAULT_PAGE_LIMIT = 20;
 
-function mapSessionRecord(rec: ActiveSessionRecordDto): SuperadminSecuritySession {
-  return {
-    id: rec.sessionId,
-    user: rec.user?.trim() || rec.actorId || 'Unknown',
-    ip: rec.ipAddress || '0.0.0.0',
-    device: rec.userAgent || 'Unknown Device',
-    location: rec.location?.trim() || 'Unknown',
-    time: rec.createdAt || '',
-    role: rec.role,
-    status: rec.status,
-  };
-}
-
 export function useSuperadminSecurityActiveSessions() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
+  const queryClient = useQueryClient();
   const confirmAction = useSuperadminSecurityActiveSessionsConfirm();
-  const [sessions, setSessions] = useState<SuperadminSecuritySession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const cacheScope = useMemo(() => readActiveSessionsCacheScope(), []);
+  const intentKeysRef = useRef<Map<string, string>>(new Map());
+
   const [isRevoking, setIsRevoking] = useState(false);
   const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [sessionScope, setSessionScopeState] = useState<SuperadminSessionScope>('all');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [meta, setMeta] = useState<ActiveSessionsPaginationMetaDto>({
-    total: 0,
-    page: 1,
-    limit: DEFAULT_PAGE_LIMIT,
-    totalPages: 1,
-    hasNextPage: false,
-    hasPrevPage: false,
-  });
-  const [scopeCounts, setScopeCounts] = useState<ActiveSessionsScopeCountsDto>({
-    all: 0,
-    superadmin: 0,
-    libraryAdmin: 0,
-  });
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-    }, 250);
+    const timer = window.setTimeout(() => setDebouncedSearch(searchInput.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [searchInput]);
 
@@ -79,157 +51,99 @@ export function useSuperadminSecurityActiveSessions() {
     setPage(1);
   }, []);
 
-  const loadSessions = useCallback(
-    async (backgroundRefresh = false) => {
-      if (backgroundRefresh) {
-        setIsRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setErrorMessage(null);
-      try {
-        const payload = await fetchActiveSessions({
-          page,
-          limit: DEFAULT_PAGE_LIMIT,
-          scope: sessionScope,
-          search: debouncedSearch || undefined,
-        });
-
-        const normalized = payload.items
-          .filter((rec) => rec.status !== 'REVOKED')
-          .map(mapSessionRecord);
-
-        setSessions(normalized);
-
-        if (payload.meta) {
-          setMeta(payload.meta);
-        } else {
-          const total = payload.total ?? normalized.length;
-          setMeta({
-            total,
-            page,
-            limit: DEFAULT_PAGE_LIMIT,
-            totalPages: Math.max(1, Math.ceil(total / DEFAULT_PAGE_LIMIT)),
-            hasNextPage: page * DEFAULT_PAGE_LIMIT < total,
-            hasPrevPage: page > 1,
-          });
-        }
-
-        if (payload.scopeCounts) {
-          setScopeCounts(payload.scopeCounts);
-        } else {
-          const superadmin = normalized.filter((s) =>
-            `${s.role ?? ''} ${s.user}`.toLowerCase().includes('super'),
-          ).length;
-          const all = normalized.length;
-          setScopeCounts({
-            all,
-            superadmin,
-            libraryAdmin: Math.max(0, all - superadmin),
-          });
-        }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Failed to load active sessions';
-        setErrorMessage(msg);
-        toast.error(msg, { id: 'superadmin:security_active_sessions:load-error' });
-      } finally {
-        setLoading(false);
-        setIsRefreshing(false);
-      }
-    },
-    [debouncedSearch, page, sessionScope],
+  const queryFilters = useMemo(
+    () => ({ page, limit: DEFAULT_PAGE_LIMIT, scope: sessionScope, search: debouncedSearch || undefined }),
+    [page, sessionScope, debouncedSearch],
   );
 
-  useEffect(() => {
-    void loadSessions(false);
-  }, [loadSessions]);
+  const sessionsQuery = useQuery({
+    queryKey: SUPERADMIN_SECURITY_ACTIVE_SESSIONS_QUERY_KEYS.scopedList(cacheScope, queryFilters),
+    queryFn: () => fetchActiveSessions(queryFilters),
+    placeholderData: keepPreviousData,
+  });
+
+  const { sessions, meta, scopeCounts } = useMemo(
+    () => deriveActiveSessionsView(sessionsQuery.data, page, DEFAULT_PAGE_LIMIT),
+    [sessionsQuery.data, page],
+  );
+
+  const invalidateSessions = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: SUPERADMIN_SECURITY_ACTIVE_SESSIONS_QUERY_KEYS.scopedLists(cacheScope) }),
+    [cacheScope, queryClient],
+  );
+
+  const getIntentKey = (intent: string) => {
+    const existing = intentKeysRef.current.get(intent);
+    if (existing) return existing;
+    const next = createIdempotencyKey();
+    intentKeysRef.current.set(intent, next);
+    return next;
+  };
 
   const refetch = useCallback(() => {
-    void loadSessions(true);
-  }, [loadSessions]);
+    void sessionsQuery.refetch();
+  }, [sessionsQuery]);
 
   const handleForceLogout = useCallback(
     (id: string | number) => {
       const targetId = String(id);
       const target = sessions.find((s) => String(s.id) === targetId);
       const label = target ? `${target.user} (${target.ip})` : targetId;
-
-      void confirmAction(`Terminate active session for ${label}?`, {
-        confirmLabel: 'Force Logout',
-        destructive: true,
-      }).then(async (confirmed) => {
-        if (!confirmed) return;
-        setRevokingSessionId(targetId);
-        try {
-          await revokeActiveSession(targetId, createIdempotencyKey());
-          toast.success(`Session ${targetId} revoked.`, {
-            id: `superadmin:security_active_sessions:revoke-success:${targetId}`,
-          });
-          await loadSessions(true);
-        } catch (err) {
-          toast.error(
-            err instanceof Error ? err.message : tCopy('COPY.SESSION_TERMINATION_UNAVAILABLE', { id: targetId }),
-            { id: `superadmin:security_active_sessions:revoke-error:${targetId}` },
-          );
-        } finally {
-          setRevokingSessionId(null);
-        }
-      });
+      void confirmAction(`Terminate active session for ${label}?`, { confirmLabel: 'Force Logout', destructive: true }).then(
+        async (confirmed) => {
+          if (!confirmed) return;
+          const intent = `revoke:${targetId}`;
+          setRevokingSessionId(targetId);
+          try {
+            await revokeActiveSession(targetId, getIntentKey(intent));
+            intentKeysRef.current.delete(intent);
+            toast.success(`Session ${targetId} revoked.`, { id: `superadmin:security_active_sessions:revoke-success:${targetId}` });
+            await invalidateSessions();
+          } catch (err) {
+            toast.error(tCopy('COPY.SESSION_TERMINATION_UNAVAILABLE', { id: targetId }), {
+              id: `superadmin:security_active_sessions:revoke-error:${targetId}`,
+            });
+          } finally {
+            setRevokingSessionId(null);
+          }
+        },
+      );
     },
-    [confirmAction, loadSessions, sessions, tCopy],
+    [confirmAction, invalidateSessions, sessions, tCopy],
   );
 
   const handleRevokeAll = useCallback(() => {
     if (scopeCounts.all === 0) return;
-
     void confirmAction(
       `Terminate all ${scopeCounts.all} active sessions across the platform? Every signed-in administrator and staff session will require re-authentication.`,
-      {
-        confirmLabel: 'Terminate All Sessions',
-        destructive: true,
-      },
+      { confirmLabel: 'Terminate All Sessions', destructive: true },
     ).then(async (confirmed) => {
       if (!confirmed) return;
+      const intent = `revoke-all:${scopeCounts.all}`;
       setIsRevoking(true);
       try {
-        const result = await revokeAllActiveSessions(createIdempotencyKey());
-        toast.success(`Revoked ${result.revokedCount} active sessions.`, {
-          id: 'superadmin:security_active_sessions:revoke-all-success',
-        });
+        const result = await revokeAllActiveSessions(getIntentKey(intent));
+        intentKeysRef.current.delete(intent);
+        toast.success(`Revoked ${result.revokedCount} active sessions.`, { id: 'superadmin:security_active_sessions:revoke-all-success' });
         setPage(1);
-        await loadSessions(true);
+        await invalidateSessions();
       } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : 'Failed to terminate all active sessions.',
-          { id: 'superadmin:security_active_sessions:revoke-all-error' },
-        );
+        toast.error('Failed to terminate all active sessions.', {
+          id: 'superadmin:security_active_sessions:revoke-all-error',
+        });
       } finally {
         setIsRevoking(false);
       }
     });
-  }, [confirmAction, loadSessions, scopeCounts.all]);
+  }, [confirmAction, invalidateSessions, scopeCounts.all]);
+
+  const errorMessage = sessionsQuery.error instanceof Error ? sessionsQuery.error.message : sessionsQuery.error ? 'Failed to load active sessions' : null;
 
   return {
-    tCopy,
-    sessions,
-    loading,
-    isRefreshing,
-    isRevoking,
-    revokingSessionId,
-    errorMessage,
-    sessionScope,
-    setSessionScope,
-    searchQuery: searchInput,
-    setSearchQuery,
-    page,
-    setPage,
-    meta,
-    scopeCounts,
-    totalSessions: scopeCounts.all,
-    superadminCount: scopeCounts.superadmin,
-    tenantAdminCount: scopeCounts.libraryAdmin,
-    handleForceLogout,
-    handleRevokeAll,
-    refetch,
+    tCopy, sessions, loading: sessionsQuery.isLoading, isRefreshing: sessionsQuery.isFetching && !sessionsQuery.isLoading,
+    isRevoking, revokingSessionId, errorMessage, sessionScope, setSessionScope, searchQuery: searchInput,
+    setSearchQuery, page, setPage, meta, scopeCounts, totalSessions: scopeCounts.all,
+    superadminCount: scopeCounts.superadmin, tenantAdminCount: scopeCounts.libraryAdmin,
+    handleForceLogout, handleRevokeAll, refetch,
   };
 }

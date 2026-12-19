@@ -1,10 +1,9 @@
 'use client';
 /** Responsibility: Superadmin Security Policy Panels; full interactive management of Multi-Factor Authentication (MFA), SuperAdmin enforcement, and recovery codes. */
 import { useState } from 'react';
-import {
-  ShieldCheck, Smartphone, Mail, MessageSquare, Key, RefreshCw, Lock,
-} from 'lucide-react';
+import { ShieldCheck, Smartphone, Mail, MessageSquare, Key } from 'lucide-react';
 import type { SuperadminSecurityPolicyPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_mfa/types/SuperadminSecurityMfaPolicyPanelsComponentTypes';
+import SuperadminSecurityMfaRecoveryCard from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaRecoveryCard';
 import SuperadminSecurityMfaRecoveryModal from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaRecoveryModal';
 import SuperadminSecurityMfaAccountsTable from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaAccountsTable';
 
@@ -220,44 +219,12 @@ export default function SuperadminSecurityMfaPolicyPanels({
       )}
 
       {/* 3. Emergency Backup Recovery Codes */}
-      <div className="p-4 sm:p-5 border border-warning bg-surface rounded-2xl shadow-card">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text">
-              <Lock size={16} />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-text-primary">
-                Emergency Break-Glass Recovery Codes
-              </h3>
-              <p className="text-xs text-text-secondary mt-0.5">
-                Generate 10 cryptographically hashed, single-use recovery codes persisted in PostgreSQL for emergency restoration.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              disabled={regeneratingCodes}
-              onClick={onGenerateRecoveryCodes}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-semibold text-warning-text hover:opacity-90 active:scale-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
-              data-testid="superadmin-mfa-generate-codes-button"
-            >
-              <RefreshCw size={12} className={regeneratingCodes ? 'animate-spin' : ''} />
-              <span>{regeneratingCodes ? 'Regenerating...' : 'Regenerate 10 Codes'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowRecoveryModal(true)}
-              className="inline-flex items-center rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary active:scale-95 motion-safe:transition-all cursor-pointer"
-              data-testid="superadmin-mfa-view-codes-button"
-            >
-              <span>View Codes ({twoFA.recoveryCodes.length})</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <SuperadminSecurityMfaRecoveryCard
+        codeCount={twoFA.recoveryCodes.length}
+        regeneratingCodes={regeneratingCodes}
+        onGenerateRecoveryCodes={onGenerateRecoveryCodes}
+        onViewCodes={() => setShowRecoveryModal(true)}
+      />
 
       {/* 4. SuperAdmin & Privileged Accounts MFA Enrollment Table */}
       <SuperadminSecurityMfaAccountsTable
@@ -281,10 +248,10 @@ export default function SuperadminSecurityMfaPolicyPanels({
           type="button"
           disabled={saving}
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-success hover:brightness-110 px-6 py-2.5 text-xs sm:text-sm font-bold text-on-success shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-success hover:brightness-110 px-6 py-2.5 text-xs sm:text-sm font-bold text-on-success shadow-card motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
           data-testid="superadmin-mfa-save-policy-button"
         >
-          <ShieldCheck size={16} />
+          <ShieldCheck size={16} aria-hidden="true" />
           <span>{saving ? 'Saving...' : 'Save MFA Enforcement Rules'}</span>
         </button>
       </div>

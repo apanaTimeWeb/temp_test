@@ -18,7 +18,7 @@ export default function SuperadminModuleNotFound() {
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
       </div>
-      <p className="mt-2 text-xs sm:text-sm text-secondary leading-relaxed">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+      <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       <Link
         className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer mt-5"
         href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.SUPERADMIN_DASHBOARD_OVERVIEW_URLS.PAGE}

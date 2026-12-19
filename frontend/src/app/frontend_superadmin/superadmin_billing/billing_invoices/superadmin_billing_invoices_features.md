@@ -1,215 +1,126 @@
 ---
 feature: "superadmin_billing_invoices"
 owner_role: "superadmin"
-module_version: 1
-api_contract_source: "supplied-scope"
-last_verified_date: "2026-10-29"
-last_verified_commit: "commit-sha-or-host-unavailable"
+module_version: 2
+api_contract_source: "verified-api-contract"
+last_verified_date: "2026-12-19"
+last_verified_commit: "workspace-local-audit"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED"
+portability_score: "NOT_VERIFIED_HOST_RUNTIME"
 ---
 
-# billing_invoices — Feature Specification
+# superadmin_billing_invoices — Feature Map (22 Canonical Sections)
 
-## Scope and Non-Scope
-- Scope: independently refreshable Invoices & Transactions workflow at `/superadmin/superadmin_billing/billing_invoices`. It was separated from the secondary-navigation workflow in `billing_overview`.
-- Non-scope: sibling workflow implementation, host authentication/tenant enforcement, and backend behavior not proven by supplied contracts.
+## 1. Scope and Non-Scope
+- **Scope:** Independently refreshable Superadmin SaaS Tax Invoices & Billing workflow at `/superadmin/superadmin_billing/billing_invoices`. Allows Superadmins to view live platform invoices, filter by status/method/search (300ms debounced), toggle Rule 70 interactive KPI filters (`Paid`, `Overdue`, `Pending`), inspect invoice tax breakdowns (`CGST`/`SGST`/`IGST`), create sequential GST tax invoices (`INV-2026-XXXX`), issue linked credit notes (`CN-2026-*`), export formula-safe CSV / HTML-escaped Excel / print statements, and configure automated payment failure retry & grace-buffer policies.
+- **Non-scope:** Sibling billing workflows (`billing_transactions`, `billing_revenue_reports`), backend auth/tenant enforcement, and host runtime browser/E2E verification.
+- **Backend Pair (1:1 Rule 11):** `backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/`
+- **Approved External Infrastructure (≤ 7):** `@/lib/api`, `@/lib/auth`, `@/lib/logger`, `@/lib/useModalScrollLock`, `@/components/ui/combobox/SearchableCombobox`, `sonner`, `next-intl`.
 
-## Screen Inventory
-- Route page: `billing_invoices/page.tsx`; route adapter: `components/SuperadminBillingInvoicesScreen.tsx`; client screen: `components/SuperadminBillingInvoicesPageClient.tsx`.
+## 2. Screen Inventory & Component Responsibility Map
+| Screen / Section | Route / Surface | Key Components | API Endpoints | Status |
+|---|---|---|---|---|
+| Invoices Workspace | `/superadmin/superadmin_billing/billing_invoices` | `SuperadminBillingInvoicesPageClient.tsx`, `SuperadminBillingInvoicesKpiCards.tsx`, `SuperadminBillingInvoicesFilterBar.tsx`, `SuperadminBillingInvoicesSemanticTable.tsx` | `GET /api/v1/superadmin/billing/invoices` | Live |
+| Create Invoice Modal | Modal over workspace | `SuperadminBillingCreateInvoiceModal.tsx`, `useSuperadminBillingCreateInvoiceForm.ts`, `AddressSection`, `TaxSection`, `PaymentControls` | `GET /libraries`, `POST /api/v1/superadmin/billing/invoices` | Live |
+| Invoice Detail Modal | Modal over workspace | `SuperadminBillingInvoiceDetailModal.tsx` | Local row data + print/PDF/WhatsApp/email client | Live |
+| Credit Note Modal | Modal over workspace | `SuperadminBillingCreditNoteModal.tsx` | `POST /api/v1/superadmin/billing/invoices/credit-notes` | Live |
+| Payment Failure Rules Modal | Modal over workspace | `SuperadminPaymentFailureRulesModal.tsx`, `useSuperadminPaymentFailurePolicy.ts` | `GET /failure-policy`, `PUT /failure-policy` | Live |
 
-## Navigation Contract
-- Canonical route: `/superadmin/superadmin_billing/billing_invoices`. Secondary navigation points to sibling canonical routes; this route is directly refreshable.
+## 3. Navigation Contract
+- Canonical route exported strictly via `SUPERADMIN_BILLING_INVOICES_ROUTES` in `config/superadmin_billing_invoices.url_config.ts`.
+- Sibling tab links navigate to `TRANSACTIONS` and `REVENUE_REPORTS` without cross-module business imports.
 
-## API Contract
-- Status: `BLOCKED_BY_SUPPLIED_SCOPE` while the authoritative durable request/write contract is outside the supplied scope. No endpoint, field, permission, or persistence behavior is invented.
+## 4. API Contract (Verified 1:1 Backend Ownership)
+| Method | Endpoint | Backend Controller | Notes |
+|---|---|---|---|
+| `GET` | `/api/v1/superadmin/billing/invoices` | `SuperadminBillingInvoicesQueryController.list` | Supports `search`, `status`, `billingCycle`, `gateway`, `page`, `limit` (max 100) |
+| `GET` | `/api/v1/superadmin/billing/invoices/libraries` | `SuperadminBillingInvoicesQueryController.listLibraries` | Registered tenant library options for invoice creation |
+| `GET` | `/api/v1/superadmin/billing/invoices/failure-policy` | `SuperadminBillingInvoicesQueryController.getFailurePolicy` | Grace buffer & retry policy |
+| `GET` | `/api/v1/superadmin/billing/invoices/:invoiceId` | `SuperadminBillingInvoicesQueryController.detail` | Invoice detail |
+| `POST` | `/api/v1/superadmin/billing/invoices` | `SuperadminBillingInvoicesCommandController.create` | Strict Zod DTO; `Idempotency-Key: UUIDv4` |
+| `PATCH` | `/api/v1/superadmin/billing/invoices/:invoiceId` | `SuperadminBillingInvoicesCommandController.update` | Optional `expectedRevision`; `Idempotency-Key: UUIDv4` |
+| `POST` | `/api/v1/superadmin/billing/invoices/credit-notes` | `SuperadminBillingInvoicesCommandController.issueCreditNote` | `reason` max 500 chars; `Idempotency-Key: UUIDv4` |
+| `PUT` | `/api/v1/superadmin/billing/invoices/failure-policy` | `SuperadminBillingInvoicesCommandController.updateFailurePolicy` | `maxRetries` (1..10), `graceDaysBeforeSuspension` (0..60); `Idempotency-Key: UUIDv4` |
 
-### UI Data Requirements
+## 5. Query Key Registry
+- Scoped via `SUPERADMIN_BILLING_INVOICES_QUERY_KEYS`: `all`, `list`, `detail`, `scopedAll(scope)`, `scopedList(scope, filters)`, `scopedDetail(scope, id)`, `scopedLibraries(scope)`.
 
-The following inventory is derived from this module's local schemas, types, and fixtures. It records the frontend's declared data shape; it does **not** assert that a backend endpoint or durable response contract exists. No backend/OpenAPI source was supplied for this role slice.
+## 6. Mutation Inventory & Idempotency
+- `createBillingInvoice` (`POST /`): `createKeyRef` initialized per intent via `resetCreateIntent()`, reused on retry, cleared on `onSuccess`.
+- `issueCreditNote` (`POST /credit-notes`): `creditNoteKeyRef` initialized per intent via `resetCreditNoteIntent()`, reused on retry, cleared on `onSuccess`.
+- `updatePaymentFailurePolicy` (`PUT /failure-policy`): `idempKeyRef` initialized per intent via `resetSaveIntent()`, reused on retry, cleared on `onSuccess`.
+- Zero optimistic updates on financial mutations.
 
-| Field / key | Source file and line |
-|---|---|
-| `amount` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes.ts:6` |
-| `cellClass` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:33` |
-| `cellRenderer` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:34` |
-| `columnDefs` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:59` |
-| `date` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes.ts:5` |
-| `defaultColDef` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:68` |
-| `domLayout` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:69` |
-| `field` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:27` |
-| `filtered` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesEmptyStateTypes.ts:4` |
-| `flex` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:30` |
-| `getRowId` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:71` |
-| `gst` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes.ts:9` |
-| `headerHeight` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:61` |
-| `headerName` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:26` |
-| `hide` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:32` |
-| `method` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes.ts:8` |
-| `minWidth` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:29` |
-| `pagination` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:62` |
-| `paginationPageSize` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:63` |
-| `paginationPageSizeSelector` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:70` |
-| `rowClassRules` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:72` |
-| `rowData` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:58` |
-| `rowHeight` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:60` |
-| `sortable` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:31` |
-| `status` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes.ts` (invoice status only) |
-| `suppressCellFocus` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:66` |
-| `suppressPaginationPanel` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:67` |
-| `tenant` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes.ts:4` |
-| `theme` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:65` |
-| `valueFormatter` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:36` |
-| `valueGetter` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:35` |
-| `width` | `superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesSemanticTableTypes.ts:28` |
+## 7. Permissions & Role Rules
+- Guards: `SuperadminJwtAuthGuard`, `SuperadminRolesGuard` (`SUPERADMIN`, `PLATFORM_ADMIN`). Server enforces RBAC independently.
 
-## Query Key Registry
-- No new query key is introduced by this route split; retain only verified resource keys in the local copied source.
+## 8. State Ownership
+- Server state: TanStack Query v5 (`isPending`, session-scoped query keys).
+- Local transient state: React state inside `PageClient` and modal form hooks.
+- Zero API response caching in Zustand or Context.
 
-## Mutation Inventory
-- Existing preview-only or unavailable mutation messaging is preserved. No durable mutation is enabled by route decomposition.
+## 9. Offline & Reconnect Behavior
+- Errors display inline banner with Retry button and deduplicated toast IDs (`superadmin:billing_invoices:*`).
 
-## Permissions and Role Rules
-- Owner role: Superadmin. Server authorization remains a host/backend responsibility.
+## 10. Security & PII Rules
+- Formula-safe CSV neutralization (`=`, `+`, `-`, `@`, `\t`, `\r` prefixed with `'`).
+- HTML escaping in Excel `.xls` and print window statements (`popup.opener = null`, `noopener,noreferrer`).
+- Zero `console.log`, zero secrets, zero raw `fetch`/`axios`.
 
-## State Ownership
-- State and helpers are copied into this leaf; no runtime import from a sibling leaf is permitted.
+## 11. Accessibility Requirements
+- All 4 modals use `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `useSuperadminBillingInvoicesModalA11y` (`Tab`/`Shift+Tab` focus trap, focus restoration, `Escape` dismissal, dirty `beforeunload` warning), `z-30` stacking (below `z-40` popovers), and `bg-overlay` surface.
+- Explicit `htmlFor`/`id` bindings across create-invoice, credit-note, and failure-policy forms.
+- Interactive KPI cards use semantic `<button aria-pressed>` and `<progress>` bars.
+- Browser axe-core / 200% zoom / 7-viewport visual audit: `DEFERRED_TO_HOST_RUNTIME`.
 
-## Offline and Reconnect Behavior
-- No new offline persistence, retry, or background write behavior is introduced.
+## 12. Background Tasks
+- None on client; auto-invoice backend job triggered through explicit user modal flow.
 
-## Security and PII Rules
-- Preserve source masking and security notices. Do not claim local preview data is live server data.
+## 13. Feature Flags
+- None required by supplied scope.
 
-## Accessibility Requirements
-- Preserve source semantics, keyboard behavior, status messaging, focus handling, and reduced-motion utilities; host browser verification remains pending.
+## 14. Cache Invalidation
+- Successful invoice create / credit note mutations invalidate `scopedAll(scope)`.
+- Successful failure policy update invalidates `[...scopedAll(scope), 'failure-policy']`.
 
-## Background Tasks
-- None introduced.
+## 15. Async States & Error Boundaries
+- Route boundaries: `loading.tsx`, `error.tsx`, `not-found.tsx`.
+- Section boundaries: `SuperadminBillingInvoicesSectionBoundary` wraps KPI cards and semantic table.
 
-## Feature Flags
-- No new feature flag inferred.
+## 16. Formatting & Localization
+- Currency formatted via module-local `FormatCurrency()` using active `next-intl` `useLocale()`.
+- Legacy locale filenames `superadmin_billing_overview_{en,hi}.json` retained because `ConfirmHookContract.test.tsx` imports them directly.
+- All 122 `SUPERADMIN_BILLING.INVOICES.*` EN/HI keys synced into both local `locales/` and `src/lib/locales/superadmin_merged_{en,hi}.json` (verified by `repo-contracts-parity.test.ts`).
 
-## Cache Invalidation
-- No cache invalidation behavior added without an existing verified mutation contract.
+## 17. Data Table & Interactive Controls
+- `SuperadminBillingInvoicesSemanticTable` with sorting, pagination, `displayValue()` fallback, filtered/unfiltered `EmptyState`, and stable row keys.
+- `FilterBar` with search (300ms debounced in `PageClient`), status filter, method filter, reset button, CSV/Excel/Print exports.
 
-## Migration and Rollback
-- Keep `billing_overview` as a legacy-compatible entry; workflow tabs now navigate to the canonical child route. Rollback by restoring the pre-split parent page client and removing this child route.
+## 18. Form Validation & DTO Parity
+- `CreateInvoiceModal` and `CreditNoteModal` use React Hook Form v7 + `zodResolver` (`SUPERADMIN_CREATE_INVOICE_FORM_SCHEMA`, `SUPERADMIN_CREDIT_NOTE_SCHEMA`) with clickable submit, first-invalid auto-scroll/focus, `NaN`-safe `setValueAs`, and dirty-close confirmation (`useSuperadminBillingInvoicesConfirm` + `beforeunload`).
+- `PaymentFailureRulesModal` validates bounds via `SUPERADMIN_FAILURE_POLICY_SCHEMA` with dirty-close confirmation (`useSuperadminBillingInvoicesConfirm` + `beforeunload`).
+- `legalName` `maxLength={120}`, `phone` `maxLength={30}` aligned to `SuperadminBillingInvoicesCreateRequestSchema`; Credit Note notes combined within backend `500`-character `reason` limit.
 
-## Test Coverage Map (source inventory; not execution evidence)
+## 19. Migration & Rollback
+- Atomic source edits restricted to `superadmin_billing/billing_invoices/`; rollback via git checkout of submodule directory.
 
-| Test file | Verification status |
-| --- | --- |
-| `tests/SuperadminBillingInvoicesAsyncStateContract.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesCanonicalWorkflowRouteContract.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesConfirmHookContract.test.tsx` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesCurrencySubunitContract.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesDisplayValue.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesLegacyDetailRouteContract.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesMockScenarioCatalog.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesPreviewOnlyApiContract.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesQueryKeys.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesRouteContract.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminBillingInvoicesScaleFixtureTiers.test.ts` | Source present; execution not asserted |
-| `tests/SuperadminCanonicalMockScenarioHarness.test.tsx` | Source present; execution not asserted |
-| `tests/harness/SuperadminBillingInvoicesHarness.tsx` | Source present; execution not asserted |
-| `tests/harness/bootstrap.ts` | Source present; execution not asserted |
+## 20. Standalone Run, Mock & Test Harness
+- Harness: `tests/harness/SuperadminBillingInvoicesHarness.tsx` + `tests/harness/bootstrap.ts`.
+- Scenarios: `mocks/scenarios/superadmin_billing_invoices.scenarios.ts`.
+- Tests: 16 test files including `SuperadminBillingInvoicesAuditRegressions.test.ts`.
 
+## 21. Known Contract Gaps & Deferred Items
+- **Legacy locale filenames:** `superadmin_billing_overview_{en,hi}.json` kept for existing `ConfirmHookContract.test.tsx` import compatibility.
+- **Payment failure conditions prose:** The 9 static policy condition summary cards inside `PaymentFailureRulesModal` remain English reference text (all modal chrome, headers, inputs, and buttons are EN/HI localized).
+- **Host/browser runtime checks:** Live 401/403 E2E, Playwright, axe-core, 7-viewport screenshots, 200% zoom, and cookie/CSRF transport checks are `DEFERRED_TO_HOST_RUNTIME`.
 
-Host test execution and browser coverage remain `DEFERRED_TO_HOST_RUNTIME` unless accompanied by actual runner output.
-## Architecture Exceptions
-- Runtime dependencies are copied locally under Strict WET; no cross-leaf imports are introduced.
-
-### Submodule size review (2026-10-30)
-
-This leaf has 57 total files, including 48 source files. The count includes the mandatory documentation trio, locale catalogs, host contract stubs, tests/harness, fixtures/scenarios and leaf-owned UI components. The Scope and Non-Scope section defines one named capability for this leaf; no independent second/third workflow or cross-feature business ownership was identified in the source inventory. The canonical sizing rule explicitly says a cohesive workflow is not penalized solely by file count, so no split or feature deletion is justified by count alone.
-
-## Known Contract Gaps
-- Backend aggregate, permissions, and durable mutation contracts remain blocked unless explicitly evidenced in inherited source.
-
-## Rule Compliance Checklist
-- [x] Own route, direct refresh, local boundaries, local tests and mocks.
-- [x] Secondary navigation links to canonical route per workflow.
-- [x] No invented API contracts.
-- [ ] Host build, browser, and backend contract verification: deferred.
-- [ ] Rule 0A.2: Autonomous leaf is at the canonical one-level depth under its domain container
-- [ ] Rule 1: Production components, hooks, API services, stores, schemas and utilities stay within their hard line ceilings
-- [ ] Rule 2: No cross-role business import is present
-- [ ] Rule 3: Every owned source filename follows the role/submodule prefix convention
-- [ ] Rule 4: JSX uses documented semantic theme tokens and contains no hardcoded color values
-- [ ] Rule 5: TanStack Query owns server state and the module-scoped Zustand store owns UI state where applicable
-- [ ] Rule 6: Reusable side-effect and stateful logic is extracted into leaf-local hooks
-- [ ] Rule 7: Domain types are owned by the canonical types/schemas folders
-- [ ] Rule 8: Next.js server/client boundaries and use-client directives are valid
-- [ ] Rule 9: Loading, error and not-found route states are implemented and non-generic
-- [ ] Rule 11: All owned routes and API endpoints are represented by the leaf URL config
-- [ ] Rule 13: Feature documentation reflects the actual source and makes no unsupported backend claims
-- [ ] Rule 14: User-facing strings are localized and browser alerts are not used for business flows
-- [ ] Rule 15A: Hook/utility/component tests are co-located and source paths resolve
-- [ ] Rule 15B: Forms use React Hook Form v7 and Zod where a form exists
-- [ ] Rule 15C: State ownership follows the approved server/client state decision
-- [ ] Rule 15D: No secret is exposed through public environment variables or client source
-- [ ] Rule 15E: Critical error reporting uses only the verified host monitoring adapter
-- [ ] Rule 19: Interactive rows and click affordances have the required pointer/keyboard semantics
-- [ ] Rule 26: Async action buttons preserve pending/disabled state and stable width
-- [ ] Rule 30: Table sort, filter and pagination affordances match the implemented behavior
-- [ ] Rule 32: No index.ts barrel or re-export facade exists in the leaf
-- [ ] Rule 40: The leaf forbidden-pattern document exists and names concrete boundaries
-- [ ] Rule 43: Sensitive values are masked before rendering or exporting where applicable
-- [ ] Rule 44: Production code contains no console logging of user or tenant data
-- [ ] Rule 48: Entity list surfaces have explicit empty and filtered-empty states where applicable
-- [ ] Rule 55: Mapped lists use stable entity keys, not array indexes
-- [ ] Rule 64: Responsive layouts support the defined breakpoints and reduced-motion preferences
-- [ ] Rule 68: Rendered table column definitions align with header and row data
-- [ ] Rule 71: Destructive actions are protected by the leaf confirmation contract
-- [ ] Rule 72: API function names follow the canonical operation naming contract
-- [ ] Rule 73: Type-only imports use import type where appropriate
-- [ ] Rule 74: Security/dependency scan results are recorded rather than presumed
-- [ ] Rule 75: MSW handlers and mock scenarios are owned by this leaf
-- [ ] Rule 75D: Mock fixtures cover each field and displayed state used by this leaf
-- [ ] Rule 76: Security-critical paths are covered by verified human CODEOWNERS mapping or explicitly deferred to host scope
-- [ ] Rule 78: Nullable values use displayValue() or another explicitly approved empty-value contract
-- [ ] Rule 79: Dirty forms and route-leave actions use the approved unsaved-changes guard
-- [ ] Rule 80: Currency is formatted by a leaf-local formatter and raw toFixed() is absent from JSX
-- [ ] Rule 81: Pending buttons reserve minimum width to avoid layout shift
-- [ ] Rule 82: Toast/message emissions use stable deduplication identifiers
-- [ ] Mutation Safety: Every enabled state-changing request uses Idempotency-Key: UUIDv4
-- [ ] Debounced Search: Live search requests are debounced by at least 300 ms
-- [ ] API Envelope: API responses use the canonical discriminated ApiResponse<T> envelope
-- [ ] Contract Integrity: No endpoint, payload field, permission, or write behavior is invented
-- [ ] Dialog Accessibility: Confirmation/dialog paths preserve focus, keyboard dismissal and background-state cleanup
-- [ ] Localization Parity: All source-referenced English/Hindi keys and value types match across locale pairs
-- [ ] Token Provenance: Theme-token inventory entries cite exact local source paths and line numbers
-- [ ] Portability Evidence: Standalone compilation, mock tests and host wiring are reported separately
-- [ ] Runtime Honesty: Unavailable host checks are marked DEFERRED_TO_HOST_RUNTIME, not passed
-## Standalone Run, Mock & Test Harness
-
-**Canonical scenario selector (source audit update):** `tests/harness/SuperadminBillingInvoicesHarness.tsx` exposes `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, and `FORBIDDEN_403` through the local registry `mocks/scenarios/superadmin_billing_invoices.scenarios.ts`. The selected key is reflected in the isolated harness state and test-visible data attributes. Network-backed error states are deliberately not represented as executable API responses unless a verified module endpoint/auth contract and handler exist.
-
-**Deterministic scale tiers:** `mocks/fixtures/superadmin_billing_invoices.scale-stress-fixtures.ts` provides deterministic 10/100/500 synthetic preview tiers derived from this module's existing local fixture values or static UI options. These are isolated test fixtures; they do not represent production records or establish a backend API contract.
-
-
-- Use the host project's existing test runner. Local fixture/handler/scenario files are included. Host package configuration is outside this archive.
-
-## Module Portability & Host Integration Guide
-- Merge the route folder into the existing `frontend_superadmin` App Router tree. Confirm host rewrites documented in `INTEGRATION_GUIDE.md`.
-
-
-> **Portability evidence status:** `NOT_VERIFIED`. The canonical 8/8 score is not claimed because host package/build/test/runtime evidence is not supplied in this isolated role archive.
-
-## Deliverables & Version History
-- **RBG58 source audit:** reviewed `billing_invoices` rendered data requirements and documented coverage gaps against leaf-local fixtures/schema/config; no host-runtime success or backend contract is implied.
-
-- V1: extracted the Invoices & Transactions workflow into an autonomous route in RBG 6.
-
-## RBG 15 — Component Size Exceptions
-
-Static source re-scan (V19, 2026-10-29) found no `.tsx` files in the mapped leaf above the canonical 300-line hard ceiling. No size exceptions are approved. This is a source line-count check only; it does not establish host typecheck, build, test or runtime success.
-
-## Active route boundary (RBG-26)
-
-The immutable local tab is `invoices`. Sibling workflow actions navigate to their canonical routes; sibling-only render branches are not locally reachable and were removed without changing the active route view. This source-only repair does not establish backend behavior.
-
-## Promotions ownership boundary (RBG-26)
-
-The Promotions tab remains navigation-only and opens the canonical `superadmin_plans/plans_promotions` route. This leaf owns invoice listing/export/sample-PDF preview only; no local promo schema, fixture, or form behavior is exposed here. No live billing or promo mutation contract is inferred. The current sample PDF writer uses built-in Helvetica and printable ASCII only; its download control is therefore disabled for non-English locales until the host supplies an approved Unicode-capable renderer and licensed font contract. Non-ASCII invoice fields are rejected rather than corrupted.
+## 22. Deliverables & Version History
+- **V1 (RBG 6):** Split `billing_invoices` out of `billing_overview`.
+- **V2 (2026-12-19 Enterprise Audit & Repair):**
+  - Removed barrel re-export `printSuperadminInvoicesRoster` from `ExportUtils.ts`; `PageClient.tsx` imports directly from `PrintUtils.ts`.
+  - Extracted `utils/SuperadminBillingInvoicesMappers.ts` & `hooks/useSuperadminBillingCreateInvoiceForm.ts`; fixed `SIZE>300` (`CreateInvoiceModal.tsx` 325→<215) & `SIZE>150` (`useSuperadminBillingInvoices.ts` 163→122).
+  - Removed role-bucket cross-imports with leaf-local `Envelope.ts`, `SectionBoundary.tsx`, `loading.tsx`, and `scopedAll`/`scopedList`/`scopedDetail`/`scopedLibraries` query keys.
+  - Fixed retry-safe idempotency key reuse across `useSuperadminBillingInvoices.ts` and `useSuperadminPaymentFailurePolicy.ts`.
+  - Fixed `Z50_MODAL_HAZARD` across all 4 modals (`z-30`, `bg-overlay`, `Escape`, `aria-labelledby`), fixed `text-secondary`/`text-primary` tokens, added `htmlFor`/`id` bindings, aligned `legalName`/`phone`/`notes` DTO limits.
+  - Replaced dynamic `sa-w-${}` bars with semantic `<progress>` and wired Rule 70 interactive KPI filters.
+  - Added `SuperadminBillingInvoicesAuditRegressions.test.ts` and regenerated `theme_contract.md` (29 verified tokens).

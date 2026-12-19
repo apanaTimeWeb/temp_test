@@ -10,7 +10,7 @@ export default function SuperadminBranchesNotFound() {
       </div>
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-primary">Branch Page Not Found</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
           The requested branch or operational route could not be found. Return to Branch Overview.
         </p>
       </div>

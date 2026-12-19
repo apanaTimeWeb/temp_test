@@ -7,6 +7,8 @@
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_data/data_export_management/locales/superadmin_data_export_management_en.json';
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@/app/frontend_superadmin/superadmin_data/data_export_management/api/superadmin_data_export_management.api', async () => {
@@ -27,9 +29,11 @@ import { SuperadminDataExportManagementMain } from '@/app/frontend_superadmin/su
 describe('SuperadminDataExportManagement Integration Tests', () => {
   it('renders Tenant Data Export card (Feature 4)', async () => {
     render(
-      <SuperadminDataExportManagementHarness>
-        <SuperadminDataExportManagementMain />
-      </SuperadminDataExportManagementHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataExportManagementHarness>
+          <SuperadminDataExportManagementMain />
+        </SuperadminDataExportManagementHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -42,9 +46,11 @@ describe('SuperadminDataExportManagement Integration Tests', () => {
 
   it('renders Branch Data Extraction card (Feature 5)', async () => {
     render(
-      <SuperadminDataExportManagementHarness>
-        <SuperadminDataExportManagementMain />
-      </SuperadminDataExportManagementHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataExportManagementHarness>
+          <SuperadminDataExportManagementMain />
+        </SuperadminDataExportManagementHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -57,9 +63,11 @@ describe('SuperadminDataExportManagement Integration Tests', () => {
 
   it('renders Export Jobs & Download Center table with job entries', async () => {
     render(
-      <SuperadminDataExportManagementHarness>
-        <SuperadminDataExportManagementMain />
-      </SuperadminDataExportManagementHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataExportManagementHarness>
+          <SuperadminDataExportManagementMain />
+        </SuperadminDataExportManagementHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -73,9 +81,11 @@ describe('SuperadminDataExportManagement Integration Tests', () => {
 
   it('opens export configuration modal when initiate export button is clicked', async () => {
     render(
-      <SuperadminDataExportManagementHarness>
-        <SuperadminDataExportManagementMain />
-      </SuperadminDataExportManagementHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataExportManagementHarness>
+          <SuperadminDataExportManagementMain />
+        </SuperadminDataExportManagementHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {

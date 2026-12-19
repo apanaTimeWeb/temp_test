@@ -5,6 +5,8 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/locales/superadmin_analytics_billing_reports_en.json';
 import { SuperadminAnalyticsBillingReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsMain';
 import { SuperadminAnalyticsBillingReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsKpiGrid';
 import { SuperadminAnalyticsBillingReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsFilterBar';
@@ -19,7 +21,11 @@ function renderWithClient(ui: React.ReactElement) {
       },
     },
   });
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    </NextIntlClientProvider>
+  );
 }
 
 describe('SuperadminAnalyticsBillingReports Component Tests', () => {
@@ -43,7 +49,11 @@ describe('SuperadminAnalyticsBillingReports Component Tests', () => {
       ],
     };
 
-    render(<SuperadminAnalyticsBillingReportsKpiGrid kpis={mockKpis} />);
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsBillingReportsKpiGrid kpis={mockKpis} />
+      </NextIntlClientProvider>
+    );
 
     expect(screen.getByText(/Gross Platform Revenue/i)).toBeDefined();
     expect(screen.getByText(/Monthly Recurring \(MRR\)/i)).toBeDefined();
@@ -55,13 +65,15 @@ describe('SuperadminAnalyticsBillingReports Component Tests', () => {
 
   it('does not inject hardcoded plan names when filterOptions is absent', () => {
     render(
-      <SuperadminAnalyticsBillingReportsFilterBar
-        filters={DEFAULT_BILLING_REPORTS_FILTERS}
-        searchInput=""
-        onSearchChange={() => {}}
-        onFilterChange={() => {}}
-        onResetFilters={() => {}}
-      />
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsBillingReportsFilterBar
+          filters={DEFAULT_BILLING_REPORTS_FILTERS}
+          searchInput=""
+          onSearchChange={() => {}}
+          onFilterChange={() => {}}
+          onResetFilters={() => {}}
+        />
+      </NextIntlClientProvider>
     );
     expect(screen.queryByText('Starter Plan')).toBeNull();
     expect(screen.queryByText('Enterprise Elite')).toBeNull();
@@ -92,13 +104,15 @@ describe('SuperadminAnalyticsBillingReports Component Tests', () => {
 
   it('allows up to 100 chars in search input matching backend FilterDto', () => {
     render(
-      <SuperadminAnalyticsBillingReportsFilterBar
-        filters={DEFAULT_BILLING_REPORTS_FILTERS}
-        searchInput=""
-        onSearchChange={() => {}}
-        onFilterChange={() => {}}
-        onResetFilters={() => {}}
-      />
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsBillingReportsFilterBar
+          filters={DEFAULT_BILLING_REPORTS_FILTERS}
+          searchInput=""
+          onSearchChange={() => {}}
+          onFilterChange={() => {}}
+          onResetFilters={() => {}}
+        />
+      </NextIntlClientProvider>
     );
     const input = screen.getByLabelText('Search billing invoices') as HTMLInputElement;
     expect(input.maxLength).toBe(100);

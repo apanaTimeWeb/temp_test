@@ -28,7 +28,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
       <div className="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
-            <KeyRound size={20} className="shrink-0 text-primary-text" />
+            <KeyRound size={20} className="shrink-0 text-primary-text" aria-hidden="true" />
             <span>SuperAdmin &amp; Privileged Accounts Password Policy</span>
           </h2>
           <p className="text-xs text-text-secondary">
@@ -36,7 +36,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text shrink-0 self-start sm:self-auto">
-          <ShieldCheck size={13} />
+          <ShieldCheck size={13} aria-hidden="true" />
           NIST 800-63B Compliant
         </span>
       </div>
@@ -121,7 +121,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
       {/* 3. Password Length & Rotation Lifecycles */}
       <div className="space-y-4">
         <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-2">
-          <Calendar size={16} className="text-primary-text" />
+          <Calendar size={16} className="text-primary-text" aria-hidden="true" />
           <span>Length Constraints &amp; Rotation Lifecycles</span>
         </h3>
 
@@ -168,7 +168,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="security-password-history-count" className="text-xs font-semibold text-text-primary flex items-center gap-1">
-              <History size={13} className="text-primary-text" />
+              <History size={13} className="text-primary-text" aria-hidden="true" />
               <span>Prevent History Reuse</span>
             </label>
             <input
@@ -195,7 +195,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="p-2 rounded-xl bg-info-bg border border-border text-info-text shrink-0">
-              <Cpu size={18} />
+              <Cpu size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h3 className="text-xs sm:text-sm font-bold text-text-primary">
@@ -280,10 +280,10 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
           type="button"
           disabled={saving}
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
           data-testid="superadmin-security-security-policy-panels-enforce-policy-10"
         >
-          <ShieldCheck size={16} />
+          <ShieldCheck size={16} aria-hidden="true" />
           <span>{saving ? 'Saving...' : 'Enforce Password & Hashing Policy'}</span>
         </button>
       </div>

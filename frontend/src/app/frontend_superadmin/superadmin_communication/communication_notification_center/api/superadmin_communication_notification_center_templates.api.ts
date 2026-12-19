@@ -11,7 +11,7 @@ import type {
   TenantMessagingWallet,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractNotificationCenterArray } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/utils/SuperadminCommunicationNotificationCenterEnvelope';
 
 function extractPayloadObject(res: unknown): Record<string, unknown> | null {
   if (!res || typeof res !== 'object') return null;
@@ -55,7 +55,7 @@ export async function fetchSuperadminNotificationTemplates(): Promise<ApiRespons
   const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.templates, {
     method: 'GET',
   });
-  const items = extractSuperadminArray(res);
+  const items = extractNotificationCenterArray(res);
   if (items) {
     return {
       ...(res as ApiResponse<unknown>),
@@ -129,7 +129,7 @@ export async function fetchSuperadminTargetAccounts(): Promise<ApiResponse<Notif
   const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.accounts, {
     method: 'GET',
   });
-  const items = extractSuperadminArray(res);
+  const items = extractNotificationCenterArray(res);
   if (items) {
     return {
       ...(res as ApiResponse<unknown>),
@@ -148,7 +148,7 @@ export async function fetchSuperadminTenantWallets(): Promise<ApiResponse<Tenant
   const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.wallets, {
     method: 'GET',
   });
-  const items = extractSuperadminArray(res);
+  const items = extractNotificationCenterArray(res);
   if (items) {
     const validated: TenantMessagingWallet[] = [];
     for (const item of items) {
@@ -176,25 +176,13 @@ export async function topUpSuperadminTenantWallet(
   }
 
   const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.topUpWallet(libraryId), {
-    method: 'POST',
-    idempotencyKey,
-    headers: {
-      'Content-Type': 'application/json',
-      'Idempotency-Key': idempotencyKey,
-    },
+    method: 'POST', idempotencyKey, headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
     body: JSON.stringify({ amountInr: inputCheck.data.amountInr }),
   });
-
   const unwrapped = extractPayloadObject(res);
   if (unwrapped) {
     const parsed = tenantMessagingWalletSchema.safeParse(unwrapped);
-    if (parsed.success) {
-      return {
-        ...(res as ApiResponse<unknown>),
-        success: true,
-        data: parsed.data,
-      };
-    }
+    if (parsed.success) return { ...(res as ApiResponse<unknown>), success: true, data: parsed.data };
   }
   throw new Error((res as { message?: string })?.message || 'Failed to top up tenant messaging wallet');
 }

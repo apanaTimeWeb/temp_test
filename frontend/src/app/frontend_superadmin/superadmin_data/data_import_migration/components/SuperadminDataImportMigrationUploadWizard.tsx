@@ -16,86 +16,13 @@ import {
   type PreflightValidateFormData,
 } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/schemas/superadmin_data_import_migration.schemas';
 import { SUPPORTED_IMPORT_EXTENSIONS } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/constants/superadmin_data_import_migration.constants';
+import { extractImportFileRows } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/utils/SuperadminDataImportMigrationCsvParser';
 
 interface UploadWizardProps {
   onRunPreflight: (data: PreflightValidateFormData) => void;
   isValidating: boolean;
   libraries: readonly ImportMigrationLibraryOption[];
   isLibrariesPending?: boolean;
-}
-
-const MAX_PARSED_PREVIEW_ROWS = 5000;
-
-function parseCsvLines(text: string): Record<string, unknown>[] {
-  const lines = text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-  if (lines.length < 2) return [];
-
-  const splitRow = (line: string): string[] => {
-    const cells: string[] = [];
-    let current = '';
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i += 1) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuotes && line[i + 1] === '"') {
-          current += '"';
-          i += 1;
-        } else {
-          inQuotes = !inQuotes;
-        }
-      } else if (ch === ',' && !inQuotes) {
-        cells.push(current.trim());
-        current = '';
-      } else {
-        current += ch;
-      }
-    }
-    cells.push(current.trim());
-    return cells;
-  };
-
-  const headers = splitRow(lines[0]);
-  if (headers.length === 0) return [];
-  const dataLines = lines.slice(1, 1 + MAX_PARSED_PREVIEW_ROWS);
-  return dataLines.map((line) => {
-    const values = splitRow(line);
-    const record: Record<string, unknown> = {};
-    headers.forEach((header, idx) => {
-      if (header) {
-        record[header] = values[idx] ?? '';
-      }
-    });
-    return record;
-  });
-}
-
-async function extractFileRows(file: File): Promise<{ rows?: Record<string, unknown>[]; rowCount?: number }> {
-  const lower = file.name.toLowerCase();
-  if (!lower.endsWith('.csv') && !lower.endsWith('.json')) {
-    return {};
-  }
-  try {
-    const content = await file.text();
-    if (lower.endsWith('.json')) {
-      const parsed = JSON.parse(content);
-      const list = Array.isArray(parsed)
-        ? parsed
-        : parsed && typeof parsed === 'object' && Array.isArray((parsed as { rows?: unknown }).rows)
-          ? (parsed as { rows: unknown[] }).rows
-          : [];
-      const rows = list
-        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
-        .slice(0, MAX_PARSED_PREVIEW_ROWS);
-      return rows.length > 0 ? { rows, rowCount: rows.length } : {};
-    }
-    const rows = parseCsvLines(content);
-    return rows.length > 0 ? { rows, rowCount: rows.length } : {};
-  } catch {
-    return {};
-  }
 }
 
 export function SuperadminDataImportMigrationUploadWizard({
@@ -129,7 +56,7 @@ export function SuperadminDataImportMigrationUploadWizard({
     setSelectedFile(file);
     setValue('fileName', file.name, { shouldValidate: true });
     setValue('fileSizeBytes', file.size, { shouldValidate: true });
-    const extracted = await extractFileRows(file);
+    const extracted = await extractImportFileRows(file);
     setValue('rows', extracted.rows, { shouldValidate: false });
     setValue('rowCount', extracted.rowCount, { shouldValidate: false });
   };
@@ -149,7 +76,7 @@ export function SuperadminDataImportMigrationUploadWizard({
     <div className="p-5 rounded-2xl bg-card border border-border shadow-card">
       <div className="flex items-center gap-3 pb-3 border-b border-border">
         <div className="p-2.5 rounded-xl bg-warning-bg text-warning-text">
-          <UploadCloud className="w-5 h-5" />
+          <UploadCloud className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
           <h2 className="text-base font-semibold text-text-primary">
@@ -165,10 +92,11 @@ export function SuperadminDataImportMigrationUploadWizard({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Tenant Selector */}
           <div>
-            <label className="block text-xs font-medium text-text-primary mb-1">
+            <label htmlFor="import-tenant-select" className="block text-xs font-medium text-text-primary mb-1">
               Destination Library Tenant *
             </label>
             <select
+              id="import-tenant-select"
               {...register('tenantId')}
               aria-label="Destination Library Tenant"
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
@@ -187,10 +115,11 @@ export function SuperadminDataImportMigrationUploadWizard({
 
           {/* Entity Type Selector */}
           <div>
-            <label className="block text-xs font-medium text-text-primary mb-1">
+            <label htmlFor="import-entity-select" className="block text-xs font-medium text-text-primary mb-1">
               Data Entity Category *
             </label>
             <select
+              id="import-entity-select"
               {...register('entityType')}
               aria-label="Data Entity Category"
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
@@ -204,10 +133,11 @@ export function SuperadminDataImportMigrationUploadWizard({
 
           {/* Duplicate Strategy */}
           <div>
-            <label className="block text-xs font-medium text-text-primary mb-1">
+            <label htmlFor="import-duplicate-strategy" className="block text-xs font-medium text-text-primary mb-1">
               Duplicate Conflict Strategy *
             </label>
             <select
+              id="import-duplicate-strategy"
               {...register('duplicateStrategy')}
               aria-label="Duplicate Conflict Strategy"
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
@@ -231,7 +161,7 @@ export function SuperadminDataImportMigrationUploadWizard({
                 onClick={handleClearFile}
                 className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary cursor-pointer"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3 h-3" aria-hidden="true" />
                 Clear file
               </button>
             )}
@@ -246,7 +176,7 @@ export function SuperadminDataImportMigrationUploadWizard({
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <div className="flex flex-col items-center pointer-events-none">
-              <FileSpreadsheet className="w-8 h-8 text-warning-text mb-2" />
+              <FileSpreadsheet className="w-8 h-8 text-warning-text mb-2" aria-hidden="true" />
               {selectedFile ? (
                 <div>
                   <span className="text-xs font-semibold text-text-primary">
@@ -279,7 +209,7 @@ export function SuperadminDataImportMigrationUploadWizard({
         {/* Action Button */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
           <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-            <ShieldAlert className="w-3.5 h-3.5 text-warning-text shrink-0" />
+            <ShieldAlert className="w-3.5 h-3.5 text-warning-text shrink-0" aria-hidden="true" />
             <span>Pre-flight checks simulate data insertion without writing to the live database.</span>
           </div>
 
@@ -288,8 +218,8 @@ export function SuperadminDataImportMigrationUploadWizard({
             disabled={!selectedFile || isValidating}
             className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 px-5 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <span className="p-1 rounded-md bg-surface text-text-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
-              <Play className="w-3.5 h-3.5 fill-current" />
+            <span className="p-1 rounded-md bg-surface text-text-primary border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">
+              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
             </span>
             <span>{isValidating ? 'Validating Dry Run...' : 'Run Pre-flight Dry Run'}</span>
           </button>

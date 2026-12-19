@@ -1,0 +1,52 @@
+// RESPONSIBILITY: Regression tests locking audit fixes for superadmin_system/system_audit_logs.
+// FLOW: Vitest -> source & contract assertions -> prevents re-introduction of audited defects.
+
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { SUPERADMIN_AUDIT_LOGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs.query_keys';
+
+const ROOT = resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_system/system_audit_logs');
+
+describe('system_audit_logs audit regressions', () => {
+  it('removes cross-module loader/pagination imports and enforces 300ms debounce with scoped query keys', () => {
+    const loading = readFileSync(resolve(ROOT, 'loading.tsx'), 'utf8');
+    const pageClient = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsOverviewPageClient.tsx'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSystemAuditLogs.ts'), 'utf8');
+
+    expect(loading).not.toContain('SuperadminLoader');
+    expect(loading).toContain('SuperadminAuditLogsListSkeleton');
+    expect(pageClient).not.toContain('SuperadminTablePagination');
+    expect(pageClient).toContain('SuperadminAuditLogsPagination');
+    expect(pageClient).toContain('SuperadminAuditLogsSectionBoundary');
+    expect(hook).toContain('rawSearch.trim()), 300)');
+    expect(hook).toContain('scopedList(cacheScope, queryFilters)');
+    expect(SUPERADMIN_AUDIT_LOGS_QUERY_KEYS.scopedList('tenant-a', { page: 1 })).toEqual([
+      'superadmin',
+      'superadmin_system',
+      'audit_logs',
+      'tenant-a',
+      'list',
+      { page: 1 },
+    ]);
+  });
+
+  it('uses z-30 overlay, no fabricated device/requestId fallbacks, and semantic text/motion-safe tokens', () => {
+    const drawer = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsOverviewDetailDrawer.tsx'), 'utf8');
+    const notFound = readFileSync(resolve(ROOT, 'not-found.tsx'), 'utf8');
+    const page = readFileSync(resolve(ROOT, 'page.tsx'), 'utf8');
+    const fallback = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsErrorFallback.tsx'), 'utf8');
+    const emptyState = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsOverviewEmptyState.tsx'), 'utf8');
+
+    expect(drawer).not.toContain('z-[9999]');
+    expect(drawer).toContain('z-30');
+    expect(drawer).toContain('bg-overlay');
+    expect(drawer).not.toContain('Chrome / macOS Darwin');
+    expect(drawer).not.toContain('req_${log.id.toLowerCase()}');
+    expect(drawer).not.toMatch(/(?<!motion-safe:)active:scale-95/);
+    expect(notFound).not.toMatch(/(?<!text-)text-(?:primary|secondary)\b/);
+    expect(page).not.toMatch(/(?<!text-)text-secondary\b/);
+    expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
+    expect(emptyState).not.toMatch(/(?<!text-)text-secondary\b/);
+  });
+});

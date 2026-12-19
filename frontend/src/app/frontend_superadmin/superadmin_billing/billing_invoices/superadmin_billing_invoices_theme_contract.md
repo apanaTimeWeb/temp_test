@@ -1,118 +1,47 @@
 # billing_invoices — Theme Contract
 
-- Preserve semantic design tokens and existing source styling.
-- Preserve keyboard/focus states, accessible names, status semantics, and reduced-motion alternatives.
-- Do not introduce raw hex colors or unsupported opacity variants.
-- Browser-based contrast, responsive, and assistive-technology verification is deferred to the host runtime.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Canonical Global Semantic Token Inventory
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-This inventory is generated from source usage across the complete autonomous leaf (production `.ts`, `.tsx`, `.css`, `.scss`, and `.html` files; tests, mocks, and fixtures are excluded). Only token classes mapped in `WEB_FRONTEND_UI_UX_DESIGN.md` are marked canonical. The host `globals.css` / Tailwind `@theme inline` mapping is not present in the isolated ZIP and remains `NOT_VERIFIED`.
-
-| Tailwind token class | Canonical CSS variable | Source evidence |
-|---|---|---|
-| `bg-card` | `--bg-card` | `components/SuperadminBillingInvoicesListSkeleton.tsx`, `components/SuperadminBillingInvoicesSemanticTable.tsx`, `hooks/useSuperadminBillingInvoicesConfirm.ts`, `page.tsx` |
-| `bg-danger` | `--danger` | `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `bg-danger-bg` | `--danger-bg` | `components/SuperadminBillingInvoicesErrorFallback.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `bg-floating` | `--bg-floating` | `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `bg-info-bg` | `--info-bg` | `components/SuperadminBillingInvoicesKpiCards.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `bg-input` | `--bg-input` | `components/SuperadminBillingInvoicesSemanticTable.tsx` |
-| `bg-overlay` | `--bg-overlay` | `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `bg-primary` | `--primary` | `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `bg-primary-subtle` | `--primary-subtle` | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx` |
-| `bg-skeleton-base` | `--skeleton-base` | `components/SuperadminBillingInvoicesListSkeleton.tsx` |
-| `bg-success` | `--success` | `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `bg-success-bg` | `--success-bg` | `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `bg-surface-hover` | `--surface-hover` | `components/SuperadminBillingInvoicesListSkeleton.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx`, `components/SuperadminBillingInvoicesSemanticTable.tsx`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx`, `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `bg-warning-bg` | `--warning-bg` | `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `border-border` | `--border` | `components/SuperadminBillingInvoicesKpiCards.tsx`, `components/SuperadminBillingInvoicesListSkeleton.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx`, `components/SuperadminBillingInvoicesSemanticTable.tsx`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx`, `hooks/useSuperadminBillingInvoicesConfirm.ts`, `page.tsx` |
-| `ring-primary` | `--focus-ring` | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx`, `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `shadow-card` | `--shadow-card` | `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `shadow-dialog` | `--shadow-dialog` | `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `text-danger` | `--danger-text` | `components/SuperadminBillingInvoicesErrorFallback.tsx`, `components/SuperadminBillingInvoicesKpiCards.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx`, `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `text-info` | `--info-text` | `components/SuperadminBillingInvoicesKpiCards.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `text-on-danger` | `--text-on-danger` | `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `text-on-primary` | `--text-on-primary` | `hooks/useSuperadminBillingInvoicesConfirm.ts` |
-| `text-on-success` | `--text-on-success` | `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `text-primary` | `--text-primary` | `components/SuperadminBillingInvoicesKpiCards.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx`, `components/SuperadminBillingInvoicesSemanticTable.tsx`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx`, `hooks/useSuperadminBillingInvoicesConfirm.ts`, `not-found.tsx` |
-| `text-secondary` | `--text-secondary` | `components/SuperadminBillingInvoicesEmptyState.tsx`, `components/SuperadminBillingInvoicesKpiCards.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx`, `components/SuperadminBillingInvoicesSemanticTable.tsx`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx`, `hooks/useSuperadminBillingInvoicesConfirm.ts`, `not-found.tsx`, `page.tsx` |
-| `text-success` | `--success-text` | `components/SuperadminBillingInvoicesKpiCards.tsx`, `components/SuperadminBillingInvoicesPageClient.tsx` |
-| `text-warning` | `--warning-text` | `components/SuperadminBillingInvoicesPageClient.tsx` |
-
-### Semantic-like classes without an explicit canonical class-to-variable row
-
-These classes are present in production source but are not named as a class-to-variable mapping in the supplied design table. They are documented rather than silently treated as verified host tokens.
-
-| Source class | Status | Source evidence |
-|---|---|---|
-| `bg-surface` | `NOT_VERIFIED` — no exact mapping in supplied design table | `not-found.tsx` |
-| `border-danger` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminBillingInvoicesErrorFallback.tsx` |
-| `border-primary` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx` |
-| `border-warning` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminBillingInvoicesPageClient.tsx` |
-
-### Token inventory verification boundary
-
-- Source-to-inventory matching is static and scoped to this autonomous leaf; generated tokens are not proof that the host CSS defines them.
-- Any row marked `NOT_VERIFIED` requires the host stylesheet/Tailwind mapping before host-level token compliance can be claimed.
-- Keep the existing semantic foreground/background pairing, focus visibility, responsive behavior, and reduced-motion alternatives; no palette or global stylesheet changes are in this repair scope.
-
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `components/SuperadminBillingInvoicesListSkeleton.tsx:32`, `components/SuperadminBillingInvoicesSemanticTable.tsx:40`, `hooks/useSuperadminBillingInvoicesConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:46` |
-| `bg-danger` | `hooks/useSuperadminBillingInvoicesConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminBillingInvoicesErrorFallback.tsx:24`, `components/SuperadminBillingInvoicesPageClient.tsx:232` |
-| `bg-floating` | `components/SuperadminBillingInvoicesPageClient.tsx:228` |
-| `bg-info-bg` | `components/SuperadminBillingInvoicesKpiCards.tsx:28`, `components/SuperadminBillingInvoicesPageClient.tsx:190` |
-| `bg-input` | `components/SuperadminBillingInvoicesSemanticTable.tsx:38` |
-| `bg-overlay` | `hooks/useSuperadminBillingInvoicesConfirm.ts:40`, `hooks/useSuperadminBillingInvoicesConfirm.ts:46`, `hooks/useSuperadminBillingInvoicesConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminBillingInvoicesConfirm.ts:74` |
-| `bg-primary-subtle` | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29` |
-| `bg-skeleton-base` | `components/SuperadminBillingInvoicesListSkeleton.tsx:22`, `components/SuperadminBillingInvoicesListSkeleton.tsx:23`, `components/SuperadminBillingInvoicesListSkeleton.tsx:26`, `components/SuperadminBillingInvoicesListSkeleton.tsx:29`, `components/SuperadminBillingInvoicesListSkeleton.tsx:30`, `components/SuperadminBillingInvoicesListSkeleton.tsx:35`, `components/SuperadminBillingInvoicesListSkeleton.tsx:40` |
-| `bg-success` | `components/SuperadminBillingInvoicesPageClient.tsx:173`, `components/SuperadminBillingInvoicesPageClient.tsx:283` |
-| `bg-success-bg` | `components/SuperadminBillingInvoicesPageClient.tsx:217`, `components/SuperadminBillingInvoicesPageClient.tsx:232` |
-| `bg-surface-hover` | `components/SuperadminBillingInvoicesListSkeleton.tsx:34`, `components/SuperadminBillingInvoicesPageClient.tsx:191`, `components/SuperadminBillingInvoicesPageClient.tsx:215`, `components/SuperadminBillingInvoicesSemanticTable.tsx:49`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29`, `hooks/useSuperadminBillingInvoicesConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminBillingInvoicesPageClient.tsx:181` |
-| `border-border` | `components/SuperadminBillingInvoicesErrorFallback.tsx:24`, `components/SuperadminBillingInvoicesKpiCards.tsx:28`, `components/SuperadminBillingInvoicesListSkeleton.tsx:26`, `components/SuperadminBillingInvoicesListSkeleton.tsx:29`, `components/SuperadminBillingInvoicesListSkeleton.tsx:30`, `components/SuperadminBillingInvoicesListSkeleton.tsx:32`, `components/SuperadminBillingInvoicesListSkeleton.tsx:34`, `components/SuperadminBillingInvoicesPageClient.tsx:143`, `components/SuperadminBillingInvoicesPageClient.tsx:181`, `components/SuperadminBillingInvoicesPageClient.tsx:183`, `components/SuperadminBillingInvoicesPageClient.tsx:190`, `components/SuperadminBillingInvoicesPageClient.tsx:215`, `components/SuperadminBillingInvoicesPageClient.tsx:217`, `components/SuperadminBillingInvoicesPageClient.tsx:281`, `components/SuperadminBillingInvoicesSemanticTable.tsx:38`, `components/SuperadminBillingInvoicesSemanticTable.tsx:43`, `components/SuperadminBillingInvoicesSemanticTable.tsx:49`, `components/SuperadminBillingInvoicesSemanticTable.tsx:58`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:23`, `hooks/useSuperadminBillingInvoicesConfirm.ts:40`, `hooks/useSuperadminBillingInvoicesConfirm.ts:46`, `hooks/useSuperadminBillingInvoicesConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:46` |
-| `border-focus` | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29` |
-| `ring-primary` | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29`, `hooks/useSuperadminBillingInvoicesConfirm.ts:68`, `hooks/useSuperadminBillingInvoicesConfirm.ts:73`, `hooks/useSuperadminBillingInvoicesConfirm.ts:74` |
-| `shadow-card` | `components/SuperadminBillingInvoicesPageClient.tsx:190` |
-| `shadow-dialog` | `hooks/useSuperadminBillingInvoicesConfirm.ts:40`, `hooks/useSuperadminBillingInvoicesConfirm.ts:46` |
-| `text-danger` | `components/SuperadminBillingInvoicesErrorFallback.tsx:24`, `components/SuperadminBillingInvoicesKpiCards.tsx:26`, `components/SuperadminBillingInvoicesPageClient.tsx:232`, `components/SuperadminBillingInvoicesPageClient.tsx:260`, `components/SuperadminBillingInvoicesPageClient.tsx:266`, `components/SuperadminBillingInvoicesPageClient.tsx:271`, `components/SuperadminBillingInvoicesPageClient.tsx:277`, `hooks/useSuperadminBillingInvoicesConfirm.ts:54` |
-| `text-info` | `components/SuperadminBillingInvoicesKpiCards.tsx:30`, `components/SuperadminBillingInvoicesPageClient.tsx:143` |
-| `text-on-danger` | `hooks/useSuperadminBillingInvoicesConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminBillingInvoicesConfirm.ts:74` |
-| `text-on-success` | `components/SuperadminBillingInvoicesPageClient.tsx:173`, `components/SuperadminBillingInvoicesPageClient.tsx:283` |
-| `text-primary` | `components/SuperadminBillingInvoicesKpiCards.tsx:20`, `components/SuperadminBillingInvoicesKpiCards.tsx:25`, `components/SuperadminBillingInvoicesPageClient.tsx:190`, `components/SuperadminBillingInvoicesPageClient.tsx:191`, `components/SuperadminBillingInvoicesPageClient.tsx:210`, `components/SuperadminBillingInvoicesPageClient.tsx:221`, `components/SuperadminBillingInvoicesPageClient.tsx:227`, `components/SuperadminBillingInvoicesPageClient.tsx:248`, `components/SuperadminBillingInvoicesPageClient.tsx:276`, `components/SuperadminBillingInvoicesSemanticTable.tsx:38`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29`, `hooks/useSuperadminBillingInvoicesConfirm.ts:40`, `hooks/useSuperadminBillingInvoicesConfirm.ts:49`, `hooks/useSuperadminBillingInvoicesConfirm.ts:68`, `hooks/useSuperadminBillingInvoicesConfirm.ts:99`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminBillingInvoicesEmptyState.tsx:16`, `components/SuperadminBillingInvoicesKpiCards.tsx:31`, `components/SuperadminBillingInvoicesPageClient.tsx:170`, `components/SuperadminBillingInvoicesPageClient.tsx:191`, `components/SuperadminBillingInvoicesPageClient.tsx:211`, `components/SuperadminBillingInvoicesPageClient.tsx:222`, `components/SuperadminBillingInvoicesPageClient.tsx:227`, `components/SuperadminBillingInvoicesPageClient.tsx:258`, `components/SuperadminBillingInvoicesPageClient.tsx:264`, `components/SuperadminBillingInvoicesPageClient.tsx:269`, `components/SuperadminBillingInvoicesPageClient.tsx:275`, `components/SuperadminBillingInvoicesSemanticTable.tsx:38`, `components/SuperadminBillingInvoicesSemanticTable.tsx:40`, `components/SuperadminBillingInvoicesSemanticTable.tsx:49`, `components/SuperadminBillingInvoicesSemanticTable.tsx:58`, `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29`, `hooks/useSuperadminBillingInvoicesConfirm.ts:62`, `not-found.tsx:17`, `page.tsx:46` |
-| `text-success` | `components/SuperadminBillingInvoicesKpiCards.tsx:21`, `components/SuperadminBillingInvoicesPageClient.tsx:129`, `components/SuperadminBillingInvoicesPageClient.tsx:218`, `components/SuperadminBillingInvoicesPageClient.tsx:222`, `components/SuperadminBillingInvoicesPageClient.tsx:232`, `components/SuperadminBillingInvoicesPageClient.tsx:249` |
-| `text-warning` | `components/SuperadminBillingInvoicesPageClient.tsx:181`, `components/SuperadminBillingInvoicesPageClient.tsx:253` |
+| `bg-card` | `components/SuperadminBillingCreateInvoiceModal.tsx:141`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:59`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:73`, `components/SuperadminBillingInvoiceDetailModal.tsx:136`, `components/SuperadminBillingInvoiceDetailModal.tsx:137`, `components/SuperadminBillingInvoiceDetailModal.tsx:138` (+13 more) |
+| `bg-danger` | `components/SuperadminBillingCreateInvoiceModal.tsx:88`, `components/SuperadminBillingCreditNoteModal.tsx:121`, `components/SuperadminBillingInvoiceDetailModal.tsx:80`, `components/SuperadminBillingInvoicesErrorFallback.tsx:24`, `components/SuperadminBillingInvoicesFilterBar.tsx:68`, `components/SuperadminBillingInvoicesKpiCards.tsx:67` (+7 more) |
+| `bg-info` | `components/SuperadminBillingInvoiceDetailModal.tsx:108`, `components/SuperadminBillingInvoicesKpiCards.tsx:74`, `components/SuperadminBillingInvoicesKpiCards.tsx:76`, `components/SuperadminBillingInvoicesPageClient.tsx:185`, `components/SuperadminBillingInvoicesTableColumns.tsx:119`, `components/SuperadminPaymentFailureRulesModal.tsx:90` |
+| `bg-input` | `components/SuperadminBillingCreateInvoiceAddressSection.tsx:18`, `components/SuperadminBillingCreateInvoiceModal.tsx:106`, `components/SuperadminBillingCreateInvoiceModal.tsx:154`, `components/SuperadminBillingCreateInvoiceModal.tsx:169`, `components/SuperadminBillingCreateInvoicePaymentControls.tsx:16`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:31` (+18 more) |
+| `bg-overlay` | `components/SuperadminBillingCreateInvoiceModal.tsx:56`, `components/SuperadminBillingCreateInvoiceModal.tsx:61`, `components/SuperadminBillingCreditNoteModal.tsx:92`, `components/SuperadminBillingCreditNoteModal.tsx:97`, `components/SuperadminBillingInvoiceDetailModal.tsx:84`, `components/SuperadminBillingInvoiceDetailModal.tsx:87` (+5 more) |
+| `bg-popover` | `components/SuperadminBillingCreateInvoicePaymentControls.tsx:25`, `components/SuperadminBillingCreateInvoicePaymentControls.tsx:26`, `components/SuperadminBillingCreateInvoicePaymentControls.tsx:27`, `components/SuperadminBillingCreateInvoicePaymentControls.tsx:28`, `components/SuperadminBillingCreateInvoicePaymentControls.tsx:36`, `components/SuperadminBillingCreateInvoicePaymentControls.tsx:37` (+19 more) |
+| `bg-primary` | `components/SuperadminBillingCreateInvoiceModal.tsx:176`, `components/SuperadminBillingCreditNoteModal.tsx:125`, `components/SuperadminBillingInvoiceDetailModal.tsx:203`, `components/SuperadminBillingInvoicesFilterBar.tsx:74`, `components/SuperadminBillingInvoicesPageClient.tsx:123`, `components/SuperadminBillingInvoicesPageClient.tsx:152` (+6 more) |
+| `bg-purple-bg` | `components/SuperadminBillingInvoiceDetailModal.tsx:192`, `components/SuperadminPaymentFailureRulesModal.tsx:94` |
+| `bg-skeleton-base` | `components/SuperadminBillingInvoicesListSkeleton.tsx:22`, `components/SuperadminBillingInvoicesListSkeleton.tsx:23`, `components/SuperadminBillingInvoicesListSkeleton.tsx:26`, `components/SuperadminBillingInvoicesListSkeleton.tsx:29`, `components/SuperadminBillingInvoicesListSkeleton.tsx:30`, `components/SuperadminBillingInvoicesListSkeleton.tsx:35` (+1 more) |
+| `bg-success` | `components/SuperadminBillingInvoiceDetailModal.tsx:78`, `components/SuperadminBillingInvoiceDetailModal.tsx:195`, `components/SuperadminBillingInvoicesFilterBar.tsx:77`, `components/SuperadminBillingInvoicesKpiCards.tsx:60`, `components/SuperadminBillingInvoicesKpiCards.tsx:62`, `components/SuperadminBillingInvoicesPageClient.tsx:129` (+9 more) |
+| `bg-surface` | `components/SuperadminBillingCreateInvoiceModal.tsx:81`, `components/SuperadminBillingCreateInvoiceModal.tsx:169`, `components/SuperadminBillingCreditNoteModal.tsx:103`, `components/SuperadminBillingCreditNoteModal.tsx:189`, `components/SuperadminBillingInvoiceDetailModal.tsx:103`, `components/SuperadminBillingInvoiceDetailModal.tsx:144` (+18 more) |
+| `bg-warning` | `components/SuperadminBillingCreditNoteModal.tsx:196`, `components/SuperadminBillingInvoiceDetailModal.tsx:81`, `components/SuperadminBillingInvoicesPageClient.tsx:155`, `components/SuperadminBillingInvoicesTableColumns.tsx:60`, `components/SuperadminBillingInvoicesTableColumns.tsx:125`, `components/SuperadminPaymentFailureRulesModal.tsx:87` (+1 more) |
+| `border-border` | `components/SuperadminBillingCreateInvoiceAddressSection.tsx:27`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:42`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:53`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:59`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:68`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:84` (+107 more) |
+| `border-danger` | `components/SuperadminBillingCreateInvoiceAddressSection.tsx:42`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:68`, `components/SuperadminBillingCreateInvoiceModal.tsx:106`, `components/SuperadminBillingCreateInvoiceModal.tsx:154`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:59`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:73` (+3 more) |
+| `ring-focus-ring` | `components/SuperadminBillingCreateInvoiceAddressSection.tsx:18`, `components/SuperadminBillingCreateInvoiceModal.tsx:106`, `components/SuperadminBillingCreateInvoiceModal.tsx:154`, `components/SuperadminBillingCreateInvoicePaymentControls.tsx:16`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:59`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:73` (+13 more) |
+| `shadow-card` | `components/SuperadminBillingCreateInvoiceModal.tsx:176`, `components/SuperadminBillingInvoiceDetailModal.tsx:203`, `components/SuperadminBillingInvoicesFilterBar.tsx:30`, `components/SuperadminBillingInvoicesKpiCards.tsx:94`, `components/SuperadminBillingInvoicesPageClient.tsx:119`, `components/SuperadminBillingInvoicesPageClient.tsx:152` (+4 more) |
+| `shadow-dialog` | `components/SuperadminBillingCreateInvoiceModal.tsx:61`, `components/SuperadminBillingCreditNoteModal.tsx:97`, `components/SuperadminBillingInvoiceDetailModal.tsx:87`, `components/SuperadminPaymentFailureRulesModal.tsx:101`, `hooks/useSuperadminBillingInvoicesConfirm.ts:42`, `hooks/useSuperadminBillingInvoicesConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminBillingCreateInvoiceAddressSection.tsx:44`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:69`, `components/SuperadminBillingCreateInvoiceModal.tsx:88`, `components/SuperadminBillingCreateInvoiceModal.tsx:108`, `components/SuperadminBillingCreateInvoiceModal.tsx:135`, `components/SuperadminBillingCreateInvoiceModal.tsx:156` (+17 more) |
+| `text-info-text` | `components/SuperadminBillingInvoiceDetailModal.tsx:108`, `components/SuperadminBillingInvoiceDetailModal.tsx:109`, `components/SuperadminBillingInvoicesKpiCards.tsx:74`, `components/SuperadminBillingInvoicesKpiCards.tsx:75`, `components/SuperadminBillingInvoicesKpiCards.tsx:76`, `components/SuperadminBillingInvoicesPageClient.tsx:185` (+3 more) |
+| `text-on-danger` | `hooks/useSuperadminBillingInvoicesConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminBillingCreateInvoiceModal.tsx:176`, `components/SuperadminBillingInvoiceDetailModal.tsx:203`, `components/SuperadminBillingInvoicesPageClient.tsx:152`, `components/SuperadminBillingInvoicesPageClient.tsx:165`, `components/SuperadminPaymentFailureRulesModal.tsx:193`, `hooks/useSuperadminBillingInvoicesConfirm.ts:76` |
+| `text-on-warning` | `components/SuperadminBillingCreditNoteModal.tsx:196` |
+| `text-primary-text` | `components/SuperadminBillingCreateInvoiceModal.tsx:69`, `components/SuperadminBillingCreateInvoiceModal.tsx:112`, `components/SuperadminBillingCreateInvoiceTaxSection.tsx:34`, `components/SuperadminBillingInvoiceDetailModal.tsx:95`, `components/SuperadminBillingInvoicesFilterBar.tsx:32`, `components/SuperadminBillingInvoicesFilterBar.tsx:74` (+6 more) |
+| `text-purple-text` | `components/SuperadminBillingInvoiceDetailModal.tsx:192`, `components/SuperadminPaymentFailureRulesModal.tsx:94` |
+| `text-secondary` | `components/SuperadminBillingInvoicesEmptyState.tsx:16`, `hooks/useSuperadminBillingInvoicesConfirm.ts:64`, `not-found.tsx:15`, `page.tsx:38` |
+| `text-success-text` | `components/SuperadminBillingCreateInvoiceTaxSection.tsx:79`, `components/SuperadminBillingCreditNoteModal.tsx:134`, `components/SuperadminBillingInvoiceDetailModal.tsx:78`, `components/SuperadminBillingInvoiceDetailModal.tsx:169`, `components/SuperadminBillingInvoiceDetailModal.tsx:184`, `components/SuperadminBillingInvoiceDetailModal.tsx:195` (+14 more) |
+| `text-text-primary` | `components/SuperadminBillingCreateInvoiceAddressSection.tsx:18`, `components/SuperadminBillingCreateInvoiceModal.tsx:61`, `components/SuperadminBillingCreateInvoiceModal.tsx:71`, `components/SuperadminBillingCreateInvoiceModal.tsx:81`, `components/SuperadminBillingCreateInvoiceModal.tsx:106`, `components/SuperadminBillingCreateInvoiceModal.tsx:142` (+84 more) |
+| `text-text-secondary` | `components/SuperadminBillingCreateInvoiceAddressSection.tsx:24`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:30`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:50`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:56`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:65`, `components/SuperadminBillingCreateInvoiceAddressSection.tsx:72` (+60 more) |
+| `text-warning-text` | `components/SuperadminBillingCreditNoteModal.tsx:110`, `components/SuperadminBillingInvoiceDetailModal.tsx:81`, `components/SuperadminBillingInvoiceDetailModal.tsx:170`, `components/SuperadminBillingInvoicesKpiCards.tsx:71`, `components/SuperadminBillingInvoicesPageClient.tsx:155`, `components/SuperadminBillingInvoicesTableColumns.tsx:60` (+4 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-| Observed utility | Exact local source evidence |
-|---|---|
-| `border-b-0` | `components/SuperadminBillingInvoicesSemanticTable.tsx:49` |
-| `border-b-2` | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29` |
-| `border-collapse` | `components/SuperadminBillingInvoicesSemanticTable.tsx:39` |
-| `border-transparent` | `components/SuperadminBillingInvoicesWorkflowNavigation.tsx:29` |
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
-
-## Active route boundary (RBG-26)
-
-The immutable local tab is `invoices`. Sibling workflow actions navigate to their canonical routes; sibling-only render branches are not locally reachable and were removed without changing the active route view. This source-only repair does not establish backend behavior.
-
-## Promotions ownership boundary (RBG-26)
-
-The canonical Promotions workflow is owned by `superadmin_plans/plans_promotions`; this leaf's theme inventory covers only the invoice preview flow.
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

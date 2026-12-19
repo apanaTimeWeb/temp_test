@@ -15,4 +15,6 @@ export const SUPERADMIN_SECURITY_PASSWORD_POLICY_QUERY_KEYS = {
   details: () => [...SUPERADMIN_SECURITY_PASSWORD_POLICY_QUERY_KEYS.all, 'detail'] as const,
   /** Key for a detail query for a stable record identifier. */
   detail: (id: string) => [...SUPERADMIN_SECURITY_PASSWORD_POLICY_QUERY_KEYS.details(), id] as const,
+  /** Session-scoped password policy query key (Rule 18). */
+  scopedPolicy: (scope: string) => [...SUPERADMIN_SECURITY_PASSWORD_POLICY_QUERY_KEYS.all, scope, 'policy'] as const,
 } as const;

@@ -150,9 +150,9 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             type="button"
             onClick={() => runProbe(probeEndpoint)}
             disabled={isProbing || !sourceTenant || !targetTenant}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer min-w-40 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer min-w-40 motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isProbing && <Loader2 size={14} className="motion-safe:animate-spin" />}
+            {isProbing && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
             <span>{isProbing ? 'Verifying Isolation...' : 'Verify Tenant Isolation'}</span>
           </button>
         </div>

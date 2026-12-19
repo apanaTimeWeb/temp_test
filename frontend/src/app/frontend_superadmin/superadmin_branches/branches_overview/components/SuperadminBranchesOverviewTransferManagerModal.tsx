@@ -1,8 +1,24 @@
 'use client';
-// RESPONSIBILITY: Handle manager transfer assignment with mandatory audit reasoning.
-import { useState } from 'react';
+// RESPONSIBILITY: Handle manager transfer assignment with RHF v7 + Zod validation and audit reasoning.
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { X, UserCheck } from 'lucide-react';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
+
+const TransferManagerFormSchema = z.object({
+  name: z.string().trim().min(1, 'Please provide the new manager name.').max(100),
+  email: z.string().trim().email('Please enter a valid manager email address (e.g. name@domain.com).').max(254),
+  phone: z
+    .string()
+    .trim()
+    .max(15)
+    .refine((v) => !v || v.replace(/\D/g, '').length >= 10, 'Please enter a valid 10+ digit contact phone number.'),
+  reason: z.string().trim().min(5, 'Transfer reason must be at least 5 characters.').max(1000),
+});
+
+type TransferManagerFormValues = z.infer<typeof TransferManagerFormSchema>;
 
 interface SuperadminBranchesOverviewTransferManagerModalProps {
   branch: SuperadminBranchRecord;
@@ -15,54 +31,49 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
   onClose,
   onConfirmTransfer,
 }: SuperadminBranchesOverviewTransferManagerModalProps) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
-  const [invalidField, setInvalidField] = useState<'name' | 'email' | 'phone' | 'reason' | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<TransferManagerFormValues>({
+    resolver: zodResolver(TransferManagerFormSchema),
+    defaultValues: { name: '', email: '', phone: '', reason: '' },
+    mode: 'onSubmit',
+  });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) {
-      setInvalidField('name');
-      setError('Please provide the new manager name.');
-      return;
-    }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setInvalidField('email');
-      setError('Please enter a valid manager email address (e.g. name@domain.com).');
-      return;
-    }
-    if (phone.trim() && phone.trim().replace(/\D/g, '').length < 10) {
-      setInvalidField('phone');
-      setError('Please enter a valid 10+ digit contact phone number.');
-      return;
-    }
-    if (!reason.trim() || reason.trim().length < 5) {
-      setInvalidField('reason');
-      setError('Transfer reason must be at least 5 characters.');
-      return;
-    }
-    setInvalidField(null);
-    setError('');
-    onConfirmTransfer(branch.id, { name: name.trim(), email: email.trim(), phone: phone.trim() }, reason.trim());
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  const onSubmit = (values: TransferManagerFormValues) => {
+    onConfirmTransfer(branch.id, { name: values.name, email: values.email, phone: values.phone }, values.reason);
     onClose();
   };
 
+  const firstError = errors.name?.message || errors.email?.message || errors.phone?.message || errors.reason?.message;
+
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary">
-          <X size={18} />
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="transfer-manager-title"
+        className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary"
+      >
+        <button type="button" onClick={onClose} aria-label="Close transfer manager dialog" className="absolute top-4 right-4 text-text-secondary hover:text-text-primary cursor-pointer">
+          <X size={18} aria-hidden="true" />
         </button>
 
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <div className="p-2.5 rounded-xl bg-info-bg border border-border text-info-text">
-            <UserCheck size={22} />
+            <UserCheck size={22} aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-text-primary">Transfer Branch Manager</h2>
+            <h2 id="transfer-manager-title" className="text-lg font-bold text-text-primary">Transfer Branch Manager</h2>
             <p className="text-xs text-text-secondary">{branch.name} ({branch.code})</p>
           </div>
         </div>
@@ -73,39 +84,37 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
           <p className="text-xs text-text-secondary mt-1">Branch Manager role grants access strictly to this branch desk only.</p>
         </div>
 
-        {error && <p className="text-xs text-danger mb-3" role="alert">{error}</p>}
+        {firstError && <p className="text-xs text-danger-text mb-3" role="alert">{firstError}</p>}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3.5">
           <div>
-            <label htmlFor="transfer-manager-name" className="block text-xs font-semibold text-secondary mb-1">New Manager Name *</label>
+            <label htmlFor="transfer-manager-name" className="block text-xs font-semibold text-text-secondary mb-1">New Manager Name *</label>
             <input
               id="transfer-manager-name"
               maxLength={100}
               type="text"
               placeholder="e.g. Ramesh Kumar"
-              value={name}
-              aria-invalid={invalidField === 'name'}
-              onChange={(e) => { setName(e.target.value); if (invalidField === 'name') { setInvalidField(null); setError(''); } }}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${invalidField === 'name' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              aria-invalid={Boolean(errors.name)}
+              {...register('name')}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.name ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
           <div>
-            <label htmlFor="transfer-manager-email" className="block text-xs font-semibold text-secondary mb-1">New Manager Email *</label>
+            <label htmlFor="transfer-manager-email" className="block text-xs font-semibold text-text-secondary mb-1">New Manager Email *</label>
             <input
               id="transfer-manager-email"
               maxLength={254}
               type="email"
               placeholder="ramesh@libraryos.io"
-              value={email}
-              aria-invalid={invalidField === 'email'}
-              onChange={(e) => { setEmail(e.target.value); if (invalidField === 'email') { setInvalidField(null); setError(''); } }}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${invalidField === 'email' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              aria-invalid={Boolean(errors.email)}
+              {...register('email')}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.email ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
           <div>
-            <label htmlFor="transfer-manager-phone" className="block text-xs font-semibold text-secondary mb-1">Contact Phone</label>
+            <label htmlFor="transfer-manager-phone" className="block text-xs font-semibold text-text-secondary mb-1">Contact Phone</label>
             <input
               id="transfer-manager-phone"
               maxLength={15}
@@ -113,24 +122,26 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               inputMode="tel"
               pattern="^[0-9+\-\s()]{7,15}$"
               placeholder="e.g. +91 98765 43210"
-              value={phone}
-              aria-invalid={invalidField === 'phone'}
-              onChange={(e) => { setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, '')); if (invalidField === 'phone') { setInvalidField(null); setError(''); } }}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${invalidField === 'phone' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              aria-invalid={Boolean(errors.phone)}
+              {...register('phone', {
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                  e.target.value = e.target.value.replace(/[^0-9+\-\s()]/g, '');
+                },
+              })}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.phone ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
           <div>
-            <label htmlFor="transfer-manager-reason" className="block text-xs font-semibold text-secondary mb-1">Transfer Reason / Audit Note *</label>
+            <label htmlFor="transfer-manager-reason" className="block text-xs font-semibold text-text-secondary mb-1">Transfer Reason / Audit Note *</label>
             <textarea
               id="transfer-manager-reason"
               maxLength={1000}
               rows={2}
               placeholder="e.g. Relocation, role rotation, or new staff appointment..."
-              value={reason}
-              aria-invalid={invalidField === 'reason'}
-              onChange={(e) => { setReason(e.target.value); if (invalidField === 'reason') { setInvalidField(null); setError(''); } }}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary outline-none ${invalidField === 'reason' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              aria-invalid={Boolean(errors.reason)}
+              {...register('reason')}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary outline-none ${errors.reason ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
@@ -138,13 +149,13 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-sm active:scale-95 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
             >
               Confirm Transfer & Log
             </button>

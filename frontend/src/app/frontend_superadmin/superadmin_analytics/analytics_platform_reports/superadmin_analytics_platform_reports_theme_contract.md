@@ -1,24 +1,44 @@
-# Superadmin Analytics Platform Reports — Theme Contract
+# analytics_platform_reports — Theme Contract
 
-## Consumed Design Tokens
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-This autonomous sub-module consumes the following CSS variable tokens defined in `globals.css` and mapped via `@theme inline`:
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-### Surface & Background Tokens
-- `var(--bg-page)` / `bg-background`: Main container canvas.
-- `var(--bg-card)` / `bg-card`: Metric cards, chart containers, table shells.
-- `var(--bg-muted)` / `bg-muted`: Input backgrounds, skeleton loaders, row hover states.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
-### Border & Divider Tokens
-- `var(--border)` / `border-border`: Subtle structural card and table dividers.
-- `var(--border-focus)` / `focus:ring-sky-500`: Focused input and select borders.
+| Semantic Tailwind token | Exact local source evidence |
+|---|---|
+| `bg-card` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:24`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:64`, `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:15`, `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:44`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:31`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:42` (+9 more) |
+| `bg-danger` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:84`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:207`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:87`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:89`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:90`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:98` (+5 more) |
+| `bg-info` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:32`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:50`, `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:19`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:190`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:32`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:34` (+3 more) |
+| `bg-input` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:77`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:92`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:171`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:188`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:205`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:222` (+23 more) |
+| `bg-overlay` | `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:133`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:141`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:162`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:169` |
+| `bg-popover` | `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:94`, `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:143`, `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:145`, `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:160`, `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:162`, `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:194` (+1 more) |
+| `bg-primary` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:31`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:46`, `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:32`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:241`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:43`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:45` (+4 more) |
+| `bg-purple-bg` | `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:76`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:78`, `constants/SuperadminAnalyticsPlatformReportsConstants.ts:41` |
+| `bg-skeleton-base` | `components/SuperadminAnalyticsPlatformReportsSkeleton.tsx:19`, `components/SuperadminAnalyticsPlatformReportsSkeleton.tsx:22`, `components/SuperadminAnalyticsPlatformReportsSkeleton.tsx:25`, `components/SuperadminAnalyticsPlatformReportsSkeleton.tsx:28` |
+| `bg-success` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:80`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:173`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:54`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:56`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:57`, `constants/SuperadminAnalyticsPlatformReportsConstants.ts:31` (+1 more) |
+| `bg-surface` | `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:157`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:171`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:188`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:205`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:222`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:241` (+13 more) |
+| `bg-warning` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:82`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:224`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:65`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:67`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:68`, `constants/SuperadminAnalyticsPlatformReportsConstants.ts:32` (+1 more) |
+| `border-border` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:24`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:36`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:64`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:92`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:103`, `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:15` (+71 more) |
+| `border-danger` | `components/SuperadminAnalyticsPlatformReportsSectionBoundary.tsx:40`, `components/SuperadminAnalyticsPlatformReportsSectionBoundary.tsx:48` |
+| `shadow-card` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:24`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:64`, `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:15`, `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:32`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:171`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:188` (+24 more) |
+| `shadow-dialog` | `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:141`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:169` |
+| `text-danger-text` | `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:207`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:87`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:88`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:89`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:98`, `components/SuperadminAnalyticsPlatformReportsSectionBoundary.tsx:40` (+4 more) |
+| `text-disabled` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:85` |
+| `text-info-text` | `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:19`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:150`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:190`, `components/SuperadminAnalyticsPlatformReportsFilterBar.tsx:48`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:32`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:33` (+5 more) |
+| `text-on-primary` | `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:32`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:87`, `error.tsx:33`, `not-found.tsx:21` |
+| `text-primary-text` | `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:241`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:43`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:44`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:45`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:79`, `components/SuperadminAnalyticsPlatformReportsTable.tsx:94` |
+| `text-purple-text` | `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:76`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:77`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:78`, `constants/SuperadminAnalyticsPlatformReportsConstants.ts:41` |
+| `text-success-text` | `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:173`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:54`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:55`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:56`, `components/SuperadminAnalyticsPlatformReportsMain.tsx:212`, `constants/SuperadminAnalyticsPlatformReportsConstants.ts:31` (+1 more) |
+| `text-text-primary` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:27`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:66`, `components/SuperadminAnalyticsPlatformReportsEmptyState.tsx:22`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:141`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:146`, `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:157` (+41 more) |
+| `text-text-secondary` | `components/SuperadminAnalyticsPlatformReportsCharts.tsx:28`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:30`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:38`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:54`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:67`, `components/SuperadminAnalyticsPlatformReportsCharts.tsx:72` (+43 more) |
+| `text-warning-text` | `components/SuperadminAnalyticsPlatformReportsExportModal.tsx:224`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:65`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:66`, `components/SuperadminAnalyticsPlatformReportsKpiGrid.tsx:67`, `constants/SuperadminAnalyticsPlatformReportsConstants.ts:32`, `constants/SuperadminAnalyticsPlatformReportsConstants.ts:39` |
 
-### Typography Tokens
-- `var(--text-primary)` / `text-foreground`: Primary titles, table headings, and data values.
-- `var(--text-secondary)` / `text-muted-foreground`: Subtitles, field labels, metadata.
-
-### Status Accent Tokens
-- `text-emerald-400`, `bg-emerald-500/10`, `border-emerald-500/30`: Active account and paid badges.
-- `text-amber-400`, `bg-amber-500/10`, `border-amber-500/30`: Suspended and pending badges.
-- `text-rose-400`, `bg-rose-500/10`, `border-rose-500/30`: Churned and failed badges.
-- `text-sky-400`, `bg-sky-500/10`, `border-sky-500/30`: Platform branding and active navigation indicators.
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

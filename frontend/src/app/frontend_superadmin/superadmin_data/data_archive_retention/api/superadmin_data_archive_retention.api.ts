@@ -5,7 +5,7 @@
  */
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractArchiveRetentionArray } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/utils/SuperadminDataArchiveRetentionEnvelope';
 import { ARCHIVE_RETENTION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/config/superadmin_data_archive_retention.url_config';
 import {
   ArchiveOverviewResponseSchema,
@@ -74,11 +74,11 @@ export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> 
 export async function fetchRetentionRules(): Promise<RetentionRuleRecord[]> {
   const res = await apiFetch<unknown>(ARCHIVE_RETENTION_URLS.RULES_LIST);
   assertNotExplicitFailure(res);
-  const items = extractSuperadminArray(res);
+  const items = extractArchiveRetentionArray(res);
   if (items) return items.map(normalizeRule);
   const obj = extractPayloadObject(res);
   if (obj && 'id' in obj) return [normalizeRule(obj)];
-  return [];
+  throw new Error('Unexpected response from retention rules endpoint');
 }
 
 export async function updateRetentionRule(
@@ -127,8 +127,8 @@ export async function fetchArchivedRecords(filters?: {
 
   const res = await apiFetch<unknown>(endpoint);
   assertNotExplicitFailure(res);
-  const items = extractSuperadminArray(res);
-  if (!items) return [];
+  const items = extractArchiveRetentionArray(res);
+  if (!items) throw new Error('Unexpected response from archived records endpoint');
   return items.map((item) => {
     const parsed = ArchivedRecordResponseSchema.parse(item);
     return {

@@ -2,7 +2,7 @@
 // FLOW: Hooks -> api/superadmin_communication_notification_center.api.ts -> @/lib/api -> ApiResponse<T>.
 
 import { apiFetch } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractNotificationCenterArray } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/utils/SuperadminCommunicationNotificationCenterEnvelope';
 import type { ApiResponse } from '@/lib/api';
 import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/config/superadmin_communication_notification_center.url_config';
 import type {
@@ -82,7 +82,7 @@ export async function fetchSuperadminNotifications(
   const qs = query.toString();
   const endpoint = qs ? `${SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.list}?${qs}` : SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.list;
   const res = await apiFetch<unknown>(endpoint, { method: 'GET' });
-  const items = extractSuperadminArray(res);
+  const items = extractNotificationCenterArray(res);
   if (items) {
     return {
       ...(res as ApiResponse<unknown>),
@@ -158,12 +158,3 @@ export async function retrySuperadminNotification(
   }
   throw new Error((res as { message?: string })?.message || 'Failed to retry notification');
 }
-
-export {
-  fetchSuperadminNotificationTemplates,
-  updateSuperadminNotificationTemplate,
-  fetchSuperadminNotificationUsage,
-  fetchSuperadminTargetAccounts,
-  fetchSuperadminTenantWallets,
-  topUpSuperadminTenantWallet,
-} from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center_templates.api';

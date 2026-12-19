@@ -13,7 +13,7 @@ export default function SuperadminBranchesOverviewActivityModal({ branch, logs, 
   const branchLogs = logs.filter((l) => l.branchId === branch.id);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
       <div className="relative w-full max-w-xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
         <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary">
           <X size={18} />

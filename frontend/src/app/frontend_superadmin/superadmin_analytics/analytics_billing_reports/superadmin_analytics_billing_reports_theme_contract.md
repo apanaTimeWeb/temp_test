@@ -1,13 +1,43 @@
-# Theme Contract — Superadmin Analytics Billing Reports
+# analytics_billing_reports — Theme Contract
 
-## Consumed Design Tokens
-- Backgrounds: `bg-background`, `bg-card`, `bg-muted`
-- Text: `text-foreground`, `text-muted-foreground`
-- Borders: `border-border`
-- Status Accents:
-  - Amber (Billing Primary): `text-amber-400`, `bg-amber-500/10`, `border-amber-500/20`
-  - Emerald (Success/Paid/Revenue): `text-emerald-400`, `bg-emerald-500/10`
-  - Rose (Failed/Overdue): `text-rose-400`, `bg-rose-500/10`
-  - Sky (Information/Cycle): `text-sky-400`, `bg-sky-500/10`
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-No arbitrary hex codes or raw RGB values.
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
+
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
+
+| Semantic Tailwind token | Exact local source evidence |
+|---|---|
+| `bg-card` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:26`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:72`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:146`, `components/SuperadminAnalyticsBillingReportsEmptyState.tsx:15`, `components/SuperadminAnalyticsBillingReportsFilterBar.tsx:41`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:33` (+9 more) |
+| `bg-danger` | `components/SuperadminAnalyticsBillingReportsExportModal.tsx:195`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:78`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:80`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:81`, `components/SuperadminAnalyticsBillingReportsMain.tsx:85`, `components/SuperadminAnalyticsBillingReportsSectionBoundary.tsx:40` (+3 more) |
+| `bg-info` | `components/SuperadminAnalyticsBillingReportsExportModal.tsx:178`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:45`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:47`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:48`, `constants/SuperadminAnalyticsBillingReportsConstants.ts:34` |
+| `bg-input` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:92`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:28`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:108`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:134`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:163`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:183` (+18 more) |
+| `bg-overlay` | `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:42`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:49`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:125`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:132` |
+| `bg-popover` | `components/SuperadminAnalyticsBillingReportsFilterBar.tsx:91`, `components/SuperadminAnalyticsBillingReportsFilterBar.tsx:140`, `components/SuperadminAnalyticsBillingReportsFilterBar.tsx:142`, `components/SuperadminAnalyticsBillingReportsFilterBar.tsx:155`, `components/SuperadminAnalyticsBillingReportsFilterBar.tsx:156`, `components/SuperadminAnalyticsBillingReportsFilterBar.tsx:157` (+5 more) |
+| `bg-primary` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:94`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:55`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:63`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:192`, `components/SuperadminAnalyticsBillingReportsEmptyState.tsx:19`, `components/SuperadminAnalyticsBillingReportsEmptyState.tsx:32` (+11 more) |
+| `bg-purple-bg` | `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:89`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:91`, `constants/SuperadminAnalyticsBillingReportsConstants.ts:35` |
+| `bg-skeleton-base` | `components/SuperadminAnalyticsBillingReportsSkeleton.tsx:19`, `components/SuperadminAnalyticsBillingReportsSkeleton.tsx:22`, `components/SuperadminAnalyticsBillingReportsSkeleton.tsx:25`, `components/SuperadminAnalyticsBillingReportsSkeleton.tsx:28` |
+| `bg-success` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:34`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:54`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:161`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:34`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:36`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:37` (+1 more) |
+| `bg-surface` | `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:76`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:84`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:183`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:145`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:159`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:176` (+15 more) |
+| `bg-warning` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:38`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:58`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:212`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:67`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:69`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:70` (+1 more) |
+| `border-border` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:26`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:44`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:72`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:92`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:103`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:28` (+72 more) |
+| `border-danger` | `components/SuperadminAnalyticsBillingReportsSectionBoundary.tsx:40`, `components/SuperadminAnalyticsBillingReportsSectionBoundary.tsx:48` |
+| `shadow-card` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:26`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:34`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:38`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:54`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:58`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:72` (+37 more) |
+| `shadow-dialog` | `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:49`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:132` |
+| `text-danger-text` | `components/SuperadminAnalyticsBillingReportsExportModal.tsx:195`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:78`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:79`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:80`, `components/SuperadminAnalyticsBillingReportsMain.tsx:85`, `components/SuperadminAnalyticsBillingReportsSectionBoundary.tsx:40` (+3 more) |
+| `text-info-text` | `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:109`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:124`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:178`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:45`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:46`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:47` (+1 more) |
+| `text-on-primary` | `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:192`, `components/SuperadminAnalyticsBillingReportsEmptyState.tsx:32`, `components/SuperadminAnalyticsBillingReportsMain.tsx:74`, `error.tsx:33`, `not-found.tsx:21` |
+| `text-primary-text` | `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:55`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:63`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:146`, `components/SuperadminAnalyticsBillingReportsEmptyState.tsx:19`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:139`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:229` (+9 more) |
+| `text-purple-text` | `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:89`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:90`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:91`, `constants/SuperadminAnalyticsBillingReportsConstants.ts:35` |
+| `text-success-text` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:88`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:135`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:174`, `components/SuperadminAnalyticsBillingReportsExportModal.tsx:161`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:34`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:35` (+3 more) |
+| `text-text-primary` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:29`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:74`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:87`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:49`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:60`, `components/SuperadminAnalyticsBillingReportsDetailModal.tsx:68` (+53 more) |
+| `text-text-secondary` | `components/SuperadminAnalyticsBillingReportsCharts.tsx:30`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:32`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:46`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:62`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:75`, `components/SuperadminAnalyticsBillingReportsCharts.tsx:80` (+47 more) |
+| `text-warning-text` | `components/SuperadminAnalyticsBillingReportsExportModal.tsx:212`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:67`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:68`, `components/SuperadminAnalyticsBillingReportsKpiGrid.tsx:69`, `constants/SuperadminAnalyticsBillingReportsConstants.ts:32` |
+
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

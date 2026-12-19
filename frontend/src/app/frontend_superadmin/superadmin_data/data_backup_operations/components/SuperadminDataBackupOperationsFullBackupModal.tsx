@@ -1,8 +1,8 @@
 // components/SuperadminDataBackupOperationsFullBackupModal.tsx
-// RESPONSIBILITY: RHF v7 + Zod modal for executing an on-demand full platform disaster recovery backup. Closes on success.
+// RESPONSIBILITY: RHF v7 + Zod modal for executing an on-demand full platform disaster recovery backup. Closes on success, Escape, or backdrop click.
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Play, Loader2, Server } from 'lucide-react';
@@ -24,6 +24,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
   onSubmit,
   isSubmitting,
 }: SuperadminDataBackupOperationsFullBackupModalProps) {
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const {
     register,
     handleSubmit,
@@ -40,43 +41,65 @@ export function SuperadminDataBackupOperationsFullBackupModal({
     },
   });
 
-  if (!isOpen) return null;
-
-  const handleModalClose = () => {
+  const handleModalClose = useCallback(() => {
     reset();
     onClose();
-  };
+  }, [onClose, reset]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) {
+        e.preventDefault();
+        handleModalClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+    };
+  }, [handleModalClose, isOpen, isSubmitting]);
+
+  if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="full-backup-modal-title"
       data-testid="data_backup-full-backup-modal"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) handleModalClose();
+      }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-overlay shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200">
         <div className="flex items-center justify-between p-4 border-b border-border bg-surface">
           <div className="flex items-center gap-2 text-text-primary font-bold text-sm">
             <span className="p-1.5 rounded-lg bg-primary-subtle text-primary-text">
-              <Server size={16} />
+              <Server size={16} aria-hidden="true" />
             </span>
             <span id="full-backup-modal-title">Trigger Full Platform Backup</span>
           </div>
           <button
             type="button"
             onClick={handleModalClose}
-            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             aria-label="Close modal"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-text-secondary mb-1">Snapshot Label</label>
-            <input maxLength={64}
+            <label htmlFor="full-backup-snapshot-label" className="block font-semibold text-text-secondary mb-1">Snapshot Label</label>
+            <input
+              id="full-backup-snapshot-label"
+              maxLength={64}
               type="text"
               placeholder="e.g. pre-migration-snapshot"
               {...register('snapshotLabel')}
@@ -88,8 +111,9 @@ export function SuperadminDataBackupOperationsFullBackupModal({
           </div>
 
           <div>
-            <label className="block font-semibold text-text-secondary mb-1">Backup Scope</label>
+            <label htmlFor="full-backup-scope" className="block font-semibold text-text-secondary mb-1">Backup Scope</label>
             <select
+              id="full-backup-scope"
               {...register('scope')}
               className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
             >
@@ -118,8 +142,10 @@ export function SuperadminDataBackupOperationsFullBackupModal({
           </div>
 
           <div>
-            <label className="block font-semibold text-text-secondary mb-1">Audit Reason / Justification</label>
-            <textarea maxLength={1000}
+            <label htmlFor="full-backup-reason" className="block font-semibold text-text-secondary mb-1">Audit Reason / Justification</label>
+            <textarea
+              id="full-backup-reason"
+              maxLength={1000}
               rows={2}
               {...register('reason')}
               className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
@@ -133,23 +159,23 @@ export function SuperadminDataBackupOperationsFullBackupModal({
               type="button"
               onClick={handleModalClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg font-semibold text-text-secondary hover:bg-surface-hover border border-border motion-safe:transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-lg font-semibold text-text-secondary hover:bg-surface-hover border border-border motion-safe:transition-colors motion-safe:active:scale-[0.98] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-colors disabled:opacity-50 min-w-36 justify-center cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-colors motion-safe:active:scale-[0.98] disabled:opacity-50 min-w-36 justify-center cursor-pointer"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 size={13} className="motion-safe:animate-spin" />
+                  <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />
                   <span>Initiating...</span>
                 </>
               ) : (
                 <>
-                  <Play size={13} />
+                  <Play size={13} aria-hidden="true" />
                   <span>Start Full Backup</span>
                 </>
               )}

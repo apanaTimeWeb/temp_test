@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import SuperadminSecurityIpFirewallEmptyState from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallEmptyState';
 import SuperadminSecurityIpFirewallListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallListSkeleton';
 import SuperadminSecurityIpFirewallOperationsPanels from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallOperationsPanels';
+import SuperadminSecurityIpFirewallSectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallSectionBoundary';
 import { useSuperadminSecurityIpFirewall } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/hooks/useSuperadminSecurityIpFirewall';
 
 export default function SuperadminSecurityIpFirewallPageClient() {
@@ -102,7 +103,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
               disabled={isRefreshing}
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
@@ -115,7 +116,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Total IP Rules</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-purple-bg text-purple-text">
-              <Globe size={18} />
+              <Globe size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-purple-text tabular-nums">{totalRulesCount}</div>
@@ -126,7 +127,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Blocked CIDRs</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text">
-              <Ban size={18} />
+              <Ban size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-danger-text tabular-nums">{blockedCount}</div>
@@ -137,7 +138,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Allowed Networks</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text">
-              <ShieldCheck size={18} />
+              <ShieldCheck size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-success-text tabular-nums">{allowedCount}</div>
@@ -148,7 +149,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Edge Filtering</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text">
-              <Flame size={18} />
+              <Flame size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-warning-text tabular-nums">Enforcing</div>
@@ -162,31 +163,33 @@ export default function SuperadminSecurityIpFirewallPageClient() {
         aria-label="IP Firewall Settings"
         tabIndex={0}
       >
-        <SuperadminSecurityIpFirewallOperationsPanels
-          activeTab={activeTab}
-          newIp={newIp}
-          setNewIp={setNewIp}
-          newAction={newAction}
-          setNewAction={setNewAction}
-          newReason={newReason}
-          setNewReason={setNewReason}
-          actionFilter={actionFilter}
-          setActionFilter={setActionFilter}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          ipRules={ipRules}
-          page={page}
-          pageSize={pageSize}
-          totalItems={totalItems}
-          onPageChange={(nextZeroIndexed) => setPage(nextZeroIndexed + 1)}
-          onPageSizeChange={setPageSize}
-          isCreating={isCreating}
-          isExporting={isExporting}
-          handleAddIp={handleAddIp}
-          handleDeleteIp={handleDeleteIp}
-          handleExportLogs={handleExportLogs}
-          deletingIpId={deletingIpId}
-        />
+        <SuperadminSecurityIpFirewallSectionBoundary title="IP firewall rules panel could not be displayed.">
+          <SuperadminSecurityIpFirewallOperationsPanels
+            activeTab={activeTab}
+            newIp={newIp}
+            setNewIp={setNewIp}
+            newAction={newAction}
+            setNewAction={setNewAction}
+            newReason={newReason}
+            setNewReason={setNewReason}
+            actionFilter={actionFilter}
+            setActionFilter={setActionFilter}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            ipRules={ipRules}
+            page={page}
+            pageSize={pageSize}
+            totalItems={totalItems}
+            onPageChange={(nextZeroIndexed) => setPage(nextZeroIndexed + 1)}
+            onPageSizeChange={setPageSize}
+            isCreating={isCreating}
+            isExporting={isExporting}
+            handleAddIp={handleAddIp}
+            handleDeleteIp={handleDeleteIp}
+            handleExportLogs={handleExportLogs}
+            deletingIpId={deletingIpId}
+          />
+        </SuperadminSecurityIpFirewallSectionBoundary>
       </div>
     </div>
   );

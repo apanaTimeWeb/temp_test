@@ -1,18 +1,20 @@
-// RESPONSIBILITY: Define the typed API/query boundary for libraries onboarding setup; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_libraries/libraries_onboarding_setup/api/superadmin_libraries_onboarding_setup.query_keys.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * Canonical query-key namespace for the libraries_onboarding_setup leaf.
- * @remarks The root key scopes this leaf's server-state cache without asserting an API endpoint or backend contract.
- */
+// RESPONSIBILITY: Canonical session-scoped TanStack Query key factory for libraries onboarding setup.
+export interface OnboardingSetupQueryScope {
+  userId?: string;
+  tenantId?: string;
+  branchId?: string | null;
+}
+
+const BASE = ['superadmin', 'superadmin_libraries', 'libraries_onboarding_setup'] as const;
+
 export const SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_QUERY_KEYS = {
-  /** Prefix for every query owned by this leaf. */
-  all: ['superadmin', 'superadmin_libraries', 'libraries_onboarding_setup'] as const,
-  /** Prefix for list queries owned by this leaf. */
-  lists: () => [...SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_QUERY_KEYS.all, 'list'] as const,
-  /** Key for a list query with typed, serializable filter values. */
-  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_QUERY_KEYS.lists(), filters] as const,
-  /** Prefix for detail queries owned by this leaf. */
-  details: () => [...SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_QUERY_KEYS.all, 'detail'] as const,
-  /** Key for a detail query for a stable record identifier. */
-  detail: (id: string) => [...SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_QUERY_KEYS.details(), id] as const,
+  all: BASE,
+  lists: () => [...BASE, 'list'] as const,
+  list: (filters: Readonly<Record<string, string | number | boolean | null | undefined>>) => [...BASE, 'list', filters] as const,
+  details: () => [...BASE, 'detail'] as const,
+  detail: (id: string) => [...BASE, 'detail', id] as const,
+  scopedAll: (scope: OnboardingSetupQueryScope) =>
+    [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
+  scopedDetail: (scope: OnboardingSetupQueryScope, libraryId: string) =>
+    [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon', 'detail', libraryId] as const,
 } as const;

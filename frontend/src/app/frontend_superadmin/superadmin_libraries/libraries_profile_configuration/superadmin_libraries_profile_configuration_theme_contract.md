@@ -1,90 +1,42 @@
 # libraries_profile_configuration — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Canonical Global Semantic Token Inventory
-
-This inventory is generated from source usage across the complete autonomous leaf (production `.ts`, `.tsx`, `.css`, `.scss`, and `.html` files; tests, mocks, and fixtures are excluded). Only token classes mapped in `WEB_FRONTEND_UI_UX_DESIGN.md` are marked canonical. The host `globals.css` / Tailwind `@theme inline` mapping is not present in the isolated ZIP and remains `NOT_VERIFIED`.
-
-| Tailwind token class | Canonical CSS variable | Source evidence |
-|---|---|---|
-| `bg-card` | `--bg-card` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts`, `page.tsx` |
-| `bg-danger` | `--danger` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `bg-danger-bg` | `--danger-bg` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx` |
-| `bg-overlay` | `--bg-overlay` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `bg-primary` | `--primary` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `bg-primary-subtle` | `--primary-subtle` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx` |
-| `bg-skeleton-base` | `--skeleton-base` | `components/SuperadminLibrariesProfileConfigurationListSkeleton.tsx` |
-| `bg-surface-hover` | `--surface-hover` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `bg-warning-bg` | `--warning-bg` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx` |
-| `border-border` | `--border` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts`, `page.tsx` |
-| `border-focus` | `--border-focus` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx` |
-| `ring-primary` | `--focus-ring` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `shadow-dialog` | `--shadow-dialog` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `text-danger` | `--danger-text` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `text-on-danger` | `--text-on-danger` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `text-on-primary` | `--text-on-primary` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts` |
-| `text-primary` | `--text-primary` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts`, `not-found.tsx` |
-| `text-secondary` | `--text-secondary` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts`, `not-found.tsx`, `page.tsx` |
-| `text-warning` | `--warning-text` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx` |
-
-### Semantic-like classes without an explicit canonical class-to-variable row
-
-These classes are present in production source but are not named as a class-to-variable mapping in the supplied design table. They are documented rather than silently treated as verified host tokens.
-
-| Source class | Status | Source evidence |
-|---|---|---|
-| `bg-surface` | `NOT_VERIFIED` — no exact mapping in supplied design table | `not-found.tsx` |
-| `border-danger` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx` |
-| `border-warning` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx` |
-
-### Token inventory verification boundary
-
-- Source-to-inventory matching is static and scoped to this autonomous leaf; generated tokens are not proof that the host CSS defines them.
-- Any row marked `NOT_VERIFIED` requires the host stylesheet/Tailwind mapping before host-level token compliance can be claimed.
-- Keep the existing semantic foreground/background pairing, focus visibility, responsive behavior, and reduced-motion alternatives; no palette or global stylesheet changes are in this repair scope.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:22` |
-| `bg-danger` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:22` |
-| `bg-overlay` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:80`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:40`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:46`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:74` |
-| `bg-primary-subtle` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:72` |
+| `bg-card` | `components/SuperadminLibrariesProfileConfigurationCard.tsx:16`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:23`, `components/SuperadminLibrariesProfileHero.tsx:27`, `components/SuperadminLibrariesProfileSectionBoundary.tsx:48`, `constants/SuperadminLibrariesProfileConfigurationStaticConstants.ts:19`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:70` (+2 more) |
+| `bg-danger` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:24`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:34`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:221`, `components/SuperadminLibrariesProfileSectionBoundary.tsx:37`, `components/SuperadminLibrariesProfileSecurityCard.tsx:203`, `constants/SuperadminLibrariesProfileConfigurationStaticConstants.ts:18` (+1 more) |
+| `bg-info` | `not-found.tsx:15` |
+| `bg-input` | `components/SuperadminLibrariesProfileConfigurationInput.tsx:40`, `components/SuperadminLibrariesProfileSecurityCard.tsx:21` |
+| `bg-overlay` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:127`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:42`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:48`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:85`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:93`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:108`, `components/SuperadminLibrariesProfileDevicesCard.tsx:60`, `components/SuperadminLibrariesProfileDevicesCard.tsx:83`, `components/SuperadminLibrariesProfileDevicesCard.tsx:106` (+7 more) |
 | `bg-skeleton-base` | `components/SuperadminLibrariesProfileConfigurationListSkeleton.tsx:19`, `components/SuperadminLibrariesProfileConfigurationListSkeleton.tsx:21`, `components/SuperadminLibrariesProfileConfigurationListSkeleton.tsx:23`, `components/SuperadminLibrariesProfileConfigurationListSkeleton.tsx:25` |
-| `bg-surface-hover` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:103`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:57` |
-| `border-border` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:22`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:103`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:57`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:40`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:46`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:22` |
-| `border-focus` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:72` |
-| `ring-primary` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:68`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:73`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:74` |
-| `shadow-dialog` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:40`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:46` |
-| `text-danger` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:22`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:100`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:88`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:90`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:95`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:98`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:54` |
-| `text-on-danger` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:74` |
-| `text-primary` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:115`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:53`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:54`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:72`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:40`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:49`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:68`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:99`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:133`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:48`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:56`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:80`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:62`, `not-found.tsx:17`, `page.tsx:22` |
-| `text-warning` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:103`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:120`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:57` |
+| `bg-success` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:138`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:228`, `components/SuperadminLibrariesProfileDevicesCard.tsx:43`, `components/SuperadminLibrariesProfileDevicesCard.tsx:51`, `components/SuperadminLibrariesProfileDevicesCard.tsx:52`, `components/SuperadminLibrariesProfileDevicesCard.tsx:76` (+4 more) |
+| `bg-surface` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:106`, `components/SuperadminLibrariesProfileDevicesCard.tsx:59`, `components/SuperadminLibrariesProfileDevicesCard.tsx:82`, `components/SuperadminLibrariesProfileSectionBoundary.tsx:48`, `components/SuperadminLibrariesProfileSecurityCard.tsx:187`, `constants/SuperadminLibrariesProfileConfigurationStaticConstants.ts:17` (+2 more) |
+| `bg-warning` | `components/SuperadminLibrariesProfileSecurityCard.tsx:80`, `components/SuperadminLibrariesProfileSecurityCard.tsx:88` |
+| `border-border` | `components/SuperadminLibrariesProfileConfigurationCard.tsx:16`, `components/SuperadminLibrariesProfileConfigurationCard.tsx:26`, `components/SuperadminLibrariesProfileConfigurationCard.tsx:42`, `components/SuperadminLibrariesProfileConfigurationCardFooter.tsx:12`, `components/SuperadminLibrariesProfileConfigurationCardHeader.tsx:12`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:23` (+37 more) |
+| `border-danger` | `components/SuperadminLibrariesProfileConfigurationInput.tsx:41`, `components/SuperadminLibrariesProfileSectionBoundary.tsx:37`, `components/SuperadminLibrariesProfileSectionBoundary.tsx:48` |
+| `ring-focus-ring` | `components/SuperadminLibrariesProfileConfigurationInput.tsx:40`, `components/SuperadminLibrariesProfileConfigurationInput.tsx:41`, `components/SuperadminLibrariesProfileSecurityCard.tsx:21`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:70` |
+| `shadow-card` | `components/SuperadminLibrariesProfileConfigurationCard.tsx:16`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:23`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:24`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:34`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:108`, `components/SuperadminLibrariesProfileHero.tsx:27` (+5 more) |
+| `shadow-dialog` | `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:42`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:24`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:156`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:168`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:177`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:190`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:199` (+12 more) |
+| `text-info-text` | `not-found.tsx:15` |
+| `text-on-danger` | `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:34`, `constants/SuperadminLibrariesProfileConfigurationStaticConstants.ts:18`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:108`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:127`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:131`, `components/SuperadminLibrariesProfileSecurityCard.tsx:227`, `constants/SuperadminLibrariesProfileConfigurationStaticConstants.ts:16`, `hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts:76` (+1 more) |
+| `text-primary-text` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:85`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:93`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:145`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:155`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:176`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:198` (+10 more) |
+| `text-success-text` | `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:138`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:146`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:228`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:229`, `components/SuperadminLibrariesProfileDevicesCard.tsx:43`, `components/SuperadminLibrariesProfileDevicesCard.tsx:51` (+10 more) |
+| `text-text-primary` | `components/SuperadminLibrariesProfileConfigurationCard.tsx:30`, `components/SuperadminLibrariesProfileConfigurationCardTitle.tsx:12`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:28`, `components/SuperadminLibrariesProfileConfigurationInput.tsx:40`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:137`, `components/SuperadminLibrariesProfileDevicesCard.tsx:64` (+15 more) |
+| `text-text-secondary` | `components/SuperadminLibrariesProfileConfigurationCard.tsx:34`, `components/SuperadminLibrariesProfileConfigurationCardDescription.tsx:12`, `components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx:29`, `components/SuperadminLibrariesProfileConfigurationInput.tsx:40`, `components/SuperadminLibrariesProfileConfigurationLabel.tsx:19`, `components/SuperadminLibrariesProfileConfigurationPageClient.tsx:142` (+21 more) |
+| `text-warning-text` | `components/SuperadminLibrariesProfileSecurityCard.tsx:80`, `components/SuperadminLibrariesProfileSecurityCard.tsx:88`, `components/SuperadminLibrariesProfileSecurityCard.tsx:98`, `components/SuperadminLibrariesProfileSecurityCard.tsx:128`, `components/SuperadminLibrariesProfileSecurityCard.tsx:158` |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

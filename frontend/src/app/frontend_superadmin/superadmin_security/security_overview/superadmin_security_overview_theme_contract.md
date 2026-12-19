@@ -1,51 +1,47 @@
 # security_overview — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Observed Consumed Tokens / Classes
-
-
-Source-path references are not duplicated here; use the machine-auditable `## Module Semantic Token Inventory` below as the canonical token-to-source evidence. The inventory is reconciled to current leaf source. Host `globals.css` / Tailwind `@theme inline` mappings remain `NOT_VERIFIED` because the host theme is outside the supplied ZIP scope.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminSecurityOverviewConfirm.ts:68`, `not-found.tsx:15` |
-| `bg-danger` | `hooks/useSuperadminSecurityOverviewConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminSecurityOverviewErrorFallback.tsx:22`, `components/SuperadminSecurityOverviewPageClient.tsx:35` |
-| `bg-overlay` | `hooks/useSuperadminSecurityOverviewConfirm.ts:40`, `hooks/useSuperadminSecurityOverviewConfirm.ts:46`, `hooks/useSuperadminSecurityOverviewConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminSecurityOverviewConfirm.ts:74` |
+| `bg-card` | `components/SuperadminSecurityOverviewComplianceCard.tsx:55`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:72`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:150`, `components/SuperadminSecurityOverviewPageClient.tsx:52`, `components/SuperadminSecurityOverviewPageClient.tsx:65`, `components/SuperadminSecurityOverviewPageClient.tsx:78` (+9 more) |
+| `bg-danger` | `components/SuperadminSecurityOverviewErrorFallback.tsx:25`, `components/SuperadminSecurityOverviewErrorFallback.tsx:29`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:172`, `components/SuperadminSecurityOverviewPageClient.tsx:54`, `components/SuperadminSecurityOverviewPageClient.tsx:55`, `components/SuperadminSecurityOverviewPageClient.tsx:57` (+9 more) |
+| `bg-info` | `components/SuperadminSecurityOverviewPageClient.tsx:80`, `components/SuperadminSecurityOverviewPageClient.tsx:83`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:195` |
+| `bg-input` | `components/SuperadminSecurityOverviewGovernanceCard.tsx:185`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:207`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:244`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:93`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:114`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:134` (+3 more) |
+| `bg-overlay` | `hooks/useSuperadminSecurityOverviewConfirm.ts:42`, `hooks/useSuperadminSecurityOverviewConfirm.ts:48`, `hooks/useSuperadminSecurityOverviewConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminSecurityOverviewComplianceCard.tsx:58`, `components/SuperadminSecurityOverviewComplianceCard.tsx:73`, `components/SuperadminSecurityOverviewErrorFallback.tsx:37`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:252`, `components/SuperadminSecurityOverviewPageClient.tsx:81`, `components/SuperadminSecurityOverviewPageClient.tsx:94` (+6 more) |
+| `bg-purple-bg` | `components/SuperadminSecurityOverviewPageClient.tsx:93`, `components/SuperadminSecurityOverviewPageClient.tsx:96` |
 | `bg-skeleton-base` | `components/SuperadminSecurityOverviewListSkeleton.tsx:19`, `components/SuperadminSecurityOverviewListSkeleton.tsx:21`, `components/SuperadminSecurityOverviewListSkeleton.tsx:23`, `components/SuperadminSecurityOverviewListSkeleton.tsx:25` |
-| `bg-surface-hover` | `hooks/useSuperadminSecurityOverviewConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminSecurityOverviewPageClient.tsx:30` |
-| `border-border` | `components/SuperadminSecurityOverviewErrorFallback.tsx:22`, `components/SuperadminSecurityOverviewPageClient.tsx:30`, `components/SuperadminSecurityOverviewPageClient.tsx:35`, `components/SuperadminSecurityOverviewPageClient.tsx:49`, `hooks/useSuperadminSecurityOverviewConfirm.ts:40`, `hooks/useSuperadminSecurityOverviewConfirm.ts:46`, `hooks/useSuperadminSecurityOverviewConfirm.ts:68`, `not-found.tsx:15` |
-| `ring-primary` | `hooks/useSuperadminSecurityOverviewConfirm.ts:68`, `hooks/useSuperadminSecurityOverviewConfirm.ts:73`, `hooks/useSuperadminSecurityOverviewConfirm.ts:74` |
-| `shadow-dialog` | `hooks/useSuperadminSecurityOverviewConfirm.ts:40`, `hooks/useSuperadminSecurityOverviewConfirm.ts:46` |
-| `text-danger` | `components/SuperadminSecurityOverviewErrorFallback.tsx:22`, `components/SuperadminSecurityOverviewPageClient.tsx:34`, `components/SuperadminSecurityOverviewPageClient.tsx:35`, `hooks/useSuperadminSecurityOverviewConfirm.ts:54` |
-| `text-on-danger` | `hooks/useSuperadminSecurityOverviewConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminSecurityOverviewConfirm.ts:74` |
-| `text-primary` | `components/SuperadminSecurityOverviewPageClient.tsx:41`, `components/SuperadminSecurityOverviewPageClient.tsx:45`, `components/SuperadminSecurityOverviewPageClient.tsx:50`, `hooks/useSuperadminSecurityOverviewConfirm.ts:40`, `hooks/useSuperadminSecurityOverviewConfirm.ts:49`, `hooks/useSuperadminSecurityOverviewConfirm.ts:68`, `hooks/useSuperadminSecurityOverviewConfirm.ts:99`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminSecurityOverviewPageClient.tsx:37`, `components/SuperadminSecurityOverviewPageClient.tsx:41`, `components/SuperadminSecurityOverviewPageClient.tsx:51`, `hooks/useSuperadminSecurityOverviewConfirm.ts:62`, `not-found.tsx:17` |
-| `text-warning` | `components/SuperadminSecurityOverviewPageClient.tsx:30`, `components/SuperadminSecurityOverviewPageClient.tsx:41` |
+| `bg-success` | `components/SuperadminSecurityOverviewComplianceCard.tsx:15`, `components/SuperadminSecurityOverviewComplianceCard.tsx:22`, `components/SuperadminSecurityOverviewComplianceCard.tsx:29`, `components/SuperadminSecurityOverviewComplianceCard.tsx:36`, `components/SuperadminSecurityOverviewComplianceCard.tsx:43`, `components/SuperadminSecurityOverviewComplianceCard.tsx:50` (+10 more) |
+| `bg-surface` | `components/SuperadminSecurityOverviewComplianceCard.tsx:84`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:97`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:107`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:117`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:127`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:141` (+14 more) |
+| `bg-warning` | `components/SuperadminSecurityOverviewGovernanceCard.tsx:75`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:81`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:90`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:171`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:193` |
+| `border-border` | `components/SuperadminSecurityOverviewComplianceCard.tsx:55`, `components/SuperadminSecurityOverviewComplianceCard.tsx:56`, `components/SuperadminSecurityOverviewComplianceCard.tsx:58`, `components/SuperadminSecurityOverviewComplianceCard.tsx:73`, `components/SuperadminSecurityOverviewComplianceCard.tsx:84`, `components/SuperadminSecurityOverviewErrorFallback.tsx:25` (+49 more) |
+| `border-danger` | `components/SuperadminSecurityOverviewGovernanceCard.tsx:172`, `components/SuperadminSecurityOverviewPageClient.tsx:54`, `components/SuperadminSecurityOverviewPageClient.tsx:57`, `components/SuperadminSecurityOverviewPageClient.tsx:104`, `components/SuperadminSecurityOverviewSectionBoundary.tsx:40`, `components/SuperadminSecurityOverviewSectionBoundary.tsx:48` (+6 more) |
+| `border-success` | `components/SuperadminSecurityOverviewComplianceCard.tsx:15`, `components/SuperadminSecurityOverviewComplianceCard.tsx:22`, `components/SuperadminSecurityOverviewComplianceCard.tsx:29`, `components/SuperadminSecurityOverviewComplianceCard.tsx:36`, `components/SuperadminSecurityOverviewComplianceCard.tsx:43`, `components/SuperadminSecurityOverviewComplianceCard.tsx:50` (+8 more) |
+| `border-warning` | `components/SuperadminSecurityOverviewGovernanceCard.tsx:75`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:81`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:90`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:171`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:193` |
+| `ring-focus-ring` | `components/SuperadminSecurityOverviewGovernanceCard.tsx:222`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:244`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:112` |
+| `shadow-card` | `components/SuperadminSecurityOverviewComplianceCard.tsx:55`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:72`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:252`, `components/SuperadminSecurityOverviewMetricsGrid.tsx:36`, `components/SuperadminSecurityOverviewPageClient.tsx:113`, `components/SuperadminSecurityOverviewPageClient.tsx:147` (+3 more) |
+| `shadow-dialog` | `hooks/useSuperadminSecurityOverviewConfirm.ts:42`, `hooks/useSuperadminSecurityOverviewConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminSecurityOverviewErrorFallback.tsx:29`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:129`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:172`, `components/SuperadminSecurityOverviewPageClient.tsx:54`, `components/SuperadminSecurityOverviewPageClient.tsx:57`, `components/SuperadminSecurityOverviewPageClient.tsx:104` (+9 more) |
+| `text-info-text` | `components/SuperadminSecurityOverviewPageClient.tsx:80`, `components/SuperadminSecurityOverviewPageClient.tsx:83`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:177`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:195` |
+| `text-on-danger` | `hooks/useSuperadminSecurityOverviewConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminSecurityOverviewErrorFallback.tsx:37`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:252`, `components/SuperadminSecurityOverviewPageClient.tsx:147`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:153`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:135`, `hooks/useSuperadminSecurityOverviewConfirm.ts:76` (+1 more) |
+| `text-primary-text` | `components/SuperadminSecurityOverviewComplianceCard.tsx:58`, `components/SuperadminSecurityOverviewComplianceCard.tsx:73`, `components/SuperadminSecurityOverviewComplianceCard.tsx:88`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:167`, `components/SuperadminSecurityOverviewPageClient.tsx:117`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:135` (+1 more) |
+| `text-purple-text` | `components/SuperadminSecurityOverviewGovernanceCard.tsx:109`, `components/SuperadminSecurityOverviewPageClient.tsx:93`, `components/SuperadminSecurityOverviewPageClient.tsx:96`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:73` |
+| `text-secondary` | `hooks/useSuperadminSecurityOverviewConfirm.ts:64` |
+| `text-success-text` | `components/SuperadminSecurityOverviewComplianceCard.tsx:15`, `components/SuperadminSecurityOverviewComplianceCard.tsx:22`, `components/SuperadminSecurityOverviewComplianceCard.tsx:29`, `components/SuperadminSecurityOverviewComplianceCard.tsx:36`, `components/SuperadminSecurityOverviewComplianceCard.tsx:43`, `components/SuperadminSecurityOverviewComplianceCard.tsx:50` (+11 more) |
+| `text-text-primary` | `components/SuperadminSecurityOverviewComplianceCard.tsx:62`, `components/SuperadminSecurityOverviewComplianceCard.tsx:87`, `components/SuperadminSecurityOverviewErrorFallback.tsx:32`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:79`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:98`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:108` (+27 more) |
+| `text-text-secondary` | `components/SuperadminSecurityOverviewComplianceCard.tsx:68`, `components/SuperadminSecurityOverviewComplianceCard.tsx:95`, `components/SuperadminSecurityOverviewErrorFallback.tsx:33`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:85`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:102`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:112` (+30 more) |
+| `text-warning-text` | `components/SuperadminSecurityOverviewGovernanceCard.tsx:75`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:81`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:90`, `components/SuperadminSecurityOverviewGovernanceCard.tsx:99`, `components/SuperadminSecurityOverviewTenantIsolationCard.tsx:171`, `components/SuperadminSecurityOverviewThreatEventsTable.tsx:175` (+1 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

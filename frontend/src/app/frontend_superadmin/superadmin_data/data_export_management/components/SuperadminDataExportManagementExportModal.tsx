@@ -9,7 +9,7 @@
 import React from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X, Download, ShieldCheck } from 'lucide-react';
+import { X, Download } from 'lucide-react';
 import type {
   TenantOption,
   BranchOption,
@@ -19,10 +19,7 @@ import {
   CreateExportSchema,
   type CreateExportFormData,
 } from '@/app/frontend_superadmin/superadmin_data/data_export_management/schemas/superadmin_data_export_management.schemas';
-import {
-  EXPORT_DATA_ENTITIES,
-  EXPORT_FORMATS,
-} from '@/app/frontend_superadmin/superadmin_data/data_export_management/constants/superadmin_data_export_management.constants';
+import { EXPORT_DATA_ENTITIES } from '@/app/frontend_superadmin/superadmin_data/data_export_management/constants/superadmin_data_export_management.constants';
 
 interface ExportModalProps {
   isOpen: boolean;
@@ -47,23 +44,12 @@ export function SuperadminDataExportManagementExportModal({
   initialTenantId = null,
   initialBranchId = null,
 }: ExportModalProps) {
-  const {
-    register,
-    handleSubmit,
-    watch,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm<CreateExportFormData>({
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
+  const { register, handleSubmit, watch, control, reset, formState: { errors } } = useForm<CreateExportFormData>({
     resolver: zodResolver(CreateExportSchema),
     defaultValues: {
-      scope: initialScope,
-      tenantId: initialTenantId ?? tenants[0]?.id ?? '',
-      branchId: initialBranchId ?? '',
-      format: 'ENCRYPTED_ZIP',
-      entities: ['catalogs', 'patrons', 'circulations', 'financials'],
-      encryptionPassword: '',
-      reason: '',
+      scope: initialScope, tenantId: initialTenantId ?? tenants[0]?.id ?? '', branchId: initialBranchId ?? '',
+      format: 'ENCRYPTED_ZIP', entities: ['catalogs', 'patrons', 'circulations', 'financials'], encryptionPassword: '', reason: '',
     },
   });
 
@@ -88,6 +74,14 @@ export function SuperadminDataExportManagementExportModal({
     }
   }, [isOpen, initialScope, initialTenantId, initialBranchId, tenants, reset]);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isSubmitting) { e.preventDefault(); onClose(); } };
+    window.addEventListener('keydown', onKeyDown);
+    return () => { window.removeEventListener('keydown', onKeyDown); if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus(); };
+  }, [isOpen, isSubmitting, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -95,14 +89,15 @@ export function SuperadminDataExportManagementExportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
+      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-info-bg text-info-text">
-              <Download className="w-5 h-5" />
+              <Download className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h2 id="export-modal-title" className="text-base font-semibold text-text-primary">
@@ -119,7 +114,7 @@ export function SuperadminDataExportManagementExportModal({
             aria-label="Close export modal"
             className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -156,10 +151,11 @@ export function SuperadminDataExportManagementExportModal({
 
           {/* Tenant Selector */}
           <div>
-            <label className="block text-xs font-medium text-text-primary mb-1">
+            <label htmlFor="export-tenant-select" className="block text-xs font-medium text-text-primary mb-1">
               Target Library Tenant *
             </label>
             <select
+              id="export-tenant-select"
               {...register('tenantId')}
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
             >
@@ -177,10 +173,11 @@ export function SuperadminDataExportManagementExportModal({
           {/* Branch Selector (if Scope == BRANCH) */}
           {currentScope === 'BRANCH' && (
             <div>
-              <label className="block text-xs font-medium text-text-primary mb-1">
+              <label htmlFor="export-branch-select" className="block text-xs font-medium text-text-primary mb-1">
                 Target Branch *
               </label>
               <select
+                id="export-branch-select"
                 {...register('branchId')}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
               >
@@ -199,10 +196,11 @@ export function SuperadminDataExportManagementExportModal({
 
           {/* Export Format */}
           <div>
-            <label className="block text-xs font-medium text-text-primary mb-1">
+            <label htmlFor="export-format-select" className="block text-xs font-medium text-text-primary mb-1">
               Export Archive Format *
             </label>
             <select
+              id="export-format-select"
               {...register('format')}
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
             >
@@ -256,10 +254,10 @@ export function SuperadminDataExportManagementExportModal({
 
           {/* Reason */}
           <div>
-            <label className="block text-xs font-medium text-text-primary mb-1">
+            <label htmlFor="export-reason-input" className="block text-xs font-medium text-text-primary mb-1">
               Audit Reason / Purpose *
             </label>
-            <input maxLength={250}
+            <input id="export-reason-input" maxLength={250}
               type="text"
               {...register('reason')}
               placeholder="e.g. Annual library accreditation compliance audit"
@@ -284,7 +282,7 @@ export function SuperadminDataExportManagementExportModal({
               disabled={isSubmitting}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-lg shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
               {isSubmitting ? 'Queueing Export...' : 'Generate Export Package'}
             </button>
           </div>

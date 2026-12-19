@@ -30,6 +30,7 @@ export interface ThreatEvent {
 interface SuperadminSecurityOverviewThreatEventsTableProps {
   events: ThreatEvent[];
   threatSearch: string;
+  searchQuery?: string;
   onSearchChange: (q: string) => void;
   severityFilter: string;
   onSeverityChange: (sev: string) => void;
@@ -45,6 +46,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
 > = ({
   events,
   threatSearch,
+  searchQuery,
   onSearchChange,
   severityFilter,
   onSeverityChange,
@@ -54,10 +56,11 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
   onPageSizeChange,
   onExportCsv,
 }) => {
+  const effectiveSearch = searchQuery ?? threatSearch;
   const filteredThreats = useMemo(() => {
     return events.filter((e) => {
       const matchSeverity = severityFilter === 'All' || e.severity === severityFilter;
-      const q = threatSearch.toLowerCase();
+      const q = effectiveSearch.toLowerCase();
       const matchSearch =
         !q ||
         e.id.toLowerCase().includes(q) ||
@@ -66,7 +69,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
         e.targetUser.toLowerCase().includes(q);
       return matchSeverity && matchSearch;
     });
-  }, [events, threatSearch, severityFilter]);
+  }, [events, effectiveSearch, severityFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredThreats.length / pageSize));
   const paginatedThreats = useMemo(() => {
@@ -81,7 +84,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
         <div className="min-w-0">
           <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2.5">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-danger-bg border border-danger text-danger-text">
-              <ShieldAlert size={16} />
+              <ShieldAlert size={16} aria-hidden="true" />
             </div>
             <span>Live Security Threat Telemetry &amp; Intrusion Log</span>
           </h2>
@@ -95,6 +98,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
             <Search
               size={14}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+              aria-hidden="true"
             />
             <input maxLength={100}
               type="search"
@@ -128,9 +132,9 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-[0.98]"
           >
-            <Download size={13} />
+            <Download size={13} aria-hidden="true" />
             <span>Export CSV</span>
           </button>
         </div>
@@ -141,12 +145,12 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
         <table className="w-full text-left text-xs border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface text-text-secondary font-semibold uppercase tracking-wider text-xs">
-              <th className="px-5 py-3.5">Event ID &amp; Time</th>
-              <th className="px-5 py-3.5">Triggered Security Event</th>
-              <th className="px-5 py-3.5">Origin IP &amp; Geo</th>
-              <th className="px-5 py-3.5">Target Scope</th>
-              <th className="px-5 py-3.5">Severity</th>
-              <th className="px-5 py-3.5 text-right">Enforced Action</th>
+              <th scope="col" className="px-5 py-3.5">Event ID &amp; Time</th>
+              <th scope="col" className="px-5 py-3.5">Triggered Security Event</th>
+              <th scope="col" className="px-5 py-3.5">Origin IP &amp; Geo</th>
+              <th scope="col" className="px-5 py-3.5">Target Scope</th>
+              <th scope="col" className="px-5 py-3.5">Severity</th>
+              <th scope="col" className="px-5 py-3.5 text-right">Enforced Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -218,11 +222,11 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
             disabled={page === 0}
             onClick={() => onPageChange(Math.max(0, page - 1))}
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={14} aria-hidden="true" />
             <span>Prev</span>
           </button>
 
@@ -232,12 +236,12 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
 
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
             disabled={page + 1 >= totalPages}
             onClick={() => onPageChange(Math.min(totalPages - 1, page + 1))}
           >
             <span>Next</span>
-            <ChevronRight size={14} />
+            <ChevronRight size={14} aria-hidden="true" />
           </button>
         </div>
       </div>

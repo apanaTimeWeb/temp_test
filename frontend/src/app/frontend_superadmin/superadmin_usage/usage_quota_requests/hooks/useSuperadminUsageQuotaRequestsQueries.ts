@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
+import { readQuotaRequestsScope } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/utils/SuperadminUsageQuotaRequestsScope';
 import {
   fetchQuotaRequestsKpis,
   fetchQuotaRequestsList,
@@ -31,15 +32,17 @@ export function useSuperadminUsageQuotaRequestsQueries() {
     [debouncedSearch, status, resourceType, page, pageSize],
   );
 
+  const scope = useMemo(() => readQuotaRequestsScope(), []);
+
   const listQuery = useQuery({
-    queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.list(filters),
+    queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.scopedList(scope, filters),
     queryFn: () => fetchQuotaRequestsList(filters),
     placeholderData: keepPreviousData,
     staleTime: 30000,
   });
 
   const kpisQuery = useQuery({
-    queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.kpis(),
+    queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.scopedKpis(scope),
     queryFn: () => fetchQuotaRequestsKpis(),
     staleTime: 60000,
   });

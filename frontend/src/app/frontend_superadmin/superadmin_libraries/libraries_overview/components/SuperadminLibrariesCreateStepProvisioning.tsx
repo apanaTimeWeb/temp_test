@@ -177,7 +177,7 @@ export default function SuperadminLibrariesCreateStepProvisioning({
           type="button"
           disabled={isExecuting}
           onClick={onExecuteProvisioning}
-          className="w-full sm:w-auto min-w-[260px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold shadow-card motion-safe:transition-all hover:scale-[1.01] active:scale-95 cursor-pointer disabled:opacity-50"
+          className="w-full sm:w-auto min-w-64 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-[1.01] motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
         >
           {isExecuting ? (
             <span>Provisioning Workspace Architecture...</span>

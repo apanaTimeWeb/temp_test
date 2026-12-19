@@ -2,11 +2,12 @@
 // RESPONSIBILITY: TanStack Query orchestration for audited SuperAdmin governance impersonation.
 // DATA FLOW: superadmin_security_overview.api.ts -> useSuperadminSecurityGovernance -> SuperadminSecurityOverviewGovernanceCard
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractSecurityOverviewArray } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewEnvelope';
+import { readSecurityOverviewCacheScope } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewScope';
 import {
   fetchSecurityOverviewAdmins,
   startSecurityImpersonation,
@@ -17,16 +18,17 @@ import { SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadm
 
 export function useSuperadminSecurityGovernance() {
   const [impersonateTarget, setImpersonateTarget] = useState('');
-  const idempotencyKeyRef = useRef<string | null>(null);
+  const cacheScope = useMemo(() => readSecurityOverviewCacheScope(), []);
+  const idempotencyIntentRef = useRef<{ sig: string; key: string } | null>(null);
 
   const adminsQuery = useQuery({
-    queryKey: SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.admins(),
+    queryKey: SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.scopedAdmins(cacheScope),
     queryFn: async (): Promise<SecurityGovernanceAdminOption[]> => {
       const res = await fetchSecurityOverviewAdmins();
       if (!res.success) {
         throw new Error(res.message || 'Failed to load admin accounts');
       }
-      const rawItems = extractSuperadminArray(res) ?? [];
+      const rawItems = extractSecurityOverviewArray(res) ?? [];
       return rawItems
         .map((raw) => {
           const item = (raw ?? {}) as Record<string, unknown>;
@@ -60,24 +62,25 @@ export function useSuperadminSecurityGovernance() {
       readOnly: boolean;
       reason: string;
     }): Promise<SecurityImpersonationResult> => {
-      if (!idempotencyKeyRef.current) {
-        idempotencyKeyRef.current = createIdempotencyKey();
+      const sig = JSON.stringify(params);
+      if (!idempotencyIntentRef.current || idempotencyIntentRef.current.sig !== sig) {
+        idempotencyIntentRef.current = { sig, key: createIdempotencyKey() };
       }
-      const res = await startSecurityImpersonation(params, idempotencyKeyRef.current);
+      const res = await startSecurityImpersonation(params, idempotencyIntentRef.current.key);
       if (!res.success || !res.data) {
         throw new Error(res.message || 'Failed to start audited impersonation session');
       }
       return res.data;
     },
     onSuccess: (session) => {
-      idempotencyKeyRef.current = null;
+      idempotencyIntentRef.current = null;
       toast.success(
         `Audited Impersonation Started for ${session.targetEmail} (${session.durationMinutes}m, ${session.readOnly ? 'Read-Only' : 'Read-Write'}). Audit ID: ${session.sessionId}`,
         { id: 'impersonate-started' },
       );
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to start impersonation session', {
+      toast.error('Failed to start impersonation session', {
         id: 'superadmin:security_overview:impersonate-api-error',
       });
     },
@@ -89,7 +92,6 @@ export function useSuperadminSecurityGovernance() {
     reason: string;
   }) => {
     if (!impersonateTarget) return null;
-    idempotencyKeyRef.current = createIdempotencyKey();
     return impersonationMutation.mutateAsync({
       targetEmail: impersonateTarget,
       durationMinutes: params.durationMinutes,

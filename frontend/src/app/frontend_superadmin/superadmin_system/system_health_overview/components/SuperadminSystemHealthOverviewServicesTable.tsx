@@ -122,7 +122,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
               type="button"
               onClick={handlePingAll}
               disabled={pingAllActive}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm motion-safe:active:scale-95 disabled:opacity-50"
             >
               <RefreshCw size={13} className={pingAllActive ? 'motion-safe:animate-spin' : ''} />
               <span>{pingAllActive ? 'Pinging All Nodes...' : 'Ping All Services'}</span>

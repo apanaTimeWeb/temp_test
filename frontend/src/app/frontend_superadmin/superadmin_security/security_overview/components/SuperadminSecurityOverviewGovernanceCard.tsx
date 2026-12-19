@@ -249,9 +249,9 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             <button
               type="submit"
               disabled={isStartingSession || isLoadingAdmins || !impersonateTarget}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs shadow-card motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <Eye size={13} />
+              <Eye size={13} aria-hidden="true" />
               <span>{isStartingSession ? 'Authorizing Session...' : 'Start Impersonation Session'}</span>
             </button>
           </div>

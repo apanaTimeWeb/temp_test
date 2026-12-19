@@ -65,17 +65,17 @@ export default function SuperadminSupportTicketsHeroControls({
                 type="button"
                 onClick={onRefresh}
                 disabled={isRefreshing}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97] disabled:opacity-60"
                 title="Refresh support tickets"
               >
-                <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+                <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
                 <span className="hidden sm:inline">{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
               </button>
             )}
             <button
               type="button"
               onClick={onOpenCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary shadow-card hover:bg-primary motion-safe:transition-all motion-safe:duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 group"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary shadow-card hover:bg-primary motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 group"
             >
               <div className="p-1 rounded-lg bg-surface text-on-primary group-hover:scale-110 motion-safe:transition-transform">
                 <Ticket size={14} strokeWidth={2.4} />
@@ -85,7 +85,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={exportSampleTicketsExcel}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97]"
               title="Download support tickets Excel table (.xls)"
             >
               <FileSpreadsheet size={14} className="text-success-text" />
@@ -94,7 +94,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={printTicketsRoster}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97]"
               title="Print support tickets roster"
             >
               <Printer size={14} className="text-primary-text" />
@@ -103,7 +103,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={exportSampleTickets}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97]"
               title="Download sample CSV of visible tickets"
             >
               <Download size={14} className="text-text-secondary" />
@@ -119,6 +119,7 @@ export default function SuperadminSupportTicketsHeroControls({
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             type="text"
+            aria-label="Search support tickets"
             placeholder="Search tickets by ID, subject, tenant, assignee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -127,6 +128,7 @@ export default function SuperadminSupportTicketsHeroControls({
           {searchQuery && (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setSearchQuery('')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
             >
@@ -137,6 +139,7 @@ export default function SuperadminSupportTicketsHeroControls({
 
         <div className="flex items-center gap-2 flex-wrap">
           <select
+            aria-label="Filter tickets by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
             className="text-xs rounded-lg border border-border bg-input px-2.5 py-1.5 text-text-primary outline-none focus:border-border-focus cursor-pointer"
@@ -149,6 +152,7 @@ export default function SuperadminSupportTicketsHeroControls({
           </select>
 
           <select
+            aria-label="Filter tickets by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="text-xs rounded-lg border border-border bg-input px-2.5 py-1.5 text-text-primary outline-none focus:border-border-focus cursor-pointer max-w-[140px] truncate"
@@ -162,6 +166,7 @@ export default function SuperadminSupportTicketsHeroControls({
           </select>
 
           <select
+            aria-label="Filter tickets by status"
             value={filter}
             onChange={(e) => setFilter(e.target.value as SuperadminSupportTicketsFilter)}
             className="text-xs rounded-lg border border-border bg-input px-2.5 py-1.5 text-text-primary outline-none focus:border-border-focus cursor-pointer"

@@ -1,5 +1,6 @@
 'use client';
 // RESPONSIBILITY: Render hero header with primary Create Branch CTA and export actions.
+import { useTranslations } from 'next-intl';
 import { GitBranch, Plus, ShieldCheck, Download, FileSpreadsheet, Printer, Armchair, RefreshCw } from 'lucide-react';
 
 interface SuperadminBranchesOverviewHeaderProps {
@@ -19,34 +20,33 @@ export default function SuperadminBranchesOverviewHeader({
   onRefresh,
   isRefreshing = false,
 }: SuperadminBranchesOverviewHeaderProps) {
+  const t = useTranslations('SUPERADMIN_BRANCHES.OVERVIEW');
   return (
     <div className="w-full max-w-full min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap text-xs">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-border">
-              <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-              Multi-Branch Architecture
+              <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
+              {t('BADGE_MULTI_BRANCH')}
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-border">
-              <Armchair size={11} className="text-primary-text" />
-              Multi-Branch Infrastructure • Study Hall Operations
+              <Armchair size={11} className="text-primary-text" aria-hidden="true" />
+              {t('BADGE_INFRA')}
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border">
-              <ShieldCheck size={11} /> SuperAdmin Control
+              <ShieldCheck size={11} aria-hidden="true" /> {t('BADGE_SUPERADMIN')}
             </span>
           </div>
 
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary flex items-center gap-2.5">
-              <GitBranch className="text-primary shrink-0" size={28} />
-              <span>Branch Management — Complete Control</span>
+              <GitBranch className="text-primary shrink-0" size={28} aria-hidden="true" />
+              <span>{t('TITLE')}</span>
             </h1>
           </div>
 
-          <p className="text-xs sm:text-sm text-secondary w-full leading-relaxed">
-            Centralized branch lifecycle across all Library Accounts. Create branches, update entitlements, transfer managers, execute safe closures with pre-flight checks, and monitor branch-level audit logs.
-          </p>
+          <p className="text-xs sm:text-sm text-text-secondary w-full leading-relaxed">{t('SUBTITLE')}</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
@@ -57,35 +57,38 @@ export default function SuperadminBranchesOverviewHeader({
                 onClick={onRefresh}
                 disabled={isRefreshing}
                 className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Refresh Branch Directory"
-                aria-label="Refresh Branch Directory"
+                title={t('REFRESH')}
+                aria-label={t('REFRESH')}
               >
-                <RefreshCw size={15} className={isRefreshing ? 'motion-safe:animate-spin text-primary' : ''} />
+                <RefreshCw size={15} className={isRefreshing ? 'motion-safe:animate-spin text-primary' : ''} aria-hidden="true" />
               </button>
             )}
             <button
               type="button"
               onClick={onExportCsv}
               className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-              title="Export to CSV"
+              title={t('EXPORT_CSV_LABEL')}
+              aria-label={t('EXPORT_CSV_LABEL')}
             >
-              <Download size={15} />
+              <Download size={15} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={onExportExcel}
               className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-              title="Export to Excel (.xls)"
+              title={t('EXPORT_EXCEL_LABEL')}
+              aria-label={t('EXPORT_EXCEL_LABEL')}
             >
-              <FileSpreadsheet size={15} />
+              <FileSpreadsheet size={15} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={onPrint}
               className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-              title="Print Branch Directory"
+              title={t('PRINT_LABEL')}
+              aria-label={t('PRINT_LABEL')}
             >
-              <Printer size={15} />
+              <Printer size={15} aria-hidden="true" />
             </button>
           </div>
 
@@ -95,8 +98,8 @@ export default function SuperadminBranchesOverviewHeader({
             id="superadmin-create-branch-btn"
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shadow-sm motion-safe:transition-all motion-safe:hover:scale-[1.02] motion-safe:active:scale-95 cursor-pointer"
           >
-            <Plus size={16} className="text-on-primary" />
-            <span>Create New Branch</span>
+            <Plus size={16} className="text-on-primary" aria-hidden="true" />
+            <span>{t('CREATE_BRANCH')}</span>
           </button>
         </div>
       </div>

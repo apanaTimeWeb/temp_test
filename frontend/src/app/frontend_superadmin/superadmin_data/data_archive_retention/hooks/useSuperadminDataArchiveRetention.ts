@@ -1,133 +1,98 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_archive_retention/hooks/useSuperadminDataArchiveRetention.ts
-/**
- * @file useSuperadminDataArchiveRetention.ts
- * @description Hook managing data queries and mutations for Retention Policies (Feature 8)
- * and Data Archive Catalog (Feature 7).
- */
-
+import { useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { superadminDataArchiveRetentionKeys } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/api/superadmin_data_archive_retention.query_keys';
 import {
-  fetchArchiveOverview,
-  fetchRetentionRules,
-  updateRetentionRule,
-  fetchArchivedRecords,
-  unarchiveRecord,
-  toggleLegalHold,
+  fetchArchiveOverview, fetchRetentionRules, updateRetentionRule,
+  fetchArchivedRecords, unarchiveRecord, toggleLegalHold,
 } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/api/superadmin_data_archive_retention.api';
 import { useSuperadminDataArchiveRetentionStore } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/state/useSuperadminDataArchiveRetentionStore';
 import type { UpdateRetentionRulePayload } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
+import { readArchiveRetentionCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/utils/SuperadminDataArchiveRetentionScope';
+
+type IntentKey = { sig: string; key: string };
+const getIntentKey = (ref: React.MutableRefObject<IntentKey | null>, payload: unknown) => {
+  const sig = JSON.stringify(payload);
+  if (ref.current?.sig !== sig) ref.current = { sig, key: createIdempotencyKey() };
+  return ref.current.key;
+};
 
 export function useSuperadminDataArchiveRetention() {
   const queryClient = useQueryClient();
+  const cacheScope = useMemo(() => readArchiveRetentionCacheScope(), []);
+  const updateRuleIntentRef = useRef<IntentKey | null>(null);
+  const legalHoldIntentRef = useRef<IntentKey | null>(null);
+  const unarchiveKeysRef = useRef<Map<string, string>>(new Map());
   const {
-    selectedRule,
-    isRuleModalOpen,
-    filterEntityType,
-    filterTier,
-    openRuleModal,
-    closeRuleModal,
-    setFilterEntityType,
-    setFilterTier,
-    resetFilters,
+    selectedRule, isRuleModalOpen, filterEntityType, filterTier,
+    openRuleModal, closeRuleModal, setFilterEntityType, setFilterTier, resetFilters,
   } = useSuperadminDataArchiveRetentionStore();
 
-  const overviewQuery = useQuery({
-    queryKey: superadminDataArchiveRetentionKeys.overview(),
-    queryFn: fetchArchiveOverview,
-    staleTime: 60 * 1000,
-  });
+  const overviewKey = superadminDataArchiveRetentionKeys.scopedOverview(cacheScope);
+  const rulesKey = superadminDataArchiveRetentionKeys.scopedRules(cacheScope);
+  const recordsPrefixKey = superadminDataArchiveRetentionKeys.scopedRecords(cacheScope);
 
-  const rulesQuery = useQuery({
-    queryKey: superadminDataArchiveRetentionKeys.rules(),
-    queryFn: fetchRetentionRules,
-    staleTime: 30 * 1000,
-  });
-
+  const overviewQuery = useQuery({ queryKey: overviewKey, queryFn: fetchArchiveOverview, staleTime: 60 * 1000 });
+  const rulesQuery = useQuery({ queryKey: rulesKey, queryFn: fetchRetentionRules, staleTime: 30 * 1000 });
   const recordsQuery = useQuery({
-    queryKey: superadminDataArchiveRetentionKeys.records({ entityType: filterEntityType, storageTier: filterTier }),
+    queryKey: superadminDataArchiveRetentionKeys.scopedRecords(cacheScope, { entityType: filterEntityType, storageTier: filterTier }),
     queryFn: () => fetchArchivedRecords({ entityType: filterEntityType, storageTier: filterTier }),
     staleTime: 30 * 1000,
   });
 
   const updateRuleMutation = useMutation({
-    mutationFn: (payload: UpdateRetentionRulePayload) => updateRetentionRule(payload),
+    mutationFn: (payload: UpdateRetentionRulePayload) => updateRetentionRule(payload, getIntentKey(updateRuleIntentRef, payload)),
     onSuccess: () => {
+      updateRuleIntentRef.current = null;
       toast.success('Retention rule policy updated in PostgreSQL', { id: 'retention-rule-updated' });
       closeRuleModal();
-      queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.rules() });
-      queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.overview() });
+      void queryClient.invalidateQueries({ queryKey: rulesKey });
+      void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update retention rule', { id: 'retention-rule-error' });
-    },
+    onError: () => toast.error('Failed to update retention rule', { id: 'retention-rule-error' }),
   });
 
   const unarchiveMutation = useMutation({
-    mutationFn: (id: string) => unarchiveRecord(id),
+    mutationFn: async (id: string) => {
+      let key = unarchiveKeysRef.current.get(id);
+      if (!key) { key = createIdempotencyKey(); unarchiveKeysRef.current.set(id, key); }
+      const res = await unarchiveRecord(id, key);
+      unarchiveKeysRef.current.delete(id);
+      return res;
+    },
     onSuccess: () => {
       toast.success('Record queued for unarchive restoration', { id: 'record-unarchive-success' });
-      queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.records() });
-      queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.overview() });
+      void queryClient.invalidateQueries({ queryKey: recordsPrefixKey });
+      void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to unarchive record', { id: 'record-unarchive-error' });
-    },
+    onError: () => toast.error('Failed to unarchive record', { id: 'record-unarchive-error' }),
   });
 
   const legalHoldMutation = useMutation({
-    mutationFn: ({ id, reason, legalHold }: { id: string; reason: string; legalHold?: boolean }) =>
-      toggleLegalHold(id, reason, legalHold),
+    mutationFn: (args: { id: string; reason: string; legalHold?: boolean }) =>
+      toggleLegalHold(args.id, args.reason, args.legalHold, getIntentKey(legalHoldIntentRef, args)),
     onSuccess: (res) => {
+      legalHoldIntentRef.current = null;
       toast.success(res.isLegalHold ? 'Statutory legal hold applied' : 'Statutory legal hold released', { id: 'legal-hold-success' });
-      queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.records() });
-      queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.overview() });
-      queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.rules() });
+      void queryClient.invalidateQueries({ queryKey: recordsPrefixKey });
+      void queryClient.invalidateQueries({ queryKey: overviewKey });
+      void queryClient.invalidateQueries({ queryKey: rulesKey });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to toggle legal hold', { id: 'legal-hold-error' });
-    },
+    onError: () => toast.error('Failed to toggle legal hold', { id: 'legal-hold-error' }),
   });
 
-  const refetchAll = () => {
-    void Promise.all([overviewQuery.refetch(), rulesQuery.refetch(), recordsQuery.refetch()]);
-  };
-
   return {
-    overview: overviewQuery.data,
-    isOverviewPending: overviewQuery.isPending,
-    overviewError: overviewQuery.error,
+    overview: overviewQuery.data, isOverviewPending: overviewQuery.isPending, overviewError: overviewQuery.error,
     isRefreshing: overviewQuery.isFetching || rulesQuery.isFetching || recordsQuery.isFetching,
-    refetchAll,
-
-    rules: rulesQuery.data ?? [],
-    isRulesPending: rulesQuery.isPending,
-    rulesError: rulesQuery.error,
-
-    records: recordsQuery.data ?? [],
-    isRecordsPending: recordsQuery.isPending,
-    recordsError: recordsQuery.error,
-
-    updateRule: updateRuleMutation.mutate,
-    isUpdatingRule: updateRuleMutation.isPending,
-    updateRuleError: updateRuleMutation.error,
-
-    unarchiveRecord: unarchiveMutation.mutate,
-    isUnarchiving: unarchiveMutation.isPending,
-
-    toggleLegalHold: legalHoldMutation.mutate,
-    isTogglingLegalHold: legalHoldMutation.isPending,
-
-    // Store state & controls
-    selectedRule,
-    isRuleModalOpen,
-    filterEntityType,
-    filterTier,
-    openRuleModal,
-    closeRuleModal,
-    setFilterEntityType,
-    setFilterTier,
-    resetFilters,
+    refetchAll: () => { void Promise.all([overviewQuery.refetch(), rulesQuery.refetch(), recordsQuery.refetch()]); },
+    rules: rulesQuery.data ?? [], isRulesPending: rulesQuery.isPending, rulesError: rulesQuery.error,
+    records: recordsQuery.data ?? [], isRecordsPending: recordsQuery.isPending, recordsError: recordsQuery.error,
+    updateRule: updateRuleMutation.mutate, isUpdatingRule: updateRuleMutation.isPending, updateRuleError: updateRuleMutation.error,
+    unarchiveRecord: unarchiveMutation.mutate, isUnarchiving: unarchiveMutation.isPending,
+    toggleLegalHold: legalHoldMutation.mutate, isTogglingLegalHold: legalHoldMutation.isPending,
+    selectedRule, isRuleModalOpen, filterEntityType, filterTier,
+    openRuleModal, closeRuleModal, setFilterEntityType, setFilterTier, resetFilters,
   };
 }

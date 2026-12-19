@@ -1,6 +1,6 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminDataExportManagementPagination from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementPagination';
 // frontend/src/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementJobQueueTable.tsx
 /**
  * @file SuperadminDataExportManagementJobQueueTable.tsx
@@ -14,14 +14,12 @@ import {
   Copy,
   Clock,
   CheckCircle2,
-  AlertTriangle,
   XCircle,
   Building,
   GitBranch,
 } from 'lucide-react';
 import type { ExportJobRecord } from '@/app/frontend_superadmin/superadmin_data/data_export_management/types/superadmin_data_export_management.types';
 import {
-  displayValue,
   formatBytes,
   formatTimestamp,
   formatShortHash,
@@ -116,13 +114,13 @@ export function SuperadminDataExportManagementJobQueueTable({
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface text-xs font-semibold text-text-secondary uppercase tracking-wider">
-              <th className="py-3 px-4">Job Reference</th>
-              <th className="py-3 px-4">Target Scope</th>
-              <th className="py-3 px-4">Format</th>
-              <th className="py-3 px-4">Status & Progress</th>
-              <th className="py-3 px-4">Size</th>
-              <th className="py-3 px-4">SHA-256 Checksum</th>
-              <th className="py-3 px-4 text-right">Action</th>
+              <th scope="col" className="py-3 px-4">Job Reference</th>
+              <th scope="col" className="py-3 px-4">Target Scope</th>
+              <th scope="col" className="py-3 px-4">Format</th>
+              <th scope="col" className="py-3 px-4">Status & Progress</th>
+              <th scope="col" className="py-3 px-4">Size</th>
+              <th scope="col" className="py-3 px-4">SHA-256 Checksum</th>
+              <th scope="col" className="py-3 px-4 text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-xs">
@@ -133,7 +131,7 @@ export function SuperadminDataExportManagementJobQueueTable({
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
-                    <FileArchive className="w-4 h-4 text-info-text shrink-0" />
+                    <FileArchive className="w-4 h-4 text-info-text shrink-0" aria-hidden="true" />
                     <div>
                       <span className="font-semibold text-text-primary font-mono">
                         {job.exportNumber}
@@ -150,12 +148,12 @@ export function SuperadminDataExportManagementJobQueueTable({
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-surface text-text-primary border border-border">
                       {job.scope === 'TENANT' ? (
                         <>
-                          <Building className="w-3 h-3 text-info-text" />
+                          <Building className="w-3 h-3 text-info-text" aria-hidden="true" />
                           {job.tenantName}
                         </>
                       ) : (
                         <>
-                          <GitBranch className="w-3 h-3 text-purple-text" />
+                          <GitBranch className="w-3 h-3 text-purple-text" aria-hidden="true" />
                           {job.branchName ?? 'Branch'}
                         </>
                       )}
@@ -175,14 +173,14 @@ export function SuperadminDataExportManagementJobQueueTable({
                 <td className="py-3 px-4">
                   {job.status === 'READY' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success-text">
-                      <CheckCircle2 className="w-3 h-3" />
+                      <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                       Ready
                     </span>
                   )}
                   {job.status === 'PROCESSING' && (
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5 text-xs text-info-text font-medium">
-                        <Clock className="w-3 h-3 motion-safe:animate-spin" />
+                        <Clock className="w-3 h-3 motion-safe:animate-spin" aria-hidden="true" />
                         <span>Packaging ({job.progressPercent}%)</span>
                       </div>
                       <div className="w-24 h-1.5 bg-surface rounded-full overflow-hidden">
@@ -194,25 +192,25 @@ export function SuperadminDataExportManagementJobQueueTable({
                   )}
                   {job.status === 'QUEUED' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-text-secondary border border-border">
-                      <Clock className="w-3 h-3" />
+                      <Clock className="w-3 h-3" aria-hidden="true" />
                       Queued
                     </span>
                   )}
                   {job.status === 'FAILED' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger-text">
-                      <XCircle className="w-3 h-3" />
+                      <XCircle className="w-3 h-3" aria-hidden="true" />
                       Failed
                     </span>
                   )}
                   {job.status === 'CANCELLED' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-text-secondary border border-border">
-                      <XCircle className="w-3 h-3" />
+                      <XCircle className="w-3 h-3" aria-hidden="true" />
                       Cancelled
                     </span>
                   )}
                 </td>
 
-                <td className="py-3 px-4 font-mono text-text-primary">
+                <td className="py-3 px-4 font-mono text-text-primary tabular-nums">
                   {formatBytes(job.sizeBytes)}
                 </td>
 
@@ -227,7 +225,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                         aria-label="Copy SHA-256 checksum"
                         className="p-1 hover:text-text-primary motion-safe:transition-colors"
                       >
-                        <Copy className="w-3 h-3" />
+                        <Copy className="w-3 h-3" aria-hidden="true" />
                       </button>
                       {copiedHash === job.sha256Checksum && (
                         <span className="text-xs text-success-text">Copied</span>
@@ -245,16 +243,16 @@ export function SuperadminDataExportManagementJobQueueTable({
                       download
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-success-text bg-success-bg hover:opacity-90 rounded-lg motion-safe:transition-opacity"
                     >
-                      <Download className="w-3 h-3" />
+                      <Download className="w-3 h-3" aria-hidden="true" />
                       Download
                     </a>
                   ) : job.status === 'PROCESSING' || job.status === 'QUEUED' ? (
                     <button
                       type="button"
                       onClick={() => onCancelJob(job.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-danger-text motion-safe:transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-danger-text motion-safe:transition-colors cursor-pointer"
                     >
-                      <XCircle className="w-3 h-3" />
+                      <XCircle className="w-3 h-3" aria-hidden="true" />
                       Cancel
                     </button>
                   ) : null}
@@ -264,7 +262,7 @@ export function SuperadminDataExportManagementJobQueueTable({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminDataExportManagementPagination
         page={page}
         pageSize={pageSize}
         totalItems={jobs.length}

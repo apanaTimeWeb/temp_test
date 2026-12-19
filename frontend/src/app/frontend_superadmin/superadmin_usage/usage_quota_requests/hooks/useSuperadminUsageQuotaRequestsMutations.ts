@@ -1,6 +1,6 @@
 // hooks/useSuperadminUsageQuotaRequestsMutations.ts
-// RESPONSIBILITY: TanStack Query v5 mutation hooks for 1-click approving and rejecting quota requests.
-import { useRef } from 'react';
+// RESPONSIBILITY: TanStack Query v5 mutation hooks for approving/rejecting quota requests with payload-scoped idempotency.
+import { useMemo, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
@@ -8,6 +8,7 @@ import {
   approveQuotaRequestApi,
   rejectQuotaRequestApi,
 } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.api';
+import { readQuotaRequestsScope } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/utils/SuperadminUsageQuotaRequestsScope';
 import type {
   ApproveQuotaRequestFormValues,
   RejectQuotaRequestFormValues,
@@ -15,40 +16,38 @@ import type {
 
 export function useSuperadminUsageQuotaRequestsMutations() {
   const queryClient = useQueryClient();
-  const idempotencyRef = useRef<{ action: string; key: string } | null>(null);
+  const scope = useMemo(() => readQuotaRequestsScope(), []);
+  const idempotencyRef = useRef<Map<string, string>>(new Map());
 
-  const getIdempotencyKey = (action: string) => {
-    if (idempotencyRef.current?.action === action) {
-      return idempotencyRef.current.key;
-    }
+  const getIdempotencyKey = (intent: string) => {
+    const existing = idempotencyRef.current.get(intent);
+    if (existing) return existing;
     const key = createIdempotencyKey();
-    idempotencyRef.current = { action, key };
+    idempotencyRef.current.set(intent, key);
     return key;
   };
 
   const approveMutation = useMutation({
     mutationFn: async (payload: ApproveQuotaRequestFormValues) => {
-      const key = getIdempotencyKey(`approve-${payload.requestId}`);
-      return approveQuotaRequestApi(payload, key);
+      const intent = `approve:${JSON.stringify(payload)}`;
+      const res = await approveQuotaRequestApi(payload, getIdempotencyKey(intent));
+      idempotencyRef.current.delete(intent);
+      return res;
     },
     onSuccess: async () => {
-      idempotencyRef.current = null;
-      await queryClient.invalidateQueries({
-        queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.all,
-      });
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.scopedAll(scope) });
     },
   });
 
   const rejectMutation = useMutation({
     mutationFn: async (payload: RejectQuotaRequestFormValues) => {
-      const key = getIdempotencyKey(`reject-${payload.requestId}`);
-      return rejectQuotaRequestApi(payload, key);
+      const intent = `reject:${JSON.stringify(payload)}`;
+      const res = await rejectQuotaRequestApi(payload, getIdempotencyKey(intent));
+      idempotencyRef.current.delete(intent);
+      return res;
     },
     onSuccess: async () => {
-      idempotencyRef.current = null;
-      await queryClient.invalidateQueries({
-        queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.all,
-      });
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.scopedAll(scope) });
     },
   });
 

@@ -71,7 +71,7 @@ export function useAuditLogsColumns({ t, onSelectLog }: UseAuditLogsColumnsParam
             className="inline-flex items-center gap-1 rounded-lg border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
             title="View audit event details"
           >
-            <Eye size={12} className="text-primary-text" />
+            <Eye size={12} className="text-primary-text" aria-hidden="true" />
             <span>View</span>
           </button>
         ),

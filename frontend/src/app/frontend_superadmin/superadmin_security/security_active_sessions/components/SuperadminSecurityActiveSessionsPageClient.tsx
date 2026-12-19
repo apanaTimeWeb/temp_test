@@ -6,6 +6,7 @@ import { ShieldAlert, AlertCircle, Activity, Globe, ShieldCheck, Users, RefreshC
 import SuperadminSecurityActiveSessionsEmptyState from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsEmptyState';
 import SuperadminSecurityActiveSessionsListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsListSkeleton';
 import SuperadminSecurityActiveSessionsOperationsPanels from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsOperationsPanels';
+import SuperadminSecurityActiveSessionsSectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsSectionBoundary';
 import { useSuperadminSecurityActiveSessions } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/hooks/useSuperadminSecurityActiveSessions';
 
 export default function SuperadminSecurityActiveSessionsPageClient() {
@@ -88,7 +89,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               disabled={isRefreshing}
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
@@ -101,7 +102,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Total Active Sessions</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
-              <Users size={18} />
+              <Users size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-text-primary tabular-nums">{totalSessions}</div>
@@ -112,7 +113,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Active Concurrency</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-success-bg text-success-text">
-              <Activity size={18} />
+              <Activity size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-success-text tabular-nums">{totalSessions}</div>
@@ -123,7 +124,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">SuperAdmin Sessions</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-purple-bg text-purple-text">
-              <ShieldCheck size={18} />
+              <ShieldCheck size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-purple-text tabular-nums">{superadminCount}</div>
@@ -134,7 +135,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Tenant Library Admins</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-info-bg text-info-text">
-              <Globe size={18} />
+              <Globe size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-info-text tabular-nums">{tenantAdminCount}</div>
@@ -207,14 +208,16 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
           </div>
         </div>
 
-        <SuperadminSecurityActiveSessionsOperationsPanels
-          activeTab={activeTab}
-          sessions={sessions}
-          handleForceLogout={handleForceLogout}
-          handleRevokeAll={handleRevokeAll}
-          isRevoking={isRevoking}
-          revokingSessionId={revokingSessionId}
-        />
+        <SuperadminSecurityActiveSessionsSectionBoundary title="Active sessions list could not be displayed.">
+          <SuperadminSecurityActiveSessionsOperationsPanels
+            activeTab={activeTab}
+            sessions={sessions}
+            handleForceLogout={handleForceLogout}
+            handleRevokeAll={handleRevokeAll}
+            isRevoking={isRevoking}
+            revokingSessionId={revokingSessionId}
+          />
+        </SuperadminSecurityActiveSessionsSectionBoundary>
 
         {/* Pagination Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6 bg-surface">

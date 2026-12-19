@@ -60,7 +60,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
     <div className={`overflow-x-auto w-full ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {!hideFilter && (
         <div className="flex justify-end border-b border-border p-3 bg-surface">
-          <label className="flex items-center gap-2 text-sm text-secondary">
+          <label className="flex items-center gap-2 text-sm text-text-secondary">
             <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
             <div className="relative">
               <Search size={14} className="text-text-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -134,7 +134,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
         <tbody>
           {visibleRows.length === 0 ? (
             <tr>
-              <td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-secondary">
+              <td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-text-secondary">
                 {(sourceRowCount ?? rowData?.length ?? 0) === 0 ? (
                   <SuperadminSupportTicketsOverviewEmptyState />
                 ) : (
@@ -156,7 +156,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                 }}
                 tabIndex={onRowClick ? 0 : undefined}
                 role={onRowClick ? 'button' : undefined}
-                className={`border-b border-border/40 last:border-b-0 hover:bg-surface-hover motion-safe:transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {})
+                className={`border-b border-border last:border-b-0 hover:bg-surface-hover motion-safe:transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {})
                   .filter(([, matches]) => matches({ data: row }))
                   .map(([className]) => className)
                   .join(' ')}`}
@@ -193,7 +193,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
       </div>
 
       {pagination && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-surface text-xs sm:text-sm text-text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border bg-surface text-xs sm:text-sm text-text-secondary">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')
@@ -206,7 +206,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97]"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97]"
               disabled={activePage === 0}
               onClick={() => {
                 const nextPage = Math.max(0, activePage - 1);
@@ -229,7 +229,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                     setPage(pageNum);
                     onPageChange?.(pageNum);
                   }}
-                  className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97] ${
+                  className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97] ${
                     activePage === pageNum ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
@@ -240,7 +240,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
 
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97]"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97]"
               disabled={activePage + 1 >= pageCount}
               onClick={() => {
                 const nextPage = Math.min(pageCount - 1, activePage + 1);

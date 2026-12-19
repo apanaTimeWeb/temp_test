@@ -51,7 +51,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="api-key-modal-title"

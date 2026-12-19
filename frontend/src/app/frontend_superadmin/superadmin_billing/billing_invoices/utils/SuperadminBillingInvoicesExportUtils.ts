@@ -1,12 +1,12 @@
 'use client';
 
+// RESPONSIBILITY: Export billing invoices as formula-safe CSV and HTML-escaped Excel (.xls). Zero barrel re-exports.
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
-export { printSuperadminInvoicesRoster } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesPrintUtils';
 
 /**
  * Downloads invoices as an Excel (.xls) spreadsheet with HTML formatting.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const escapeCsvCell = (v: unknown) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
 
 export function downloadSuperadminInvoicesExcel(
@@ -43,7 +43,7 @@ export function downloadSuperadminInvoicesExcel(
   </head>
   <body>
     <h2>Smart Library SaaS - Invoices & Billing Statement</h2>
-    <p>Export Date: ${new Date().toLocaleString('en-IN')} | Total Invoices: ${invoices.length}</p>
+    <p>Export Date: ${escapeHtml(new Date().toLocaleString('en-IN'))} | Total Invoices: ${invoices.length}</p>
     <table>
       <thead>
         <tr>

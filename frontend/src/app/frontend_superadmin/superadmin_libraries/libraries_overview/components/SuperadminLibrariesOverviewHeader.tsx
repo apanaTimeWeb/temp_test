@@ -60,7 +60,7 @@ export default function SuperadminLibrariesOverviewHeader({
                 className="p-2.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary disabled:opacity-50 motion-safe:transition-all cursor-pointer"
                 title="Refresh Directory"
               >
-                <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
+                <RefreshCw size={15} className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
               </button>
             )}
             <button
@@ -94,7 +94,7 @@ export default function SuperadminLibrariesOverviewHeader({
             type="button"
             onClick={onCreateNew}
             id="superadmin-create-library-btn"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-extrabold shadow-card motion-safe:transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-extrabold shadow-card motion-safe:transition-all motion-safe:hover:scale-[1.02] motion-safe:active:scale-95 cursor-pointer"
           >
             <Building2 size={16} className="text-on-primary" />
             <span>Create New Library Account</span>

@@ -1,7 +1,8 @@
+// RESPONSIBILITY: Export active subscriber records as CSV (formula-safe) and Excel (.xls, HTML-escaped & locale currency).
 'use client';
 
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
-export { printSuperadminSubscriptionsRoster } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersPrintUtils';
+import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersFormatters';
 
 type SubscriberContactFields = SuperadminSubscriptionRecord & {
   billingContact?: string;
@@ -9,18 +10,24 @@ type SubscriberContactFields = SuperadminSubscriptionRecord & {
   email?: string;
 };
 
+const escapeHtml = (val: unknown): string =>
+  String(val ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
 function escapeCsv(val: unknown): string {
   if (val === null || val === undefined) return '""';
   const str = String(val);
-  return `"${str.replace(/"/g, '""')}"`;
+  const formulaSafe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${formulaSafe.replace(/"/g, '""')}"`;
 }
 
-/**
- * Downloads subscriber records as CSV.
- */
 export function downloadSuperadminSubscriptionsCsv(
   subscribers: SuperadminSubscriptionRecord[],
-  filename = 'superadmin_subscriptions_export.csv'
+  filename = 'superadmin_subscriptions_export.csv',
 ): void {
   const headers = ['Subscription ID', 'Tenant / Library', 'Plan', 'Billing Cycle', 'MRR (INR)', 'Payment Status', 'Contact Person', 'Phone', 'Email'];
   const rows = subscribers.map((sub) => [
@@ -30,9 +37,9 @@ export function downloadSuperadminSubscriptionsCsv(
     escapeCsv(sub.cycle),
     escapeCsv(sub.mrr),
     escapeCsv(sub.status),
-    escapeCsv((sub as SubscriberContactFields).billingContact || 'Primary Admin'),
-    escapeCsv((sub as SubscriberContactFields).phone || 'N/A'),
-    escapeCsv((sub as SubscriberContactFields).email || 'N/A'),
+    escapeCsv((sub as SubscriberContactFields).billingContact || '—'),
+    escapeCsv((sub as SubscriberContactFields).phone || '—'),
+    escapeCsv((sub as SubscriberContactFields).email || '—'),
   ]);
 
   const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
@@ -48,26 +55,25 @@ export function downloadSuperadminSubscriptionsCsv(
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/**
- * Downloads subscriber records as Excel (.xls).
- */
 export function downloadSuperadminSubscriptionsExcel(
   subscribers: SuperadminSubscriptionRecord[],
-  filename = 'superadmin_subscriptions_export.xls'
+  filename = 'superadmin_subscriptions_export.xls',
+  locale = 'en-IN',
 ): void {
   const tableRows = subscribers
     .map((sub, idx) => {
       const statusColor = sub.status === 'Paid' ? '#059669' : sub.status === 'Due Soon' ? '#d97706' : '#e11d48';
+      const contact = sub as SubscriberContactFields;
       return `
       <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${sub.tenant}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${sub.plan}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${sub.cycle}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">₹${sub.mrr?.toLocaleString('en-IN') ?? 0}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${statusColor}; font-weight: bold;">${sub.status}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${(sub as SubscriberContactFields).billingContact || 'Primary Admin'}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${(sub as SubscriberContactFields).phone || 'N/A'}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${(sub as SubscriberContactFields).email || 'N/A'}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${escapeHtml(sub.tenant)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(sub.plan)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(sub.cycle)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(sub.mrr ?? 0, 'INR', locale))}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${statusColor}; font-weight: bold;">${escapeHtml(sub.status)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(contact.billingContact || '—')}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(contact.phone || '—')}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(contact.email || '—')}</td>
       </tr>`;
     })
     .join('');
@@ -75,7 +81,6 @@ export function downloadSuperadminSubscriptionsExcel(
   const html = `
   <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
   <head>
-    <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Active Subscribers</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
     <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
     <style>
       body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
@@ -85,23 +90,10 @@ export function downloadSuperadminSubscriptionsExcel(
   </head>
   <body>
     <h2>Smart Library SaaS - Active Subscribers Roster</h2>
-    <p>Export Date: ${new Date().toLocaleString('en-IN')} | Total Subscribers: ${subscribers.length}</p>
+    <p>Export Date: ${escapeHtml(new Date().toLocaleString(locale))} | Total Subscribers: ${subscribers.length}</p>
     <table>
-      <thead>
-        <tr>
-          <th>Tenant / Library</th>
-          <th>Plan</th>
-          <th>Cycle</th>
-          <th>MRR Contribution</th>
-          <th>Status</th>
-          <th>Billing Contact</th>
-          <th>Phone</th>
-          <th>Email</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${tableRows}
-      </tbody>
+      <thead><tr><th>Tenant / Library</th><th>Plan</th><th>Cycle</th><th>MRR Contribution</th><th>Status</th><th>Billing Contact</th><th>Phone</th><th>Email</th></tr></thead>
+      <tbody>${tableRows}</tbody>
     </table>
   </body>
   </html>`;

@@ -3,8 +3,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
-import { CalendarClock, CheckCircle2, Edit3, PauseCircle, Search } from 'lucide-react';
+import SuperadminDataBackupOperationsPagination from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsPagination';
+import { CalendarClock, Edit3, Search } from 'lucide-react';
 import type { SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
 import {
   formatFrequencyLabel,
@@ -39,12 +39,12 @@ export function SuperadminDataBackupOperationsSchedulesTable({
       {/* ── Table Toolbar ── */}
       <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-surface">
         <div className="flex items-center gap-2">
-          <CalendarClock size={18} className="text-primary-text" />
+          <CalendarClock size={18} className="text-primary-text" aria-hidden="true" />
           <h3 className="text-sm font-bold text-text-primary">Active Automated Backup Schedules</h3>
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input maxLength={100}
             type="text"
             aria-label="Search backup schedules"
@@ -67,13 +67,13 @@ export function SuperadminDataBackupOperationsSchedulesTable({
           <table className="w-full text-left border-collapse text-xs">
             <thead className="whitespace-nowrap">
               <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-semibold">
-                <th className="py-3 px-4">Policy Name & Frequency</th>
-                <th className="py-3 px-4">Scope</th>
-                <th className="py-3 px-4">Target Storage</th>
-                <th className="py-3 px-4">Retention</th>
-                <th className="py-3 px-4">Next Run</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Switch Control</th>
+                <th scope="col" className="py-3 px-4">Policy Name & Frequency</th>
+                <th scope="col" className="py-3 px-4">Scope</th>
+                <th scope="col" className="py-3 px-4">Target Storage</th>
+                <th scope="col" className="py-3 px-4">Retention</th>
+                <th scope="col" className="py-3 px-4">Next Run</th>
+                <th scope="col" className="py-3 px-4">Status</th>
+                <th scope="col" className="py-3 px-4 text-right">Switch Control</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -93,7 +93,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                   <td className="py-3.5 px-4 text-text-secondary">
                     {formatStorageTargetLabel(schedule.storageTarget)}
                   </td>
-                  <td className="py-3.5 px-4 font-mono text-text-primary">
+                  <td className="py-3.5 px-4 font-mono text-text-primary tabular-nums">
                     {schedule.retentionDays} days
                   </td>
                   <td className="py-3.5 px-4 text-text-secondary">
@@ -121,7 +121,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-colors cursor-pointer"
                           title={`Edit ${schedule.name}`}
                         >
-                          <Edit3 size={12} />
+                          <Edit3 size={12} aria-hidden="true" />
                           <span>Edit</span>
                         </button>
                       )}
@@ -161,7 +161,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
             </tbody>
           </table>
         </div>
-        <SuperadminTablePagination
+        <SuperadminDataBackupOperationsPagination
           page={page}
           pageSize={pageSize}
           totalItems={schedules.length}

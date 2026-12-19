@@ -10,9 +10,9 @@ import { SUPERADMIN_COMMUNICATION_NOTICES_ROUTES } from '@/app/frontend_superadm
 export default function SuperadminModuleNotFound() {
   const t = useTranslations('SUPERADMIN_COMMUNICATION');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card p-6 text-primary" role="status">
+    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card p-6 text-text-primary" role="status">
       <h1 className="text-xl font-semibold">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
-      <p className="mt-2 text-sm text-secondary">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+      <p className="mt-2 text-sm text-text-secondary">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       <Link className="sa-btn-primary mt-4 inline-flex" href={SUPERADMIN_COMMUNICATION_NOTICES_ROUTES.SUPERADMIN_COMMUNICATION_NOTICES_URLS.DASHBOARD_OVERVIEW} data-testid="superadmin-communication-notices-not-found-dashboard-link">{t('COPY.BACK_TO_DASHBOARD')}</Link>
     </section>
   );

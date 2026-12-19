@@ -17,11 +17,11 @@ export default function SuperadminModuleNotFound() {
       </div>
       <div>
         <h1 className="text-xl font-bold text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       </div>
       <div>
         <Link
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all active:scale-95 cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
           href={SUPERADMIN_USERS_DIRECTORY_ROUTES.SUPERADMIN_USERS_DIRECTORY_URLS.DASHBOARD_OVERVIEW}
           data-testid="superadmin-users-directory-not-found-dashboard-link"
         >

@@ -1,6 +1,15 @@
+import { createElement, type PropsWithChildren } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useSuperadminBranchesOverview } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverview';
+
+function createWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const Wrapper = ({ children }: PropsWithChildren) =>
+    createElement(QueryClientProvider, { client }, children);
+  return Wrapper;
+}
 
 const TEST_BRANCHES = [
   {
@@ -86,14 +95,14 @@ vi.mock('@/app/frontend_superadmin/superadmin_branches/branches_overview/api/sup
 
 describe('useSuperadminBranchesOverview Hook', () => {
   it('initializes with branches and audit logs', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     await waitFor(() => expect(result.current.availableLibraries.length).toBeGreaterThan(0));
     expect(Array.isArray(result.current.auditLogs)).toBe(true);
   });
 
   it('enforces unique branch code check when creating a branch', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     const existingCode = result.current.branches[0].code;
 
@@ -133,7 +142,7 @@ describe('useSuperadminBranchesOverview Hook', () => {
   });
 
   it('allows creating a branch with a unique code and scopes it to library', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     await waitFor(() => expect(result.current.availableLibraries.length).toBeGreaterThan(0));
     const uniqueCode = 'BR-TEST-UNIQUE-99';
@@ -178,7 +187,7 @@ describe('useSuperadminBranchesOverview Hook', () => {
   });
 
   it('blocks branch creation when library has reached maximum allowed branches in plan (e.g. Nalanda 3 of 3)', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.availableLibraries.length).toBeGreaterThan(0));
     // lib-3 has maxBranchesAllowed: 3 and currentBranchCount: 3
     await act(async () => {
@@ -218,7 +227,7 @@ describe('useSuperadminBranchesOverview Hook', () => {
   });
 
   it('blocks branch closure if member dues exist', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     // Branch with pending member dues
     const branchWithLiabilities = result.current.branches.find((b) => b.memberDues > 0);
@@ -232,7 +241,7 @@ describe('useSuperadminBranchesOverview Hook', () => {
   });
 
   it('allows closing a branch when dues are clear', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     // Find branch with 0 liabilities
     const cleanBranch = result.current.branches.find((b) => b.memberDues === 0 && b.status === 'active');
@@ -249,7 +258,7 @@ describe('useSuperadminBranchesOverview Hook', () => {
   });
 
   it('suspends one branch without affecting sibling branches', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     const lib1Branches = result.current.branches.filter((b) => b.libraryId === 'lib-1');
     expect(lib1Branches.length).toBeGreaterThanOrEqual(2);
@@ -269,7 +278,7 @@ describe('useSuperadminBranchesOverview Hook', () => {
   });
 
   it('transfers manager and records audit log', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview());
+    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     const targetBranch = result.current.branches[0];
 

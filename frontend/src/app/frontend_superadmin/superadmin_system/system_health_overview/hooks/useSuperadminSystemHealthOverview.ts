@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
@@ -15,9 +15,12 @@ import {
   type SystemHealthActionType,
 } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.query_keys';
+import { readSystemHealthScope } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/utils/SuperadminSystemHealthOverviewScope';
 
 export function useSuperadminSystemHealthOverview() {
   const queryClient = useQueryClient();
+  const scope = useMemo(() => readSystemHealthScope(), []);
+  const overviewKey = useMemo(() => SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.scopedList(scope, { scope: 'overview' }), [scope]);
   const [autoRefreshInterval, setAutoRefreshInterval] = useState<number>(15);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
   const [lastUpdated, setLastUpdated] = useState<Date>(() => new Date());
@@ -39,7 +42,7 @@ export function useSuperadminSystemHealthOverview() {
   }, []);
 
   const healthQuery = useQuery({
-    queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.list({ scope: 'overview' }),
+    queryKey: overviewKey,
     queryFn: async () => {
       const data = await fetchSystemHealthOverview();
       setLastUpdated(new Date());
@@ -89,14 +92,11 @@ export function useSuperadminSystemHealthOverview() {
     onSuccess: async ({ data, actionKey }) => {
       clearIdempotencyKey(actionKey);
       if (data.health) {
-        queryClient.setQueryData(
-          SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.list({ scope: 'overview' }),
-          data.health,
-        );
+        queryClient.setQueryData(overviewKey, data.health);
         setLastUpdated(new Date());
       } else {
         await queryClient.invalidateQueries({
-          queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.lists(),
+          queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.scopedLists(scope),
         });
       }
     },

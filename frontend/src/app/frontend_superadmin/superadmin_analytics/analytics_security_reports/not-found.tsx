@@ -10,7 +10,7 @@ export default function SuperadminAnalyticsSecurityReportsNotFound() {
   return (
     <div className="p-8 sm:p-12 text-center rounded-2xl border border-border bg-card space-y-4 max-w-lg mx-auto mt-12">
       <div className="w-12 h-12 mx-auto rounded-2xl bg-input text-text-secondary flex items-center justify-center border border-border">
-        <ShieldAlert size={24} />
+        <ShieldAlert size={24} aria-hidden="true" />
       </div>
       <h2 className="text-base font-bold text-text-primary">Security Report Not Found</h2>
       <p className="text-xs text-text-secondary leading-relaxed">
@@ -20,7 +20,7 @@ export default function SuperadminAnalyticsSecurityReportsNotFound() {
         href={SUPERADMIN_ANALYTICS_SECURITY_REPORTS_ROUTES.root}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <ArrowLeft size={14} />
+        <ArrowLeft size={14} aria-hidden="true" />
         <span>Return to Security Reports</span>
       </Link>
     </div>

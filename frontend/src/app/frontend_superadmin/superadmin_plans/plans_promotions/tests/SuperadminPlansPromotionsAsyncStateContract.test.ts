@@ -19,11 +19,11 @@ describe('plans_promotions async-state contract', () => {
     expect(source).toContain('key={key}');
   });
   it('wires the localized empty state for a zero-row promotions list', () => {
-    const page = readFileSync(resolve(COMPONENTS, 'SuperadminPlansPromotionsPageClient.tsx'), 'utf8');
+    const campaignList = readFileSync(resolve(COMPONENTS, 'SuperadminPlansPromotionsCampaignList.tsx'), 'utf8');
     const emptyState = readFileSync(resolve(COMPONENTS, 'SuperadminPlansPromotionsEmptyState.tsx'), 'utf8');
-    expect(page).toContain("import SuperadminPlansPromotionsEmptyState from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsEmptyState'");
-    expect(page).toContain('promos.length === 0 ? (');
-    expect(page).toContain('<SuperadminPlansPromotionsEmptyState />');
+    expect(campaignList).toContain("import SuperadminPlansPromotionsEmptyState from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsEmptyState'");
+    expect(campaignList).toContain('promos.length === 0 ? (');
+    expect(campaignList).toContain('<SuperadminPlansPromotionsEmptyState />');
     expect(emptyState).toContain("useTranslations('SUPERADMIN_BILLING')");
     expect(emptyState).toContain("COPY.TABLE_EMPTY");
     expect(emptyState).toContain('data-testid="superadmin-plans-promotions-empty-state"');

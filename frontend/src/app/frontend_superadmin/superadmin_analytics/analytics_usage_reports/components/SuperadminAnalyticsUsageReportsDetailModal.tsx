@@ -1,8 +1,9 @@
 'use client';
 // RESPONSIBILITY: Display complete telemetry, storage quotas, API volume, and administrator details in a Cyber-Luxury modal.
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, Gauge, HardDrive, Users, Activity, MessageSquare, ShieldCheck, Mail, Calendar } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { UsageReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 import { formatUsageNumber, formatStorageSize } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/utils/SuperadminAnalyticsUsageReportsFormatters';
 
@@ -12,6 +13,24 @@ interface Props {
 }
 
 export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!record) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [record, onClose]);
+
   if (!record) return null;
 
   const maskedEmail = record.adminEmail
@@ -20,21 +39,21 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="usage-detail-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl p-6 sm:p-7 rounded-3xl border border-border bg-card text-text-primary shadow-dialog space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95 max-h-[90vh] overflow-y-auto scrollbar-thin"
+        className="w-full max-w-xl p-6 sm:p-7 rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95 max-h-[90vh] overflow-y-auto scrollbar-thin"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Modal Header ── */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-success-bg border border-border text-success-text flex items-center justify-center shadow-card shrink-0">
-              <Gauge size={22} />
+              <Gauge size={22} aria-hidden="true" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -52,12 +71,13 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
-            aria-label="Close usage details"
+            aria-label={t('DETAIL_CLOSE_ARIA')}
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -66,52 +86,52 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
           {/* Card 1: Members & Staff */}
           <div className="p-4 rounded-2xl bg-input border border-border space-y-1">
             <div className="flex items-center gap-1.5 text-info-text text-xs font-bold uppercase tracking-wider">
-              <Users size={14} />
-              <span>Members & Staff</span>
+              <Users size={14} aria-hidden="true" />
+              <span>{t('DETAIL_MEMBERS_STAFF')}</span>
             </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-text-primary pt-1">
+            <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-text-primary pt-1">
               {formatUsageNumber(record.membersCount)}
             </div>
-            <p className="text-xs text-text-secondary">
-              Active staff: <span className="text-text-primary font-semibold">{record.staffCount}</span>
+            <p className="text-xs text-text-secondary tabular-nums">
+              {t('DETAIL_ACTIVE_STAFF', { count: record.staffCount })}
             </p>
           </div>
 
           {/* Card 2: Cloud Storage */}
           <div className="p-4 rounded-2xl bg-input border border-border space-y-1">
             <div className="flex items-center gap-1.5 text-purple-text text-xs font-bold uppercase tracking-wider">
-              <HardDrive size={14} />
-              <span>Storage Ingress</span>
+              <HardDrive size={14} aria-hidden="true" />
+              <span>{t('DETAIL_STORAGE_TITLE')}</span>
             </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-purple-text pt-1">
+            <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-purple-text pt-1">
               {formatStorageSize(record.storageMb)}
             </div>
-            <p className="text-xs text-text-secondary">Database & Blob Storage</p>
+            <p className="text-xs text-text-secondary">{t('DETAIL_STORAGE_SUB')}</p>
           </div>
 
           {/* Card 3: API Requests */}
           <div className="p-4 rounded-2xl bg-input border border-border space-y-1">
             <div className="flex items-center gap-1.5 text-warning-text text-xs font-bold uppercase tracking-wider">
-              <Activity size={14} />
-              <span>API Gateway</span>
+              <Activity size={14} aria-hidden="true" />
+              <span>{t('DETAIL_API_TITLE')}</span>
             </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-warning-text pt-1">
+            <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-warning-text pt-1">
               {formatUsageNumber(record.apiCalls)}
             </div>
-            <p className="text-xs text-text-secondary">Monthly HTTP API calls</p>
+            <p className="text-xs text-text-secondary">{t('DETAIL_API_SUB')}</p>
           </div>
 
           {/* Card 4: Multi-Channel Messaging */}
           <div className="p-4 rounded-2xl bg-input border border-border space-y-1">
             <div className="flex items-center gap-1.5 text-success-text text-xs font-bold uppercase tracking-wider">
-              <MessageSquare size={14} />
-              <span>Messaging Volume</span>
+              <MessageSquare size={14} aria-hidden="true" />
+              <span>{t('DETAIL_MESSAGING_TITLE')}</span>
             </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-success-text pt-1">
-              {formatUsageNumber(record.whatsappCount)} WA
+            <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-success-text pt-1">
+              {t('DETAIL_WA_VALUE', { count: formatUsageNumber(record.whatsappCount) })}
             </div>
-            <p className="text-xs text-text-secondary font-mono">
-              {formatUsageNumber(record.smsCount)} SMS Dispatches
+            <p className="text-xs text-text-secondary font-mono tabular-nums">
+              {t('DETAIL_SMS_SUB', { count: formatUsageNumber(record.smsCount) })}
             </p>
           </div>
         </div>
@@ -119,23 +139,23 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
         {/* ── Detailed Account & Administrator Meta ── */}
         <div className="p-4 rounded-2xl bg-input border border-border space-y-2.5 text-xs">
           <h3 className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
-            <ShieldCheck size={13} />
-            <span>Account Ownership & System Parameters</span>
+            <ShieldCheck size={13} aria-hidden="true" />
+            <span>{t('DETAIL_ACCOUNT_TITLE')}</span>
           </h3>
           <div className="space-y-2">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 py-1 border-b border-border">
               <span className="text-text-secondary flex items-center gap-1.5">
-                <Mail size={12} />
-                <span>Admin Account:</span>
+                <Mail size={12} aria-hidden="true" />
+                <span>{t('DETAIL_ADMIN_LABEL')}</span>
               </span>
               <span className="font-medium text-text-primary">{record.adminName || '—'} ({maskedEmail})</span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-border">
-              <span className="text-text-secondary">Subscription Tier:</span>
+              <span className="text-text-secondary">{t('DETAIL_TIER_LABEL')}</span>
               <span className="font-semibold text-info-text">{record.plan || '—'}</span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-border">
-              <span className="text-text-secondary">Operating Status:</span>
+              <span className="text-text-secondary">{t('DETAIL_STATUS_LABEL')}</span>
               <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
                 record.status === 'ACTIVE'
                   ? 'bg-success-bg text-success-text border-border'
@@ -145,7 +165,7 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
               </span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-border">
-              <span className="text-text-secondary">Payment Standing:</span>
+              <span className="text-text-secondary">{t('DETAIL_PAYMENT_LABEL')}</span>
               <span className={`font-semibold ${
                 record.paymentStatus === 'PAID' ? 'text-success-text' : 'text-danger-text'
               }`}>
@@ -154,8 +174,8 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
             </div>
             <div className="flex justify-between items-center py-1">
               <span className="text-text-secondary flex items-center gap-1.5">
-                <Calendar size={12} />
-                <span>Last Telemetry Sync:</span>
+                <Calendar size={12} aria-hidden="true" />
+                <span>{t('DETAIL_SYNC_LABEL')}</span>
               </span>
               <span className="font-mono text-text-primary">{record.lastActiveDate || '—'}</span>
             </div>
@@ -169,7 +189,7 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
           >
-            Close Details
+            {t('DETAIL_CLOSE')}
           </button>
         </div>
       </div>

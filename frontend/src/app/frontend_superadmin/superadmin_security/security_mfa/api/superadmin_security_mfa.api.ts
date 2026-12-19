@@ -2,7 +2,10 @@
 // FLOW: Feature caller -> superadmin_security/security_mfa/api/superadmin_security_mfa.api.ts -> apiFetch -> Zod validation -> backend controller.
 import { z } from 'zod';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  extractMfaArray,
+  extractMfaObject,
+} from '@/app/frontend_superadmin/superadmin_security/security_mfa/utils/SuperadminSecurityMfaEnvelope';
 import { SUPERADMIN_SECURITY_MFA_API } from '@/app/frontend_superadmin/superadmin_security/security_mfa/config/superadmin_security_mfa.url_config';
 import {
   MfaEnrollmentsListResponseSchema,
@@ -30,7 +33,7 @@ function assertApiOk(res: unknown, fallbackMessage: string): void {
 export async function fetchMfaPolicy(): Promise<z.infer<typeof MfaPolicyResponseSchema>> {
   const res = await apiFetch<unknown>(SUPERADMIN_SECURITY_MFA_API.GET);
   assertApiOk(res, 'Failed to load MFA policy');
-  const obj = extractSuperadminObject(res);
+  const obj = extractMfaObject(res);
   const parsed = MfaPolicyResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid MFA policy payload');
@@ -52,7 +55,7 @@ export async function updateMfaPolicy(
     body: JSON.stringify(reqParsed.data),
   });
   assertApiOk(res, 'Failed to update MFA policy');
-  const obj = extractSuperadminObject(res);
+  const obj = extractMfaObject(res);
   const parsed = MfaPolicyResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid updated MFA policy payload');
@@ -63,7 +66,7 @@ export async function updateMfaPolicy(
 export async function fetchMfaRecoveryCodes(): Promise<z.infer<typeof MfaRecoveryCodesResponseSchema>> {
   const res = await apiFetch<unknown>(SUPERADMIN_SECURITY_MFA_API.RECOVERY_CODES);
   assertApiOk(res, 'Failed to load recovery codes');
-  const obj = extractSuperadminObject(res);
+  const obj = extractMfaObject(res);
   const parsed = MfaRecoveryCodesResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid MFA recovery codes payload');
@@ -79,7 +82,7 @@ export async function regenerateMfaRecoveryCodes(
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
   assertApiOk(res, 'Failed to regenerate emergency recovery codes');
-  const obj = extractSuperadminObject(res);
+  const obj = extractMfaObject(res);
   const parsed = MfaRecoveryCodesResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid regenerated recovery codes payload');
@@ -106,7 +109,7 @@ export async function fetchMfaEnrollments(query: {
   const res = await apiFetch<unknown>(url);
   assertApiOk(res, 'Failed to load MFA enrollment accounts');
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractMfaObject(res);
   if (obj && Array.isArray(obj.items)) {
     const parsed = MfaEnrollmentsListResponseSchema.safeParse(obj);
     if (!parsed.success) {
@@ -115,7 +118,7 @@ export async function fetchMfaEnrollments(query: {
     return parsed.data;
   }
 
-  const rawItems = extractSuperadminArray(res);
+  const rawItems = extractMfaArray(res);
   if (!rawItems) {
     throw new Error('Unexpected MFA enrollments response shape');
   }
@@ -138,7 +141,7 @@ export async function dispatchMfaTestAuth(
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
   assertApiOk(res, 'Failed to dispatch MFA verification challenge');
-  const obj = extractSuperadminObject(res);
+  const obj = extractMfaObject(res);
   const parsed = MfaTestAuthResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid MFA test-auth response');

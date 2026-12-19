@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Level 3 custom tenant/branch override mutations and bulk governance operations.
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { createIdempotencyKey } from '@/lib/api';
+import { extractFeaturesArray } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_envelope';
 import { fetchTenantOverrides, saveTenantOverride, deleteTenantOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
 import type { PlatformModuleState, TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
@@ -23,11 +24,12 @@ export function useSuperadminFeaturesOverrides({
   platformStates, selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, togglePlatformDefault, showNotification,
 }: UseOverridesProps) {
   const [overrides, setOverrides] = useState<TenantModuleOverride[]>([]);
+  const intentKeysRef = useRef<Map<string, string>>(new Map());
 
   const reloadOverrides = useCallback(async () => {
     const res = await fetchTenantOverrides();
     if (!res.success) throw new Error(res.message || 'Failed to load overrides');
-    const items = extractSuperadminArray<TenantModuleOverride>(res);
+    const items = extractFeaturesArray<TenantModuleOverride>(res);
     if (items) setOverrides(items);
   }, []);
 
@@ -36,11 +38,11 @@ export function useSuperadminFeaturesOverrides({
     void fetchTenantOverrides()
       .then((res) => {
         if (!res.success) throw new Error(res.message || 'Failed to load overrides');
-        const items = extractSuperadminArray<TenantModuleOverride>(res);
+        const items = extractFeaturesArray<TenantModuleOverride>(res);
         if (active && items) setOverrides(items);
       })
       .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to load overrides', { id: 'superadmin:features_overview:load-overrides-error' });
+        toast.error('Failed to load overrides', { id: 'superadmin:features_overview:load-overrides-error' });
       });
     return () => { active = false; };
   }, []);
@@ -50,9 +52,13 @@ export function useSuperadminFeaturesOverrides({
     const newOverride: TenantModuleOverride = { ...override, id: `ovr_${Date.now()}`, updatedAt: new Date().toISOString(), updatedBy: 'superadmin' };
     setOverrides([newOverride, ...filterOutOverride(previousOverrides, override.tenantId, override.branchId, override.moduleId)]);
     const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
-    void saveTenantOverride(strictPayload)
+    const intent = `save:${JSON.stringify(strictPayload)}`;
+    const key = intentKeysRef.current.get(intent) ?? createIdempotencyKey();
+    intentKeysRef.current.set(intent, key);
+    void saveTenantOverride(strictPayload, key)
       .then((res) => {
         if (!res.success) throw new Error(res.message || 'Operation failed');
+        intentKeysRef.current.delete(intent);
         if (res.data?.id) {
           setOverrides((prev) => prev.map((o) => (o.id === newOverride.id ? res.data : o)));
         }
@@ -60,21 +66,25 @@ export function useSuperadminFeaturesOverrides({
       })
       .catch((err) => {
         setOverrides(previousOverrides);
-        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:save-override-error' });
+        toast.error('Operation failed', { id: 'superadmin:features_overview:save-override-error' });
       });
   }, [overrides, showNotification]);
 
   const removeOverride = useCallback((overrideId: string) => {
     const previousOverrides = overrides;
     setOverrides(previousOverrides.filter((o) => o.id !== overrideId));
-    void deleteTenantOverride(overrideId)
+    const intent = `del:${overrideId}`;
+    const key = intentKeysRef.current.get(intent) ?? createIdempotencyKey();
+    intentKeysRef.current.set(intent, key);
+    void deleteTenantOverride(overrideId, key)
       .then((res) => {
         if (!res.success) throw new Error(res.message || 'Operation failed');
+        intentKeysRef.current.delete(intent);
         showNotification('Custom override removed. Default governance restored.', 'info');
       })
       .catch((err) => {
         setOverrides(previousOverrides);
-        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:delete-override-error' });
+        toast.error('Operation failed', { id: 'superadmin:features_overview:delete-override-error' });
       });
   }, [overrides, showNotification]);
 
@@ -89,9 +99,13 @@ export function useSuperadminFeaturesOverrides({
     setOverrides([newOverride, ...filterOutOverride(previousOverrides, selectedTenant.id, branchTarget?.id, moduleId)]);
     const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
     const label = newOverride.overrideStatus === 'Force_Enabled' ? 'Enabled' : 'Disabled';
-    void saveTenantOverride(strictPayload)
+    const intent = `toggle:${JSON.stringify(strictPayload)}`;
+    const key = intentKeysRef.current.get(intent) ?? createIdempotencyKey();
+    intentKeysRef.current.set(intent, key);
+    void saveTenantOverride(strictPayload, key)
       .then((res) => {
         if (!res.success) throw new Error(res.message || 'Operation failed');
+        intentKeysRef.current.delete(intent);
         if (res.data?.id) {
           setOverrides((prev) => prev.map((o) => (o.id === newOverride.id ? res.data : o)));
         }
@@ -99,7 +113,7 @@ export function useSuperadminFeaturesOverrides({
       })
       .catch((err) => {
         setOverrides(previousOverrides);
-        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:toggle-override-error' });
+        toast.error('Operation failed', { id: 'superadmin:features_overview:toggle-override-error' });
       });
   }, [selectedTenantId, selectedTenant, selectedBranchId, selectedBranch, platformStates, overrides, togglePlatformDefault, showNotification]);
 
@@ -111,14 +125,18 @@ export function useSuperadminFeaturesOverrides({
     setOverrides(filterOutOverride(previousOverrides, selectedTenant.id, branchTargetId, moduleId));
     const mod = ALL_16_LIBRARY_MODULES.find((m) => m.id === moduleId);
     if (matching) {
-      void deleteTenantOverride(matching.id)
+      const intent = `reset:${matching.id}`;
+      const key = intentKeysRef.current.get(intent) ?? createIdempotencyKey();
+      intentKeysRef.current.set(intent, key);
+      void deleteTenantOverride(matching.id, key)
         .then((res) => {
           if (!res.success) throw new Error(res.message || 'Operation failed');
+          intentKeysRef.current.delete(intent);
           showNotification(`${mod?.name ?? 'Module'} reset to plan defaults.`, 'info');
         })
         .catch((err) => {
           setOverrides(previousOverrides);
-          toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:reset-override-error' });
+          toast.error('Operation failed', { id: 'superadmin:features_overview:reset-override-error' });
         });
     } else {
       showNotification(`${mod?.name ?? 'Module'} reset to plan defaults.`, 'info');

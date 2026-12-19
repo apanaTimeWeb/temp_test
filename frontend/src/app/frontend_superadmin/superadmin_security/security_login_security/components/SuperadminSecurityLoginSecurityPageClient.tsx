@@ -6,6 +6,7 @@ import { ShieldAlert, AlertCircle, Lock, ShieldCheck, Timer, RefreshCw } from 'l
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityLoginSecurityListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecurityListSkeleton';
 import SuperadminSecurityLoginSecurityPolicyPanels from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecurityPolicyPanels';
+import SuperadminSecurityLoginSecuritySectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecuritySectionBoundary';
 import { useSuperadminSecurityLoginSecurity } from '@/app/frontend_superadmin/superadmin_security/security_login_security/hooks/useSuperadminSecurityLoginSecurity';
 
 export default function SuperadminSecurityLoginSecurityPageClient() {
@@ -84,7 +85,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
               disabled={isRefreshing}
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
@@ -97,7 +98,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Brute-Force Shield</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text">
-              <Lock size={18} />
+              <Lock size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-warning-text tabular-nums">
@@ -110,7 +111,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Lockout Threshold</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text">
-              <ShieldAlert size={18} />
+              <ShieldAlert size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-danger-text tabular-nums">
@@ -125,7 +126,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Session Inactivity</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
-              <Timer size={18} />
+              <Timer size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-primary-text tabular-nums">
@@ -138,7 +139,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Locked Accounts</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text">
-              <ShieldCheck size={18} />
+              <ShieldCheck size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-success-text tabular-nums">{lockedTotal}</div>
@@ -152,25 +153,27 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
         aria-label="Login Security Settings"
         tabIndex={0}
       >
-        <SuperadminSecurityLoginSecurityPolicyPanels
-          activeTab={activeTab}
-          loginRegister={loginForm.register}
-          loginErrors={loginForm.formState.errors}
-          watchedValues={watchedValues}
-          setPolicyValue={loginForm.setValue}
-          saving={saving}
-          handleSave={handleSave}
-          lockedAccounts={lockedAccounts}
-          lockedTotal={lockedTotal}
-          lockedPage={lockedPage}
-          lockedPageSize={lockedPageSize}
-          onLockedPageChange={(nextZeroIndexed) => setLockedPage(nextZeroIndexed + 1)}
-          onLockedPageSizeChange={setLockedPageSize}
-          unlockingId={unlockingId}
-          sendingRecoveryId={sendingRecoveryId}
-          onUnlockAccount={handleUnlockAccount}
-          onSendRecoveryLink={handleSendRecoveryLink}
-        />
+        <SuperadminSecurityLoginSecuritySectionBoundary title="Login security policy panel could not be displayed.">
+          <SuperadminSecurityLoginSecurityPolicyPanels
+            activeTab={activeTab}
+            loginRegister={loginForm.register}
+            loginErrors={loginForm.formState.errors}
+            watchedValues={watchedValues}
+            setPolicyValue={loginForm.setValue}
+            saving={saving}
+            handleSave={handleSave}
+            lockedAccounts={lockedAccounts}
+            lockedTotal={lockedTotal}
+            lockedPage={lockedPage}
+            lockedPageSize={lockedPageSize}
+            onLockedPageChange={(nextZeroIndexed) => setLockedPage(nextZeroIndexed + 1)}
+            onLockedPageSizeChange={setLockedPageSize}
+            unlockingId={unlockingId}
+            sendingRecoveryId={sendingRecoveryId}
+            onUnlockAccount={handleUnlockAccount}
+            onSendRecoveryLink={handleSendRecoveryLink}
+          />
+        </SuperadminSecurityLoginSecuritySectionBoundary>
       </div>
     </div>
   );

@@ -19,4 +19,10 @@ export const SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS = {
   libraries: () => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, 'libraries'] as const,
   /** Key for directory admin accounts used by audited governance impersonation. */
   admins: () => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, 'admins'] as const,
+  /** Session-scoped posture query key (Rule 18). */
+  scopedPosture: (scope: string) => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, scope, 'posture'] as const,
+  /** Session-scoped libraries query key (Rule 18). */
+  scopedLibraries: (scope: string) => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, scope, 'libraries'] as const,
+  /** Session-scoped admins query key (Rule 18). */
+  scopedAdmins: (scope: string) => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, scope, 'admins'] as const,
 } as const;

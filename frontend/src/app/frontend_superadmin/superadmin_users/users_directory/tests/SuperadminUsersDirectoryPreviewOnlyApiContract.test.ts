@@ -15,6 +15,13 @@ const pageClient = readFileSync(
   ),
   'utf8',
 );
+const exportUtils = readFileSync(
+  resolve(
+    process.cwd(),
+    'src/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryExportUtils.ts',
+  ),
+  'utf8',
+);
 
 describe('superadmin_users/users_directory live API contract', () => {
   it('exposes verified backend endpoints with live transport enabled', () => {
@@ -24,9 +31,11 @@ describe('superadmin_users/users_directory live API contract', () => {
   });
 
   it('masks email values before live CSV export serialization', () => {
-    expect(pageClient).toContain("column === 'email' ? maskSensitiveData");
+    expect(pageClient).toContain('downloadSuperadminUsersCsv');
     expect(pageClient).toContain('superadmin_users_export.csv');
-    expect(pageClient).toContain('URL.createObjectURL');
+    expect(exportUtils).toContain('maskSensitiveData(user.email)');
+    expect(exportUtils).toContain('formulaSafe');
+    expect(exportUtils).toContain('URL.createObjectURL');
     expect(pageClient).not.toMatch(/\bfetch\s*\(/);
     expect(pageClient).not.toContain('axios.');
   });

@@ -70,7 +70,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
       <nav
         role="tablist"
         aria-label="Technical Health Monitors"
-        className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-border/80 hide-scrollbar"
+        className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-border hide-scrollbar"
       >
         {HEALTH_CATEGORIES.map((tab) => {
           const Icon = tab.icon;

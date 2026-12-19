@@ -26,6 +26,22 @@ export default function SuperadminSecurityMfaRecoveryModal({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (prev?.isConnected) prev.focus();
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleCopyCodes = () => {
@@ -57,16 +73,20 @@ export default function SuperadminSecurityMfaRecoveryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="recovery-codes-title"
+      onClick={onClose}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-warning bg-card p-5 sm:p-6 shadow-dialog space-y-4 motion-safe:animate-scale-in">
+      <div
+        className="w-full max-w-lg rounded-2xl border border-warning bg-overlay p-5 sm:p-6 shadow-dialog space-y-4 motion-safe:animate-scale-in"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-start justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-warning-bg border border-warning text-warning-text">
-              <Lock size={18} />
+              <Lock size={18} aria-hidden="true" />
             </div>
             <div>
               <h3 id="recovery-codes-title" className="text-base font-bold text-text-primary">
@@ -86,7 +106,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
         </div>
 
         <div className="rounded-xl border border-danger bg-danger-bg p-3 flex items-start gap-2.5 text-xs text-danger-text">
-          <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+          <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p>
             Treat these recovery codes like physical keys. Store them in an offline password manager or physical vault.
             If you lose access to your primary authenticator, these are the ONLY way to regain access to your SuperAdmin account.
@@ -107,17 +127,17 @@ export default function SuperadminSecurityMfaRecoveryModal({
             <button
               type="button"
               onClick={handleCopyCodes}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary-subtle text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary-subtle text-xs font-semibold text-primary-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
             >
-              {copiedCodes ? <Check size={13} className="text-success-text" /> : <Copy size={13} />}
+              {copiedCodes ? <Check size={13} className="text-success-text" aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
               <span>{copiedCodes ? 'Copied!' : 'Copy All'}</span>
             </button>
             <button
               type="button"
               onClick={handleDownloadCodes}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
             >
-              <Download size={13} />
+              <Download size={13} aria-hidden="true" />
               <span>Download .txt</span>
             </button>
           </div>
@@ -125,7 +145,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-card active:scale-95 motion-safe:transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-card motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer"
           >
             I Have Stored Them Safely
           </button>

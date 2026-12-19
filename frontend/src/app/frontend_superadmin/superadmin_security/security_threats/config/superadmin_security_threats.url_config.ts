@@ -9,6 +9,14 @@ const SUPERADMIN_SECURITY_AUDIT_THREATS_URLS = {
 
 export const SUPERADMIN_SECURITY_THREATS_ROUTES = {
   SUPERADMIN_SECURITY_AUDIT_THREATS_URLS,
+  NAVIGATION: {
+    security_active_sessions: '/superadmin/superadmin_security/security_active_sessions',
+    security_ip_firewall: '/superadmin/superadmin_security/security_ip_firewall',
+    security_login_security: '/superadmin/superadmin_security/security_login_security',
+    security_mfa: '/superadmin/superadmin_security/security_mfa',
+    security_password_policy: '/superadmin/superadmin_security/security_password_policy',
+    security_threats: '/superadmin/superadmin_security/security_threats',
+  },
 } as const;
 
 export const SUPERADMIN_SECURITY_THREATS_API = {
@@ -16,13 +24,4 @@ export const SUPERADMIN_SECURITY_THREATS_API = {
   CREATE: '/api/v1/superadmin/security/threats',
   MITIGATE: (id: string | number) =>
     `/api/v1/superadmin/security/threats/${encodeURIComponent(String(id))}/mitigate`,
-} as const;
-
-export const SUPERADMIN_NAVIGATION_ROUTES = {
-  security_active_sessions: '/superadmin/superadmin_security/security_active_sessions',
-  security_ip_firewall: '/superadmin/superadmin_security/security_ip_firewall',
-  security_login_security: '/superadmin/superadmin_security/security_login_security',
-  security_mfa: '/superadmin/superadmin_security/security_mfa',
-  security_password_policy: '/superadmin/superadmin_security/security_password_policy',
-  security_threats: '/superadmin/superadmin_security/security_threats',
 } as const;

@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Render system aggregate KPI meters across all 12 resources for SuperAdmin overview.
+'use client';
+
 import React from 'react';
 import { Building2, Users, HardDrive, MessageSquare, Database, ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { SystemUsageAggregates } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 import { calculateUsagePercent } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/utils/SuperadminUsageOverviewFormatters';
 
@@ -9,6 +12,7 @@ interface SuperadminUsageOverviewKpiCardsProps {
 }
 
 export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOverviewKpiCardsProps) {
+  const t = useTranslations('SUPERADMIN_USAGE_OVERVIEW');
   if (!summary) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
@@ -30,9 +34,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
   const kpis = [
     {
       id: 'branches',
-      title: '1. Branches',
+      title: t('kpi_branches'),
       used: summary.totalBranchesUsed,
-      limit: `${summary.totalBranchesLimit} cap`,
+      limit: t('kpi_cap_suffix', { count: summary.totalBranchesLimit }),
       pct: branchPct,
       icon: Building2,
       border: 'border-info-border',
@@ -43,9 +47,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     },
     {
       id: 'admins_staff',
-      title: '2-3. Admins & Staff',
+      title: t('kpi_admins_staff'),
       used: adminStaffUsed,
-      limit: `${adminStaffLimit} cap`,
+      limit: t('kpi_cap_suffix', { count: adminStaffLimit }),
       pct: adminStaffPct,
       icon: ShieldCheck,
       border: 'border-primary-border',
@@ -56,7 +60,7 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     },
     {
       id: 'members',
-      title: '4. Members',
+      title: t('kpi_members'),
       used: (summary?.totalMembersUsed ?? 0).toLocaleString(),
       limit: (summary?.totalMembersLimit ?? 0).toLocaleString(),
       pct: memberPct,
@@ -69,7 +73,7 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     },
     {
       id: 'storage',
-      title: '5-6. Cloud Storage',
+      title: t('kpi_storage'),
       used: `${summary.totalStorageGbUsed.toFixed(1)} GB`,
       limit: `${summary.totalStorageGbLimit} GB`,
       pct: storagePct,
@@ -82,7 +86,7 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     },
     {
       id: 'comms',
-      title: '7-9. Communication',
+      title: t('kpi_comms'),
       used: `${(summary?.totalSmsSent ?? 0).toLocaleString()} SMS`,
       limit: `${(summary?.totalWhatsappSent ?? 0).toLocaleString()} WA`,
       pct: smsPct,
@@ -95,11 +99,11 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     },
     {
       id: 'apis_backups',
-      title: '10-12. APIs & Backups',
-      used: `${(summary.totalApiCallsMonthly / 1000).toFixed(0)}k APIs`,
-      limit: `${summary.totalBackupsHealthyCount} Snapshots`,
+      title: t('kpi_apis_backups'),
+      used: t('kpi_apis_suffix', { count: (summary.totalApiCallsMonthly / 1000).toFixed(0) }),
+      limit: t('kpi_snapshots_suffix', { count: summary.totalBackupsHealthyCount }),
       pct: 100,
-      pctLabel: 'Healthy',
+      pctLabel: t('kpi_healthy'),
       icon: Database,
       border: 'border-info-border',
       bg: 'bg-card',
@@ -122,7 +126,7 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
             <div className="flex items-center justify-between text-xs">
               <span className={`font-bold flex items-center gap-1.5 ${kpi.text} truncate`}>
                 <span className={`p-1 rounded-lg border ${kpi.iconTile} shrink-0`}>
-                  <Icon className="h-3 w-3" />
+                  <Icon className="h-3 w-3" aria-hidden="true" />
                 </span>
                 <span className="truncate">{kpi.title}</span>
               </span>

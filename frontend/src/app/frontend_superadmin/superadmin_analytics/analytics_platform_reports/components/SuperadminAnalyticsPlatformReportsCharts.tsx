@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Visual analytics charts for platform growth and status distributions.
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import type { PlatformGrowthTimelinePoint, PlatformStatusDistributionPoint } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 import { PLATFORM_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 
@@ -14,6 +15,7 @@ export function SuperadminAnalyticsPlatformReportsCharts({
   growthTimeline = [],
   statusDistribution = [],
 }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_PLATFORM_REPORTS');
   const activeShare = statusDistribution.find((s) => s.status === 'ACTIVE')?.percentage;
   const maxLibs = Math.max(...growthTimeline.map((p) => p.newLibraries), 1);
   const maxBranches = Math.max(...growthTimeline.map((p) => p.newBranches), 1);
@@ -24,19 +26,19 @@ export function SuperadminAnalyticsPlatformReportsCharts({
       <div className="lg:col-span-2 p-5 rounded-2xl border border-border bg-card flex flex-col justify-between shadow-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-sm font-bold text-text-primary">Platform Expansion & Growth Timeline</h3>
-            <p className="text-xs text-text-secondary">Monthly net-new libraries, branches & active totals</p>
+            <h3 className="text-sm font-bold text-text-primary">{t('CHART_GROWTH_TITLE')}</h3>
+            <p className="text-xs text-text-secondary">{t('CHART_GROWTH_SUB')}</p>
           </div>
           <div className="flex items-center gap-3 text-xs text-text-secondary">
-            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary" /> New Libs</span>
-            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-info" /> Branches</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary" /> {t('CHART_NEW_LIBS')}</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-info" /> {t('CHART_BRANCHES')}</span>
           </div>
         </div>
 
         <div className="h-52 flex items-end gap-2 sm:gap-4 pt-4 border-b border-border pb-2">
           {growthTimeline.length === 0 ? (
             <div className="w-full h-full flex items-center justify-center text-xs text-text-secondary">
-              No platform growth timeline data for the selected filters.
+              {t('CHART_GROWTH_EMPTY')}
             </div>
           ) : (
             growthTimeline.map((point) => (
@@ -63,14 +65,14 @@ export function SuperadminAnalyticsPlatformReportsCharts({
       {/* 2. Status Distribution */}
       <div className="p-5 rounded-2xl border border-border bg-card flex flex-col justify-between shadow-card">
         <div>
-          <h3 className="text-sm font-bold text-text-primary">Account Status Distribution</h3>
-          <p className="text-xs text-text-secondary">Active vs Risk vs Inactive percentages</p>
+          <h3 className="text-sm font-bold text-text-primary">{t('CHART_STATUS_TITLE')}</h3>
+          <p className="text-xs text-text-secondary">{t('CHART_STATUS_SUB')}</p>
         </div>
 
         <div className="my-4 space-y-3">
           {statusDistribution.length === 0 ? (
             <p className="text-xs text-text-secondary py-6 text-center">
-              No account status distribution data for the selected filters.
+              {t('CHART_STATUS_EMPTY')}
             </p>
           ) : (
             statusDistribution.map((item) => {
@@ -102,8 +104,8 @@ export function SuperadminAnalyticsPlatformReportsCharts({
 
         <p className="text-xs text-text-secondary border-t border-border pt-2 text-center">
           {activeShare !== undefined
-            ? `${activeShare}% active tenant health across SaaS accounts`
-            : 'Tenant status breakdown updates from live platform data'}
+            ? t('CHART_ACTIVE_HEALTH', { percentage: activeShare })
+            : t('CHART_STATUS_FOOTER')}
         </p>
       </div>
     </div>

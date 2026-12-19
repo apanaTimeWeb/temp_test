@@ -6,6 +6,7 @@ import { AlertCircle, KeyRound, CheckCircle2, ShieldCheck, Clock, RefreshCw } fr
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityPasswordPolicyListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_password_policy/components/SuperadminSecurityPasswordPolicyListSkeleton';
 import SuperadminSecurityPasswordPolicyPolicyPanels from '@/app/frontend_superadmin/superadmin_security/security_password_policy/components/SuperadminSecurityPasswordPolicyPolicyPanels';
+import SuperadminSecurityPasswordPolicySectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_password_policy/components/SuperadminSecurityPasswordPolicySectionBoundary';
 import { useSuperadminSecurityPasswordPolicy } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/hooks/useSuperadminSecurityPasswordPolicy';
 
 export default function SuperadminSecurityPasswordPolicyPageClient() {
@@ -80,7 +81,7 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
               disabled={isRefreshing}
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
@@ -93,7 +94,7 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Min Password Length</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-purple-bg text-purple-text">
-              <KeyRound size={18} />
+              <KeyRound size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-purple-text tabular-nums">{watchedValues.length ?? 12} Chars</div>
@@ -104,7 +105,7 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Complexity Rules</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text">
-              <CheckCircle2 size={18} />
+              <CheckCircle2 size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-success-text tabular-nums">{complexityFactors} / 4 Factors</div>
@@ -115,7 +116,7 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Password Expiry</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-info-bg text-info-text">
-              <Clock size={18} />
+              <Clock size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-info-text tabular-nums">{watchedValues.expiry ?? 90} Days</div>
@@ -126,7 +127,7 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Hashing Engine</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
-              <ShieldCheck size={18} />
+              <ShieldCheck size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="text-3xl font-extrabold text-primary-text tabular-nums">
@@ -142,15 +143,17 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
         aria-label="Password Policy Settings"
         tabIndex={0}
       >
-        <SuperadminSecurityPasswordPolicyPolicyPanels
-          activeTab={activeTab}
-          passwordRegister={passwordForm.register}
-          passwordErrors={passwordForm.formState.errors}
-          watchedValues={watchedValues}
-          setPolicyValue={passwordForm.setValue}
-          saving={saving}
-          handleSave={handleSave}
-        />
+        <SuperadminSecurityPasswordPolicySectionBoundary title="Password policy panel could not be displayed.">
+          <SuperadminSecurityPasswordPolicyPolicyPanels
+            activeTab={activeTab}
+            passwordRegister={passwordForm.register}
+            passwordErrors={passwordForm.formState.errors}
+            watchedValues={watchedValues}
+            setPolicyValue={passwordForm.setValue}
+            saving={saving}
+            handleSave={handleSave}
+          />
+        </SuperadminSecurityPasswordPolicySectionBoundary>
       </div>
     </div>
   );

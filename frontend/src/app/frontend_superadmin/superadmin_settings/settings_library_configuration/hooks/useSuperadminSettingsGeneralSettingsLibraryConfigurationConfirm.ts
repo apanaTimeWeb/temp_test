@@ -38,7 +38,7 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm(
       let warningRoot: ReturnType<typeof createRoot> | undefined;
       if (destructive) {
         const warningIcon = document.createElement('span');
-        warningIcon.className = 'inline-flex h-5 w-5 shrink-0 text-danger';
+        warningIcon.className = 'inline-flex h-5 w-5 shrink-0 text-danger-text';
         warningIcon.setAttribute('aria-hidden', 'true');
         warningRoot = createRoot(warningIcon);
         warningRoot.render(createElement(AlertTriangle, { size: 18, strokeWidth: 2, 'aria-hidden': true }));
@@ -46,7 +46,7 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm(
       }
       const body = document.createElement('p');
       body.id = descriptionId;
-      body.className = 'text-sm leading-6 text-secondary';
+      body.className = 'text-sm leading-6 text-text-secondary';
       body.textContent = options.description || message;
       const actions = document.createElement('div');
       actions.className = 'flex flex-wrap justify-end gap-3';

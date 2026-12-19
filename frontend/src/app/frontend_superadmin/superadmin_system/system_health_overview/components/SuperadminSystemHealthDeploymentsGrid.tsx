@@ -72,7 +72,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
                     type="button"
                     onClick={() => onRollback(dep)}
                     disabled={isRolling}
-                    className="inline-flex items-center gap-1 rounded-lg border border-warning-border bg-warning-bg hover:bg-surface-hover text-warning-text px-2.5 py-1 text-xs font-semibold shadow-xs motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center gap-1 rounded-lg border border-warning-border bg-warning-bg hover:bg-surface-hover text-warning-text px-2.5 py-1 text-xs font-semibold shadow-xs motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
                     title="Rollback cluster to this release"
                   >
                     <RotateCcw size={11} className={isRolling ? 'motion-safe:animate-spin' : ''} />

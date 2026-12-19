@@ -18,38 +18,18 @@ import SuperadminBranchesOverviewActivityModal from '@/app/frontend_superadmin/s
 import SuperadminBranchesOverviewReportsModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewReportsModal';
 import SuperadminBranchesOverviewSuspendModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewSuspendModal';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
-import {
-  downloadSuperadminBranchesCsv,
-  downloadSuperadminBranchesExcel,
-  printSuperadminBranchesRoster,
-} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
+import { downloadSuperadminBranchesCsv } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
+import { downloadSuperadminBranchesExcel } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_export_utils';
+import { printSuperadminBranchesRoster } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_print_utils';
+import SuperadminBranchesOverviewSectionBoundary from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewSectionBoundary';
 
 export default function SuperadminBranchesOverviewPageClient() {
   const searchParams = useSearchParams();
   const {
-    branches,
-    filteredBranches,
-    auditLogs,
-    isLoading,
-    isFetching,
-    isError,
-    error,
-    refetch,
-    loadBranchAuditLogs,
-    search,
-    setSearch,
-    selectedLibraryId,
-    setSelectedLibraryId,
-    statusFilter,
-    setStatusFilter,
-    availableLibraries,
-    createBranch,
-    updateBranch,
-    activateBranch,
-    suspendBranch,
-    closeBranch,
-    restoreBranch,
-    transferManager,
+    branches, filteredBranches, auditLogs, isLoading, isFetching, isError, error,
+    refetch, loadBranchAuditLogs, search, setSearch, selectedLibraryId, setSelectedLibraryId,
+    statusFilter, setStatusFilter, availableLibraries, createBranch, updateBranch,
+    activateBranch, suspendBranch, closeBranch, restoreBranch, transferManager,
   } = useSuperadminBranchesOverview();
 
   // Modals state
@@ -80,19 +60,9 @@ export default function SuperadminBranchesOverviewPageClient() {
 
   const existingCodes = useMemo(() => branches.map((b) => b.code), [branches]);
 
-  const handleExportCsv = () => {
-    downloadSuperadminBranchesCsv(filteredBranches);
-    showToast('Branch directory exported as UTF-8 CSV');
-  };
-
-  const handleExportExcel = () => {
-    downloadSuperadminBranchesExcel(filteredBranches);
-    showToast('Branch directory exported as Excel (.xls)');
-  };
-
-  const handlePrint = () => {
-    printSuperadminBranchesRoster(filteredBranches);
-  };
+  const handleExportCsv = () => { downloadSuperadminBranchesCsv(filteredBranches); showToast('Branch directory exported as UTF-8 CSV'); };
+  const handleExportExcel = () => { downloadSuperadminBranchesExcel(filteredBranches); showToast('Branch directory exported as Excel (.xls)'); };
+  const handlePrint = () => { printSuperadminBranchesRoster(filteredBranches); };
 
   const handleDuplicate = async (b: SuperadminBranchRecord) => {
     const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() || Date.now().toString(36).slice(-4).toUpperCase();
@@ -122,7 +92,7 @@ export default function SuperadminBranchesOverviewPageClient() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 right-5 z-40 rounded-xl border border-border bg-success-bg text-success-text px-4 py-3 shadow-card flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
+          className="fixed top-5 right-5 z-30 rounded-xl border border-border bg-success-bg text-success-text px-4 py-3 shadow-card flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
         >
           <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-ping" />
           <span className="text-sm font-semibold">{toastMessage}</span>
@@ -153,10 +123,13 @@ export default function SuperadminBranchesOverviewPageClient() {
       ) : (
         <>
           {/* KPI Cards */}
-          <SuperadminBranchesOverviewKpiCards branches={branches} />
+          <SuperadminBranchesOverviewSectionBoundary sectionName="kpis">
+            <SuperadminBranchesOverviewKpiCards branches={branches} />
+          </SuperadminBranchesOverviewSectionBoundary>
 
           {/* Filter & Search Bar */}
-          <SuperadminBranchesOverviewFilterBar
+          <SuperadminBranchesOverviewSectionBoundary sectionName="filters">
+            <SuperadminBranchesOverviewFilterBar
             search={search}
             setSearch={setSearch}
             selectedLibraryId={selectedLibraryId}
@@ -175,21 +148,21 @@ export default function SuperadminBranchesOverviewPageClient() {
             filteredCount={filteredBranches.length}
             totalCount={branches.length}
           />
+          </SuperadminBranchesOverviewSectionBoundary>
 
           {/* Paginated Accessible Table */}
+          <SuperadminBranchesOverviewSectionBoundary sectionName="table">
           <SuperadminBranchesOverviewSemanticTable
             branches={filteredBranches}
             onView={(b) => setDetailsTarget(b)}
             onEdit={(b) => setEditTarget(b)}
             onActivate={(id) => {
-              activateBranch(id);
-              showToast('Branch operational status updated to Active.');
+              void activateBranch(id).then((r) => { if (r.success) showToast('Branch operational status updated to Active.'); });
             }}
             onSuspend={(b) => setSuspendTarget(b)}
             onCloseSafety={(b) => setSafetyCloseTarget(b)}
             onRestore={(id) => {
-              restoreBranch(id);
-              showToast('Archived branch successfully restored to active status.');
+              void restoreBranch(id).then((r) => { if (r.success) showToast('Archived branch successfully restored to active status.'); });
             }}
             onTransferManager={(b) => setTransferTarget(b)}
             onViewActivity={(b) => {
@@ -203,14 +176,12 @@ export default function SuperadminBranchesOverviewPageClient() {
                 onView={(b) => setDetailsTarget(b)}
                 onEdit={(b) => setEditTarget(b)}
                 onActivate={(id) => {
-                  activateBranch(id);
-                  showToast('Branch activated.');
+                  void activateBranch(id).then((r) => { if (r.success) showToast('Branch activated.'); });
                 }}
                 onSuspend={(b) => setSuspendTarget(b)}
                 onCloseSafety={(b) => setSafetyCloseTarget(b)}
                 onRestore={(id) => {
-                  restoreBranch(id);
-                  showToast('Branch restored.');
+                  void restoreBranch(id).then((r) => { if (r.success) showToast('Branch restored.'); });
                 }}
                 onTransferManager={(b) => setTransferTarget(b)}
                 onViewActivity={(b) => {
@@ -222,6 +193,7 @@ export default function SuperadminBranchesOverviewPageClient() {
               />
             )}
           />
+          </SuperadminBranchesOverviewSectionBoundary>
         </>
       )}
 
@@ -247,9 +219,12 @@ export default function SuperadminBranchesOverviewPageClient() {
           isOpen={Boolean(editTarget)}
           onClose={() => setEditTarget(null)}
           onSave={(id, updates) => {
-            updateBranch(id, updates);
-            showToast(`Branch "${updates.name || editTarget.name}" details updated successfully!`);
-            setEditTarget(null);
+            void updateBranch(id, updates).then((res) => {
+              if (res.success) {
+                showToast(`Branch "${updates.name || editTarget.name}" details updated successfully!`);
+                setEditTarget(null);
+              }
+            });
           }}
         />
       )}
@@ -258,8 +233,8 @@ export default function SuperadminBranchesOverviewPageClient() {
         <SuperadminBranchesOverviewCloseSafetyModal
           branch={safetyCloseTarget}
           onClose={() => setSafetyCloseTarget(null)}
-          onConfirmClose={(id, notes, forceOverride) => {
-            const res = closeBranch(id, notes, forceOverride);
+          onConfirmClose={async (id, notes, forceOverride) => {
+            const res = await closeBranch(id, notes, forceOverride);
             if (res.success) {
               setSafetyCloseTarget(null);
               showToast(`Branch "${safetyCloseTarget.name}" software instance successfully decommissioned and archived.`);
@@ -274,9 +249,12 @@ export default function SuperadminBranchesOverviewPageClient() {
           branch={transferTarget}
           onClose={() => setTransferTarget(null)}
           onConfirmTransfer={(id, newManager, reason) => {
-            transferManager(id, newManager, reason);
-            setTransferTarget(null);
-            showToast(`Branch manager successfully updated to ${newManager.name}.`);
+            void transferManager(id, newManager, reason).then((res) => {
+              if (res.success) {
+                setTransferTarget(null);
+                showToast(`Branch manager successfully updated to ${newManager.name}.`);
+              }
+            });
           }}
         />
       )}
@@ -288,7 +266,11 @@ export default function SuperadminBranchesOverviewPageClient() {
         <SuperadminBranchesOverviewSuspendModal
           branch={suspendTarget}
           onClose={() => setSuspendTarget(null)}
-          onConfirm={(branchId, reason) => { suspendBranch(branchId, reason); showToast(`Branch "${suspendTarget.name}" suspended. Sibling branches remain operational.`); }}
+          onConfirm={(branchId, reason) => {
+            void suspendBranch(branchId, reason).then((res) => {
+              if (res.success) showToast(`Branch "${suspendTarget.name}" suspended. Sibling branches remain operational.`);
+            });
+          }}
         />
       )}
     </div>

@@ -43,7 +43,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
     <div className="sa-actions-bar flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5 border-b border-border bg-surface">
       <div className="flex flex-wrap items-center gap-3 min-w-0">
         <div className="relative min-w-0">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
             aria-label={t('COPY.SEARCH_AUDIT_SAMPLE_BY_TARGET_OR_USER')}
@@ -60,8 +60,9 @@ export default function SuperadminAuditLogsOverviewToolbar({
               onClick={() => onSearchChange('')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
               title="Clear search"
+              aria-label="Clear search"
             >
-              <X size={12} />
+              <X size={12} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -88,7 +89,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
             title="Clear all filters"
           >
-            <RotateCcw size={12} className="text-danger-text" />
+            <RotateCcw size={12} className="text-danger-text" aria-hidden="true" />
             <span>Reset</span>
           </button>
         )}
@@ -106,13 +107,13 @@ export default function SuperadminAuditLogsOverviewToolbar({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
           title="Refresh audit event stream"
         >
-          <RotateCw size={13} className={`text-info-text ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />
+          <RotateCw size={13} className={`text-info-text ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
           <span>Refresh</span>
         </button>
 
         <button
           type="button"
-          className="sa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
+          className="sa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed motion-safe:active:scale-[0.98]"
           onClick={onExportCsv}
           disabled={filteredCount === 0}
           data-testid="superadmin-audit-logs-audit-logs-overview-export-sample-csv-5"
@@ -128,7 +129,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
           title="Print Audit Report"
         >
-          <Printer size={13} className="text-text-secondary" />
+          <Printer size={13} className="text-text-secondary" aria-hidden="true" />
           <span>Print</span>
         </button>
 

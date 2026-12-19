@@ -51,7 +51,7 @@ export default function SuperadminSecurityPasswordStrengthEvaluator() {
     <div className="p-5 sm:p-6 border border-border bg-surface rounded-2xl shadow-card space-y-4">
       <div className="border-b border-border pb-3">
         <h3 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
-          <Zap size={18} className="text-warning-text" />
+          <Zap size={18} className="text-warning-text" aria-hidden="true" />
           <span>Interactive Password Strength &amp; Entropy Simulator</span>
         </h3>
         <p className="text-xs text-text-secondary mt-0.5">
@@ -76,7 +76,7 @@ export default function SuperadminSecurityPasswordStrengthEvaluator() {
             className="absolute right-3 top-3 text-text-secondary hover:text-text-primary cursor-pointer"
             aria-label="Toggle password visibility"
           >
-            {showTestPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            {showTestPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
           </button>
         </div>
 

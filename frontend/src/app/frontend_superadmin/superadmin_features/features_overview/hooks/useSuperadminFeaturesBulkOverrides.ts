@@ -57,7 +57,7 @@ export function useSuperadminFeaturesBulkOverrides({
         })
         .catch((err) => {
           setOverrides(previousOverrides);
-          toast.error(err instanceof Error ? err.message : 'Bulk override persistence failed', {
+          toast.error('Bulk override persistence failed', {
             id: 'superadmin:features_overview:bulk-override-error',
           });
         });
@@ -84,7 +84,7 @@ export function useSuperadminFeaturesBulkOverrides({
         })
         .catch((err) => {
           setOverrides(previousOverrides);
-          toast.error(err instanceof Error ? err.message : 'Bulk reset failed', {
+          toast.error('Bulk reset failed', {
             id: 'superadmin:features_overview:bulk-reset-error',
           });
         });

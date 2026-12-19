@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import { Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { PlatformReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 import { PLATFORM_STATUS_COLORS, PLATFORM_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import { SuperadminAnalyticsPlatformReportsEmptyState } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsEmptyState';
@@ -28,6 +29,7 @@ export function SuperadminAnalyticsPlatformReportsTable({
   pageSize: controlledPageSize,
   onPageChange,
 }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_PLATFORM_REPORTS');
   const [internalPage, setInternalPage] = useState(1);
   const pageSize = controlledPageSize ?? 10;
   const currentPage = controlledPage ?? internalPage;
@@ -51,10 +53,10 @@ export function SuperadminAnalyticsPlatformReportsTable({
     <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
       <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-text-primary">
-          Platform Directory Audit Records ({count})
+          {t('TABLE_TITLE', { count })}
         </h3>
-        <span className="text-xs text-text-secondary">
-          Page {currentPage} of {totalPages}
+        <span className="text-xs text-text-secondary tabular-nums">
+          {t('TABLE_PAGE_OF', { current: currentPage, total: totalPages })}
         </span>
       </div>
 
@@ -62,16 +64,16 @@ export function SuperadminAnalyticsPlatformReportsTable({
         <table className="w-full text-left text-xs" role="table">
           <thead className="bg-surface-zebra text-text-secondary uppercase text-xs tracking-wider border-b border-border whitespace-nowrap">
             <tr>
-              <th className="py-3 px-4 sticky start-0 z-10 bg-surface-zebra border-e border-border">Code / ID</th>
-              <th className="py-3 px-4">Library Name</th>
-              <th className="py-3 px-4 text-center">Branches</th>
-              <th className="py-3 px-4">Location</th>
-              <th className="py-3 px-4">Admin</th>
-              <th className="py-3 px-4">Plan Tier</th>
-              <th className="py-3 px-4 text-center">Account Status</th>
-              <th className="py-3 px-4 text-center">Payment</th>
-              <th className="py-3 px-4">Onboarded</th>
-              <th className="py-3 px-4 text-right">Action</th>
+              <th scope="col" className="py-3 px-4 sticky start-0 z-10 bg-surface-zebra border-e border-border">{t('COL_CODE')}</th>
+              <th scope="col" className="py-3 px-4">{t('COL_LIBRARY')}</th>
+              <th scope="col" className="py-3 px-4 text-center">{t('COL_BRANCHES')}</th>
+              <th scope="col" className="py-3 px-4">{t('COL_LOCATION')}</th>
+              <th scope="col" className="py-3 px-4">{t('COL_ADMIN')}</th>
+              <th scope="col" className="py-3 px-4">{t('COL_PLAN')}</th>
+              <th scope="col" className="py-3 px-4 text-center">{t('COL_STATUS')}</th>
+              <th scope="col" className="py-3 px-4 text-center">{t('COL_PAYMENT')}</th>
+              <th scope="col" className="py-3 px-4">{t('COL_ONBOARDED')}</th>
+              <th scope="col" className="py-3 px-4 text-right">{t('COL_ACTION')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -93,7 +95,7 @@ export function SuperadminAnalyticsPlatformReportsTable({
                 <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="py-3 px-4 font-mono text-xs text-primary-text font-semibold sticky start-0 z-10 bg-card border-e border-border">{r.libraryCode || '—'}</td>
                   <td className="py-3 px-4 font-semibold text-text-primary">{r.libraryName || '—'}</td>
-                  <td className="py-3 px-4 text-center font-bold text-text-primary">{r.branchCount}</td>
+                  <td className="py-3 px-4 text-center font-bold text-text-primary tabular-nums">{r.branchCount}</td>
                   <td className="py-3 px-4 text-text-secondary">{r.city || '—'}, {r.state || '—'}</td>
                   <td className="py-3 px-4">
                     <p className="font-medium text-text-primary">{r.adminName || '—'}</p>
@@ -116,10 +118,10 @@ export function SuperadminAnalyticsPlatformReportsTable({
                       type="button"
                       onClick={() => onSelectRecord(r)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-border bg-input text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 shadow-card"
-                      aria-label={`View details for ${r.libraryName}`}
+                      aria-label={t('TABLE_VIEW_ARIA', { name: r.libraryName || r.id })}
                     >
-                      <Eye size={12} />
-                      <span>View</span>
+                      <Eye size={12} aria-hidden="true" />
+                      <span>{t('TABLE_VIEW')}</span>
                     </button>
                   </td>
                 </tr>
@@ -133,26 +135,26 @@ export function SuperadminAnalyticsPlatformReportsTable({
       {/* Pagination Footer */}
       {totalPages > 1 && (
         <div className="p-3 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-secondary bg-surface-zebra">
-          <span>Showing {(currentPage - 1) * pageSize + 1} to {Math.min(count, currentPage * pageSize)} of {count}</span>
+          <span className="tabular-nums">{t('TABLE_SHOWING', { from: (currentPage - 1) * pageSize + 1, to: Math.min(count, currentPage * pageSize), total: count })}</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={currentPage === 1}
               onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
               className="p-1.5 rounded-lg border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              aria-label="Previous page"
+              aria-label={t('TABLE_PREV_PAGE')}
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={14} aria-hidden="true" />
             </button>
-            <span className="px-2 font-semibold text-text-primary">{currentPage}</span>
+            <span className="px-2 font-semibold text-text-primary tabular-nums">{currentPage}</span>
             <button
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
               className="p-1.5 rounded-lg border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              aria-label="Next page"
+              aria-label={t('TABLE_NEXT_PAGE')}
             >
-              <ChevronRight size={14} />
+              <ChevronRight size={14} aria-hidden="true" />
             </button>
           </div>
         </div>

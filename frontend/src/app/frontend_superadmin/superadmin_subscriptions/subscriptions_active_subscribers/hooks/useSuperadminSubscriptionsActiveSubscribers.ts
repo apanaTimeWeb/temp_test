@@ -1,16 +1,22 @@
-// RESPONSIBILITY: Own server-filtered active subscribers hydration, pagination, and WhatsApp dispatch mutations via TanStack Query v5.
+// RESPONSIBILITY: Own server-filtered active subscribers hydration, session-scoped cache keys, and WhatsApp dispatch mutations via TanStack Query v5.
 // DATA FLOW: PageClient -> useSuperadminSubscriptionsActiveSubscribers -> API -> PostgreSQL
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import {
   dispatchSubscribersWhatsapp,
   fetchActiveSubscribers,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api';
-import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.query_keys';
+import {
+  SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_QUERY_KEYS,
+  type ActiveSubscribersQueryScope,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.query_keys';
+import { useSuperadminSubscriptionsActiveSubscribersUrlState } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/hooks/useSuperadminSubscriptionsActiveSubscribersUrlState';
 import type {
   ActiveSubscribersSummaryDto,
   BulkWhatsappDispatchRequestDto,
@@ -18,63 +24,26 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/schemas/SuperadminSubscriptionsActiveSubscribersSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
 
+function readSessionScope(): ActiveSubscribersQueryScope {
+  const user = getCurrentUser('superadmin');
+  return {
+    userId: typeof user?.userId === 'string' ? user.userId : typeof user?.id === 'string' ? user.id : undefined,
+    tenantId: typeof user?.tenantId === 'string' ? user.tenantId : undefined,
+    branchId: typeof user?.branchId === 'string' ? user.branchId : null,
+  };
+}
+
 export function useSuperadminSubscriptionsActiveSubscribers() {
-  const [searchQuery, setSearchQueryState] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [planFilter, setPlanFilterState] = useState('all');
-  const [statusFilter, setStatusFilterState] = useState('all');
-  const [cycleFilter, setCycleFilterState] = useState('all');
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
+  const urlState = useSuperadminSubscriptionsActiveSubscribersUrlState();
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const dispatchKeyRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [searchQuery]);
-
-  const setSearchQuery = useCallback((value: string) => {
-    setSearchQueryState(value);
-    setPage(1);
-  }, []);
-
-  const setPlanFilter = useCallback((value: string) => {
-    setPlanFilterState(value);
-    setPage(1);
-  }, []);
-
-  const setStatusFilter = useCallback((value: string) => {
-    setStatusFilterState(value);
-    setPage(1);
-  }, []);
-
-  const setCycleFilter = useCallback((value: string) => {
-    setCycleFilterState(value);
-    setPage(1);
-  }, []);
-
-  const normalizedStatus: 'ALL' | 'Paid' | 'Due Soon' | 'Overdue' =
-    statusFilter === 'Paid' || statusFilter === 'Due Soon' || statusFilter === 'Overdue'
-      ? statusFilter
-      : 'ALL';
-  const normalizedCycle: 'ALL' | 'Monthly' | 'Yearly' =
-    cycleFilter === 'Monthly' || cycleFilter === 'Yearly' ? cycleFilter : 'ALL';
-
-  const queryFilters = {
-    search: debouncedSearch || undefined,
-    plan: planFilter,
-    status: normalizedStatus,
-    cycle: normalizedCycle,
-    page,
-    limit,
-  } as const;
+  const scope = useMemo(() => readSessionScope(), []);
 
   const subscribersQuery = useQuery({
-    queryKey: SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_QUERY_KEYS.list(queryFilters),
-    queryFn: () => fetchActiveSubscribers(queryFilters),
+    queryKey: SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_QUERY_KEYS.scopedList(scope, urlState.queryFilters),
+    queryFn: () => fetchActiveSubscribers(urlState.queryFilters),
+    placeholderData: keepPreviousData,
     staleTime: 60_000,
     gcTime: 300_000,
   });
@@ -82,12 +51,12 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
   useEffect(() => {
     if (subscribersQuery.isError) {
       const msg =
-        subscribersQuery.error instanceof Error
+        subscribersQuery.error instanceof Error && subscribersQuery.error.message.trim()
           ? subscribersQuery.error.message
-          : 'Failed to load active subscribers';
+          : t('COPY.ERROR_LOAD_ACTIVE_SUBSCRIBERS');
       toast.error(msg, { id: 'superadmin-active-subscribers-load-error' });
     }
-  }, [subscribersQuery.isError, subscribersQuery.error]);
+  }, [subscribersQuery.isError, subscribersQuery.error, t]);
 
   const dispatchMutation = useMutation({
     mutationFn: async (payload: BulkWhatsappDispatchRequestDto) => {
@@ -98,14 +67,16 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
     onSuccess: (result) => {
       dispatchKeyRef.current = null;
       toast.success(
-        `Recorded WhatsApp campaign batch (${result.dispatchedCount} eligible, ${result.skippedCount} skipped).`,
+        t('COPY.TOAST_WA_BATCH_SUCCESS', {
+          dispatched: result.dispatchedCount,
+          skipped: result.skippedCount,
+        }),
         { id: 'superadmin:active_subscribers:whatsapp-dispatch' },
       );
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to record WhatsApp dispatch.', {
-        id: 'superadmin:active_subscribers:whatsapp-dispatch-error',
-      });
+      const msg = err instanceof Error && err.message.trim() ? err.message : t('COPY.ERROR_WA_BATCH_FAILED');
+      toast.error(msg, { id: 'superadmin:active_subscribers:whatsapp-dispatch-error' });
     },
   });
 
@@ -117,22 +88,10 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
     toast.message(msg, { id: 'superadmin:superadmin_subscriptions:ActiveSubscribers:feedback' });
   }, []);
 
-  const resetFilters = useCallback(() => {
-    setSearchQueryState('');
-    setDebouncedSearch('');
-    setPlanFilterState('all');
-    setStatusFilterState('all');
-    setCycleFilterState('all');
-    setPage(1);
-  }, []);
-
-  const hasActiveFilters =
-    searchQuery !== '' || planFilter !== 'all' || statusFilter !== 'all' || cycleFilter !== 'all';
-
   const errorMessage = subscribersQuery.isError
-    ? subscribersQuery.error instanceof Error
+    ? subscribersQuery.error instanceof Error && subscribersQuery.error.message.trim()
       ? subscribersQuery.error.message
-      : 'Failed to load active subscribers'
+      : t('COPY.ERROR_LOAD_ACTIVE_SUBSCRIBERS')
     : null;
 
   const dispatchWhatsappBatch = useCallback(
@@ -146,28 +105,25 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
     filteredSubs: subs,
     total,
     summary,
-    page,
-    limit,
-    setPage,
-    setLimit: (nextLimit: number) => {
-      setLimit(nextLimit);
-      setPage(1);
-    },
+    page: urlState.page,
+    limit: urlState.limit,
+    setPage: urlState.setPage,
+    setLimit: urlState.setLimit,
     loading: subscribersQuery.isPending,
     isRefreshing: subscribersQuery.isFetching,
     errorMessage,
-    searchQuery,
-    setSearchQuery,
-    planFilter,
-    setPlanFilter,
-    statusFilter,
-    setStatusFilter,
-    cycleFilter,
-    setCycleFilter,
+    searchQuery: urlState.searchQuery,
+    setSearchQuery: urlState.setSearchQuery,
+    planFilter: urlState.planFilter,
+    setPlanFilter: urlState.setPlanFilter,
+    statusFilter: urlState.statusFilter,
+    setStatusFilter: urlState.setStatusFilter,
+    cycleFilter: urlState.cycleFilter,
+    setCycleFilter: urlState.setCycleFilter,
     isBulkWhatsAppOpen,
     setIsBulkWhatsAppOpen,
-    hasActiveFilters,
-    resetFilters,
+    hasActiveFilters: urlState.hasActiveFilters,
+    resetFilters: urlState.resetFilters,
     showToast,
     refetch: subscribersQuery.refetch,
     dispatchWhatsappBatch,

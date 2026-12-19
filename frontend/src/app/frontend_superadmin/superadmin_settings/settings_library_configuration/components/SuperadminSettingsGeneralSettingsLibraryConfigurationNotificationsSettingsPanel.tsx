@@ -45,7 +45,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationNot
             <p id="enable-notifications-label" className="text-sm font-medium text-primary">
               Enable Default Automated Notifications
             </p>
-            <p className="text-xs text-secondary">
+            <p className="text-xs text-text-secondary">
               Controls payment reminders, attendance alerts, and overdue fee notices for newly provisioned libraries.
             </p>
           </div>

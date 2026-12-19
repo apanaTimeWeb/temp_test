@@ -3,9 +3,9 @@
 import { CheckCircle, X } from 'lucide-react';
 import Link from 'next/link';
 import SuperadminUsersDirectorySemanticTable from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectorySemanticTable';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminUsersDirectoryPagination from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryPagination';
 import type { SuperadminUsersContentProps, SuperadminUserData } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
-import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_users/users_directory/config/superadmin_users_directory.url_config';
+import { SUPERADMIN_USERS_DIRECTORY_ROUTES } from '@/app/frontend_superadmin/superadmin_users/users_directory/config/superadmin_users_directory.url_config';
 import { useTranslations } from 'next-intl';
 /**
  * Renders the `superadmin_users` view owned by `SuperadminUsersDirectoryContent`.
@@ -56,7 +56,7 @@ export default function SuperadminUsersDirectoryContent({
           />
           {typeof total === 'number' && onPageChange && (
             <div className="border-t border-border px-4 py-3">
-              <SuperadminTablePagination
+              <SuperadminUsersDirectoryPagination
                 page={Math.max(0, page - 1)}
                 pageSize={limit}
                 totalItems={total}
@@ -75,7 +75,7 @@ export default function SuperadminUsersDirectoryContent({
               <p className="text-xs sm:text-sm text-text-secondary mt-0.5">{t("COPY.DEFINE_WHICH_ROLES_HAVE_ACCESS_TO_SPECIFIC_SAAS_MODULES")}</p>
             </div>
             <Link
-              href={SUPERADMIN_NAVIGATION_ROUTES.users_roles_permissions}
+              href={SUPERADMIN_USERS_DIRECTORY_ROUTES.SUPERADMIN_NAVIGATION_ROUTES.users_roles_permissions}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all cursor-pointer shrink-0"
             >
               Open Full Roles Matrix →

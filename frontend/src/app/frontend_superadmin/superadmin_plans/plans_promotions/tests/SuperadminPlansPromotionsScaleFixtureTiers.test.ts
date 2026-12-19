@@ -12,9 +12,9 @@ import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/sup
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const PAGE_CLIENT = resolve(
+const CAMPAIGN_LIST = resolve(
   process.cwd(),
-  'src/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsPageClient.tsx',
+  'src/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsCampaignList.tsx',
 );
 
 function assertPromotionCardShape(promo: SuperadminBillingPromoSample) {
@@ -49,10 +49,10 @@ describe('plans_promotions deterministic scale fixture tiers', () => {
   });
 
   it('keeps the stress tier compatible with the active promotion card list contract', () => {
-    const page = readFileSync(PAGE_CLIENT, 'utf8');
-    expect(page).toMatch(/promos\.map\(\s*\(?p\)?\s*=>/);
+    const listSource = readFileSync(CAMPAIGN_LIST, 'utf8');
+    expect(listSource).toMatch(/promos\.map\(\s*\(?p\)?\s*=>/);
     for (const field of ['p.code', 'p.discountAmountMinor', 'p.discountCurrencyCode', 'p.expiry', 'p.uses', 'p.maxUses', 'p.status']) {
-      expect(page).toContain(field);
+      expect(listSource).toContain(field);
     }
   });
 });

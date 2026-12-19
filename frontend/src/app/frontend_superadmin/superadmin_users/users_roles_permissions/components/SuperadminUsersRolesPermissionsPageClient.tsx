@@ -12,6 +12,7 @@ import SuperadminRoleCreateModal from '@/app/frontend_superadmin/superadmin_user
 import SuperadminUserSecurityAuditModal from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminUserSecurityAuditModal';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import SuperadminUsersRolesPermissionsListSkeleton from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminUsersRolesPermissionsListSkeleton';
+import SuperadminUsersRolesSectionBoundary from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminUsersRolesSectionBoundary';
 import type { RoleDefinition, UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 
 export default function SuperadminUsersRolesPermissionsPageClient({
@@ -135,7 +136,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         >
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
-            <span>{errorMessage || 'Failed to load roles and permissions.'}</span>
+            <span>Failed to load roles and permissions.</span>
           </div>
           <button
             type="button"
@@ -148,6 +149,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         </div>
       )}
 
+      <SuperadminUsersRolesSectionBoundary sectionName="active_tab">
       {isLoading && roles.length === 0 ? (
         <SuperadminUsersRolesPermissionsListSkeleton />
       ) : activeTab === 'roles_matrix' ? (
@@ -189,6 +191,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
           onPageSizeChange={setUserAccountsPageSize}
         />
       )}
+      </SuperadminUsersRolesSectionBoundary>
 
       {editingRole && (
         <SuperadminRolePermissionEditorModal
@@ -231,9 +234,9 @@ export default function SuperadminUsersRolesPermissionsPageClient({
       )}
 
       {roleToDelete && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-danger bg-card p-6 text-text-primary space-y-4 shadow-dialog">
-            <h3 className="text-base font-bold text-text-primary">Delete Custom Role</h3>
+        <div role="dialog" aria-modal="true" aria-labelledby="delete-custom-role-title" className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-danger bg-overlay p-6 text-text-primary space-y-4 shadow-dialog">
+            <h3 id="delete-custom-role-title" className="text-base font-bold text-text-primary">Delete Custom Role</h3>
             <p className="text-xs text-text-secondary">
               Are you sure you want to delete this custom role? This cannot be undone and will revoke custom permissions.
             </p>

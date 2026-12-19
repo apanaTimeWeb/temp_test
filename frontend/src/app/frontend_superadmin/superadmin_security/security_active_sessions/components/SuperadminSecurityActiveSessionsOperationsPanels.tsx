@@ -25,7 +25,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
             <div>
               <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
-                <Globe size={18} className="text-primary-text" />
+                <Globe size={18} className="text-primary-text" aria-hidden="true" />
                 <span>{tCopy("COPY.GLOBAL_ACTIVE_SESSIONS")}</span>
               </h2>
               <p className="text-xs sm:text-sm text-text-secondary">{tCopy("COPY.MONITOR_REAL_TIME_LOGINS_ACROSS_THE_ENTIRE_LIBRARY_OS_PLATFORM")}</p>
@@ -37,7 +37,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-4 py-2 text-xs sm:text-sm font-semibold text-danger-text shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="superadmin-security-active-sessions-revoke-all-button"
             >
-              <Ban size={15} className="text-danger-text" />
+              <Ban size={15} className="text-danger-text" aria-hidden="true" />
               <span>{isRevoking ? 'Terminating...' : 'Terminate All Sessions'}</span>
             </button>
           </div>
@@ -64,7 +64,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                         <span className="text-text-primary bg-card px-2 py-0.5 rounded border border-border">{s.device}</span>
                         <span>•</span>
                         <span className="inline-flex items-center gap-1 text-info-text bg-info-bg px-2 py-0.5 rounded border border-border">
-                          <Globe size={11} className="text-info-text" />
+                          <Globe size={11} className="text-info-text" aria-hidden="true" />
                           {s.location}
                         </span>
                       </div>
@@ -73,7 +73,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
 
                   <div className="flex flex-wrap items-center gap-3 shrink-0 self-end md:self-center">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-3 py-1 text-xs font-semibold text-success-text shadow-xs">
-                      <Clock size={12} className="text-success-text" />
+                      <Clock size={12} className="text-success-text" aria-hidden="true" />
                       <span>{s.time}</span>
                     </span>
                     <button
@@ -83,7 +83,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                       className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-3.5 py-1.5 text-xs font-semibold text-danger-text cursor-pointer motion-safe:transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       data-testid={`superadmin-security-active-sessions-revoke-${String(s.id)}`}
                     >
-                      <ShieldAlert size={13} className="text-danger-text" />
+                      <ShieldAlert size={13} className="text-danger-text" aria-hidden="true" />
                       <span>{isRowRevoking ? 'Revoking...' : 'Force Logout'}</span>
                     </button>
                   </div>

@@ -3,8 +3,10 @@
 
 import React from 'react';
 import { Gauge } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export function SuperadminAnalyticsUsageReportsEmptyState() {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
   return (
     <div
       className="p-8 sm:p-10 rounded-2xl border border-dashed border-border bg-card text-center flex flex-col items-center justify-center space-y-3 shadow-card"
@@ -14,9 +16,9 @@ export function SuperadminAnalyticsUsageReportsEmptyState() {
         <Gauge size={26} aria-hidden="true" />
       </div>
       <div>
-        <h3 className="text-base font-bold text-text-primary tracking-tight">No Usage Records Found</h3>
+        <h3 className="text-base font-bold text-text-primary tracking-tight">{t('EMPTY_TITLE')}</h3>
         <p className="mt-1 text-xs text-text-secondary max-w-sm">
-          No library accounts or branches match your selected filters. Try broadening the search criteria or resetting filters.
+          {t('EMPTY_BODY')}
         </p>
       </div>
     </div>

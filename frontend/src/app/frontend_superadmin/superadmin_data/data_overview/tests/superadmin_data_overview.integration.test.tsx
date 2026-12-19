@@ -3,6 +3,8 @@ import React from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_data/data_overview/locales/superadmin_data_overview_en.json';
 import { SuperadminDataOverviewMain } from '@/app/frontend_superadmin/superadmin_data/data_overview/components/SuperadminDataOverviewMain';
 import {
   MOCK_SUPERADMIN_DATA_OVERVIEW_METRICS,
@@ -94,9 +96,11 @@ describe('SuperadminDataOverviewMain Integration Tests', () => {
 
   it('renders DR readiness score, RPO/RTO compliance, storage breakdown, and filterable activity feed', async () => {
     render(
-      <QueryClientProvider client={queryClient}>
-        <SuperadminDataOverviewMain />
-      </QueryClientProvider>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <SuperadminDataOverviewMain />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
     );
 
     await waitFor(() => {
@@ -116,9 +120,11 @@ describe('SuperadminDataOverviewMain Integration Tests', () => {
 
   it('opens Quick Backup Snapshot modal and triggers Sandbox Restore Drill', async () => {
     render(
-      <QueryClientProvider client={queryClient}>
-        <SuperadminDataOverviewMain />
-      </QueryClientProvider>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <SuperadminDataOverviewMain />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
     );
 
     await waitFor(() => {

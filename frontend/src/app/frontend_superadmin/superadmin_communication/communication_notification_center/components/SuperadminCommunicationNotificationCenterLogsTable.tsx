@@ -1,6 +1,6 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import { SuperadminCommunicationNotificationCenterPagination } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterPagination';
 // RESPONSIBILITY: Delivery tracking table with delivery status, failure reasons, and 1-click retry with Cyber-Luxury styling.
 // FLOW: SuperadminCommunicationNotificationCenterMain -> LogsTable -> Detail drawer / Retry mutation.
 
@@ -270,7 +270,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
             })}
           </tbody>
         </table>
-        <SuperadminTablePagination
+        <SuperadminCommunicationNotificationCenterPagination
           page={page}
           pageSize={pageSize}
           totalItems={filteredLogs.length}

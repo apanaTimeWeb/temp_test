@@ -6,6 +6,8 @@
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/locales/superadmin_data_restore_operations_en.json';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import {
@@ -65,9 +67,11 @@ describe('SuperadminDataRestoreOperations Integration Tests', () => {
 
   it('renders Overview metrics and Multi-Tenant Isolation Assurance banner', async () => {
     render(
-      <SuperadminDataRestoreOperationsHarness>
-        <SuperadminDataRestoreOperationsMain />
-      </SuperadminDataRestoreOperationsHarness>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataRestoreOperationsHarness>
+          <SuperadminDataRestoreOperationsMain />
+        </SuperadminDataRestoreOperationsHarness>
+      </NextIntlClientProvider>,
     );
 
     await waitFor(() => {
@@ -81,9 +85,11 @@ describe('SuperadminDataRestoreOperations Integration Tests', () => {
 
   it('triggers Sandbox Restore Drill on click', async () => {
     render(
-      <SuperadminDataRestoreOperationsHarness>
-        <SuperadminDataRestoreOperationsMain />
-      </SuperadminDataRestoreOperationsHarness>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataRestoreOperationsHarness>
+          <SuperadminDataRestoreOperationsMain />
+        </SuperadminDataRestoreOperationsHarness>
+      </NextIntlClientProvider>,
     );
 
     await waitFor(() => {
@@ -101,9 +107,11 @@ describe('SuperadminDataRestoreOperations Integration Tests', () => {
 
   it('verifies snapshot checksum and opens double-verification restore modal', async () => {
     render(
-      <SuperadminDataRestoreOperationsHarness>
-        <SuperadminDataRestoreOperationsMain />
-      </SuperadminDataRestoreOperationsHarness>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataRestoreOperationsHarness>
+          <SuperadminDataRestoreOperationsMain />
+        </SuperadminDataRestoreOperationsHarness>
+      </NextIntlClientProvider>,
     );
 
     await waitFor(() => {

@@ -39,7 +39,7 @@ export function SuperadminUsageOverviewFilters({
               onClick={() => setCategoryTab(tab.id as typeof categoryTab)}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold motion-safe:transition-all motion-safe:duration-200 cursor-pointer ${
                 isActive
-                  ? 'bg-primary text-on-primary shadow-md scale-[1.02]'
+                  ? 'bg-primary text-on-primary shadow-md motion-safe:scale-[1.02]'
                   : 'bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
               }`}
             >
@@ -96,7 +96,7 @@ export function SuperadminUsageOverviewFilters({
               title="Refresh Usage Telemetry"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           )}
@@ -105,7 +105,7 @@ export function SuperadminUsageOverviewFilters({
             type="button"
             onClick={resetFilters}
             title="Reset Filters"
-            className="rounded-xl border border-border bg-surface p-2 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer active:scale-95"
+            className="rounded-xl border border-border bg-surface p-2 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer motion-safe:active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

@@ -2,10 +2,11 @@
 // RESPONSIBILITY: TanStack Query orchestration for live tenant isolation libraries & isolation probe verification.
 // DATA FLOW: superadmin_security_overview.api.ts -> useSuperadminSecurityIsolationProbe -> SuperadminSecurityOverviewTenantIsolationCard
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractSecurityOverviewArray } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewEnvelope';
+import { readSecurityOverviewCacheScope } from '@/app/frontend_superadmin/superadmin_security/security_overview/utils/SuperadminSecurityOverviewScope';
 import {
   fetchSecurityIsolationLibraries,
   runSecurityIsolationProbe,
@@ -17,16 +18,17 @@ import { SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadm
 export function useSuperadminSecurityIsolationProbe() {
   const [sourceTenant, setSourceTenant] = useState('');
   const [targetTenant, setTargetTenant] = useState('');
-  const idempotencyKeyRef = useRef<string | null>(null);
+  const cacheScope = useMemo(() => readSecurityOverviewCacheScope(), []);
+  const idempotencyIntentRef = useRef<{ sig: string; key: string } | null>(null);
 
   const librariesQuery = useQuery({
-    queryKey: SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.libraries(),
+    queryKey: SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.scopedLibraries(cacheScope),
     queryFn: async (): Promise<SecurityIsolationLibraryOption[]> => {
       const res = await fetchSecurityIsolationLibraries();
       if (!res.success) {
         throw new Error(res.message || 'Failed to load library tenants');
       }
-      const rawItems = extractSuperadminArray(res) ?? [];
+      const rawItems = extractSecurityOverviewArray(res) ?? [];
       return rawItems
         .map((raw) => {
           const item = (raw ?? {}) as Record<string, unknown>;
@@ -55,23 +57,23 @@ export function useSuperadminSecurityIsolationProbe() {
 
   const probeMutation = useMutation({
     mutationFn: async (params: { sourceLibraryId: string; targetLibraryId: string; endpoint: string }): Promise<SecurityIsolationProbeResult> => {
-      if (!idempotencyKeyRef.current) {
-        idempotencyKeyRef.current = createIdempotencyKey();
+      const sig = JSON.stringify(params);
+      if (!idempotencyIntentRef.current || idempotencyIntentRef.current.sig !== sig) {
+        idempotencyIntentRef.current = { sig, key: createIdempotencyKey() };
       }
-      const res = await runSecurityIsolationProbe(params, idempotencyKeyRef.current);
+      const res = await runSecurityIsolationProbe(params, idempotencyIntentRef.current.key);
       if (!res.success || !res.data) {
         throw new Error(res.message || 'Failed to run tenant isolation probe');
       }
       return res.data;
     },
     onSuccess: () => {
-      idempotencyKeyRef.current = null;
+      idempotencyIntentRef.current = null;
     },
   });
 
   const runProbe = (endpoint: string) => {
     if (!sourceTenant || !targetTenant) return;
-    idempotencyKeyRef.current = createIdempotencyKey();
     probeMutation.mutate({
       sourceLibraryId: sourceTenant,
       targetLibraryId: targetTenant,
