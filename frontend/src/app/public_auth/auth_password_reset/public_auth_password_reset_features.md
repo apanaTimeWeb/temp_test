@@ -1,62 +1,87 @@
-# Public Auth Password Reset — Feature Contract
+---
+module: public_auth_password_reset
+role: public_auth
+domain: public_auth
+submodule: auth_password_reset
+route: /public_auth/auth_password_reset
+public_route_rewrite: /auth/reset-password
+api_endpoint: POST /api/auth/reset-password
+backend_owner: PublicAuthPasswordResetCommandController (POST /auth/reset-password)
+status: AUDITED_AND_REPAIRED
+last_verified: 2026-12-19
+---
+
+# Public Auth Password Reset — Feature Contract (22 Canonical Sections)
 
 ## 1. Purpose
-Provide password reset with the existing six-digit OTP interaction and password confirmation.
-## 2. User Stories
-A visitor can enter a six-digit code, choose a new password, confirm it, and submit the existing reset request.
-## 3. UI Data Requirements
-Visible OTP slots, hidden aggregate OTP value, new password, and confirmation remain synchronized.
-## 4. Frozen API Contract
-Submit exactly `{ otp, newPassword }` to `NEXT_PUBLIC_AUTH_RESET_PASSWORD_PATH`; `confirmPassword` is client-only.
-## 5. Permissions
-This is a public unauthenticated route and must not create a session.
-## 6. State
-React Hook Form owns the request fields; TanStack Query mutation owns pending and request lifecycle; the OTP component owns focus and digit state.
-## 7. Validation
-The existing Zod schema validates six digits, password requirements, and confirmation matching.
-## 8. Error Handling
-Safe localized configuration, connection, invalid-response, and request-rejected messages; no raw server text.
-## 9. Accessibility
-Every digit input has an accessible label, shared validation association, keyboard focus behavior, and visible focus styles.
-## 10. Security and Privacy
-Never place OTP/password values in URLs, logs, local storage, or analytics; do not locally verify the challenge.
-## 11. Loading
-Lock all OTP/password controls during submission and preserve the submitting state.
-## 12. Empty State
-Missing OTP/password fields are handled by schema validation; no separate empty list applies.
-## 13. Success State
-Show the existing completion state only after the configured reset mutation is accepted.
-## 14. Offline Mock Scenarios
-The local handler supports accepted, rejected, connection-failure, and malformed-envelope scenarios at a host-supplied endpoint.
-## 15. API Boundary
-OTP remains part of the existing reset POST. No separate verify, resend, expiry, attempt-limit, or cooldown contract is introduced.
-## 16. Testing
-`tests/PublicAuthPasswordResetPage.test.tsx` covers required fields, aggregate OTP sync, accessible errors, pending/retry, and opt-in demo fill. Host browser execution is deferred.
-## 17. Localization
-English and Hindi fragments live under `locales/`; the host next-intl provider must merge module fragments into the `AUTH` namespace.
-## 18. Responsive Behavior
-Preserve responsive semantic Tailwind classes and touch targets from the existing form.
-## 19. Theme Contract
-See `public_auth_password_reset_theme_contract.md` for consumed semantic tokens.
-## 20. Standalone Run/Mock Harness
-`tests/harness/bootstrap.ts` documents required host providers and test-runner wiring without pretending those dependencies exist in this archive.
-## 21. Portability Guide
-Copy the child folder under `src/app/frontend_public/public_auth/`; provide the `@/*` alias, App Router, React Query, RHF/Zod, next-intl, MSW, and the host API transport.
-## 22. Evidence and Unresolved Contracts
-Source-derived: six-digit OTP interaction, reset payload, endpoint env var, and UI states. Backend OTP policy, exact response envelope, session behavior, and live route rewrites remain host/server contracts.
+Provide an autonomous public password-reset flow with the 6-digit OTP input, password confirmation, and strength hint.
 
+## 2. User Stories
+A visitor enters a 6-digit OTP, chooses and confirms a new password, and submits `{ otp, newPassword }`.
+
+## 3. UI Data Requirements
+Visible 6-slot OTP synchronized with hidden aggregate field `otp`, `newPassword`, and client-only `confirmPassword`.
+
+## 4. API Contract
+- **Endpoint:** `POST /api/auth/reset-password` (rewritten by Next.js to backend `POST /auth/reset-password`, `@Public()`).
+- **Headers:** `Content-Type: application/json`, `Idempotency-Key: <UUIDv4>`.
+- **Request DTO (`PublicAuthPasswordResetRequestDto`):** `{ otp: 6 digits, newPassword: 8-128 chars (upper + digit) }`; optional backend `identity` preserved as omitted per frozen module contract; `confirmPassword` is client-only and NEVER sent.
+- **Response DTO (`PublicAuthPasswordResetResponseDto`):** `{ userId, sessionsRevoked, idempotencyKey }`.
+- **Error codes mapped safely:** `AUTH.PASSWORD_RESET.OTP_INVALID_OR_EXPIRED`, `AUTH.PASSWORD_RESET.OTP_ATTEMPTS_EXCEEDED`, `AUTH.PASSWORD_RESET.IDEMPOTENCY_CONFLICT`, `AUTH.PASSWORD_RESET.DATABASE_UNAVAILABLE` (503), `RATE_LIMIT.REQUEST.EXCEEDED` (and legacy `RATE_LIMIT.TOO_MANY_REQUESTS`, 429).
+
+## 5. Permissions
+Public unauthenticated endpoint (`@Public()` on `PublicAuthPasswordResetCommandController`). Server revokes active sessions on success.
+
+## 6. State
+React Hook Form owns request fields; TanStack Query v5 `useMutation` (`isPending`) owns request lifecycle; `PublicAuthPasswordResetOtpInput` owns digit focus/paste; `usePublicAuthPasswordResetUnsavedGuard` owns dirty-exit confirmation.
+
+## 7. Validation
+Zod validates 6 numeric digits, password complexity + `.max(128)`, and confirmation match. Invalid submit triggers `focusFirstInvalidFieldInForm()`.
+
+## 8. Error Handling
+Configuration, connection, malformed response, OTP invalid/expired, attempts exceeded, idempotency conflict, `DATABASE_UNAVAILABLE`, and `RATE_LIMIT.REQUEST.EXCEEDED` map to localized EN/HI safe messages. Raw server prose is never rendered.
+
+## 9. Accessibility
+Programmatic labels, `sr-only` required markers, shared OTP `aria-invalid`/`aria-describedby`, paste/arrow/backspace navigation, 44×44px password toggles, Escape-dismissible leave dialog with focus restore, WCAG AA `-text` tokens, and `motion-safe:` transitions.
+
+## 10. Security and Privacy
+Never puts OTP/password values in URLs, browser storage, or logs. Never verifies OTP locally.
+
+## 11. Loading
+`loading.tsx` matches reset card layout (`bg-skeleton-base`, `motion-safe:animate-pulse`). Pending state disables OTP slots, password fields, toggles, and shows `Loader2` (`min-w-44`).
+
+## 12. Empty State
+No list empty state applies; empty OTP/password triggers inline validation errors.
+
+## 13. Success State
+`PublicAuthPasswordResetSuccessView` shows completion status with `Back to login` link (`/auth/login`).
+
+## 14. Offline Mock Scenarios
+MSW handlers target `/api/auth/reset-password` with 10 envelope-symmetric scenarios: `ACTIVE_RECORDS`, `EMPTY_DATA`, `VALIDATION_400`, `UNAUTHORIZED_401`, `OTP_ATTEMPTS_EXCEEDED_401`, `CONFLICT_409`, `RATE_LIMITED_429`, `SERVER_500_ERROR`, `DATABASE_UNAVAILABLE_503`, `NETWORK_TIMEOUT`.
+
+## 15. API Boundary
+`config/public_auth_password_reset_url_config.ts` exports only `PUBLIC_AUTH_PASSWORD_RESET_ROUTES` and `PUBLIC_AUTH_PASSWORD_RESET_API` (`as const`).
+
+## 16. Testing
+- `tests/PublicAuthPasswordResetApi.test.ts` (6 tests): payload, strict UUIDv4 check, malformed envelope, safe validation errors, backend errorCodes (`RATE_LIMIT.REQUEST.EXCEEDED`, `DATABASE_UNAVAILABLE`, `OTP_INVALID_OR_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `IDEMPOTENCY_CONFLICT`, 500), connection failure.
+- `tests/PublicAuthPasswordResetPage.test.tsx` (10 tests): URL guard, no demo-fill, EN↔HI render check, Escape leave focus restore, required + DTO maxLength 128, OTP sync/paste/arrow/backspace, OTP aria errors + first-invalid focus, pending lock + retry.
+
+## 17. Localization
+EN & HI fragments live under `locales/public_auth_{en,hi}.json` under root namespace `AUTH` (merged by host `src/lib/i18n.ts`). Hardcoded `"LibraryOS"` replaced with `t('BRAND')`.
+
+## 18. Responsive Behavior
+Mobile-first Tailwind layout, `overflow-x-clip`, logical CSS (`ms-`, `pe-`, `end-`, `text-start`), stacked mobile leave buttons.
+
+## 19. Theme Contract
+See `public_auth_password_reset_theme_contract.md` (zero standalone CSS, zero `!important`, zero hardcoded hex/RGB).
 
 ## 20. Standalone Run, Mock & Test Harness
-- **Primary Route Path:** `/auth/reset-password` (maps to `/public_auth/auth_password_reset`)
-- **Unit / Component Test Suite:** `npx vitest run src/app/public_auth/auth_password_reset`
-- **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthPasswordResetHarness.tsx`
-- **Mock Scenarios & Handlers:** `mocks/scenarios/public_auth_password_reset.scenarios.ts` and `mocks/handlers/public_auth_password_reset.handlers.ts`
+- Route: `/auth/reset-password` (maps to `/public_auth/auth_password_reset`)
+- Tests: `npx vitest run src/app/public_auth/auth_password_reset`
+- Harness: `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthPasswordResetHarness.tsx` (includes EN↔HI toggle and all 10 MSW scenarios on `/api/auth/reset-password`).
 
 ## 21. Module Portability & Host Integration Guide
-1. Copy `auth_password_reset/` into target `public_auth/` domain container.
-2. Register `/auth/reset-password` rewrite in host `next.config.mjs`.
-3. Verify host satisfies `contracts/host-stubs.d.ts`.
-4. Verify standalone via MSW harness or connect to `POST /api/v1/auth/reset-password`.
+Copy `src/app/public_auth/auth_password_reset/` into a host Next.js App Router repo providing `@/*`, semantic Tailwind tokens, `next-intl` merged `AUTH` namespace, TanStack Query v5, RHF v7, Zod, Lucide, `http-status-codes`, and `/auth/reset-password` + `/api/auth/:path*` rewrites. Keep `contracts/host-stubs.d.ts` aligned 1:1 with host `src/lib/*`.
 
-## 22. Deliverables & Version History (8/8 Portability Score)
-- `v1.1.0` (`2026-12-07`): Added MSW scenarios/handlers, standalone harness, and `// RESPONSIBILITY:` header.
+## 22. Deliverables & Version History
+- `2026-12-19`: Full Gates 1–10 audit & repair against backend `PublicAuthPasswordResetCommandController` & DTO. Removed duplicate sections 20–22, removed forbidden CSS file, split `BrandBanner` & `PasswordFields`, added section `ErrorBoundary` & `useUnsavedGuard`, fixed MSW `/api/auth/reset-password` path & `EMPTY_DATA` scenario, fixed `RATE_LIMIT.REQUEST.EXCEEDED` + `DATABASE_UNAVAILABLE`, enforced strict UUIDv4 check, added DTO `.max(128)`, first-invalid focus, Escape leave restore, and EN↔HI tests.

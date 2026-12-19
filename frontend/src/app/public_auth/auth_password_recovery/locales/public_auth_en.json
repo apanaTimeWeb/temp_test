@@ -9,7 +9,8 @@
       "cancel": "Stay"
     },
     "VALIDATION": {
-      "identityRequired": "Enter your registered email or phone."
+      "identityRequired": "Enter your registered email or phone.",
+      "identityMax": "Email or phone must not exceed 255 characters."
     },
     "FORGOT": {
       "title": "Forgot password?",
@@ -44,6 +45,7 @@
       "connection": "Could not reach the authentication service. Check your connection and try again.",
       "requestFailed": "The request could not be completed. Please try again.",
       "idempotencyConflict": "This recovery request does not match your earlier submission. Refresh and try again.",
+      "databaseUnavailable": "Password recovery service is temporarily unavailable. Please try again shortly.",
       "rateLimited": "Too many attempts. Please wait a moment before trying again.",
       "boundary": {
         "title": "Authentication is temporarily unavailable",

@@ -140,7 +140,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
             </div>
 
             <p className="text-xs text-text-secondary bg-surface p-2 rounded-md border border-border">
-              "{req.reason}"
+              &ldquo;{req.reason}&rdquo;
             </p>
 
             {req.status === 'PENDING' && (

@@ -46,7 +46,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
   const scope = useMemo(() => readIntegrationsScope(), []);
   const intentKeysRef = useRef<Map<string, string>>(new Map());
 
-  const createToastMutation = <TArgs, TData>(
+  const useToastMutation = <TArgs, TData>(
     fn: (args: TArgs, key: string) => Promise<ApiResponse<TData>>,
     invalidateKeys: readonly (readonly unknown[])[],
     toastId: string,
@@ -69,54 +69,54 @@ export function useSuperadminIntegrationsOverviewMutations() {
     });
 
   return {
-    toggleGateway: createToastMutation(
+    toggleGateway: useToastMutation(
       ({ id, enabled }: { id: string; enabled: boolean }, key) => toggleIntegrationGateway(id, enabled, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedGateways(scope), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedSummary(scope)],
       'toggle-gw',
     ),
-    updateGateway: createToastMutation(
+    updateGateway: useToastMutation(
       ({ id, payload }: { id: string; payload: GatewayUpdatePayload }, key) => updateIntegrationGateway(id, payload, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedGateways(scope)],
       'update-gw',
     ),
-    testPing: createToastMutation((id: string, key) => testIntegrationGatewayPing(id, key), [], 'test-ping'),
-    testWebhook: createToastMutation((id: string, key) => testWebhookPing(id, key), [], 'test-wh'),
-    createWebhook: createToastMutation(
+    testPing: useToastMutation((id: string, key) => testIntegrationGatewayPing(id, key), [], 'test-ping'),
+    testWebhook: useToastMutation((id: string, key) => testWebhookPing(id, key), [], 'test-wh'),
+    createWebhook: useToastMutation(
       (payload: WebhookCreatePayload, key) => createWebhookEndpoint(payload, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedWebhooks(scope)],
       'create-wh',
     ),
-    deleteWebhook: createToastMutation(
+    deleteWebhook: useToastMutation(
       (id: string, key) => deleteWebhookEndpoint(id, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedWebhooks(scope)],
       'delete-wh',
     ),
-    retryWebhook: createToastMutation(
+    retryWebhook: useToastMutation(
       (deliveryId: string, key) => triggerWebhookRetry(deliveryId, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedWebhookRetries(scope), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedSummary(scope)],
       'retry-wh',
     ),
-    generateKey: createToastMutation(
+    generateKey: useToastMutation(
       (payload: ApiKeyCreatePayload, key) => createApiKey(payload, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedApiKeys(scope), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedSummary(scope)],
       'create-key',
     ),
-    rotateKey: createToastMutation(
+    rotateKey: useToastMutation(
       (keyId: string, key) => rotateApiKey(keyId, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedApiKeys(scope)],
       'rotate-key',
     ),
-    revokeKey: createToastMutation(
+    revokeKey: useToastMutation(
       (keyId: string, key) => revokeApiKey(keyId, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedApiKeys(scope), SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedSummary(scope)],
       'revoke-key',
     ),
-    saveRateLimits: createToastMutation(
+    saveRateLimits: useToastMutation(
       (payload: RateLimitPolicy, key) => updateRateLimits(payload, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedRateLimits(scope)],
       'rate-limits',
     ),
-    toggleEntitlement: createToastMutation(
+    toggleEntitlement: useToastMutation(
       ({ planId, providerKey, enabled }: { planId: string; providerKey: string; enabled: boolean }, key) =>
         updatePlanEntitlement(planId, providerKey, enabled, key),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedEntitlements(scope)],

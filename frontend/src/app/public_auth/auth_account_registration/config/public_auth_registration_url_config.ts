@@ -1,10 +1,14 @@
 import { getPublicAuthRuntimeConfig } from '@/lib/env';
 
-/** Centralized runtime-configured signup endpoint path (Rule 46). */
-export const PUBLIC_AUTH_REGISTRATION_API_PATH = getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_SIGNUP_PATH;
-/** Post-registration users authenticate via login before portal entry. */
-export const PUBLIC_AUTH_REGISTRATION_URLS = {
-  SIGNUP: '/auth/signup',
-  LOGIN: '/auth/login',
-  POST_SUCCESS: '/auth/login?registered=1',
+/** Internal UI routes owned by the account registration submodule. */
+export const PUBLIC_AUTH_REGISTRATION_ROUTES = {
+  root: '/public_auth/auth_account_registration',
+  signup: '/auth/signup',
+  login: '/auth/login',
+  postSuccess: '/auth/login?registered=1',
+} as const;
+
+/** 1:1 paired backend API endpoint owned by PublicAuthAccountRegistrationCommandController (POST /auth/signup via rewrite /api/auth/:path*). */
+export const PUBLIC_AUTH_REGISTRATION_API = {
+  signup: getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_SIGNUP_PATH,
 } as const;

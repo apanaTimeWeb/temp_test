@@ -4,6 +4,7 @@ import {
   type PublicAuthSignInScenarioKey,
 } from '@/app/public_auth/auth_sign_in/mocks/handlers/public_auth_sign_in.handlers';
 
+/** Registers MSW sign-in handlers against the host-rewritten `/api/auth/login` route. */
 export function bootstrapPublicAuthSignInMocks(scenario: PublicAuthSignInScenarioKey = 'ACTIVE_RECORDS'): void {
-  worker.use(...createPublicAuthSignInHandlers('/api/v1/auth/login', scenario));
+  worker.use(...createPublicAuthSignInHandlers('/api/auth/login', scenario));
 }

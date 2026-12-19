@@ -1,6 +1,14 @@
 import { getPublicAuthRuntimeConfig } from '@/lib/env';
 
-/** Centralized runtime-configured password reset endpoint path (Rule 46). */
-export const PUBLIC_AUTH_PASSWORD_RESET_API_PATH = getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_RESET_PASSWORD_PATH;
-/** Existing public page paths are preserved verbatim. */
-export const PUBLIC_AUTH_PASSWORD_RESET_URLS = { LOGIN: '/auth/login', FORGOT_PASSWORD: '/auth/forgot-password' } as const;
+/** Internal UI routes owned by the password reset submodule. */
+export const PUBLIC_AUTH_PASSWORD_RESET_ROUTES = {
+  root: '/public_auth/auth_password_reset',
+  resetPassword: '/auth/reset-password',
+  login: '/auth/login',
+  forgotPassword: '/auth/forgot-password',
+} as const;
+
+/** 1:1 paired backend API endpoint owned by PublicAuthPasswordResetCommandController (POST /auth/reset-password via rewrite /api/auth/:path*). */
+export const PUBLIC_AUTH_PASSWORD_RESET_API = {
+  resetPassword: getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_RESET_PASSWORD_PATH,
+} as const;

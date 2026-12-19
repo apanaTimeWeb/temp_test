@@ -1,62 +1,87 @@
-# Public Auth Password Recovery — Feature Contract
+---
+module: public_auth_password_recovery
+role: public_auth
+domain: public_auth
+submodule: auth_password_recovery
+route: /public_auth/auth_password_recovery
+public_route_rewrite: /auth/forgot-password
+api_endpoint: POST /api/auth/forgot-password
+backend_owner: PublicAuthPasswordRecoveryCommandController (POST /auth/forgot-password)
+status: AUDITED_AND_REPAIRED
+last_verified: 2026-12-19
+---
+
+# Public Auth Password Recovery — Feature Contract (22 Canonical Sections)
 
 ## 1. Purpose
-Provide an autonomous public recovery-request route using the existing identity field.
-## 2. User Stories
-A visitor can submit the identity already supported by the source and receive safe generic confirmation feedback.
-## 3. UI Data Requirements
-The only recovery input is `identity`; no account lookup result is exposed.
-## 4. Frozen API Contract
-Submit only `{ identity }` to `NEXT_PUBLIC_AUTH_FORGOT_PASSWORD_PATH`; no resend or OTP-issue endpoint is defined.
-## 5. Permissions
-This route is public and must not establish a session.
-## 6. State
-React Hook Form owns transient input; TanStack Query mutation owns pending and request lifecycle.
-## 7. Validation
-The existing Zod schema requires the identity field; message text is localized.
-## 8. Error Handling
-Configuration, connection, malformed response, and rejected-request states use safe module messages; raw server text is not displayed.
-## 9. Accessibility
-Keep a programmatic label, field error association, keyboard operation, focus styles, and live state announcements.
-## 10. Security and Privacy
-Never put identity in URL state, logs, local storage, or analytics; use synthetic `.invalid` fixtures only.
-## 11. Loading
-Disable duplicate submission while pending and expose the existing submitting label.
-## 12. Empty State
-No list empty state applies; the empty identity is rejected by the schema.
-## 13. Success State
-Use generic accepted-request wording. The frontend cannot prove whether an account exists or whether delivery occurred.
-## 14. Offline Mock Scenarios
-The local handler supports accepted, rejected, connection-failure, and invalid-envelope scenarios for an explicitly supplied test endpoint.
-## 15. API Boundary
-The endpoint remains host-configured; no endpoint path is invented and the request shape remains identity-only.
-## 16. Testing
-`tests/PublicAuthPasswordRecoveryPage.test.tsx` covers required input, safe acceptance, retry behavior, and opt-in demo fill.
-## 17. Localization
-English and Hindi fragments are owned under `locales/`; the host next-intl provider must merge module fragments into the `AUTH` namespace.
-## 18. Responsive Behavior
-Retain responsive semantic Tailwind classes and the supplied host design tokens.
-## 19. Theme Contract
-See `public_auth_password_recovery_theme_contract.md` for the semantic classes consumed by this module.
-## 20. Standalone Run/Mock Harness
-`tests/harness/bootstrap.ts` records the expected host provider, API transport, and test-runner integration; no host bootstrap is fabricated.
-## 21. Portability Guide
-Copy the child folder under `src/app/frontend_public/public_auth/`; provide the `@/*` alias, Next.js App Router, React Query, RHF/Zod, next-intl, MSW, and host `apiFetch` integration.
-## 22. Evidence and Unresolved Contracts
-Source-derived: identity-only payload, existing configured endpoint, and safe UI wording. Backend anti-enumeration, delivery, and rate-limiting behavior require server evidence.
+Provide an autonomous, enumeration-safe public password-recovery request route submitting only `{ identity }` to `POST /api/auth/forgot-password`.
 
+## 2. User Stories
+A visitor submits their registered email or phone and receives safe, generic confirmation feedback without revealing account existence or delivery status.
+
+## 3. UI Data Requirements
+Single required input: `identity` (max 255 chars mirroring `PublicAuthPasswordRecoveryRequestDto`). No account lookup result is exposed.
+
+## 4. API Contract
+- **Endpoint:** `POST /api/auth/forgot-password` (rewritten by Next.js to backend `POST /auth/forgot-password`, `@Public()`).
+- **Headers:** `Content-Type: application/json`, `Idempotency-Key: <UUIDv4>`.
+- **Request DTO (`PublicAuthPasswordRecoveryRequestDto`):** `{ identity: string }` (`@IsString() @IsNotEmpty() @MaxLength(255)`).
+- **Response DTO (`PublicAuthPasswordRecoveryResponseDto`):** `{ accepted: boolean, idempotencyKey: string | null }`.
+- **Error codes mapped safely:** `AUTH.PASSWORD_RECOVERY.IDEMPOTENCY_CONFLICT`, `AUTH.PASSWORD_RECOVERY.DATABASE_UNAVAILABLE` (503), `RATE_LIMIT.REQUEST.EXCEEDED` (and legacy `RATE_LIMIT.TOO_MANY_REQUESTS`, 429).
+
+## 5. Permissions
+Public unauthenticated endpoint (`@Public()` on `PublicAuthPasswordRecoveryCommandController`). Does not establish a session.
+
+## 6. State
+React Hook Form owns transient input; TanStack Query v5 `useMutation` (`isPending`) owns request lifecycle; `usePublicAuthPasswordRecoveryUnsavedGuard` owns dirty-exit confirmation.
+
+## 7. Validation
+Zod schema requires non-blank `identity` with `.max(255)` mirroring backend DTO. Invalid submit triggers `focusFirstInvalidFieldInForm()`.
+
+## 8. Error Handling
+Configuration, connection, malformed response, `DATABASE_UNAVAILABLE`, `IDEMPOTENCY_CONFLICT`, and `RATE_LIMIT.REQUEST.EXCEEDED` map to localized EN/HI safe messages. Raw server prose is never rendered.
+
+## 9. Accessibility
+Programmatic `<label>`, `sr-only` required marker, `aria-invalid`, `aria-describedby`, `role="alert"`, `role="status"` confirmation region, Escape-dismissible leave dialog with focus restore, ≥44×44px controls, WCAG AA `-text` tokens, and `motion-safe:` transitions.
+
+## 10. Security and Privacy
+Never puts `identity` in URL state, browser storage, or logs. Fixtures use `.invalid` synthetic addresses. Anti-enumeration copy preserved verbatim.
+
+## 11. Loading
+`loading.tsx` matches card layout (`bg-skeleton-base`, `motion-safe:animate-pulse`). Submit button disables when busy and shows `Loader2` spinner (`min-w-44`).
+
+## 12. Empty State
+No list empty state applies; empty identity triggers inline validation error.
+
+## 13. Success State
+Enumeration-safe accepted state with `Continue to password reset` link (`/auth/reset-password`).
+
+## 14. Offline Mock Scenarios
+MSW handlers target `/api/auth/forgot-password` with 9 envelope-symmetric scenarios: `ACTIVE_RECORDS`, `EMPTY_DATA`, `VALIDATION_400`, `UNAUTHORIZED_401`, `CONFLICT_409`, `RATE_LIMITED_429`, `SERVER_500_ERROR`, `DATABASE_UNAVAILABLE_503`, `NETWORK_TIMEOUT`.
+
+## 15. API Boundary
+`config/public_auth_password_recovery_url_config.ts` exports only `PUBLIC_AUTH_PASSWORD_RECOVERY_ROUTES` and `PUBLIC_AUTH_PASSWORD_RECOVERY_API` (`as const`).
+
+## 16. Testing
+- `tests/PublicAuthPasswordRecoveryApi.test.ts` (6 tests): payload, strict UUIDv4 check, malformed envelope, field validation isolation, backend error codes (`RATE_LIMIT.REQUEST.EXCEEDED`, `DATABASE_UNAVAILABLE`, `IDEMPOTENCY_CONFLICT`, 500), connection failure.
+- `tests/PublicAuthPasswordRecoveryPage.test.tsx` (7 tests): URL guard, no demo-fill, EN↔HI render check, validation + first-invalid focus + Escape leave focus restore, DTO maxLength 255, enumeration-safe submit, retry preservation.
+
+## 17. Localization
+EN & HI fragments live under `locales/public_auth_{en,hi}.json` under root namespace `AUTH` (merged by host `src/lib/i18n.ts`). Hardcoded `"LibraryOS"` replaced with `t('BRAND')`.
+
+## 18. Responsive Behavior
+Mobile-first Tailwind layout, `overflow-x-clip`, logical CSS (`ms-`, `text-start`), stacked mobile leave buttons.
+
+## 19. Theme Contract
+See `public_auth_password_recovery_theme_contract.md` (zero standalone CSS, zero `!important`, zero hardcoded hex/RGB).
 
 ## 20. Standalone Run, Mock & Test Harness
-- **Primary Route Path:** `/auth/forgot-password` (maps to `/public_auth/auth_password_recovery`)
-- **Unit / Component Test Suite:** `npx vitest run src/app/public_auth/auth_password_recovery`
-- **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthPasswordRecoveryHarness.tsx`
-- **Mock Scenarios & Handlers:** `mocks/scenarios/public_auth_password_recovery.scenarios.ts` and `mocks/handlers/public_auth_password_recovery.handlers.ts`
+- Route: `/auth/forgot-password` (maps to `/public_auth/auth_password_recovery`)
+- Tests: `npx vitest run src/app/public_auth/auth_password_recovery`
+- Harness: `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthPasswordRecoveryHarness.tsx` (includes EN↔HI toggle and 9 MSW scenarios on `/api/auth/forgot-password`).
 
 ## 21. Module Portability & Host Integration Guide
-1. Copy `auth_password_recovery/` into target `public_auth/` domain container.
-2. Register `/auth/forgot-password` rewrite in host `next.config.mjs`.
-3. Verify host satisfies `contracts/host-stubs.d.ts`.
-4. Verify standalone via MSW harness or connect to `POST /api/v1/auth/forgot-password`.
+Copy `src/app/public_auth/auth_password_recovery/` into a host Next.js App Router repo providing `@/*`, semantic Tailwind tokens, `next-intl` merged `AUTH` namespace, TanStack Query v5, RHF v7, Zod, Lucide, `http-status-codes`, and `/auth/forgot-password` + `/api/auth/:path*` rewrites. Keep `contracts/host-stubs.d.ts` aligned 1:1 with host `src/lib/*`.
 
-## 22. Deliverables & Version History (8/8 Portability Score)
-- `v1.1.0` (`2026-12-07`): Added MSW scenarios/handlers, standalone harness, and `// RESPONSIBILITY:` header.
+## 22. Deliverables & Version History
+- `2026-12-19`: Full Gates 1–10 audit & repair against backend `PublicAuthPasswordRecoveryCommandController` & DTO. Removed duplicate sections 20–22, removed forbidden CSS file, fixed MSW `/api/auth/forgot-password` path, fixed `RATE_LIMIT.REQUEST.EXCEEDED` + `DATABASE_UNAVAILABLE`, enforced strict UUIDv4 idempotency check, added DTO `.max(255)`, first-invalid focus, Escape leave guard, section ErrorBoundary, and EN↔HI tests.

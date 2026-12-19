@@ -3,8 +3,9 @@ import { PUBLIC_AUTH_REGISTRATION_SCENARIOS } from '@/app/public_auth/auth_accou
 
 export type PublicAuthRegistrationScenarioKey = keyof typeof PUBLIC_AUTH_REGISTRATION_SCENARIOS;
 
+/** Creates MSW handlers matching the live rewrite route POST /api/auth/signup. */
 export function createPublicAuthRegistrationHandlers(
-  endpoint = '/api/v1/auth/signup',
+  endpoint = '/api/auth/signup',
   scenario: PublicAuthRegistrationScenarioKey = 'ACTIVE_RECORDS',
 ) {
   return [

@@ -3,8 +3,9 @@ import { PUBLIC_AUTH_SIGN_IN_SCENARIOS } from '@/app/public_auth/auth_sign_in/mo
 
 export type PublicAuthSignInScenarioKey = keyof typeof PUBLIC_AUTH_SIGN_IN_SCENARIOS;
 
+/** Creates MSW handlers for the sign-in endpoint matching the active scenario fixture. */
 export function createPublicAuthSignInHandlers(
-  endpoint = '/api/v1/auth/login',
+  endpoint = '/api/auth/login',
   scenario: PublicAuthSignInScenarioKey = 'ACTIVE_RECORDS',
 ) {
   return [

@@ -1,19 +1,38 @@
 import '@testing-library/jest-dom/vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicAuthRegistrationPage from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationPage';
+import enMessages from '@/app/public_auth/auth_account_registration/locales/public_auth_en.json';
+import hiMessages from '@/app/public_auth/auth_account_registration/locales/public_auth_hi.json';
 import { requirePublicAuthRegistrationEndpointPath } from '@/app/public_auth/auth_account_registration/utils/PublicAuthRegistrationUrlGuard';
 
-const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn(), replace: vi.fn(), push: vi.fn() }));
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+const VALID_UUID_V4 = '550e8400-e29b-41d4-a716-446655440000';
+const mocks = vi.hoisted(() => ({
+  mutateAsync: vi.fn(),
+  getKey: vi.fn(async () => VALID_UUID_V4),
+  clearKey: vi.fn(),
+  replace: vi.fn(),
+  push: vi.fn(),
+}));
+
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mocks.replace, push: mocks.push }) }));
 vi.mock('@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationMutation', () => ({
   usePublicAuthRegistrationMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
   extractPublicAuthRegistrationValidationErrors: () => [],
   resolvePublicAuthRegistrationErrorMessage: () => 'Request could not be completed',
 }));
-vi.mock('@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationIdempotencyKey', () => ({ usePublicAuthRegistrationIdempotencyKey: () => ({ getKey: mocks.getKey, clearKey: mocks.clearKey }) }));
-vi.mock('@/app/public_auth/auth_account_registration/api/PublicAuthRegistrationApi', () => ({ PublicAuthRegistrationApiError: class extends Error { constructor(message: string, readonly code: string, readonly validationErrors = []) { super(message); } }, getPublicAuthRegistrationApiErrorMessage: () => 'Request could not be completed' }));
+vi.mock('@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationIdempotencyKey', () => ({
+  usePublicAuthRegistrationIdempotencyKey: () => ({ getKey: mocks.getKey, clearKey: mocks.clearKey }),
+}));
+
+function renderWithLocale(locale: 'en' | 'hi' = 'en') {
+  return render(
+    <NextIntlClientProvider locale={locale} messages={locale === 'hi' ? hiMessages : enMessages}>
+      <PublicAuthRegistrationPage />
+    </NextIntlClientProvider>,
+  );
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -21,53 +40,103 @@ beforeEach(() => {
   mocks.mutateAsync.mockResolvedValue({ success: true, message: 'Accepted', data: null });
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('PublicAuthRegistrationPage critical controls', () => {
   it('fails closed for absolute or query-bearing registration endpoint values', () => {
     expect(requirePublicAuthRegistrationEndpointPath('/api/auth/signup')).toBe('/api/auth/signup');
     expect(() => requirePublicAuthRegistrationEndpointPath('https://example.invalid/signup')).toThrow();
     expect(() => requirePublicAuthRegistrationEndpointPath('/api/auth/signup?redirect=external')).toThrow();
   });
-  afterEach(() => vi.unstubAllEnvs());
+
   it('never renders mock demo-fill controls in the production registration form', () => {
     vi.stubEnv('NODE_ENV', 'test');
     vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthRegistrationPage />);
+    renderWithLocale('en');
     expect(screen.queryByTestId('auth-signup-demo-fill')).not.toBeInTheDocument();
   });
 
-  it('sanitizes non-phone characters on phone input change and enforces dirty-form leave confirmation', () => {
-    render(<PublicAuthRegistrationPage />);
+  it('renders localized copy cleanly in both English and Hindi with zero missing keys', () => {
+    const { unmount } = renderWithLocale('en');
+    expect(screen.getByText('Library OS')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Create a library account' })).toBeInTheDocument();
+    expect(screen.queryByText(/MISSING_MESSAGE/)).not.toBeInTheDocument();
+    unmount();
+
+    renderWithLocale('hi');
+    expect(screen.getByText('लाइब्रेरी OS')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'लाइब्रेरी खाता बनाएँ' })).toBeInTheDocument();
+    expect(screen.queryByText(/MISSING_MESSAGE/)).not.toBeInTheDocument();
+  });
+
+  it('sanitizes non-phone characters on phone input change and enforces dirty-form leave confirmation with Escape restore', () => {
+    renderWithLocale('en');
     const phone = screen.getByTestId('auth-signup-phone-input');
     fireEvent.change(phone, { target: { value: '+91 abc98765' } });
     expect(phone).toHaveValue('+91 98765');
 
-    fireEvent.click(screen.getByTestId('auth-signup-back-to-login-link'));
+    const backLink = screen.getByTestId('auth-signup-back-to-login-link');
+    fireEvent.click(backLink);
     expect(screen.getByTestId('auth-signup-leave-dialog')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('auth-signup-leave-dialog')).not.toBeInTheDocument();
+    expect(backLink).toHaveFocus();
+
+    fireEvent.click(backLink);
     fireEvent.click(screen.getByTestId('auth-signup-leave-confirm'));
     expect(mocks.push).toHaveBeenCalledWith('/auth/login');
   });
 
-  it('marks all schema-required visible signup fields as required', () => {
-    render(<PublicAuthRegistrationPage />);
-    for (const testId of ['auth-signup-owner-name-input', 'auth-signup-library-name-input', 'auth-signup-email-input', 'auth-signup-phone-input', 'auth-signup-password-input', 'auth-signup-confirm-password-input']) {
+  it('marks all schema-required visible signup fields as required and mirrors backend DTO max lengths', () => {
+    renderWithLocale('en');
+    expect(screen.getByTestId('auth-signup-owner-name-input')).toHaveAttribute('maxLength', '120');
+    expect(screen.getByTestId('auth-signup-library-name-input')).toHaveAttribute('maxLength', '160');
+    expect(screen.getByTestId('auth-signup-email-input')).toHaveAttribute('maxLength', '255');
+    expect(screen.getByTestId('auth-signup-password-input')).toHaveAttribute('maxLength', '128');
+    expect(screen.getByTestId('auth-signup-confirm-password-input')).toHaveAttribute('maxLength', '128');
+
+    for (const testId of [
+      'auth-signup-owner-name-input',
+      'auth-signup-library-name-input',
+      'auth-signup-email-input',
+      'auth-signup-phone-input',
+      'auth-signup-password-input',
+      'auth-signup-confirm-password-input',
+    ]) {
       expect(screen.getByTestId(testId)).toBeRequired();
     }
-    expect(screen.getAllByText('COMMON.required', { selector: '.sr-only' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('required', { selector: '.sr-only' }).length).toBe(6);
   });
 
-  it('toggles password visibility without changing the password value', () => {
-    render(<PublicAuthRegistrationPage />);
+  it('focuses the first invalid field when submitted empty', async () => {
+    renderWithLocale('en');
+    fireEvent.click(screen.getByTestId('auth-signup-submit'));
+    await waitFor(() => expect(screen.getByTestId('auth-signup-owner-validation-error')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('auth-signup-owner-name-input')).toHaveFocus());
+  });
+
+  it('toggles password visibility and renders semantic accessible strength meter classes', () => {
+    renderWithLocale('en');
     const password = screen.getByTestId('auth-signup-password-input');
-    fireEvent.change(password, { target: { value: 'SyntheticPassword1' } });
+    fireEvent.change(password, { target: { value: 'SyntheticPassword1!' } });
     fireEvent.click(screen.getByTestId('auth-signup-password-toggle'));
     expect(password).toHaveAttribute('type', 'text');
-    expect(password).toHaveValue('SyntheticPassword1');
+    expect(password).toHaveValue('SyntheticPassword1!');
+
+    const desc = screen.getByTestId('auth-password-strength-description');
+    expect(desc).toHaveClass('text-success-text');
   });
 
   it('locks signup fields while pending and restores them for retry after rejection', async () => {
     let rejectSignup!: (reason?: unknown) => void;
-    mocks.mutateAsync.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectSignup = reject; }));
-    render(<PublicAuthRegistrationPage />);
+    mocks.mutateAsync.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectSignup = reject;
+        }),
+    );
+    renderWithLocale('en');
     const owner = screen.getByTestId('auth-signup-owner-name-input');
     const library = screen.getByTestId('auth-signup-library-name-input');
     const email = screen.getByTestId('auth-signup-email-input');
@@ -87,7 +156,9 @@ describe('PublicAuthRegistrationPage critical controls', () => {
     expect(screen.getByTestId('auth-signup-password-toggle')).toBeDisabled();
     expect(screen.getByTestId('auth-signup-confirm-password-toggle')).toBeDisabled();
 
-    await act(async () => { rejectSignup(new Error('temporary rejection')); });
+    await act(async () => {
+      rejectSignup(new Error('temporary rejection'));
+    });
     await waitFor(() => expect(screen.getByTestId('auth-signup-server-error-state')).toBeInTheDocument());
     expect(owner).toBeEnabled();
     expect(email).toHaveValue('person@example.invalid');
@@ -96,8 +167,16 @@ describe('PublicAuthRegistrationPage critical controls', () => {
     mocks.mutateAsync.mockResolvedValueOnce({ success: true, message: 'Accepted', data: null });
     fireEvent.click(screen.getByTestId('auth-signup-submit'));
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/auth/login?registered=1'));
-    expect(mocks.mutateAsync).toHaveBeenLastCalledWith({ payload: { ownerName: 'Audit User', libraryName: 'Example Library', email: 'person@example.invalid', phone: '+919876543210', password: 'SyntheticPassword1' }, idempotencyKey: 'synthetic-idempotency-key' });
+    expect(mocks.mutateAsync).toHaveBeenLastCalledWith({
+      payload: {
+        ownerName: 'Audit User',
+        libraryName: 'Example Library',
+        email: 'person@example.invalid',
+        phone: '+919876543210',
+        password: 'SyntheticPassword1',
+      },
+      idempotencyKey: VALID_UUID_V4,
+    });
     expect(mocks.mutateAsync).toHaveBeenCalledTimes(2);
   });
-
 });

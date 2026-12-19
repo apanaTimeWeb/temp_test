@@ -4,8 +4,9 @@ import {
   type PublicAuthPasswordResetScenarioKey,
 } from '@/app/public_auth/auth_password_reset/mocks/handlers/public_auth_password_reset.handlers';
 
+/** Registers MSW password-reset scenario handlers on the canonical /api/auth/reset-password path. */
 export function bootstrapPublicAuthPasswordResetMocks(
   scenario: PublicAuthPasswordResetScenarioKey = 'ACTIVE_RECORDS',
 ): void {
-  worker.use(...createPublicAuthPasswordResetHandlers('/api/v1/auth/reset-password', scenario));
+  worker.use(...createPublicAuthPasswordResetHandlers('/api/auth/reset-password', scenario));
 }

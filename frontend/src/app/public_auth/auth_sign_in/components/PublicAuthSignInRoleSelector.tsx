@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Renders accessible role selector tabs and destination summary banner for sign-in navigation context.
 'use client';
 
 import type { ReactNode } from 'react';
@@ -8,13 +9,18 @@ import type { PublicAuthRole } from '@/app/public_auth/auth_sign_in/utils/Public
 export interface RoleOptionConfig {
   id: PublicAuthRole;
   label: string;
-  icon: string;
 }
 
 const ROLE_ICONS: Record<PublicAuthRole, ReactNode> = {
-  superadmin: <Shield size={15} className="text-primary-text" />,
-  admin: <Zap size={15} className="text-info-text" />,
-  manager: <Users size={15} className="text-success-text" />,
+  superadmin: <Shield size={18} strokeWidth={2} aria-hidden="true" />,
+  admin: <Zap size={18} strokeWidth={2} aria-hidden="true" />,
+  manager: <Users size={18} strokeWidth={2} aria-hidden="true" />,
+};
+
+const ROLE_ICON_TONES: Record<PublicAuthRole, string> = {
+  superadmin: 'text-primary-text',
+  admin: 'text-info-text',
+  manager: 'text-success-text',
 };
 
 const ROLE_BANNER_COLORS: Record<PublicAuthRole, string> = {
@@ -41,7 +47,11 @@ export default function PublicAuthSignInRoleSelector({
 
   return (
     <>
-      <div className="role-selector-track grid grid-cols-3 gap-1.5 mb-3 p-1 rounded-xl border border-border">
+      <div
+        role="group"
+        aria-label={t('LOGIN.roleLabel')}
+        className="mb-3 grid grid-cols-3 gap-1.5 rounded-xl border border-border bg-input p-1"
+      >
         {roles.map((role) => {
           const isActive = selectedRole.id === role.id;
           return (
@@ -53,26 +63,30 @@ export default function PublicAuthSignInRoleSelector({
               aria-pressed={isActive}
               disabled={disabled}
               onClick={() => onSelect(role)}
-              className={`py-2 px-1 rounded-lg text-xs font-bold motion-safe:transition-all motion-safe:duration-fast flex flex-col items-center gap-1 role-tab cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
-                isActive ? 'role-tab-active' : ''
+              className={`flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-xs font-bold motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60 ${
+                isActive
+                  ? 'border-border bg-card text-text-primary shadow-card'
+                  : 'border-transparent bg-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
-              <span>{ROLE_ICONS[role.id]}</span>
-              <span>{t(`ROLES.${role.id}.label`)}</span>
+              <span className={ROLE_ICON_TONES[role.id]}>{ROLE_ICONS[role.id]}</span>
+              <span className="truncate">{t(`ROLES.${role.id}.label`)}</span>
             </button>
           );
         })}
       </div>
 
       <div
-        className={`${ROLE_BANNER_COLORS[selectedRole.id]} border rounded-lg px-3 py-1.5 flex items-center gap-2 mb-3.5 text-xs`}
+        className={`${ROLE_BANNER_COLORS[selectedRole.id]} mb-3.5 flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs`}
       >
-        <span className="text-sm shrink-0" aria-hidden="true">{selectedRole.icon}</span>
+        <span className={`shrink-0 ${ROLE_ICON_TONES[selectedRole.id]}`} aria-hidden="true">
+          {ROLE_ICONS[selectedRole.id]}
+        </span>
         <div className="min-w-0 flex-1">
-          <span className="font-bold text-text-primary text-xs block truncate">
+          <span className="block truncate text-xs font-bold text-text-primary">
             {t(`ROLES.${selectedRole.id}.label`)} {t('LOGIN.portalSuffix')}
           </span>
-          <span className="text-xs text-secondary block truncate">
+          <span className="block truncate text-xs text-text-secondary">
             {t('LOGIN.destinationPrefix')} {t(`ROLES.${selectedRole.id}.description`)}
           </span>
         </div>

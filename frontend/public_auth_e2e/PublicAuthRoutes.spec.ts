@@ -38,15 +38,17 @@ test.describe('Public Auth interactive E2E & routing suite', () => {
 
     const adminRole = page.getByTestId('auth-login-role-admin-select');
     const managerRole = page.getByTestId('auth-login-role-manager-select');
+    const emailInput = page.getByTestId('auth-login-email-input');
+    await expect(emailInput).toHaveValue('');
     await adminRole.click();
     await expect(adminRole).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('auth-login-role-value')).toHaveValue('admin');
-    await expect(page.getByTestId('auth-login-email-input')).toHaveValue('admin@library.com');
+    await expect(emailInput).toHaveValue('');
 
     await managerRole.click();
     await expect(managerRole).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('auth-login-role-value')).toHaveValue('manager');
-    await expect(page.getByTestId('auth-login-email-input')).toHaveValue('manager@library.com');
+    await expect(emailInput).toHaveValue('');
 
     const pwInput = page.getByTestId('auth-login-password-input');
     await expect(pwInput).toHaveAttribute('type', 'password');

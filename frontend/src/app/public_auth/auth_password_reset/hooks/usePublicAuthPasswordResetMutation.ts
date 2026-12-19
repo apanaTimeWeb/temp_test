@@ -1,41 +1,38 @@
+// DATA FLOW: PublicAuthResetPasswordPage -> usePublicAuthPasswordResetMutation -> resetPublicAuthPassword -> apiFetch
 'use client';
+
 import { useMutation } from '@tanstack/react-query';
 import {
   getPublicAuthPasswordResetApiErrorMessage,
   PublicAuthPasswordResetApiError,
   resetPublicAuthPassword,
+  type PublicAuthPasswordResetApiErrorMessages,
 } from '@/app/public_auth/auth_password_reset/api/PublicAuthPasswordResetApi';
 import type { PublicAuthPasswordResetRequest } from '@/app/public_auth/auth_password_reset/types/PublicAuthPasswordResetApiTypes';
 
-interface Variables {
+interface PublicAuthPasswordResetMutationVariables {
   payload: PublicAuthPasswordResetRequest;
   idempotencyKey: string;
 }
 
-/** Reset mutation submits the observed combined OTP/password payload; no separate OTP operation is introduced. */
+/** Reset mutation owned by auth_password_reset (TanStack Query v5). */
 export function usePublicAuthPasswordResetMutation() {
   return useMutation({
-    mutationKey: ['auth', 'password-reset'],
-    mutationFn: ({ payload, idempotencyKey }: Variables) => resetPublicAuthPassword(payload, idempotencyKey),
+    mutationKey: ['public-auth-password-reset', 'reset'],
+    mutationFn: ({ payload, idempotencyKey }: PublicAuthPasswordResetMutationVariables) =>
+      resetPublicAuthPassword(payload, idempotencyKey),
   });
 }
 
+/** Extract sanitized field-level validation entries from a typed reset API error. */
 export function extractPublicAuthPasswordResetValidationErrors(error: unknown) {
   return error instanceof PublicAuthPasswordResetApiError ? error.validationErrors : [];
 }
 
+/** Resolve a localized, user-safe error string without surfacing raw server prose. */
 export function resolvePublicAuthPasswordResetErrorMessage(
   error: unknown,
-  labels: {
-    configuration: string;
-    connection: string;
-    requestFailed: string;
-    unexpected: string;
-    otpInvalidOrExpired?: string;
-    otpAttemptsExceeded?: string;
-    idempotencyConflict?: string;
-    rateLimited?: string;
-  },
+  labels: PublicAuthPasswordResetApiErrorMessages,
 ) {
   return getPublicAuthPasswordResetApiErrorMessage(error, labels);
 }

@@ -1,13 +1,13 @@
 import type { PublicAuthRole } from '@/app/public_auth/auth_sign_in/utils/PublicAuthSignInConstants';
 
-/** Request shapes represent the fields collected by this frontend and matched to backend PublicAuthSignInRequestDto. */
+/** Validated sign-in request payload matching backend PublicAuthSignInRequestDto. */
 export interface PublicAuthLoginRequest {
   email: string;
   password: string;
   role: PublicAuthRole;
 }
 
-/** Session payload returned by POST /api/v1/auth/login inside ApiSuccess.data. */
+/** Session payload returned by POST /api/auth/login inside ApiSuccess.data. */
 export interface PublicAuthSignInResponseData {
   sessionId: string;
   accessToken?: string;
@@ -28,14 +28,26 @@ export interface PublicAuthApiValidationError {
   message: string;
 }
 
-/** Envelope required by WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md (Rule 59). */
-export interface PublicAuthApiEnvelope<T = PublicAuthSignInResponseData | null> {
-  success: boolean;
+/** Canonical success envelope aligned with ApiSuccess<T> (Rule 59). */
+export interface PublicAuthSignInApiSuccess {
+  success: true;
   message: string;
-  data: T | null;
+  data: PublicAuthSignInResponseData | null;
   requestId?: string;
+  statusCode?: number;
+}
+
+/** Canonical failure envelope aligned with ApiFailure (Rule 59). */
+export interface PublicAuthSignInApiFailure {
+  success: false;
+  message: string;
+  data: null;
   error?: string;
   errorCode?: string;
   statusCode?: number;
+  requestId?: string;
   validationErrors?: PublicAuthApiValidationError[];
 }
+
+/** Discriminated union response envelope returned by POST /api/auth/login. */
+export type PublicAuthApiEnvelope = PublicAuthSignInApiSuccess | PublicAuthSignInApiFailure;

@@ -3,8 +3,9 @@ import { PUBLIC_AUTH_PASSWORD_RESET_SCENARIOS } from '@/app/public_auth/auth_pas
 
 export type PublicAuthPasswordResetScenarioKey = keyof typeof PUBLIC_AUTH_PASSWORD_RESET_SCENARIOS;
 
+/** Creates MSW handlers matching the live rewrite route POST /api/auth/reset-password. */
 export function createPublicAuthPasswordResetHandlers(
-  endpoint = '/api/v1/auth/reset-password',
+  endpoint = '/api/auth/reset-password',
   scenario: PublicAuthPasswordResetScenarioKey = 'ACTIVE_RECORDS',
 ) {
   return [

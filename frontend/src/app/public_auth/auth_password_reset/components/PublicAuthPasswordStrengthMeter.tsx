@@ -1,6 +1,8 @@
+// RESPONSIBILITY: Renders a localized, accessible password-strength hint without enforcing server policy.
 'use client';
 
 import { useTranslations } from 'next-intl';
+
 const PUBLIC_AUTH_PASSWORD_STRENGTH_SEGMENT_IDS = ['one', 'two', 'three', 'four'] as const;
 
 type PublicAuthPasswordStrengthScore = 0 | 1 | 2 | 3 | 4;
@@ -17,7 +19,6 @@ function calculatePublicAuthPasswordStrength(password: string): PublicAuthPasswo
 /**
  * Renders a localized, accessible password-complexity hint without enforcing server policy.
  * Dependencies: the `AUTH` locale namespace and the current password string from the owning form.
- * Edge cases: an empty password renders nothing; complexity is a display hint only and cannot confirm that a password will be accepted by the server.
  */
 export default function PublicAuthPasswordStrengthMeter({ password }: { password: string }) {
   const t = useTranslations('AUTH');
@@ -31,7 +32,13 @@ export default function PublicAuthPasswordStrengthMeter({ password }: { password
     t('PASSWORD.strength.good'),
     t('PASSWORD.strength.strong'),
   ];
-  const labelClasses = ['text-danger-text', 'text-danger-text', 'text-warning-text', 'text-info-text', 'text-success-text'];
+  const labelClasses = [
+    'text-danger-text',
+    'text-danger-text',
+    'text-warning-text',
+    'text-info-text',
+    'text-success-text',
+  ];
   const segmentClasses = ['', 'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
 
   return (

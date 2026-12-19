@@ -1,14 +1,23 @@
+// RESPONSIBILITY: Renders the accessible credential sign-in form, safe error banners, submit state, and signup/enquiry links.
 'use client';
 
+import type { RefObject } from 'react';
 import Link from 'next/link';
-import { Eye, EyeOff, Lock, MessageCircle } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, Lock, MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { FieldErrors, UseFormHandleSubmit, UseFormRegister } from 'react-hook-form';
-import { PublicAuthButtonLoader } from '@/app/public_auth/auth_sign_in/components/PublicAuthSignInLoader';
-import type { PublicAuthLoginFormData } from '@/app/public_auth/auth_sign_in/schemas/PublicAuthSignInValidationSchemas';
-import type { PublicAuthRole } from '@/app/public_auth/auth_sign_in/utils/PublicAuthSignInConstants';
+import PublicAuthSignInLoader from '@/app/public_auth/auth_sign_in/components/PublicAuthSignInLoader';
+import {
+  PUBLIC_AUTH_SIGN_IN_FIELD_LIMITS,
+  type PublicAuthLoginFormData,
+} from '@/app/public_auth/auth_sign_in/schemas/PublicAuthSignInValidationSchemas';
+import {
+  PUBLIC_AUTH_WHATSAPP_ENQUIRY_URL,
+  type PublicAuthRole,
+} from '@/app/public_auth/auth_sign_in/utils/PublicAuthSignInConstants';
 
 interface PublicAuthSignInFormProps {
+  formRef: RefObject<HTMLFormElement>;
   selectedRoleId: PublicAuthRole;
   isBusy: boolean;
   loginSuccess: boolean;
@@ -23,10 +32,12 @@ interface PublicAuthSignInFormProps {
   errors: FieldErrors<PublicAuthLoginFormData>;
   handleSubmit: UseFormHandleSubmit<PublicAuthLoginFormData>;
   onSubmit: (data: PublicAuthLoginFormData) => Promise<void>;
+  onInvalid: () => void;
 }
 
 /** Accessible Sign-In credential form, error feedback, submit loader, and signup/enquiry links. */
 export default function PublicAuthSignInForm({
+  formRef,
   selectedRoleId,
   isBusy,
   loginSuccess,
@@ -41,24 +52,34 @@ export default function PublicAuthSignInForm({
   errors,
   handleSubmit,
   onSubmit,
+  onInvalid,
 }: PublicAuthSignInFormProps) {
   const t = useTranslations('AUTH');
 
+  const inputBaseClass =
+    'min-h-11 w-full rounded-lg border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60';
+
   return (
     <>
-      <form data-testid="auth-login-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
+      <form
+        ref={formRef}
+        data-testid="auth-login-form"
+        onSubmit={handleSubmit(onSubmit, onInvalid)}
+        noValidate
+        className="space-y-3"
+      >
         <input type="hidden" data-testid="auth-login-role-value" {...register('role')} value={selectedRoleId} />
 
         <div className="space-y-1">
-          <label htmlFor="login-email" className="block text-xs font-bold text-text-primary uppercase tracking-wider">
+          <label htmlFor="login-email" className="block text-xs font-bold uppercase tracking-wider text-text-primary">
             {t('LOGIN.emailLabel')}
-            <span aria-hidden="true" className="ml-1 text-primary-text">
+            <span aria-hidden="true" className="ms-1 text-danger-text">
               *
             </span>
             <span className="sr-only">{requiredLabel}</span>
           </label>
           <input
-            maxLength={255}
+            maxLength={PUBLIC_AUTH_SIGN_IN_FIELD_LIMITS.EMAIL_MAX}
             id="login-email"
             data-testid="auth-login-email-input"
             type="email"
@@ -69,43 +90,43 @@ export default function PublicAuthSignInForm({
             {...register('email')}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'auth-login-email-error' : undefined}
-            className={`input-field min-h-11 w-full rounded-lg px-3.5 py-2.5 text-sm ${errors.email ? 'input-error' : ''}`}
+            className={`${inputBaseClass} ${errors.email ? 'border-danger' : 'border-border-input'}`}
           />
           {errors.email && (
             <p
               id="auth-login-email-error"
               data-testid="auth-login-email-validation-error"
-              className="text-danger-text text-xs font-medium mt-1 flex items-center gap-1"
+              className="mt-1 flex items-center gap-1 text-xs font-medium text-danger-text"
               role="alert"
             >
-              <span aria-hidden="true">⚠</span>
-              {errors.email.message}
+              <AlertTriangle size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{errors.email.message}</span>
             </p>
           )}
         </div>
 
         <div className="space-y-1">
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="login-password"
-              className="block text-xs font-bold text-text-primary uppercase tracking-wider"
+              className="block text-xs font-bold uppercase tracking-wider text-text-primary"
             >
               {t('LOGIN.passwordLabel')}
-              <span aria-hidden="true" className="ml-1 text-primary-text">
+              <span aria-hidden="true" className="ms-1 text-danger-text">
                 *
               </span>
               <span className="sr-only">{requiredLabel}</span>
             </label>
             <Link
               href={forgotPasswordHref}
-              className="text-xs text-primary-text font-medium hover:opacity-80 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"
+              className="rounded text-xs font-medium text-primary-text hover:opacity-80 motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {t('LOGIN.forgotPassword')}
             </Link>
           </div>
           <div className="relative">
             <input
-              maxLength={255}
+              maxLength={PUBLIC_AUTH_SIGN_IN_FIELD_LIMITS.PASSWORD_MAX}
               id="login-password"
               data-testid="auth-login-password-input"
               type={showPw ? 'text' : 'password'}
@@ -116,7 +137,7 @@ export default function PublicAuthSignInForm({
               {...register('password')}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'auth-login-password-error' : undefined}
-              className={`input-field min-h-11 w-full rounded-lg px-3.5 py-2.5 text-sm pr-10 ${errors.password ? 'input-error' : ''}`}
+              className={`${inputBaseClass} pe-12 ${errors.password ? 'border-danger' : 'border-border-input'}`}
             />
             <button
               type="button"
@@ -125,20 +146,20 @@ export default function PublicAuthSignInForm({
               aria-label={showPw ? hidePasswordLabel : showPasswordLabel}
               aria-pressed={showPw}
               onClick={onTogglePw}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"
+              className="absolute end-0 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-text-secondary hover:text-text-primary motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
+              {showPw ? <EyeOff size={18} strokeWidth={2} aria-hidden="true" /> : <Eye size={18} strokeWidth={2} aria-hidden="true" />}
             </button>
           </div>
           {errors.password && (
             <p
               id="auth-login-password-error"
               data-testid="auth-login-password-validation-error"
-              className="text-danger-text text-xs font-medium mt-1 flex items-center gap-1"
+              className="mt-1 flex items-center gap-1 text-xs font-medium text-danger-text"
               role="alert"
             >
-              <span aria-hidden="true">⚠</span>
-              {errors.password.message}
+              <AlertTriangle size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{errors.password.message}</span>
             </p>
           )}
         </div>
@@ -146,10 +167,10 @@ export default function PublicAuthSignInForm({
         {errors.root?.server?.message && (
           <div
             data-testid="auth-login-server-error-state"
-            className="bg-danger-bg border border-danger text-danger-text text-xs px-3 py-2 rounded-lg flex items-start gap-2"
+            className="flex items-start gap-2 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text"
             role="alert"
           >
-            <span className="shrink-0 mt-0.5" aria-hidden="true">⚠</span>
+            <AlertTriangle size={16} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{errors.root.server.message}</span>
           </div>
         )}
@@ -159,42 +180,45 @@ export default function PublicAuthSignInForm({
           data-testid="auth-login-submit"
           type="submit"
           disabled={isBusy || loginSuccess}
-          className="submit-btn min-h-11 min-w-44 w-full text-on-primary font-bold text-sm py-2.5 rounded-xl motion-safe:transition-all mt-1 flex justify-center items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="mt-1 flex min-h-11 min-w-44 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-bold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isBusy || loginSuccess ? (
-            <PublicAuthButtonLoader />
+            <>
+              <PublicAuthSignInLoader />
+              <span>{t('LOGIN.submitting')}</span>
+            </>
           ) : (
             <>
-              <Lock size={14} aria-hidden="true" />
+              <Lock size={16} strokeWidth={2} aria-hidden="true" />
               <span>{t('LOGIN.submit')}</span>
             </>
           )}
         </button>
       </form>
 
-      <div className="mt-4 pt-3 border-t border-border space-y-2.5 text-xs">
-        <p className="text-center text-secondary">
+      <div className="mt-4 space-y-2.5 border-t border-border pt-3 text-xs">
+        <p className="text-center text-text-secondary">
           {t('LOGIN.noAccount')}{' '}
           <Link
             href={signupHref}
             data-testid="auth-login-signup-link"
-            className="font-bold text-primary-text hover:opacity-80 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"
+            className="rounded font-bold text-primary-text hover:opacity-80 motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {t('LOGIN.createAccount')}
           </Link>
         </p>
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-secondary text-xs">{t('LOGIN.needAccess')}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-text-secondary">{t('LOGIN.needAccess')}</span>
           <a
-            href="https://wa.me/?text=Hello%20LibraryOS%2C%20I%20would%20like%20to%20enquire%20about%20LibraryOS%20Multi-Branch%20Study%20Library%20Management%20System."
+            href={PUBLIC_AUTH_WHATSAPP_ENQUIRY_URL}
             target="_blank"
             rel="noopener noreferrer"
             data-testid="auth-login-whatsapp-enquiry"
             aria-label={t('LOGIN.whatsappLabel')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text shadow-card hover:opacity-90 motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <MessageCircle size={13} className="text-success-text" aria-hidden="true" />
+            <MessageCircle size={16} strokeWidth={2} className="text-success-text" aria-hidden="true" />
             <span>{t('LOGIN.whatsappCta')}</span>
           </a>
         </div>

@@ -43,7 +43,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
               <DialogTitle className="text-base font-bold text-text-primary">
                 Log Penalty / Damage Deduction
               </DialogTitle>
-              <p className="text-xs text-text-secondary">Apply deduction from student's active deposit.</p>
+              <p className="text-xs text-text-secondary">Apply deduction from student&apos;s active deposit.</p>
             </div>
           </div>
           <button

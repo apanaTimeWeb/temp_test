@@ -3,8 +3,9 @@ import { PUBLIC_AUTH_PASSWORD_RECOVERY_SCENARIOS } from '@/app/public_auth/auth_
 
 export type PublicAuthPasswordRecoveryScenarioKey = keyof typeof PUBLIC_AUTH_PASSWORD_RECOVERY_SCENARIOS;
 
+/** Creates MSW handlers matching the live rewrite route POST /api/auth/forgot-password. */
 export function createPublicAuthPasswordRecoveryHandlers(
-  endpoint = '/api/v1/auth/forgot-password',
+  endpoint = '/api/auth/forgot-password',
   scenario: PublicAuthPasswordRecoveryScenarioKey = 'ACTIVE_RECORDS',
 ) {
   return [

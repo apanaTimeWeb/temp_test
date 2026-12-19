@@ -12,11 +12,15 @@
     "VALIDATION": {
       "emailRequired": "Email or phone is required.",
       "ownerNameMin": "Owner name must be at least 2 characters.",
+      "ownerNameMax": "Owner name must not exceed 120 characters.",
       "libraryNameRequired": "Library name must be at least 2 characters.",
+      "libraryNameMax": "Library name must not exceed 160 characters.",
       "emailInvalid": "Enter a valid email address.",
+      "emailMax": "Email address must not exceed 255 characters.",
       "phoneRequired": "Phone number is required.",
       "phoneInvalid": "Enter +91 followed by 10 digits.",
       "passwordMin": "Password must contain at least 8 characters.",
+      "passwordMax": "Password must not exceed 128 characters.",
       "passwordUppercase": "Password must include an uppercase letter.",
       "passwordNumber": "Password must include a number.",
       "confirmPasswordRequired": "Please confirm your password.",
@@ -67,6 +71,7 @@
       "emailAlreadyRegistered": "This email address is already registered. Try signing in instead.",
       "phoneAlreadyRegistered": "This phone number is already registered. Use another number or sign in.",
       "idempotencyConflict": "This registration request does not match your earlier submission. Refresh and try again.",
+      "databaseUnavailable": "Registration service is temporarily unavailable. Please try again shortly.",
       "rateLimited": "Too many attempts. Please wait a moment before trying again.",
       "boundary": {
         "title": "Authentication is temporarily unavailable",

@@ -1,13 +1,18 @@
+// RESPONSIBILITY: Renders the 6-field account registration form, inline validation errors, server alert, and submit button.
 'use client';
 
-import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
-import type { FieldErrors, UseFormHandleSubmit, UseFormRegister } from 'react-hook-form';
-import PublicAuthRegistrationPasswordStrengthMeter from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationPasswordStrengthMeter';
-import type { PublicAuthRegistrationFormData } from '@/app/public_auth/auth_account_registration/schemas/PublicAuthRegistrationValidationSchemas';
+import type { RefObject } from 'react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
+import type { FieldErrors, SubmitErrorHandler, UseFormHandleSubmit, UseFormRegister } from 'react-hook-form';
+import PublicAuthRegistrationPasswordFields from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationPasswordFields';
+import {
+  PUBLIC_AUTH_REGISTRATION_FIELD_LIMITS,
+  type PublicAuthRegistrationFormData,
+} from '@/app/public_auth/auth_account_registration/schemas/PublicAuthRegistrationValidationSchemas';
 
 interface PublicAuthRegistrationFormProps {
   t: (key: string) => string;
+  formRef: RefObject<HTMLFormElement>;
   isBusy: boolean;
   password: string;
   confirmPassword: string;
@@ -15,11 +20,18 @@ interface PublicAuthRegistrationFormProps {
   errors: FieldErrors<PublicAuthRegistrationFormData>;
   handleSubmit: UseFormHandleSubmit<PublicAuthRegistrationFormData>;
   onSubmit: (values: PublicAuthRegistrationFormData) => Promise<void>;
+  onInvalid: SubmitErrorHandler<PublicAuthRegistrationFormData>;
 }
 
-/** Accessible 6-field registration form with inline validation, password strength meter, and server error handling. */
+const INPUT_BASE_CLASS =
+  'min-h-11 w-full rounded-xl border border-border bg-input px-4 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:border-border-focus focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors motion-safe:duration-base disabled:cursor-not-allowed disabled:opacity-60';
+
+const INPUT_ERROR_CLASS = 'border-danger focus-visible:border-danger focus-visible:ring-danger';
+
+/** Accessible 6-field registration form using pure semantic Tailwind tokens and DTO-matched field limits. */
 export default function PublicAuthRegistrationForm({
   t,
+  formRef,
   isBusy,
   password,
   confirmPassword,
@@ -27,84 +39,112 @@ export default function PublicAuthRegistrationForm({
   errors,
   handleSubmit,
   onSubmit,
+  onInvalid,
 }: PublicAuthRegistrationFormProps) {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   return (
-    <form data-testid="auth-signup-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <form ref={formRef} data-testid="auth-signup-form" onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="space-y-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-owner" className="block text-xs font-bold text-text-primary uppercase tracking-wider">
+          <label htmlFor="auth-signup-owner" className="block text-xs font-bold uppercase tracking-wider text-text-primary">
             {t('SIGNUP.ownerName')}
-            <span aria-hidden="true" className="ml-1 text-primary-text">*</span>
+            <span aria-hidden="true" className="ms-1 text-danger-text">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
-            maxLength={120} id="auth-signup-owner" data-testid="auth-signup-owner-name-input"
-            required type="text" autoComplete="name" placeholder={t('SIGNUP.placeholders.ownerName')} disabled={isBusy}
-            {...register('ownerName')} aria-invalid={Boolean(errors.ownerName)}
+            maxLength={PUBLIC_AUTH_REGISTRATION_FIELD_LIMITS.OWNER_NAME_MAX}
+            id="auth-signup-owner"
+            data-testid="auth-signup-owner-name-input"
+            required
+            type="text"
+            autoComplete="name"
+            placeholder={t('SIGNUP.placeholders.ownerName')}
+            disabled={isBusy}
+            {...register('ownerName')}
+            aria-invalid={Boolean(errors.ownerName)}
             aria-describedby={errors.ownerName ? 'auth-signup-owner-error' : undefined}
-            className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.ownerName ? 'reg-input-error' : ''}`}
+            className={`${INPUT_BASE_CLASS} ${errors.ownerName ? INPUT_ERROR_CLASS : ''}`}
           />
           {errors.ownerName && (
-            <p id="auth-signup-owner-error" data-testid="auth-signup-owner-validation-error" className="text-xs text-danger-text font-medium flex items-center gap-1 mt-1" role="alert">
-              <span aria-hidden="true">⚠</span>{errors.ownerName.message}
+            <p id="auth-signup-owner-error" data-testid="auth-signup-owner-validation-error" className="mt-1 flex items-center gap-1.5 text-xs font-medium text-danger-text" role="alert">
+              <AlertTriangle size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{errors.ownerName.message}</span>
             </p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-library" className="block text-xs font-bold text-text-primary uppercase tracking-wider">
+          <label htmlFor="auth-signup-library" className="block text-xs font-bold uppercase tracking-wider text-text-primary">
             {t('SIGNUP.libraryName')}
-            <span aria-hidden="true" className="ml-1 text-primary-text">*</span>
+            <span aria-hidden="true" className="ms-1 text-danger-text">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
-            maxLength={160} id="auth-signup-library" data-testid="auth-signup-library-name-input"
-            required type="text" autoComplete="organization" placeholder={t('SIGNUP.placeholders.libraryName')} disabled={isBusy}
-            {...register('libraryName')} aria-invalid={Boolean(errors.libraryName)}
+            maxLength={PUBLIC_AUTH_REGISTRATION_FIELD_LIMITS.LIBRARY_NAME_MAX}
+            id="auth-signup-library"
+            data-testid="auth-signup-library-name-input"
+            required
+            type="text"
+            autoComplete="organization"
+            placeholder={t('SIGNUP.placeholders.libraryName')}
+            disabled={isBusy}
+            {...register('libraryName')}
+            aria-invalid={Boolean(errors.libraryName)}
             aria-describedby={errors.libraryName ? 'auth-signup-library-error' : undefined}
-            className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.libraryName ? 'reg-input-error' : ''}`}
+            className={`${INPUT_BASE_CLASS} ${errors.libraryName ? INPUT_ERROR_CLASS : ''}`}
           />
           {errors.libraryName && (
-            <p id="auth-signup-library-error" data-testid="auth-signup-library-validation-error" className="text-xs text-danger-text font-medium flex items-center gap-1 mt-1" role="alert">
-              <span aria-hidden="true">⚠</span>{errors.libraryName.message}
+            <p id="auth-signup-library-error" data-testid="auth-signup-library-validation-error" className="mt-1 flex items-center gap-1.5 text-xs font-medium text-danger-text" role="alert">
+              <AlertTriangle size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{errors.libraryName.message}</span>
             </p>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-email" className="block text-xs font-bold text-text-primary uppercase tracking-wider">
+          <label htmlFor="auth-signup-email" className="block text-xs font-bold uppercase tracking-wider text-text-primary">
             {t('SIGNUP.email')}
-            <span aria-hidden="true" className="ml-1 text-primary-text">*</span>
+            <span aria-hidden="true" className="ms-1 text-danger-text">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
-            maxLength={255} id="auth-signup-email" data-testid="auth-signup-email-input"
-            required type="email" autoComplete="email" placeholder={t('SIGNUP.placeholders.email')} disabled={isBusy}
-            {...register('email')} aria-invalid={Boolean(errors.email)}
+            maxLength={PUBLIC_AUTH_REGISTRATION_FIELD_LIMITS.EMAIL_MAX}
+            id="auth-signup-email"
+            data-testid="auth-signup-email-input"
+            required
+            type="email"
+            autoComplete="email"
+            placeholder={t('SIGNUP.placeholders.email')}
+            disabled={isBusy}
+            {...register('email')}
+            aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'auth-signup-email-error' : undefined}
-            className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.email ? 'reg-input-error' : ''}`}
+            className={`${INPUT_BASE_CLASS} ${errors.email ? INPUT_ERROR_CLASS : ''}`}
           />
           {errors.email && (
-            <p id="auth-signup-email-error" data-testid="auth-signup-email-validation-error" className="text-xs text-danger-text font-medium flex items-center gap-1 mt-1" role="alert">
-              <span aria-hidden="true">⚠</span>{errors.email.message}
+            <p id="auth-signup-email-error" data-testid="auth-signup-email-validation-error" className="mt-1 flex items-center gap-1.5 text-xs font-medium text-danger-text" role="alert">
+              <AlertTriangle size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{errors.email.message}</span>
             </p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-phone" className="block text-xs font-bold text-text-primary uppercase tracking-wider">
+          <label htmlFor="auth-signup-phone" className="block text-xs font-bold uppercase tracking-wider text-text-primary">
             {t('SIGNUP.phone')}
-            <span aria-hidden="true" className="ml-1 text-primary-text">*</span>
+            <span aria-hidden="true" className="ms-1 text-danger-text">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
-            id="auth-signup-phone" data-testid="auth-signup-phone-input" required type="tel"
-            autoComplete="tel" placeholder={t('SIGNUP.placeholders.phone')} maxLength={15} disabled={isBusy}
+            id="auth-signup-phone"
+            data-testid="auth-signup-phone-input"
+            required
+            type="tel"
+            autoComplete="tel"
+            placeholder={t('SIGNUP.placeholders.phone')}
+            maxLength={PUBLIC_AUTH_REGISTRATION_FIELD_LIMITS.PHONE_MAX}
+            disabled={isBusy}
             {...register('phone', {
               onChange: (event) => {
                 const raw = String(event.target.value ?? '');
@@ -113,101 +153,48 @@ export default function PublicAuthRegistrationForm({
             })}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? 'auth-signup-phone-error' : 'auth-signup-phone-help'}
-            className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.phone ? 'reg-input-error' : ''}`}
+            className={`${INPUT_BASE_CLASS} ${errors.phone ? INPUT_ERROR_CLASS : ''}`}
           />
           {errors.phone ? (
-            <p id="auth-signup-phone-error" data-testid="auth-signup-phone-validation-error" className="text-xs text-danger-text font-medium flex items-center gap-1 mt-1" role="alert">
-              <span aria-hidden="true">⚠</span>{errors.phone.message}
+            <p id="auth-signup-phone-error" data-testid="auth-signup-phone-validation-error" className="mt-1 flex items-center gap-1.5 text-xs font-medium text-danger-text" role="alert">
+              <AlertTriangle size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{errors.phone.message}</span>
             </p>
           ) : (
-            <p id="auth-signup-phone-help" className="text-xs text-secondary">{t('SIGNUP.phoneHelp')}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label htmlFor="auth-signup-password" className="block text-xs font-bold text-text-primary uppercase tracking-wider">
-            {t('SIGNUP.password')}
-            <span aria-hidden="true" className="ml-1 text-primary-text">*</span>
-            <span className="sr-only">{t('COMMON.required')}</span>
-          </label>
-          <div className="relative">
-            <input
-              maxLength={128} id="auth-signup-password" data-testid="auth-signup-password-input"
-              required type={showPassword ? 'text' : 'password'} autoComplete="new-password"
-              placeholder={t('SIGNUP.placeholders.password')} disabled={isBusy} {...register('password')}
-              aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? 'auth-signup-password-error' : undefined}
-              className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 pr-12 text-sm ${errors.password ? 'reg-input-error' : ''}`}
-            />
-            <button
-              data-testid="auth-signup-password-toggle" type="button" disabled={isBusy}
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? t('PASSWORD.hide') : t('PASSWORD.show')}
-              aria-pressed={showPassword}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {errors.password && (
-            <p id="auth-signup-password-error" data-testid="auth-signup-password-validation-error" className="text-xs text-danger-text font-medium flex items-center gap-1 mt-1" role="alert">
-              <span aria-hidden="true">⚠</span>{errors.password.message}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="auth-signup-confirm" className="block text-xs font-bold text-text-primary uppercase tracking-wider">
-            {t('SIGNUP.confirmPassword')}
-            <span aria-hidden="true" className="ml-1 text-primary-text">*</span>
-            <span className="sr-only">{t('COMMON.required')}</span>
-          </label>
-          <div className="relative">
-            <input
-              maxLength={128} id="auth-signup-confirm" data-testid="auth-signup-confirm-password-input"
-              required type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password"
-              placeholder={t('SIGNUP.placeholders.confirmPassword')} disabled={isBusy} {...register('confirmPassword')}
-              aria-invalid={Boolean(errors.confirmPassword)}
-              aria-describedby={errors.confirmPassword ? 'auth-signup-confirm-error' : undefined}
-              className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 pr-12 text-sm ${confirmPassword && confirmPassword === password && !errors.confirmPassword ? 'border-success' : ''} ${errors.confirmPassword ? 'reg-input-error' : ''}`}
-            />
-            <button
-              data-testid="auth-signup-confirm-password-toggle" type="button" disabled={isBusy}
-              onClick={() => setShowConfirmPassword((v) => !v)}
-              aria-label={showConfirmPassword ? t('PASSWORD.hide') : t('PASSWORD.show')}
-              aria-pressed={showConfirmPassword}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-            >
-              {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {errors.confirmPassword && (
-            <p id="auth-signup-confirm-error" data-testid="auth-signup-confirm-validation-error" className="text-xs text-danger-text font-medium flex items-center gap-1 mt-1" role="alert">
-              <span aria-hidden="true">⚠</span>{errors.confirmPassword.message}
+            <p id="auth-signup-phone-help" className="text-xs text-text-secondary">
+              {t('SIGNUP.phoneHelp')}
             </p>
           )}
         </div>
       </div>
 
-      <div className="pt-1">
-        <PublicAuthRegistrationPasswordStrengthMeter password={password} />
-      </div>
+      <PublicAuthRegistrationPasswordFields
+        t={t}
+        isBusy={isBusy}
+        password={password}
+        confirmPassword={confirmPassword}
+        register={register}
+        errors={errors}
+        inputBaseClass={INPUT_BASE_CLASS}
+        inputErrorClass={INPUT_ERROR_CLASS}
+      />
 
       {errors.root?.server?.message && (
-        <p data-testid="auth-signup-server-error-state" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs sm:text-sm text-danger-text flex items-center gap-2" role="alert" aria-live="assertive">
-          <span aria-hidden="true">⚠</span>
+        <p data-testid="auth-signup-server-error-state" className="flex items-center gap-2 rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text sm:text-sm" role="alert" aria-live="assertive">
+          <AlertTriangle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
           <span>{errors.root.server.message}</span>
         </p>
       )}
 
       <button
-        id="auth-signup-submit" data-testid="auth-signup-submit" type="submit" disabled={isBusy}
-        className="reg-shimmer-btn reg-glow-indigo flex min-h-12 min-w-44 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-on-primary hover:opacity-95 motion-safe:active:scale-95 motion-safe:transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shadow-lg mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        id="auth-signup-submit"
+        data-testid="auth-signup-submit"
+        type="submit"
+        disabled={isBusy}
+        className="mt-4 flex min-h-12 w-full min-w-44 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-black text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isBusy && <span className="h-4 w-4 motion-safe:animate-spin rounded-full border-2 border-on-primary border-r-transparent" aria-hidden="true" />}
-        {isBusy ? t('SIGNUP.submitting') : t('SIGNUP.submit')}
+        {isBusy && <Loader2 size={18} strokeWidth={2} className="shrink-0 motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />}
+        <span>{isBusy ? t('SIGNUP.submitting') : t('SIGNUP.submit')}</span>
       </button>
     </form>
   );

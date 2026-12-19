@@ -1,96 +1,104 @@
+---
+module: public_auth_sign_in
+role: public
+domain: public_auth
+route: /public_auth/auth_sign_in
+public_route: /auth/login
+api_endpoint: POST /api/auth/login
+backend_controller: PublicAuthSignInCommandController
+locale_root_key: AUTH
+version: 1.2.0
+status: source_repaired_runtime_deferred
+---
+
 # Public Auth Sign In — Feature Contract
 
 ## 1. Purpose
-Provide the public sign-in form for the `public_auth` domain as an autonomous route-level submodule.
+Provide the public sign-in experience for the `public_auth` domain as an autonomous route-level submodule supporting Super Admin, Admin, and Manager workspace navigation context.
 
 ## 2. User Stories
-- A visitor can enter email/identity, password, and role context and submit the sign-in form.
-- A visitor can navigate to existing signup and password-recovery public URLs.
-- Invalid form data is rejected by the existing Zod schema and React Hook Form integration.
+- A visitor can select a workspace role context (`superadmin`, `admin`, `manager`), enter email/identity and password, toggle password visibility, and submit credentials.
+- A visitor returning from account registration (`?registered=1`) sees a localized confirmation banner.
+- A visitor can navigate to forgot password (`/auth/forgot-password`), signup (`/auth/signup`), or open the WhatsApp enquiry link.
+- Invalid or rejected submissions surface safe, localized field or banner errors and focus the topmost invalid control.
 
 ## 3. UI Data Requirements
-The sign-in page uses the existing labels, validation messages, role options, and API error mapping. Credentials must never be placed in URL state or logs.
+The sign-in page consumes module-owned locale keys (`AUTH.*`), role options (`PUBLIC_AUTH_ROLE_IDS`), and backend session responses. Credentials must never be written to URL state, logs, or browser storage.
 
 ## 4. Frozen API Contract
-The API client uses the host-provided `NEXT_PUBLIC_AUTH_LOGIN_PATH`. No endpoint is inferred. Request/response shapes are copied from the supplied auth module's existing types and API client. Backend session establishment remains a host contract.
+- **Endpoint:** `POST /api/auth/login` (rewritten by `next.config.mjs` to backend `POST /auth/login` on `PublicAuthSignInCommandController`).
+- **Config Owner:** `config/public_auth_sign_in_url_config.ts` exports only `PUBLIC_AUTH_SIGN_IN_ROUTES` and `PUBLIC_AUTH_SIGN_IN_API` (`as const`).
+- **DTO Limits (`PublicAuthSignInRequestDto`):** `email` (`<=255`), `password` (`<=255`), `role` (`superadmin | admin | manager`).
+- **ADR-2:** Host `src/lib/api.ts:110-126` returns raw `Response` for `/api/auth/*` routes; `PublicAuthSignInApi.ts` validates the parsed JSON with `z.discriminatedUnion('success', ...)`.
 
 ## 5. Permissions
-Public sign-in is unauthenticated. The role selector is navigation context only and does not grant authorization.
+Public sign-in is unauthenticated (`@Public()`). The role selector is navigation context only; server RBAC remains authoritative.
 
 ## 6. State
-TanStack Query v5 mutation owns pending/error lifecycle. The form owns transient field state. No credential persistence is added.
+TanStack Query v5 (`usePublicAuthLoginMutation`) owns pending/error lifecycle and calls `persistAuthSession` + `queryClient.clear()` on authenticated success. React Hook Form v7 owns transient field state.
 
 ## 7. Validation
-Use the existing localized Zod schema via React Hook Form. Preserve server validation mapping already supported by the API client.
+Localized Zod v3 schema (`createPublicAuthLoginSchema`) mirrors backend `maxLength=255` limits via `PUBLIC_AUTH_SIGN_IN_FIELD_LIMITS`. `useForm` disables native `shouldFocusError` and invokes `focusFirstInvalidFieldInForm` in `setTimeout(..., 0)` on both client `onInvalid` and mapped server field errors.
 
 ## 8. Error Handling
-Configuration, connection, unexpected-response, and request-rejected failures use safe localized messages. Do not expose raw transport details.
+Structured server error codes (`AUTH.SIGN_IN.{INVALID_CREDENTIALS,ACCOUNT_LOCKED,ACCOUNT_INACTIVE,ROLE_NOT_ASSIGNED,IDEMPOTENCY_CONFLICT,DATABASE_UNAVAILABLE}` plus `RATE_LIMIT.REQUEST.EXCEEDED` and legacy `RATE_LIMIT.TOO_MANY_REQUESTS`) map to safe localized copy using `StatusCodes`. Raw server prose is never rendered.
 
 ## 9. Accessibility
-Retain semantic labels, keyboard operation, visible focus styles, and accessible pending/error announcements from the existing form.
+Semantic `<label>`, `aria-invalid`, `aria-describedby`, `role="alert"`, `role="status"`, `aria-pressed`, `min-h-11` (`44px`) touch targets on interactive controls, keyboard focus rings (`ring-border-focus`), logical CSS properties (`ms-*`, `pe-*`, `end-*`), and motion-safe transitions.
 
 ## 10. Security and Privacy
-No credentials in URL/query parameters, logs, persistent storage, or demo defaults. Idempotency keys contain no credential material.
+No credentials in URLs, logs, `localStorage`, or `sessionStorage`. No demo-fill buttons or prefilled credentials. Strict UUIDv4 `Idempotency-Key` generated per intent, cleared on value change, and rejected before transport if blank or invalid.
 
 ## 11. Loading
-Keep the submit label readable while pending and prevent duplicate submission through the existing mutation state.
+Submit button retains readable label (`LOGIN.submitting`) beside Lucide `Loader2` (`PublicAuthSignInLoader`), disables inputs/role tabs while pending, and displays a `z-30` `PublicAuthSignInBlockerOverlay` during post-login redirect.
 
 ## 12. Empty State
-Not applicable to this form; missing input is handled by schema validation.
+Not applicable to a credential entry form; empty submissions trigger localized Zod validation and focus the first invalid field.
 
 ## 13. Success State
-Existing post-login role redirect behavior is preserved. Actual session/cookie establishment is host-owned and not verified in this ZIP.
+On `success: true`, redirects to the role destination (`PUBLIC_AUTH_ROLE_REDIRECTS`) or forced password reset URL (`PUBLIC_AUTH_FORCE_PASSWORD_RESET_REDIRECTS`) when `mustChangePassword` is `true`, with a 1-second hard navigation fallback.
 
 ## 14. Offline Mock Scenarios
-Module-owned fixtures and handler factories cover accepted, rejected, connection-failure, and invalid-envelope scenarios at a caller-supplied endpoint. The host test harness must explicitly register handlers; no live MSW startup is claimed.
+`mocks/scenarios/public_auth_sign_in.scenarios.ts` and `mocks/handlers/public_auth_sign_in.handlers.ts` expose 12 envelope-symmetric MSW v2 scenarios at `/api/auth/login` (`ACTIVE_RECORDS`, `EMPTY_DATA`, `VALIDATION_400`, `UNAUTHORIZED_401`, `FORBIDDEN_ROLE_403`, `FORBIDDEN_INACTIVE_403`, `CONFLICT_409`, `LOCKED_429`, `RATE_LIMITED_429`, `SERVER_500_ERROR`, `DATABASE_UNAVAILABLE_503`, `NETWORK_TIMEOUT`).
 
 ## 15. API Boundary
-Endpoint path is host-configured. No sibling submodule imports are permitted.
+No sibling imports, barrel files, or custom CSS. All endpoints pass through `requirePublicAuthEndpointPath` and `@/lib/api`.
 
 ## 16. Testing
-`tests/PublicAuthSignInPage.test.tsx` covers required fields, role selection, visibility, safe field errors, pending/retry, and gated demo fill. The host Playwright suite covers direct public URL routing; execution is deferred to the host test runner.
+- `tests/PublicAuthSignInApi.test.ts`: UUIDv4 guard, null-data replay, malformed envelope, field error preservation without raw copy leakage, all backend error codes, and transport rejection.
+- `tests/PublicAuthSignInPage.test.tsx`: EN↔HI `NextIntlClientProvider` render (zero `MISSING_MESSAGE`), no demo-fill, `?registered=1` banner, `maxLength="255"`, empty-submit focus, role selection without prefill, password toggle, server field & root errors, pending lock & retry.
+- Playwright E2E (`public_auth_e2e/PublicAuthRoutes.spec.ts`): `DEFERRED_TO_HOST_RUNTIME` until local backend/frontend servers run.
 
 ## 17. Localization
-English/Hindi fragments are module-owned under `locales/`. The host next-intl provider must merge this module fragment with the other three `AUTH` fragments.
+**ADR-1:** Module-owned `locales/public_auth_en.json` and `locales/public_auth_hi.json` retain root key `AUTH` for host `src/lib/i18n.ts` deep-merge compatibility. Keys include `VALIDATION.emailMax`, `VALIDATION.passwordMax`, and `errors.databaseUnavailable` with 100% EN/HI parity.
 
 ## 18. Responsive Behavior
-Preserve existing responsive semantic Tailwind classes and host token usage.
+Desktop split hero + form (`lg:w-7/12` / `lg:w-5/12`), mobile single-column card with branded header, `overflow-x-clip`, flexible wrapping footer links, and full touch-target sizing. Live 7-viewport visual verification is `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 19. Theme Contract
-See `public_auth_sign_in_theme_contract.md`.
+See `public_auth_sign_in_theme_contract.md`. Legacy `PublicAuthSignInStyles.css` was deleted.
 
 ## 20. Standalone Run, Mock & Test Harness
-- **Primary Route Path:** `/auth/login` (maps to `/public_auth/auth_sign_in`)
-- **Unit / Component Test Suite:** `npx vitest run src/app/public_auth/auth_sign_in`
-- **Playwright E2E Suite:** `public_auth_e2e/PublicAuthRoutes.spec.ts`
-- **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthSignInHarness.tsx`
-- **Mock Scenario Toggles:** `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401` in `mocks/scenarios/public_auth_sign_in.scenarios.ts` and `mocks/handlers/public_auth_sign_in.handlers.ts`.
+- **Primary Route:** `/auth/login` → `/public_auth/auth_sign_in`
+- **Unit / Component Tests:** `npx vitest run src/app/public_auth/auth_sign_in`
+- **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthSignInHarness.tsx` (includes `QueryClientProvider`, `NextIntlClientProvider` EN/HI switcher, and all 12 MSW scenarios)
+- **Playwright E2E:** `public_auth_e2e/PublicAuthRoutes.spec.ts` (`DEFERRED_TO_HOST_RUNTIME`)
 
 ## 21. Module Portability & Host Integration Guide
-1. Copy `auth_sign_in/` into target `public_auth/` domain container.
-2. Register `/auth/login` rewrite or route mapping in host `next.config.mjs`.
-3. Verify host satisfies `contracts/host-stubs.d.ts` (`@/lib/api`, `@/lib/logger`, `@/infrastructure/msw/browser`).
-4. Verify standalone via MSW harness or connect to `POST /api/v1/auth/login`.
+1. Copy `auth_sign_in/` under `src/app/public_auth/`.
+2. Ensure `next.config.mjs` rewrites `/auth/login` → `/public_auth/auth_sign_in` and `/api/auth/:path*` → `${backendUrl}/auth/:path*`.
+3. Provide host implementations matching `contracts/host-stubs.d.ts` (`@/lib/api`, `@/lib/auth`, `@/lib/env`, `@/lib/formValidationFocus`, `@/lib/logger`, `@/infrastructure/msw/browser`).
+4. Merge `locales/public_auth_{en,hi}.json` into `next-intl` under root key `AUTH`.
 
-## 22. Deliverables & Version History (8/8 Portability Score)
-- [x] 1. ZIP Self-Sufficiency
-- [x] 2. Zero Cross-Module Business Imports
-- [x] 3. Mock Parity & Scenario Completeness (5 scenarios)
-- [x] 4. Standalone Harness / Bootstrap
-- [x] 5. Token & Theme Contract Documented
-- [x] 6. Loading / Error / Validation States Verified
-- [x] 7. Mutation Safety (`Idempotency-Key` per intent)
-- [x] 8. Responsive Breakpoints & A11y Preserved
+## 22. Deliverables & Version History
+- [x] Self-contained submodule with zero sibling/cross-role business imports
+- [x] Strict Rule 11 URL config (`PUBLIC_AUTH_SIGN_IN_ROUTES` + `PUBLIC_AUTH_SIGN_IN_API`)
+- [x] 12 envelope-symmetric MSW v2 scenarios + EN/HI standalone harness
+- [x] Zero custom `.css`, zero raw hex/emojis, Lucide `size={18}` standardized icons
+- [x] Strict UUIDv4 `Idempotency-Key` + `StatusCodes` + `z.discriminatedUnion`
+- [ ] Live browser Playwright E2E, 7-viewport visual screenshots, and `next build` bundle metrics (`DEFERRED_TO_HOST_RUNTIME`)
 
 | Version | Date | Author / Agent | Changes |
 |---|---|---|---|
-| v1.1.0 | 2026-12-07 | AI Architect | Removed client token/cookie forging, aligned `ApiResponse<T>`, added MSW scenarios/handlers and standalone harness |
-
-## 20. Standalone Run/Mock Harness
-`tests/harness/bootstrap.ts` documents the host expectations. This module requires Next.js App Router, React, TanStack Query v5, React Hook Form v7, Zod v3, next-intl, and host `@/lib/api`.
-
-## 21. Portability Guide
-Copy this folder under `src/app/frontend_public/public_auth/`; the host must provide the standard `@/* -> src/*` alias, API transport, locale provider, global semantic tokens, and endpoint environment variable.
-
-## 22. Evidence and Unresolved Contracts
-Source-derived: form fields, validation, endpoint environment variable, and role redirects. `CONTRACT_MISSING`: server session contract and exact production response semantics.
+| v1.1.0 | 2026-12-07 | AI Architect | Removed client token/cookie forging, added MSW scenarios/handlers and standalone harness |
+| v1.2.0 | 2026-12-19 | Antigravity Audit | Deleted `PublicAuthSignInStyles.css`, migrated to semantic tokens & Lucide icons, aligned DTO `maxLength=255`, fixed `RATE_LIMIT.REQUEST.EXCEEDED` & `DATABASE_UNAVAILABLE` mapping, added `ErrorBoundary`, `BlockerOverlay`, strict UUIDv4 check, invalid-submit focus, EN/HI tests, and 12 MSW scenarios |

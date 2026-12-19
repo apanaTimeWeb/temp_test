@@ -1,3 +1,4 @@
+// DATA FLOW: PublicAuthSignInPage -> usePublicAuthLoginMutation -> loginPublicAuth -> persistAuthSession + queryClient.clear()
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -6,6 +7,7 @@ import {
   getPublicAuthApiErrorMessage,
   loginPublicAuth,
   PublicAuthApiError,
+  type PublicAuthApiErrorMessages,
 } from '@/app/public_auth/auth_sign_in/api/PublicAuthSignInApi';
 import type { PublicAuthLoginRequest } from '@/app/public_auth/auth_sign_in/types/PublicAuthSignInApiTypes';
 
@@ -22,7 +24,7 @@ export function usePublicAuthLoginMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ['auth', 'login'],
+    mutationKey: ['public-auth-sign-in', 'login'],
     mutationFn: async ({ payload, idempotencyKey }: PublicAuthLoginMutationVariables) => {
       const loginEnvelope = await loginPublicAuth(payload, idempotencyKey);
       if (loginEnvelope?.data && typeof loginEnvelope.data === 'object') {
@@ -35,24 +37,12 @@ export function usePublicAuthLoginMutation() {
   });
 }
 
+/** Extract sanitized field-level validation entries from a typed sign-in API error. */
 export function extractPublicAuthLoginValidationErrors(error: unknown) {
   return error instanceof PublicAuthApiError ? error.validationErrors : [];
 }
 
-export function resolvePublicAuthLoginErrorMessage(
-  error: unknown,
-  labels: {
-    configuration: string;
-    connection: string;
-    requestFailed: string;
-    unexpected: string;
-    invalidCredentials?: string;
-    accountLocked?: string;
-    accountInactive?: string;
-    roleNotAssigned?: string;
-    idempotencyConflict?: string;
-    rateLimited?: string;
-  },
-) {
+/** Resolve a localized, user-safe error string without surfacing raw server prose. */
+export function resolvePublicAuthLoginErrorMessage(error: unknown, labels: PublicAuthApiErrorMessages) {
   return getPublicAuthApiErrorMessage(error, labels);
 }

@@ -20,7 +20,9 @@ vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/s
 
 function makeWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: PropsWithChildren) => createElement(QueryClientProvider, { client }, children);
+  return function LibrariesOverviewWrapper({ children }: PropsWithChildren) {
+    return createElement(QueryClientProvider, { client }, children);
+  };
 }
 
 describe('useSuperadminLibrariesOverview', () => {

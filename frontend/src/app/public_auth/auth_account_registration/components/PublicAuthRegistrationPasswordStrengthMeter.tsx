@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Renders a localized, accessible password-strength hint without enforcing server policy.
 'use client';
 
 import { useTranslations } from 'next-intl';
@@ -17,7 +18,7 @@ function calculatePublicAuthPasswordStrength(password: string): PublicAuthPasswo
 /**
  * Renders a localized, accessible password-complexity hint without enforcing server policy.
  * Dependencies: the `AUTH` locale namespace and the current password string from the owning form.
- * Edge cases: an empty password renders nothing; complexity is a display hint only and cannot confirm that a password will be accepted by the server.
+ * Edge cases: an empty password renders nothing; complexity is a display hint only and cannot confirm server acceptance.
  */
 export default function PublicAuthRegistrationPasswordStrengthMeter({ password }: { password: string }) {
   const t = useTranslations('AUTH');
@@ -31,7 +32,13 @@ export default function PublicAuthRegistrationPasswordStrengthMeter({ password }
     t('PASSWORD.strength.good'),
     t('PASSWORD.strength.strong'),
   ];
-  const labelClasses = ['text-danger', 'text-danger', 'text-warning', 'text-info', 'text-success'];
+  const labelClasses = [
+    'text-danger-text',
+    'text-danger-text',
+    'text-warning-text',
+    'text-info-text',
+    'text-success-text',
+  ];
   const segmentClasses = ['', 'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
 
   return (
@@ -54,7 +61,11 @@ export default function PublicAuthRegistrationPasswordStrengthMeter({ password }
           />
         ))}
       </div>
-      <p className={`text-xs font-semibold ${labelClasses[score]}`} aria-live="polite" data-testid="auth-password-strength-description">
+      <p
+        className={`text-xs font-semibold ${labelClasses[score]}`}
+        aria-live="polite"
+        data-testid="auth-password-strength-description"
+      >
         {t('PASSWORD.strength.prefix')} {strengthLabels[score]}
       </p>
     </div>

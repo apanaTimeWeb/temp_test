@@ -1,24 +1,25 @@
-// RESPONSIBILITY: Renders the account registration page shell, validation wiring, and unsaved-changes guard.
+// RESPONSIBILITY: Renders the account registration page shell, RHF + Zod validation wiring, invalid-field focus, and unsaved-changes guard.
 'use client';
 
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, type SubmitErrorHandler } from 'react-hook-form';
+import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
 import {
   extractPublicAuthRegistrationValidationErrors,
   resolvePublicAuthRegistrationErrorMessage,
   usePublicAuthRegistrationMutation,
 } from '@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationMutation';
-import { PUBLIC_AUTH_REGISTRATION_URLS } from '@/app/public_auth/auth_account_registration/config/public_auth_registration_url_config';
-import PublicAuthRegistrationForm from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationForm';
-import PublicAuthRegistrationHeader, {
-  PublicAuthRegistrationBrandBanner,
-} from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationHeader';
-import '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationStyles.css';
 import { usePublicAuthRegistrationIdempotencyKey } from '@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationIdempotencyKey';
+import { usePublicAuthRegistrationUnsavedGuard } from '@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationUnsavedGuard';
+import { PUBLIC_AUTH_REGISTRATION_ROUTES } from '@/app/public_auth/auth_account_registration/config/public_auth_registration_url_config';
+import PublicAuthRegistrationBrandBanner from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationBrandBanner';
+import PublicAuthRegistrationErrorBoundary from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationErrorBoundary';
+import PublicAuthRegistrationForm from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationForm';
+import PublicAuthRegistrationHeader from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationHeader';
 import {
   createPublicAuthRegistrationSchema,
   type PublicAuthRegistrationFormData,
@@ -29,26 +30,32 @@ import type { PublicAuthRegistrationRequest } from '@/app/public_auth/auth_accou
 export default function PublicAuthRegistrationPage() {
   const t = useTranslations('AUTH');
   const router = useRouter();
-  const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const { getKey, clearKey } = usePublicAuthRegistrationIdempotencyKey();
   const signupMutation = usePublicAuthRegistrationMutation();
+
   const validationSchema = useMemo(
     () =>
       createPublicAuthRegistrationSchema({
         ownerNameMin: t('VALIDATION.ownerNameMin'),
+        ownerNameMax: t('VALIDATION.ownerNameMax'),
         libraryNameRequired: t('VALIDATION.libraryNameRequired'),
+        libraryNameMax: t('VALIDATION.libraryNameMax'),
         emailRequired: t('VALIDATION.emailRequired'),
         emailInvalid: t('VALIDATION.emailInvalid'),
+        emailMax: t('VALIDATION.emailMax'),
         phoneRequired: t('VALIDATION.phoneRequired'),
         phoneInvalid: t('VALIDATION.phoneInvalid'),
         passwordMin: t('VALIDATION.passwordMin'),
+        passwordMax: t('VALIDATION.passwordMax'),
         passwordUppercase: t('VALIDATION.passwordUppercase'),
         passwordNumber: t('VALIDATION.passwordNumber'),
         confirmPasswordRequired: t('VALIDATION.confirmPasswordRequired'),
         passwordMismatch: t('VALIDATION.passwordMismatch'),
       }),
-    [t]
+    [t],
   );
+
   const {
     register,
     handleSubmit,
@@ -57,36 +64,41 @@ export default function PublicAuthRegistrationPage() {
     formState: { errors, isDirty, isSubmitting },
   } = useForm<PublicAuthRegistrationFormData>({
     resolver: zodResolver(validationSchema),
-    defaultValues: { ownerName: '', libraryName: '', email: '', phone: '', password: '', confirmPassword: '' },
+    defaultValues: {
+      ownerName: '',
+      libraryName: '',
+      email: '',
+      phone: '',
+      password: '',
+      confirmPassword: '',
+    },
   });
 
+  // Clear the idempotency key whenever form values change so new intents generate a fresh UUIDv4.
   useEffect(() => {
     const subscription = watch(() => clearKey());
     return () => subscription.unsubscribe();
   }, [watch, clearKey]);
 
-  // Prevent accidental browser-tab loss while the registration form has unsaved edits (Rule 46 / Rule 79).
-  useEffect(() => {
-    if (!isDirty || typeof window === 'undefined') return;
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty]);
+  const { confirmLeaveOpen, cancelButtonRef, handleLeaveClick, closeLeaveDialog } =
+    usePublicAuthRegistrationUnsavedGuard(isDirty);
 
   const password = watch('password');
   const confirmPassword = watch('confirmPassword');
   const isBusy = signupMutation.isPending || isSubmitting;
 
-  const handleLeaveClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!isDirty) return;
-    event.preventDefault();
-    setConfirmLeaveOpen(true);
+  const handleInvalid: SubmitErrorHandler<PublicAuthRegistrationFormData> = () => {
+    // Scroll to and focus the topmost invalid control after RHF marks aria-invalid attributes.
+    queueMicrotask(() => {
+      focusFirstInvalidFieldInForm(formRef.current);
+    });
   };
 
-  const onSubmit = async (values: PublicAuthRegistrationFormData) => {
+  const handleConfirmLeave = () => {
+    router.push(PUBLIC_AUTH_REGISTRATION_ROUTES.login);
+  };
+
+  const handleRegistrationSubmit = async (values: PublicAuthRegistrationFormData) => {
     const payload: PublicAuthRegistrationRequest = {
       ownerName: values.ownerName,
       libraryName: values.libraryName,
@@ -97,7 +109,7 @@ export default function PublicAuthRegistrationPage() {
     try {
       await signupMutation.mutateAsync({ payload, idempotencyKey: await getKey() });
       clearKey();
-      router.replace(PUBLIC_AUTH_REGISTRATION_URLS.POST_SUCCESS);
+      router.replace(PUBLIC_AUTH_REGISTRATION_ROUTES.postSuccess);
     } catch (error) {
       const fieldMap: Record<string, keyof PublicAuthRegistrationFormData> = {
         ownerName: 'ownerName',
@@ -108,13 +120,20 @@ export default function PublicAuthRegistrationPage() {
       };
       const validationErrors = extractPublicAuthRegistrationValidationErrors(error);
       let hasUnknownField = false;
+      let hasMappedField = false;
       for (const validationError of validationErrors) {
         const field = fieldMap[validationError.field];
         if (field) {
+          hasMappedField = true;
           setError(field, { type: 'server', message: t('errors.requestFailed') });
         } else {
           hasUnknownField = true;
         }
+      }
+      if (hasMappedField) {
+        queueMicrotask(() => {
+          focusFirstInvalidFieldInForm(formRef.current);
+        });
       }
       if (validationErrors.length === 0 || hasUnknownField) {
         setError('root.server', {
@@ -127,6 +146,7 @@ export default function PublicAuthRegistrationPage() {
             emailAlreadyRegistered: t('errors.emailAlreadyRegistered'),
             phoneAlreadyRegistered: t('errors.phoneAlreadyRegistered'),
             idempotencyConflict: t('errors.idempotencyConflict'),
+            databaseUnavailable: t('errors.databaseUnavailable'),
             rateLimited: t('errors.rateLimited'),
           }),
         });
@@ -135,39 +155,43 @@ export default function PublicAuthRegistrationPage() {
   };
 
   return (
-    <main className="reg-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-text-primary overflow-hidden">
-      <div className="absolute inset-0 reg-dot-grid opacity-50" />
-      <div className="reg-aurora-orb-1" />
-      <div className="reg-aurora-orb-2" />
+    <main className="relative flex min-h-screen items-center justify-center overflow-x-clip bg-page p-4 text-text-primary sm:p-8">
+      <div className="my-8 w-full max-w-2xl space-y-6">
+        <PublicAuthRegistrationBrandBanner brandName={t('BRAND')} tagline={t('BRAND_TAGLINE')} />
 
-      <div className="w-full max-w-2xl relative z-10 space-y-6 my-8">
-        <PublicAuthRegistrationBrandBanner tagline={t('BRAND_TAGLINE')} />
+        <section
+          className="rounded-3xl border border-border bg-card p-6 shadow-dialog sm:p-10"
+          aria-labelledby="auth-signup-title"
+        >
+          <PublicAuthRegistrationHeader title={t('SIGNUP.title')} description={t('SIGNUP.description')} />
 
-        <section className="reg-glass-card rounded-3xl p-6 sm:p-10" aria-labelledby="auth-signup-title">
-          <PublicAuthRegistrationHeader
-            title={t('SIGNUP.title')}
-            description={t('SIGNUP.description')}
-          />
+          <PublicAuthRegistrationErrorBoundary
+            title={t('errors.boundary.title')}
+            description={t('errors.boundary.description')}
+            retryLabel={t('errors.boundary.retry')}
+          >
+            <PublicAuthRegistrationForm
+              t={t}
+              formRef={formRef}
+              isBusy={isBusy}
+              password={password}
+              confirmPassword={confirmPassword}
+              register={register}
+              errors={errors}
+              handleSubmit={handleSubmit}
+              onSubmit={handleRegistrationSubmit}
+              onInvalid={handleInvalid}
+            />
+          </PublicAuthRegistrationErrorBoundary>
 
-          <PublicAuthRegistrationForm
-            t={t}
-            isBusy={isBusy}
-            password={password}
-            confirmPassword={confirmPassword}
-            register={register}
-            errors={errors}
-            handleSubmit={handleSubmit}
-            onSubmit={onSubmit}
-          />
-
-          <div className="mt-8 pt-6 border-t border-border text-center">
-            <p className="text-xs sm:text-sm text-secondary">
+          <div className="mt-8 border-t border-border pt-6 text-center">
+            <p className="text-xs text-text-secondary sm:text-sm">
               {t('SIGNUP.alreadyAccount')}{' '}
               <Link
                 data-testid="auth-signup-back-to-login-link"
-                href={PUBLIC_AUTH_REGISTRATION_URLS.LOGIN}
+                href={PUBLIC_AUTH_REGISTRATION_ROUTES.login}
                 onClick={handleLeaveClick}
-                className="font-bold text-primary-text hover:opacity-80 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"
+                className="rounded font-bold text-primary-text hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors motion-safe:duration-fast"
               >
                 {t('SIGNUP.login')}
               </Link>
@@ -176,24 +200,26 @@ export default function PublicAuthRegistrationPage() {
               <div
                 role="alertdialog"
                 aria-modal="true"
+                aria-labelledby="auth-signup-leave-title"
                 data-testid="auth-signup-leave-dialog"
-                className="mt-4 rounded-2xl border border-warning bg-warning-bg p-4 text-left text-xs sm:text-sm text-text-primary space-y-3"
+                className="mt-4 space-y-3 rounded-2xl border border-warning bg-warning-bg p-4 text-start text-xs text-text-primary shadow-popover sm:text-sm"
               >
-                <p>{t('SIGNUP.leaveConfirm')}</p>
-                <div className="flex justify-end gap-2">
+                <p id="auth-signup-leave-title">{t('SIGNUP.leaveConfirm')}</p>
+                <div className="flex flex-col-reverse justify-end gap-2 sm:flex-row">
                   <button
+                    ref={cancelButtonRef}
                     type="button"
                     data-testid="auth-signup-leave-cancel"
-                    onClick={() => setConfirmLeaveOpen(false)}
-                    className="min-h-9 rounded-lg border border-border bg-card px-3 py-1.5 font-semibold text-text-primary hover:opacity-90"
+                    onClick={closeLeaveDialog}
+                    className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors motion-safe:duration-fast"
                   >
                     {t('COMMON.cancel')}
                   </button>
                   <button
                     type="button"
                     data-testid="auth-signup-leave-confirm"
-                    onClick={() => router.push(PUBLIC_AUTH_REGISTRATION_URLS.LOGIN)}
-                    className="min-h-9 rounded-lg bg-primary px-3 py-1.5 font-bold text-on-primary hover:opacity-90"
+                    onClick={handleConfirmLeave}
+                    className="min-h-11 rounded-lg bg-primary px-4 py-2 font-bold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors motion-safe:duration-fast"
                   >
                     {t('COMMON.confirm')}
                   </button>
