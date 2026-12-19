@@ -1,13 +1,26 @@
 export interface AdminStaffAttendanceQueryScope {
+  role?: string | null;
   libraryId?: string | null;
   branchId?: string | null;
+  userId?: string | null;
   attendanceDate?: string | null;
+}
+
+export function buildStaffAttendanceScopeKey(scope?: AdminStaffAttendanceQueryScope): string {
+  return [
+    scope?.role ?? 'admin',
+    scope?.libraryId ?? '',
+    scope?.branchId ?? 'all',
+    scope?.userId ?? '',
+  ].join('|');
 }
 
 function normalizeScope(scope?: AdminStaffAttendanceQueryScope) {
   return {
+    role: scope?.role ?? 'admin',
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? 'all',
+    userId: scope?.userId ?? null,
     attendanceDate: scope?.attendanceDate ?? null,
   };
 }

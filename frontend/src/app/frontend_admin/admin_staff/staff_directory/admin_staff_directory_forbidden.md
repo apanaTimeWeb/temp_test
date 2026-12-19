@@ -1,16 +1,17 @@
-# admin_staff_access_staff_directory — Forbidden Patterns
+# admin_staff_directory — Forbidden Patterns
 
 ## Allowed dependency boundary
-- This submodule may import its own local files, the parent domain URL config, approved shared UI primitives, and documented host contracts.
+- This submodule may import its own local files, canonical `@/lib/api` / `@/lib/apiSchema` / `@/lib/display_value` / `@/lib/errorMonitoring`, approved UI primitives (`AdminErrorBoundary`, `AdminTablePagination`, `Dialog*`, `SearchableCombobox`), `useAdminApplicationInfrastructureUrlQueryState`, `AdminBranchProvider`, and documented host contracts.
 - Sibling submodules must not be imported or runtime-coupled.
 
 ## Prohibitions
-- Do not reintroduce unstyled legacy presentation hooks `ad-page-animate`. Use semantic Tailwind utility classes and the global token contract; the feature-style checker rejects those hooks.
-- Do not import business code from sibling submodules; duplicate small shared logic locally under the strict WET rule.
-- Do not add or guess API endpoints, DTO fields, permission names, amount units, or pagination envelopes.
-- Do not store server response data as the primary source in a Zustand/UI store.
-- Do not hardcode visible UI text; use the existing `next-intl` namespace and locale keys.
-- Do not bypass the domain URL config or hardcode a new public route.
-- Do not log tokens, credentials, secrets, or unnecessary PII.
-- Do not remove keyboard, focus, reduced-motion, or semantic accessibility behavior.
-- **V43 / RBG 31–35 — Forbidden regression:** Do not remove or weaken the module-local `useAdminStaffDirectoryUnsavedChangesGuard` hook, its co-located test, the localized discard/keep-editing copy, or the confirmation flow. A `beforeunload` listener by itself is not sufficient to protect in-app same-origin navigation. Preserve draft reset only after explicitly confirmed discard.
+- Do not import business code from sibling submodules.
+- Do not remove `STAFF_DIRECTORY_NOTICE` from `page.tsx` or `ADMIN_STAFF_DIRECTORY_CANONICAL_ROUTE` used by parent `admin_staff/page.tsx`.
+- Do not invent endpoints outside `admin-staff-directory-{query,command}.controller.ts`.
+- Do not omit `role`, `libraryId`, `branchId`, or `userId` from query keys or re-enable unconditional `keepPreviousData`.
+- Do not expose raw backend/internal/stack error messages in UI; always route errors through `resolveAdminStaffDirectoryErrorMessage`.
+- Do not export unescaped CSV/Excel cells without formula-injection neutralization (`escapeStaffCsvCell` / `escapeStaffExcelCell`).
+- Do not expose unmasked staff email/phone in collection tables or bypass `noopener,noreferrer` / `opener = null` on print windows.
+- Do not use invalid Tailwind v4 `@theme` aliases (`focus-visible:ring-primary`, `focus:ring-primary`, `text-primary`, `text-micro`, `text-body`, `text-section-title`).
+- Do not remove `isPending` double-submit guards, per-intent `Idempotency-Key` retention, or `useAdminStaffDirectoryUnsavedChangesGuard`.
+- Do not use wildcard ambient stubs in `contracts/host-stubs.d.ts`.

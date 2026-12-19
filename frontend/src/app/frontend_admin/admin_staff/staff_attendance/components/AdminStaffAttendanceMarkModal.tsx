@@ -79,7 +79,7 @@ export function AdminStaffAttendanceMarkModal({
             <select
               value={newStatus}
               onChange={(e) => setNewStatus(e.target.value as AttendanceStatus)}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <option value="PRESENT">{t('STATUS_PRESENT')}</option>
               <option value="LATE">{t('STATUS_LATE')}</option>
@@ -98,7 +98,7 @@ export function AdminStaffAttendanceMarkModal({
                 value={clockIn}
                 onChange={(e) => setClockIn(e.target.value)}
                 placeholder="07:00 AM"
-                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </div>
             <div className="space-y-1.5">
@@ -110,7 +110,7 @@ export function AdminStaffAttendanceMarkModal({
                 value={clockOut}
                 onChange={(e) => setClockOut(e.target.value)}
                 placeholder="03:00 PM"
-                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </div>
           </div>
@@ -125,7 +125,7 @@ export function AdminStaffAttendanceMarkModal({
               onChange={(e) => setReason(e.target.value)}
               placeholder={t('FIELD_REASON_PLACEHOLDER')}
               required
-              className="w-full rounded-md border border-border bg-input p-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full rounded-md border border-border bg-input p-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </div>
 
@@ -200,7 +200,7 @@ export function AdminStaffAttendanceInspectModal({
           </div>
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_STATUS')}</span>
-            <span className="font-semibold text-primary">{record.status}</span>
+            <span className="font-semibold text-primary-text">{record.status}</span>
           </div>
           {record.notes && (
             <div className="rounded-md border border-border bg-surface p-2.5 text-xs text-text-secondary">

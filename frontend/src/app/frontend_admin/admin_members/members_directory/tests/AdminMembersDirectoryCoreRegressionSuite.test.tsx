@@ -2,7 +2,8 @@ import Suite0_AdminMembersDirectoryMemberForm from "@/app/frontend_admin/admin_m
 import Suite0_AdminMembersMemberTable from "@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberTable";
 import Suite0_AdminMembersDirectorySecondaryViews from "@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectorySecondaryViews";
 import Suite1_AdminMembersDirectoryView,{ AdminMembersDirectoryDataToolsView as Suite1_AdminMembersDirectoryDataToolsView } from "@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryView";
-import { ADMIN_MEMBERS_API_LIST as Suite0_ADMIN_MEMBERS_API_LIST,ADMIN_MEMBERS_DETAIL_NAVIGATION as Suite0_ADMIN_MEMBERS_DETAIL_NAVIGATION,ADMIN_MEMBERS_DIRECTORY_CANONICAL_ROUTE as Suite0_ADMIN_MEMBERS_DIRECTORY_CANONICAL_ROUTE,ADMIN_MEMBERS_DIRECTORY_NAVIGATION as Suite0_ADMIN_MEMBERS_DIRECTORY_NAVIGATION,ADMIN_MEMBERS_DIRECTORY_SUPPORTED_VIEWS as Suite0_ADMIN_MEMBERS_DIRECTORY_SUPPORTED_VIEWS,ADMIN_MEMBERS_URLS as Suite0_ADMIN_MEMBERS_URLS,MODULE_URLS as Suite0_MODULE_URLS,resolveAdminMembersDirectoryView as suite0_resolveAdminMembersDirectoryView,ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS as Suite2_ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS,ADMIN_MEMBERS_STATUS_VALUES as Suite2_ADMIN_MEMBERS_STATUS_VALUES } from "@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config";
+import { ADMIN_MEMBERS_DIRECTORY_API as Suite0_ADMIN_MEMBERS_DIRECTORY_API, ADMIN_MEMBERS_DIRECTORY_ROUTES as Suite0_ADMIN_MEMBERS_DIRECTORY_ROUTES } from "@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config";
+import { ADMIN_MEMBERS_DETAIL_NAVIGATION as Suite0_ADMIN_MEMBERS_DETAIL_NAVIGATION, ADMIN_MEMBERS_DIRECTORY_NAVIGATION as Suite0_ADMIN_MEMBERS_DIRECTORY_NAVIGATION, ADMIN_MEMBERS_DIRECTORY_SUPPORTED_VIEWS as Suite0_ADMIN_MEMBERS_DIRECTORY_SUPPORTED_VIEWS, resolveAdminMembersDirectoryView as suite0_resolveAdminMembersDirectoryView, ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS as Suite2_ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS, ADMIN_MEMBERS_STATUS_VALUES as Suite2_ADMIN_MEMBERS_STATUS_VALUES } from "@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants";
 import { default as suite0_useAdminMembersDirectoryMain,default as suite1_useAdminMembersDirectoryMain } from "@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryMain";
 import suite3_useUnsavedChangesGuard from "@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryUnsavedChangesGuard";
 import { default as suite0_adminMembersEn,default as suite1_adminMembersEn } from "@/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json";
@@ -147,7 +148,7 @@ describe("Consolidated from AdminMembersDirectoryCoreRegressionSuite.test.tsx", 
             suite0_describe('Members API contract boundary', () => {
                 suite0_it('fails closed with an explicit 501 instead of inventing a successful DTO', async () => {
                     suite0_mswTestServer.use(...Suite0_ADMIN_MEMBERS_MSW_HANDLERS);
-                    const response = await fetch(new URL(Suite0_ADMIN_MEMBERS_URLS.LIST, 'http://localhost'));
+                    const response = await fetch(new URL(Suite0_ADMIN_MEMBERS_DIRECTORY_API.LIST, 'http://localhost'));
                     suite0_expect(response.status).toBe(501);
                     await suite0_expect(response.json()).resolves.toMatchObject({
                         code: 'API_CONTRACT_UNAVAILABLE',
@@ -169,10 +170,9 @@ describe("Consolidated from AdminMembersDirectoryCoreRegressionSuite.test.tsx", 
                     suite0_expect(Suite0_ADMIN_MEMBERS_DETAIL_NAVIGATION.map((item) => item.id)).toContain('renewalHistory');
                 });
                 suite0_it('keeps the canonical UI route separate from the source-backed API route', () => {
-                    suite0_expect(Suite0_ADMIN_MEMBERS_DIRECTORY_CANONICAL_ROUTE).toBe('/admin/admin_members/members_directory');
-                    suite0_expect(Suite0_MODULE_URLS.ROOT).toBe(Suite0_ADMIN_MEMBERS_DIRECTORY_CANONICAL_ROUTE);
-                    suite0_expect(Suite0_ADMIN_MEMBERS_API_LIST).toBe('/api/v1/admin/members');
-                    suite0_expect(Suite0_MODULE_URLS.ROOT).not.toBe(Suite0_ADMIN_MEMBERS_API_LIST);
+                    suite0_expect(Suite0_ADMIN_MEMBERS_DIRECTORY_ROUTES.ROOT).toBe('/admin/admin_members/members_directory');
+                    suite0_expect(Suite0_ADMIN_MEMBERS_DIRECTORY_API.LIST).toBe('/api/v1/admin/members');
+                    suite0_expect(Suite0_ADMIN_MEMBERS_DIRECTORY_ROUTES.ROOT).not.toBe(Suite0_ADMIN_MEMBERS_DIRECTORY_API.LIST);
                 });
             });
             suite0_it('preserves the legacy plans query as a link to the canonical membership-plans owner', () => {

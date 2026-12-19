@@ -181,6 +181,17 @@
     "UNSAVED_CHANGES_DESCRIPTION": "Your enquiry draft will be lost if you discard it.",
     "KEEP_EDITING": "Keep editing",
     "DISCARD_CHANGES": "Discard draft",
-    "LEAD_SAVE_FAILED": "The enquiry could not be saved. Your draft is still available; review it and try again."
+    "LEAD_SAVE_FAILED": "The enquiry could not be saved. Your draft is still available; review it and try again.",
+    "LOADING_ENQUIRIES": "Loading enquiries",
+    "NOT_FOUND_TITLE": "Enquiry view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested enquiry view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_ENQUIRIES": "Back to enquiries",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load enquiries. Please try again.",
+    "STATUS_UPDATED_TOAST": "Lifecycle stage updated to {status}.",
+    "STATUS_UPDATE_FAILED": "Failed to update enquiry status. Please try again.",
+    "FOLLOWUP_ADDED_TOAST": "Follow-up note recorded.",
+    "FOLLOWUP_ADD_FAILED": "Failed to add follow-up note. Please try again."
   }
 }

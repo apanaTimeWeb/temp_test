@@ -22,14 +22,14 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
       {rows.length === 0 ? (
         <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center py-12">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text" aria-hidden="true">🪑</div>
-          <p className="text-section-title font-semibold text-text-primary">{emptyMessage}</p>
+          <p className="text-base font-semibold text-text-primary">{emptyMessage}</p>
         </div>
       ) : (
         <>
           <div className="space-y-3 md:hidden" aria-label={t('MOBILE_CARD_LIST_ARIA')}>
             {rows.map((row) => (
               <article
-                key={`${row.seatNo}-${row.shift}-${row.floor}`}
+                key={`${row.branch ?? 'all'}-${row.seatNo}-${row.shift}-${row.floor}`}
                 className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">

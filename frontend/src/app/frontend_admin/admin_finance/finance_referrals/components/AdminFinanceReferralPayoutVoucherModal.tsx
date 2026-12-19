@@ -63,7 +63,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
                   Official Payout Voucher
                 </span>
@@ -91,12 +91,12 @@ export function AdminFinanceReferralPayoutVoucherModal({
           <div className="rounded-xl border border-success bg-success-bg p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <span className="text-micro text-text-secondary uppercase tracking-wider block">Student Beneficiary</span>
+                <span className="text-xs text-text-secondary uppercase tracking-wider block">Student Beneficiary</span>
                 <h3 className="text-base font-bold text-text-primary">{voucher.studentName}</h3>
                 <span className="text-xs font-mono text-text-secondary">{voucher.smartId}</span>
               </div>
               <div className="text-right">
-                <span className="text-micro text-text-secondary uppercase tracking-wider block">Disbursed Amount</span>
+                <span className="text-xs text-text-secondary uppercase tracking-wider block">Disbursed Amount</span>
                 <span className="text-xl font-extrabold text-success-text font-mono">{formatAdminFinanceReferralsInr(amountRupees, 0, ccy)}</span>
               </div>
             </div>
@@ -121,7 +121,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
               {voucher.utrReference && (
                 <div>
                   <span className="text-text-secondary block">Transaction UTR</span>
-                  <span className="font-mono font-bold text-primary">{voucher.utrReference}</span>
+                  <span className="font-mono font-bold text-primary-text">{voucher.utrReference}</span>
                 </div>
               )}
             </div>

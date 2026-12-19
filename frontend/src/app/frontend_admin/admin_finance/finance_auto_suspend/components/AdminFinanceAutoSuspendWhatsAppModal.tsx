@@ -144,7 +144,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               <MessageCircle size={13} aria-hidden="true" />
               <span>Message Template</span>
             </label>
-            <span className="text-micro text-text-secondary">Editable preview</span>
+            <span className="text-xs text-text-secondary">Editable preview</span>
           </div>
           <textarea
             maxLength={1000}
@@ -152,7 +152,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
             rows={7}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full p-3 text-xs font-sans leading-relaxed rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+            className="w-full p-3 text-xs font-sans leading-relaxed rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus resize-none"
           />
         </div>
 

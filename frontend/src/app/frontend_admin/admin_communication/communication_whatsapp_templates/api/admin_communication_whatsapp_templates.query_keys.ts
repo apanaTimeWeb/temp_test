@@ -1,4 +1,5 @@
 export interface QueryTenantScope {
+  role?: string | null;
   libraryId?: string | null;
   branchId?: string | null;
   userId?: string | null;
@@ -9,6 +10,10 @@ export interface AdminCommunicationWhatsappTemplatesFilters {
   search?: string;
 }
 
+export function buildWhatsappTemplatesScopeKey(scope: QueryTenantScope): string {
+  return [scope.role ?? 'admin', scope.libraryId ?? '', scope.branchId ?? '', scope.userId ?? ''].join('|');
+}
+
 export const adminCommunicationWhatsappTemplatesQueryKeys = {
   all: (scope: QueryTenantScope) =>
     [
@@ -16,6 +21,7 @@ export const adminCommunicationWhatsappTemplatesQueryKeys = {
       'communication',
       'whatsapp-templates',
       {
+        role: scope.role ?? 'admin',
         libraryId: scope.libraryId ?? null,
         branchId: scope.branchId ?? null,
         userId: scope.userId ?? null,

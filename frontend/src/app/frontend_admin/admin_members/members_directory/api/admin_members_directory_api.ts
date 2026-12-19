@@ -1,5 +1,5 @@
-import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
-import { ADMIN_MEMBERS_API_LIST } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_DIRECTORY_API } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants';
 import type { AdminMembersDocumentItem, AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { apiFetch } from '@/lib/api';
 import { ApiResponseError } from '@/lib/apiSchema';
@@ -84,9 +84,13 @@ export async function fetchAdminMembersDirectory(
   }
   const query = params.toString();
   const qs = query.length > 0 ? `?${query}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_API_LIST}${qs}`, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_DIRECTORY_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to load members directory');
+    throw new ApiResponseError(res.message, {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+    });
   }
   return extractArray(res.data).map(mapDirectoryDomainToMember);
 }
@@ -103,15 +107,19 @@ export async function createAdminDirectoryMember(
   },
   idempotencyKey: string,
 ): Promise<AdminMembersMember | null> {
-  const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_API_LIST, {
+  const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_DIRECTORY_API.LIST, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
-  if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to create member');
+  if (!res.success) {
+    throw new ApiResponseError(res.message, {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+    });
   }
-  return mapDirectoryDomainToMember(res.data);
+  return res.data ? mapDirectoryDomainToMember(res.data) : null;
 }
 
 export async function updateAdminDirectoryMember(
@@ -127,23 +135,31 @@ export async function updateAdminDirectoryMember(
   },
   idempotencyKey: string,
 ): Promise<AdminMembersMember | null> {
-  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
+  const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_DIRECTORY_API.DETAIL(id), {
     method: 'PATCH',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
-  if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to update member');
+  if (!res.success) {
+    throw new ApiResponseError(res.message, {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+    });
   }
-  return mapDirectoryDomainToMember(res.data);
+  return res.data ? mapDirectoryDomainToMember(res.data) : null;
 }
 
 export async function deleteAdminDirectoryMember(id: string, idempotencyKey: string): Promise<void> {
-  const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
+  const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_DIRECTORY_API.DETAIL(id), {
     method: 'DELETE',
     idempotencyKey,
   });
   if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to delete member');
+    throw new ApiResponseError(res.message, {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+    });
   }
 }

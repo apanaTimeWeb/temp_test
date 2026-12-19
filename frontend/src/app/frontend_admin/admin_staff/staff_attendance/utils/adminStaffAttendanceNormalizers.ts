@@ -9,7 +9,7 @@ function formatClockDisplay(value: unknown): string | null {
   if (typeof value !== 'string' || !value.trim()) return null;
   const trimmed = value.trim();
   const isoMatch = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})/.exec(trimmed);
-  if (isoMatch) return isoMatch[1];
+  if (isoMatch?.[1]) return isoMatch[1];
   return trimmed;
 }
 

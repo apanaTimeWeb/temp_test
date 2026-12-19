@@ -185,7 +185,7 @@ export function AdminAccountsSeatGapReportPage() {
         const known = status === 'vacant' || status === 'maintenance';
         return (
           <span
-            className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-1 text-badge font-semibold capitalize whitespace-nowrap ${
+            className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-1 text-xs font-semibold capitalize whitespace-nowrap ${
               status === 'vacant' ? 'bg-warning-bg text-warning-text border-warning' : status === 'maintenance' ? 'bg-danger-bg text-danger-text border-danger' : 'bg-card text-text-secondary border-border'
             }`}
           >
@@ -210,7 +210,7 @@ export function AdminAccountsSeatGapReportPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>

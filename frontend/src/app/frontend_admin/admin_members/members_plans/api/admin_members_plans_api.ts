@@ -1,10 +1,15 @@
-import { ADMIN_MEMBERS_PLANS_API,ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
+import { ADMIN_MEMBERS_PLANS_API } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
+import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { AdminPlansApiResponseSchema } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
-import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
+
+function toApiError(res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, fallback: string): ApiResponseError {
+  return new ApiResponseError(res.message || fallback, { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+}
 
 export class AdminPlansApiContractMissingError extends Error {
   constructor() {
@@ -103,7 +108,7 @@ export async function createAdminPlan(
     body: JSON.stringify(payload),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to create plan');
+    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to create plan');
   }
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
@@ -132,7 +137,7 @@ export async function updateAdminPlan(
     body: JSON.stringify(payload),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to update plan');
+    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to update plan');
   }
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
@@ -146,19 +151,16 @@ export async function deleteAdminPlan(id: string, idempotencyKey: string): Promi
     idempotencyKey,
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to delete plan');
+    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to delete plan');
   }
 }
 
 export async function fetchAdminPricingRules(): Promise<LibraryPricingConfig | null> {
-  const res = await apiFetch<{ success?: boolean; data?: LibraryPricingConfig | null; message?: string }>(
-    ADMIN_MEMBERS_PLANS_API.PRICING_RULES,
-    { method: 'GET' },
-  );
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to load pricing rules');
+  const res = await apiFetch<unknown>(ADMIN_MEMBERS_PLANS_API.PRICING_RULES, { method: 'GET' });
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: boolean }).success === false) {
+    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to load pricing rules');
   }
-  const data = res && typeof res === 'object' && 'data' in res ? res.data : (res as unknown as LibraryPricingConfig | null);
+  const data = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as LibraryPricingConfig | null;
   return data && typeof data === 'object' && Array.isArray(data.durationTiers) ? data : null;
 }
 
@@ -166,19 +168,21 @@ export async function saveAdminPricingRules(
   payload: LibraryPricingConfig,
   idempotencyKey: string,
 ): Promise<LibraryPricingConfig> {
-  const res = await apiFetch<{ success?: boolean; data?: LibraryPricingConfig; message?: string }>(
-    ADMIN_MEMBERS_PLANS_API.PRICING_RULES,
-    {
-      method: 'PUT',
-      idempotencyKey,
-      body: JSON.stringify(payload),
-    },
-  );
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to save pricing rules');
+  const res = await apiFetch<unknown>(ADMIN_MEMBERS_PLANS_API.PRICING_RULES, {
+    method: 'PUT',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: boolean }).success === false) {
+    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to save pricing rules');
   }
-  const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as unknown as LibraryPricingConfig);
-  return data;
+  const candidate = res && typeof res === 'object' && 'data' in res && (res as { data?: unknown }).data
+    ? (res as { data: unknown }).data
+    : res;
+  if (candidate && typeof candidate === 'object' && 'durationTiers' in candidate && Array.isArray((candidate as LibraryPricingConfig).durationTiers)) {
+    return candidate as LibraryPricingConfig;
+  }
+  return payload;
 }
 
 /** Feature-scoped TanStack Query keys for admin_plans. Keep server-state cache ownership inside this feature. */

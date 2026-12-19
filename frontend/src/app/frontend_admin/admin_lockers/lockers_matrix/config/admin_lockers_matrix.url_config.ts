@@ -1,24 +1,14 @@
-import { ADMIN_LOCKERS_ROOT } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/applicationInfrastructureAdminRouteConstants';
-export { ADMIN_LOCKERS_ROOT };
+// RESPONSIBILITY: Strict Rule 11 URL config for admin_lockers_matrix (only _ROUTES and _API exports).
 
-/** Canonical route and observed API URL contract for locker management. */
-const adminLockersRoute = (view: string): string => {
-  const routes: Record<string, string> = {
-    lockers: '/admin/admin_lockers/lockers_matrix',
-    matrix: '/admin/admin_lockers/lockers_matrix',
-  };
-  return routes[view] ?? '/admin/admin_lockers/lockers_matrix';
-};
+const LOCKERS_API_BASE = '/api/v1/admin/seats_shifts_lockers/lockers';
 
-export const ADMIN_LOCKERS_ROUTE_LOCKERS = adminLockersRoute('lockers');
-export const ADMIN_LOCKERS_ROUTE_MATRIX = adminLockersRoute('matrix');
-export const ADMIN_LOCKERS_API_LOCKERS = '/api/v1/admin/seats_shifts_lockers/lockers' as const;
-export const ADMIN_LOCKERS_URLS = {
-  ROOT: ADMIN_LOCKERS_ROOT,
-  ROUTE_LOCKERS: ADMIN_LOCKERS_ROUTE_LOCKERS,
-  ROUTE_MATRIX: ADMIN_LOCKERS_ROUTE_MATRIX,
-  LOCKERS: ADMIN_LOCKERS_API_LOCKERS,
-  LOCKERS_BULK: `${ADMIN_LOCKERS_API_LOCKERS}/bulk`,
-  LOCKER_BY_ID: (lockerId: string) => `${ADMIN_LOCKERS_API_LOCKERS}/${encodeURIComponent(lockerId)}`,
-  POLICY: `${ADMIN_LOCKERS_API_LOCKERS}/policy`,
+export const ADMIN_LOCKERS_MATRIX_ROUTES = {
+  ROOT: '/admin/admin_lockers/lockers_matrix',
+} as const;
+
+export const ADMIN_LOCKERS_MATRIX_API = {
+  LIST: LOCKERS_API_BASE,
+  BULK: `${LOCKERS_API_BASE}/bulk`,
+  BY_ID: (lockerId: string) => `${LOCKERS_API_BASE}/${encodeURIComponent(lockerId)}`,
+  POLICY: `${LOCKERS_API_BASE}/policy`,
 } as const;

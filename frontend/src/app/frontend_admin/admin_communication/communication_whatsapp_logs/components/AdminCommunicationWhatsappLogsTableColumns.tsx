@@ -35,10 +35,12 @@ const STATUS_CONFIG: Record<
 };
 
 function getInitials(name: string): string {
-  if (!name) return 'W';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0];
+  if (!first) return 'W';
+  const last = parts[parts.length - 1];
+  if (parts.length === 1 || !last) return first.slice(0, 2).toUpperCase();
+  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }
 
 function getSnippet(message: string): string {
@@ -222,7 +224,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
             data-testid={`admin_communication-whatsapp-view-${params.data.id}`}
             type="button"
             onClick={(e) => { e.stopPropagation(); onView(params.data); }}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer shadow-card"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer shadow-card"
             title={t('WHATSAPP_VIEW_ACTION')}
             aria-label={t('WHATSAPP_VIEW_MESSAGE_FOR', { phone: params.data.phone })}
           >
@@ -233,7 +235,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
               data-testid={`admin_communication-whatsapp-retry-${params.data.id}`}
               type="button"
               onClick={(e) => { e.stopPropagation(); onRetry(params.data.id); }}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer shadow-card"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer shadow-card"
               title="Retry / Resend failed message"
               aria-label="Retry dispatch"
             >

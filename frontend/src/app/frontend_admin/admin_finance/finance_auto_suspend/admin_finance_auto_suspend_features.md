@@ -2,127 +2,106 @@
 feature: "admin_finance_auto_suspend"
 owner_role: "admin"
 module_version: 1
-api_contract_source: "autonomous-v1"
-last_verified_date: "2026-11-27"
+api_contract_source: "nestjs-source-verified"
+last_verified_date: "2026-12-19"
+last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
-portability_score: "HIGH — self-contained autonomous submodule"
+portability_score: "STANDALONE_TSC_PASS"
 ---
 
-# Admin Finance Auto-Suspend — Autonomous Submodule Specification
+# Finance Auto-Suspend — Autonomous Submodule Specification
 
 ## 1. Scope and Non-Scope
-
-**Role / business context:** Admin finance reviews overdue student subscriptions eligible for automatic or manual access suspension, configures grace thresholds (`daysBeforeSuspend`), views suspended student ledgers, triggers Kiosk/Biometric suspension/restoration, dispatches WhatsApp fee reminders, and exports suspended roster records.
-
-**Out of scope:** Payment settlement (`finance_payments`), security deposit deductions (`finance_security_deposits`), and refund disbursement (`finance_refunds`).
+- Owner: `frontend/src/app/frontend_admin/admin_finance/finance_auto_suspend`
+- Backend owner (read-only): `backend/src/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-controllers/admin-finance-auto-suspend-{query,command}.controller.ts`
+- Non-scope: payments ledger, refunds, referrals, security deposits, and sibling submodules.
 
 ## 2. Screen Inventory
-
-- Canonical route entry: `page.tsx`; canonical URL: `/admin/admin_finance/finance_auto_suspend`.
-- Components:
-  - `components/AdminFinanceAutoSuspendPage.tsx`: Main workspace orchestrator with grace policy settings, search/branch filtering, CSV/Excel export, WhatsApp reminder trigger, and manual restore/kiosk controls.
-  - `components/AdminFinanceAutoSuspendKpiGrid.tsx`: Summary KPI cards (`Currently Suspended`, `Auto-Restored`, `Manual Restores`, `Grace Period`).
-  - `components/AdminFinanceAutoSuspendTable.tsx`: Sortable student suspension ledger table with row selection, dues formatting, and action controls.
-  - `components/AdminFinanceAutoSuspendKioskModal.tsx`: Kiosk/turnstile suspension status preview and lock/unlock verification modal.
-  - `components/AdminFinanceAutoSuspendWhatsAppModal.tsx`: Interactive WhatsApp overdue reminder preview and dispatch modal.
-  - `components/AdminFinanceAutoSuspendEmptyState.tsx`: Accessible zero-state fallback.
+- Route entry: `page.tsx` → `components/AdminFinanceAutoSuspendMain.tsx` (`AdminErrorBoundary`) → `components/AdminFinanceAutoSuspendPage.tsx`.
+- Boundary routes: `layout.tsx`, `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
+- Business source files (**19 executable files** — Rule 11 target 5–20 compliant):
+  - `components/` (8): `AdminFinanceAutoSuspendMain.tsx`, `AdminFinanceAutoSuspendPage.tsx`, `AdminFinanceAutoSuspendKpiGrid.tsx`, `AdminFinanceAutoSuspendToolbar.tsx`, `AdminFinanceAutoSuspendTable.tsx`, `AdminFinanceAutoSuspendEmptyState.tsx`, `AdminFinanceAutoSuspendKioskModal.tsx`, `AdminFinanceAutoSuspendWhatsAppModal.tsx`.
+  - `hooks/` (2): `useAdminFinanceAutoSuspendData.ts`, `useAdminFinanceAutoSuspendMutations.ts`.
+  - `api/` (2): `admin_finance_auto_suspend.query_keys.ts`, `admin_finance_auto_suspend.api.ts`.
+  - `constants/` (1): `admin_finance_auto_suspend.constants.ts`.
+  - `schemas/` (1): `admin_finance_auto_suspend.schemas.ts`.
+  - `types/` (1): `AdminFinanceAutoSuspendTypes.ts`.
+  - `utils/` (4): `adminFinanceAutoSuspendExport.ts`, `adminFinanceAutoSuspendMapper.ts`, `formatAdminFinanceAutoSuspendCurrency.ts`, `resolveAdminFinanceAutoSuspendErrorMessage.ts`.
 
 ## 3. Navigation Contract
+- Canonical UI route: `ADMIN_FINANCE_AUTO_SUSPEND_ROUTES.ROOT` (`/admin/admin_finance/finance_auto_suspend`).
+- Config file: `config/admin_finance_auto_suspend.url_config.ts` (strictly exports only `ADMIN_FINANCE_AUTO_SUSPEND_ROUTES` and `ADMIN_FINANCE_AUTO_SUSPEND_API`).
+- URL query params: `q`, `shift`, `overdue`, `page`.
 
-- Canonical UI route: `/admin/admin_finance/finance_auto_suspend`.
-- Canonical submodule URL configuration: `config/admin_finance_auto_suspend.url_config.ts` (`ADMIN_FINANCE_AUTO_SUSPEND_ROUTES`, `ADMIN_FINANCE_AUTO_SUSPEND_API`).
-- Internal navigation stays within documented `ADMIN_ROUTES` constants.
-
-## 4. API Contract
-
-- Adapter surface declared in `config/admin_finance_auto_suspend.url_config.ts`:
-  - `GET /api/v1/admin/finance/auto-suspend`
-  - `POST /api/v1/admin/finance/auto-suspend/:id/suspend`
-  - `POST /api/v1/admin/finance/auto-suspend/:id/reinstate`
-  - `GET /api/v1/admin/finance/auto-suspend/export-csv`
-- Monetary values (`duesAmount`) follow integer INR / currency formatting contracts; live backend enforcement remains `NOT_VERIFIED` until host API integration.
+## 4. API Contract (1:1 Backend Owner Verified)
+Base prefix: `/api/v1/admin/finance/auto-suspend` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+- `GET` `ADMIN_FINANCE_AUTO_SUSPEND_API.RULES` — `listRules`.
+- `PUT` `ADMIN_FINANCE_AUTO_SUSPEND_API.RULES` — `upsertRule` (`IdempotencyInterceptor`).
+- `GET` `ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBERS` — `listSuspendedMembers`.
+- `POST` `ADMIN_FINANCE_AUTO_SUSPEND_API.EXECUTE(branchId)` — `executeRun` (required `Idempotency-Key`).
+- `PATCH` `ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBER_BY_ID(memberId)` — `restoreMember` (required `Idempotency-Key`).
 
 ## 5. Query Key Registry
+- Registry: `api/admin_finance_auto_suspend.query_keys.ts` (`ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS`, `buildAutoSuspendScopeKey`).
+- Scoped by `libraryId`, `branchId`, `userId`, and optional `role` from `getCurrentUser('admin')`.
+- Both `rulesQuery` and `membersQuery` gate `placeholderData` via dedicated `prevRulesScopeRef` / `prevMembersScopeRef`.
 
-- Resource key prefix: `['admin_finance_auto_suspend', ...]`.
-- Isolated from sibling `admin_finance` query caches so cache invalidations never leak across finance submodules.
+## 6. State Management
+- Server state: TanStack Query v5 (`useAdminFinanceAutoSuspendData`, `useAdminFinanceAutoSuspendMutations`).
+- Transient UI state: React state + URL query params.
 
-## 6. Mutation Inventory
+## 7. Forms and Validation
+- WhatsApp reminder modal, Turnstile QR kiosk simulator modal, search/shift/overdue filter toolbar, sortable paginated defaulters table.
 
-- Update auto-suspend grace period configuration (`daysBeforeSuspend`).
-- Manual student restore / access reinstatement (`REINSTATE`) with `Idempotency-Key` support when wired to API.
-- Bulk / single WhatsApp fee reminder dispatch & CSV/Excel client export.
+## 8. Mutations & Idempotency
+- Restore member, toggle grace days, and execute auto-suspend all pass per-intent UUIDv4 `Idempotency-Key`, enforce `isMutating` double-submit guards, and invalidate both `rules` and `suspendedMembers` queries on success.
+- Zero optimistic success before server confirmation.
 
-## 7. Permissions and Role Rules
+## 9. Security & Privacy
+- `assertApiSuccess()` preserves `errorCode`, `statusCode`, `requestId` on `ApiResponseError`.
+- `resolveAdminFinanceAutoSuspendErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks across the page alert banner and all 3 mutation error toasts.
+- `escapeAutoSuspendCsvCell()` neutralizes CSV formula injection (`=`, `+`, `-`, `@`) while preserving finite numbers.
+- Phone numbers are masked in the table display.
 
-- Admin and Finance Admin roles may adjust suspension grace thresholds and reinstate suspended memberships.
-- UI controls preserve read-only degradation when permissions are restricted; server authorization remains authoritative.
+## 10. Error & Loading Boundaries
+- `loading.tsx`: `'use client'` structural skeleton (`role="status"`, `aria-busy="true"`, `sr-only`, `LOADING_LABEL`).
+- `error.tsx`: localized retry boundary with `reportAdminError`.
+- `not-found.tsx`: links to `ADMIN_FINANCE_AUTO_SUSPEND_ROUTES.ROOT`.
+- `AdminFinanceAutoSuspendMain.tsx`: wraps page in `AdminErrorBoundary`.
 
-## 8. State Ownership
+## 11. Localization Contract
+- `ADMIN_FINANCE_AUTO_SUSPEND` synced cleanly across submodule EN/HI and `frontend/src/lib/locales/admin_merged_{en,hi}.json` (`75/75`, `miss*= []`).
+- Added `ERROR_NETWORK` and `ERROR_TIMEOUT`.
 
-- Local workspace filter/search/sort and modal open states belong inside `AdminFinanceAutoSuspendPage` and child components.
-- Demo records load via `config/admin_finance_auto_suspend.demo_data.ts` when `isFrontendDemoModeEnabled()` is active.
+## 12. Accessibility
+- `role="status"`, `aria-busy`, `sr-only`, `role="alert"`, `aria-sort`, `aria-label`, `min-h-11` touch targets, `focus-visible:ring-border-focus`, `motion-safe:*` transitions.
 
-## 9. Offline and Reconnect Behavior
+## 13. Responsive Layout
+- Responsive KPI grid, action bar, toolbar, desktop sortable table + mobile card views, kiosk & WhatsApp modals.
 
-- Graceful error feedback and toast notifications (deduplicated via toast `id`) when network requests fail; zero background auto-retry storms on mutations.
+## 14. Theme & Design Tokens
+- Consumes canonical Tailwind v3 tokens from `frontend/tailwind.config.js`.
+- Replaced all 28 invalid classes (`text-micro`, `text-primary`, `text-body`, `text-section-title`, `focus:ring-primary`, `focus-visible:ring-primary`). Zero hex colors and zero `document.write` calls.
 
-## 10. Security and PII Rules
+## 15. File Size & Code Hygiene
+- All files within hard line limits; zero BOM, zero mojibake, zero `console.*`, zero `any`/`@ts-ignore`.
 
-- Student contact numbers (`phone`) and smart IDs are handled with display masking/sanitization where appropriate and never logged to console/telemetry.
-- CSV exports neutralize formula-injection prefixes (`=`, `+`, `-`, `@`).
+## 16. Isolation & Dependency Boundary
+- Zero external imports of `admin_finance_auto_suspend.url_config.ts`.
+- Zero sibling business imports; `@/` absolute imports everywhere.
 
-## 11. Accessibility Requirements
+## 17. Export & Print Caveats
+- CSV export uses UTF-8 BOM + `escapeAutoSuspendCsvCell()`; print invokes `window.print()`. Zero hardcoded hex colors or `document.write`.
 
-- Keyboard-focusable controls, semantic table headers with sort states, `aria-label` attributes on icon buttons, and accessible Radix dialogs (`Dialog`) with `Escape` close support.
+## 18. Testing & Verification Status
+- Vitest: `4/4` test files (3 original + `AdminFinanceAutoSuspendEnhancements.test.tsx`).
+- Isolated standalone strict `tsc --noEmit`: verified with 1:1 `contracts/host-stubs.d.ts`.
+- Live browser/Playwright runtime checks: `DEFERRED_TO_HOST_RUNTIME` per user instruction.
 
-## 12. Background Tasks
+## 19. Mock & MSW Isolation
+- Zero production mock fallbacks.
 
-- No polling timers or background intervals are spawned in client components.
-
-## 13. Feature Flags
-
-- Respects `isFrontendDemoModeEnabled()` for deterministic demo fixture rendering vs. live API integration.
-
-## 14. Cache Invalidation
-
-- Mutations invalidate only the module-local suspended student ledger query scope upon confirmation.
-
-## 15. Migration and Rollback
-
-- Canonical route `/admin/admin_finance/finance_auto_suspend` requires no schema migration; removing or replacing fixture fallback leaves live API adapter untouched.
-
-## 16. Test Coverage Map
-
-- `tests/AdminFinanceAutoSuspendComponents.test.tsx`
-- `tests/AdminFinanceAutoSuspendStandaloneContract.test.ts`
-- `tests/harness/AdminFinanceAutoSuspendHarness.test.tsx`
-
-## 17. Architecture Exceptions
-
-- Strict sibling isolation (WET rule): shared formatting or CSV sanitization helpers live locally under `utils/adminFinanceAutoSuspendExport.ts`.
-
-## 18. Known Contract Gaps
-
-- Live backend webhook callbacks for turnstile/biometric hardware unlock confirmation remain `CONTRACT_MISSING` outside demo mode.
-
-## 19. Rule Compliance Checklist
-
-- [x] Domain-prefixed autonomous submodule structure.
-- [x] Documentation trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`).
-- [x] Canonical `locales/*_en.json` and `*_hi.json` catalogs with key parity.
-- [x] Host stubs (`contracts/host-stubs.d.ts`) and 8-state scenario registry (`mocks/scenarios/`).
-
-## 20. Standalone Run, Mock & Test Harness
-
-- Scenario registry: `mocks/scenarios/admin_finance_auto_suspend.scenarios.ts` (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, `FORBIDDEN_403`, `NETWORK_ERROR`, `INVALID_RESPONSE`).
-- Harness component: `tests/harness/AdminFinanceAutoSuspendHarness.tsx`.
-
-## 21. Module Portability & Host Integration Guide
-
-- Copy `admin_finance/finance_auto_suspend/` as a self-contained unit.
-- Host requirements: Next.js App Router, `next-intl` namespace `ADMIN_FINANCE_AUTO_SUSPEND`, Sonner toast container, and semantic Tailwind design tokens.
-
-## 22. Deliverables & Version History
-
-- V1 (2026-11-27): Completed autonomous documentation trio, host-stubs contract, and canonical 8-state scenario catalog without removing any UI capability.
+## 20. Harness & 21. Portability & 22. Deliverables
+- Standalone scenario harness preserved under `tests/harness/`.
+- `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
+- Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.

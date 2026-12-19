@@ -75,7 +75,7 @@ function ComplaintActionButtons({
         type="button"
         data-testid={includeWhatsApp ? `admin_communication-page-control-010-${complaint.id}` : undefined}
         onClick={() => onView(complaint)}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
         title={t('VIEW_DETAILS')}
       >
         <Eye size={14} className="text-primary-text" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function AdminCommunicationComplaintsTable({
     const btnAlign = align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : '';
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3.5 px-4 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-text-secondary ${alignClass}`}>
-        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${btnAlign}`} aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
+        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 ${btnAlign}`} aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
           <span>{label}</span>
           {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary-text font-bold shrink-0" size={13} aria-hidden="true" /> : <ArrowDown className="text-primary-text font-bold shrink-0" size={13} aria-hidden="true" />) : <ArrowUpDown className="text-text-secondary opacity-50 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={13} aria-hidden="true" />}
         </button>
@@ -259,7 +259,7 @@ export function AdminCommunicationComplaintsTable({
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs border ${priority.badgeClass}`}><span className={`h-1.5 w-1.5 rounded-full ${priority.dotClass}`} /><span>{priority.label}</span></span>
                       {c.isEscalatedToHq && <span className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text motion-safe:animate-pulse"><ShieldAlert size={11} className="shrink-0 text-danger-text" aria-hidden="true" />HQ Escalated</span>}
                     </div>
-                    <button type="button" onClick={() => onView(c)} className="text-left font-bold text-sm text-text-primary hover:text-primary-text motion-safe:transition-colors cursor-pointer group-hover:underline block truncate max-w-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded" title={c.title}>{c.title}</button>
+                    <button type="button" onClick={() => onView(c)} className="text-left font-bold text-sm text-text-primary hover:text-primary-text motion-safe:transition-colors cursor-pointer group-hover:underline block truncate max-w-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded" title={c.title}>{c.title}</button>
                   </td>
                   <td className="py-4 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-2.5">

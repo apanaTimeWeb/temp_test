@@ -28,10 +28,19 @@ const SETTLEMENT_HEADERS = [
   'Actual Handover (INR)', 'Variance (INR)', 'Status', 'Approved By',
 ];
 
+export function escapeSettlementExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const isPlainSignedDecimal = /^-?\d+(?:\.\d+)?$/.test(text.trim());
+  const safeText = !isFiniteNumber && !isPlainSignedDecimal && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return escapeSettlementHtml(safeText);
+}
+
 function escapeSettlementCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  const isPlainSignedDecimal = /^-?\d+(?:\.\d+)?$/.test(text.trim());
+  const safeText = !isFiniteNumber && !isPlainSignedDecimal && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
@@ -85,8 +94,8 @@ export function exportDailySettlementsExcel(records: DailySettlementRecord[]): v
       </style>
     </head>
     <body><table>
-      <thead><tr>${SETTLEMENT_HEADERS.map((h) => `<th>${escapeSettlementHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeSettlementHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${SETTLEMENT_HEADERS.map((h) => `<th>${escapeSettlementExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeSettlementExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   triggerSettlementDownload(

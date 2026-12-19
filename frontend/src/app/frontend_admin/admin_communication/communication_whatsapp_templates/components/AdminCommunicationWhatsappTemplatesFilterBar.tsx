@@ -33,7 +33,7 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
               type="button"
               aria-pressed={selectedCategory === cat}
               onClick={() => onSelectCategory(cat)}
-              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
+              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all ${
                 selectedCategory === cat
                   ? 'bg-success-bg border border-success text-success-text'
                   : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -53,7 +53,7 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
             aria-label={t('WHATSAPP_SEARCH_TEMPLATES_ARIA')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border-input bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
       </div>

@@ -39,7 +39,7 @@ export default function AdminMembersCouponsFlyerModal({
       <DialogContent className="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-purple-bg text-purple">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-purple-bg text-purple-text">
               <Tag size={20} aria-hidden="true" />
             </div>
             <div>
@@ -87,8 +87,8 @@ export default function AdminMembersCouponsFlyerModal({
               <span>Active coupons only</span>
             </label>
           </div>
-          <div className="flex items-center gap-1.5 text-micro text-text-secondary">
-            <Scissors size={13} className="text-purple" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+            <Scissors size={13} className="text-purple-text" aria-hidden="true" />
             <span>Formatted for A4 sheet printing with border cut marks</span>
           </div>
         </div>
@@ -109,17 +109,17 @@ export default function AdminMembersCouponsFlyerModal({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 border-b border-border pb-3 mb-3">
-                      <span className="text-micro font-bold tracking-wider text-purple uppercase flex items-center gap-1">
+                      <span className="text-xs font-bold tracking-wider text-purple-text uppercase flex items-center gap-1">
                         <Tag size={11} aria-hidden="true" /> Smart Library
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-purple-bg px-2 py-0.5 text-micro font-semibold text-purple">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-purple-bg px-2 py-0.5 text-xs font-semibold text-purple-text">
                         <Building2 size={10} aria-hidden="true" />
                         {coupon.branchApplicability || 'All Branches'}
                       </span>
                     </div>
 
                     <div className="text-center my-3">
-                      <span className="text-micro font-semibold tracking-wider text-text-secondary uppercase">
+                      <span className="text-xs font-semibold tracking-wider text-text-secondary uppercase">
                         Special Admission Discount
                       </span>
                       <div className="text-3xl font-extrabold tracking-tight text-text-primary mt-1">
@@ -129,13 +129,13 @@ export default function AdminMembersCouponsFlyerModal({
 
                     <div className="relative my-3">
                       <div className="flex items-center justify-between rounded-xl border border-border-focus bg-primary-subtle p-2.5 px-3">
-                        <span className="font-mono text-base font-extrabold tracking-widest text-primary">
+                        <span className="font-mono text-base font-extrabold tracking-widest text-primary-text">
                           {coupon.code}
                         </span>
                         <button
                           type="button"
                           onClick={() => copyCode(coupon.code)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-focus bg-card text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-border-focus bg-card text-primary-text hover:bg-surface-hover motion-safe:transition-colors"
                           title="Copy coupon code"
                           aria-label={`Copy ${coupon.code}`}
                         >
@@ -149,14 +149,14 @@ export default function AdminMembersCouponsFlyerModal({
                     </div>
                   </div>
 
-                  <div className="border-t border-border pt-3 mt-2 text-micro text-text-secondary flex items-center justify-between">
+                  <div className="border-t border-border pt-3 mt-2 text-xs text-text-secondary flex items-center justify-between">
                     <div className="flex items-center gap-1">
                       <Calendar size={11} aria-hidden="true" />
                       <span>
                         Valid till: <strong className="text-text-primary">{coupon.expiry || '—'}</strong>
                       </span>
                     </div>
-                    <span className="font-mono text-micro text-text-secondary">AUTOPASS</span>
+                    <span className="font-mono text-xs text-text-secondary">AUTOPASS</span>
                   </div>
                 </div>
               ))}

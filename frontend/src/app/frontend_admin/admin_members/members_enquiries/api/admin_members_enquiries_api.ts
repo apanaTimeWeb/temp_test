@@ -86,34 +86,31 @@ function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
   };
 }
 
+function toApiError(res: { success: boolean; message: string; errorCode?: string; statusCode?: number; requestId?: string }): ApiResponseError {
+  return new ApiResponseError(res.message, {
+    errorCode: !res.success ? res.errorCode : undefined,
+    statusCode: !res.success ? res.statusCode : undefined,
+    requestId: res.requestId,
+  });
+}
+
 export async function fetchAdminEnquiries(
   branchId?: string,
   options?: { page?: number; limit?: number },
 ): Promise<Enquiry[]> {
   const params = new URLSearchParams();
-  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
-    params.set('branchId', branchId);
-  }
-  if (options?.page && Number.isInteger(options.page) && options.page > 0) {
-    params.set('page', String(options.page));
-  }
-  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
-    params.set('limit', String(options.limit));
-  }
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') params.set('branchId', branchId);
+  if (options?.page && Number.isInteger(options.page) && options.page > 0) params.set('page', String(options.page));
+  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) params.set('limit', String(options.limit));
   const query = params.toString();
-  const qs = query.length > 0 ? `?${query}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to load enquiries');
-  }
+  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${query ? `?${query}` : ''}`, { method: 'GET' });
+  if (!res.success) throw toApiError(res);
   return extractArray(res.data).map(mapRowToEnquiry);
 }
 
 export async function fetchAdminEnquiryById(id: string): Promise<AdminEnquiriesEnquiryDetail | null> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id), { method: 'GET' });
-  if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to load enquiry details');
-  }
+  if (!res.success) throw toApiError(res);
   if (!res.data) return null;
   const base = mapRowToEnquiry(res.data);
   return {
@@ -140,16 +137,14 @@ export async function createAdminEnquiry(
     notes?: string;
     enquiryDate?: string;
   },
-  idempotencyKey: string
+  idempotencyKey: string,
 ): Promise<Enquiry> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
-  if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to create enquiry');
-  }
+  if (!res.success || !res.data) throw toApiError(res);
   return mapRowToEnquiry(res.data);
 }
 
@@ -159,23 +154,19 @@ export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus
     idempotencyKey,
     body: JSON.stringify({ status: mapUiStatusToBackend(status) }),
   });
-  if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to update enquiry status');
-  }
+  if (!res.success || !res.data) throw toApiError(res);
   return mapRowToEnquiry(res.data);
 }
 
 export async function addAdminEnquiryFollowUp(
   id: string,
   payload: { followUpDate: string; remark: string; byStaff: string },
-  idempotencyKey: string
+  idempotencyKey: string,
 ): Promise<void> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.FOLLOW_UPS(id), {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
-  if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to add follow-up');
-  }
+  if (!res.success) throw toApiError(res);
 }

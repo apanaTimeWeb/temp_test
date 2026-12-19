@@ -52,7 +52,7 @@ export function AdminShiftsManagementKpiGrid({
       footer: t('kpiMaxConcurrentSlots'),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
-      iconCls: 'border-border-focus bg-primary-subtle text-primary',
+      iconCls: 'border-border-focus bg-primary-subtle text-primary-text',
       stroke: 'var(--chart-primary)',
       Icon: Users,
     },

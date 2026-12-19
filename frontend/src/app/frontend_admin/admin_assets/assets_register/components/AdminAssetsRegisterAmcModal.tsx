@@ -118,7 +118,7 @@ export function AdminAssetsRegisterAmcModal({
                 id="amc-status"
                 value={amcStatus}
                 onChange={(e) => setAmcStatus(e.target.value as AdminAssetAmcStatus)}
-                className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 {ADMIN_ASSET_AMC_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -140,7 +140,7 @@ export function AdminAssetsRegisterAmcModal({
                 value={vendorName}
                 onChange={(e) => setVendorName(e.target.value)}
                 placeholder={tModal('AMC_VENDOR_NAME_PLACEHOLDER')}
-                className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </div>
 
@@ -156,7 +156,7 @@ export function AdminAssetsRegisterAmcModal({
                 value={vendorContact}
                 onChange={(e) => setVendorContact(e.target.value)}
                 placeholder={tModal('AMC_VENDOR_CONTACT_PLACEHOLDER')}
-                className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </div>
 
@@ -172,7 +172,7 @@ export function AdminAssetsRegisterAmcModal({
                   required
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
-                  className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 />
               </div>
 
@@ -186,7 +186,7 @@ export function AdminAssetsRegisterAmcModal({
                   type="date"
                   value={nextServiceDate}
                   onChange={(e) => setNextServiceDate(e.target.value)}
-                  className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 />
               </div>
             </div>
@@ -202,7 +202,7 @@ export function AdminAssetsRegisterAmcModal({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={tModal('NOTES_PLACEHOLDER')}
-                className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </div>
           </div>
@@ -212,14 +212,14 @@ export function AdminAssetsRegisterAmcModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {tModal('CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 motion-safe:transition-colors"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               <span>{isSubmitting ? 'Updating...' : tModal('SUBMIT')}</span>

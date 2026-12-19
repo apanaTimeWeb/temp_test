@@ -1,7 +1,11 @@
 'use client';
 // DATA FLOW: settings_security panel components -> this hook -> backend query/command endpoints.
 
-import { ADMIN_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
+import {
+  ADMIN_SETTINGS_SECURITY_QUERY_KEYS,
+  buildSettingsSecurityScopeKey,
+  readAdminSecurityQueryScope,
+} from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
 import {
   fetchAdminSecurityEvents,
   fetchAdminSecurityFailedLogins,
@@ -15,16 +19,26 @@ import type {
   AdminSecurityManagedUserRecord,
 } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
+import { ApiResponseError } from '@/lib/apiSchema';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef } from 'react';
+
+function useCanKeepScope(scopeKey: string): boolean {
+  const prevScopeRef = useRef<string>(scopeKey);
+  const canKeep = prevScopeRef.current === scopeKey;
+  useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
+  return canKeep;
+}
 
 export function useAdminSecurityFailedLoginsQuery() {
+  const scope = readAdminSecurityQueryScope();
+  const canKeep = useCanKeepScope(buildSettingsSecurityScopeKey(scope));
   const query = useQuery({
-    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.failedLogins(),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.failedLogins(scope),
+    placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecurityFailedLoginRecord[]> => {
       const res = await fetchAdminSecurityFailedLogins();
-      if (!res.success) throw new Error(res.message || 'Failed to load failed login attempts');
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load failed login attempts');
       return Array.isArray(res.data) ? res.data : [];
     },
   });
@@ -33,15 +47,17 @@ export function useAdminSecurityFailedLoginsQuery() {
 }
 
 export function useAdminSecurityManagedUsers() {
+  const scope = readAdminSecurityQueryScope();
+  const canKeep = useCanKeepScope(buildSettingsSecurityScopeKey(scope));
   const queryClient = useQueryClient();
   const keysRef = useRef<Record<string, string>>({});
 
   const usersQuery = useQuery({
-    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.users(),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.users(scope),
+    placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecurityManagedUserRecord[]> => {
       const res = await fetchAdminSecurityManagedUsers();
-      if (!res.success) throw new Error(res.message || 'Failed to load tenant accounts');
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load tenant accounts');
       return Array.isArray(res.data) ? res.data : [];
     },
   });
@@ -49,21 +65,18 @@ export function useAdminSecurityManagedUsers() {
   const statusMutation = useMutation({
     mutationFn: async (vars: { userId: string; status: 'ACTIVE' | 'LOCKED'; reason?: string; idempotencyKey: string }) => {
       const res = await updateAdminSecurityUserStatus(vars.userId, { status: vars.status, reason: vars.reason }, vars.idempotencyKey);
-      if (!res.success || !res.data) throw new Error(res.message || 'Failed to update account lock status');
+      if (!res.success || !res.data) throw new ApiResponseError(res.message || 'Failed to update account lock status');
       return res.data;
     },
     onSuccess: async (_, vars) => {
       delete keysRef.current[`${vars.userId}:${vars.status}`];
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.users() }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessions() }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.all }),
-      ]);
+      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
   });
 
   const toggleUserStatus = useCallback(
     async (userId: string, status: 'ACTIVE' | 'LOCKED', reason?: string) => {
+      if (statusMutation.isPending) return undefined;
       const intent = `${userId}:${status}`;
       const idempotencyKey = keysRef.current[intent] ?? (keysRef.current[intent] = createIdempotencyKey());
       return statusMutation.mutateAsync({ userId, status, reason, idempotencyKey });
@@ -83,12 +96,14 @@ export function useAdminSecurityManagedUsers() {
 }
 
 export function useAdminSecurityEventsQuery(category: AdminSecurityEventFilter) {
+  const scope = readAdminSecurityQueryScope();
+  const canKeep = useCanKeepScope(buildSettingsSecurityScopeKey(scope));
   const query = useQuery({
-    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.events(category),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.events(category, scope),
+    placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecurityEvent[]> => {
       const res = await fetchAdminSecurityEvents(category);
-      if (!res.success) throw new Error(res.message || 'Failed to load security events');
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load security events');
       return Array.isArray(res.data) ? res.data : [];
     },
   });

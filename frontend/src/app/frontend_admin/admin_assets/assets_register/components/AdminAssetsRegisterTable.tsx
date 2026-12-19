@@ -79,7 +79,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -151,7 +151,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                     type="button"
                     onClick={() => onViewDetail && onViewDetail(asset)}
                     aria-label={`${t('ACTIONS.VIEW_CARD')} ${asset.name}`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
                     <Eye className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -159,7 +159,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                     type="button"
                     onClick={() => onManageAmc(asset)}
                     aria-label={`${t('ACTIONS.MANAGE_AMC')} for ${asset.name}`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
                     <Wrench size={16} aria-hidden="true" />
                   </button>
@@ -268,10 +268,10 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   </td>
                   <td className="px-4 py-3.5 text-center whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
-                      <button type="button" onClick={() => onViewDetail && onViewDetail(asset)} title={t('ACTIONS.VIEW_CARD')} aria-label={`${t('ACTIONS.VIEW_CARD')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-primary-text hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card">
+                      <button type="button" onClick={() => onViewDetail && onViewDetail(asset)} title={t('ACTIONS.VIEW_CARD')} aria-label={`${t('ACTIONS.VIEW_CARD')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-primary-text hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card">
                         <Eye className="h-4 w-4" aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => onManageAmc(asset)} title={t('ACTIONS.MANAGE_AMC')} aria-label={`${t('ACTIONS.MANAGE_AMC')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-warning-text hover:bg-surface-hover hover:border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card">
+                      <button type="button" onClick={() => onManageAmc(asset)} title={t('ACTIONS.MANAGE_AMC')} aria-label={`${t('ACTIONS.MANAGE_AMC')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-warning-text hover:bg-surface-hover hover:border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card">
                         <Wrench size={16} aria-hidden="true" />
                       </button>
                     </div>

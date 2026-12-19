@@ -60,12 +60,12 @@ export function AdminLockersMatrixOccupiedPanel({
   return (
     <div className="space-y-3.5">
       <div className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-3.5">
-        <div className="rounded-xl border border-border-focus bg-primary-subtle p-3 text-primary shrink-0">
+        <div className="rounded-xl border border-border-focus bg-primary-subtle p-3 text-primary-text shrink-0">
           <User size={22} aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="font-bold text-sm text-text-primary truncate">{displayValue(locker.student, 'Assigned Student')}</h4>
-          <p className="font-mono text-micro text-primary mt-0.5">ID: {displayValue(locker.smartId, '—')}</p>
+          <p className="font-mono text-xs text-primary-text mt-0.5">ID: {displayValue(locker.smartId, '—')}</p>
         </div>
         <div className="text-right">
           <span className="inline-flex items-center gap-1 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text">
@@ -76,19 +76,19 @@ export function AdminLockersMatrixOccupiedPanel({
 
       <div className="grid grid-cols-2 gap-2.5 text-xs">
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Contact Phone</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Contact Phone</span>
           <p className="mt-1 font-mono font-medium text-text-primary">{displayValue(locker.phone, '—')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Library Shift</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Library Shift</span>
           <p className="mt-1 font-medium text-text-primary">{displayValue(locker.shift, '—')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Allotted By</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Allotted By</span>
           <p className="mt-1 font-medium text-text-secondary">{displayValue(locker.allottedByManager, '—')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
-          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Key Tag &amp; Expiry</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Key Tag &amp; Expiry</span>
           <p className="mt-1 font-mono text-success-text font-semibold">{displayValue(locker.keyNumber ? `${locker.keyNumber} · ${locker.expiry ?? 'Active'}` : locker.expiry, '—')}</p>
         </div>
       </div>

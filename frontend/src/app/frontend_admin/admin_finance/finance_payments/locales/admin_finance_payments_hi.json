@@ -521,7 +521,10 @@
     "CSV_AMOUNT": "राशि",
     "CSV_MODE": "भुगतान का तरीका",
     "CSV_LATE_FEE": "विलंब शुल्क",
-    "CSV_STATUS": "स्थिति"
+    "CSV_STATUS": "स्थिति",
+    "PAYMENT_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "PAYMENT_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "PAYMENT_ERROR_GENERIC": "भुगतान इतिहास लोड नहीं हो सका। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_FINANCE_INVOICE_DETAIL": {
     "UNAVAILABLE_TITLE": "इनवॉइस विवरण उपलब्ध नहीं है",

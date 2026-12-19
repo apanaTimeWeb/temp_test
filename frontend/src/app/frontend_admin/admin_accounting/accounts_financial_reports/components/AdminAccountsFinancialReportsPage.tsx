@@ -94,7 +94,7 @@ export function AdminAccountsFinancialReportsPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>
@@ -120,7 +120,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
                 title={t('PRINT_TITLE')}
               >
                 <Printer className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
                 title={t('CSV_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handleExportExcel}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
                 title={t('EXCEL_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
@@ -147,7 +147,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handleExportPdf}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
                 title={t('PDF_TITLE')}
               >
                 <Download className="h-3.5 w-3.5 text-danger-text" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function AdminAccountsFinancialReportsPage() {
                   aria-pressed={period === nextPeriod}
                   key={nextPeriod}
                   onClick={() => setPeriod(nextPeriod)}
-                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                     period === nextPeriod
                       ? 'border-primary bg-primary text-on-primary shadow-card'
                       : 'border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -190,7 +190,7 @@ export function AdminAccountsFinancialReportsPage() {
               aria-label={t('START_DATE_ARIA')}
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
-              className="rounded-lg border border-border-input bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
+              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11"
             />
             <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
             <label htmlFor="custom-report-end" className="sr-only">{t('END_DATE_SR')}</label>
@@ -200,14 +200,14 @@ export function AdminAccountsFinancialReportsPage() {
               aria-label={t('END_DATE_ARIA')}
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
-              className="rounded-lg border border-border-input bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
+              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11"
             />
           </div>
           {(customStartDate || customEndDate) && (
             <button
               type="button"
               onClick={() => { setCustomStartDate(''); setCustomEndDate(''); }}
-              className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {t('CLEAR')}
             </button>

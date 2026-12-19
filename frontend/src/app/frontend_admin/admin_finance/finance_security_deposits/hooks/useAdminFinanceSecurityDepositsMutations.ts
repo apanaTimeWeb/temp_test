@@ -8,8 +8,8 @@ import {
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.query_keys';
 import type { AdminFinanceSecurityDeposit } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
 import { formatAdminFinanceSecurityDepositsCurrency } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/formatAdminFinanceSecurityDepositsCurrency';
+import { resolveAdminFinanceSecurityDepositsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/resolveAdminFinanceSecurityDepositsErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
@@ -54,9 +54,14 @@ export function useAdminFinanceSecurityDepositsMutations(
       variables.onDone();
     },
     onError: (err) => {
-      toast.error(err instanceof ApiResponseError ? err.message : t('SETTLE_FAILED'), {
-        id: 'security-deposit-settle-error',
-      });
+      toast.error(
+        resolveAdminFinanceSecurityDepositsErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('SETTLE_FAILED'),
+        }),
+        { id: 'security-deposit-settle-error' },
+      );
     },
   });
 
@@ -72,6 +77,7 @@ export function useAdminFinanceSecurityDepositsMutations(
     refundMode: 'cash' | 'upi' | 'bank',
     onDone: () => void,
   ) => {
+    if (settleMutation.isPending) return;
     const backendId = depositUuidMap[target.id];
     if (!backendId) {
       toast.error(t('DEPOSIT_ID_MISSING'), { id: 'security-deposit-refund-error' });
@@ -99,6 +105,7 @@ export function useAdminFinanceSecurityDepositsMutations(
     reasonStr: string,
     onDone: () => void,
   ) => {
+    if (settleMutation.isPending) return;
     const amt = Number(amountStr) || 0;
     if (!Number.isFinite(amt) || amt <= 0) {
       toast.error(t('DEDUCTION_INVALID'), { id: 'security-deposit-deduction-error' });

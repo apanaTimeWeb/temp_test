@@ -1,9 +1,9 @@
 'use client';
 // DATA FLOW: coupons route -> page-scoped client state and query hooks -> admin_members_coupons_api -> backend.
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { ADMIN_COUPONS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons.query_keys';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ADMIN_COUPONS_QUERY_KEYS, buildCouponsScopeKey } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons.query_keys';
 import {
   createAdminCoupon,
   deleteAdminCoupon,
@@ -11,18 +11,39 @@ import {
   updateAdminCoupon,
 } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 
 export function useAdminMembersCouponsState() {
   const [showForm, setShowForm] = useState(false);
   return { showForm, setShowForm } as const;
 }
 
-/** Owns the live coupons list query. */
+/** Owns the live coupons list query with tenant/user/role-isolated cache keys. */
 export function useAdminCouponsListQuery() {
+  const currentUser = getCurrentUser('admin');
+  const scope = useMemo(
+    () =>
+      currentUser
+        ? {
+            libraryId: currentUser.libraryId ?? null,
+            branchId: 'all',
+            userId: currentUser.userId ?? 'anon',
+            role: currentUser.role ?? 'admin',
+          }
+        : { branchId: 'all' },
+    [currentUser?.libraryId, currentUser?.role, currentUser?.userId],
+  );
+  const scopeKey = buildCouponsScopeKey(scope);
+  const prevScopeKeyRef = useRef<string>(scopeKey);
+  const isSameScope = prevScopeKeyRef.current === scopeKey;
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
+
   return useQuery({
-    queryKey: ADMIN_COUPONS_QUERY_KEYS.list({ branchId: 'all' }, { mode: 'live' }),
+    queryKey: ADMIN_COUPONS_QUERY_KEYS.list(scope, { mode: 'live' }),
     queryFn: () => fetchAdminCoupons({ limit: 100 }),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });
 }
 
@@ -35,9 +56,7 @@ export function useAdminCouponsMutations() {
   const createMutation = useMutation({
     mutationFn: (payload: Parameters<typeof createAdminCoupon>[0]) => {
       const sig = `${payload.code}:${payload.discountType}:${payload.discountValue}`;
-      if (createKeyRef.current?.signature !== sig) {
-        createKeyRef.current = { signature: sig, key: createIdempotencyKey() };
-      }
+      if (createKeyRef.current?.signature !== sig) createKeyRef.current = { signature: sig, key: createIdempotencyKey() };
       return createAdminCoupon(payload, createKeyRef.current.key);
     },
     onSuccess: () => {
@@ -49,9 +68,7 @@ export function useAdminCouponsMutations() {
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof updateAdminCoupon>[1] }) => {
       const sig = `${id}:${payload.status ?? ''}`;
-      if (updateKeyRef.current?.signature !== sig) {
-        updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };
-      }
+      if (updateKeyRef.current?.signature !== sig) updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };
       return updateAdminCoupon(id, payload, updateKeyRef.current.key);
     },
     onSuccess: () => {
@@ -62,9 +79,7 @@ export function useAdminCouponsMutations() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => {
-      if (deleteKeyRef.current?.targetId !== id) {
-        deleteKeyRef.current = { targetId: id, key: createIdempotencyKey() };
-      }
+      if (deleteKeyRef.current?.targetId !== id) deleteKeyRef.current = { targetId: id, key: createIdempotencyKey() };
       return deleteAdminCoupon(id, deleteKeyRef.current.key);
     },
     onSuccess: () => {

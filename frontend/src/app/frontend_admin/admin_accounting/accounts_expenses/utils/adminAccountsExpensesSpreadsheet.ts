@@ -14,6 +14,13 @@ function triggerExpenseDownload(blob: Blob, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export function escapeExpenseExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return escapeExpenseHtml(safeText);
+}
+
 function escapeExpenseCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
@@ -70,8 +77,8 @@ export function exportAdminExpensesExcel(visibleExpenses: AdminAccountingExpense
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${escapeExpenseHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExpenseHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeExpenseExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExpenseExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   triggerExpenseDownload(

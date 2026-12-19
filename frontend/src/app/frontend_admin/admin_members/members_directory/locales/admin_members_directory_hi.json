@@ -198,6 +198,21 @@
     "BULK_IMPORT_CSV_TITLE": "CSV/Excel से छात्रों का थोक आयात करें",
     "BULK_WHATSAPP_COUNT": "बल्क WhatsApp ({count})",
     "SELECT_ALL_MEMBERS": "सभी सदस्य चुनें",
-    "SELECT_MEMBER": "{name} चुनें"
+    "SELECT_MEMBER": "{name} चुनें",
+    "LOADING_DIRECTORY": "सदस्य निर्देशिका लोड हो रही है",
+    "NOT_FOUND_TITLE": "सदस्य दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित सदस्य निर्देशिका दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_DIRECTORY": "सदस्य निर्देशिका पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "LOAD_FAILED": "सदस्य निर्देशिका लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "CREATE_MEMBER_FAILED": "सदस्य बनाने में विफल। कृपया पुनः प्रयास करें।",
+    "MEMBER_DELETE_SUCCESS": "सदस्य को निर्देशिका से हटा दिया गया।",
+    "MEMBER_DELETE_FAILED": "सदस्य को हटाने में विफल। कृपया पुनः प्रयास करें।",
+    "NO_ACTIVE_BRANCH_ENROLL": "सदस्य नामांकन के लिए कोई सक्रिय शाखा उपलब्ध नहीं है।",
+    "NO_ACTIVE_BRANCH_IMPORT": "सदस्य आयात के लिए कोई सक्रिय शाखा उपलब्ध नहीं है।",
+    "BULK_IMPORT_SUCCESS": "{count} छात्र निर्देशिका में सफलतापूर्वक आयात किए गए।",
+    "BULK_IMPORT_FAILED_COUNT": "{count} छात्र आयात नहीं हो सके।",
+    "RENEWAL_REMINDER_QUEUED": "{name} के लिए नवीनीकरण अनुस्मारक कतार में जोड़ा गया।"
   }
 }

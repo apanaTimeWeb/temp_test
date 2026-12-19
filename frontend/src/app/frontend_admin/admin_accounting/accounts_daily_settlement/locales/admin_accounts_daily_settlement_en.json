@@ -132,7 +132,8 @@
     "EMPTY": {
       "TITLE": "No Settlement Records Found",
       "DESCRIPTION": "No daily settlements match your active filters or date criteria."
-    }
+    },
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }
-

@@ -49,7 +49,7 @@ export function AdminMembersEnquiriesHeaderKpis({
       value: newProspects,
       icon: UserCheck,
       surfaceCls: 'admin-kpi-surface--primary',
-      iconBox: 'bg-primary-subtle border-border-focus text-primary',
+      iconBox: 'bg-primary-subtle border-border-focus text-primary-text',
       strokeColor: 'var(--chart-primary)',
       sub: `Fresh inbound leads (${timeRangeLabel})`,
     },
@@ -80,15 +80,15 @@ export function AdminMembersEnquiriesHeaderKpis({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-                <Phone size={22} className="text-primary" aria-hidden="true" />
+                <Phone size={22} className="text-primary-text" aria-hidden="true" />
                 <span>{t('PAGE_TITLE')}</span>
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 <span>{totalLeads} Active Enquiries</span>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-micro font-mono text-text-secondary">
-                Range: <span className="text-primary font-semibold">{timeRangeLabel}</span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-mono text-text-secondary">
+                Range: <span className="text-primary-text font-semibold">{timeRangeLabel}</span>
               </span>
             </div>
             <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">

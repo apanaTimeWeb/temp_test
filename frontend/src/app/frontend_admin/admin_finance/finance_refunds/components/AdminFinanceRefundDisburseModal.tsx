@@ -94,7 +94,7 @@ export function AdminFinanceRefundDisburseModal({
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
                   Refund Payout & UTR Entry
                 </span>
@@ -186,7 +186,7 @@ export function AdminFinanceRefundDisburseModal({
                 <label htmlFor="refund-utr" className="text-xs font-bold uppercase tracking-wider text-text-secondary">
                   Transaction UTR / Bank Reference Number *
                 </label>
-                <span className="text-micro text-text-secondary font-mono">12-Digit Banking Ref</span>
+                <span className="text-xs text-text-secondary font-mono">12-Digit Banking Ref</span>
               </div>
               <input
                 maxLength={64}
@@ -199,7 +199,7 @@ export function AdminFinanceRefundDisburseModal({
                   setError(null);
                 }}
                 placeholder="e.g. 412398572104 or CMS0912481"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-border-focus"
               />
             </div>
           )}
@@ -216,7 +216,7 @@ export function AdminFinanceRefundDisburseModal({
                 value={beneficiary}
                 onChange={(e) => setBeneficiary(e.target.value)}
                 placeholder={channel === 'UPI' ? 'student@okaxis' : 'HDFC0001 / A/C 9812401'}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-border-focus"
               />
             </div>
 
@@ -230,7 +230,7 @@ export function AdminFinanceRefundDisburseModal({
                 type="text"
                 value={receiptNo}
                 onChange={(e) => setReceiptNo(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary font-bold"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-border-focus font-bold"
               />
             </div>
           </div>
@@ -246,7 +246,7 @@ export function AdminFinanceRefundDisburseModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Deposit refunded upon key return and desk vacancy"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
             />
           </div>
 

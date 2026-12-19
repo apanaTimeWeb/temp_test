@@ -1,7 +1,5 @@
-import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
-
 export const ADMIN_STAFF_PAYROLL_ROUTES = {
-  INDEX: ADMIN_ROUTES.STAFF_PAYROLL,
+  INDEX: '/admin/admin_staff/staff_payroll',
 } as const;
 
 export const ADMIN_STAFF_PAYROLL_API = {

@@ -31,7 +31,7 @@ export function AdminAccountsFinancialReportsCategoryBreakdown({
   const sourceCategories = categories ?? [];
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-6" aria-labelledby="accounting-category-breakdown-title">
-      <h2 id="accounting-category-breakdown-title" className="text-badge font-semibold uppercase tracking-[0.08em] text-text-secondary mb-4">
+      <h2 id="accounting-category-breakdown-title" className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary mb-4">
         {t('CATEGORY_BREAKDOWN')}
       </h2>
       <div className="space-y-4">

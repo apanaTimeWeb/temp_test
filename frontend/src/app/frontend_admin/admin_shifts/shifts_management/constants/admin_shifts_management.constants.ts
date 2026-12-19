@@ -1,5 +1,30 @@
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 
+export const ADMIN_SHIFTS_MANAGEMENT_HTTP_STATUS = {
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  REQUEST_TIMEOUT: 408,
+  CONFLICT: 409,
+  UNPROCESSABLE_ENTITY: 422,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER_ERROR: 500,
+} as const;
+
+export const ADMIN_SHIFTS_MANAGEMENT_SKELETON_KPIS = ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'] as const;
+
+export const ADMIN_SHIFTS_MANAGEMENT_SKELETON_CARDS = [
+  'card-1',
+  'card-2',
+  'card-3',
+  'card-4',
+  'card-5',
+  'card-6',
+] as const;
+
 export const LIBRARY_PRICING_STORAGE_KEY = 'LIBRARY_OS_PRICING_CONFIG_V1';
 
 export const DEFAULT_LIBRARY_PRICING_CONFIG: LibraryPricingConfig = {

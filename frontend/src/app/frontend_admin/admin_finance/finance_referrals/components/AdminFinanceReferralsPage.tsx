@@ -24,6 +24,7 @@ import {
   resolveReferralDateWindow,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/AdminFinanceReferralsFormat';
 import { printReferralsLeaderboard } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsPrintHtml';
+import { resolveAdminFinanceReferralsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/resolveAdminFinanceReferralsErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { AlertCircle, RefreshCw, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -71,6 +72,7 @@ export function AdminFinanceReferralsPage() {
     referrers,
     isLoading,
     isError,
+    error,
     refetch,
     activeVoucher,
     setActiveVoucher,
@@ -196,7 +198,13 @@ export function AdminFinanceReferralsPage() {
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
           <div className="flex items-center gap-2.5">
             <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
-            <span>{t('LOAD_FAILED')}</span>
+            <span>
+              {resolveAdminFinanceReferralsErrorMessage(error, {
+                network: t('ERROR_NETWORK'),
+                timeout: t('ERROR_TIMEOUT'),
+                generic: t('LOAD_FAILED'),
+              })}
+            </span>
           </div>
           <button
             type="button"

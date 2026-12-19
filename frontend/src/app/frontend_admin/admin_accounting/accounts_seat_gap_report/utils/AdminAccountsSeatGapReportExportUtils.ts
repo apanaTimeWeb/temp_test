@@ -1,17 +1,30 @@
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
 
-function escapeAdminAccountingCsvCell(value: unknown): string {
-  let text = String(value ?? '');
-  if (typeof value === 'string' && /^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
-  return `"${text.replaceAll('"', '""')}"`;
+const FORMULA_PREFIX = /^[\u0000-\u0020]*[=+\-@\t\r]/;
+const PLAIN_SIGNED_NUMBER = /^-?\d+(?:\.\d+)?$/;
+
+export function escapeAdminAccountingCsvCell(value: unknown): string {
+  const text = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const isPlainDecimal = PLAIN_SIGNED_NUMBER.test(text.trim());
+  const safeText = !isFiniteNumber && !isPlainDecimal && FORMULA_PREFIX.test(text) ? `'${text}` : text;
+  return `"${safeText.replaceAll('"', '""')}"`;
 }
 
 /** Exports the visible seat-gap rows in the same formatted INR units shown by the table. */
 export function buildAdminAccountsSeatGapReportCsv(rows: readonly AdminAccountingSeatGapRow[]): string {
   const data: readonly (readonly unknown[])[] = [
     ['Seat No', 'Shift', 'Floor', 'Last Occupied', 'Gap Days', 'Revenue Loss (INR)', 'Status'],
-    ...rows.map((row) => [row.seatNo, row.shift, row.floor, row.lastOccupied, row.gapDays, formatAdminAccountingCurrency(row.revenueLoss), row.status]),
+    ...rows.map((row) => [
+      row.seatNo,
+      row.shift,
+      row.floor,
+      row.lastOccupied,
+      row.gapDays,
+      formatAdminAccountingCurrency(row.revenueLoss),
+      row.status,
+    ]),
   ];
   return `\uFEFF${data.map((row) => row.map(escapeAdminAccountingCsvCell).join(',')).join('\r\n')}`;
 }

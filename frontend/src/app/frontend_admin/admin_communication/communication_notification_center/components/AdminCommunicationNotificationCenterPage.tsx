@@ -73,7 +73,7 @@ export function AdminCommunicationNotificationCenterPage() {
       {isError && (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{errorMessage || t('NOTIFICATION_LOAD_FAILED')}</span></div>
-          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer">
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /><span>{t('NOTIFICATION_RETRY')}</span>
           </button>
         </div>
@@ -96,7 +96,7 @@ export function AdminCommunicationNotificationCenterPage() {
           <p className="mt-1 text-xs sm:text-sm text-text-secondary">{t('NOTIFICATION_CENTER_UNREAD_COUNT', { count: unread })}</p>
         </div>
 
-        <button type="button" data-testid="admin_communication-page-control-001" onClick={() => void markAllRead()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-40 self-start sm:self-auto shadow-card cursor-pointer" disabled={unread === 0 || isMarkingAll}>
+        <button type="button" data-testid="admin_communication-page-control-001" onClick={() => void markAllRead()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-40 self-start sm:self-auto shadow-card cursor-pointer" disabled={unread === 0 || isMarkingAll}>
           {isMarkingAll ? <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCheck size={15} strokeWidth={2} aria-hidden="true" />}
           <span>{t('NOTIFICATION_CENTER_MARK_ALL_READ')}</span>
         </button>
@@ -110,7 +110,7 @@ export function AdminCommunicationNotificationCenterPage() {
             const isSelected = cat === c.id;
             const badgeCount = getCategoryCount(c.id);
             return (
-              <button key={c.id} type="button" data-testid={`admin_communication-notification-filter-${c.id.toLowerCase().replaceAll(' ', '-')}`} onClick={() => { setCat(c.id); setPage(1); }} aria-pressed={isSelected} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${isSelected ? 'border border-primary bg-primary text-on-primary shadow-card' : 'border border-border bg-card text-text-secondary hover:border-primary hover:text-text-primary hover:bg-surface-hover'}`}>
+              <button key={c.id} type="button" data-testid={`admin_communication-notification-filter-${c.id.toLowerCase().replaceAll(' ', '-')}`} onClick={() => { setCat(c.id); setPage(1); }} aria-pressed={isSelected} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer ${isSelected ? 'border border-primary bg-primary text-on-primary shadow-card' : 'border border-border bg-card text-text-secondary hover:border-primary hover:text-text-primary hover:bg-surface-hover'}`}>
                 <span aria-hidden="true" className="text-xs">{c.icon}</span>
                 <span>{t(c.labelKey)}</span>
                 {badgeCount !== null && (
@@ -122,7 +122,7 @@ export function AdminCommunicationNotificationCenterPage() {
         </div>
         <div className="relative min-w-[240px] max-w-xs self-stretch sm:self-auto">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('NOTIFICATION_SEARCH_PLACEHOLDER')} aria-label={t('NOTIFICATION_SEARCH_ARIA')} className="min-h-11 w-full pl-8 pr-3 text-xs rounded-xl border border-border-input bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card" />
+          <input maxLength={100} type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('NOTIFICATION_SEARCH_PLACEHOLDER')} aria-label={t('NOTIFICATION_SEARCH_ARIA')} className="min-h-11 w-full pl-8 pr-3 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card" />
         </div>
       </div>
 
@@ -134,7 +134,7 @@ export function AdminCommunicationNotificationCenterPage() {
               <p data-testid="admin_communication-page-state-005" className="text-sm font-semibold text-text-primary">{t('NOTIFICATION_CENTER_EMPTY')}</p>
               <p className="text-xs text-text-secondary mt-0.5">{searchQuery.trim() ? t('NOTIFICATION_EMPTY_SEARCH', { query: searchQuery }) : t('NOTIFICATION_EMPTY_CATEGORY')}</p>
             </div>
-            {searchQuery.trim() && <button type="button" onClick={() => setSearchQuery('')} className="min-h-11 px-3 text-xs font-semibold text-primary-text hover:underline cursor-pointer">{t('NOTIFICATION_CLEAR_SEARCH')}</button>}
+            {searchQuery.trim() && <button type="button" onClick={() => { setSearchQuery(''); setPage(1); }} className="min-h-11 rounded-lg px-3 text-xs font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer">{t('NOTIFICATION_CLEAR_SEARCH')}</button>}
           </div>
         ) : (
           <>
@@ -154,7 +154,7 @@ export function AdminCommunicationNotificationCenterPage() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {t('NOTIFICATION_PREV_PAGE')}
                   </button>
@@ -162,7 +162,7 @@ export function AdminCommunicationNotificationCenterPage() {
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {t('NOTIFICATION_NEXT_PAGE')}
                   </button>
@@ -188,7 +188,7 @@ export function AdminCommunicationNotificationCenterPage() {
               type="button"
               disabled={isDismissing}
               onClick={() => setDismissTargetId(null)}
-              className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
             >
               {t('NOTIFICATION_DISMISS_CANCEL')}
             </button>
@@ -201,7 +201,7 @@ export function AdminCommunicationNotificationCenterPage() {
                 setDismissTargetId(null);
                 await dismissNotification(idToDismiss);
               }}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
             >
               {isDismissing && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
               <span>{t('NOTIFICATION_DISMISS_CONFIRM_ACTION')}</span>

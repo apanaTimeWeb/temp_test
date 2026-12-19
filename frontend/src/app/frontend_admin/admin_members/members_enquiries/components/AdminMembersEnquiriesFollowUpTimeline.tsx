@@ -21,7 +21,7 @@ export function AdminMembersEnquiriesFollowUpTimeline({
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div>
           <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-            <Clock size={16} className="text-primary" aria-hidden="true" />
+            <Clock size={16} className="text-primary-text" aria-hidden="true" />
             Manager Follow-up Trail & Notes
           </h3>
           <p className="text-xs text-text-secondary mt-0.5">Chronological record of manager conversations & updates</p>
@@ -53,7 +53,7 @@ export function AdminMembersEnquiriesFollowUpTimeline({
                       {formatAdminEnquiriesDate(followUp.date, locale)}
                       {followUp.time && <span className="text-text-secondary font-normal ml-1.5">({followUp.time})</span>}
                     </span>
-                    <span className="text-xs font-medium text-primary bg-primary-subtle px-2 py-0.5 rounded border border-border-focus">
+                    <span className="text-xs font-medium text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-border-focus">
                       Logged by: {followUp.by}
                     </span>
                   </div>

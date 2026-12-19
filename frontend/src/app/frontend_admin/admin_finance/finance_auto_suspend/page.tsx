@@ -1,5 +1,5 @@
-import { AdminFinanceAutoSuspendPage } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendPage';
+import AdminFinanceAutoSuspendMain from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendMain';
 
 export default function AdminFinanceAutoSuspendRoute() {
-  return <AdminFinanceAutoSuspendPage />;
+  return <AdminFinanceAutoSuspendMain />;
 }

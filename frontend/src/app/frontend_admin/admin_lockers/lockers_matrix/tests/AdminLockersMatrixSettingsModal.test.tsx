@@ -8,7 +8,7 @@ import {
   saveAdminLockerPolicy,
 } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix_api';
 import { AdminLockersMatrixSettingsModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixSettingsModal';
-import { ADMIN_LOCKERS_URLS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
+import { ADMIN_LOCKERS_MATRIX_API } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
 import { useAdminLockersLockerMatrix } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixLockerMatrix';
 import { mswTestServer } from '@/app/frontend_admin/test/mswServer';
 
@@ -47,7 +47,7 @@ describe('Locker Rent & Deposit Settings Modal', () => {
   it('normalizes backend uppercase locker statuses and hydrates student/branch/key fields without unknown collapse', async () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost');
     mswTestServer.use(
-      http.get(`*${ADMIN_LOCKERS_URLS.LOCKERS}`, () =>
+      http.get(`*${ADMIN_LOCKERS_MATRIX_API.LIST}`, () =>
         HttpResponse.json({
           success: true,
           message: 'Lockers fetched.',
@@ -105,7 +105,7 @@ describe('Locker Rent & Deposit Settings Modal', () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost');
     let savedBody: Record<string, unknown> | null = null;
     mswTestServer.use(
-      http.get(`*${ADMIN_LOCKERS_URLS.POLICY}`, () =>
+      http.get(`*${ADMIN_LOCKERS_MATRIX_API.POLICY}`, () =>
         HttpResponse.json({
           success: true,
           message: 'Policy fetched.',
@@ -120,7 +120,7 @@ describe('Locker Rent & Deposit Settings Modal', () => {
           requestId: 'req-policy-get',
         }),
       ),
-      http.put(`*${ADMIN_LOCKERS_URLS.POLICY}`, async ({ request }) => {
+      http.put(`*${ADMIN_LOCKERS_MATRIX_API.POLICY}`, async ({ request }) => {
         savedBody = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json({
           success: true,
@@ -152,8 +152,8 @@ describe('Locker Rent & Deposit Settings Modal', () => {
       '11111111-1111-4111-8111-111111111111',
     );
     expect(saved.monthlyRentMinor).toBe('30000');
-    expect(ADMIN_LOCKERS_URLS.LOCKERS).toBe('/api/v1/admin/seats_shifts_lockers/lockers');
-    expect(ADMIN_LOCKERS_URLS.POLICY).toBe('/api/v1/admin/seats_shifts_lockers/lockers/policy');
+    expect(ADMIN_LOCKERS_MATRIX_API.LIST).toBe('/api/v1/admin/seats_shifts_lockers/lockers');
+    expect(ADMIN_LOCKERS_MATRIX_API.POLICY).toBe('/api/v1/admin/seats_shifts_lockers/lockers/policy');
     vi.unstubAllEnvs();
   });
 });

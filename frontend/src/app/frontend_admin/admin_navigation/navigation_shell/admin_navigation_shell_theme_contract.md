@@ -1,10 +1,15 @@
-# Admin Navigation Shell — Theme Contract
+# Admin Navigation — Shell (`navigation_shell`) Theme Contract
 
-Consumes the following global semantic tokens from `globals.css`:
-- Surfaces: `--bg-page`, `--bg-header`, `--bg-header-translucent`, `--bg-sidebar`, `--bg-card`, `--bg-overlay`, `--bg-popover`, `--overlay-backdrop`, `--surface-hover`
-- Brand & Text: `--primary`, `--primary-text`, `--text-primary`, `--text-secondary`, `--text-on-primary`
-- Status: `--danger`, `--danger-bg`, `--danger-text`, `--warning`, `--warning-bg`, `--warning-text`, `--success-text`
-- Borders & Focus: `--border`, `--focus-ring`
-- Shadows & Radii: `--shadow-card`, `--shadow-popover`, `--shadow-dialog`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-full`
-- Layout & Touch: `--layout-header-height`, `--layout-sidebar-width`, `--layout-sidebar-width-collapsed`, `--touch-target-min`
-- Motion: `--motion-duration-fast`, `--motion-duration-base` (guarded with `motion-safe:`)
+## Token Mapping (Tailwind v3.4 `frontend/tailwind.config.js`)
+| Semantic Role | Approved Token(s) | Forbidden Legacy Token(s) |
+|---|---|---|
+| Surfaces | `bg-card`, `bg-overlay`, `bg-surface-highlight`, `bg-surface-hover`, `bg-input`, `bg-primary-subtle` | raw hex colors |
+| Borders | `border-border`, `border-border-focus`, `border-danger`, `border-warning` | `border-border-input` |
+| Text | `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-danger-text`, `text-warning-text`, `text-on-primary`, `text-on-danger` | `text-primary` |
+| Focus Rings | `focus-visible:ring-border-focus` | `focus-visible:ring-primary`, `focus-visible:ring-focus-ring` |
+| Typography | `text-xs`, `text-sm`, `text-lg` | `text-micro`, `text-caption`, `text-body` |
+| Motion | `motion-safe:transition-colors`, `motion-safe:transition-opacity`, `motion-safe:duration-base` | unguarded transitions |
+
+## Accessibility & Contrast
+- Interactive shell buttons, links, and dropdown triggers enforce `min-h-11` and `cursor-pointer`.
+- Logout modal renders in a portal (`role="dialog"`, `aria-modal="true"`) with connected focus restoration.

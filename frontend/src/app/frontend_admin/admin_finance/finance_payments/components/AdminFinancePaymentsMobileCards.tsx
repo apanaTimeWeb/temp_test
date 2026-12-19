@@ -60,14 +60,14 @@ export function AdminFinancePaymentsMobileCards({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-bold text-text-primary truncate">{payment.studentName}</div>
-                  <div className="font-mono text-micro text-text-secondary">
+                  <div className="font-mono text-xs text-text-secondary">
                     {payment.receiptNumber} · {payment.smartId}
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span className={modeBadgeClass[payment.mode]}>{renderModeLabel(payment.mode)}</span>
                   <span
-                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-0.5 text-badge font-semibold capitalize whitespace-nowrap ${
+                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold capitalize whitespace-nowrap ${
                       payment.status === 'valid'
                         ? 'border-success bg-success-bg text-success-text'
                         : 'border-danger bg-danger-bg text-danger-text'

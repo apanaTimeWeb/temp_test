@@ -35,9 +35,9 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
       value: records.filter((r) => r.previousSeat).length,
       icon: Lock,
       surfaceCls: 'admin-kpi-surface--primary',
-      iconBox: 'bg-purple-bg border-border text-purple',
+      iconBox: 'bg-purple-bg border-border text-purple-text',
       strokeColor: 'var(--chart-primary)',
-      badgeBg: 'border-border bg-purple-bg text-purple',
+      badgeBg: 'border-border bg-purple-bg text-purple-text',
       trend: 'Recovered Desks',
     },
     {
@@ -78,7 +78,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
             {kpi.value}
           </div>
           <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-micro font-bold shadow-card ${kpi.badgeBg}`}>
+            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-bold shadow-card ${kpi.badgeBg}`}>
               {kpi.trend}
             </span>
           </div>

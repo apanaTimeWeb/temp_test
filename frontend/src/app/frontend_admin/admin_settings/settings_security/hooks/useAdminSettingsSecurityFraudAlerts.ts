@@ -1,11 +1,17 @@
 'use client';
 // DATA FLOW: AdminSettingsSecurityAuditTrailPanel -> useAdminSecurityFraudAlertsQuery -> admin_settings_security.api.
 
-import { ADMIN_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
+import {
+  ADMIN_SETTINGS_SECURITY_QUERY_KEYS,
+  buildSettingsSecurityScopeKey,
+  readAdminSecurityQueryScope,
+} from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
 import { fetchAdminSecurityFraudAlerts } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
 import type { AntiFraudAuditRecord } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 
 function normalizeFraudSeverity(raw: unknown): AntiFraudAuditRecord['severity'] {
   const val = String(raw ?? 'HIGH_RISK').toUpperCase();
@@ -15,12 +21,18 @@ function normalizeFraudSeverity(raw: unknown): AntiFraudAuditRecord['severity'] 
 }
 
 export function useAdminSecurityFraudAlertsQuery(branchId?: string) {
+  const scope = readAdminSecurityQueryScope(branchId);
+  const scopeKey = buildSettingsSecurityScopeKey(scope);
+  const prevScopeRef = useRef<string>(scopeKey);
+  const canKeep = prevScopeRef.current === scopeKey;
+  useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
+
   const query = useQuery({
-    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.fraudAlerts({ branchId }),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.fraudAlerts(scope),
+    placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AntiFraudAuditRecord[]> => {
       const res = await fetchAdminSecurityFraudAlerts(branchId);
-      if (!res.success) throw new Error(res.message || 'Failed to load fraud audit trail');
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load fraud audit trail');
       const rows = Array.isArray(res.data) ? res.data : [];
       return rows.map((raw) => {
         const r = raw as Record<string, unknown>;

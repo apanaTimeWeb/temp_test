@@ -1,8 +1,4 @@
-import {
-  ADMIN_MEMBERS_API_LEDGER,
-  ADMIN_MEMBERS_API_OPTIONS,
-  ADMIN_MEMBERS_API_WAIVERS,
-} from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_DIRECTORY_API } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 import { apiFetch } from '@/lib/api';
 import { ApiResponseError } from '@/lib/apiSchema';
 
@@ -52,9 +48,13 @@ export interface AdminMemberLedgerResponse {
 }
 
 export async function fetchAdminMemberLedger(id: string): Promise<AdminMemberLedgerResponse> {
-  const res = await apiFetch<AdminMemberLedgerResponse>(ADMIN_MEMBERS_API_LEDGER(id), { method: 'GET' });
+  const res = await apiFetch<AdminMemberLedgerResponse>(ADMIN_MEMBERS_DIRECTORY_API.LEDGER(id), { method: 'GET' });
   if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to load member ledger');
+    throw new ApiResponseError(res.message, {
+      errorCode: !res.success ? res.errorCode : undefined,
+      statusCode: !res.success ? res.statusCode : undefined,
+      requestId: res.requestId,
+    });
   }
   return res.data;
 }
@@ -68,13 +68,17 @@ export async function grantAdminMemberWaiver(
   },
   idempotencyKey: string,
 ): Promise<AdminMemberWaiverResponse> {
-  const res = await apiFetch<AdminMemberWaiverResponse>(ADMIN_MEMBERS_API_WAIVERS(memberId), {
+  const res = await apiFetch<AdminMemberWaiverResponse>(ADMIN_MEMBERS_DIRECTORY_API.WAIVERS(memberId), {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to grant fee waiver');
+    throw new ApiResponseError(res.message, {
+      errorCode: !res.success ? res.errorCode : undefined,
+      statusCode: !res.success ? res.statusCode : undefined,
+      requestId: res.requestId,
+    });
   }
   return res.data;
 }
@@ -88,14 +92,19 @@ export interface AdminMemberDirectoryLiveOptions {
 
 export async function fetchAdminMembersDirectoryOptions(branchId?: string): Promise<AdminMemberDirectoryLiveOptions> {
   const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<AdminMemberDirectoryLiveOptions>(`${ADMIN_MEMBERS_API_OPTIONS}${qs}`, { method: 'GET' });
-  if (!res.success || !res.data) {
-    return { plans: [], shifts: [], seats: [], lockers: [] };
+  const res = await apiFetch<AdminMemberDirectoryLiveOptions>(`${ADMIN_MEMBERS_DIRECTORY_API.OPTIONS}${qs}`, { method: 'GET' });
+  if (!res.success) {
+    throw new ApiResponseError(res.message, {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+    });
   }
+  const data = res.data;
   return {
-    plans: Array.isArray(res.data.plans) ? res.data.plans : [],
-    shifts: Array.isArray(res.data.shifts) ? res.data.shifts : [],
-    seats: Array.isArray(res.data.seats) ? res.data.seats : [],
-    lockers: Array.isArray(res.data.lockers) ? res.data.lockers : [],
+    plans: Array.isArray(data?.plans) ? data.plans : [],
+    shifts: Array.isArray(data?.shifts) ? data.shifts : [],
+    seats: Array.isArray(data?.seats) ? data.seats : [],
+    lockers: Array.isArray(data?.lockers) ? data.lockers : [],
   };
 }

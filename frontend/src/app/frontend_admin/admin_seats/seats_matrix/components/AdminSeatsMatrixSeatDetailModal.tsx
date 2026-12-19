@@ -98,13 +98,13 @@ export function AdminSeatsMatrixSeatDetailModal({
       <DialogContent className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3.5 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary-subtle border border-border-focus text-primary">
+            <div className="p-2 rounded-xl bg-primary-subtle border border-border-focus text-primary-text">
               <Armchair size={20} aria-hidden="true" />
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-text-primary">Desk S-{selectedSeat.id}</DialogTitle>
               <p className="text-xs text-text-secondary flex items-center gap-1 mt-0.5">
-                <Building2 size={12} className="text-primary" aria-hidden="true" />
+                <Building2 size={12} className="text-primary-text" aria-hidden="true" />
                 {selectedSeat.branchName || '—'}
               </p>
             </div>

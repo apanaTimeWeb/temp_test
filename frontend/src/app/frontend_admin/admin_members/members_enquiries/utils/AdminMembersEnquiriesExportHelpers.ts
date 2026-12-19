@@ -25,7 +25,13 @@ export function buildAdminEnquiriesCsv(records: readonly Enquiry[]): string {
   return `\uFEFF${[header, ...rows].join('\r\n')}`;
 }
 
-/** Builds an HTML/XML Excel spreadsheet from enquiry records. */
+function escapeExcelHtml(value: unknown): string {
+  const text = String(value ?? '');
+  const safe = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return safe.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+/** Builds an HTML/XML Excel spreadsheet from enquiry records with HTML escaping and formula neutralization. */
 export function buildAdminEnquiriesExcel(records: readonly Enquiry[]): string {
   const headers = ['Enquiry ID', 'Full Name', 'Phone', 'Shift', 'Status', 'Handled By', 'Source', 'Date Added'];
   const rows = records.map((e) => [
@@ -41,8 +47,8 @@ export function buildAdminEnquiriesExcel(records: readonly Enquiry[]): string {
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeExcelHtml(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
 }

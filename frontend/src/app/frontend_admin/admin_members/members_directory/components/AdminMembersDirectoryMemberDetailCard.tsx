@@ -185,7 +185,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
     <section className="admin-card mt-4 p-5 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-4">
-          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle font-mono text-lg font-bold text-primary shadow-card">
+          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle font-mono text-lg font-bold text-primary-text shadow-card">
             <span>{initials}</span>
             <div title="Member Avatar" className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-text-secondary">
               <Camera size={12} aria-hidden="true" />
@@ -207,7 +207,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
             <MessageSquare size={14} aria-hidden="true" /> <span>WhatsApp</span>
           </button>
           {member.email && (
-            <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Membership Update')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity shadow-card">
+            <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Membership Update')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity shadow-card">
               <Mail size={14} aria-hidden="true" /> <span>Email</span>
             </a>
           )}

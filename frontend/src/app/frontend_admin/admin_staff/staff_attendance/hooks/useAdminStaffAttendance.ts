@@ -52,6 +52,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     isLoading,
     isError,
     error,
+    errorMessage,
     reload,
   } = useAdminStaffAttendanceData(effectiveBranchId, isDateFilterActive ? selectedDate : undefined);
 
@@ -126,7 +127,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     kpis, records: filteredRecords, rosterSlots: filteredRoster, leaveRequests: filteredLeaves,
     inspectingRecord, setInspectingRecord, regularizingRecord, setRegularizingRecord,
     handleRegularizeSubmit, handleLeaveAction,
-    isLoading, isError, error, reload, isDateFilterActive, clearDateFilter,
+    isLoading, isError, error, errorMessage, reload, isDateFilterActive, clearDateFilter,
   };
 }
 export default useAdminStaffAttendance;

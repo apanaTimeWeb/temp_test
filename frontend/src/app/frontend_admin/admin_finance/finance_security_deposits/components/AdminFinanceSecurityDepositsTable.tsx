@@ -16,7 +16,7 @@ function maskPhone(phone: string): string {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  held: 'bg-primary-subtle text-primary border-border-focus',
+  held: 'bg-primary-subtle text-primary-text border-border-focus',
   refunded: 'bg-success-bg text-success-text border-success',
   forfeited: 'bg-danger-bg text-danger-text border-danger',
 };
@@ -64,7 +64,7 @@ function DepositRowActions({
   onOpenRefund: (d: AdminFinanceSecurityDeposit) => void;
   onOpenDeduct: (d: AdminFinanceSecurityDeposit) => void;
 }) {
-  if (d.status !== 'held') return mobile ? null : <span className="text-text-secondary text-micro italic">Settled</span>;
+  if (d.status !== 'held') return mobile ? null : <span className="text-text-secondary text-xs italic">Settled</span>;
   return (
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center justify-end gap-1.5'}>
       <button type="button" onClick={() => onOpenRefund(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-success text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-transform motion-safe:active:scale-95'}`} title="Process Exit Clearance & Release Deposit">
@@ -85,9 +85,9 @@ export function AdminFinanceSecurityDepositsTable({
     const isActive = sortField === field;
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary ${align === 'right' ? 'text-right' : 'text-left'}`}>
-        <button type="button" onClick={() => onToggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer ${align === 'right' ? 'ml-auto' : ''}`}>
+        <button type="button" onClick={() => onToggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer ${align === 'right' ? 'ml-auto' : ''}`}>
           <span>{label}</span>
-          {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
+          {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
         </button>
       </th>
     );
@@ -114,8 +114,8 @@ export function AdminFinanceSecurityDepositsTable({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="font-bold text-text-primary">{displayValue(d.studentName)}</div>
-                    <div className="font-mono text-micro text-text-secondary">{displayValue(d.smartId)}</div>
-                    {d.phone ? <div className="text-micro text-text-secondary mt-0.5">{maskPhone(d.phone)}</div> : null}
+                    <div className="font-mono text-xs text-text-secondary">{displayValue(d.smartId)}</div>
+                    {d.phone ? <div className="text-xs text-text-secondary mt-0.5">{maskPhone(d.phone)}</div> : null}
                   </div>
                   <DepositStatusBadge status={d.status} />
                 </div>
@@ -157,17 +157,17 @@ export function AdminFinanceSecurityDepositsTable({
                   <tr key={d.id} className="motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra group">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary border border-border-focus flex items-center justify-center shrink-0 font-bold text-xs">{d.studentName.charAt(0)}</div>
+                        <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text border border-border-focus flex items-center justify-center shrink-0 font-bold text-xs">{d.studentName.charAt(0)}</div>
                         <div>
-                          <div className="font-bold text-text-primary flex items-center gap-2"><span>{d.studentName}</span><span className="font-mono text-micro font-semibold text-text-secondary">({d.smartId})</span></div>
-                          {d.phone ? <div className="text-micro text-text-secondary mt-0.5">{maskPhone(d.phone)}</div> : null}
+                          <div className="font-bold text-text-primary flex items-center gap-2"><span>{d.studentName}</span><span className="font-mono text-xs font-semibold text-text-secondary">({d.smartId})</span></div>
+                          {d.phone ? <div className="text-xs text-text-secondary mt-0.5">{maskPhone(d.phone)}</div> : null}
                         </div>
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="space-y-1">
                         <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-text-primary bg-surface-highlight border border-border"><Armchair size={12} className="text-text-secondary" aria-hidden="true" /><span>Seat {d.seat || 'N/A'}</span></div>
-                        <div className="text-micro text-text-secondary flex items-center gap-1"><Building size={11} aria-hidden="true" /><span>{displayValue(d.branch)}</span></div>
+                        <div className="text-xs text-text-secondary flex items-center gap-1"><Building size={11} aria-hidden="true" /><span>{displayValue(d.branch)}</span></div>
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-right"><span className="font-bold font-sans text-text-primary text-sm">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</span></td>
@@ -178,16 +178,16 @@ export function AdminFinanceSecurityDepositsTable({
                       {d.deductionAmount > 0 ? (
                         <div>
                           <span className="font-bold text-danger-text">- {formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount, 0, d.currency ?? 'INR')}</span>
-                          {d.deductionReason && <div className="text-micro text-text-secondary truncate max-w-[140px] ml-auto" title={d.deductionReason}>{d.deductionReason}</div>}
+                          {d.deductionReason && <div className="text-xs text-text-secondary truncate max-w-[140px] ml-auto" title={d.deductionReason}>{d.deductionReason}</div>}
                         </div>
                       ) : <span className="text-text-secondary">—</span>}
                     </td>
                     <td className="py-3.5 px-4">
                       {d.status === 'refunded' ? (
-                        <div><div className="font-semibold text-success-text">Disbursed</div><div className="text-micro text-text-secondary">{d.refundedDate || 'Completed'}</div></div>
+                        <div><div className="font-semibold text-success-text">Disbursed</div><div className="text-xs text-text-secondary">{d.refundedDate || 'Completed'}</div></div>
                       ) : d.status === 'held' ? (
                         <div className="text-text-secondary">Net: <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR')}</strong></div>
-                      ) : <span className="text-text-secondary text-micro">Retained</span>}
+                      ) : <span className="text-text-secondary text-xs">Retained</span>}
                     </td>
                     <td className="py-3.5 px-4 text-right"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} /></td>
                   </tr>

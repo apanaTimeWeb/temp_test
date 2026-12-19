@@ -10,22 +10,33 @@ import {
 import type { AddEnquiryFormData } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
 export function useAdminMembersEnquiriesAddHook() {
   const queryClient = useQueryClient();
-  const { selectedBranchId } = useAdminBranch();
+  const { selectedBranch, selectedBranchId } = useAdminBranch();
   const createKeyRef = useRef<string | null>(null);
+  const currentUser = getCurrentUser('admin');
+  const scope = useMemo(
+    () => ({
+      libraryId: currentUser?.libraryId ?? selectedBranch?.libraryId ?? null,
+      branchId: selectedBranchId ?? 'all',
+      userId: currentUser?.userId ?? 'anon',
+      role: currentUser?.role ?? 'admin',
+    }),
+    [currentUser?.libraryId, currentUser?.role, currentUser?.userId, selectedBranch?.libraryId, selectedBranchId],
+  );
 
   const staffQuery = useQuery({
-    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.staff({ branchId: selectedBranchId }),
+    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.staff(scope),
     queryFn: () => fetchAdminEnquiryStaffOptions(selectedBranchId),
   });
 
   const shiftsQuery = useQuery({
-    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.shifts({ branchId: selectedBranchId }),
+    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.shifts(scope),
     queryFn: () => fetchAdminEnquiryShiftOptions(selectedBranchId),
   });
 

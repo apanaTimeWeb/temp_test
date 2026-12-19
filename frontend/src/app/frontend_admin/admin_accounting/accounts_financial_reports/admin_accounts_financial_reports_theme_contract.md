@@ -1,16 +1,10 @@
-# admin_accounting_financial_reports — Theme Contract
+# Admin Accounts Financial Reports — Theme Contract
 
-## Source-derived tokens
-bg-card, bg-primary, bg-skeleton-base, bg-warning-bg, border-warning-bg, text-body, text-caption, text-danger, text-secondary, text-success, text-warning
-
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
-
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
-
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
+- **Tailwind Version:** v3.4 (`frontend/tailwind.config.js`).
+- **Approved Surface & Border Tokens:** `bg-card`, `bg-input`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`, `hover:bg-primary-hover`, `bg-primary-subtle`, `border-border`, `border-border-focus`, `border-primary`, `border-danger`, `border-success`, `border-warning`, `border-info`.
+- **Approved Text & Focus Tokens:** `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`, `text-success-text`, `text-danger-text`, `text-warning-text`, `text-info-text`, `focus-visible:ring-border-focus`.
+- **Approved Typography Scale:** `text-xs`, `text-sm`, `text-base`, `text-2xl`, `text-3xl`, `text-4xl`.
+- **Chart CSS Variables:** `var(--chart-success)`, `var(--chart-danger)`, `var(--chart-primary)`, `var(--chart-grid)`, `var(--text-secondary)`.
+- **KPI Surface & Progress Utilities:** `admin-kpi-surface--{success,danger,primary}` and CSP-safe `admin-dynamic-width-{0..100}` defined in host `application_infrastructure.css`.
+- **Documented Hex Exception:** Standalone printable A4 HTML (`AdminAccountsFinancialReportsPrintHtml.ts`) and Excel XML/HTML export (`AdminAccountsFinancialReportsSpreadsheet.ts`) contain inline hex colors solely because exported `.xls` files and detached print documents do not load app theme CSS variables.
+- **Motion & Touch Targets:** All interactive controls maintain `min-h-11` (≥ 44px) and wrap animations/transitions with `motion-safe:`.

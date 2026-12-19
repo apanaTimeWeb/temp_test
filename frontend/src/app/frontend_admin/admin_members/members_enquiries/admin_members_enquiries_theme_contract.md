@@ -1,16 +1,21 @@
-# admin_enquiries_main — Theme Contract
+# Members Enquiries — Theme Contract
 
-## Source-derived tokens
-bg-card, bg-warning-bg, border-border, border-dashed, border-t, border-warning-bg, outline-none, ring-2, ring-primary, text-caption, text-center, text-info, text-left, text-primary, text-secondary, text-section-title, text-sm, text-success, text-text-primary, text-warning
+## Ownership
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
+The global web design system (`frontend/tailwind.config.js` and `globals.css`) defines semantic design tokens for **Tailwind CSS v3.4**. This submodule consumes those tokens without local palette overrides.
 
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
+## Verified Tailwind v3 Semantic Tokens Used
 
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
+- Surfaces: `bg-card`, `bg-surface-highlight`, `bg-surface-hover`, `bg-surface-zebra`, `bg-skeleton-base`, `bg-primary`, `bg-primary-subtle`, `bg-success-bg`, `bg-warning-bg`, `bg-info-bg`
+- Borders & focus: `border-border`, `border-primary`, `border-success`, `border-warning`, `border-info`, `border-danger`, `focus-visible:ring-focus-ring`
+- Typography colors: `text-text-primary`, `text-text-secondary`, `text-on-primary`, `text-primary-text`, `text-success-text`, `text-warning-text`, `text-info-text`, `text-danger-text`
+- Typography sizes: `text-xs`, `text-sm`, `text-base`, `tabular-nums`, `break-words`
+- Elevation & motion: `shadow-card`, `motion-safe:transition-colors`, `motion-safe:animate-pulse`, native `<progress>` with `accent-success`
+
+## Disallowed Missing Classes (Removed)
+
+`admin-dynamic-width-*`, `text-micro`, `text-primary` (use `text-primary-text`), `text-section-title`, `text-body`, `focus-visible:ring-primary`.
+
+## Print / Export Document Exception
+
+Detached print HTML and `.xls` templates in `utils/AdminMembersEnquiriesExportHelpers.ts` use inline document CSS hex colors because external Tailwind stylesheets are not loaded inside detached print/Excel documents.

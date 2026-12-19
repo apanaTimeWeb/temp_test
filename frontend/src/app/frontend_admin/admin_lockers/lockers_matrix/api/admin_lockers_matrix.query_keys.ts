@@ -1,19 +1,30 @@
-/**
- * Dedicated TanStack Query key registry for this autonomous submodule.
- */
+// RESPONSIBILITY: Dedicated tenant/user-scoped TanStack Query key registry for admin_lockers_matrix.
 
 export interface AdminLockersMatrixQueryScope {
   readonly libraryId?: string | null;
   readonly branchId?: string | null;
   readonly userId?: string | null;
+  readonly role?: string | null;
 }
 
 function normalizeScope(scope?: AdminLockersMatrixQueryScope) {
-  return {
+  const base: {
+    libraryId: string | null;
+    branchId: string | null;
+    userId: string | null;
+    role?: string | null;
+  } = {
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? null,
     userId: scope?.userId ?? null,
-  } as const;
+  };
+  if (scope?.role !== undefined) base.role = scope.role;
+  return base;
+}
+
+export function buildLockersMatrixScopeKey(scope?: AdminLockersMatrixQueryScope): string {
+  const normalized = normalizeScope(scope);
+  return `${normalized.libraryId ?? 'none'}|${normalized.branchId ?? 'all'}|${normalized.userId ?? 'anon'}|${normalized.role ?? 'none'}`;
 }
 
 export const ADMIN_LOCKERS_MATRIX_QUERY_KEYS = {

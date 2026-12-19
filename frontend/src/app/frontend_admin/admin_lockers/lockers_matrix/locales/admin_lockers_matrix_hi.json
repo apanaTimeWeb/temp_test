@@ -319,6 +319,12 @@
     "lostKeyChargeLabel": "चाबी खोने का शुल्क ({currency})",
     "lateKeyFeeLabel": "विलंब चाबी वापसी दैनिक शुल्क ({currency})",
     "firstAllotmentDueLabel": "प्रथम आवंटन देय (किराया + जमानत):",
-    "cautionMoneyTrackedNote": "* {amount} जमानत राशि सिक्योरिटी डिपॉज़िट लेजर में ट्रैक की जाती है और निकासी पर वापस की जाती है।"
+    "cautionMoneyTrackedNote": "* {amount} जमानत राशि सिक्योरिटी डिपॉज़िट लेजर में ट्रैक की जाती है और निकासी पर वापस की जाती है।",
+    "lockerNotFoundTitle": "लॉकर मैट्रिक्स पेज नहीं मिला",
+    "lockerNotFoundDescription": "आपने जो लॉकर मैट्रिक्स व्यू मांगा है वह उपलब्ध नहीं है या बदल दिया गया है।",
+    "lockerNotFoundBackToMatrix": "लॉकर मैट्रिक्स पर वापस जाएं",
+    "lockerErrorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "lockerErrorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "lockerErrorGeneric": "लॉकर अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
   }
 }

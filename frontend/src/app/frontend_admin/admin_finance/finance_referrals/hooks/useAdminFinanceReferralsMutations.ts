@@ -11,8 +11,8 @@ import type {
   ReferralPayoutVoucher,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
 import { buildReferralPayoutVoucher } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
+import { resolveAdminFinanceReferralsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/resolveAdminFinanceReferralsErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
@@ -74,9 +74,16 @@ export function useAdminFinanceReferralsMutations({
       toast.success(t('REDEEM_SUCCESS'), { id: 'admin-referrals-redeem-success' });
     },
     onError: (err) => {
-      toast.error(err instanceof ApiResponseError ? err.message : t('REDEEM_FAILED'), {
-        id: 'admin-referrals-redeem-error',
-      });
+      toast.error(
+        resolveAdminFinanceReferralsErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('REDEEM_FAILED'),
+        }),
+        {
+          id: 'admin-referrals-redeem-error',
+        },
+      );
     },
   });
 
@@ -87,6 +94,7 @@ export function useAdminFinanceReferralsMutations({
     notes: string,
     voucherMeta?: { subChannel?: string; utrReference?: string; invoiceCreditNote?: string },
   ) => {
+    if (redeemMutation.isPending) return;
     const backendId = referrerUuidMap[referrerId];
     if (!backendId) {
       toast.error(t('REDEEM_ID_MISSING'), { id: 'admin-referrals-redeem-error' });

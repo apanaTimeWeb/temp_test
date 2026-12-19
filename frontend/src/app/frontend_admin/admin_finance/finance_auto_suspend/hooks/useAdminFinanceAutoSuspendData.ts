@@ -1,19 +1,34 @@
 'use client';
 // DATA FLOW: AdminFinanceAutoSuspendPage -> useAdminFinanceAutoSuspendData -> admin_finance_auto_suspend.api -> backend.
 
-import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
 import {
   fetchAdminAutoSuspendRules,
   fetchAdminSuspendedMembers,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
-import { ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.query_keys';
+import {
+  ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS,
+  buildAutoSuspendScopeKey,
+  type AdminFinanceAutoSuspendQueryScope,
+} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.query_keys';
 import { useAdminFinanceAutoSuspendMutations } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/hooks/useAdminFinanceAutoSuspendMutations';
 import type { AdminFinanceAutoSuspendConfig } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 import {
   ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
   mapSuspendedMemberRow,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendMapper';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useRef, useState } from 'react';
+
+function buildSessionScope(branchId?: string): AdminFinanceAutoSuspendQueryScope {
+  const user = getCurrentUser('admin');
+  return {
+    branchId: branchId ?? 'all',
+    libraryId: user?.libraryId ?? null,
+    userId: user?.userId ?? null,
+    ...(user?.role ? { role: user.role } : {}),
+  };
+}
 
 export function useAdminFinanceAutoSuspendData(
   selectedBranchId: string | undefined,
@@ -22,15 +37,32 @@ export function useAdminFinanceAutoSuspendData(
 ) {
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [manualOverridesCount, setManualOverridesCount] = useState(0);
-  const scope = useMemo(() => ({ branchId: selectedBranchId ?? 'all' }), [selectedBranchId]);
+  const scope = buildSessionScope(selectedBranchId);
+  const scopeKey = buildAutoSuspendScopeKey(scope);
+  const prevRulesScopeRef = useRef(scopeKey);
+  const prevMembersScopeRef = useRef(scopeKey);
 
   const rulesQuery = useQuery({
     queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.rules(scope),
+    placeholderData: (previousData) => {
+      if (prevRulesScopeRef.current !== scopeKey) {
+        prevRulesScopeRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: () => fetchAdminAutoSuspendRules(selectedBranchId),
   });
 
   const membersQuery = useQuery({
     queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.suspendedMembers(scope),
+    placeholderData: (previousData) => {
+      if (prevMembersScopeRef.current !== scopeKey) {
+        prevMembersScopeRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: () => fetchAdminSuspendedMembers(selectedBranchId),
   });
 
@@ -84,6 +116,7 @@ export function useAdminFinanceAutoSuspendData(
     remindedStudents,
     isLoading: rulesQuery.isPending || membersQuery.isPending,
     isError: rulesQuery.isError || membersQuery.isError,
+    error: rulesQuery.error ?? membersQuery.error,
     isMutating: mutations.isMutating,
     refetch,
     handleRestoreStudent: mutations.handleRestoreStudent,

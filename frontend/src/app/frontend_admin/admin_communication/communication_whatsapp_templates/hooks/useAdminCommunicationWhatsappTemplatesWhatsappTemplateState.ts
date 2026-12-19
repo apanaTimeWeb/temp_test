@@ -3,10 +3,14 @@
 // DATA FLOW: communication_whatsapp_templates route/container -> this hook -> TanStack Query -> API -> backend controller.
 
 import { fetchAdminWhatsappTemplates } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
-import { adminCommunicationWhatsappTemplatesQueryKeys } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.query_keys';
+import {
+  adminCommunicationWhatsappTemplatesQueryKeys,
+  buildWhatsappTemplatesScopeKey,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.query_keys';
 import { useAdminCommunicationWhatsappTemplatesMutations } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/hooks/useAdminCommunicationWhatsappTemplatesMutations';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveAdminCommunicationWhatsappTemplatesErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/resolveAdminCommunicationWhatsappTemplatesErrorMessage';
+import { getCurrentUser } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,13 +22,18 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const { selectedBranch } = useAdminBranch();
   const branchInfo = selectedBranch as { id?: string; libraryId?: string } | null;
+  const currentUser = getCurrentUser('admin');
   const scope = useMemo(
     () => ({
-      libraryId: branchInfo?.libraryId ?? null,
+      role: currentUser?.role ?? 'admin',
+      libraryId: branchInfo?.libraryId ?? currentUser?.tenantId ?? null,
       branchId: branchInfo?.id ?? null,
+      userId: currentUser?.id ?? null,
     }),
-    [branchInfo?.libraryId, branchInfo?.id],
+    [currentUser?.role, currentUser?.tenantId, currentUser?.id, branchInfo?.libraryId, branchInfo?.id],
   );
+  const scopeKey = buildWhatsappTemplatesScopeKey(scope);
+  const prevScopeRef = useRef<string>(scopeKey);
 
   const [activeId, setActiveId] = useState('welcome');
   const [showTest, setShowTest] = useState(false);
@@ -46,7 +55,12 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
         category: filters?.category,
         search: filters?.search,
       }),
+    placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
   });
+
+  useEffect(() => {
+    prevScopeRef.current = scopeKey;
+  }, [scopeKey]);
 
   const templates = useMemo(() => query.data ?? [], [query.data]);
 
@@ -58,12 +72,20 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
 
   const { isSaving, saveTemplate, deleteTemplate } = useAdminCommunicationWhatsappTemplatesMutations(scope);
 
+  const errorMessage = query.isError
+    ? resolveAdminCommunicationWhatsappTemplatesErrorMessage(query.error, {
+        network: t('WHATSAPP_TEMPLATE_ERROR_NETWORK'),
+        timeout: t('WHATSAPP_TEMPLATE_ERROR_TIMEOUT'),
+        generic: t('WHATSAPP_TEMPLATES_LOAD_FAILED'),
+      })
+    : '';
+
   return {
     templates,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof ApiResponseError ? query.error.message : t('WHATSAPP_TEMPLATES_LOAD_FAILED'),
+    errorMessage,
     isSaving,
     refetch: () => query.refetch(),
     activeId,

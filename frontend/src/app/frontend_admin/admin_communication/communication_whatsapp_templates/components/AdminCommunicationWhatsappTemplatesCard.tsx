@@ -115,7 +115,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
         <button
           type="button"
           onClick={() => onCopy(template.body, label)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
           title={t('WHATSAPP_COPY_TEMPLATE')}
           aria-label={t('WHATSAPP_COPY_TEMPLATE')}
         >
@@ -128,7 +128,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
             type="button"
             data-testid={`admin_communication-edit-template-${template.id}`}
             onClick={() => onEdit(template)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
             title={t('WHATSAPP_EDIT_TEMPLATE')}
           >
             <Edit2 size={13} />
@@ -141,7 +141,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
               onClick={() => onDelete(template)}
               aria-label={t('WHATSAPP_DELETE_TEMPLATE')}
               title={t('WHATSAPP_DELETE_TEMPLATE')}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
             >
               <Trash2 size={13} />
             </button>
@@ -149,7 +149,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
           <button
             type="button"
             onClick={() => onTest(template.id)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-success shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-success shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
           >
             <Send size={13} />
             <span>{t('WHATSAPP_TEST_DISPATCH')}</span>

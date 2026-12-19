@@ -1,122 +1,124 @@
-// RESPONSIBILITY: Manage live dashboard overview loading, sync state, and KPI metric computation.
-// DATA FLOW: AdminDashboardOverviewMain -> useAdminDashboardOverviewData -> TanStack Query -> API -> backend controller.
+// RESPONSIBILITY: Manage live dashboard overview query, scope-gated placeholder isolation, sync action, and derived metrics.
+// DATA FLOW: AdminDashboardOverviewMain -> useAdminDashboardOverviewData -> TanStack Query -> admin_dashboard_overview.api -> backend controller.
 import { fetchAdminDashboardOverview } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
-import { adminDashboardOverviewQueryKeys } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.query_keys';
-import type { AdminDashboardTimeRange } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboard';
-import { formatAdminDashboardCurrency, formatAdminDashboardCurrencyMinor } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
+import {
+  adminDashboardOverviewQueryKeys,
+  buildDashboardScopeKey,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.query_keys';
+import {
+  ADMIN_DASHBOARD_ALL_BRANCHES_VALUES,
+  ADMIN_DASHBOARD_DEFAULT_CURRENCY,
+  ADMIN_DASHBOARD_TOAST_IDS,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/admin_dashboard_overview.constants';
+import { useAdminDashboardHorizonState } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/hooks/useAdminDashboardHorizonState';
+import type {
+  AdminDashboardQueryTenantScope,
+  AdminDashboardRemoteOverview,
+  AdminDashboardSyncStatus,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
+import {
+  deriveAdminDashboardDynamicRevenue,
+  deriveAdminDashboardOverviewMetrics,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/deriveAdminDashboardOverviewMetrics';
+import { resolveAdminDashboardErrorMessage } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/resolveAdminDashboardErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { ApiResponseError } from '@/lib/apiSchema';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
-export interface AdminDashboardRemoteOverview {
-  activeMembers?: number;
-  totalMembers?: number;
-  expiringMembers?: number;
-  occupiedSeats?: number;
-  totalSeats?: number;
-  totalLockers?: number;
-  occupiedLockers?: number;
-  monthlyRevenueMinor?: string;
-  monthlyExpenseMinor?: string;
-  pendingDuesMinor?: string;
-  openComplaints?: number;
-  openEnquiries?: number;
-  unreadNotifications?: number;
-  currency?: string;
-}
+export type { AdminDashboardRemoteOverview };
 
-export function useAdminDashboardOverviewData(
-  timeRange: AdminDashboardTimeRange,
-  customStartDate: string,
-  customEndDate: string,
-) {
+/** Fetches tenant/branch/user-scoped overview KPIs and derives localized executive display metrics. */
+export function useAdminDashboardOverviewData() {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
+  const horizon = useAdminDashboardHorizonState();
   const { selectedBranchId, selectedBranch, isAllBranches, branches } = useAdminBranch();
-  const branchId = !isAllBranches && selectedBranchId && selectedBranchId !== 'all' && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
-  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
-  const hasValidCustomRange = timeRange !== 'custom' || !customStartDate || !customEndDate || customStartDate <= customEndDate;
-  const queryStart = timeRange === 'custom' && customStartDate ? customStartDate : undefined;
-  const queryEnd = timeRange === 'custom' && customEndDate ? customEndDate : undefined;
+
+  const isSpecificBranch =
+    !isAllBranches &&
+    Boolean(selectedBranchId) &&
+    !ADMIN_DASHBOARD_ALL_BRANCHES_VALUES.has(selectedBranchId);
+  const branchId = isSpecificBranch ? selectedBranchId : undefined;
+  const sessionUser = getCurrentUser('admin');
+  const libraryId =
+    (selectedBranch as { libraryId?: string } | null)?.libraryId ??
+    (typeof sessionUser?.libraryId === 'string' ? sessionUser.libraryId : null);
+  const userId = typeof sessionUser?.userId === 'string' ? sessionUser.userId : 'anon';
+  const role = typeof sessionUser?.role === 'string' ? sessionUser.role : 'admin';
+
+  const scope = useMemo<AdminDashboardQueryTenantScope>(
+    () => ({ libraryId, branchId: branchId ?? null, userId, role }),
+    [branchId, libraryId, role, userId],
+  );
+  const scopeKey = buildDashboardScopeKey(scope);
+  const prevScopeKeyRef = useRef<string>(scopeKey);
+
+  const queryStart = horizon.timeRange === 'custom' && horizon.customStartDate ? horizon.customStartDate : undefined;
+  const queryEnd = horizon.timeRange === 'custom' && horizon.customEndDate ? horizon.customEndDate : undefined;
 
   const query = useQuery({
-    queryKey: adminDashboardOverviewQueryKeys.summary(scope, { range: timeRange, startDate: queryStart, endDate: queryEnd }),
-    queryFn: () => fetchAdminDashboardOverview({ branchId, range: timeRange, startDate: queryStart, endDate: queryEnd }),
-    enabled: hasValidCustomRange,
-    placeholderData: keepPreviousData,
+    queryKey: adminDashboardOverviewQueryKeys.summary(scope, { range: horizon.timeRange, startDate: queryStart, endDate: queryEnd }),
+    queryFn: () => fetchAdminDashboardOverview({ branchId, range: horizon.timeRange, startDate: queryStart, endDate: queryEnd }),
+    enabled: !horizon.isCustomRangeInvalid,
+    // Keep previous data only while remaining inside the exact same tenant/branch/user scope.
+    placeholderData: (previousData) => (prevScopeKeyRef.current === scopeKey ? previousData : undefined),
   });
 
-  const remoteOverview = query.data ?? null;
-  const activeCurrency = remoteOverview?.currency || 'INR';
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
 
-  const rawMetrics = useMemo(() => {
-    const emptyBase = {
-      branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 0),
-      branchesSub: selectedBranchId && selectedBranchId !== 'all' ? t('KPI_BRANCHES_TREND_SINGLE') : '',
-      members: '0',
-      membersSub: t('MEMBERS_TOTAL_SUB', { count: 0 }),
-      occupancy: '0%',
-      occupancySub: t('SEATS_OCCUPIED_SUB', { occupied: 0, total: 0 }),
-      revenue: formatAdminDashboardCurrency(0, locale, activeCurrency),
-      revenueNum: 0,
-      revenueSub: t('REALIZED_MONTH_SUB'),
-    };
-    if (!remoteOverview) return emptyBase;
-    const revMajor =
-      remoteOverview.monthlyRevenueMinor !== undefined ? Number(remoteOverview.monthlyRevenueMinor) / 100 : emptyBase.revenueNum;
-    const occPct =
-      remoteOverview.totalSeats && remoteOverview.totalSeats > 0
-        ? `${Math.round(((remoteOverview.occupiedSeats ?? 0) / remoteOverview.totalSeats) * 100)}%`
-        : emptyBase.occupancy;
-    return {
-      ...emptyBase,
-      branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 1),
-      members: remoteOverview.activeMembers !== undefined ? String(remoteOverview.activeMembers) : emptyBase.members,
-      membersSub: remoteOverview.totalMembers !== undefined ? t('MEMBERS_TOTAL_SUB', { count: remoteOverview.totalMembers }) : emptyBase.membersSub,
-      occupancy: occPct,
-      occupancySub: remoteOverview.totalSeats !== undefined ? t('SEATS_OCCUPIED_SUB', { occupied: remoteOverview.occupiedSeats ?? 0, total: remoteOverview.totalSeats }) : emptyBase.occupancySub,
-      revenueNum: Number.isFinite(revMajor) ? revMajor : emptyBase.revenueNum,
-      revenue: remoteOverview.monthlyRevenueMinor !== undefined
-        ? formatAdminDashboardCurrencyMinor(remoteOverview.monthlyRevenueMinor, locale, activeCurrency)
-        : emptyBase.revenue,
-    };
-  }, [activeCurrency, branches.length, locale, remoteOverview, selectedBranchId, t]);
+  const remoteOverview: AdminDashboardRemoteOverview | null = query.data ?? null;
+  const activeCurrency = remoteOverview?.currency || ADMIN_DASHBOARD_DEFAULT_CURRENCY;
 
-  const handleSyncOverview = async () => {
+  const rawMetrics = useMemo(
+    () =>
+      deriveAdminDashboardOverviewMetrics({
+        remoteOverview,
+        activeCurrency,
+        branchCount: isSpecificBranch ? '1' : String(branches.length),
+        isSpecificBranch,
+        locale,
+        t,
+      }),
+    [activeCurrency, branches.length, isSpecificBranch, locale, remoteOverview, t],
+  );
+
+  const dynamicRevenue = useMemo(
+    () =>
+      deriveAdminDashboardDynamicRevenue({
+        timeRange: horizon.timeRange,
+        customStartDate: horizon.customStartDate,
+        customEndDate: horizon.customEndDate,
+        revenue: rawMetrics.revenue,
+        revenueSub: rawMetrics.revenueSub,
+        t,
+      }),
+    [horizon.customEndDate, horizon.customStartDate, horizon.timeRange, rawMetrics, t],
+  );
+
+  const handleSyncOverview = useCallback(async () => {
     const res = await query.refetch();
     if (res.isError) {
-      toast.error(res.error instanceof ApiResponseError ? res.error.message : t('SYNC_FAILED_TOAST'), {
-        id: 'admin-dashboard-sync-overview',
-      });
+      toast.error(resolveAdminDashboardErrorMessage(res.error, t, 'SYNC_FAILED_TOAST'), { id: ADMIN_DASHBOARD_TOAST_IDS.SYNC_OVERVIEW });
       return;
     }
-    toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
-  };
+    toast.success(t('SYNC_SUCCESS_TOAST'), { id: ADMIN_DASHBOARD_TOAST_IDS.SYNC_OVERVIEW });
+  }, [query, t]);
 
-  const dynamicRevenue = useMemo(() => {
-    if (timeRange === 'today') return { value: rawMetrics.revenue, subtext: t('REALIZED_TODAY_SUB') };
-    if (timeRange === 'this_week') return { value: rawMetrics.revenue, subtext: t('REALIZED_WEEK_SUB') };
-    if (timeRange === 'custom') {
-      if (customStartDate && customEndDate) {
-        return {
-          value: rawMetrics.revenue,
-          subtext: t('REALIZED_CUSTOM_SUB', { start: customStartDate, end: customEndDate }),
-        };
-      }
-      return { value: rawMetrics.revenue, subtext: t('REALIZED_CUSTOM_UNSET_SUB') };
-    }
-    return { value: rawMetrics.revenue, subtext: rawMetrics.revenueSub };
-  }, [customEndDate, customStartDate, rawMetrics, t, timeRange]);
+  const syncStatus: AdminDashboardSyncStatus = query.isPending ? 'loading' : query.isError ? 'error' : query.isFetching ? 'syncing' : 'synced';
 
   return {
     selectedBranchId,
+    ...horizon,
+    isLoading: query.isPending,
     isSyncing: query.isFetching,
+    syncStatus,
     isError: query.isError,
-    errorMessage: query.error instanceof ApiResponseError ? query.error.message : t('LOAD_FAILED'),
+    errorMessage: resolveAdminDashboardErrorMessage(query.error, t, 'LOAD_FAILED'),
     remoteOverview,
     rawMetrics,
     dynamicRevenue,

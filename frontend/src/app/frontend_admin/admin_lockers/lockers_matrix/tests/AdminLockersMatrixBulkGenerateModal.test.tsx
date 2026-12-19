@@ -1,5 +1,5 @@
 import { AdminLockersMatrixBulkGenerateModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixBulkGenerateModal';
-import { ADMIN_LOCKERS_URLS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
+import { ADMIN_LOCKERS_MATRIX_API } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -17,7 +17,7 @@ describe('AdminLockersMatrixBulkGenerateModal', () => {
       />,
     );
 
-    expect(ADMIN_LOCKERS_URLS.LOCKERS_BULK).toBe('/api/v1/admin/seats_shifts_lockers/lockers/bulk');
+    expect(ADMIN_LOCKERS_MATRIX_API.BULK).toBe('/api/v1/admin/seats_shifts_lockers/lockers/bulk');
     fireEvent.change(screen.getByLabelText(/From Number/i), { target: { value: '1' } });
     fireEvent.change(screen.getByLabelText(/To Number/i), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: /Generate 4 Lockers/i }));

@@ -27,7 +27,7 @@ export function AdminNavigationSidebarSearch({
         <button
           type="button"
           onClick={onCollapsedToggle}
-          className="admin-sidebar-search-collapsed-btn min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="admin-sidebar-search-collapsed-btn min-h-11 min-w-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
           title={t('SEARCH_NAVIGATION') ?? 'Search modules'}
           aria-label={t('SEARCH_NAVIGATION') ?? 'Search modules'}
           data-testid="admin-sidebar-search-collapsed-toggle"
@@ -66,7 +66,7 @@ export function AdminNavigationSidebarSearch({
               setSearchQuery('');
               searchInputRef.current?.focus();
             }}
-            className="admin-sidebar-search-clear min-h-11 min-w-11"
+            className="admin-sidebar-search-clear min-h-11 min-w-11 cursor-pointer"
             data-testid="admin-sidebar-search-clear"
             aria-label={t('CLEAR_SEARCH') ?? 'Clear search'}
           >

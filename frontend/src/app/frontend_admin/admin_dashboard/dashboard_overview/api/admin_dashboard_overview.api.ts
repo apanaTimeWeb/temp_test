@@ -1,55 +1,26 @@
+// RESPONSIBILITY: API client for admin_dashboard/dashboard_overview with Zod boundary validation and typed envelopes.
 import { ADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
+import {
+  ADMIN_DASHBOARD_ALL_BRANCHES_VALUES,
+  ADMIN_DASHBOARD_ERROR_CODES,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/admin_dashboard_overview.constants';
+import {
+  AdminDashboardRawBranchSummaryPayloadSchema,
+  AdminDashboardRawOverviewSchema,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/schemas/admin_dashboard_overview.schemas';
+import type {
+  AdminDashboardBranchSummaryPayload,
+  AdminDashboardOverviewPayload,
+  AdminDashboardWindowParams,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
 import { apiFetch } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
-import { z } from 'zod';
+import { ApiResponseError, type ApiResponse } from '@/lib/apiSchema';
 
-const RawOverviewSchema = z.object({
-  activeMembers: z.coerce.number().optional(),
-  totalMembers: z.coerce.number().optional(),
-  expiringMembers: z.coerce.number().optional(),
-  occupiedSeats: z.coerce.number().optional(),
-  totalSeats: z.coerce.number().optional(),
-  totalLockers: z.coerce.number().optional(),
-  occupiedLockers: z.coerce.number().optional(),
-  monthlyRevenueMinor: z.union([z.string(), z.number()]).transform((v) => String(v)).optional(),
-  monthlyExpenseMinor: z.union([z.string(), z.number()]).transform((v) => String(v)).optional(),
-  pendingDuesMinor: z.union([z.string(), z.number()]).transform((v) => String(v)).optional(),
-  openComplaints: z.coerce.number().optional(),
-  openEnquiries: z.coerce.number().optional(),
-  unreadNotifications: z.coerce.number().optional(),
-  currency: z.string().optional(),
-}).passthrough();
+export type { AdminDashboardBranchSummaryPayload, AdminDashboardOverviewPayload };
 
-const RawBranchSummaryRowSchema = z.object({
-  branchId: z.string().optional(),
-  branchName: z.string().optional(),
-  city: z.string().nullable().optional(),
-  managerName: z.string().nullable().optional(),
-  activeMembers: z.coerce.number().optional(),
-  occupiedSeats: z.coerce.number().optional(),
-  totalSeats: z.coerce.number().optional(),
-  revenueMinor: z.union([z.string(), z.number()]).transform((v) => String(v)).optional(),
-  expensesMinor: z.union([z.string(), z.number()]).transform((v) => String(v)).optional(),
-  renewalRate: z.coerce.number().optional(),
-  openComplaints: z.coerce.number().optional(),
-}).passthrough();
-
-const RawBranchSummaryPayloadSchema = z.object({
-  currency: z.string().optional(),
-  branchSummary: z.array(RawBranchSummaryRowSchema).optional(),
-}).passthrough();
-
-export type AdminDashboardOverviewPayload = z.infer<typeof RawOverviewSchema>;
-export type AdminDashboardBranchSummaryPayload = z.infer<typeof RawBranchSummaryPayloadSchema>;
-
-function buildDashboardWindowQs(params?: {
-  branchId?: string;
-  range?: string;
-  startDate?: string;
-  endDate?: string;
-}): string {
+function buildDashboardWindowQs(params?: AdminDashboardWindowParams): string {
   const sp = new URLSearchParams();
-  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
+  if (params?.branchId && !ADMIN_DASHBOARD_ALL_BRANCHES_VALUES.has(params.branchId)) {
     sp.set('branchId', params.branchId);
   }
   if (params?.range) {
@@ -65,34 +36,61 @@ function buildDashboardWindowQs(params?: {
   return qs ? `?${qs}` : '';
 }
 
-export async function fetchAdminDashboardOverview(
-  branchIdOrParams?: string | { branchId?: string; range?: string; startDate?: string; endDate?: string },
-): Promise<AdminDashboardOverviewPayload> {
-  const params = typeof branchIdOrParams === 'string' ? { branchId: branchIdOrParams } : branchIdOrParams;
-  const qs = buildDashboardWindowQs(params);
-  const res = await apiFetch<unknown>(`${ADMIN_DASHBOARD_OVERVIEW_API.GET}${qs}`, { method: 'GET' });
+function assertSuccessEnvelope(res: ApiResponse<unknown>, fallbackErrorCode: string): unknown {
   if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to load dashboard overview');
+    throw new ApiResponseError(res.message || fallbackErrorCode, {
+      errorCode: res.errorCode || fallbackErrorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+      validationErrors: res.validationErrors,
+    });
   }
-  const parsed = RawOverviewSchema.safeParse(res.data ?? {});
+  return res.data ?? {};
+}
+
+/**
+ * Fetches aggregated real-time Admin dashboard overview KPIs from GET /api/v1/admin/dashboard/overview.
+ */
+export async function fetchAdminDashboardOverview(
+  branchIdOrParams?: string | AdminDashboardWindowParams,
+): Promise<AdminDashboardOverviewPayload> {
+  const params =
+    typeof branchIdOrParams === 'string' ? { branchId: branchIdOrParams } : branchIdOrParams;
+  const qs = buildDashboardWindowQs(params);
+  const res = await apiFetch<ApiResponse<unknown>>(`${ADMIN_DASHBOARD_OVERVIEW_API.GET}${qs}`, {
+    method: 'GET',
+  });
+  const data = assertSuccessEnvelope(res, ADMIN_DASHBOARD_ERROR_CODES.OVERVIEW_FETCH_FAILED);
+  const parsed = AdminDashboardRawOverviewSchema.safeParse(data);
   if (!parsed.success) {
-    throw new Error('Invalid dashboard overview payload returned from server.');
+    throw new ApiResponseError(ADMIN_DASHBOARD_ERROR_CODES.OVERVIEW_INVALID_PAYLOAD, {
+      errorCode: ADMIN_DASHBOARD_ERROR_CODES.OVERVIEW_INVALID_PAYLOAD,
+    });
   }
   return parsed.data;
 }
 
+/**
+ * Fetches per-branch leaderboard benchmarking summary from GET /api/v1/admin/dashboard/overview/branch-summary.
+ */
 export async function fetchAdminDashboardBranchSummary(
-  rangeOrParams?: string | { branchId?: string; range?: string; startDate?: string; endDate?: string },
+  rangeOrParams?: string | AdminDashboardWindowParams,
 ): Promise<AdminDashboardBranchSummaryPayload> {
-  const params = typeof rangeOrParams === 'string' ? { range: rangeOrParams } : rangeOrParams;
+  const params =
+    typeof rangeOrParams === 'string'
+      ? { range: rangeOrParams as AdminDashboardWindowParams['range'] }
+      : rangeOrParams;
   const qs = buildDashboardWindowQs(params);
-  const res = await apiFetch<unknown>(`${ADMIN_DASHBOARD_OVERVIEW_API.BRANCH_SUMMARY}${qs}`, { method: 'GET' });
-  if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to load branch leaderboard');
-  }
-  const parsed = RawBranchSummaryPayloadSchema.safeParse(res.data ?? {});
+  const res = await apiFetch<ApiResponse<unknown>>(
+    `${ADMIN_DASHBOARD_OVERVIEW_API.BRANCH_SUMMARY}${qs}`,
+    { method: 'GET' },
+  );
+  const data = assertSuccessEnvelope(res, ADMIN_DASHBOARD_ERROR_CODES.BRANCH_SUMMARY_FETCH_FAILED);
+  const parsed = AdminDashboardRawBranchSummaryPayloadSchema.safeParse(data);
   if (!parsed.success) {
-    throw new Error('Invalid branch summary payload returned from server.');
+    throw new ApiResponseError(ADMIN_DASHBOARD_ERROR_CODES.BRANCH_SUMMARY_INVALID_PAYLOAD, {
+      errorCode: ADMIN_DASHBOARD_ERROR_CODES.BRANCH_SUMMARY_INVALID_PAYLOAD,
+    });
   }
   return parsed.data;
 }

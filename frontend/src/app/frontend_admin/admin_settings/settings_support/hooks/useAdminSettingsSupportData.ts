@@ -1,68 +1,54 @@
 'use client';
 // DATA FLOW: settings_support route/container -> this hook -> owning module components; state and query updates return through explicit typed callbacks.
 
-import { ADMIN_SETTINGS_SUPPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.query_keys';
+import {
+  ADMIN_SETTINGS_SUPPORT_QUERY_KEYS,
+  buildSettingsSupportScopeKey,
+  readAdminSupportQueryScope,
+} from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.query_keys';
 import {
   createAdminSupportTicket,
   fetchAdminSupportTicketDetail,
   fetchAdminSupportTickets,
   type AdminSupportTicketDto,
 } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
+import { resolveAdminSettingsSupportErrorMessage } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
 export type SupportTicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type SupportTicketLifecycleStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
 
 export interface LiveSupportTicketItem {
-  id: string;
-  ticketCode: string;
-  subject: string;
-  description: string;
-  category: string;
-  priority: SupportTicketPriority;
-  status: 'open' | 'resolved';
-  rawStatus: SupportTicketLifecycleStatus;
-  replies: number;
-  superadminTicketId: string | null;
-  date: string;
+  id: string; ticketCode: string; subject: string; description: string; category: string;
+  priority: SupportTicketPriority; status: 'open' | 'resolved'; rawStatus: SupportTicketLifecycleStatus;
+  replies: number; superadminTicketId: string | null; date: string;
 }
 
 export interface CreatedSupportTicketItem {
-  id: string;
-  ticketCode?: string;
-  category: string;
-  priority: string;
-  subject: string;
-  description: string;
-  createdAt: string;
+  id: string; ticketCode?: string; category: string; priority: string; subject: string; description: string; createdAt: string;
 }
 
-function normalizePriority(rawPriority: unknown): SupportTicketPriority {
-  const p = String(rawPriority ?? 'MEDIUM').toUpperCase();
-  if (p === 'URGENT' || p === 'CRITICAL') return 'critical';
-  if (p === 'HIGH') return 'high';
-  if (p === 'LOW') return 'low';
-  return 'medium';
-}
+const normalizePriority = (raw: unknown): SupportTicketPriority => {
+  const p = String(raw ?? 'MEDIUM').toUpperCase();
+  return p === 'URGENT' || p === 'CRITICAL' ? 'critical' : p === 'HIGH' ? 'high' : p === 'LOW' ? 'low' : 'medium';
+};
 
-function normalizeRawStatus(rawStatus: unknown): SupportTicketLifecycleStatus {
-  const s = String(rawStatus ?? 'OPEN').toUpperCase();
-  if (s === 'IN_PROGRESS' || s === 'RESOLVED' || s === 'CLOSED') return s;
-  return 'OPEN';
-}
+const normalizeRawStatus = (raw: unknown): SupportTicketLifecycleStatus => {
+  const s = String(raw ?? 'OPEN').toUpperCase();
+  return s === 'IN_PROGRESS' || s === 'RESOLVED' || s === 'CLOSED' ? s : 'OPEN';
+};
 
 function mapTicketDto(raw: Record<string, unknown>): LiveSupportTicketItem {
   const rawStatus = normalizeRawStatus(raw.status);
-  const ticketCode = typeof raw.ticketCode === 'string' && raw.ticketCode.trim() ? raw.ticketCode.trim() : '';
   return {
     id: String(raw.id ?? ''),
-    ticketCode,
+    ticketCode: typeof raw.ticketCode === 'string' && raw.ticketCode.trim() ? raw.ticketCode.trim() : '',
     subject: displayValue(raw.subject),
     description: typeof raw.description === 'string' ? raw.description : '',
     category: displayValue(raw.category),
@@ -76,59 +62,42 @@ function mapTicketDto(raw: Record<string, unknown>): LiveSupportTicketItem {
 }
 
 function mapRawTickets(data: unknown): LiveSupportTicketItem[] {
-  const rows = Array.isArray(data)
-    ? data
-    : data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)
-      ? (data as { items: unknown[] }).items
-      : [];
+  const rows = Array.isArray(data) ? data : data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items) ? (data as { items: unknown[] }).items : [];
   return rows.map((raw) => mapTicketDto((raw ?? {}) as Record<string, unknown>));
 }
 
 export function useAdminSupportTicketsData(selectedBranchId?: string) {
+  const scope = readAdminSupportQueryScope(selectedBranchId);
+  const scopeKey = buildSettingsSupportScopeKey(scope);
+  const prevScopeRef = useRef<string>(scopeKey);
+  const canKeep = prevScopeRef.current === scopeKey;
+  useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
+
   const ticketsQuery = useQuery({
-    queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.list({ branchId: selectedBranchId }),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.list(scope),
+    placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<LiveSupportTicketItem[]> => {
       const res = await fetchAdminSupportTickets(selectedBranchId, 1, 100);
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to load support tickets.');
-      }
-      if (!res.data) return [];
-      return mapRawTickets(res.data);
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load support tickets.');
+      return res.data ? mapRawTickets(res.data) : [];
     },
   });
-
-  return {
-    tickets: ticketsQuery.data ?? [],
-    isLoading: ticketsQuery.isLoading,
-    isError: ticketsQuery.isError,
-    error: ticketsQuery.error,
-    reload: ticketsQuery.refetch,
-  };
+  return { tickets: ticketsQuery.data ?? [], isLoading: ticketsQuery.isLoading, isError: ticketsQuery.isError, error: ticketsQuery.error, reload: ticketsQuery.refetch };
 }
 
 export function useAdminSupportTicketDetail(ticketId: string | null) {
+  const scope = readAdminSupportQueryScope();
   const detailQuery = useQuery({
-    queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.detail(ticketId ?? ''),
+    queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.detail(ticketId ?? '', scope),
     enabled: Boolean(ticketId),
     queryFn: async (): Promise<LiveSupportTicketItem | null> => {
       if (!ticketId) return null;
       const res = await fetchAdminSupportTicketDetail(ticketId);
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to load ticket detail.');
-      }
-      if (!res.data) return null;
-      return mapTicketDto(res.data as unknown as Record<string, unknown>);
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load ticket detail.');
+      return res.data ? mapTicketDto(res.data as unknown as Record<string, unknown>) : null;
     },
   });
-
-  return {
-    ticket: detailQuery.data ?? null,
-    isLoading: detailQuery.isLoading,
-    isError: detailQuery.isError,
-    error: detailQuery.error,
-    reload: detailQuery.refetch,
-  };
+  return { ticket: detailQuery.data ?? null, isLoading: detailQuery.isLoading, isError: detailQuery.isError, error: detailQuery.error, reload: detailQuery.refetch };
 }
 
 export function useAdminCreateSupportTicket() {
@@ -137,14 +106,9 @@ export function useAdminCreateSupportTicket() {
   const createKeyRef = useRef<string | null>(null);
 
   const createMutation = useMutation({
-    mutationFn: async (vars: {
-      body: { branchId: string; category: string; priority: string; subject: string; description: string };
-      idempotencyKey: string;
-    }) => {
+    mutationFn: async (vars: { body: { branchId: string; category: string; priority: string; subject: string; description: string }; idempotencyKey: string }) => {
       const res = await createAdminSupportTicket(vars.body, vars.idempotencyKey);
-      if (!res.success) {
-        throw new Error(res.message || t('SUBMIT_BLOCKED'));
-      }
+      if (!res.success) throw new ApiResponseError(res.message || t('SUBMIT_BLOCKED'));
       return res;
     },
     onSuccess: async () => {
@@ -153,51 +117,30 @@ export function useAdminCreateSupportTicket() {
     },
   });
 
-  const submitTicket = useCallback(
-    async (
-      params: { branchId?: string; category: string; priority: string; subject: string; description: string },
-      onCreated: (ticket: CreatedSupportTicketItem) => void,
-    ) => {
-      if (!params.branchId) {
-        toast.error(t('BRANCH_REQUIRED'), { id: 'admin-settings-support-ticket-create-error' });
-        return;
-      }
-      const idempotencyKey = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
-      try {
-        const res = await createMutation.mutateAsync({
-          body: {
-            branchId: params.branchId,
-            category: params.category,
-            priority: params.priority.toUpperCase(),
-            subject: params.subject.trim(),
-            description: params.description.trim(),
-          },
-          idempotencyKey,
-        });
-        const dataRec = (res.data ?? null) as Partial<AdminSupportTicketDto> | null;
-        const createdId = dataRec?.id ? String(dataRec.id) : '';
-        const ticketCode = dataRec?.ticketCode ? String(dataRec.ticketCode) : undefined;
-        const ticket: CreatedSupportTicketItem = {
-          id: createdId || ticketCode || '',
-          ...(ticketCode ? { ticketCode } : {}),
-          category: params.category,
-          priority: params.priority,
-          subject: params.subject.trim(),
-          description: params.description.trim(),
-          createdAt: dataRec?.createdAt ?? new Date().toISOString(),
-        };
-        onCreated(ticket);
-        toast.success(t('TICKET_CREATED_TOAST', { ref: ticketCode || createdId }), {
-          id: 'admin-settings-support-ticket-created',
-        });
-      } catch (err) {
-        toast.error(err instanceof ApiResponseError ? err.message : t('SUBMIT_BLOCKED'), {
-          id: 'admin-settings-support-ticket-create-error',
-        });
-      }
-    },
-    [createMutation, t],
-  );
+  const submitTicket = useCallback(async (
+    params: { branchId?: string; category: string; priority: string; subject: string; description: string },
+    onCreated: (ticket: CreatedSupportTicketItem) => void,
+  ) => {
+    if (createMutation.isPending) return;
+    if (!params.branchId) {
+      toast.error(t('BRANCH_REQUIRED'), { id: 'admin-settings-support-ticket-create-error' });
+      return;
+    }
+    const idempotencyKey = (createKeyRef.current ??= createIdempotencyKey());
+    try {
+      const res = await createMutation.mutateAsync({
+        body: { branchId: params.branchId, category: params.category, priority: params.priority.toUpperCase(), subject: params.subject.trim(), description: params.description.trim() },
+        idempotencyKey,
+      });
+      const dataRec = (res.data ?? null) as Partial<AdminSupportTicketDto> | null;
+      const createdId = dataRec?.id ? String(dataRec.id) : '';
+      const ticketCode = dataRec?.ticketCode ? String(dataRec.ticketCode) : undefined;
+      onCreated({ id: createdId || ticketCode || '', ...(ticketCode ? { ticketCode } : {}), category: params.category, priority: params.priority, subject: params.subject.trim(), description: params.description.trim(), createdAt: dataRec?.createdAt ?? new Date().toISOString() });
+      toast.success(t('TICKET_CREATED_TOAST', { ref: ticketCode || createdId }), { id: 'admin-settings-support-ticket-created' });
+    } catch (err) {
+      toast.error(resolveAdminSettingsSupportErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('SUBMIT_BLOCKED') }), { id: 'admin-settings-support-ticket-create-error' });
+    }
+  }, [createMutation, t]);
 
-  return { submitTicket };
+  return { submitTicket, isSubmitting: createMutation.isPending };
 }

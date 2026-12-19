@@ -46,7 +46,7 @@ export function AdminFinancePaymentsKpiGrid({
       footer: t('KPI_DIGITAL_MODES'),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
-      iconCls: 'border-border-focus bg-primary-subtle text-primary',
+      iconCls: 'border-border-focus bg-primary-subtle text-primary-text',
       stroke: 'var(--chart-primary)',
       Icon: CreditCard,
     },

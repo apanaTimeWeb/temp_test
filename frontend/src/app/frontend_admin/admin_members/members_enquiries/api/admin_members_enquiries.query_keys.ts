@@ -1,13 +1,28 @@
+/** Dedicated tenant-, branch-, role-, and user-scoped query-key registry for admin_members/members_enquiries. */
 export interface AdminMembersEnquiriesQueryScope {
-  libraryId?: string | null;
-  branchId?: string | null;
+  readonly libraryId?: string | null;
+  readonly branchId?: string | null;
+  readonly userId?: string;
+  readonly role?: string;
 }
 
 function normalizeScope(scope?: AdminMembersEnquiriesQueryScope) {
-  return {
+  const base = {
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? 'all',
   };
+  if (scope?.userId !== undefined || scope?.role !== undefined) {
+    return {
+      ...base,
+      userId: scope?.userId ?? 'anon',
+      role: scope?.role ?? 'admin',
+    } as const;
+  }
+  return base;
+}
+
+export function buildEnquiriesScopeKey(scope?: AdminMembersEnquiriesQueryScope): string {
+  return `${scope?.role ?? 'admin'}|${scope?.userId ?? 'anon'}|${scope?.libraryId ?? 'all'}|${scope?.branchId ?? 'all'}`;
 }
 
 export const ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS = {

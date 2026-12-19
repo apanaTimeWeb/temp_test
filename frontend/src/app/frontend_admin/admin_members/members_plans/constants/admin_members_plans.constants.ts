@@ -1,5 +1,22 @@
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
 
+export const ADMIN_PLANS_STATUS_VALUES = ['Active', 'Inactive', 'Unknown'] as const;
+export type AdminPlansStatus = (typeof ADMIN_PLANS_STATUS_VALUES)[number];
+
+export const ADMIN_PLANS_MESSAGES = {
+  loadError: 'Unable to load membership plans. Please retry.',
+  mutationBlocked: 'Plan mutations require a verified API mutation contract; no local success was fabricated.',
+} as const;
+
+export const ADMIN_MEMBERS_PLANS_HTTP_STATUS = {
+  REQUEST_TIMEOUT: 408,
+  INTERNAL_SERVER_ERROR: 500,
+  GATEWAY_TIMEOUT: 504,
+} as const;
+
+export const ADMIN_MEMBERS_PLANS_SKELETON_KPIS = ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'] as const;
+export const ADMIN_MEMBERS_PLANS_SKELETON_CARDS = ['card-1', 'card-2', 'card-3', 'card-4', 'card-5', 'card-6'] as const;
+
 export const LIBRARY_PRICING_STORAGE_KEY = 'LIBRARY_OS_PRICING_CONFIG_V1';
 
 export const DEFAULT_LIBRARY_PRICING_CONFIG: LibraryPricingConfig = {

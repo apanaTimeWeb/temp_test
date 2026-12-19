@@ -304,7 +304,9 @@
       "END_DATE_ARIA": "अंतिम तिथि",
       "RANGE_TO": "से",
       "SCOPE_PREFIX": "दायरा:",
-      "GAP_SEATS_COUNT": "({count} गैप सीटें)"
+      "GAP_SEATS_COUNT": "({count} गैप सीटें)",
+      "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+      "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
     },
     "SHIFT_GAP": {
       "TITLE": "शिफ्ट गैप विश्लेषक",

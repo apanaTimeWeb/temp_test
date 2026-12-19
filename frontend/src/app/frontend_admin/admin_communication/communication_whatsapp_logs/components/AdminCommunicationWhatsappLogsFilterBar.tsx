@@ -113,7 +113,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
                 type="button"
                 data-testid={`admin_communication-status-filter-${st.id.toLowerCase()}`}
                 onClick={() => setStatusFilter(st.id)}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer ${
                   isSelected ? st.selectedBox : st.unselectedBox
                 }`}
               >
@@ -133,7 +133,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           <button
             type="button"
             onClick={clearAllFilters}
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2.5 py-1 text-xs text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2.5 py-1 text-xs text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <RotateCcw size={12} />
             <span>Reset Filters</span>
@@ -151,7 +151,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             data-testid="admin_communication-page-control-009"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border-input bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <option value="All">{t('WHATSAPP_TYPE_ALL')}</option>
             <option value="welcome">{t('WHATSAPP_TYPE_WELCOME')}</option>
@@ -171,7 +171,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             data-testid="admin_communication-page-control-010"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border-input bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <option value="All">{t('WHATSAPP_STATUS_ALL')}</option>
             <option value="Pending">{t('WHATSAPP_STATUS_PENDING')}</option>
@@ -189,7 +189,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             id="admin-communication-wa-dispatch-mode"
             value={dispatchModeFilter}
             onChange={(e) => setDispatchModeFilter(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border-input bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <option value="All">All Dispatch Modes</option>
             <option value="auto_api_single">Server API (1x Auto)</option>
@@ -204,7 +204,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           <input
             id="admin-communication-wa-date-from"
             type="date"
-            className="min-h-11 w-full rounded-xl border border-border-input bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
           />
@@ -217,7 +217,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           <input
             id="admin-communication-wa-date-to"
             type="date"
-            className="min-h-11 w-full rounded-xl border border-border-input bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
           />
@@ -232,7 +232,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             <input
               maxLength={120}
               id="admin-communication-wa-log-search"
-              className="min-h-11 w-full rounded-xl border border-border-input bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               placeholder={t('WHATSAPP_FILTER_SEARCH_PLACEHOLDER')}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}

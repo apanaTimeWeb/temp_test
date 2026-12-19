@@ -25,7 +25,7 @@ export default function AdminAccountingSeatGapFilterSection({
     <section className="flex flex-wrap items-end gap-4" aria-label={labels.status}>
       {onSearchChange && (
         <div className="relative flex-1 min-w-[200px] max-w-xs">
-          <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-search">
+          <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-search">
             {t('SEARCH_LABEL')}
           </label>
           <div className="relative">
@@ -35,7 +35,7 @@ export default function AdminAccountingSeatGapFilterSection({
               id="seat-gap-search"
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}
-              className="min-h-11 w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -43,10 +43,10 @@ export default function AdminAccountingSeatGapFilterSection({
         </div>
       )}
       <div>
-        <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-shift">{labels.shift}</label>
+        <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-shift">{labels.shift}</label>
         <select
           id="seat-gap-shift"
-          className="min-h-11 w-40 rounded-md border border-border-input bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           value={shift}
           onChange={(event) => onFilterChange('shift', event.target.value)}
         >
@@ -57,10 +57,10 @@ export default function AdminAccountingSeatGapFilterSection({
         </select>
       </div>
       <div>
-        <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-status">{labels.status}</label>
+        <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-status">{labels.status}</label>
         <select
           id="seat-gap-status"
-          className="min-h-11 w-40 rounded-md border border-border-input bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           value={status}
           onChange={(event) => onFilterChange('status', event.target.value)}
         >
@@ -71,7 +71,7 @@ export default function AdminAccountingSeatGapFilterSection({
       </div>
       <button
         type="button"
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ml-auto"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ml-auto"
         disabled={!canExport}
         title={!canExport ? exportBlockedLabel : undefined}
         onClick={onExport}

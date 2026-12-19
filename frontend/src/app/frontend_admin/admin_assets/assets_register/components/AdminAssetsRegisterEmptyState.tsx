@@ -22,7 +22,7 @@ export function AdminAssetsRegisterEmptyState({ onResetFilters }: Props) {
           <button
             type="button"
             onClick={onResetFilters}
-            className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+            className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
           >
             {tFilters('CLEAR_FILTERS')}
           </button>

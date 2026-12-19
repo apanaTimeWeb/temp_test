@@ -1,10 +1,10 @@
 'use client';
 
-import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminShiftsGapKpiGrid } from '@/app/frontend_admin/admin_shifts/shifts_gap/components/AdminShiftsGapKpiGrid';
 import AdminShiftsGapOverstayAuditTable from '@/app/frontend_admin/admin_shifts/shifts_gap/components/AdminShiftsGapOverstayAuditTable';
 import { useAdminShiftsGapData } from '@/app/frontend_admin/admin_shifts/shifts_gap/hooks/useAdminShiftsGapData';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
+import { resolveAdminShiftsGapErrorMessage } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/resolveAdminShiftsGapErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AlertCircle, CheckCircle2, Clock, Filter, TrendingUp } from 'lucide-react';
@@ -58,12 +58,12 @@ export function AdminShiftsShiftGapPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
               {t('gapHeroBadge')}
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2.5 mt-1">
-            <TrendingUp size={24} className="text-primary" aria-hidden="true" />
+            <TrendingUp size={24} className="text-primary-text" aria-hidden="true" />
             {t('shiftGapTitle')}
           </h1>
           <p className="text-xs text-text-secondary mt-1">
@@ -107,7 +107,13 @@ export function AdminShiftsShiftGapPage() {
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof ApiResponseError ? error.message : t('gapLoadError')}</span>
+          <span>
+            {resolveAdminShiftsGapErrorMessage(error, {
+              network: t('gapErrorNetwork'),
+              timeout: t('gapErrorTimeout'),
+              generic: t('gapLoadError'),
+            })}
+          </span>
           <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
             {t('retry')}
           </button>
@@ -131,11 +137,13 @@ export function AdminShiftsShiftGapPage() {
           const utilPct = shift.capacity > 0 ? Math.min(100, Math.max(0, Math.round((shift.occupied / shift.capacity) * 100))) : 0;
           const gapPct = Math.max(0, 100 - utilPct);
           const idleSeats = Math.max(0, shift.capacity - shift.occupied);
+          const firstBooked = shift.booked[0];
+          const lastBooked = shift.booked[shift.booked.length - 1];
           const timeRangeLabel =
             shift.startTime && shift.endTime
               ? `${shift.startTime} – ${shift.endTime}`
-              : shift.booked.length > 0
-                ? `${fmtH(shift.booked[0].startH)} – ${fmtH(shift.booked[shift.booked.length - 1].endH)}`
+              : firstBooked && lastBooked
+                ? `${fmtH(firstBooked.startH)} – ${fmtH(lastBooked.endH)}`
                 : t('standardHours');
 
           return (
@@ -148,11 +156,11 @@ export function AdminShiftsShiftGapPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-bold text-text-primary">{t('shiftNameWithShift', { name: shift.name })}</h2>
                     {shift.branchName && (
-                      <span className="inline-flex items-center rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-micro font-medium text-text-secondary">
+                      <span className="inline-flex items-center rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                         {shift.branchName}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 rounded-md border border-info bg-info-bg px-2 py-0.5 text-micro font-semibold text-info-text">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-info bg-info-bg px-2 py-0.5 text-xs font-semibold text-info-text">
                       <Clock size={11} aria-hidden="true" />
                       {timeRangeLabel}
                     </span>
@@ -166,7 +174,7 @@ export function AdminShiftsShiftGapPage() {
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary block">
                       {t('occupancyVsGap')}
                     </span>
                     <span className="text-base font-extrabold text-success-text font-mono">
@@ -174,7 +182,7 @@ export function AdminShiftsShiftGapPage() {
                     </span>
                   </div>
                   <div className="text-right pl-3 border-l border-border">
-                    <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary block">
                       {t('gapLeakage')}
                     </span>
                     <span className="text-base font-extrabold text-danger-text font-mono">
@@ -185,7 +193,7 @@ export function AdminShiftsShiftGapPage() {
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-1 text-micro text-text-secondary font-medium">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-text-secondary font-medium">
                   <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-success-text" />
                     <strong>{t('bookedDesksLabel')}</strong> {shift.occupied} ({utilPct}%)
@@ -195,21 +203,17 @@ export function AdminShiftsShiftGapPage() {
                     <strong>{t('idleCapacityGapLabel')}</strong> {idleSeats} ({gapPct}%)
                   </span>
                 </div>
-                <div className="flex h-3.5 w-full rounded-xl overflow-hidden bg-surface-highlight border border-border">
-                  <div
-                    className={`h-full bg-success-text motion-safe:transition-all motion-safe:duration-500 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(utilPct)))}`}
-                    title={`${t('occupiedLabel')} ${shift.occupied} (${utilPct}%)`}
-                  />
-                  <div
-                    className={`h-full bg-warning-text motion-safe:transition-all motion-safe:duration-500 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(gapPct)))}`}
-                    title={`${t('idleGapLabel')} ${idleSeats} (${gapPct}%)`}
-                  />
+                <div className="h-3.5 w-full rounded-xl overflow-hidden bg-surface-highlight border border-border" role="img" aria-label={`${t('occupiedLabel')} ${shift.occupied} (${utilPct}%), ${t('idleGapLabel')} ${idleSeats} (${gapPct}%)`}>
+                  <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" className="h-full w-full block">
+                    <rect x={0} y={0} width={utilPct} height={10} className="fill-success" />
+                    <rect x={utilPct} y={0} width={gapPct} height={10} className="fill-warning" />
+                  </svg>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 <div className="min-w-0 rounded-xl border border-border bg-surface-highlight p-3 space-y-2">
-                  <span className="text-micro font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="text-success-text" aria-hidden="true" />
                     {t('activeStudentBatches')}
                   </span>
@@ -223,7 +227,7 @@ export function AdminShiftsShiftGapPage() {
                           className="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1.5 text-xs"
                         >
                           <span className="font-semibold text-text-primary">{t('occupiedBatchCount', { count: Number(b.label) || shift.occupied })}</span>
-                          <span className="font-mono text-micro text-primary">
+                          <span className="font-mono text-xs text-primary-text">
                             {shift.startTime && shift.endTime ? `${shift.startTime} – ${shift.endTime}` : `${fmtH(b.startH)} – ${fmtH(b.endH)}`}
                           </span>
                         </div>
@@ -233,7 +237,7 @@ export function AdminShiftsShiftGapPage() {
                 </div>
 
                 <div className="min-w-0 rounded-xl border border-border bg-surface-highlight p-3 space-y-2">
-                  <span className="text-micro font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
                     <AlertCircle size={13} className="text-warning-text" aria-hidden="true" />
                     {t('detectedGapWindows')}
                   </span>
@@ -249,7 +253,7 @@ export function AdminShiftsShiftGapPage() {
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               data-testid="admin_shifts-page-state-003"
-                              className="rounded-md border border-warning bg-card px-1.5 py-0.5 text-micro font-bold text-warning-text"
+                              className="rounded-md border border-warning bg-card px-1.5 py-0.5 text-xs font-bold text-warning-text"
                             >
                               {t('gapWindowBadge')}
                             </span>

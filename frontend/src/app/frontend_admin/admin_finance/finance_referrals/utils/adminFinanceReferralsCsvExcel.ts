@@ -36,11 +36,16 @@ export function exportReferralsCsv(filteredReferrers: readonly AdminFinanceDemoR
   toast.success(`Exported ${filteredReferrers.length} referral records to CSV`, { id: 'admin-finance-referrals-export-csv' });
 }
 
-function escapeExcelHtml(value: unknown): string {
-  return String(value ?? '')
+export function escapeReferralsExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return safeText
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDemoReferrer[], fallbackBranchName: string) {
@@ -67,8 +72,8 @@ export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDem
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${escapeExcelHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeReferralsExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeReferralsExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });

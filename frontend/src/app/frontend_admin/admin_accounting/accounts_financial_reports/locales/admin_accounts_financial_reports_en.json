@@ -130,7 +130,9 @@
       "TREND_MONTHLY": "Monthly Trend",
       "TREND_QUARTERLY": "Quarterly Breakdown",
       "TREND_YEARLY": "Annual Aggregate",
-      "TREND_CUSTOM": "Custom Range Trend"
+      "TREND_CUSTOM": "Custom Range Trend",
+      "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+      "ERROR_TIMEOUT": "Request timed out. Please try again."
     },
     "COMMON": {
       "DEMO_NOTICE": "Demo preview only. Changes remain local and are not persisted to a backend.",

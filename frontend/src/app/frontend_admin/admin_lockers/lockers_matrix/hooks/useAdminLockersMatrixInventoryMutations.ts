@@ -10,8 +10,8 @@ import {
   createAdminLockerMatrix,
   saveAdminLockerPolicy,
 } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix_api';
+import { resolveAdminLockersMatrixErrorMessage } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/resolveAdminLockersMatrixErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 
 export function useAdminLockersMatrixInventoryMutations() {
   const queryClient = useQueryClient();
@@ -86,7 +86,7 @@ export function useAdminLockersMatrixInventoryMutations() {
           toast.success(`Locker ${trimmedCode} added to branch matrix.`, { id: 'admin-lockers-create' });
           onDone();
         },
-        onError: (err) => toast.error(err instanceof ApiResponseError ? err.message : 'Failed to create locker', { id: 'admin-lockers-create-error' }),
+        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-create-error' }),
       },
     );
   };
@@ -109,7 +109,7 @@ export function useAdminLockersMatrixInventoryMutations() {
           toast.success(`Generated ${res.totalCreated} locker(s)${skipNote}.`, { id: 'admin-lockers-bulk-success' });
           onDone();
         },
-        onError: (err) => toast.error(err instanceof ApiResponseError ? err.message : 'Failed to generate lockers', { id: 'admin-lockers-bulk-error' }),
+        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-bulk-error' }),
       },
     );
   };
@@ -133,7 +133,7 @@ export function useAdminLockersMatrixInventoryMutations() {
           toast.success('Locker rent & caution deposit settings saved successfully!', { id: 'admin-lockers-settings-saved' });
           onDone?.();
         },
-        onError: (err) => toast.error(err instanceof ApiResponseError ? err.message : 'Failed to save locker policy', { id: 'admin-lockers-settings-error' }),
+        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-settings-error' }),
       },
     );
   };

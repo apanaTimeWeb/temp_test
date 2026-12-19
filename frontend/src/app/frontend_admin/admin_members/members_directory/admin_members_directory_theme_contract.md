@@ -1,20 +1,21 @@
-# admin_members_directory — Theme Contract
+# Members Directory — Theme Contract
 
-## Source-derived tokens
-bg-card, bg-overlay, bg-overlay-backdrop, bg-popover, bg-surface-highlight, bg-surface-hover, bg-warning-bg, border-2, border-b, border-border, border-primary, border-t, border-warning-bg, outline-none, ring-2, ring-primary, shadow-card, shadow-popover, text-caption, text-center, text-danger, text-disabled, text-left, text-lg, text-primary, text-purple, text-right, text-secondary, text-section-title, text-sm, text-success, text-text-primary, text-text-secondary, text-warning, text-xl, text-xs
+## Ownership
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
+The global web design system (`frontend/tailwind.config.js` and `globals.css`) defines semantic design tokens for **Tailwind CSS v3.4**. This submodule consumes those tokens and does not define local replacement palettes.
 
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
+## Verified Tailwind v3 Semantic Tokens Used
 
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
+- Surfaces: `bg-card`, `bg-surface-highlight`, `bg-surface-hover`, `bg-surface-zebra`, `bg-skeleton-base`, `bg-input`, `bg-primary`, `bg-primary-subtle`, `bg-success-bg`, `bg-danger-bg`, `bg-warning-bg`, `bg-info-bg`
+- Borders & focus: `border-border`, `border-primary`, `border-success`, `border-danger`, `border-border-focus`, `focus-visible:ring-focus-ring`
+- Typography colors: `text-text-primary`, `text-text-secondary`, `text-on-primary`, `text-primary-text`, `text-purple-text`, `text-success-text`, `text-danger-text`, `text-warning-text`, `text-info-text`
+- Typography sizes: `text-xs`, `text-sm`, `text-base`, `tabular-nums`, `break-words`
+- Elevation & motion: `shadow-card`, `shadow-dialog`, `motion-safe:transition-colors`, `motion-safe:transition-opacity`, `motion-safe:animate-pulse`, native `<progress>` with `accent-success`
 
-## V42 Additional Semantic Tokens (RBG16–20)
+## Disallowed Missing Classes (Removed)
 
-Current leaf source references: `bg-card`, `bg-floating`, `bg-overlay`, `bg-popover`, `bg-primary`, `bg-primary-subtle`, `bg-surface-highlight`, `bg-warning-bg`, `border-border`, `shadow-card`, `shadow-popover`, `text-danger`, `text-on-primary`, `text-primary`, `text-purple`, `text-secondary`, `text-success`, `text-warning`. These names are consumed as semantic Tailwind classes and resolve through the canonical global theme mapping; the list records usage and does not redefine token values. No feature-owned CSS rule is required for these utilities.
+`admin-dynamic-width-*`, `text-micro`, `text-purple`, `text-primary` (use `text-primary-text`), `text-section-title`, `text-body`, `focus-visible:ring-primary`.
+
+## Print / Export Document Exception
+
+Standalone HTML templates generated for browser printing or `.xls` download (`adminMembersDirectoryDetailHtml.ts`, `adminMembersDirectoryRosterPrint.ts`, `adminMembersDirectorySpreadsheet.ts`) use inline document CSS hex colors because external Tailwind stylesheets are not loaded inside detached print/Excel documents.

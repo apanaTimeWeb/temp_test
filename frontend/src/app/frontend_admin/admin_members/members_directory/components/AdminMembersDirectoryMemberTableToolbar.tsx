@@ -74,7 +74,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
           <button type="button" onClick={onExportExcel} title="Download filtered members as Excel (.xls)" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer">
             <FileSpreadsheet size={14} className="shrink-0" aria-hidden="true" /> <span>Excel</span>
           </button>
-          <button type="button" onClick={onPrint} title="Print member directory roster" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer">
+          <button type="button" onClick={onPrint} title="Print member directory roster" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer">
             <Printer size={14} className="shrink-0" aria-hidden="true" /> <span>Print</span>
           </button>
         </div>
@@ -132,7 +132,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
           )}
         </div>
 
-        <span className="text-micro font-medium text-text-secondary shrink-0">{matchedCount} of {totalCount} records</span>
+        <span className="text-xs font-medium text-text-secondary shrink-0">{matchedCount} of {totalCount} records</span>
       </div>
     </div>
   );

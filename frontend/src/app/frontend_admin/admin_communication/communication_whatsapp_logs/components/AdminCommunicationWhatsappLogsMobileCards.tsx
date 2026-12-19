@@ -46,7 +46,7 @@ export function AdminCommunicationWhatsappLogsMobileCards({
               <button
                 type="button"
                 onClick={() => onView(log)}
-                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 <Eye size={14} aria-hidden="true" />
                 <span>{t('WHATSAPP_VIEW_SHORT')}</span>
@@ -55,7 +55,7 @@ export function AdminCommunicationWhatsappLogsMobileCards({
                 <button
                   type="button"
                   onClick={() => onRetry(log.id)}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
                   <span>{t('WHATSAPP_RETRY_BTN')}</span>

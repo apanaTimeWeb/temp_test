@@ -29,7 +29,13 @@ export function removeAdminPlansDemoPlan(plans: readonly AdminPlansPlan[], planI
 }
 
 export function escapePlanHtml(text: string): string {
-  return text.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+function escapePlansExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const safe = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return escapePlanHtml(safe);
 }
 
 function escapePlansCsvCell(value: unknown): string {
@@ -76,8 +82,8 @@ export function exportPlansExcel(visiblePlans: readonly AdminPlansPlan[]): void 
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapePlanHtml(String(cell ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapePlansExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapePlansExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });

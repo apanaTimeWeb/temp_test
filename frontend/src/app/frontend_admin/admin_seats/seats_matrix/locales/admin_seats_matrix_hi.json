@@ -310,6 +310,12 @@
     "shiftAvailabilityRate": "{shift} शिफ्ट में {seats} सीटें उपलब्ध हैं। दर: ₹{rate}/दिन।",
     "daysCount": "{count} दिन",
     "maintenanceCostPlaceholder": "उदा. 350",
-    "maintenanceRemarkPlaceholder": "उदा. कुर्सी का पाया ठीक किया"
+    "maintenanceRemarkPlaceholder": "उदा. कुर्सी का पाया ठीक किया",
+    "notFoundTitle": "सीट मैट्रिक्स पेज नहीं मिला",
+    "notFoundDescription": "आपने जो सीट मैट्रिक्स व्यू मांगा है वह उपलब्ध नहीं है या बदल दिया गया है।",
+    "notFoundBackToMatrix": "सीट मैट्रिक्स पर वापस जाएं",
+    "errorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "errorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "errorGeneric": "सीट मैट्रिक्स अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
   }
 }

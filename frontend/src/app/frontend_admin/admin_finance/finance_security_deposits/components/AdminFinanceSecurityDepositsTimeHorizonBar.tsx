@@ -34,7 +34,7 @@ export function AdminFinanceSecurityDepositsTimeHorizonBar({
     <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-card border border-border shadow-card text-xs">
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="text-text-secondary font-semibold flex items-center gap-1 mr-1">
-          <Clock size={13} className="text-primary" aria-hidden="true" />
+          <Clock size={13} className="text-primary-text" aria-hidden="true" />
           <span>Horizon:</span>
         </span>
         <div className="flex flex-wrap gap-1 rounded-xl bg-surface-highlight p-1 border border-border">
@@ -58,25 +58,25 @@ export function AdminFinanceSecurityDepositsTimeHorizonBar({
       {timeHorizon === 'custom' && (
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-text-secondary text-micro">From:</span>
+            <span className="text-text-secondary text-xs">From:</span>
             <input
               maxLength={100}
               type="date"
               aria-label="Start date"
               value={customStartDate}
               onChange={(e) => onCustomStartDateChange(e.target.value)}
-              className="p-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="p-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-text-secondary text-micro">To:</span>
+            <span className="text-text-secondary text-xs">To:</span>
             <input
               maxLength={100}
               type="date"
               aria-label="End date"
               value={customEndDate}
               onChange={(e) => onCustomEndDateChange(e.target.value)}
-              className="p-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="p-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
             />
           </div>
         </div>

@@ -1,20 +1,8 @@
-# admin_communication_notices — Theme Contract
+# Admin Communication Notices — Theme Contract
 
-## Source-derived tokens
-bg-danger-bg, bg-primary, bg-primary-hover, bg-surface-hover, bg-warning-bg, border-border, border-dashed, border-warning-bg, text-2xl, text-center, text-danger, text-on-primary, text-primary, text-secondary, text-sm, text-warning
-
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
-
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
-
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
-
-## V42 Additional Semantic Tokens (RBG16–20)
-
-Current leaf source references: `bg-card`, `bg-danger-bg`, `bg-input`, `bg-overlay`, `bg-page`, `bg-primary`, `bg-skeleton-base`, `bg-skeleton-highlight`, `bg-success-bg`, `bg-warning-bg`, `border-border`, `shadow-dialog`, `shadow-toast`, `text-danger`, `text-on-primary`, `text-primary`, `text-secondary`, `text-warning`. These names are consumed as semantic Tailwind classes and resolve through the canonical global theme mapping; the list records usage and does not redefine token values. No feature-owned CSS rule is required for these utilities.
+- **Tailwind Version:** v3.4 (`frontend/tailwind.config.js`).
+- **Approved Surface & Border Tokens:** `bg-page`, `bg-card`, `bg-overlay`, `bg-input`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`, `hover:bg-primary-hover`, `bg-primary-subtle`, `bg-danger`, `bg-danger-bg`, `bg-success-bg`, `bg-warning-bg`, `border-border`, `border-border-focus`, `border-danger`.
+- **Approved Text & Focus Tokens:** `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`, `text-on-danger`, `text-danger-text`, `text-success-text`, `text-warning-text`, `focus-visible:ring-border-focus`, `focus:ring-border-focus`.
+- **Approved Typography Scale:** `text-xs`, `text-sm`, `text-base`, `text-2xl`, `text-3xl`.
+- **Zero Hardcoded Hex Colors & Zero `document.write`:** Verified clean by static audit.
+- **Motion & Touch Targets:** All interactive controls maintain `min-h-11` (≥ 44px) and wrap animations/transitions with `motion-safe:`.

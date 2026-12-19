@@ -6,7 +6,11 @@ export async function fetchAdminEnquiryStaffOptions(branchId?: string): Promise<
   const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.STAFF_USERS}${qs}`, { method: 'GET' });
   if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to load staff options');
+    throw new ApiResponseError(res.message, {
+      errorCode: !res.success ? res.errorCode : undefined,
+      statusCode: !res.success ? res.statusCode : undefined,
+      requestId: res.requestId,
+    });
   }
   const rows = Array.isArray(res.data)
     ? res.data
@@ -28,7 +32,11 @@ export async function fetchAdminEnquiryShiftOptions(
   const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.SHIFTS}${qs}`, { method: 'GET' });
   if (!res.success || !res.data) {
-    throw new ApiResponseError(res.message || 'Failed to load shift options');
+    throw new ApiResponseError(res.message, {
+      errorCode: !res.success ? res.errorCode : undefined,
+      statusCode: !res.success ? res.statusCode : undefined,
+      requestId: res.requestId,
+    });
   }
   const rows = Array.isArray(res.data)
     ? res.data

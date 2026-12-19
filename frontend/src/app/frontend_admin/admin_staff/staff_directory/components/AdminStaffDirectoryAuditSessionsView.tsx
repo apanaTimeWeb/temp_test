@@ -69,15 +69,15 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
       <button
         type="button"
         onClick={onToggle}
-        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
         aria-label={`${label}, sort ${active ? (direction === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
       >
         <span>{label}</span>
         {active ? (
           direction === 'asc' ? (
-            <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+            <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
           ) : (
-            <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+            <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
           )
         ) : (
           <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -101,7 +101,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
               setSessionsPage(0);
             }}
             placeholder={t('SEARCH_SESSIONS_PLACEHOLDER')}
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>

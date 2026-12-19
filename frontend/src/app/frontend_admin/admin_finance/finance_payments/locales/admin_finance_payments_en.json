@@ -521,7 +521,10 @@
     "CSV_AMOUNT": "Amount",
     "CSV_MODE": "Payment mode",
     "CSV_LATE_FEE": "Late fee",
-    "CSV_STATUS": "Status"
+    "CSV_STATUS": "Status",
+    "PAYMENT_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "PAYMENT_ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "PAYMENT_ERROR_GENERIC": "Unable to load payment history. Please try again."
   },
   "ADMIN_FINANCE_INVOICE_DETAIL": {
     "UNAVAILABLE_TITLE": "Invoice detail is unavailable",

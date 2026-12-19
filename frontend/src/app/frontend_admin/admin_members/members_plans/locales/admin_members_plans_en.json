@@ -77,6 +77,12 @@
     "PRICING_MULTI_SHIFT": "Multi-Shift Combo Discount",
     "PRICING_MULTI_SHIFT_SUB": "When 2+ shifts selected",
     "PRICING_PER_MO": "{amount} / mo",
-    "PRICING_COMBO_OFF": "{pct}% Combo Off"
+    "PRICING_COMBO_OFF": "{pct}% Combo Off",
+    "NOT_FOUND_TITLE": "Plans view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested membership plans view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_PLANS": "Back to plans",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load membership plans. Please try again."
   }
 }

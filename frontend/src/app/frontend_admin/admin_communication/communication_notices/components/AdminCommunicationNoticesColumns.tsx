@@ -143,7 +143,7 @@ export function buildAdminCommunicationNoticeColumns({
             title={t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
             onClick={(e) => { e.stopPropagation(); onEdit(params.data); }}
             aria-label={t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Edit2 size={16} strokeWidth={2} />
           </button>
@@ -152,7 +152,7 @@ export function buildAdminCommunicationNoticeColumns({
             type="button"
             onClick={(e) => { e.stopPropagation(); onBroadcast(params.data); }}
             aria-label={t('NOTICE_ROW_BROADCAST_ARIA', { title: params.data.title })}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
             title={t('NOTICE_ROW_BROADCAST_ARIA', { title: params.data.title })}
           >
             <Send size={16} strokeWidth={2} />
@@ -163,7 +163,7 @@ export function buildAdminCommunicationNoticeColumns({
             title={t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
             onClick={(e) => { e.stopPropagation(); onDelete(params.data); }}
             aria-label={t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 size={16} strokeWidth={2} />
           </button>

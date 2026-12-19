@@ -1,7 +1,11 @@
 'use client';
 // DATA FLOW: AdminSecurityPage / AdminSecurityDeviceSessionsPanel -> useAdminSecuritySessions -> admin_settings_security.api.
 
-import { ADMIN_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
+import {
+  ADMIN_SETTINGS_SECURITY_QUERY_KEYS,
+  buildSettingsSecurityScopeKey,
+  readAdminSecurityQueryScope,
+} from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
 import {
   fetchAdminSecuritySessions,
   revokeAdminSecuritySession,
@@ -9,20 +13,27 @@ import {
 } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
 import type { AdminSecuritySessionRecord } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
+import { ApiResponseError } from '@/lib/apiSchema';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef } from 'react';
 
 export function useAdminSecuritySessions() {
+  const scope = readAdminSecurityQueryScope();
+  const scopeKey = buildSettingsSecurityScopeKey(scope);
+  const prevScopeRef = useRef<string>(scopeKey);
+  const canKeep = prevScopeRef.current === scopeKey;
+  useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
+
   const queryClient = useQueryClient();
   const revokeSingleKeysRef = useRef<Record<string, string>>({});
   const revokeAllKeyRef = useRef<string | null>(null);
 
   const sessionsQuery = useQuery({
-    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessions(),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessions(scope),
+    placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecuritySessionRecord[]> => {
       const res = await fetchAdminSecuritySessions();
-      if (!res.success) throw new Error(res.message || 'Failed to load active sessions');
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load active sessions');
       return Array.isArray(res.data) ? res.data : [];
     },
   });
@@ -30,41 +41,45 @@ export function useAdminSecuritySessions() {
   const revokeOneMutation = useMutation({
     mutationFn: async (vars: { sessionId: string; idempotencyKey: string }) => {
       const res = await revokeAdminSecuritySession(vars.sessionId, vars.idempotencyKey);
-      if (!res.success) throw new Error(res.message || 'Failed to revoke session');
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to revoke session');
       return vars.sessionId;
     },
     onSuccess: async (sessionId) => {
       delete revokeSingleKeysRef.current[sessionId];
-      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessions() });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessionsRoot() });
     },
   });
 
   const revokeManyMutation = useMutation({
     mutationFn: async (vars: { scope: 'other' | 'all'; idempotencyKey: string }) => {
       const res = await revokeOtherAdminSecuritySessions(vars.idempotencyKey, vars.scope);
-      if (!res.success) throw new Error(res.message || 'Failed to terminate sessions');
+      if (!res.success) throw new ApiResponseError(res.message || 'Failed to terminate sessions');
       return res.data;
     },
     onSuccess: async () => {
       revokeAllKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessions() });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessionsRoot() });
     },
   });
 
+  const isRevoking = revokeOneMutation.isPending || revokeManyMutation.isPending;
+
   const revokeSession = useCallback(
     async (sessionId: string) => {
+      if (isRevoking) return sessionId;
       const key = revokeSingleKeysRef.current[sessionId] ?? (revokeSingleKeysRef.current[sessionId] = createIdempotencyKey());
       return revokeOneMutation.mutateAsync({ sessionId, idempotencyKey: key });
     },
-    [revokeOneMutation],
+    [isRevoking, revokeOneMutation],
   );
 
   const revokeSessions = useCallback(
-    async (scope: 'other' | 'all') => {
+    async (targetScope: 'other' | 'all') => {
+      if (isRevoking) return undefined;
       const key = revokeAllKeyRef.current ?? (revokeAllKeyRef.current = createIdempotencyKey());
-      return revokeManyMutation.mutateAsync({ scope, idempotencyKey: key });
+      return revokeManyMutation.mutateAsync({ scope: targetScope, idempotencyKey: key });
     },
-    [revokeManyMutation],
+    [isRevoking, revokeManyMutation],
   );
 
   return {
@@ -73,7 +88,7 @@ export function useAdminSecuritySessions() {
     isError: sessionsQuery.isError,
     error: sessionsQuery.error,
     reload: sessionsQuery.refetch,
-    isRevoking: revokeOneMutation.isPending || revokeManyMutation.isPending,
+    isRevoking,
     revokeSession,
     revokeSessions,
   };

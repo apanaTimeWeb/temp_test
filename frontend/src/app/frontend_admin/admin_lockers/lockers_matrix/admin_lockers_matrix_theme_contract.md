@@ -1,20 +1,13 @@
 # admin_lockers_matrix — Theme Contract
 
-## Source-derived tokens
-text-caption, text-center, text-danger, text-secondary, text-warning
+## Active Tailwind v3 Semantic Tokens (`frontend/tailwind.config.js`)
+- Surfaces & borders: `bg-page`, `bg-card`, `bg-input`, `bg-overlay`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `border-border`, `border-border-focus`.
+- Brand & text: `bg-primary`, `hover:bg-primary-hover`, `bg-primary-subtle`, `text-on-primary`, `text-primary-text`, `text-text-primary`, `text-text-secondary`, `focus:ring-border-focus`, `focus-visible:ring-border-focus`.
+- Status pairs: `border-success`/`bg-success-bg`/`text-success-text`, `border-warning`/`bg-warning-bg`/`text-warning-text`, `border-danger`/`bg-danger-bg`/`text-danger-text`, `border-info`/`bg-info-bg`/`text-info-text`.
+- Elevation: `shadow-card`, `shadow-dialog`.
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
+## Removed Invalid Tokens
+- Replaced all occurrences of `text-primary` → `text-primary-text`, `text-micro` → `text-xs`, `text-section-title` → `text-base`, `text-body` → `text-sm`, `focus:ring-primary` → `focus:ring-border-focus`, `focus-visible:ring-primary` → `focus-visible:ring-border-focus`.
 
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
-
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
-
-## V42 Additional Semantic Tokens (RBG16–20)
-
-Current leaf source references: `bg-card`, `bg-primary`, `bg-surface-highlight`, `border-border`, `shadow-card`, `text-danger`, `text-on-primary`, `text-primary`, `text-secondary`, `text-success`, `text-warning`. These names are consumed as semantic Tailwind classes and resolve through the canonical global theme mapping; the list records usage and does not redefine token values. No feature-owned CSS rule is required for these utilities.
+## Standalone Print / Excel Caveat
+- `utils/adminLockersMatrixPrintHtml.ts` and `utils/adminLockersMatrixSpreadsheet.ts` retain isolated print/spreadsheet stylesheet hex colors (12 lines) required for standalone export rendering.

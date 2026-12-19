@@ -319,6 +319,12 @@
     "lostKeyChargeLabel": "Lost Key Replacement Charge ({currency})",
     "lateKeyFeeLabel": "Late Key Return Daily Fee ({currency})",
     "firstAllotmentDueLabel": "First Allotment Due (Rent + Security Deposit):",
-    "cautionMoneyTrackedNote": "* {amount} caution money is tracked in Security Deposits Ledger and refunded at exit."
+    "cautionMoneyTrackedNote": "* {amount} caution money is tracked in Security Deposits Ledger and refunded at exit.",
+    "lockerNotFoundTitle": "Locker matrix view not found",
+    "lockerNotFoundDescription": "The requested locker matrix view does not exist or has moved.",
+    "lockerNotFoundBackToMatrix": "Back to Locker Matrix",
+    "lockerErrorNetwork": "Network error. Please check your connection and try again.",
+    "lockerErrorTimeout": "Request timed out. Please try again.",
+    "lockerErrorGeneric": "Unable to complete this locker request. Please try again."
   }
 }

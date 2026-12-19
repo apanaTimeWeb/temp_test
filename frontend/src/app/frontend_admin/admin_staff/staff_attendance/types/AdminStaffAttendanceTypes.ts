@@ -46,6 +46,7 @@ export interface AdminStaffAttendanceModel {
   isLoading?: boolean;
   isError?: boolean;
   error?: unknown;
+  errorMessage?: string;
   reload?: () => void;
   isDateFilterActive?: boolean;
   clearDateFilter?: () => void;

@@ -12,6 +12,7 @@ import { useAdminLockersMatrixMutations } from '@/app/frontend_admin/admin_locke
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
 import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
 import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
+import { resolveAdminLockersMatrixErrorMessage } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/resolveAdminLockersMatrixErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { Search, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -84,7 +85,13 @@ export function AdminLockersLockerMatrixPage() {
   const lockerMatrixQuery = useAdminLockersLockerMatrix(selectedBranchId);
   const lockers = lockerMatrixQuery.data ?? [];
   const isPending = lockerMatrixQuery.isPending;
-  const errorMessage = lockerMatrixQuery.isError && lockerMatrixQuery.data === undefined ? t('lockerMatrixLoadError') : null;
+  const errorMessage = lockerMatrixQuery.isError && lockerMatrixQuery.data === undefined
+    ? resolveAdminLockersMatrixErrorMessage(lockerMatrixQuery.error, {
+        network: t('lockerErrorNetwork'),
+        timeout: t('lockerErrorTimeout'),
+        generic: t('lockerMatrixLoadError'),
+      })
+    : null;
 
   useEffect(() => {
     setActiveBranchFilter(!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
@@ -201,7 +208,7 @@ export function AdminLockersLockerMatrixPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface-highlight p-3 text-xs text-text-secondary">
-        <span className="font-semibold uppercase tracking-wider text-text-secondary text-micro">Legend:</span>
+        <span className="font-semibold uppercase tracking-wider text-text-secondary text-xs">Legend:</span>
         {LEGEND_ITEMS.map((item) => (
           <div key={item.label} className="inline-flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${item.dot}`} aria-hidden="true" />
@@ -237,7 +244,7 @@ export function AdminLockersLockerMatrixPage() {
 
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <ShieldAlert size={16} className="text-primary" aria-hidden="true" />
+          <ShieldAlert size={16} className="text-primary-text" aria-hidden="true" />
           <span>HQ Asset Governance &amp; Desk Operations Boundary</span>
         </div>
         <p className="mt-1 text-xs text-text-secondary">

@@ -61,6 +61,16 @@
     "UNSAVED_CHANGES_TITLE": "Discard changes?",
     "UNSAVED_CHANGES_DESCRIPTION": "Your edits will be lost if you discard this draft.",
     "KEEP_EDITING": "Keep editing",
-    "DISCARD_CHANGES": "Discard changes"
+    "DISCARD_CHANGES": "Discard changes",
+    "NOT_FOUND_TITLE": "Blacklist view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested blacklist view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_BLACKLIST": "Back to blacklist",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load blacklist records. Please try again.",
+    "BAN_SCOPE_NETWORK_ENFORCED": "Network-Wide Ban Enforced across all branches",
+    "BAN_SCOPE_BRANCH_ENFORCED": "Branch Ban Enforced",
+    "BLACKLIST_CREATED_TOAST": "Student blacklisted successfully. {scope}. Active seat revoked.",
+    "BAN_REVOKED_TOAST": "Ban revoked for student. Member access reinstated."
   }
 }

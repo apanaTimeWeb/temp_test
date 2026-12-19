@@ -164,7 +164,7 @@ export function AdminAccountsExpensesTableSection({
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-xs uppercase font-semibold text-text-secondary">{params.data.mode}</span>
               {minorAmount > 200000 && (
-                <span className="inline-flex items-center rounded bg-warning-bg border border-warning px-1 py-0.5 text-micro font-bold text-warning-text" title={`High value (> ${formatAdminAccountingCurrency(200000, locale)}) - requires Admin approval`}>
+                <span className="inline-flex items-center rounded bg-warning-bg border border-warning px-1 py-0.5 text-xs font-bold text-warning-text" title={`High value (> ${formatAdminAccountingCurrency(200000, locale)}) - requires Admin approval`}>
                   &gt; {formatAdminAccountingCurrency(200000, locale)}
                 </span>
               )}

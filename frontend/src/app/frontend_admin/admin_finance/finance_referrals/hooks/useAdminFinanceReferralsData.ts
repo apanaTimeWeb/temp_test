@@ -3,7 +3,11 @@
 // DATA FLOW: AdminFinanceReferralsPage -> useAdminFinanceReferralsData -> admin_finance_referrals.api -> backend.
 
 import { fetchAdminReferrals } from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.api';
-import { ADMIN_FINANCE_REFERRALS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.query_keys';
+import {
+  ADMIN_FINANCE_REFERRALS_QUERY_KEYS,
+  buildFinanceReferralsScopeKey,
+  type AdminFinanceReferralsQueryScope,
+} from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.query_keys';
 import { useAdminFinanceReferralsMutations } from '@/app/frontend_admin/admin_finance/finance_referrals/hooks/useAdminFinanceReferralsMutations';
 import type {
   AdminFinanceDemoReferrer,
@@ -13,8 +17,19 @@ import {
   buildReferralPayoutVoucher,
   mapReferrerRow,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
+import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+
+function buildSessionScope(branchId?: string): AdminFinanceReferralsQueryScope {
+  const user = getCurrentUser('admin');
+  return {
+    branchId: branchId ?? 'all',
+    libraryId: user?.libraryId ?? null,
+    userId: user?.userId ?? null,
+    ...(user?.role ? { role: user.role } : {}),
+  };
+}
 
 export function useAdminFinanceReferralsData(
   selectedBranchId: string | undefined,
@@ -23,7 +38,9 @@ export function useAdminFinanceReferralsData(
 ) {
   const [payoutVouchers, setPayoutVouchers] = useState<ReferralPayoutVoucher[]>([]);
   const [activeVoucher, setActiveVoucher] = useState<ReferralPayoutVoucher | null>(null);
-  const scope = useMemo(() => ({ branchId: selectedBranchId ?? 'all' }), [selectedBranchId]);
+  const scope = buildSessionScope(selectedBranchId);
+  const scopeKey = buildFinanceReferralsScopeKey(scope);
+  const prevScopeKeyRef = useRef(scopeKey);
   const queryFilters = useMemo(
     () => ({ dateFrom: dateWindow?.dateFrom, dateTo: dateWindow?.dateTo }),
     [dateWindow?.dateFrom, dateWindow?.dateTo],
@@ -31,6 +48,13 @@ export function useAdminFinanceReferralsData(
 
   const referralsQuery = useQuery({
     queryKey: ADMIN_FINANCE_REFERRALS_QUERY_KEYS.list(scope, queryFilters),
+    placeholderData: (previousData) => {
+      if (prevScopeKeyRef.current !== scopeKey) {
+        prevScopeKeyRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: () =>
       fetchAdminReferrals({
         branchId: selectedBranchId,
@@ -90,6 +114,7 @@ export function useAdminFinanceReferralsData(
     referrers,
     isLoading: referralsQuery.isPending,
     isError: referralsQuery.isError,
+    error: referralsQuery.error,
     isMutating,
     refetch: referralsQuery.refetch,
     activeVoucher,

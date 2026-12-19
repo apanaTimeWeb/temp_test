@@ -72,15 +72,15 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -103,7 +103,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
   const badgeStyles = {
     CASUAL: 'bg-info-bg text-info-text border-border',
     SICK: 'bg-warning-bg text-warning-text border-border',
-    VACATION: 'bg-primary-subtle text-primary border-border',
+    VACATION: 'bg-primary-subtle text-primary-text border-border',
     EMERGENCY: 'bg-danger-bg text-danger-text border-border',
     UNPAID: 'bg-surface-highlight text-text-secondary border-border',
   };
@@ -125,7 +125,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                 <h4 className="font-semibold text-text-primary">{req.staffName}</h4>
                 <p className="text-xs text-text-secondary">{req.role} · {req.branchName}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-micro font-semibold border ${statusStyles[req.status]}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border ${statusStyles[req.status]}`}>
                 {req.status}
               </span>
             </div>

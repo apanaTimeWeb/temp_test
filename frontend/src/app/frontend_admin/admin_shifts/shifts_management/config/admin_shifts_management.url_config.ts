@@ -1,9 +1,8 @@
-import { ADMIN_SHIFTS_ROOT } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/applicationInfrastructureAdminRouteConstants';
-export { ADMIN_SHIFTS_ROOT };
+// RESPONSIBILITY: Strict Rule 11 URL config for admin_shifts_management (only _ROUTES and _API exports).
 
-/** Canonical route contract for shift management. */
-export const ADMIN_SHIFTS_ROUTE_SHIFT_MANAGEMENT = '/admin/admin_shifts/shifts_management' as const;
-export const ADMIN_SHIFTS_URLS = { ROOT: ADMIN_SHIFTS_ROOT, SHIFT_MANAGEMENT: ADMIN_SHIFTS_ROUTE_SHIFT_MANAGEMENT } as const;
+export const ADMIN_SHIFTS_MANAGEMENT_ROUTES = {
+  ROOT: '/admin/admin_shifts/shifts_management',
+} as const;
 
 export const ADMIN_SHIFTS_MANAGEMENT_API = {
   LIST: '/api/v1/admin/shifts',

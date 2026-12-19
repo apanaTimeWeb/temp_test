@@ -69,7 +69,9 @@ export function AdminNavigationSidebar({
   // Focus trap, body scroll lock, and accessibility for mobile drawer
   useEffect(() => {
     if (!mobileOpen) {
-      previouslyFocusedRef.current?.focus();
+      if (previouslyFocusedRef.current?.isConnected) {
+        previouslyFocusedRef.current.focus();
+      }
       previouslyFocusedRef.current = null;
       return;
     }
@@ -168,7 +170,7 @@ export function AdminNavigationSidebar({
       {mobileOpen && (
         <button
           type="button"
-          className="admin-sidebar-backdrop"
+          className="admin-sidebar-backdrop cursor-pointer"
           onClick={closeMobile}
           aria-label={t('CLOSE_NAVIGATION')}
         />
@@ -188,7 +190,7 @@ export function AdminNavigationSidebar({
           <button
             data-testid="admin_sidebar-AdminNavigationSidebar-control-001"
             type="button"
-            className="admin-sidebar-toggle min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="admin-sidebar-toggle min-h-11 min-w-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
             onClick={mobileOpen ? closeMobile : toggle}
             aria-expanded={mobileOpen ? true : !collapsed}
             aria-label={mobileOpen ? t('CLOSE_SIDEBAR') : t('TOGGLE_SIDEBAR')}
@@ -209,7 +211,7 @@ export function AdminNavigationSidebar({
                   <span className="text-text-primary font-extrabold tracking-tight">Library</span>
                   <span className="text-primary-text font-black ml-0.5">OS</span>
                 </span>
-                <span className="text-micro font-bold uppercase tracking-normal text-primary-text leading-none mt-1 truncate">
+                <span className="text-xs font-bold uppercase tracking-normal text-primary-text leading-none mt-1 truncate">
                   {t('ADMINISTRATOR') ?? 'Admin'}
                 </span>
               </div>
@@ -251,7 +253,7 @@ export function AdminNavigationSidebar({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="admin-sidebar-search-empty-btn min-h-11"
+                className="admin-sidebar-search-empty-btn min-h-11 cursor-pointer"
                 data-testid="admin-sidebar-search-empty-clear"
               >
                 {t('CLEAR_SEARCH') ?? 'Clear search'}

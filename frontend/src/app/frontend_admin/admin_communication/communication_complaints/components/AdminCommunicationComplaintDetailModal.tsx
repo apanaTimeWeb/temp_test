@@ -112,7 +112,7 @@ export function AdminCommunicationComplaintDetailModal({
                 aria-label={t('COMPLAINT_DIALOG_CLOSE_LABEL')}
                 data-testid="admin_communication-page-control-007"
                 onClick={onCloseView}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
               >
                 <X size={18} strokeWidth={2} aria-hidden="true" />
               </button>
@@ -206,7 +206,7 @@ export function AdminCommunicationComplaintDetailModal({
                 <button
                   type="button"
                   onClick={handleShareWhatsApp}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card"
                 >
                   <Share2 size={13} aria-hidden="true" />
                   <span>Notify via WhatsApp</span>
@@ -214,7 +214,7 @@ export function AdminCommunicationComplaintDetailModal({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
                 >
                   <Printer size={13} aria-hidden="true" />
                   <span>Print Slip</span>
@@ -223,7 +223,7 @@ export function AdminCommunicationComplaintDetailModal({
               <button
                 type="button"
                 onClick={onCloseView}
-                className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
               >
                 Close Dossier
               </button>
@@ -249,7 +249,7 @@ export function AdminCommunicationComplaintDetailModal({
                 type="button"
                 aria-label="Close resolve dialog"
                 onClick={onCloseResolve}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
               >
                 <X size={18} aria-hidden="true" />
               </button>
@@ -266,14 +266,14 @@ export function AdminCommunicationComplaintDetailModal({
                 onChange={(e) => onChangeResolveNote(e.target.value)}
                 placeholder="e.g. AC technician replaced condenser capacitor. Room temperature restored to 22°C."
                 rows={3}
-                className="w-full rounded-xl border border-border-input bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-border pt-3">
               <button
                 type="button"
                 onClick={onCloseResolve}
-                className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 Cancel
               </button>
@@ -281,7 +281,7 @@ export function AdminCommunicationComplaintDetailModal({
                 type="button"
                 onClick={onConfirmResolve}
                 disabled={!resolveNote.trim()}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-40"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-40"
               >
                 <CheckCircle2 size={14} aria-hidden="true" />
                 Confirm &amp; Mark Resolved

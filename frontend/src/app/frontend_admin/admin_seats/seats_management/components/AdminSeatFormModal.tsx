@@ -116,7 +116,7 @@ export function AdminSeatFormModal({
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
                 aria-label={t('branch')}
-                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 <option value="">{t('branch')}</option>
                 {branches.map((b) => (
@@ -136,7 +136,7 @@ export function AdminSeatFormModal({
               value={seatCode}
               onChange={(e) => setSeatCode(e.target.value)}
               placeholder="A-01"
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </label>
 
@@ -148,7 +148,7 @@ export function AdminSeatFormModal({
               value={zoneLabel}
               onChange={(e) => setZoneLabel(e.target.value)}
               placeholder={t('zoneFloorPlaceholder')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </label>
 
@@ -158,7 +158,7 @@ export function AdminSeatFormModal({
               value={status}
               onChange={(e) => setStatus(e.target.value as SeatStatus)}
               aria-label={t('status')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -176,7 +176,7 @@ export function AdminSeatFormModal({
               value={maintenanceNote}
               onChange={(e) => setMaintenanceNote(e.target.value)}
               placeholder={t('maintenanceNotePlaceholder')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </label>
 

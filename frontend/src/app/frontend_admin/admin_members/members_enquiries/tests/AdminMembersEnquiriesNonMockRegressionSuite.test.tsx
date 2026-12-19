@@ -7,7 +7,7 @@ import { act,render,renderHook,screen } from '@testing-library/react';
 import * as HarnessVitest from 'vitest';
 import { describe as __mergedDescribe,afterEach,describe,expect,it,vi } from 'vitest';
 
-import { ADMIN_ENQUIRIES_ROOT,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ADD,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ID,ADMIN_MEMBERS_ENQUIRIES_API } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
+import { ADMIN_MEMBERS_ENQUIRIES_API, ADMIN_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import { fetchAdminEnquiries } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
 import { fetchAdminEnquiryStaffOptions } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_options.api';
 import { buildAdminEnquiriesExcel } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesExportHelpers';
@@ -43,13 +43,13 @@ describe("Consolidated: AdminMembersEnquiriesHarness", () => {
 describe("Consolidated: AdminMembersEnquiriesMainEnquiriesUrlContract", () => {
     describe('admin_members/members_enquiries canonical URL contract', () => {
         it('exports a stable route owned by this module', () => {
-            expect(ADMIN_ENQUIRIES_ROOT).toBe('/admin/admin_members/members_enquiries');
+            expect(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ROOT).toBe('/admin/admin_members/members_enquiries');
         });
         it('routes the add view through the owning canonical page', () => {
-            expect(ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ADD).toBe('/admin/admin_members/members_enquiries?view=enquiries%2Fadd');
+            expect(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ADD).toBe('/admin/admin_members/members_enquiries?view=enquiries%2Fadd');
         });
         it('routes detail views through the owning page and URL-encodes the ID', () => {
-            expect(ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ID('ENQ/ 42')).toBe('/admin/admin_members/members_enquiries?view=enquiries%2Fdetail&id=ENQ%2F%2042');
+            expect(ADMIN_MEMBERS_ENQUIRIES_ROUTES.DETAIL('ENQ/ 42')).toBe('/admin/admin_members/members_enquiries?view=enquiries%2Fdetail&id=ENQ%2F%2042');
         });
     });
 });

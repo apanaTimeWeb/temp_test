@@ -28,6 +28,13 @@ function escapeRefundCsvCell(value: unknown): string {
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
+export function escapeRefundExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return escapeRefundHtml(safeText);
+}
+
 export function exportAdminFinanceRefundsCsv(refunds: AdminFinanceRefund[], fallbackBranchName?: string): void {
   const rows = refunds.map((r) => {
     const currencyCode = r.currencyCode ?? 'INR';
@@ -86,8 +93,8 @@ export function exportAdminFinanceRefundsExcel(refunds: AdminFinanceRefund[], fa
       </style>
     </head>
     <body><table>
-      <thead><tr>${EXPORT_HEADERS.map((h) => `<th>${escapeRefundHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeRefundHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${EXPORT_HEADERS.map((h) => `<th>${escapeRefundExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeRefundExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   triggerRefundDownload(

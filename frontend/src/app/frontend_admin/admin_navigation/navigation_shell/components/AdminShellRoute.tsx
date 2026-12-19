@@ -42,7 +42,7 @@ export function AdminShellRoute({ children }: { children: ReactNode }) {
                 <div className="motion-safe:transition-opacity motion-safe:duration-base">{children}</div>
               </main>
             </div>
-            <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-body' }} />
+            <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-sm' }} />
           </div>
         </AdminBranchProvider>
       </AdminQueryProvider>

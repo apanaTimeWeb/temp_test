@@ -25,10 +25,12 @@ const WHATSAPP_TYPE_ICONS: Record<string, string> = {
 };
 
 function getInitials(name: string): string {
-  if (!name) return 'W';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0];
+  if (!first) return 'W';
+  const last = parts[parts.length - 1];
+  if (parts.length === 1 || !last) return first.slice(0, 2).toUpperCase();
+  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }
 
 export function AdminCommunicationWhatsappLogsViewModal({
@@ -72,7 +74,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
             aria-label={t('WHATSAPP_CLOSE_DETAILS_ARIA')}
             data-testid="admin_communication-page-control-004"
             onClick={onClose}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-on-success hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-on-success hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} strokeWidth={2.2} />
           </button>
@@ -161,7 +163,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
               <button
                 type="button"
                 onClick={() => onCopy(viewLog.message)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
               >
                 <Copy size={13} aria-hidden="true" />
                 <span>Copy Message Text</span>
@@ -171,7 +173,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
                   type="button"
                   data-testid={`admin_communication-modal-retry-${viewLog.id}`}
                   onClick={() => onRetry(viewLog.id)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
                 >
                   <RotateCcw size={13} aria-hidden="true" />
                   <span>Retry Dispatch</span>
@@ -183,7 +185,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
               data-testid="admin_communication-page-control-008"
               type="button"
               onClick={onClose}
-              className="min-h-11 rounded-xl bg-surface border border-border px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+              className="min-h-11 rounded-xl bg-surface border border-border px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
             >
               {t('BUTTON_CLOSE')}
             </button>

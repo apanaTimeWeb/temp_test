@@ -26,9 +26,9 @@ export function AdminSettingsSupportKpiGrid({
       badge: t('KPI_TOTAL_BADGE'),
       Icon: Ticket,
       surfaceCls: 'admin-kpi-surface--primary',
-      iconBox: 'bg-primary-subtle border-border-focus text-primary',
+      iconBox: 'bg-primary-subtle border-border-focus text-primary-text',
       valueClass: 'text-text-primary',
-      badgeClass: 'bg-primary-subtle border-border-focus text-primary',
+      badgeClass: 'bg-primary-subtle border-border-focus text-primary-text',
     },
     {
       key: 'open',

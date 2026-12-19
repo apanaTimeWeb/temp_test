@@ -1,7 +1,5 @@
-import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
-
 export const ADMIN_STAFF_ATTENDANCE_ROUTES = {
-  INDEX: ADMIN_ROUTES.STAFF_ATTENDANCE,
+  INDEX: '/admin/admin_staff/staff_attendance',
 } as const;
 
 export const ADMIN_STAFF_ATTENDANCE_API = {

@@ -9,9 +9,10 @@ import type {
   CreateAssetPayload,
   UpdateAmcPayload,
 } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
+import { resolveAdminAssetsRegisterErrorMessage } from '@/app/frontend_admin/admin_assets/assets_register/utils/resolveAdminAssetsRegisterErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
+import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
@@ -21,9 +22,12 @@ export function useAdminAssetsRegisterMutations() {
   const t = useTranslations('ADMIN_ASSETS_REGISTER');
   const queryClient = useQueryClient();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const currentUser = getCurrentUser('admin');
   const branchId = !isAllBranches && selectedBranchId && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
-  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.libraryId ?? null;
+  const userId = currentUser?.userId ?? null;
+  const role = currentUser?.role ?? 'admin';
+  const scope = useMemo(() => ({ role, libraryId, branchId: branchId ?? null, userId }), [role, libraryId, branchId, userId]);
 
   const keysRef = useRef<Record<string, string>>({});
   const getKey = useCallback((intent: string) => {
@@ -52,6 +56,7 @@ export function useAdminAssetsRegisterMutations() {
 
   const handleCreateAsset = useCallback(
     async (payload: CreateAssetPayload) => {
+      if (createMutation.isPending) return false;
       const intent = `create:${payload.assetCode}`;
       try {
         await createMutation.mutateAsync({ payload, idempotencyKey: getKey(intent) });
@@ -61,9 +66,14 @@ export function useAdminAssetsRegisterMutations() {
         });
         return true;
       } catch (err) {
-        toast.error(err instanceof ApiResponseError ? err.message : t('MODAL_ADD.ERROR_TOAST'), {
-          id: `asset-create-err-${payload.assetCode}`,
-        });
+        toast.error(
+          resolveAdminAssetsRegisterErrorMessage(err, {
+            network: t('ERROR_NETWORK'),
+            timeout: t('ERROR_TIMEOUT'),
+            generic: t('MODAL_ADD.ERROR_TOAST'),
+          }),
+          { id: `asset-create-err-${payload.assetCode}` },
+        );
         return false;
       }
     },
@@ -72,6 +82,7 @@ export function useAdminAssetsRegisterMutations() {
 
   const handleUpdateAmc = useCallback(
     async (payload: UpdateAmcPayload) => {
+      if (amcMutation.isPending) return false;
       const intent = `amc:${payload.assetId}`;
       try {
         await amcMutation.mutateAsync({ payload, idempotencyKey: getKey(intent) });
@@ -81,9 +92,14 @@ export function useAdminAssetsRegisterMutations() {
         });
         return true;
       } catch (err) {
-        toast.error(err instanceof ApiResponseError ? err.message : t('MODAL_AMC.ERROR_TOAST'), {
-          id: `asset-amc-err-${payload.assetId}`,
-        });
+        toast.error(
+          resolveAdminAssetsRegisterErrorMessage(err, {
+            network: t('ERROR_NETWORK'),
+            timeout: t('ERROR_TIMEOUT'),
+            generic: t('MODAL_AMC.ERROR_TOAST'),
+          }),
+          { id: `asset-amc-err-${payload.assetId}` },
+        );
         return false;
       }
     },

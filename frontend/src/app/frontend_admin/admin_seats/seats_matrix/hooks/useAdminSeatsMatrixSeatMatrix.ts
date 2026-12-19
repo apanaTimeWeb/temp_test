@@ -1,22 +1,47 @@
 'use client';
 // DATA FLOW: AdminSeatsMatrixPage -> useAdminSeatMatrixSeatMatrix -> admin_seats_matrix_api -> backend.
 
-import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix.query_keys';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import {
+  ADMIN_SEAT_MATRIX_QUERY_KEYS,
+  buildSeatMatrixScopeKey,
+  type AdminSeatsMatrixQueryScope,
+} from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix.query_keys';
 import {
   fetchAdminSeatMatrixOptions,
   fetchAdminSeatMatrixSeatMatrix,
 } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix_api';
-import { ADMIN_SEAT_MATRIX_STATUS } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
+import { ADMIN_SEAT_MATRIX_STATUS } from '@/app/frontend_admin/admin_seats/seats_matrix/constants/admin_seats_matrix.constants';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
-/** Owns the seat-matrix server state and converts validated API rows into the view model. */
+function buildSessionScope(branchId?: string): AdminSeatsMatrixQueryScope {
+  const user = getCurrentUser('admin');
+  const scope: AdminSeatsMatrixQueryScope = { branchId };
+  if (user?.libraryId) scope.libraryId = user.libraryId;
+  if (user?.userId) scope.userId = user.userId;
+  if (user?.role) scope.role = user.role;
+  return scope;
+}
+
+/** Owns the seat-matrix server state and prevents cross-scope placeholderData leaks. */
 export function useAdminSeatMatrixSeatMatrix() {
   const { selectedBranchId } = useAdminBranch();
+  const scope = buildSessionScope(selectedBranchId);
+  const scopeKey = buildSeatMatrixScopeKey(scope);
+  const prevScopeKeyRef = useRef(scopeKey);
+
   return useQuery({
-    queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ branchId: selectedBranchId }, { resource: 'seat-matrix' }),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list(scope, { resource: 'seat-matrix' }),
+    placeholderData: (previousData) => {
+      if (prevScopeKeyRef.current !== scopeKey) {
+        prevScopeKeyRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: async (): Promise<AdminSeatMatrixSeatMatrixViewModel[]> => {
       const records = await fetchAdminSeatMatrixSeatMatrix(selectedBranchId);
       if (!records || records.length === 0) {
@@ -32,6 +57,7 @@ export function useAdminSeatMatrixSeatMatrix() {
             : canonicalStatus === 'occupied' || canonicalStatus === 'expiring' || canonicalStatus === 'free'
               ? canonicalStatus
               : 'unknown';
+        const record = item as Record<string, unknown>;
 
         return {
           uuid: item.id !== undefined ? String(item.id) : undefined,
@@ -45,8 +71,8 @@ export function useAdminSeatMatrixSeatMatrix() {
           locker: typeof item.locker === 'string' ? item.locker : undefined,
           validFrom: typeof item.validFrom === 'string' ? item.validFrom : undefined,
           expiry: typeof item.expiry === 'string' ? item.expiry : undefined,
-          branchId: typeof (item as Record<string, unknown>).branchId === 'string' ? ((item as Record<string, unknown>).branchId as string) : undefined,
-          branchName: typeof (item as Record<string, unknown>).branchName === 'string' ? ((item as Record<string, unknown>).branchName as string) : undefined,
+          branchId: typeof record.branchId === 'string' ? record.branchId : undefined,
+          branchName: typeof record.branchName === 'string' ? record.branchName : undefined,
         };
       });
     },
@@ -54,8 +80,9 @@ export function useAdminSeatMatrixSeatMatrix() {
 }
 
 export function useAdminSeatMatrixOptions(branchId?: string) {
+  const scope = buildSessionScope(branchId);
   return useQuery({
-    queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ branchId }, { resource: 'seat-matrix-options' }),
+    queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list(scope, { resource: 'seat-matrix-options' }),
     queryFn: () => fetchAdminSeatMatrixOptions(branchId),
     staleTime: 60_000,
   });

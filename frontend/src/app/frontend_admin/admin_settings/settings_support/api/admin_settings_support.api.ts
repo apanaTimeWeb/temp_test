@@ -1,5 +1,6 @@
 import { ADMIN_SETTINGS_SUPPORT_API } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import { apiFetch } from '@/lib/api';
+import type { ApiResponse } from '@/lib/apiSchema';
 
 export interface AdminSupportTicketDto {
   id: string;
@@ -16,22 +17,23 @@ export interface AdminSupportTicketDto {
   createdAt: string;
 }
 
-export async function fetchAdminSupportTickets(branchId?: string, page = 1, limit = 100) {
-  const params = new URLSearchParams({
-    page: String(page),
-    limit: String(limit),
-  });
+export async function fetchAdminSupportTickets(
+  branchId?: string,
+  page = 1,
+  limit = 100,
+): Promise<ApiResponse<AdminSupportTicketDto[] | { items?: AdminSupportTicketDto[] }>> {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (branchId && branchId !== 'all' && branchId !== 'ALL') {
     params.set('branchId', branchId);
   }
-  return apiFetch<AdminSupportTicketDto[] | { items?: AdminSupportTicketDto[] }>(
+  return apiFetch<ApiResponse<AdminSupportTicketDto[] | { items?: AdminSupportTicketDto[] }>>(
     `${ADMIN_SETTINGS_SUPPORT_API.LIST}?${params.toString()}`,
     { method: 'GET' },
   );
 }
 
-export async function fetchAdminSupportTicketDetail(id: string) {
-  return apiFetch<AdminSupportTicketDto>(ADMIN_SETTINGS_SUPPORT_API.DETAIL(id), { method: 'GET' });
+export async function fetchAdminSupportTicketDetail(id: string): Promise<ApiResponse<AdminSupportTicketDto>> {
+  return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.DETAIL(id), { method: 'GET' });
 }
 
 export interface AdminSupportAnnouncementDto {
@@ -44,21 +46,15 @@ export interface AdminSupportAnnouncementDto {
   validTill: string | null;
 }
 
-export async function fetchAdminSupportAnnouncements() {
-  return apiFetch<AdminSupportAnnouncementDto[]>(ADMIN_SETTINGS_SUPPORT_API.ANNOUNCEMENTS, { method: 'GET' });
+export async function fetchAdminSupportAnnouncements(): Promise<ApiResponse<AdminSupportAnnouncementDto[]>> {
+  return apiFetch<ApiResponse<AdminSupportAnnouncementDto[]>>(ADMIN_SETTINGS_SUPPORT_API.ANNOUNCEMENTS, { method: 'GET' });
 }
 
 export async function createAdminSupportTicket(
-  body: {
-    branchId: string;
-    category: string;
-    priority: string;
-    subject: string;
-    description: string;
-  },
+  body: { branchId: string; category: string; priority: string; subject: string; description: string },
   idempotencyKey: string,
-) {
-  return apiFetch<AdminSupportTicketDto>(ADMIN_SETTINGS_SUPPORT_API.CREATE, {
+): Promise<ApiResponse<AdminSupportTicketDto>> {
+  return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.CREATE, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(body),

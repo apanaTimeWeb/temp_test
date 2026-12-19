@@ -45,6 +45,13 @@
     "TIMINGS_SHORT": "Timings",
     "RETRY": "Retry",
     "CANCEL": "Cancel",
-    "SAVE_BRANCH": "Save Branch Details"
+    "SAVE_BRANCH": "Save Branch Details",
+    "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
+    "ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TOAST_SAVE_ERROR": "Unable to save branch details. Please retry.",
+    "TOAST_STATUS_ERROR": "Unable to update branch status. Please retry.",
+    "TOAST_BRANCH_UPDATED": "{name} updated successfully.",
+    "TOAST_BRANCH_ACTIVATED": "{name} activated successfully.",
+    "TOAST_BRANCH_DEACTIVATED": "{name} deactivated successfully."
   }
 }

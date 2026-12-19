@@ -259,6 +259,8 @@
     "NOTICE_SINGLE_BRANCH": "1 शाखा",
     "NOTICE_MOBILE_CARD_LIST_ARIA": "सूचना पट्ट कार्ड",
     "NOTICE_COLUMN_TARGET_BRANCH": "लक्षित शाखा",
-    "NOTICE_COLUMN_CHANNELS": "माध्यम"
+    "NOTICE_COLUMN_CHANNELS": "माध्यम",
+    "NOTICE_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "NOTICE_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   }
 }

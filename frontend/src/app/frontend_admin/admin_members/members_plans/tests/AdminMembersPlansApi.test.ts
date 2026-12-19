@@ -1,5 +1,5 @@
 import { fetchAdminPlans, updateAdminPlan } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
-import { ADMIN_PLANS_API_DETAIL, ADMIN_PLANS_API_LIST } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
+import { ADMIN_MEMBERS_PLANS_API } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,8 +19,8 @@ describe('fetchAdminPlans API contract boundary', () => {
       data: [{ id: 'plan-1', name: 'Monthly Desk', priceMinor: 350000, durationDays: 30, status: 'ACTIVE', subscribers: 8 }],
     });
     const plans = await fetchAdminPlans();
-    expect(ADMIN_PLANS_API_LIST).toBe('/api/v1/admin/members/plans');
-    expect(apiFetch).toHaveBeenCalledWith(ADMIN_PLANS_API_LIST);
+    expect(ADMIN_MEMBERS_PLANS_API.LIST).toBe('/api/v1/admin/members/plans');
+    expect(apiFetch).toHaveBeenCalledWith(ADMIN_MEMBERS_PLANS_API.LIST);
     expect(plans).toHaveLength(1);
     expect(plans[0]?.name).toBe('Monthly Desk');
     expect(plans[0]?.status).toBe('Active');
@@ -35,7 +35,7 @@ describe('fetchAdminPlans API contract boundary', () => {
       data: [{ id: 'plan-2', name: 'JPY Pro', priceMinor: 5000, currency: 'JPY', durationDays: 30, status: 'INACTIVE' }],
     });
     const plans = await fetchAdminPlans({ limit: 100 });
-    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_PLANS_API_LIST}?limit=100`);
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_PLANS_API.LIST}?limit=100`);
     expect(plans[0]?.price).toBe(5000);
     expect(plans[0]?.status).toBe('Inactive');
 
@@ -46,7 +46,7 @@ describe('fetchAdminPlans API contract boundary', () => {
       data: { id: 'plan-2', name: 'JPY Pro', priceMinor: 5000, currency: 'JPY', durationDays: 30, branchApplicability: 'North Wing', status: 'ACTIVE' },
     });
     const updated = await updateAdminPlan('plan-2', { branchApplicability: 'North Wing', status: 'ACTIVE' }, 'idem-u1');
-    expect(apiFetch).toHaveBeenCalledWith(ADMIN_PLANS_API_DETAIL('plan-2'), expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-u1' }));
+    expect(apiFetch).toHaveBeenCalledWith(ADMIN_MEMBERS_PLANS_API.DETAIL('plan-2'), expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-u1' }));
     expect(updated.branchApplicability).toBe('North Wing');
     expect(updated.status).toBe('Active');
   });

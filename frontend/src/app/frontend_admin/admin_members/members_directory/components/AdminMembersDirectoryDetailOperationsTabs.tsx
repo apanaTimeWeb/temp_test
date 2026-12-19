@@ -39,7 +39,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
     return (
       <div className="rounded-xl border border-border bg-card p-6 space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold text-text-primary">
-          <Clock size={16} className="text-primary" aria-hidden="true" /> Attendance Summary
+          <Clock size={16} className="text-primary-text" aria-hidden="true" /> Attendance Summary
         </div>
         <p className="text-xs text-text-secondary">
           Consecutive absent days recorded: <strong className="text-text-primary font-mono">{member.consecutiveAbsent ?? 0}</strong>. Biometric punch logs will appear here once hardware check-in events are synced.
@@ -53,7 +53,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
       <div className="rounded-2xl border border-border-focus bg-primary-subtle p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-micro font-semibold border border-border-focus bg-card text-primary mb-2">{member.status} Plan</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-border-focus bg-card text-primary-text mb-2">{member.status} Plan</span>
             <h3 className="text-xl font-bold text-text-primary">{displayValue(member.plan)}</h3>
             <p className="text-xs text-text-secondary mt-1">Assigned Branch: {displayValue(member.branch)}</p>
           </div>
@@ -93,13 +93,13 @@ export function AdminMembersDirectoryDetailOperationsTabs({
                   const formattedAmt = formatAdminMembersDirectoryCurrency(Math.round(Number(p.amountMinor) / 100), locale, 0, p.currency || currencyCode);
                   return (
                     <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors">
-                      <td className="p-3 font-mono font-semibold text-primary">{p.receiptNumber}</td>
+                      <td className="p-3 font-mono font-semibold text-primary-text">{p.receiptNumber}</td>
                       <td className="p-3 text-text-primary">{p.date}</td>
                       <td className="p-3 font-medium text-text-primary">{displayValue(member.plan)}</td>
                       <td className="p-3 font-semibold text-warning-text">{expiryDate}</td>
                       <td className="p-3 font-bold text-text-primary">{formattedAmt}</td>
                       <td className="p-3 text-text-secondary">{p.mode}</td>
-                      <td className="p-3"><button type="button" onClick={() => onPreviewReceipt({ id: p.receiptNumber, date: p.date, title: member.plan, amount: formattedAmt, mode: p.mode, ref: p.ref ?? '—' })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-card text-micro font-semibold text-info-text hover:bg-surface-hover"><Eye size={12} aria-hidden="true" /> View Slip</button></td>
+                      <td className="p-3"><button type="button" onClick={() => onPreviewReceipt({ id: p.receiptNumber, date: p.date, title: member.plan, amount: formattedAmt, mode: p.mode, ref: p.ref ?? '—' })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-info-text hover:bg-surface-hover"><Eye size={12} aria-hidden="true" /> View Slip</button></td>
                     </tr>
                   );
                 })
@@ -149,7 +149,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
     return (
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><Activity size={16} className="text-primary" aria-hidden="true" /> Member Audit Trail</h3>
+          <h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><Activity size={16} className="text-primary-text" aria-hidden="true" /> Member Audit Trail</h3>
           <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1 text-xs">
             {(['all', 'access', 'billing', 'admin'] as const).map((cat) => (
               <button key={cat} type="button" onClick={() => onChangeActivityFilter(cat)} className={`rounded px-2.5 py-1 font-semibold capitalize ${activityFilter === cat ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'}`}>
@@ -164,7 +164,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           <div className="space-y-3">
             {filtered.map((act) => (
               <div key={act.id} className="rounded-xl border border-border bg-card p-3.5 space-y-1 shadow-card">
-                <div className="flex items-center justify-between"><span className="text-xs font-bold text-text-primary">{act.title}</span><span className="text-micro text-text-secondary">{act.occurredAt.slice(0, 10)}</span></div>
+                <div className="flex items-center justify-between"><span className="text-xs font-bold text-text-primary">{act.title}</span><span className="text-xs text-text-secondary">{act.occurredAt.slice(0, 10)}</span></div>
                 <p className="text-xs text-text-secondary">{act.description}</p>
               </div>
             ))}
@@ -178,7 +178,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
     const docs = member.documents ?? [];
     return (
       <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-        <h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><FileText size={16} className="text-primary" aria-hidden="true" /> KYC Documentation</h3>
+        <h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><FileText size={16} className="text-primary-text" aria-hidden="true" /> KYC Documentation</h3>
         {docs.length === 0 ? (
           <p className="text-xs text-text-secondary">No uploaded KYC documents found for this member record.</p>
         ) : (
@@ -193,7 +193,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
                   <button
                     type="button"
                     onClick={() => onPreviewDoc({ type: doc.type, number: doc.number ?? '—', fileName: doc.fileName ?? `${doc.type}.pdf`, note: doc.note })}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-micro font-semibold text-primary hover:bg-surface-hover"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover"
                   >
                     <Eye size={12} aria-hidden="true" /> Preview
                   </button>

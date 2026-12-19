@@ -48,9 +48,9 @@ export function AdminSeatsMatrixKpiGrid({
       footer: `${occupancyRate}% seat utilization`,
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
-      iconCls: 'border-border-focus bg-primary-subtle text-primary',
+      iconCls: 'border-border-focus bg-primary-subtle text-primary-text',
       stroke: 'var(--chart-primary)',
-      footerCls: 'text-primary',
+      footerCls: 'text-primary-text',
       Icon: Users,
     },
     {

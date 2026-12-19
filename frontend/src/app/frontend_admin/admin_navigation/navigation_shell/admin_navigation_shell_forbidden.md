@@ -1,8 +1,8 @@
-# Admin Navigation Shell — Forbidden Patterns
+# Admin Navigation — Shell (`navigation_shell`) Forbidden Rules
 
-- Do not import business modules, stores, hooks, or `_API` exports from feature submodules inside `navigation_shell`.
-- Do not persist auth tokens, passwords, or business entities in `localStorage`, `sessionStorage`, or non-HttpOnly cookies.
-- Do not remove `queryClient.clear()` from `AdminBranchProvider.setSelectedBranchId` or `AdminShellHeader.handleSignOut`.
-- Do not use rogue `z-[99999]` or arbitrary z-index values outside the approved scale (`z-10`–`z-50`).
-- Do not pass empty no-op `onMouseEnter={() => {}}` / `onMouseLeave={() => {}}` handlers.
-- Do not generate a fresh `Idempotency-Key` inside retry loops.
+1. **No Mismatched `apiFetch` Ambient Types**: `apiFetch<T>` returns `Promise<T>`; always type shell API helpers as `apiFetch<ApiResponse<unknown>>`.
+2. **No Stale Cache on Branch Switch or Logout**: Always invoke `queryClient?.clear()` on branch change and sign-out.
+3. **No Undefined Tailwind v3 Tokens or Raw Hex Colors**: Never use `text-primary`, `text-micro`, `text-caption`, `text-body`, `focus-visible:ring-primary`, or `focus-visible:ring-focus-ring`.
+4. **No Detached Focus Restoration**: Guard `previousFocusRef.current?.focus()` with `.isConnected` in `AdminShellLogoutModal`.
+5. **No Line-Limit Violations**: Keep `.tsx <= 300` (`AdminShellHeader.tsx` compacted cleanly below 300 lines).
+6. **No Test Weakening or Backend Edits**: Preserve all existing shell/brand/locale tests and keep `backend/` read-only.

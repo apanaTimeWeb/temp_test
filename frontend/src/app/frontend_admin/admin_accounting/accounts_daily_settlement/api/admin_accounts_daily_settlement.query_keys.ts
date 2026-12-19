@@ -5,6 +5,11 @@ export interface AdminAccountsDailySettlementQueryScope {
   tenantId?: string;
   branchId?: string;
   userId?: string;
+  role?: string;
+}
+
+export function buildDailySettlementScopeKey(scope?: AdminAccountsDailySettlementQueryScope): string {
+  return `${scope?.tenantId ?? ''}|${scope?.branchId ?? ''}|${scope?.userId ?? ''}|${scope?.role ?? ''}`;
 }
 
 export const adminAccountsDailySettlementKeys = {

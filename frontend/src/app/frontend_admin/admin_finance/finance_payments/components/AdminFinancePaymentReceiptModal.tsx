@@ -90,7 +90,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <FileCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Official Receipt
                 </span>
@@ -153,7 +153,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-text-secondary flex items-center gap-1"><CreditCard className="h-3 w-3" aria-hidden="true" /> Payment Mode</span>
-                <span className="inline-flex mt-1 items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-bold uppercase text-primary">
+                <span className="inline-flex mt-1 items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-bold uppercase text-primary-text">
                   {payment.mode}
                 </span>
               </div>
@@ -187,7 +187,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus"
           >
             Close
           </button>
@@ -195,7 +195,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleEmailReceipt}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Send receipt via default email client (Zero API Cost)"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -204,7 +204,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleShareWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Share or resend receipt via WhatsApp Web (Zero API Cost)"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Download Receipt PDF"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />

@@ -1,5 +1,8 @@
-// DATA FLOW: members_plans route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
-import { ADMIN_PLANS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
+// DATA FLOW: members_plans route/container -> this hook -> admin_members_plans_api -> backend.
+import {
+  ADMIN_PLANS_QUERY_KEYS,
+  buildPlansScopeKey,
+} from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
 import {
   createAdminPlan,
   deleteAdminPlan,
@@ -12,16 +15,38 @@ import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/me
 import { saveLibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { getCurrentUser } from '@/lib/auth';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef } from 'react';
+
+function usePlansTenantScope() {
+  const { selectedBranch, selectedBranchId } = useAdminBranch();
+  const currentUser = getCurrentUser('admin');
+  const scope = useMemo(
+    () => ({
+      libraryId: currentUser?.libraryId ?? selectedBranch?.libraryId ?? null,
+      branchId: selectedBranchId ?? 'all',
+      userId: currentUser?.userId ?? 'anon',
+      role: currentUser?.role ?? 'admin',
+    }),
+    [currentUser?.libraryId, currentUser?.role, currentUser?.userId, selectedBranch?.libraryId, selectedBranchId],
+  );
+  const scopeKey = buildPlansScopeKey(scope);
+  const prevScopeKeyRef = useRef<string>(scopeKey);
+  const isSameScope = prevScopeKeyRef.current === scopeKey;
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
+  return { scope, isSameScope };
+}
 
 /** Owns the Plans server-state lifecycle and stable feature query key. */
 export function useAdminPlans(enabled = true) {
-  const { selectedBranchId } = useAdminBranch();
+  const { scope, isSameScope } = usePlansTenantScope();
   return useQuery({
-    queryKey: ADMIN_PLANS_QUERY_KEYS.list({ branchId: selectedBranchId }),
+    queryKey: ADMIN_PLANS_QUERY_KEYS.list(scope),
     queryFn: () => fetchAdminPlans({ limit: 100 }),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
     enabled,
   });
 }
@@ -66,11 +91,11 @@ export function useAdminPlansMutations() {
 }
 
 export function useAdminPricingRules(enabled = true) {
-  const { selectedBranchId } = useAdminBranch();
+  const { scope, isSameScope } = usePlansTenantScope();
   return useQuery({
-    queryKey: ADMIN_PLANS_QUERY_KEYS.pricingRules({ branchId: selectedBranchId }),
+    queryKey: ADMIN_PLANS_QUERY_KEYS.pricingRules(scope),
     queryFn: fetchAdminPricingRules,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
     enabled,
   });
 }

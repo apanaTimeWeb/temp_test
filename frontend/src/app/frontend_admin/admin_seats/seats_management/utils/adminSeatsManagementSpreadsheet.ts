@@ -1,23 +1,37 @@
+// RESPONSIBILITY: CSV and Excel (.xls) export helpers with HTML escaping and formula-injection neutralization.
+
 import type { Seat } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
 import { toast } from 'sonner';
+
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 
 function escapeSeatCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\s]*[=+@-]/.test(text) ? `'${text}` : text;
+  const safeText = !isFiniteNumber && FORMULA_PREFIX_RE.test(text) ? `'${text}` : text;
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
+export function escapeSeatExcelCell(value: unknown): string {
+  const raw = String(value ?? '');
+  const formulaSafe = FORMULA_PREFIX_RE.test(raw) ? `'${raw}` : raw;
+  return formulaSafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+const HEADERS = ['Seat Number', 'Branch', 'Status', 'Assigned Student', 'Last Maintenance'] as const;
+
+function buildSeatRows(filtered: readonly Seat[]) {
+  return filtered.map((s) => [s.seatNo, s.branch, s.status, s.assignedTo || '—', s.lastMaintenance || '—']);
+}
+
 export function exportMasterSeatsCsv(filtered: readonly Seat[]) {
-  const headers = ['Seat Number', 'Branch', 'Status', 'Assigned Student', 'Last Maintenance'];
-  const rows = filtered.map((s) => [
-    s.seatNo,
-    s.branch,
-    s.status,
-    s.assignedTo || '—',
-    s.lastMaintenance || '—',
-  ].map(escapeSeatCsvCell));
-  const csvContent = '\uFEFF' + [headers.map(escapeSeatCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+  const rows = buildSeatRows(filtered).map((r) => r.map(escapeSeatCsvCell));
+  const csvContent = '\uFEFF' + [HEADERS.map(escapeSeatCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -31,8 +45,7 @@ export function exportMasterSeatsCsv(filtered: readonly Seat[]) {
 }
 
 export function exportMasterSeatsExcel(filtered: readonly Seat[]) {
-  const headers = ['Seat Number', 'Branch', 'Status', 'Assigned Student', 'Last Maintenance'];
-  const rows = filtered.map((s) => [s.seatNo, s.branch, s.status, s.assignedTo || '—', s.lastMaintenance || '—']);
+  const rows = buildSeatRows(filtered);
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head><meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
@@ -43,8 +56,8 @@ export function exportMasterSeatsExcel(filtered: readonly Seat[]) {
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${HEADERS.map((h) => `<th>${escapeSeatExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeSeatExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });

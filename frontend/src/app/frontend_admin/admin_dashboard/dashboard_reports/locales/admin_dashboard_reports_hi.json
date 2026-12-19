@@ -120,6 +120,22 @@
     "WEEK_3": "सप्ताह 3",
     "WEEK_4": "सप्ताह 4",
     "LOAD_FAILED": "डैशबोर्ड रिपोर्ट लोड करने में विफल। कृपया पुनः प्रयास करें।",
-    "RETRY_BUTTON": "पुनः प्रयास करें"
+    "RETRY_BUTTON": "पुनः प्रयास करें",
+    "KPI_TOTAL_REVENUE_LAST_THREE_MONTHS": "कुल राजस्व (3 महीने)",
+    "KPI_TOTAL_REVENUE_THIS_YEAR": "इस वर्ष का कुल राजस्व",
+    "SORT_HEADER_ASC_ARIA": "{label} के अनुसार आरोही क्रम में क्रमबद्ध करें",
+    "SORT_HEADER_DESC_ARIA": "{label} के अनुसार अवरोही क्रम में क्रमबद्ध करें",
+    "PAGINATION_PREV_ARIA": "पिछला पृष्ठ",
+    "PAGINATION_NEXT_ARIA": "अगला पृष्ठ",
+    "OCCUPANCY_PROGRESS_ARIA": "{name} उपयोग: {percent}%",
+    "SECTION_ERROR_TITLE": "यह अनुभाग प्रदर्शित नहीं किया जा सका।",
+    "SECTION_ERROR_DESCRIPTION": "अन्य रिपोर्ट अनुभाग उपलब्ध हैं। आप इस अनुभाग को पुनः प्रयास कर सकते हैं।",
+    "SECTION_ERROR_RETRY": "अनुभाग पुनः प्रयास करें",
+    "NOT_FOUND_TITLE": "रिपोर्ट दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित डैशबोर्ड रिपोर्ट दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_REPORTS": "रिपोर्ट पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "रिपोर्ट अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "ERRORS_UNEXPECTED": "रिपोर्ट लोड करते समय एक अप्रत्याशित त्रुटि हुई।"
   }
 }

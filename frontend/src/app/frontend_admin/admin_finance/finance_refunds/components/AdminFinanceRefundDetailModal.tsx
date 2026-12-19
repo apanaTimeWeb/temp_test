@@ -71,7 +71,7 @@ export function AdminFinanceRefundDetailModal({
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Security Deposit Refund
                 </span>
@@ -97,7 +97,7 @@ export function AdminFinanceRefundDetailModal({
         </div>
 
         <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-          <div className="flex items-center justify-between rounded-xl bg-surface-elevated border border-border px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl bg-surface-highlight border border-border px-4 py-3">
             <div className="flex items-center gap-2.5">
               {refund.status === 'processed' ? (
                 <CheckCircle2 className="h-5 w-5 text-info-text shrink-0" aria-hidden="true" />
@@ -181,7 +181,7 @@ export function AdminFinanceRefundDetailModal({
               <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                 <div>
                   <span className="text-text-secondary block">Transaction UTR / Ref No</span>
-                  <span className="font-mono font-bold text-primary">
+                  <span className="font-mono font-bold text-primary-text">
                     {refund.transactionUtr ?? '—'}
                   </span>
                 </div>
@@ -209,7 +209,7 @@ export function AdminFinanceRefundDetailModal({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-elevated px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-highlight px-6 py-4">
           <button
             type="button"
             onClick={onClose}

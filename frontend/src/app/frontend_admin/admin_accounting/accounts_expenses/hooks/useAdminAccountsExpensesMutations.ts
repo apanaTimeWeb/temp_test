@@ -12,8 +12,8 @@ import {
   type QueryTenantScope,
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/api/admin_accounts_expenses.query_keys';
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
+import { resolveAdminAccountsExpensesErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/resolveAdminAccountsExpensesErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
@@ -66,7 +66,11 @@ export function useAdminAccountsExpensesMutations({
     onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: adminAccountsExpensesQueryKeys.all(scope) }); },
   });
 
+  const resolveError = (err: unknown, generic: string) =>
+    resolveAdminAccountsExpensesErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic });
+
   const handleAddExpense = async (expense: AdminAccountingExpense): Promise<boolean> => {
+    if (createMutation.isPending) return false;
     const resolvedBranchId = (branches.find((b) => b.name === expense.branchName) ?? selectedBranch ?? branches[0])?.id;
     if (!resolvedBranchId) {
       toast.error(t('BRANCH_REQUIRED_ERROR'), { id: 'admin-accounts-expenses-create-error' });
@@ -87,12 +91,13 @@ export function useAdminAccountsExpensesMutations({
       toast.success(t('CREATE_SUCCESS'), { id: 'admin-accounts-expenses-create-success' });
       return true;
     } catch (err) {
-      toast.error(err instanceof ApiResponseError ? err.message : t('CREATE_FAILED'), { id: 'admin-accounts-expenses-create-error' });
+      toast.error(resolveError(err, t('CREATE_FAILED')), { id: 'admin-accounts-expenses-create-error' });
       return false;
     }
   };
 
   const runApproval = async (status: 'APPROVED' | 'REJECTED', expenseId: number, onSuccess: () => void, rejectionReason?: string) => {
+    if (approvalMutation.isPending || deleteMutation.isPending) return;
     const target = expenses.find((e) => e.id === expenseId);
     const backendId = target?.backendId ?? backendIdsByRowId[expenseId] ?? String(expenseId);
     const intent = `${status.toLowerCase()}:${backendId}`;
@@ -109,11 +114,12 @@ export function useAdminAccountsExpensesMutations({
     } catch (err) {
       const failKey = status === 'APPROVED' ? 'APPROVE_FAILED' : 'REJECT_FAILED';
       const toastId = status === 'APPROVED' ? 'admin-accounts-expenses-approve-error' : 'admin-accounts-expenses-reject-error';
-      toast.error(err instanceof ApiResponseError ? err.message : t(failKey), { id: toastId });
+      toast.error(resolveError(err, t(failKey)), { id: toastId });
     }
   };
 
   const handleDelete = async (expenseId?: number) => {
+    if (approvalMutation.isPending || deleteMutation.isPending) return;
     if (expenseId === undefined) {
       toast.info(t('DELETE_BLOCKED'), { id: 'admin-accounts-expenses-delete-blocked' });
       return;
@@ -126,7 +132,7 @@ export function useAdminAccountsExpensesMutations({
       clearKey(intent);
       toast.success(t('DELETE_SUCCESS'), { id: `admin-expense-deleted-${expenseId}` });
     } catch (err) {
-      toast.error(err instanceof ApiResponseError ? err.message : t('DELETE_FAILED'), { id: 'admin-accounts-expenses-delete-error' });
+      toast.error(resolveError(err, t('DELETE_FAILED')), { id: 'admin-accounts-expenses-delete-error' });
     }
   };
 

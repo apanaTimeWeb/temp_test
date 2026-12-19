@@ -35,7 +35,7 @@ export function AdminCommunicationNoticesEmergencyBanner({
       <button
         type="button"
         onClick={onRebroadcast}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all shadow-sm shrink-0 self-end sm:self-center"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all shadow-sm shrink-0 self-end sm:self-center"
       >
         <Send size={14} className="text-danger-text" />
         <span>Re-Broadcast Blast</span>

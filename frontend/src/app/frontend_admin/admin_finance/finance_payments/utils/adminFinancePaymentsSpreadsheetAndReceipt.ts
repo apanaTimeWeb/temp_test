@@ -3,6 +3,8 @@ import { resolvePaymentMajorAmount } from '@/app/frontend_admin/admin_finance/fi
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { toast } from 'sonner';
 
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
+
 function escapeReceiptHtml(value: unknown): string {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -10,6 +12,13 @@ function escapeReceiptHtml(value: unknown): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+export function escapeFinanceExcelCell(value: unknown): string {
+  const raw = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const formulaSafe = !isFiniteNumber && FORMULA_PREFIX_RE.test(raw) ? `'${raw}` : raw;
+  return escapeReceiptHtml(formulaSafe);
 }
 
 export function openFinanceMailtoClient(email: string, subject: string, body: string) {
@@ -51,8 +60,8 @@ export function exportFinancePaymentsExcel(visible: readonly AdminFinancePayment
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${escapeReceiptHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeReceiptHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeFinanceExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeFinanceExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });

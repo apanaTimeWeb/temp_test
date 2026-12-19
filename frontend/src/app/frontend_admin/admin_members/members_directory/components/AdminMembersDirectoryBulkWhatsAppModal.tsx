@@ -37,7 +37,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
   onClose,
   members,
 }: AdminMembersDirectoryBulkWhatsAppModalProps) {
-  const [template, setTemplate] = useState(PRESET_TEMPLATES[0].text);
+  const [template, setTemplate] = useState(PRESET_TEMPLATES[0]?.text ?? '');
   const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
 
   const progressPercent = useMemo(() => {
@@ -82,7 +82,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
               <p className="text-xs text-text-secondary">Semi-automated click-to-chat queue compliant with browser popup limits</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close dialog" className="rounded-lg p-1.5 text-text-secondary hover:bg-surface-hover hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={onClose} aria-label="Close dialog" className="rounded-lg p-1.5 text-text-secondary hover:bg-surface-hover hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -103,9 +103,9 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="members-whatsapp-template" className="text-xs font-semibold text-text-primary">Message Content</label>
-              <span className="text-micro text-text-secondary">Tip: Use <code className="text-primary font-bold">{'{name}'}</code> to personalize</span>
+              <span className="text-xs text-text-secondary">Tip: Use <code className="text-primary-text font-bold">{'{name}'}</code> to personalize</span>
             </div>
-            <textarea maxLength={1000} id="members-whatsapp-template" rows={3} value={template} onChange={(e) => setTemplate(e.target.value)} className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="Enter message template..." />
+            <textarea maxLength={1000} id="members-whatsapp-template" rows={3} value={template} onChange={(e) => setTemplate(e.target.value)} className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="Enter message template..." />
           </div>
 
           <div className="rounded-xl border border-border bg-surface-highlight p-3.5 space-y-2">
@@ -113,9 +113,12 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
               <span className="font-semibold text-text-primary">Sending Progress: {openedIds.size} of {members.length} Completed</span>
               <span className="font-bold text-success-text">{progressPercent}%</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-zebra">
-              <div className={`h-full bg-success motion-safe:transition-[width] motion-safe:duration-300 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPercent)))}`} />
-            </div>
+            <progress
+              value={Math.min(100, Math.max(0, Math.round(progressPercent)))}
+              max={100}
+              aria-label={`WhatsApp sending progress: ${progressPercent}%`}
+              className="block h-2 w-full overflow-hidden rounded-full bg-surface-zebra accent-success"
+            />
           </div>
 
           <div>
@@ -133,7 +136,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
                 return (
                   <div key={member.id} className={`flex items-center justify-between p-3 text-xs motion-safe:transition-colors ${isOpened ? 'bg-surface-zebra' : 'hover:bg-surface-hover'}`}>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-subtle text-primary font-bold text-micro">{member.name?.charAt(0) || 'M'}</div>
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-subtle text-primary-text font-bold text-xs">{member.name?.charAt(0) || 'M'}</div>
                       <div>
                         <div className="font-semibold text-text-primary">{member.name}</div>
                         <div className="text-text-secondary">{member.id} • {member.phone} • {member.plan}</div>
@@ -141,7 +144,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
                     </div>
                     <div className="flex items-center gap-2">
                       {isOpened ? (
-                        <span className="inline-flex items-center gap-1 text-micro font-semibold text-success-text bg-success-bg px-2.5 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg px-2.5 py-1 rounded-full">
                           <CheckCircle2 size={13} aria-hidden="true" /> Opened
                         </span>
                       ) : (

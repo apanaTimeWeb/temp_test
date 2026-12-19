@@ -107,13 +107,13 @@ export function AdminStaffPayrollDisburseConfirmModal({
               <div>
                 <p className="text-sm font-bold text-text-primary">{record.staffName}</p>
                 <p className="text-xs text-text-secondary">{record.role} · {record.branchName}</p>
-                <p className="mt-1 text-micro text-text-disabled">
+                <p className="mt-1 text-xs text-text-disabled">
                   {t('LABEL_BANK_SHORT')}: {record.bankDetails.bankName} ({record.bankDetails.accountNoMasked})
                 </p>
               </div>
               <div className="text-right">
                 <span className="text-xs text-text-secondary">{t('LABEL_NET_PAYABLE')}:</span>
-                <p className="text-xl font-extrabold text-primary">
+                <p className="text-xl font-extrabold text-primary-text">
                   {formatAdminStaffPayrollCurrency(record.netPayable)}
                 </p>
               </div>
@@ -132,7 +132,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
             </label>
             <select
               {...register('paymentMethod')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <option value="BANK_TRANSFER">{t('MODE_BANK_TRANSFER')}</option>
               <option value="UPI">{t('MODE_UPI')}</option>
@@ -150,7 +150,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
               required
               {...register('transactionRef')}
               placeholder={t('FIELD_TXN_REF_PLACEHOLDER')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 font-mono text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 font-mono text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </div>
 

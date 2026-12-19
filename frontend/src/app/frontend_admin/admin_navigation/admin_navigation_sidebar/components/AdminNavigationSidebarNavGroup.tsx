@@ -46,7 +46,7 @@ export function AdminNavigationSidebarNavGroup({
             ? 'admin_sidebar-AdminShellSidebar-link-admin-admin-dashboard'
             : `admin_sidebar-AdminNavigationSidebar-group-${group.id}`
         }
-        className={`admin-sidebar-group-btn min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+        className={`admin-sidebar-group-btn min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
           activeGroup ? 'is-active' : ''
         }`}
       >
@@ -79,7 +79,7 @@ export function AdminNavigationSidebarNavGroup({
               data-testid={`admin_sidebar-AdminNavigationSidebar-link-${sub.href
                 .replace(/[^a-zA-Z0-9]+/g, '-')
                 .replace(/^-|-$/g, '')}`}
-              className={`admin-sidebar-sublink min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`admin-sidebar-sublink min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                 subActive ? 'admin-sidebar-sublink-active' : ''
               }`}
             >

@@ -63,7 +63,7 @@ export default function AdminMembersEnquiriesImportModal({
       return;
     }
 
-    const headerCols = lines[0].split(',').map((h) => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
+    const headerCols = (lines[0] ?? '').split(',').map((h) => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
     const nameIdx = headerCols.findIndex((h) => h.includes('name'));
     const phoneIdx = headerCols.findIndex((h) => h.includes('phone') || h.includes('mobile') || h.includes('contact'));
     const sourceIdx = headerCols.findIndex((h) => h.includes('source') || h.includes('channel') || h.includes('campaign'));
@@ -73,7 +73,7 @@ export default function AdminMembersEnquiriesImportModal({
 
     const rows: ParsedEnquiryLead[] = [];
     for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
+      const line = (lines[i] ?? '').trim();
       if (!line) continue;
       const values: string[] = [];
       let currentVal = '';
@@ -224,7 +224,7 @@ export default function AdminMembersEnquiriesImportModal({
                     <p className="text-sm font-semibold text-text-primary">Click or drag & drop Leads CSV file here</p>
                     <p className="text-xs text-text-secondary mt-1">Accepts CSV files with student prospect names, mobile numbers, and lead channel</p>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-micro text-text-secondary">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-text-secondary">
                     <span>UTF-8 Comma-Separated (.csv)</span>
                     <span>•</span>
                     <span>Instant CRM Pipeline Ingestion</span>

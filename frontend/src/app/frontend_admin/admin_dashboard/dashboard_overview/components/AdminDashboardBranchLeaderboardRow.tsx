@@ -1,15 +1,13 @@
 'use client';
-
-import type { BranchBenchmarkItem } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboard';
+// RESPONSIBILITY: Renders a single branch benchmarking row in the desktop leaderboard table with accessible occupancy meter.
+import type { AdminDashboardBranchLeaderboardRowProps } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
 import { ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-interface AdminDashboardBranchLeaderboardRowProps {
-  item: BranchBenchmarkItem;
-  rank: number;
-  formatRupees: (amount: number) => string;
-}
-
+/**
+ * Displays one branch row including rank badge, manager metadata, native accessible
+ * occupancy progress bar, currency-formatted financials, renewal badge, and bottleneck alert.
+ */
 export function AdminDashboardBranchLeaderboardRow({
   item,
   rank,
@@ -19,9 +17,15 @@ export function AdminDashboardBranchLeaderboardRow({
   const currentProfit = item.profitDisplay ?? item.netProfitRupees;
   const isProfitPositive = currentProfit > 0;
   const clampedOccupancy = Math.min(100, Math.max(0, Math.round(item.occupancyRate)));
+  const progressAccentClass =
+    item.occupancyRate >= 80
+      ? 'accent-success'
+      : item.occupancyRate >= 60
+        ? 'accent-warning'
+        : 'accent-danger';
 
   return (
-    <tr className="hover:bg-surface-hover motion-safe:transition-colors">
+    <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast">
       {/* Rank Badge */}
       <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
         {rank === 1 && (
@@ -35,7 +39,7 @@ export function AdminDashboardBranchLeaderboardRow({
           </span>
         )}
         {rank === 3 && (
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-subtle text-primary border border-border-focus text-xs font-bold">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-subtle text-primary-text border border-border-focus text-xs font-bold">
             3
           </span>
         )}
@@ -47,42 +51,52 @@ export function AdminDashboardBranchLeaderboardRow({
       </td>
 
       {/* Branch & Manager */}
-      <td className="px-3.5 py-3.5 whitespace-nowrap">
-        <p className="font-bold text-text-primary text-xs sm:text-sm">{item.name}</p>
-        <p className="text-xs text-text-secondary mt-0.5">
-          {item.city} · {t('LEADERBOARD_MGR_LABEL')} <span className="font-medium text-text-primary">{item.managerName}</span>
+      <td className="px-3.5 py-3.5">
+        <p className="font-bold text-text-primary text-xs sm:text-sm break-words">{item.name}</p>
+        <p className="text-xs text-text-secondary mt-0.5 break-words">
+          {item.city} · {t('LEADERBOARD_MGR_LABEL')}{' '}
+          <span className="font-medium text-text-primary">{item.managerName}</span>
         </p>
       </td>
 
-      {/* Capacity & Occupancy Bar */}
-      <td className="px-3.5 py-3.5 whitespace-nowrap min-w-[160px]">
-        <div className="flex items-center justify-between text-xs mb-1">
-          <span className="font-medium text-text-secondary">{item.occupiedSeats}/{item.totalSeats} {t('LEADERBOARD_SEATS_UNIT')}</span>
-          <span className={`font-bold ${item.occupancyRate >= 80 ? 'text-success-text' : item.occupancyRate >= 60 ? 'text-warning-text' : 'text-danger-text'}`}>
+      {/* Capacity & Accessible Occupancy Meter */}
+      <td className="px-3.5 py-3.5 whitespace-nowrap min-w-40">
+        <div className="flex items-center justify-between text-xs mb-1 gap-2">
+          <span className="font-medium text-text-secondary">
+            {item.occupiedSeats}/{item.totalSeats} {t('LEADERBOARD_SEATS_UNIT')}
+          </span>
+          <span
+            className={`font-bold tabular-nums ${
+              item.occupancyRate >= 80
+                ? 'text-success-text'
+                : item.occupancyRate >= 60
+                  ? 'text-warning-text'
+                  : 'text-danger-text'
+            }`}
+          >
             {item.occupancyRate}%
           </span>
         </div>
-        <div className="h-2 w-full rounded-full bg-surface-highlight overflow-hidden">
-          <div
-            className={`h-full rounded-full admin-dynamic-width-${clampedOccupancy} ${
-              item.occupancyRate >= 80 ? 'bg-success' : item.occupancyRate >= 60 ? 'bg-warning' : 'bg-danger'
-            }`}
-          />
-        </div>
+        <progress
+          value={clampedOccupancy}
+          max={100}
+          aria-label={t('OCCUPANCY_PROGRESS_ARIA', { name: item.name, percent: clampedOccupancy })}
+          className={`block h-2 w-full overflow-hidden rounded-full bg-surface-highlight ${progressAccentClass}`}
+        />
       </td>
 
       {/* Revenue */}
-      <td className="px-3.5 py-3.5 text-right font-mono font-semibold text-text-primary whitespace-nowrap">
+      <td className="px-3.5 py-3.5 text-end font-mono font-semibold text-text-primary whitespace-nowrap tabular-nums">
         {formatRupees(item.revenueDisplay ?? item.revenueMtdRupees)}
       </td>
 
       {/* Expenses */}
-      <td className="px-3.5 py-3.5 text-right font-mono text-text-secondary whitespace-nowrap">
+      <td className="px-3.5 py-3.5 text-end font-mono text-text-secondary whitespace-nowrap tabular-nums">
         {formatRupees(item.expensesDisplay ?? item.expensesMtdRupees)}
       </td>
 
       {/* Net Profit */}
-      <td className="px-3.5 py-3.5 text-right font-mono font-bold whitespace-nowrap">
+      <td className="px-3.5 py-3.5 text-end font-mono font-bold whitespace-nowrap tabular-nums">
         <span className={isProfitPositive ? 'text-success-text' : 'text-danger-text'}>
           {isProfitPositive ? `+${formatRupees(currentProfit)}` : formatRupees(currentProfit)}
         </span>
@@ -91,12 +105,12 @@ export function AdminDashboardBranchLeaderboardRow({
       {/* Renewal Conversion Rate */}
       <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
         <span
-          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
             item.renewalRate >= 80
               ? 'bg-success-bg text-success-text border border-success'
               : item.renewalRate >= 60
-              ? 'bg-warning-bg text-warning-text border border-warning'
-              : 'bg-danger-bg text-danger-text border border-danger'
+                ? 'bg-warning-bg text-warning-text border border-warning'
+                : 'bg-danger-bg text-danger-text border border-danger'
           }`}
         >
           {item.renewalRate}%
@@ -104,10 +118,10 @@ export function AdminDashboardBranchLeaderboardRow({
       </td>
 
       {/* Top Loss Reason / Growth Bottleneck */}
-      <td className="px-3.5 py-3.5 whitespace-nowrap">
+      <td className="px-3.5 py-3.5">
         <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-          <ShieldAlert className="h-3.5 w-3.5 text-warning-text shrink-0" aria-hidden="true" />
-          <span className="font-medium text-text-primary">{item.topBottleneck}</span>
+          <ShieldAlert size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
+          <span className="font-medium text-text-primary break-words">{item.topBottleneck}</span>
         </div>
       </td>
     </tr>

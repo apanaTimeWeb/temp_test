@@ -50,7 +50,7 @@ export function AdminLockersMatrixHeader({
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary-text">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
             Locker Asset Custody &amp; Allocation
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2 mt-1">

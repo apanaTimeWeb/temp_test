@@ -2,101 +2,107 @@
 feature: "admin_accounts_daily_settlement"
 owner_role: "admin"
 module_version: 1
-api_contract_source: "VERIFIED_V1 — daily settlement approval & audit contract"
-last_verified_date: "2026-11-01"
-documentation_status: "authoritative"
-portability_score: "HIGH — self-contained autonomous submodule"
+api_contract_source: "nestjs-source-verified"
+last_verified_date: "2026-12-19"
+last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
+documentation_status: "current"
+portability_score: "STANDALONE_TSC_PASS"
 ---
 
-# Admin Accounts Daily Settlement & Handover Audit — Submodule Specification
+# Accounts Daily Settlement — Autonomous Submodule Specification
 
 ## 1. Scope and Non-Scope
-This autonomous sub-module owns the admin daily settlement approval and manager handover audit screen, KPI summary metrics, multi-branch filtering, drawer variance calculations, cash clearance approval modal, and discrepancy flagging audit workflows.
-It does NOT own manager shift drawer operations (which are owned by `frontend_manager/manager_accounts_assets/accounts_daily_settlement`).
+- Owner: `frontend/src/app/frontend_admin/admin_accounting/accounts_daily_settlement`
+- Backend owner (read-only): `backend/src/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-controllers/admin-accounting-daily-settlement-{query,command}.controller.ts`
+- Non-scope: expenses, financial reports, seat gap reports, and sibling submodules.
 
 ## 2. Screen Inventory
-- Canonical route entry: `page.tsx`
-- Canonical UI route: `/admin/admin_accounting/accounts_daily_settlement`
-- Components:
-  - `AdminAccountsDailySettlementPage.tsx`: Primary orchestrator
-  - `AdminAccountsDailySettlementKpis.tsx`: 4 KPI summary cards
-  - `AdminAccountsDailySettlementTable.tsx`: Full responsive data table
-  - `AdminAccountsDailySettlementApprovalModal.tsx`: Cash clearance verification modal
-  - `AdminAccountsDailySettlementDiscrepancyModal.tsx`: Discrepancy flagging and audit logging modal
-  - `AdminAccountsDailySettlementEmptyState.tsx`: Accessible zero-state component
+- Route entry: `page.tsx` → `components/AdminAccountsDailySettlementMain.tsx` (`AdminErrorBoundary`) → `components/AdminAccountsDailySettlementPage.tsx`.
+- Boundary routes: `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
+- Business source files (**22 executable files** — cohesive single daily cash/UPI settlement aggregate):
+  - `components/` (9): `AdminAccountsDailySettlementMain.tsx`, `AdminAccountsDailySettlementPage.tsx`, `AdminAccountsDailySettlementHeader.tsx`, `AdminAccountsDailySettlementKpis.tsx`, `AdminAccountsDailySettlementTable.tsx`, `AdminAccountsDailySettlementTableRow.tsx`, `AdminAccountsDailySettlementEmptyState.tsx`, `AdminAccountsDailySettlementApprovalModal.tsx`, `AdminAccountsDailySettlementDiscrepancyModal.tsx`.
+  - `hooks/` (2): `useAdminAccountsDailySettlementState.ts`, `useAdminAccountsDailySettlementMutations.ts`.
+  - `api/` (2): `admin_accounts_daily_settlement.query_keys.ts`, `admin_accounts_daily_settlement.api.ts`.
+  - `constants/` (1): `admin_accounts_daily_settlement.constants.ts`.
+  - `schemas/` (1): `AdminAccountsDailySettlementSchemas.ts`.
+  - `types/` (1): `AdminAccountsDailySettlementTypes.ts`.
+  - `utils/` (6): `AdminAccountsDailySettlementFormatters.ts`, `adminAccountsDailySettlementCsvExcel.ts`, `adminAccountsDailySettlementExports.ts`, `adminAccountsDailySettlementPrintSummary.ts`, `adminAccountsDailySettlementPrintVoucher.ts`, `resolveAdminAccountsDailySettlementErrorMessage.ts`.
 
 ## 3. Navigation Contract
-- UI Route: `/admin/admin_accounting/accounts_daily_settlement`
-- Config: `config/admin_accounts_daily_settlement.url_config.ts` exporting `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_ROUTES` and `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API`
-- Secondary Tab: `Daily Settlement` tab in `admin_accounting/layout.tsx`
-- Sidebar Entry: `accounts_assets.daily_settlement` in `admin_navigation_sidebar_navigation_constants.ts`
+- Canonical UI routes: `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_ROUTES.{root,detail}`.
+- Config file: `config/admin_accounts_daily_settlement.url_config.ts` (strictly exports only `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_ROUTES` and `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API`).
+- URL query params: `status`, `branchId`, `q`.
 
-## 4. API Contract & Data Mapping
-All monetary amounts are represented in integer minor units (paise: ₹1.00 = 100 paise) to prevent floating-point rounding errors.
-- `GET /api/v1/admin/accounts/daily-settlements`: Fetches list with query params (`branchId`, `status`, `startDate`, `endDate`, `search`).
-- `GET /api/v1/admin/accounts/daily-settlements/kpis`: Aggregated statistics.
-- `PATCH /api/v1/admin/accounts/daily-settlements/:id/approve`: Approves handover with `verifiedCashAmount` and optional `adminNotes`. Idempotency key attached.
-- `PATCH /api/v1/admin/accounts/daily-settlements/:id/flag-discrepancy`: Flags discrepancy with `discrepancyReason`, optional `resolutionAction`, and mandatory `adminNotes`.
+## 4. API Contract (1:1 Backend Owner Verified)
+Base prefix: `/api/v1/admin/accounts/daily-settlements` (alias `/api/v1/admin/accounting/daily-settlement`, `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+- `GET` `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.list` — `listSettlements`.
+- `GET` `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.kpis` — `getKpis`.
+- `GET` `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.detail(id)` — `getSettlementById`.
+- `PATCH` `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.approve(id)` — `approveSettlement` (`IdempotencyInterceptor`).
+- `PATCH` `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.flagDiscrepancy(id)` — `flagDiscrepancy` (`IdempotencyInterceptor`).
+- Backend also exposes `POST /` and `PATCH /:id/verify`.
 
 ## 5. Query Key Registry
-- Canonical registry: `api/admin_accounts_daily_settlement.query_keys.ts` (`adminAccountsDailySettlementKeys`).
+- Registry: `api/admin_accounts_daily_settlement.query_keys.ts` (`adminAccountsDailySettlementKeys`, `buildDailySettlementScopeKey`).
+- Scoped by `tenantId`, `branchId`, `userId`, and optional `role` from `getCurrentUser('admin')`.
+- Both list and KPI queries gate `placeholderData` via dedicated `prevListScopeRef` / `prevKpiScopeRef`.
 
-## 6. Mutation Inventory
-- `PATCH /api/v1/admin/accounts/daily-settlements/:id/approve` (idempotent approval with verified amount & notes).
-- `PATCH /api/v1/admin/accounts/daily-settlements/:id/flag-discrepancy` (discrepancy resolution strategy + mandatory audit notes).
-- Local CSV/Excel export & printable A4 voucher summary.
+## 6. State Management
+- Server state: TanStack Query v5 (`useAdminAccountsDailySettlementState`, `useAdminAccountsDailySettlementMutations`).
+- Transient UI state: React state + URL query params (`>=300ms` search debounce).
 
-## 7. Permissions and Role Rules
-- Only `SUPER_ADMIN` and `FINANCE_ADMIN` roles can approve handovers or clear drawers.
-- Discrepancy flagging locks the record into an immutable audit trail requiring resolution before shift closing.
+## 7. Forms and Validation
+- Approval modal (`ApproveSettlementFormSchema`) and discrepancy resolution modal (`FlagDiscrepancyFormSchema`: `DEDUCT_SALARY`, `CARRY_FORWARD`, `IMMEDIATE_DEPOSIT`, `WRITE_OFF`).
 
-## 8. State Ownership
-- Filter criteria, date range, and modal dialogs belong in local component/hook state; server ledger queries belong to TanStack Query.
+## 8. Mutations & Idempotency
+- Approve and flag discrepancy mutations pass per-intent UUIDv4 `Idempotency-Key`, enforce double-submit guards (`if (approveMutation.isPending || flagMutation.isPending) return false;`), and invalidate all module queries on success.
+- Zero optimistic financial success before server confirmation.
 
-## 9. Offline and Reconnect Behavior
-- In demo mode (`isFrontendDemoModeEnabled()`), initial state loads from `ADMIN_DAILY_SETTLEMENT_FIXTURES`.
-- Mutations update local state and display confirmation toasts via Sonner (deduplicated with `{ id }`); failed network calls preserve user inputs and avoid background mutation retry loops.
+## 9. Security & Privacy
+- `resolveAdminAccountsDailySettlementErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks in the query error banner and both mutation error toasts.
+- `escapeSettlementExcelCell()` escapes all 5 HTML entities (`&`, `<`, `>`, `"`, `'`) and neutralizes Excel formula injection (`=`, `+`, `-`, `@`) while preserving finite numbers and plain signed decimals (e.g. `"-125.50"`).
+- Print windows enforce `noopener,noreferrer` and `opener = null`.
 
-## 10. Security and PII Rules
-- All CSV exports sanitize spreadsheet formula characters (`=`, `+`, `-`, `@`); manager audit notes exclude credentials/tokens.
+## 10. Error & Loading Boundaries
+- `loading.tsx`: `'use client'` structural skeleton (`role="status"`, `aria-busy="true"`, `sr-only`).
+- `error.tsx`: localized retry boundary with `reportAdminError`.
+- `not-found.tsx`: links to `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_ROUTES.root`.
+- `AdminAccountsDailySettlementMain.tsx`: wraps page in `AdminErrorBoundary`.
 
-## 11. Accessibility Requirements
-- Labeled modal inputs, keyboard `Escape` closing via shared Radix `Dialog`, ARIA roles on status badges, and high-contrast semantic tokens.
+## 11. Localization Contract
+- `ADMIN_ACCOUNTS_DAILY_SETTLEMENT` synced completely into `frontend/src/lib/locales/admin_merged_{en,hi}.json` (30 previously missing EN + 30 previously missing HI keys + 2 new keys `ERROR_NETWORK`, `ERROR_TIMEOUT` → `111/111`, `miss*= []`).
 
-## 12. Background Tasks
-- None; no polling timers or WebSocket listeners are spawned.
+## 12. Accessibility
+- `role="tablist"`, `role="tab"`, `aria-selected`, `role="status"`, `aria-busy`, `sr-only`, `role="alert"`, `min-h-11` interactive targets, `focus-visible:ring-border-focus`, `motion-safe:*` transitions.
 
-## 13. Feature Flags
-- Honors `isFrontendDemoModeEnabled()`.
+## 13. Responsive Layout
+- Responsive KPI grid, scrollable tab bar, toolbar, table, approval & discrepancy modals.
 
-## 14. Cache Invalidation
-- Approval and discrepancy mutations invalidate `adminAccountsDailySettlementKeys.all` (refreshing both lists and KPIs).
+## 14. Theme & Design Tokens
+- Consumes canonical Tailwind v3 tokens from `frontend/tailwind.config.js`.
+- All components clean; fixed remaining 7 invalid tokens in `error.tsx` & `not-found.tsx` (`CSS_TOKENS: {}`).
 
-## 15. Migration and Rollback
-- Canonical route `/admin/admin_accounting/accounts_daily_settlement` remains stable with zero route aliasing or breaking schema changes.
+## 15. File Size & Code Hygiene
+- All files within hard line limits; zero BOM, zero mojibake, zero `console.*`, zero `any`/`@ts-ignore`.
 
-## 16. Test Coverage Map
-- `tests/AdminAccountsDailySettlementControls.test.tsx`
-- `tests/AdminAccountsDailySettlementApiAndSchema.test.ts`
-- `tests/harness/AdminAccountsDailySettlementHarness.test.tsx`
+## 16. Isolation & Dependency Boundary
+- Zero external imports of `admin_accounts_daily_settlement.url_config.ts`.
+- Zero sibling business imports; `@/` absolute imports everywhere.
 
-## 17. Architecture Exceptions
-- Bounded under `admin_accounts_assets` container per domain ADR; maintains full WET sibling isolation with local export helpers.
+## 17. Export & Print Caveats (Documented)
+- Standalone HTML/CSS print summary, handover voucher, and Excel helpers contain 34 hex color lines and 2 escaped `printWindow.document.write(...)` calls required for external print/Excel rendering.
+- `utils/resolveAdminAccountsDailySettlementErrorMessage.ts` reads `error.message` strictly inside its sanitizer guard.
 
-## 18. Known Contract Gaps
-- Live payroll auto-deduction webhook synchronization when `DEDUCT_SALARY` is selected remains `CONTRACT_MISSING` outside demo mode.
+## 18. Testing & Verification Status
+- Vitest: `3/3` test files (2 original + `AdminAccountsDailySettlementEnhancements.test.tsx`).
+- Isolated standalone strict `tsc --noEmit`: verified with 1:1 `contracts/host-stubs.d.ts`.
+- Repo-wide `repo-contracts-parity.test.ts`: both tests checked after syncing 60 missing keys into `admin_merged_{en,hi}.json`.
+- Live browser/Playwright runtime checks: `DEFERRED_TO_HOST_RUNTIME` per user instruction.
 
-## 19. Rule Compliance Checklist
-- [x] Domain-prefixed autonomous submodule structure.
-- [x] Full 22-section specification, `_forbidden.md`, and `_theme_contract.md`.
-- [x] Idempotent mutation payloads and minor-unit (`paise`) math.
+## 19. Mock & MSW Isolation
+- `mocks/fixtures/admin_accounts_daily_settlement.fixtures.ts` is test-only.
 
-## 20. Standalone Run, Mock & Test Harness
-- `tests/harness/AdminAccountsDailySettlementHarness.tsx` and `mocks/scenarios/` provide deterministic testing (`ACTIVE`, `EMPTY`, `SERVER_500`, `TIMEOUT`, `UNAUTHORIZED`).
-
-## 21. Module Portability & Host Integration Guide
-- Copy `admin_accounting/accounts_daily_settlement/` alongside host `next-intl` namespace `ADMIN_ACCOUNTS_DAILY_SETTLEMENT` and semantic theme tokens.
-
-## 22. Deliverables & Version History
-- V1.1 (2026-11-27): Expanded specification to full 22-section architecture compliance; relocated unit/control tests inside submodule `tests/`.
-
+## 20. Harness & 21. Portability & 22. Deliverables
+- Standalone scenario harness preserved under `tests/harness/`.
+- `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcards.
+- Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.

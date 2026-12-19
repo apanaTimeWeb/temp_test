@@ -392,6 +392,12 @@
     "paginationRowsPerPage": "Rows per page:",
     "paginationPrevious": "Previous",
     "paginationNext": "Next",
-    "paginationPage": "Page"
+    "paginationPage": "Page",
+    "gapNotFoundTitle": "Shift gap view not found",
+    "gapNotFoundDescription": "The requested shift gap analytics view does not exist or has moved.",
+    "gapNotFoundBackToShiftGap": "Back to Shift Gap Analysis",
+    "gapErrorNetwork": "Network error. Please check your connection and try again.",
+    "gapErrorTimeout": "Request timed out. Please try again.",
+    "gapErrorGeneric": "Unable to load shift gap analytics. Please try again."
   }
 }

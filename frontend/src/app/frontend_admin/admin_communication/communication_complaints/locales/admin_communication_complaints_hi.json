@@ -259,6 +259,8 @@
     "TABLE_BRANCH": "शाखा",
     "BUTTON_VIEW": "देखें",
     "BUTTON_RESOLVE": "समाधान करें",
-    "COMPLAINT_SUBMIT": "शिकायत दर्ज करें"
+    "COMPLAINT_SUBMIT": "शिकायत दर्ज करें",
+    "COMPLAINT_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "COMPLAINT_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   }
 }

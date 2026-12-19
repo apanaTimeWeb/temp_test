@@ -43,7 +43,7 @@ export function AdminFinanceAutoSuspendToolbar({
     <>
       <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary border border-border-focus shrink-0">
+          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary-text border border-border-focus shrink-0">
             <ShieldAlert size={20} aria-hidden="true" />
           </div>
           <div>
@@ -61,7 +61,7 @@ export function AdminFinanceAutoSuspendToolbar({
             type="button"
             disabled={isMutating}
             onClick={onToggleGraceDays}
-            className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             {t('TOGGLE_GRACE', { days: daysBeforeSuspend === 7 ? 3 : 7 })}
           </button>
@@ -97,7 +97,7 @@ export function AdminFinanceAutoSuspendToolbar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t('SEARCH_PLACEHOLDER')}
-              className="w-full min-h-11 pl-9 pr-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full min-h-11 pl-9 pr-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
             />
             {searchQuery ? (
               <button
@@ -115,7 +115,7 @@ export function AdminFinanceAutoSuspendToolbar({
             aria-label={t('COL_SEAT_SHIFT')}
             value={shiftFilter}
             onChange={(e) => onShiftFilterChange(e.target.value)}
-            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
           >
             <option value="all">{t('ALL_SHIFTS')}</option>
             <option value="Morning">{t('SHIFT_MORNING')}</option>
@@ -129,7 +129,7 @@ export function AdminFinanceAutoSuspendToolbar({
             aria-label={t('COL_DAYS_OVERDUE')}
             value={overdueFilter}
             onChange={(e) => onOverdueFilterChange(e.target.value)}
-            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
           >
             <option value="all">{t('ALL_OVERDUE')}</option>
             <option value="7">{t('OVERDUE_7_DAYS')}</option>

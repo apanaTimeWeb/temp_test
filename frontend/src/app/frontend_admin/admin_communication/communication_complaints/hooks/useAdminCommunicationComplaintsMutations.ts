@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Manage live complaint creation and status update mutations with !res.success guards.
+// RESPONSIBILITY: Manage live complaint creation and status update mutations with !res.success & pending guards.
 // DATA FLOW: AdminCommunicationComplaintsPage -> useAdminCommunicationComplaintsMutations -> API -> backend controller.
 import { useCallback, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -17,10 +17,10 @@ export function useAdminCommunicationComplaintsMutations() {
     if (!keysRef.current[intent]) keysRef.current[intent] = createIdempotencyKey();
     return keysRef.current[intent];
   }, []);
-
   const clearKey = useCallback((intent: string) => {
     delete keysRef.current[intent];
   }, []);
+  const invalidateAll = () => queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
 
   const createMutation = useMutation({
     mutationFn: async (body: {
@@ -36,9 +36,7 @@ export function useAdminCommunicationComplaintsMutations() {
       clearKey(intent);
       return res;
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
-    },
+    onSuccess: invalidateAll,
   });
 
   const statusMutation = useMutation({
@@ -55,14 +53,14 @@ export function useAdminCommunicationComplaintsMutations() {
       clearKey(intent);
       return res;
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
-    },
+    onSuccess: invalidateAll,
   });
 
   return {
     isMutating: createMutation.isPending || statusMutation.isPending,
-    createComplaint: createMutation.mutateAsync,
-    updateComplaintStatus: statusMutation.mutateAsync,
+    createComplaint: (body: Parameters<typeof createMutation.mutateAsync>[0]) =>
+      createMutation.isPending ? Promise.resolve(undefined) : createMutation.mutateAsync(body),
+    updateComplaintStatus: (params: Parameters<typeof statusMutation.mutateAsync>[0]) =>
+      statusMutation.isPending ? Promise.resolve(undefined) : statusMutation.mutateAsync(params),
   };
 }

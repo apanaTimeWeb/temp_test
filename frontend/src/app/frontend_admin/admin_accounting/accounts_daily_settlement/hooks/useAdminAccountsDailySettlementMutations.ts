@@ -11,7 +11,7 @@ import type {
   FlagDiscrepancyPayload,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveAdminAccountsDailySettlementErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/resolveAdminAccountsDailySettlementErrorMessage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
@@ -45,9 +45,14 @@ export function useAdminAccountsDailySettlementMutations() {
       });
     },
     onError: (err, payload) => {
-      toast.error(err instanceof ApiResponseError ? err.message : t('LOAD_ERROR'), {
-        id: `settlement-approve-err-${payload.settlementId}`,
-      });
+      toast.error(
+        resolveAdminAccountsDailySettlementErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('LOAD_ERROR'),
+        }),
+        { id: `settlement-approve-err-${payload.settlementId}` },
+      );
     },
   });
 
@@ -62,14 +67,20 @@ export function useAdminAccountsDailySettlementMutations() {
       });
     },
     onError: (err, payload) => {
-      toast.error(err instanceof ApiResponseError ? err.message : t('LOAD_ERROR'), {
-        id: `settlement-flag-err-${payload.settlementId}`,
-      });
+      toast.error(
+        resolveAdminAccountsDailySettlementErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('LOAD_ERROR'),
+        }),
+        { id: `settlement-flag-err-${payload.settlementId}` },
+      );
     },
   });
 
   const handleApprove = useCallback(
     async (payload: ApproveSettlementPayload): Promise<boolean> => {
+      if (approveMutation.isPending || flagMutation.isPending) return false;
       try {
         await approveMutation.mutateAsync(payload);
         return true;
@@ -77,11 +88,12 @@ export function useAdminAccountsDailySettlementMutations() {
         return false;
       }
     },
-    [approveMutation],
+    [approveMutation, flagMutation.isPending],
   );
 
   const handleFlagDiscrepancy = useCallback(
     async (payload: FlagDiscrepancyPayload): Promise<boolean> => {
+      if (approveMutation.isPending || flagMutation.isPending) return false;
       try {
         await flagMutation.mutateAsync(payload);
         return true;
@@ -89,7 +101,7 @@ export function useAdminAccountsDailySettlementMutations() {
         return false;
       }
     },
-    [flagMutation],
+    [approveMutation.isPending, flagMutation],
   );
 
   return {

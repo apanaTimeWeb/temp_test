@@ -9,7 +9,7 @@ import { render,screen } from '@testing-library/react';
 import { AdminSeatsMatrixHarness } from '@/app/frontend_admin/admin_seats/seats_matrix/tests/harness/AdminSeatsMatrixHarness';
 
 
-import { ADMIN_SEAT_MATRIX_ROOT } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
+import { ADMIN_SEATS_MATRIX_ROUTES } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
 
 describe("Consolidated: AdminSeatsMatrixApiFixtures", () => {
     describe('admin seat matrix API/MSW contract', () => {
@@ -37,7 +37,7 @@ describe("Consolidated: AdminSeatsMatrixHarness", () => {
 describe("Consolidated: AdminSeatsMatrixMainSeatMatrixUrlContract", () => {
     describe('admin_seat_matrix canonical URL contract', () => {
         it('exports a stable route owned by this module', () => {
-            expect(ADMIN_SEAT_MATRIX_ROOT).toBe('/admin/admin_seats/seats_matrix');
+            expect(ADMIN_SEATS_MATRIX_ROUTES.ROOT).toBe('/admin/admin_seats/seats_matrix');
         });
     });
 });

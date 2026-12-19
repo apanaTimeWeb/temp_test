@@ -77,13 +77,13 @@ export function AdminMembersPlansPricingRuleSettings() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-primary">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-primary-text">
               <Percent size={16} aria-hidden="true" />
             </div>
             <h2 className="text-base font-bold text-text-primary tracking-tight">
               Shift Multiplier & Tenure Discount Engine
             </h2>
-            <span className="rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
+            <span className="rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
               Auto-Applied in New Admission
             </span>
           </div>
@@ -115,7 +115,7 @@ export function AdminMembersPlansPricingRuleSettings() {
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity shadow-card"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity shadow-card"
             >
               Configure Rates & Discounts
             </button>
@@ -128,7 +128,7 @@ export function AdminMembersPlansPricingRuleSettings() {
           <div key={tier.id} className="rounded-xl border border-border bg-surface-highlight p-3.5 hover:border-border-focus motion-safe:transition-colors">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-text-primary">{tier.name}</span>
-              <span className="text-xs font-semibold text-primary font-mono">
+              <span className="text-xs font-semibold text-primary-text font-mono">
                 {tier.months} {tier.months === 1 ? 'Month' : 'Months'}
               </span>
             </div>
@@ -180,7 +180,7 @@ export function AdminMembersPlansPricingRuleSettings() {
             </div>
             <div>
               <p className="text-xs font-semibold text-text-primary">Locker Monthly Fee</p>
-              <p className="text-micro text-text-secondary">Added to monthly shift rate</p>
+              <p className="text-xs text-text-secondary">Added to monthly shift rate</p>
             </div>
           </div>
           {isEditing ? (
@@ -202,12 +202,12 @@ export function AdminMembersPlansPricingRuleSettings() {
 
         <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight p-3.5 hover:border-border-focus motion-safe:transition-colors">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-bg text-purple border border-border">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-bg text-purple-text border border-border">
               <Armchair size={16} aria-hidden="true" />
             </div>
             <div>
               <p className="text-xs font-semibold text-text-primary">{t('PRICING_RESERVED_DESK')}</p>
-              <p className="text-micro text-text-secondary">{t('PRICING_RESERVED_SUB')}</p>
+              <p className="text-xs text-text-secondary">{t('PRICING_RESERVED_SUB')}</p>
             </div>
           </div>
           {isEditing ? (
@@ -229,12 +229,12 @@ export function AdminMembersPlansPricingRuleSettings() {
 
         <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight p-3.5 hover:border-border-focus motion-safe:transition-colors">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary border border-border-focus">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text border border-border-focus">
               <Layers size={16} aria-hidden="true" />
             </div>
             <div>
               <p className="text-xs font-semibold text-text-primary">Multi-Shift Combo Discount</p>
-              <p className="text-micro text-text-secondary">When 2+ shifts selected</p>
+              <p className="text-xs text-text-secondary">When 2+ shifts selected</p>
             </div>
           </div>
           {isEditing ? (

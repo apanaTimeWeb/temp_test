@@ -2,6 +2,15 @@ export const ADMIN_COUPONS_STATUS_VALUES = ['Active', 'Expired', 'Exhausted', 'D
 
 export const ADMIN_COUPONS_UNKNOWN_STATUS = 'Unknown' as const;
 
+export const ADMIN_MEMBERS_COUPONS_HTTP_STATUS = {
+  REQUEST_TIMEOUT: 408,
+  INTERNAL_SERVER_ERROR: 500,
+  GATEWAY_TIMEOUT: 504,
+} as const;
+
+export const ADMIN_MEMBERS_COUPONS_SKELETON_KPIS = ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'] as const;
+export const ADMIN_MEMBERS_COUPONS_SKELETON_ROWS = ['row-1', 'row-2', 'row-3', 'row-4', 'row-5'] as const;
+
 export const ADMIN_COUPONS_EMPTY_FORM = {
   code: '',
   discount: '',

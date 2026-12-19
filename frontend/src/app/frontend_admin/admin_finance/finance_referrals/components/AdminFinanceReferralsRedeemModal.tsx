@@ -101,7 +101,7 @@ export function AdminFinanceReferralsRedeemModal({
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <Gift className="h-3.5 w-3.5" aria-hidden="true" />
                   Referral Reward Clearance &amp; Voucher
                 </span>
@@ -128,15 +128,15 @@ export function AdminFinanceReferralsRedeemModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-surface-highlight p-3.5 text-center">
             <div>
-              <span className="text-micro text-text-secondary block">Total Earned</span>
+              <span className="text-xs text-text-secondary block">Total Earned</span>
               <span className="text-sm font-bold text-text-primary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.bonusEarned, ccy)}</span>
             </div>
             <div className="border-x border-border">
-              <span className="text-micro text-text-secondary block">Already Redeemed</span>
+              <span className="text-xs text-text-secondary block">Already Redeemed</span>
               <span className="text-sm font-bold text-text-secondary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.redeemed, ccy)}</span>
             </div>
             <div>
-              <span className="text-micro text-success-text font-semibold block">Available Balance</span>
+              <span className="text-xs text-success-text font-semibold block">Available Balance</span>
               <span className="text-base font-extrabold text-success-text mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.balance, ccy)}</span>
             </div>
           </div>
@@ -160,7 +160,7 @@ export function AdminFinanceReferralsRedeemModal({
                   <CreditCard className="h-4 w-4 text-success-text" aria-hidden="true" />
                   <span>Adjust in Next Fee (फीस में माइनस)</span>
                 </div>
-                <p className="text-micro text-text-secondary leading-tight">
+                <p className="text-xs text-text-secondary leading-tight">
                   Generates an Invoice Credit Note deducted from student&apos;s next desk subscription
                 </p>
               </button>
@@ -176,10 +176,10 @@ export function AdminFinanceReferralsRedeemModal({
                 }`}
               >
                 <div className="flex items-center gap-1.5 font-semibold text-xs text-text-primary">
-                  <Wallet className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <Wallet className="h-4 w-4 text-primary-text" aria-hidden="true" />
                   <span>Disburse Cash / UPI (पेआउट वाउचर)</span>
                 </div>
-                <p className="text-micro text-text-secondary leading-tight">
+                <p className="text-xs text-text-secondary leading-tight">
                   Disburse reward immediately and issue an official printable Payout Voucher
                 </p>
               </button>
@@ -194,7 +194,7 @@ export function AdminFinanceReferralsRedeemModal({
                 </span>
                 <span className="font-mono text-xs font-bold text-success-text">{creditNoteNo}</span>
               </div>
-              <p className="text-micro text-text-secondary">
+              <p className="text-xs text-text-secondary">
                 This {formatAdminFinanceReferralsInr(amountRupees, 0, ccy)} credit will be automatically applied to {referrer.name}&apos;s ledger and subtracted from their next monthly fee receipt.
               </p>
             </div>
@@ -213,12 +213,12 @@ export function AdminFinanceReferralsRedeemModal({
               {subChannel === 'UPI' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label htmlFor="ref-utr-input" className="text-micro font-semibold text-text-secondary block mb-1">Transaction UTR / Ref No *</label>
-                    <input id="ref-utr-input" maxLength={100} type="text" required value={utrNumber} onChange={(e) => { setUtrNumber(e.target.value); e.currentTarget.removeAttribute('aria-invalid'); }} placeholder="e.g. 412398512401" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary" />
+                    <label htmlFor="ref-utr-input" className="text-xs font-semibold text-text-secondary block mb-1">Transaction UTR / Ref No *</label>
+                    <input id="ref-utr-input" maxLength={100} type="text" required value={utrNumber} onChange={(e) => { setUtrNumber(e.target.value); e.currentTarget.removeAttribute('aria-invalid'); }} placeholder="e.g. 412398512401" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-border-focus" />
                   </div>
                   <div>
-                    <label htmlFor="ref-upi-id-input" className="text-micro font-semibold text-text-secondary block mb-1">Student UPI ID / Phone</label>
-                    <input id="ref-upi-id-input" maxLength={100} type="text" value={studentUpi} onChange={(e) => setStudentUpi(e.target.value)} placeholder="e.g. rahul@okaxis" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary" />
+                    <label htmlFor="ref-upi-id-input" className="text-xs font-semibold text-text-secondary block mb-1">Student UPI ID / Phone</label>
+                    <input id="ref-upi-id-input" maxLength={100} type="text" value={studentUpi} onChange={(e) => setStudentUpi(e.target.value)} placeholder="e.g. rahul@okaxis" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-border-focus" />
                   </div>
                 </div>
               )}
@@ -228,19 +228,19 @@ export function AdminFinanceReferralsRedeemModal({
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
               <label htmlFor="redeem-amount" className="text-xs font-bold uppercase tracking-wider text-text-secondary">Redemption Amount ({getAdminFinanceReferralsCurrencySymbol(ccy)} {ccy})</label>
-              <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="text-micro text-primary hover:underline font-medium">
+              <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="text-xs text-primary-text hover:underline font-medium">
                 Max Available ({formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy)})
               </button>
             </div>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-sm">{getAdminFinanceReferralsCurrencySymbol(ccy)}</span>
-              <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono font-semibold" placeholder="Enter amount..." required />
+              <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono font-semibold" placeholder="Enter amount..." required />
             </div>
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="redeem-notes" className="text-xs font-bold uppercase tracking-wider text-text-secondary">Accounts Reference / Notes</label>
-            <input maxLength={250} id="redeem-notes" type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Adjusted in May 2026 invoice, or UPI UTR: 8942019" />
+            <input maxLength={250} id="redeem-notes" type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder="e.g. Adjusted in May 2026 invoice, or UPI UTR: 8942019" />
           </div>
 
           {error && (

@@ -87,7 +87,7 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>
@@ -112,7 +112,7 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             onClick={() => exportAdminAssetsCsv(filteredRecords)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
             title={t('ACTIONS.EXPORT_CSV_TITLE')}
           >
             <FileSpreadsheet className="h-4 w-4 text-success-text" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             onClick={() => exportAdminAssetsExcel(filteredRecords)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
             title={t('ACTIONS.EXPORT_EXCEL_TITLE')}
           >
             <FileSpreadsheet className="h-4 w-4 text-info-text" aria-hidden="true" />
@@ -130,7 +130,7 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs sm:text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs sm:text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
           >
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
             <span>{t('ACTIONS.ADD_ASSET')}</span>
@@ -147,7 +147,7 @@ export function AdminAssetsRegisterPage() {
             role="tab"
             aria-selected={tabFilter === 'ALL'}
             onClick={() => setTabFilter('ALL')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
               tabFilter === 'ALL' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -158,7 +158,7 @@ export function AdminAssetsRegisterPage() {
             role="tab"
             aria-selected={tabFilter === 'ACTIVE_AMC'}
             onClick={() => setTabFilter('ACTIVE_AMC')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
               tabFilter === 'ACTIVE_AMC' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -169,7 +169,7 @@ export function AdminAssetsRegisterPage() {
             role="tab"
             aria-selected={tabFilter === 'NEEDS_SERVICE'}
             onClick={() => setTabFilter('NEEDS_SERVICE')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
               tabFilter === 'NEEDS_SERVICE' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -193,7 +193,7 @@ export function AdminAssetsRegisterPage() {
                 placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-11 w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </div>
 
@@ -202,7 +202,7 @@ export function AdminAssetsRegisterPage() {
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label={t('FILTERS.ALL_CATEGORIES')}
-                className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 <option value="ALL">{t('FILTERS.ALL_CATEGORIES')}</option>
                 {ADMIN_ASSET_CATEGORIES.map((cat) => (
@@ -216,7 +216,7 @@ export function AdminAssetsRegisterPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring self-start sm:self-auto"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus self-start sm:self-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('FILTERS.CLEAR_FILTERS')}</span>

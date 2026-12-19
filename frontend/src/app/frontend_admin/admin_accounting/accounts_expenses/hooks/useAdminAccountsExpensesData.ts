@@ -5,13 +5,18 @@ import {
   fetchAdminExpenseCategories,
   fetchAdminExpenses,
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/api/admin_accounts_expenses.api';
-import { adminAccountsExpensesQueryKeys } from '@/app/frontend_admin/admin_accounting/accounts_expenses/api/admin_accounts_expenses.query_keys';
+import {
+  adminAccountsExpensesQueryKeys,
+  buildExpensesScopeKey,
+  type QueryTenantScope,
+} from '@/app/frontend_admin/admin_accounting/accounts_expenses/api/admin_accounts_expenses.query_keys';
 import { useAdminAccountsExpensesMutations } from '@/app/frontend_admin/admin_accounting/accounts_expenses/hooks/useAdminAccountsExpensesMutations';
+import { resolveAdminAccountsExpensesErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/resolveAdminAccountsExpensesErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { ApiResponseError } from '@/lib/apiSchema';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 export function useAdminAccountsExpensesData(filters?: {
   status?: string;
@@ -22,9 +27,18 @@ export function useAdminAccountsExpensesData(filters?: {
 }) {
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   const { selectedBranch, isAllBranches, branches } = useAdminBranch();
+  const user = getCurrentUser('admin');
   const branchId = !isAllBranches && selectedBranch?.id ? selectedBranch.id : undefined;
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
-  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? user?.libraryId ?? null;
+  const scope: QueryTenantScope = {
+    libraryId,
+    branchId: branchId ?? null,
+    userId: user?.userId ?? null,
+    ...(user?.role ? { role: user.role } : {}),
+  };
+  const scopeKey = buildExpensesScopeKey(scope);
+  const prevListScopeRef = useRef(scopeKey);
+  const prevCatsScopeRef = useRef(scopeKey);
 
   const query = useQuery({
     queryKey: adminAccountsExpensesQueryKeys.list(scope, {
@@ -44,13 +58,25 @@ export function useAdminAccountsExpensesData(filters?: {
         endDate: filters?.endDate,
         limit: 100,
       }),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => {
+      if (prevListScopeRef.current !== scopeKey) {
+        prevListScopeRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
   });
 
   const categoriesQuery = useQuery({
     queryKey: adminAccountsExpensesQueryKeys.categories(scope),
     queryFn: () => fetchAdminExpenseCategories(),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => {
+      if (prevCatsScopeRef.current !== scopeKey) {
+        prevCatsScopeRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
   });
 
   const expenses = useMemo(() => query.data?.expenses ?? [], [query.data]);
@@ -70,7 +96,13 @@ export function useAdminAccountsExpensesData(filters?: {
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof ApiResponseError ? query.error.message : t('LOAD_FAILED'),
+    errorMessage: query.isError
+      ? resolveAdminAccountsExpensesErrorMessage(query.error, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('LOAD_FAILED'),
+        })
+      : t('LOAD_FAILED'),
     refetch: () => query.refetch(),
     selectedBranch,
     isAllBranches,

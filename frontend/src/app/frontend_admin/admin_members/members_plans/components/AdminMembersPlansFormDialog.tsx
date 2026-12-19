@@ -129,7 +129,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
       title: b.name,
       subtitle: `${b.code} · ${b.city || 'Campus Branch'}`,
       tag: 'Branch-Exclusive',
-      tagColor: b.name.includes('Downtown') ? 'border-success bg-success-bg text-success-text' : b.name.includes('Westside') ? 'border-warning bg-warning-bg text-warning-text' : 'border-border-focus bg-primary-subtle text-primary',
+      tagColor: b.name.includes('Downtown') ? 'border-success bg-success-bg text-success-text' : b.name.includes('Westside') ? 'border-warning bg-warning-bg text-warning-text' : 'border-border-focus bg-primary-subtle text-primary-text',
     })),
   ];
 
@@ -139,7 +139,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
             <DialogTitle className="text-xl font-bold tracking-tight text-text-primary flex items-center gap-2">
-              <Layers size={20} className="text-primary" aria-hidden="true" />
+              <Layers size={20} className="text-primary-text" aria-hidden="true" />
               <span>{editingPlan ? t('EDIT_PLAN') : t('CREATE_NEW_PLAN')}</span>
             </DialogTitle>
             <p className="text-xs text-text-secondary mt-1">Configure pricing tier, branch applicability, and shift rates</p>
@@ -160,8 +160,8 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div className="rounded-xl border border-border bg-surface-highlight p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={14} className="text-primary" aria-hidden="true" /> Target Branch Condition</span>
-              <span className="text-micro text-text-secondary">Branch-specific pricing</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={14} className="text-primary-text" aria-hidden="true" /> Target Branch Condition</span>
+              <span className="text-xs text-text-secondary">Branch-specific pricing</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {branchOptionsList.map((branchOpt) => {
@@ -174,18 +174,18 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
                         {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-on-primary" />}
                       </div>
                       <div className="min-w-0">
-                        <p className={`text-xs font-bold leading-tight truncate ${isSelected ? 'text-primary' : 'text-text-primary'}`}>{branchOpt.title}</p>
-                        <p className="text-micro text-text-secondary mt-0.5">{branchOpt.subtitle}</p>
+                        <p className={`text-xs font-bold leading-tight truncate ${isSelected ? 'text-primary-text' : 'text-text-primary'}`}>{branchOpt.title}</p>
+                        <p className="text-xs text-text-secondary mt-0.5">{branchOpt.subtitle}</p>
                       </div>
                     </div>
-                    <span className={`shrink-0 text-micro font-semibold px-2 py-0.5 rounded-full border ${branchOpt.tagColor}`}>{branchOpt.tag}</span>
+                    <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border ${branchOpt.tagColor}`}>{branchOpt.tag}</span>
                   </button>
                 );
               })}
             </div>
             <div className="mt-3 rounded-lg border border-border bg-card p-3 text-xs flex items-start gap-2.5">
-              <Building2 size={16} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="text-micro leading-relaxed text-text-secondary">
+              <Building2 size={16} className="text-primary-text shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="text-xs leading-relaxed text-text-secondary">
                 {selectedBranchApplicability === 'All Branches' ? (
                   <span><strong className="text-info-text font-semibold">🌐 Global Network Condition:</strong> This plan will be available across all branches with uniform pricing.</span>
                 ) : (
@@ -210,14 +210,14 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Quick Validity Presets</span>
-              <span className="text-micro text-text-secondary">Click to autofill duration</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Quick Validity Presets</span>
+              <span className="text-xs text-text-secondary">Click to autofill duration</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {TENURE_PRESETS.map((p) => (
                 <button key={p.label} type="button" onClick={() => { setValue('duration', p.duration, { shouldDirty: true, shouldValidate: true }); setValue('durationDays', p.days, { shouldDirty: true, shouldValidate: true }); }}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors">
-                  <Clock size={12} className="text-primary" aria-hidden="true" /> {p.label}
+                  <Clock size={12} className="text-primary-text" aria-hidden="true" /> {p.label}
                 </button>
               ))}
             </div>
@@ -234,14 +234,14 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="admin-plan-features" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('FEATURES_HELP')} (One per line)</label>
-              <span className="text-micro text-text-secondary">Click chips below to add</span>
+              <span className="text-xs text-text-secondary">Click chips below to add</span>
             </div>
             <div className="flex flex-wrap gap-1.5 mb-2.5">
               {QUICK_FACILITIES.map((facility) => {
                 const isSelected = parsedFeatures.includes(facility);
                 return (
                   <button key={facility} type="button" onClick={() => toggleFeatureChip(facility)}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-micro font-medium motion-safe:transition-colors border ${isSelected ? 'border-success bg-success-bg text-success-text' : 'border-border bg-surface-highlight text-text-secondary hover:bg-surface-hover hover:text-text-primary'}`}>
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium motion-safe:transition-colors border ${isSelected ? 'border-success bg-success-bg text-success-text' : 'border-border bg-surface-highlight text-text-secondary hover:bg-surface-hover hover:text-text-primary'}`}>
                     {isSelected ? <CheckCircle size={11} className="text-success-text" aria-hidden="true" /> : <span>+</span>}
                     {facility}
                   </button>
@@ -256,7 +256,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
             <button type="button" data-testid="admin_plans-AdminMembersPlansMain-control-009" className="rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors" onClick={requestClose}>{t('CANCEL')}</button>
-            <button type="submit" data-testid="admin_plans-AdminMembersPlansMain-control-010" className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="submit" data-testid="admin_plans-AdminMembersPlansMain-control-010" className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               <CheckCircle size={16} strokeWidth={2} aria-hidden="true" /> {t('SAVE_PLAN')}
             </button>
           </div>

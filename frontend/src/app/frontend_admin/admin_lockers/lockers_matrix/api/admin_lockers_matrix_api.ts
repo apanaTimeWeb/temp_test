@@ -1,4 +1,4 @@
-import { ADMIN_LOCKERS_URLS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
+import { ADMIN_LOCKERS_MATRIX_API } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
 import {
   AdminLockersLockerListSchema,
   AdminLockersPolicySchema,
@@ -48,7 +48,7 @@ export async function fetchAdminLockersLockers(branchId?: string) {
   if (branchId && branchId.toUpperCase() !== 'ALL') {
     qs.set('branchId', branchId);
   }
-  const firstPayload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}?${qs.toString()}`);
+  const firstPayload = await apiFetch<unknown>(`${ADMIN_LOCKERS_MATRIX_API.LIST}?${qs.toString()}`);
   const firstItems = parseApiResponseData(normalizeLockersEnvelope(firstPayload), AdminLockersLockerListSchema);
   const meta = (firstPayload as { meta?: { totalPages?: number } } | null)?.meta;
   const totalPages = Math.min(Number(meta?.totalPages ?? 1) || 1, 5);
@@ -58,7 +58,7 @@ export async function fetchAdminLockersLockers(branchId?: string) {
     Array.from({ length: totalPages - 1 }, (_, i) => {
       const pageQs = new URLSearchParams(qs);
       pageQs.set('page', String(i + 2));
-      return apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}?${pageQs.toString()}`)
+      return apiFetch<unknown>(`${ADMIN_LOCKERS_MATRIX_API.LIST}?${pageQs.toString()}`)
         .then((p) => parseApiResponseData(normalizeLockersEnvelope(p), AdminLockersLockerListSchema));
     }),
   );
@@ -69,7 +69,7 @@ export async function createAdminLockerMatrix(
   payload: { branchId: string; lockerCode: string },
   idempotencyKey: string,
 ) {
-  const res = await apiFetch<{ success?: boolean; message?: string; data?: unknown }>(ADMIN_LOCKERS_URLS.LOCKERS, {
+  const res = await apiFetch<{ success?: boolean; message?: string; data?: unknown }>(ADMIN_LOCKERS_MATRIX_API.LIST, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
@@ -84,7 +84,7 @@ export async function bulkGenerateAdminLockersMatrix(
   payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number },
   idempotencyKey: string,
 ): Promise<{ totalCreated: number; skippedCodes: string[] }> {
-  const res = await apiFetch<{ totalCreated?: number; skippedCodes?: string[] }>(ADMIN_LOCKERS_URLS.LOCKERS_BULK, {
+  const res = await apiFetch<{ totalCreated?: number; skippedCodes?: string[] }>(ADMIN_LOCKERS_MATRIX_API.BULK, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
@@ -116,7 +116,7 @@ export async function updateAdminLockerMatrix(
   },
   idempotencyKey: string,
 ) {
-  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_LOCKERS_URLS.LOCKER_BY_ID(lockerId), {
+  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_LOCKERS_MATRIX_API.BY_ID(lockerId), {
     method: 'PATCH',
     idempotencyKey,
     body: JSON.stringify(patch),
@@ -129,7 +129,7 @@ export async function updateAdminLockerMatrix(
 
 export async function fetchAdminLockerPolicy(branchId?: string) {
   const qs = branchId && branchId.toUpperCase() !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.POLICY}${qs}`);
+  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_MATRIX_API.POLICY}${qs}`);
   return parseApiResponseData(payload, AdminLockersPolicySchema);
 }
 
@@ -144,7 +144,7 @@ export async function saveAdminLockerPolicy(
   },
   idempotencyKey: string,
 ) {
-  const res = await apiFetch<unknown>(ADMIN_LOCKERS_URLS.POLICY, {
+  const res = await apiFetch<unknown>(ADMIN_LOCKERS_MATRIX_API.POLICY, {
     method: 'PUT',
     idempotencyKey,
     body: JSON.stringify(payload),

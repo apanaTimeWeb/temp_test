@@ -1,14 +1,17 @@
 'use client';
 // DATA FLOW: members_directory route/container -> this hook -> admin_members_directory_api -> backend.
 
-import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
+import {
+  ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS,
+  buildMembersScopeKey,
+} from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
 import { fetchAdminMembersDirectory } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
 import { fetchAdminMembersDirectoryOptions } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
 import {
   ADMIN_MEMBERS_DETAIL_NAVIGATION,
   ADMIN_MEMBERS_DIRECTORY_NAVIGATION,
   resolveAdminMembersDirectoryView,
-} from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+} from '@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants';
 import { useAdminMembersDirectoryDerived } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryDerived';
 import { useAdminMembersDirectoryMutations } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryMutations';
 import type {
@@ -17,9 +20,10 @@ import type {
   AdminMembersMember,
 } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export default function useAdminMembersDirectoryMain() {
   const { selectedBranchId, selectedBranch, branches } = useAdminBranch();
@@ -38,18 +42,34 @@ export default function useAdminMembersDirectoryMain() {
     if (requestedTab) setLocalActiveTab(resolveAdminMembersDirectoryView(requestedTab));
   }, [requestedTab]);
 
-  const scope = useMemo(() => ({ branchId: selectedBranchId ?? 'all' }), [selectedBranchId]);
+  const currentUser = getCurrentUser('admin');
+  const scope = useMemo(
+    () => ({
+      libraryId: currentUser?.libraryId ?? selectedBranch?.libraryId ?? null,
+      branchId: selectedBranchId ?? 'all',
+      userId: currentUser?.userId ?? 'anon',
+      role: currentUser?.role ?? 'admin',
+    }),
+    [currentUser?.libraryId, currentUser?.role, currentUser?.userId, selectedBranch?.libraryId, selectedBranchId],
+  );
+  const scopeKey = buildMembersScopeKey(scope);
+  const prevScopeKeyRef = useRef<string>(scopeKey);
+  const isSameScope = prevScopeKeyRef.current === scopeKey;
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
 
   const membersQuery = useQuery({
     queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.list(scope),
     queryFn: () => fetchAdminMembersDirectory(selectedBranchId, { limit: 100 }),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });
 
   const optionsQuery = useQuery({
     queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.options(scope),
     queryFn: () => fetchAdminMembersDirectoryOptions(selectedBranchId),
     staleTime: 60_000,
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });
 
   const liveMembers: readonly AdminMembersMember[] = membersQuery.data ?? [];

@@ -32,7 +32,7 @@ export function AdminSettingsBranchesMobileList({
                     {branch.code}
                   </span>
                   {branch.totalCapacity ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-primary font-medium">
+                    <span className="inline-flex items-center gap-1 text-xs text-primary-text font-medium">
                       <Users size={12} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
                     </span>
                   ) : null}
@@ -76,7 +76,7 @@ export function AdminSettingsBranchesMobileList({
                 data-testid={`admin-branch-edit-mobile-${branch.id}`}
                 className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-50"
               >
-                <Edit3 size={14} className="text-primary" aria-hidden="true" />
+                <Edit3 size={14} className="text-primary-text" aria-hidden="true" />
                 <span>{t('EDIT_DETAILS')}</span>
               </button>
               <button

@@ -1,6 +1,5 @@
 'use client';
 
-import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminSettingsBranchesEditModal, type AdminBranchEditFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesEditModal';
 import { AdminSettingsBranchesMobileList } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesMobileList';
 import { AdminSettingsBranchesTable } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesTable';
@@ -14,7 +13,7 @@ import { useMemo, useState } from 'react';
 
 export default function AdminSettingsBranchesPanel() {
   const t = useTranslations('ADMIN_BRANCHES');
-  const { branches, isLoading, isError, error, refetch, isUpdating, saveBranchEdit, toggleBranchStatus } = useAdminSettingsBranchesData();
+  const { branches, isLoading, isError, errorMessage, refetch, isUpdating, saveBranchEdit, toggleBranchStatus } = useAdminSettingsBranchesData();
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<AdminBranchSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'manager', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
@@ -113,15 +112,15 @@ export default function AdminSettingsBranchesPanel() {
               }}
               placeholder={t('SEARCH_PLACEHOLDER')}
               aria-label={t('SEARCH_PLACEHOLDER')}
-              className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus"
             />
           </div>
         </div>
 
         {isError ? (
           <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof ApiResponseError ? error.message : t('ROUTE_ERROR_TITLE')}</span>
-            <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            <span>{errorMessage || t('ROUTE_ERROR_TITLE')}</span>
+            <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
               {t('RETRY')}
             </button>
           </div>

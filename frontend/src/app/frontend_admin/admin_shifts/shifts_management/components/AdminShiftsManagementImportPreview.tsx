@@ -34,7 +34,7 @@ export function AdminShiftsManagementImportPreview({
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight p-3">
         <div className="flex items-center gap-2.5">
-          <FileText size={18} className="text-primary" aria-hidden="true" />
+          <FileText size={18} className="text-primary-text" aria-hidden="true" />
           <span className="text-xs font-semibold text-text-primary">{fileName}</span>
           <span className="text-xs text-text-secondary">({parsedRows.length} rows)</span>
         </div>
@@ -82,7 +82,7 @@ export function AdminShiftsManagementImportPreview({
                 <td className="px-3.5 py-2 font-mono text-text-secondary">{r.startTime} → {r.endTime}</td>
                 <td className="px-3.5 py-2 text-success-text">{t('monthlyRatePerMo', { amount: formatAdminShiftsManagementCurrency(r.monthlyPrice, locale) })}</td>
                 <td className="px-3.5 py-2 text-text-secondary">{r.capacity} seats</td>
-                <td className="px-3.5 py-2 text-primary">{r.branchName}</td>
+                <td className="px-3.5 py-2 text-primary-text">{r.branchName}</td>
               </tr>
             ))}
           </tbody>

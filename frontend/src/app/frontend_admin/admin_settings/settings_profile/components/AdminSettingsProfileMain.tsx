@@ -4,11 +4,11 @@ import AdminProfileEditForm from '@/app/frontend_admin/admin_settings/settings_p
 import AdminProfilePasswordForm from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfilePasswordForm';
 import AdminSettingsProfileReadOnlyPanels from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileReadOnlyPanels';
 import AdminSettingsProfileUnsavedChangesDialog from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileUnsavedChangesDialog';
-import { ADMIN_PROFILE_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
+import { ADMIN_SETTINGS_PROFILE_ROUTES, ADMIN_PROFILE_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
 import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import useAdminSettingsProfileUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileUnsavedChangesGuard';
 import type { AdminProfileNavigationItem, AdminProfileTab } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
+import AdminErrorBoundary from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveErrorBoundary';
 import { ArrowRight, BellRing, Lock, ShieldAlert, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -33,7 +33,7 @@ export default function AdminSettingsProfileMain() {
       : 'profile');
   useEffect(() => {
     if (requestedTab === 'branches') {
-      router.replace(ADMIN_ROUTES.SETTINGS_BRANCHES);
+      router.replace(ADMIN_SETTINGS_PROFILE_ROUTES.BRANCHES);
     }
   }, [requestedTab, router]);
   const setActiveTab = useCallback((tab: AdminProfileTab) => {
@@ -75,16 +75,21 @@ export default function AdminSettingsProfileMain() {
   };
 
   return (
+    <AdminErrorBoundary
+      title={t('ROUTE_ERROR_TITLE')}
+      description={t('ROUTE_ERROR_DESCRIPTION')}
+      retryLabel={t('ROUTE_TRY_AGAIN')}
+    >
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
 
       <header className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 shadow-card backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
               <User className="h-3.5 w-3.5" aria-hidden="true" />
               Admin Profile &amp; Preferences
             </span>
-            <span className="inline-flex items-center gap-1 text-micro font-medium text-success-text bg-success-bg border border-success px-2.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-success-text bg-success-bg border border-success px-2.5 py-0.5 rounded-full">
               <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Live Workspace
             </span>
@@ -121,7 +126,7 @@ export default function AdminSettingsProfileMain() {
                     <Icon
                       size={17}
                       strokeWidth={2}
-                      className={`shrink-0 motion-safe:transition-colors ${selected ? 'text-on-primary' : 'text-text-secondary group-hover:text-primary'}`}
+                      className={`shrink-0 motion-safe:transition-colors ${selected ? 'text-on-primary' : 'text-text-secondary group-hover:text-primary-text'}`}
                       aria-hidden="true"
                     />
                     <span className="truncate">{getTabLabel(item)}</span>
@@ -150,7 +155,7 @@ export default function AdminSettingsProfileMain() {
                   <AdminProfilePasswordForm onDirtyChange={setProfileDraftDirty} />
                   <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="admin-profile-password-policy-title">
                     <div className="flex items-center gap-3 border-b border-border pb-5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
                         <Lock size={18} aria-hidden="true" />
                       </div>
                       <div>
@@ -173,8 +178,8 @@ export default function AdminSettingsProfileMain() {
                         </div>
                       </div>
                       <Link
-                        href={ADMIN_ROUTES.SETTINGS_SECURITY}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary hover:bg-surface-hover"
+                        href={ADMIN_SETTINGS_PROFILE_ROUTES.SECURITY}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover"
                       >
                         <span>Manage Security Policies</span>
                         <ArrowRight size={14} aria-hidden="true" />
@@ -189,7 +194,7 @@ export default function AdminSettingsProfileMain() {
                 <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="admin-profile-security-settings-title">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
                         <ShieldAlert size={18} aria-hidden="true" />
                       </div>
                       <div>
@@ -202,7 +207,7 @@ export default function AdminSettingsProfileMain() {
                       </div>
                     </div>
                     <Link
-                      href={ADMIN_ROUTES.SETTINGS_SECURITY}
+                      href={ADMIN_SETTINGS_PROFILE_ROUTES.SECURITY}
                       className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover"
                     >
                       <span>Open Library Security</span>
@@ -221,5 +226,6 @@ export default function AdminSettingsProfileMain() {
         onLeave={confirmPendingNavigation}
       />
     </div>
+    </AdminErrorBoundary>
   );
 }

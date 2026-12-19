@@ -1,10 +1,24 @@
-import type { AdminDashboardReportsAnalyticsDataset, AdminDashboardReportsAnalyticsRange } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
+// RESPONSIBILITY: Static UI constants and translation key maps for admin_dashboard/dashboard_reports.
+import type {
+  AdminDashboardReportsAnalyticsDataset,
+  AdminDashboardReportsAnalyticsRange,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
 
 export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_OPTIONS: ReadonlyArray<{ key: AdminDashboardReportsAnalyticsRange }> = [
   { key: 'thisMonth' },
   { key: 'last3Months' },
   { key: 'thisYear' },
 ];
+
+export const ADMIN_DASHBOARD_REPORTS_DEFAULT_RANGE: AdminDashboardReportsAnalyticsRange = 'last3Months';
+export const ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL = 'All Branches';
+export const ADMIN_DASHBOARD_REPORTS_BRANCH_PAGE_SIZE = 10;
+
+export const ADMIN_DASHBOARD_REPORTS_HTTP_STATUS = {
+  REQUEST_TIMEOUT: 408,
+  INTERNAL_SERVER_ERROR: 500,
+  GATEWAY_TIMEOUT: 504,
+} as const;
 
 export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA: AdminDashboardReportsAnalyticsDataset = {
   currencyCode: 'INR',
@@ -16,8 +30,10 @@ export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA: AdminDashboardReports
   branchSummary: [],
 };
 
-/** Presentation-only translation keys for known report range presets and synthetic KPI labels. */
-export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_LABEL_KEYS: Record<AdminDashboardReportsAnalyticsRange, 'RANGE_THIS_MONTH' | 'RANGE_LAST_THREE_MONTHS' | 'RANGE_THIS_YEAR'> = {
+export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_LABEL_KEYS: Record<
+  AdminDashboardReportsAnalyticsRange,
+  'RANGE_THIS_MONTH' | 'RANGE_LAST_THREE_MONTHS' | 'RANGE_THIS_YEAR'
+> = {
   thisMonth: 'RANGE_THIS_MONTH',
   last3Months: 'RANGE_LAST_THREE_MONTHS',
   thisYear: 'RANGE_THIS_YEAR',
@@ -25,6 +41,8 @@ export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_LABEL_KEYS: Record<AdminDas
 
 export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_KPI_LABEL_KEYS = {
   'Total Revenue This Month': 'KPI_TOTAL_REVENUE_THIS_MONTH',
+  'Total Revenue (3 Months)': 'KPI_TOTAL_REVENUE_LAST_THREE_MONTHS',
+  'Total Revenue This Year': 'KPI_TOTAL_REVENUE_THIS_YEAR',
   'Total Expenses': 'KPI_TOTAL_EXPENSES',
   'Net Profit': 'KPI_NET_PROFIT',
   'Active Students': 'KPI_ACTIVE_STUDENTS',
@@ -58,3 +76,7 @@ export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS = {
   May: 'MONTH_MAY', Jun: 'MONTH_JUN', Jul: 'MONTH_JUL', Aug: 'MONTH_AUG',
   Sep: 'MONTH_SEP', Oct: 'MONTH_OCT', Nov: 'MONTH_NOV', Dec: 'MONTH_DEC',
 } as const;
+
+export const ADMIN_DASHBOARD_REPORTS_SKELETON_SLOTS = ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'] as const;
+export const ADMIN_DASHBOARD_REPORTS_CHART_SLOTS = ['chart-1', 'chart-2', 'chart-3', 'chart-4'] as const;
+export const ADMIN_DASHBOARD_REPORTS_TABLE_SLOTS = ['row-1', 'row-2', 'row-3', 'row-4', 'row-5'] as const;

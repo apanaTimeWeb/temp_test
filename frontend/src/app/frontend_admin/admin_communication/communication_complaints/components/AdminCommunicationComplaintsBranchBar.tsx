@@ -86,7 +86,7 @@ export function AdminCommunicationComplaintsBranchBar({
                 key={status}
                 onClick={() => setTab(status)}
                 aria-pressed={isSelected}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
                   isSelected ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -110,13 +110,13 @@ export function AdminCommunicationComplaintsBranchBar({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search student, seat/room, ticket ID, title..."
               aria-label="Search complaints"
-              className="w-full pl-9 pr-11 py-2 text-xs rounded-xl border border-border-input bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
+              className="w-full pl-9 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-xl"
+                className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded-xl"
                 aria-label="Clear complaint search"
               >
                 ✕
@@ -128,7 +128,7 @@ export function AdminCommunicationComplaintsBranchBar({
             <button
               type="button"
               onClick={onPrint}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
               title="Print Complaints Summary Report"
             >
               <Printer size={14} className="text-text-secondary" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function AdminCommunicationComplaintsBranchBar({
             <button
               type="button"
               onClick={onExportCsv}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
               title="Export Complaints to CSV"
             >
               <FileSpreadsheet size={14} className="text-success-text" aria-hidden="true" />
@@ -150,7 +150,7 @@ export function AdminCommunicationComplaintsBranchBar({
             <button
               type="button"
               onClick={onExportExcel}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
               title="Export Complaints to Formatted Excel (.xls)"
             >
               <FileSpreadsheet size={14} className="text-info-text" aria-hidden="true" />

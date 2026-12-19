@@ -8,8 +8,8 @@ import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lock
 import { updateAdminLockerMatrix } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix_api';
 import { useAdminLockersMatrixInventoryMutations } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixInventoryMutations';
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
+import { resolveAdminLockersMatrixErrorMessage } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/resolveAdminLockersMatrixErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
@@ -78,7 +78,7 @@ export function useAdminLockersMatrixMutations() {
           toast.success(`Locker #${targetId} successfully allocated to ${allocData.student}. Key tag issued.`, { id: 'admin-lockers-allocate' });
           onDone();
         },
-        onError: (err) => toast.error(err instanceof ApiResponseError ? err.message : 'Failed to allocate locker', { id: 'admin-lockers-allocate-error' }),
+        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-allocate-error' }),
       },
     );
   };
@@ -97,7 +97,7 @@ export function useAdminLockersMatrixMutations() {
           toast.success(`Locker #${targetId} vacated and returned to free pool.`, { id: 'admin-lockers-vacate' });
           onDone();
         },
-        onError: (err) => toast.error(err instanceof ApiResponseError ? err.message : 'Failed to vacate locker', { id: 'admin-lockers-vacate-error' }),
+        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-vacate-error' }),
       },
     );
   };
@@ -119,7 +119,7 @@ export function useAdminLockersMatrixMutations() {
           );
           onDone();
         },
-        onError: (err) => toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update locker maintenance status', { id: 'admin-lockers-maintenance-error' }),
+        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-maintenance-error' }),
       },
     );
   };

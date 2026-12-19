@@ -61,7 +61,7 @@ export default function AdminMembersDirectoryBulkImportModal({
       return;
     }
 
-    const headerCols = lines[0].split(',').map((h) => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
+    const headerCols = (lines[0] ?? '').split(',').map((h) => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
     const nameIdx = headerCols.findIndex((h) => h.includes('name'));
     const phoneIdx = headerCols.findIndex((h) => h.includes('phone') || h.includes('mobile') || h.includes('contact'));
     const emailIdx = headerCols.findIndex((h) => h.includes('email') || h.includes('mail'));
@@ -72,7 +72,7 @@ export default function AdminMembersDirectoryBulkImportModal({
 
     const rows: ParsedImportMember[] = [];
     for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
+      const line = (lines[i] ?? '').trim();
       if (!line) continue;
       const values: string[] = [];
       let currentVal = '';
@@ -170,7 +170,7 @@ export default function AdminMembersDirectoryBulkImportModal({
       <DialogContent className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
               <Upload size={20} aria-hidden="true" />
             </div>
             <div>
@@ -186,10 +186,10 @@ export default function AdminMembersDirectoryBulkImportModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-border-focus bg-primary-subtle p-4">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-primary">Need the exact CSV format?</span>
+              <span className="text-xs font-semibold text-primary-text">Need the exact CSV format?</span>
               <p className="text-xs text-text-secondary">Download our pre-formatted template with standard headers (Name, Phone, Email, Shift, Plan, Seat, Branch).</p>
             </div>
-            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0">
+            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0">
               <Download size={14} aria-hidden="true" /> <span>Download Sample CSV</span>
             </button>
           </div>
@@ -205,14 +205,14 @@ export default function AdminMembersDirectoryBulkImportModal({
                 }`}
               >
                 <div className="flex flex-col items-center justify-center space-y-3">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border-focus bg-primary-subtle text-primary">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border-focus bg-primary-subtle text-primary-text">
                     <FileSpreadsheet size={28} aria-hidden="true" />
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-text-primary">Click to browse or drag & drop CSV file</p>
                     <p className="text-xs text-text-secondary mt-1">Supports standard CSV exports from Excel, Google Sheets, or previous software</p>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-micro text-text-secondary">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-text-secondary">
                     <span>Standard UTF-8 CSV</span>
                     <span>•</span>
                     <span>Up to 500 rows</span>

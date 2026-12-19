@@ -1,2 +1,5 @@
-import { AdminAccountsFinancialReportsPage } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/components/AdminAccountsFinancialReportsPage';
-export default function AdminAccountsFinancialReportsRoute() { return <AdminAccountsFinancialReportsPage />; }
+import AdminAccountsFinancialReportsMain from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/components/AdminAccountsFinancialReportsMain';
+
+export default function AdminAccountsFinancialReportsRoute() {
+  return <AdminAccountsFinancialReportsMain />;
+}

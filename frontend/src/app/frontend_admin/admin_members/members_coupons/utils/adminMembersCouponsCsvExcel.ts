@@ -24,7 +24,11 @@ export function formatAdminCouponsDate(value: string | undefined, locale: string
 }
 
 export function escapeCouponHtml(text: string): string {
-  return text.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+function escapeCouponsExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  return escapeCouponHtml(/^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text);
 }
 
 function escapeCouponsCsvCell(value: unknown): string {
@@ -97,8 +101,8 @@ export function exportCouponsExcel(filteredCoupons: readonly AdminCouponsCoupon[
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeCouponHtml(String(cell ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeCouponsExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeCouponsExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });

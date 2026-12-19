@@ -2,127 +2,105 @@
 feature: "admin_finance_security_deposits"
 owner_role: "admin"
 module_version: 1
-api_contract_source: "autonomous-v1"
-last_verified_date: "2026-11-27"
+api_contract_source: "nestjs-source-verified"
+last_verified_date: "2026-12-19"
+last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
-portability_score: "HIGH — self-contained autonomous submodule"
+portability_score: "STANDALONE_TSC_PASS"
 ---
 
-# Admin Finance Security Deposits — Autonomous Submodule Specification
+# Finance Security Deposits — Autonomous Submodule Specification
 
 ## 1. Scope and Non-Scope
-
-**Role / business context:** Admin finance tracks refundable student security deposits (`held`, `refunded`, `forfeited`), applies itemized damage/late-fee deductions prior to settlement, processes deposit refunds, filters across time horizons (`today`, `this_week`, `this_month`, `custom`), and exports deposit audit logs.
-
-**Out of scope:** Fee collection invoices (`finance_payments`), referral payout vouchers (`finance_referrals`), and standalone refund requests (`finance_refunds`).
+- Owner: `frontend/src/app/frontend_admin/admin_finance/finance_security_deposits`
+- Backend owner (read-only): `backend/src/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-controllers/admin-finance-security-deposits-{query,command}.controller.ts`
+- Non-scope: payments ledger, refunds, referrals, auto-suspend, and sibling submodules.
 
 ## 2. Screen Inventory
-
-- Canonical route entry: `page.tsx`; canonical URL: `/admin/admin_finance/finance_security_deposits`.
-- Components:
-  - `components/AdminFinanceSecurityDepositsPage.tsx`: Primary container with branch context, time-horizon bar, search/status filters, export actions, and modals.
-  - `components/AdminFinanceSecurityDepositsKpis.tsx`: 4 summary KPI tiles (Held Deposits, Refunded, Deductions/Forfeited, Pending Net Settlement).
-  - `components/AdminFinanceSecurityDepositsTimeHorizonBar.tsx`: Quick horizon presets (`All`, `Today`, `This Week`, `This Month`, `Custom`) with date range inputs.
-  - `components/AdminFinanceSecurityDepositsTable.tsx`: Sortable deposits ledger table with deduction & refund action buttons.
-  - `components/AdminFinanceSecurityDepositsDeductionModal.tsx`: Damage/dues deduction entry dialog with audit reason capture.
-  - `components/AdminFinanceSecurityDepositsRefundModal.tsx`: Deposit refund confirmation dialog calculating net refundable payout.
-  - `components/AdminFinanceSecurityDepositsEmptyState.tsx`: Accessible zero-state component.
+- Route entry: `page.tsx` → `components/AdminFinanceSecurityDepositsMain.tsx` (`AdminErrorBoundary`) → `components/AdminFinanceSecurityDepositsPage.tsx`.
+- Boundary routes: `layout.tsx`, `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
+- Business source files (**21 executable files** — cohesive single security deposits aggregate):
+  - `components/` (9): `AdminFinanceSecurityDepositsMain.tsx`, `AdminFinanceSecurityDepositsPage.tsx`, `AdminFinanceSecurityDepositsTimeHorizonBar.tsx`, `AdminFinanceSecurityDepositsKpis.tsx`, `AdminFinanceSecurityDepositsFilterBar.tsx`, `AdminFinanceSecurityDepositsTable.tsx`, `AdminFinanceSecurityDepositsEmptyState.tsx`, `AdminFinanceSecurityDepositsRefundModal.tsx`, `AdminFinanceSecurityDepositsDeductionModal.tsx`.
+  - `hooks/` (2): `useAdminFinanceSecurityDepositsData.ts`, `useAdminFinanceSecurityDepositsMutations.ts`.
+  - `api/` (2): `admin_finance_security_deposits.query_keys.ts`, `admin_finance_security_deposits.api.ts`.
+  - `constants/` (1): `admin_finance_security_deposits.constants.ts`.
+  - `schemas/` (1): `admin_finance_security_deposits.schemas.ts`.
+  - `types/` (1): `AdminFinanceSecurityDepositsTypes.ts`.
+  - `utils/` (5): `adminFinanceSecurityDepositsDateUtils.ts`, `adminFinanceSecurityDepositsExports.ts`, `adminFinanceSecurityDepositsMapper.ts`, `formatAdminFinanceSecurityDepositsCurrency.ts`, `resolveAdminFinanceSecurityDepositsErrorMessage.ts`.
 
 ## 3. Navigation Contract
+- Canonical UI route: `ADMIN_FINANCE_SECURITY_DEPOSITS_ROUTES.ROOT` (`/admin/admin_finance/finance_security_deposits`).
+- Config file: `config/admin_finance_security_deposits.url_config.ts` (strictly exports only `ADMIN_FINANCE_SECURITY_DEPOSITS_ROUTES` and `ADMIN_FINANCE_SECURITY_DEPOSITS_API`).
+- URL query params: `q`, `status`, `horizon`, `page`.
 
-- Canonical UI route: `/admin/admin_finance/finance_security_deposits`.
-- Canonical submodule URL configuration: `config/admin_finance_security_deposits.url_config.ts` (`ADMIN_FINANCE_SECURITY_DEPOSITS_ROUTES`, `ADMIN_FINANCE_SECURITY_DEPOSITS_API`).
-- Navigation stays inside canonical `ADMIN_ROUTES` constants.
-
-## 4. API Contract
-
-- Adapter endpoints declared in `config/admin_finance_security_deposits.url_config.ts`:
-  - `GET /api/v1/admin/finance/security-deposits`
-  - `POST /api/v1/admin/finance/security-deposits/:id/refund`
-  - `POST /api/v1/admin/finance/security-deposits/:id/deduct`
-  - `GET /api/v1/admin/finance/security-deposits/export-csv`
-- All deduction/refund math respects net refundable amount `Math.max(0, depositAmount - deductionAmount)`.
+## 4. API Contract (1:1 Backend Owner Verified)
+Base prefix: `/api/v1/admin/finance/security-deposits` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+- `GET` `ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST` — `listDeposits` (`branchId`, `status`, `search`, `dateFrom`, `dateTo`, `page`, `limit`).
+- `PATCH` `ADMIN_FINANCE_SECURITY_DEPOSITS_API.SETTLE(depositId)` — `settleDeposit` (`HELD`, `REFUNDED`, `FORFEITED`, `deductionAmountMinor`, optional `deductionReason`, `refundedDate`, `IdempotencyInterceptor`).
+- Backend also exposes `POST /` (`createDeposit`) owned by the same module.
 
 ## 5. Query Key Registry
+- Registry: `api/admin_finance_security_deposits.query_keys.ts` (`ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS`, `buildSecurityDepositsScopeKey`).
+- Scoped by `libraryId`, `branchId`, `userId`, and optional `role` from `getCurrentUser('admin')`.
+- `placeholderData` is gated by `prevScopeKeyRef` to prevent cross-scope financial data leaks.
 
-- Resource key prefix: `['admin_finance_security_deposits', ...]`.
-- Scoped strictly to security deposits so sibling query caches remain independent.
+## 6. State Management
+- Server state: TanStack Query v5 (`useAdminFinanceSecurityDepositsData`, `useAdminFinanceSecurityDepositsMutations`).
+- Transient UI state: React state + URL query params.
 
-## 6. Mutation Inventory
+## 7. Forms and Validation
+- Exit clearance refund modal (requires full checklist before submit enabled, transfer mode, ref input).
+- Deduction modal (validates positive amount and caps at deposit total).
 
-- Record Deduction (`DEDUCT`): applies deduction amount + reason against an active held deposit.
-- Process Deposit Refund (`REFUND`): marks deposit `refunded`, records `refundedDate`, and prevents double disbursement.
-- Local CSV/Excel export of filtered deposit audit rows.
+## 8. Mutations & Idempotency
+- Refund & deduction settlements pass per-intent UUIDv4 `Idempotency-Key` (`settleKeyRef`), enforce `if (settleMutation.isPending) return;` double-submit guards, and invalidate queries on success.
+- Zero optimistic financial success before server confirmation.
 
-## 7. Permissions and Role Rules
+## 9. Security & Privacy
+- `assertApiSuccess()` preserves `errorCode`, `statusCode`, `requestId` on `ApiResponseError`.
+- `resolveAdminFinanceSecurityDepositsErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks across the page alert banner and settle mutation error toast.
+- `escapeSecurityDepositCsvCell()` neutralizes CSV formula injection (`=`, `+`, `-`, `@`) while preserving finite numbers.
+- Phone numbers are masked in the ledger table.
 
-- Only `SUPER_ADMIN` and `FINANCE_ADMIN` roles may finalize deposit deductions or issue refunds.
-- Server-side authorization checks remain authoritative.
+## 10. Error & Loading Boundaries
+- `loading.tsx`: `'use client'` structural skeleton (`role="status"`, `aria-busy="true"`, `sr-only`, `LOADING_LABEL`).
+- `error.tsx`: localized retry boundary with `reportAdminError`.
+- `not-found.tsx`: links to `ADMIN_FINANCE_SECURITY_DEPOSITS_ROUTES.ROOT`.
+- `AdminFinanceSecurityDepositsMain.tsx`: wraps page in `AdminErrorBoundary`.
 
-## 8. State Ownership
+## 11. Localization Contract
+- `ADMIN_FINANCE_SECURITY_DEPOSITS` synced cleanly across submodule EN/HI (`51/51`) and `frontend/src/lib/locales/admin_merged_{en,hi}.json` (`miss*= []`).
+- Added `ERROR_NETWORK` and `ERROR_TIMEOUT`.
 
-- Filter tabs, search queries, date range state, and active modal selection are managed locally within `AdminFinanceSecurityDepositsPage`.
-- Demo mode reads initial fixture data from `config/admin_finance_security_deposits.demo_data.ts`.
+## 12. Accessibility
+- `role="status"`, `aria-busy`, `sr-only`, `role="alert"`, `aria-sort`, `aria-label`, `min-h-11` targets, `focus-visible:ring-border-focus`, `motion-safe:*` transitions.
 
-## 9. Offline and Reconnect Behavior
+## 13. Responsive Layout
+- Responsive KPI cards, horizon bar, filter bar, desktop table + mobile card layout, refund & deduction modals.
 
-- Mutations surface immediate error notifications if offline and never retry financial transfers silently in the background.
+## 14. Theme & Design Tokens
+- Consumes canonical Tailwind v3 tokens from `frontend/tailwind.config.js`.
+- Replaced all invalid classes (`focus:ring-primary`, `focus-visible:ring-primary`, `text-primary`, `text-micro`, `text-section-title`, `text-body`). Zero hex colors and zero `document.write` calls.
 
-## 10. Security and PII Rules
+## 15. File Size & Code Hygiene
+- All files within hard line limits; zero BOM, zero mojibake, zero `console.*`, zero `any`/`@ts-ignore`.
 
-- Student phones and smart IDs avoid telemetry/console logging; CSV export sanitizes leading formula characters (`=`, `+`, `-`, `@`).
+## 16. Isolation & Dependency Boundary
+- Zero external imports of `admin_finance_security_deposits.url_config.ts`.
+- Zero sibling business imports; `@/` absolute imports everywhere.
 
-## 11. Accessibility Requirements
+## 17. Export & Print Caveats
+- CSV export uses UTF-8 BOM + `escapeSecurityDepositCsvCell()`; print invokes `window.print()`. Zero hardcoded hex colors or `document.write`.
 
-- Accessible modal dialogs (`Dialog`), labeled form controls, sortable table columns, and non-color-only status pills (`Held`, `Refunded`, `Forfeited`).
+## 18. Testing & Verification Status
+- Vitest: `4/4` test files (3 original + `AdminFinanceSecurityDepositsEnhancements.test.tsx`).
+- Isolated standalone strict `tsc --noEmit`: verified with 1:1 `contracts/host-stubs.d.ts` (zero wildcards).
+- Live browser/Playwright runtime checks: `DEFERRED_TO_HOST_RUNTIME` per user instruction.
 
-## 12. Background Tasks
+## 19. Mock & MSW Isolation
+- Zero production mock fallbacks.
 
-- None; no polling timers or background intervals are registered.
-
-## 13. Feature Flags
-
-- Honors `isFrontendDemoModeEnabled()` for sandbox/demo presentation.
-
-## 14. Cache Invalidation
-
-- Refund and deduction actions invalidate/update only the local security-deposit ledger state.
-
-## 15. Migration and Rollback
-
-- Route `/admin/admin_finance/finance_security_deposits` introduces no database breaking change and preserves all existing workflows.
-
-## 16. Test Coverage Map
-
-- `tests/AdminFinanceSecurityDepositsComponents.test.tsx`
-- `tests/AdminFinanceSecurityDepositsStandaloneContract.test.ts`
-- `tests/harness/AdminFinanceSecurityDepositsHarness.test.tsx`
-
-## 17. Architecture Exceptions
-
-- Adheres to WET isolation: local CSV/Excel export helpers live under `utils/adminFinanceSecurityDepositsExports.ts` without cross-submodule imports.
-
-## 18. Known Contract Gaps
-
-- Live gateway payout settlement reference validation (`NEFT/UPI UTR`) awaits host backend confirmation outside demo mode.
-
-## 19. Rule Compliance Checklist
-
-- [x] Domain-prefixed autonomous submodule structure.
-- [x] Documentation trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`).
-- [x] Canonical `locales/*_en.json` and `*_hi.json` catalogs with key parity.
-- [x] Host stubs (`contracts/host-stubs.d.ts`) and 8-state scenario registry (`mocks/scenarios/`).
-
-## 20. Standalone Run, Mock & Test Harness
-
-- Scenario registry: `mocks/scenarios/admin_finance_security_deposits.scenarios.ts` (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, `FORBIDDEN_403`, `NETWORK_ERROR`, `INVALID_RESPONSE`).
-- Harness component: `tests/harness/AdminFinanceSecurityDepositsHarness.tsx`.
-
-## 21. Module Portability & Host Integration Guide
-
-- Copy `admin_finance/finance_security_deposits/` as a self-contained module.
-- Host requirements: Next.js App Router, `next-intl` namespace `ADMIN_FINANCE_SECURITY_DEPOSITS`, Sonner toast container, and semantic Tailwind design tokens.
-
-## 22. Deliverables & Version History
-
-- V1 (2026-11-27): Added complete autonomous documentation trio, host stubs declaration, and 8-state scenario catalog.
+## 20. Harness & 21. Portability & 22. Deliverables
+- Standalone scenario harness preserved under `tests/harness/`.
+- `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
+- Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.

@@ -51,7 +51,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
               type="button"
               aria-pressed={timeRange === item.id}
               onClick={() => setTimeRange(item.id)}
-              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
                 timeRange === item.id
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -68,7 +68,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
               aria-label={t('START_DATE_ARIA')}
-              className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
             <span className="text-text-secondary">{t('RANGE_TO')}</span>
             <input
@@ -76,7 +76,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
               aria-label={t('END_DATE_ARIA')}
-              className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </div>
         )}

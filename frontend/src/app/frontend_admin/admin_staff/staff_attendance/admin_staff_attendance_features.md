@@ -1,86 +1,67 @@
 ---
 feature: "admin_staff_attendance"
 owner_role: "admin"
-module_version: 1
-api_contract_source: "autonomous-v1"
-last_verified_date: "2026-11-04"
+module_version: 2
+api_contract_source: "nestjs-backend-controllers"
+last_verified_date: "2026-12-19"
 documentation_status: "current"
-portability_score: "8/8"
+verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
 ---
 
-# Staff Attendance & Shifts — Autonomous Submodule Specification
+# Staff Attendance — Autonomous Submodule Specification
 
-## 1. Scope and Non-Scope
-Owner: `admin_staff/staff_attendance` (Tier 4 autonomous submodule under `admin_staff`).
-Scope: Multi-branch staff shift duty scheduling, daily clock-in/attendance tracking, leave regularization, and cross-branch supervisor oversight.
-Non-scope: Student attendance (owned by `manager_attendance`), staff salary calculation and disbursement (owned by `admin_staff/staff_payroll`).
-
-## 2. Screen Inventory
+## 1. Scope and Inventory
+- Owner: `frontend_admin/admin_staff/staff_attendance`
 - Canonical route: `/admin/admin_staff/staff_attendance`
-- Key views:
-  1. `roster`: Shift duty allocations across branches (Morning, Evening, Night).
-  2. `logs`: Daily attendance records with clock-in/out stamps, duration, and status.
-  3. `regularize`: Admin manual punch regularization and leave authorization.
+- Total files: **34** (business-category files: **17**, target 5–20 compliant)
+  - `components/` (7): `AdminStaffAttendanceLeavesSection.tsx`, `AdminStaffAttendanceLogTable.tsx`, `AdminStaffAttendanceMain.tsx`, `AdminStaffAttendanceMarkModal.tsx`, `AdminStaffAttendanceOverviewSection.tsx`, `AdminStaffAttendancePage.tsx`, `AdminStaffAttendanceRosterSection.tsx`
+  - `hooks/` (2): `useAdminStaffAttendance.ts`, `useAdminStaffAttendanceData.ts`
+  - `api/` (2): `admin_staff_attendance.api.ts`, `admin_staff_attendance.query_keys.ts`
+  - `schemas/` (1): `AdminStaffAttendanceSchema.ts`
+  - `types/` (1): `AdminStaffAttendanceTypes.ts`
+  - `constants/` (1): `admin_staff_attendance.constants.ts`
+  - `utils/` (3): `adminStaffAttendanceExports.ts`, `adminStaffAttendanceNormalizers.ts`, `resolveAdminStaffAttendanceErrorMessage.ts`
+  - Route/boundary & config: `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `config/admin_staff_attendance.url_config.ts`, `contracts/host-stubs.d.ts`
+  - Locales, mocks, tests & docs: flat `locales/admin_staff_attendance_{en,hi}.json`, `mocks/fixtures/admin_staff_attendance.fixtures.ts`, `tests/AdminStaffAttendance{Enhancements,Integration,MusterRoll,RegressionSuite}.test.*`, `tests/harness/*`, 3 doc `.md` files.
 
-## 3. Navigation Contract
-- Primary module parent: `/admin/admin_staff`
-- Submodule route: `/admin/admin_staff/staff_attendance`
+## 2. Navigation Contract
+- Canonical UI route: `/admin/admin_staff/staff_attendance`
+- Route config: `config/admin_staff_attendance.url_config.ts` (`ADMIN_STAFF_ATTENDANCE_ROUTES.INDEX`, literal path with zero cross-module `ADMIN_ROUTES` import).
+- URL-synced query state: `tab` (`logs|roster|leaves`), `shift`, `status`, `q`.
 
-## 4. API Contract
-- Consumes staff roster & daily punch muster endpoints declared in `config/admin_staff_attendance.url_config.ts`.
+## 3. Verified Backend API Contract
+Read-only NestJS backend owners:
+- `backend/src/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-controllers/admin-staff-attendance-query.controller.ts`
+- `backend/src/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-controllers/admin-staff-attendance-command.controller.ts`
+- Auth & Roles: `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`, tenant header `x-library-id`.
 
-## 5. Query Key Registry
-- Scoped under `['admin_staff_attendance', ...]`.
+Frontend API endpoints (`ADMIN_STAFF_ATTENDANCE_API`, via `@/lib/api` `apiFetch` + `createIdempotencyKey`):
+- `GET /api/v1/admin/staff_attendance` (daily attendance logs)
+- `GET /api/v1/admin/staff_attendance/roster` (weekly shift roster slots)
+- `GET /api/v1/admin/staff_attendance/leaves` (staff leave requests)
+- `POST /api/v1/admin/staff_attendance` (mark attendance, idempotency key sent)
+- `POST /api/v1/admin/staff_attendance/regularize` (regularize entry, idempotency key sent)
+- `PATCH /api/v1/admin/staff_attendance/leaves/:id/decision` (approve/reject leave, idempotency key sent)
+- Note: backend also exposes `POST /roster` and `POST /leaves` for shift/leave creation.
 
-## 6. Mutation Inventory
-- Manual punch regularization (`REGULARIZE`), shift duty roster updates, and CSV monthly muster-roll export.
+## 4. Query Keys & State Ownership
+- Registry: `api/admin_staff_attendance.query_keys.ts` (`ADMIN_STAFF_ATTENDANCE_QUERY_KEYS`, `buildStaffAttendanceScopeKey`).
+- Scope includes `role`, `libraryId`, `branchId`, `userId` (`getCurrentUser('admin')`).
+- Replaced unconditional `keepPreviousData` across all 3 queries (`logs`, `roster`, `leaves`) with `prevScopeRef`-gated `placeholderData`.
+- `regularizeRecord` and `decideLeave` carry `isPending` double-submit guards, retain per-intent idempotency keys, and route all errors through `resolveAdminStaffAttendanceErrorMessage`.
 
-## 7. Permissions and Role Rules
-- Admin and Operations Admin roles may regularize attendance punches and modify duty rosters.
+## 5. Error Boundary, Loading, Error & Not-Found
+- `AdminStaffAttendanceMain.tsx` wraps `AdminStaffAttendancePage` inside `AdminErrorBoundary`.
+- `loading.tsx` renders a structural KPI + row skeleton preserving `ADMIN_NAVIGATION.LOADING_PAGE`.
+- `error.tsx` now invokes `reportAdminError` and uses valid Tailwind v3 tokens (`border-danger`, `focus-visible:ring-border-focus`).
+- `not-found.tsx` links to module-owned `ADMIN_STAFF_ATTENDANCE_ROUTES.INDEX`.
 
-## 8. State Ownership
-- Month selection, search/branch filters, and regularization drawer state reside in local component state / demo fixtures.
+## 6. Security, Exports, i18n & Known Caveats
+- All 3 raw error leaks (`AdminStaffAttendancePage.tsx:138`, `useAdminStaffAttendanceData.ts:157,169`) and hardcoded English leave/regularize toasts are fixed.
+- CSV & Excel exports (`adminStaffAttendanceExports.ts`) neutralize formula injection and escape 5 HTML entities (`escapeAttendanceCsvCell` / `escapeAttendanceExcelCell`).
+- Documented caveats: 4 standalone print/Excel CSS hex lines + 1 escaped `printWindow.document.write(...)` call (`noopener,noreferrer`, `opener = null`); 2 sanitized `error.message` reads strictly inside `resolveAdminStaffAttendanceErrorMessage.ts`.
+- Locale parity: `ADMIN_STAFF_ATTENDANCE` has 97 EN / 97 HI keys synced to `frontend/src/lib/locales/admin_merged_{en,hi}.json` (+6 new keys).
 
-## 9. Offline and Reconnect Behavior
-- Preserves editable draft states on error and avoids background mutation retries.
-
-## 10. Security and PII Rules
-- Staff contact details are excluded from diagnostic logs and CSV exports sanitize formula-injection prefixes.
-
-## 11. Accessibility Requirements
-- Keyboard-accessible muster table cells, filter inputs with labels, and accessible confirmation dialogs.
-
-## 12. Background Tasks
-- No client polling intervals.
-
-## 13. Feature Flags
-- Honors `isFrontendDemoModeEnabled()`.
-
-## 14. Cache Invalidation
-- Attendance regularization updates invalidate only `admin_staff_attendance` queries.
-
-## 15. Migration and Rollback
-- Non-breaking canonical route `/admin/admin_staff/staff_attendance`.
-
-## 16. Test Coverage Map
-- `tests/AdminStaffAttendanceMusterRoll.test.ts`
-- Local submodule component/harness tests under `tests/`.
-
-## 17. Architecture Exceptions
-- Follows strict WET isolation from `staff_directory` and `staff_payroll`.
-
-## 18. Known Contract Gaps
-- Live biometric hardware webhook stream sync remains `CONTRACT_MISSING` outside demo mode.
-
-## 19. Rule Compliance Checklist
-- [x] Full 22-section specification, `_forbidden.md`, `_theme_contract.md`, and `locales/`.
-
-## 20. Standalone Run, Mock & Test Harness
-- Standalone fixtures and 8-state scenario registry inside `mocks/`.
-
-## 21. Module Portability & Host Integration Guide
-- Portable autonomous submodule under `admin_staff/staff_attendance/`.
-
-## 22. Deliverables & Version History
-- V1.1 (2026-11-27): Expanded specification to full 22 sections and relocated muster-roll tests into `staff_attendance/tests/`.
-
+## 7. Verification Scope
+- Static audit, Vitest, repo-wide `repo-contracts-parity.test.ts`, and isolated strict `tsc` (`noUncheckedIndexedAccess: true`).
+- Runtime server/browser/7-viewport visual/zoom/Web Vitals checks: `DEFERRED_TO_HOST_RUNTIME`.

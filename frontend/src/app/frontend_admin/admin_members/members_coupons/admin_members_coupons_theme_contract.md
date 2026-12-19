@@ -1,16 +1,21 @@
-# admin_coupons_main — Theme Contract
+# Members Coupons — Theme Contract
 
-## Source-derived tokens
-bg-card, bg-danger-bg, bg-input, bg-primary, bg-primary-hover, bg-primary-subtle, bg-skeleton-base, bg-skeleton-highlight, bg-success-bg, bg-surface-highlight, bg-surface-hover, bg-warning-bg, border-border, border-danger-text, border-dashed, border-t, border-warning-bg, outline-none, ring-2, ring-primary, shadow-card, text-caption, text-center, text-danger, text-disabled, text-kpi, text-on-primary, text-page-title, text-primary, text-secondary, text-sm, text-success, text-warning, text-xs
+## Ownership
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
+The global web design system (`frontend/tailwind.config.js` and `globals.css`) defines semantic design tokens for **Tailwind CSS v3.4**. This submodule consumes those tokens without local palette overrides.
 
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
+## Verified Tailwind v3 Semantic Tokens Used
 
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
+- Surfaces: `bg-card`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`, `bg-primary-subtle`, `bg-success-bg`, `bg-warning-bg`, `bg-danger-bg`
+- Borders & focus: `border-border`, `border-primary`, `border-border-focus`, `focus-visible:ring-focus-ring`
+- Typography colors: `text-text-primary`, `text-text-secondary`, `text-on-primary`, `text-primary-text`, `text-purple-text`, `text-success-text`, `text-warning-text`, `text-danger-text`
+- Typography sizes: `text-xs`, `text-sm`, `text-base`, `tabular-nums`, `break-words`
+- Elevation & motion: `shadow-card`, `motion-safe:transition-colors`, `motion-safe:animate-pulse`
+
+## Disallowed Missing Classes (Removed)
+
+`text-micro`, `text-purple`, `text-primary` (use `text-primary-text`), `text-section-title`, `text-body`, `focus-visible:ring-primary`.
+
+## Print / Export Document Exception
+
+Detached print HTML and `.xls` templates in `utils/adminMembersCouponsCsvExcel.ts` and `utils/adminMembersCouponsPrintHtml.ts` use inline document CSS hex colors because external Tailwind stylesheets are not loaded inside detached print/Excel documents.

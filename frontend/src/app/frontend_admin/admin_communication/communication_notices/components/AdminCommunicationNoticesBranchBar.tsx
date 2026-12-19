@@ -29,13 +29,13 @@ export function AdminCommunicationNoticesBranchBar({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search notices by title, message, target branch, author..."
           aria-label="Search notices"
-          className="min-h-11 w-full pl-9 pr-11 py-2 text-sm rounded-xl border border-border-input bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card"
+          className="min-h-11 w-full pl-9 pr-11 py-2 text-sm rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card"
         />
         {search && (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-xl cursor-pointer"
+            className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded-xl cursor-pointer"
             aria-label="Clear notice search"
           >
             ✕

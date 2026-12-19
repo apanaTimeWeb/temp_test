@@ -40,13 +40,31 @@ export function downloadAdminMembersDemoCsv(members: readonly AdminMembersMember
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Builds an HTML/XML Excel spreadsheet from member records. */
+function escapeExcelHtml(value: unknown): string {
+  const text = String(value ?? '');
+  const formulaSafe = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return formulaSafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function formatMinorUnits(minorUnits: number | undefined, currencyCode = 'INR'): string {
+  const currency = /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'INR';
+  const fractionDigits = new Intl.NumberFormat('en-IN', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  if (!minorUnits || !Number.isFinite(minorUnits)) return (0).toFixed(fractionDigits);
+  return (minorUnits / (10 ** fractionDigits)).toFixed(fractionDigits);
+}
+
+/** Builds an HTML/XML Excel spreadsheet from member records with HTML escaping and formula-injection protection. */
 export function buildAdminMembersDemoExcel(members: readonly AdminMembersMember[]): string {
   const headers = ['Member ID', 'Full Name', 'Phone', 'Email', 'Branch', 'Plan', 'Seat', 'Shift', 'Locker', 'Status', 'Fee Status', 'Due Amount', 'Currency', 'Expiry Date'];
   const rows = members.map((m) => [
     m.id, m.name, m.phone, m.email, m.branch || '—', m.plan,
     m.seat || 'Unassigned', m.shift || '—', m.locker || '—', m.status,
-    m.feeStatus || 'Paid', m.dueFeeMinor ? (m.dueFeeMinor / 100).toFixed(2) : '0.00', m.currencyCode || 'INR', m.expiryDate || '—',
+    m.feeStatus || 'Paid', formatMinorUnits(m.dueFeeMinor, m.currencyCode || 'INR'), m.currencyCode || 'INR', m.expiryDate || '—',
   ]);
   return `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -58,8 +76,8 @@ export function buildAdminMembersDemoExcel(members: readonly AdminMembersMember[
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeExcelHtml(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
 }

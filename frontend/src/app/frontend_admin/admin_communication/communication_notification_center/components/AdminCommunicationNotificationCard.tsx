@@ -86,7 +86,7 @@ export function AdminCommunicationNotificationCard({
         {n.link && n.link.startsWith('/admin/') && (
           <Link
             href={n.link}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
             title={t('NOTIFICATION_CENTER_GO_TO_PAGE')}
           >
             <span>{t('NOTIFICATION_OPEN_LINK')}</span>
@@ -97,7 +97,7 @@ export function AdminCommunicationNotificationCard({
           type="button"
           onClick={() => onMarkRead(n.id)}
           disabled={n.read}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:cursor-default ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all shadow-card cursor-pointer disabled:cursor-default ${
             !n.read ? 'border-info bg-info-bg text-info-text hover:border-primary' : 'border-border bg-surface text-text-secondary'
           }`}
           title={!n.read ? t('NOTIFICATION_MARK_READ_TITLE') : t('NOTIFICATION_READ_TITLE')}
@@ -110,7 +110,7 @@ export function AdminCommunicationNotificationCard({
             type="button"
             onClick={() => onDismiss(n.id)}
             data-testid={`admin_communication-notification-dismiss-${n.id}`}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-bg hover:border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-bg hover:border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
             title={t('NOTIFICATION_DISMISS_TITLE')}
             aria-label={t('NOTIFICATION_DISMISS_TITLE')}
           >

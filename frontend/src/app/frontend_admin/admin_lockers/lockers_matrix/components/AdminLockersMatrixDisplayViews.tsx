@@ -46,7 +46,7 @@ export function AdminLockersMatrixDisplayViews({
               key={locker.uuid ?? locker.id}
               type="button"
               data-testid={`admin_lockers-locker-${locker.id}`}
-              className={`group relative flex flex-col justify-between rounded-xl border p-3.5 text-left motion-safe:transition-all motion-safe:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer shadow-card ${cardClasses}`}
+              className={`group relative flex flex-col justify-between rounded-xl border p-3.5 text-left motion-safe:transition-all motion-safe:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer shadow-card ${cardClasses}`}
               onClick={() => onSelectLocker(locker)}
               title={`Locker #${locker.id} — Click to inspect or manage allocation`}
               aria-label={`${t('locker')} ${locker.id}, ${t(
@@ -65,10 +65,10 @@ export function AdminLockersMatrixDisplayViews({
                 {isOccupied ? (
                   <div>
                     <p className="text-xs font-bold text-text-primary truncate flex items-center gap-1">
-                      <User size={11} className="text-primary shrink-0" aria-hidden="true" />
+                      <User size={11} className="text-primary-text shrink-0" aria-hidden="true" />
                       <span className="truncate">{locker.student}</span>
                     </p>
-                    <p className="text-micro text-text-secondary font-mono mt-0.5 truncate">{displayValue(locker.smartId)}</p>
+                    <p className="text-xs text-text-secondary font-mono mt-0.5 truncate">{displayValue(locker.smartId)}</p>
                   </div>
                 ) : isFree ? (
                   <div>
@@ -76,7 +76,7 @@ export function AdminLockersMatrixDisplayViews({
                       <Unlock size={11} aria-hidden="true" />
                       <span>Vacant</span>
                     </p>
-                    <p className="text-micro text-text-secondary mt-0.5">Click to allocate</p>
+                    <p className="text-xs text-text-secondary mt-0.5">Click to allocate</p>
                   </div>
                 ) : (
                   <div>
@@ -84,12 +84,12 @@ export function AdminLockersMatrixDisplayViews({
                       <Wrench size={11} aria-hidden="true" />
                       <span>Maintenance</span>
                     </p>
-                    <p className="text-micro text-text-secondary mt-0.5">Service required</p>
+                    <p className="text-xs text-text-secondary mt-0.5">Service required</p>
                   </div>
                 )}
               </div>
 
-              <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-micro text-text-secondary font-mono">
+              <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-xs text-text-secondary font-mono">
                 <span className="truncate">{displayValue(locker.branchName?.split(' ')[0])}</span>
                 <span className="font-bold text-text-primary">
                   {isOccupied ? '🔒 In Use' : isFree ? '🔓 Ready' : '🛠️ Fix'}
@@ -109,9 +109,9 @@ export function AdminLockersMatrixDisplayViews({
           <article key={`mobile-${locker.uuid ?? locker.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="font-mono font-bold text-text-primary flex items-center gap-1.5">
-                <KeyRound size={14} className="text-primary" aria-hidden="true" /> #{locker.id}
+                <KeyRound size={14} className="text-primary-text" aria-hidden="true" /> #{locker.id}
               </div>
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-micro font-semibold border ${ADMIN_LOCKER_MATRIX_STATUS_CLASS[locker.status] ?? ''}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${ADMIN_LOCKER_MATRIX_STATUS_CLASS[locker.status] ?? ''}`}>
                 {locker.status === 'free' ? 'Available Free' : locker.status === 'occupied' ? 'Occupied' : locker.status === 'maintenance' ? 'Maintenance' : 'Unknown'}
               </span>
             </div>
@@ -137,7 +137,7 @@ export function AdminLockersMatrixDisplayViews({
               <button
                 type="button"
                 onClick={() => onSelectLocker(locker)}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
               >
                 Manage
               </button>
@@ -163,11 +163,11 @@ export function AdminLockersMatrixDisplayViews({
             {visibleLockers.map((locker) => (
               <tr key={locker.uuid ?? locker.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                 <td className="p-3 font-mono font-bold text-text-primary flex items-center gap-1.5">
-                  <KeyRound size={13} className="text-primary" aria-hidden="true" /> #{locker.id}
+                  <KeyRound size={13} className="text-primary-text" aria-hidden="true" /> #{locker.id}
                 </td>
                 <td className="p-3 text-text-secondary font-medium">{displayValue(locker.branchName ?? selectedBranchName)}</td>
                 <td className="p-3">
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-micro font-semibold border ${ADMIN_LOCKER_MATRIX_STATUS_CLASS[locker.status] ?? ''}`}>
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${ADMIN_LOCKER_MATRIX_STATUS_CLASS[locker.status] ?? ''}`}>
                     {locker.status === 'free' ? 'Available Free' : locker.status === 'occupied' ? 'Occupied' : locker.status === 'maintenance' ? 'Maintenance' : 'Unknown'}
                   </span>
                 </td>
@@ -180,7 +180,7 @@ export function AdminLockersMatrixDisplayViews({
                   <button
                     type="button"
                     onClick={() => onSelectLocker(locker)}
-                    className="inline-flex min-h-11 items-center gap-1 px-3 py-1 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1 px-3 py-1 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
                   >
                     Manage
                   </button>

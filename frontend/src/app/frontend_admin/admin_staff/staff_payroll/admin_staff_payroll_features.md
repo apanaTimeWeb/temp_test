@@ -1,87 +1,65 @@
 ---
 feature: "admin_staff_payroll"
 owner_role: "admin"
-module_version: 1
-api_contract_source: "autonomous-v1"
-last_verified_date: "2026-11-04"
+module_version: 2
+api_contract_source: "nestjs-backend-controllers"
+last_verified_date: "2026-12-19"
 documentation_status: "current"
-portability_score: "8/8"
+verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
 ---
 
-# Staff Payroll & Salaries — Autonomous Submodule Specification
+# Staff Payroll — Autonomous Submodule Specification
 
-## 1. Scope and Non-Scope
-Owner: `admin_staff/staff_payroll` (Tier 4 autonomous submodule under `admin_staff`).
-Scope: Multi-branch staff monthly salary structures, attendance-linked deduction calculations, double-verification salary disbursal workflows, and printable/downloadable monthly pay slips.
-Non-scope: Staff profiles/credentials (owned by `admin_staff/staff_directory`), daily clock-in/out stamps (owned by `admin_staff/staff_attendance`), and general company accounting (owned by `admin_accounts_assets`).
-
-## 2. Screen Inventory
+## 1. Scope and Inventory
+- Owner: `frontend_admin/admin_staff/staff_payroll`
 - Canonical route: `/admin/admin_staff/staff_payroll`
-- Key capabilities:
-  1. `payroll_kpis`: Monthly total compensation, disbursed amount, pending payouts, and deductions summary.
-  2. `payroll_table`: Staff salary records, base pay, shift allowances, absence deductions, and payment status.
-  3. `disburse_modal`: Mandatory double-verification confirmation dialog for fiscal disbursal.
-  4. `salary_slip_modal`: Printable monthly employee compensation slip with full earnings/deductions breakdown.
+- Total files: **33** (business-category files: **17**, target 5–20 compliant)
+  - `components/` (6): `AdminStaffPayrollDisburseConfirmModal.tsx`, `AdminStaffPayrollKpiOverview.tsx`, `AdminStaffPayrollMain.tsx`, `AdminStaffPayrollPage.tsx`, `AdminStaffPayrollSalarySlipModal.tsx`, `AdminStaffPayrollTable.tsx`
+  - `hooks/` (2): `useAdminStaffPayroll.ts`, `useAdminStaffPayrollData.ts`
+  - `api/` (2): `admin_staff_payroll.api.ts`, `admin_staff_payroll.query_keys.ts`
+  - `schemas/` (1): `AdminStaffPayrollSchema.ts`
+  - `types/` (1): `AdminStaffPayrollTypes.ts`
+  - `constants/` (1): `admin_staff_payroll.constants.ts`
+  - `utils/` (4): `adminStaffPayrollExports.ts`, `adminStaffPayrollNormalizer.ts`, `formatAdminStaffPayrollCurrency.ts`, `resolveAdminStaffPayrollErrorMessage.ts`
+  - Route/boundary & config: `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `config/admin_staff_payroll.url_config.ts`, `contracts/host-stubs.d.ts`
+  - Locales, mocks, tests & docs: flat `locales/admin_staff_payroll_{en,hi}.json`, `mocks/fixtures/admin_staff_payroll.fixtures.ts`, `tests/AdminStaffPayroll{DisburseControls,Enhancements,RegressionSuite}.test.*`, `tests/harness/*`, 3 doc `.md` files.
 
-## 3. Navigation Contract
-- Primary module parent: `/admin/admin_staff`
-- Submodule route: `/admin/admin_staff/staff_payroll`
+## 2. Navigation Contract
+- Canonical UI route: `/admin/admin_staff/staff_payroll`
+- Route config: `config/admin_staff_payroll.url_config.ts` (`ADMIN_STAFF_PAYROLL_ROUTES.INDEX`, literal path with zero cross-module `ADMIN_ROUTES` import).
+- URL-synced filter state: `month`, `status`, `q`.
 
-## 4. API Contract
-- Payroll monthly cycle fetch and disbursement endpoints declared in `config/admin_staff_payroll.url_config.ts`.
+## 3. Verified Backend API Contract
+Read-only NestJS backend owners:
+- `backend/src/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-controllers/admin-staff-payroll-query.controller.ts`
+- `backend/src/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-controllers/admin-staff-payroll-command.controller.ts`
+- Auth & Roles: `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`, tenant header `x-library-id`.
 
-## 5. Query Key Registry
-- Scoped under `['admin_staff_payroll', ...]`.
+Frontend API endpoints (`ADMIN_STAFF_PAYROLL_API`, via `@/lib/api` `apiFetch` + `createIdempotencyKey`):
+- `GET /api/v1/admin/staff_payroll` (monthly payroll entries, normalized from integer minor units to rupees)
+- `GET /api/v1/admin/staff_payroll/:id/slip` (salary slip details)
+- `POST /api/v1/admin/staff_payroll/disburse` (authoritative disbursement, per-intent `Idempotency-Key`, no optimistic success)
+- Note: backend also exposes `POST /api/v1/admin/staff_payroll` for creating monthly payroll entries.
 
-## 6. Mutation Inventory
-- Single/bulk salary disbursement (`DISBURSE`) with UTR/payment mode recording, WhatsApp salary slip generation, and CSV payroll register export.
+## 4. Query Keys & State Ownership
+- Registry: `api/admin_staff_payroll.query_keys.ts` (`ADMIN_STAFF_PAYROLL_QUERY_KEYS`, `buildStaffPayrollScopeKey`).
+- Scope includes `role`, `libraryId`, `branchId`, `userId` (`getCurrentUser('admin')`).
+- Replaced unconditional `keepPreviousData` with `prevScopeRef`-gated `placeholderData` to prevent cross-tenant/branch/user financial flash.
+- Both `disburseSingle` and `disburseBulk` enforce `isDisbursing` (`isPending`) double-submit guards, retain per-intent idempotency keys across retries, and sanitize all errors via `resolveAdminStaffPayrollErrorMessage`.
 
-## 7. Permissions and Role Rules
-- Restricted to `SUPER_ADMIN` / `FINANCE_ADMIN`; double-verification modal prevents accidental fiscal disbursement.
+## 5. Error Boundary, Loading, Error & Not-Found
+- `AdminStaffPayrollMain.tsx` wraps `AdminStaffPayrollPage` inside `AdminErrorBoundary`.
+- `loading.tsx` renders a structural KPI + row skeleton preserving `ADMIN_NAVIGATION.LOADING_PAGE`.
+- `error.tsx` invokes `reportAdminError` and uses valid Tailwind v3 tokens (`border-danger`, `focus-visible:ring-border-focus`).
+- `not-found.tsx` links to module-owned `ADMIN_STAFF_PAYROLL_ROUTES.INDEX`.
 
-## 8. State Ownership
-- Selected salary cycle, search/filter state, and active slip/disburse modals reside in local component state.
+## 6. Security, Exports, i18n & Known Caveats
+- All 3 raw `err.message` leaks and raw `payrollQuery.error?.message` return in `useAdminStaffPayrollData.ts` are fixed.
+- CSV & Excel exports (`adminStaffPayrollExports.ts`) neutralize formula injection and escape 5 HTML entities (`escapePayrollCsvCell` / `escapePayrollExcelCell`).
+- Bank account numbers remain masked (`accountNoMasked`) in UI, exports, and WhatsApp share (`noopener,noreferrer`, `opener = null`).
+- Documented caveats: 18 standalone Excel inline CSS hex lines in `utils/adminStaffPayrollExports.ts` (no runtime UI impact); 2 sanitized `error.message` reads strictly inside `resolveAdminStaffPayrollErrorMessage.ts`.
+- Locale parity: `ADMIN_STAFF_PAYROLL` has 114 EN / 114 HI keys synced to both namespaced + top-level keys in `frontend/src/lib/locales/admin_merged_{en,hi}.json` (+2 keys: `PAYROLL_ERROR_NETWORK`, `PAYROLL_ERROR_TIMEOUT`).
 
-## 9. Offline and Reconnect Behavior
-- Financial disbursement prevents duplicate submission while offline and never retries automatically.
-
-## 10. Security and PII Rules
-- Bank account numbers remain masked (`•••• •••• 4819`) in UI lists, slips, and CSV exports.
-
-## 11. Accessibility Requirements
-- High-contrast status pills (`DISBURSED`, `PENDING`), keyboard-accessible modal focus traps, and `aria-label` action buttons.
-
-## 12. Background Tasks
-- None; no background polling timers.
-
-## 13. Feature Flags
-- Honors `isFrontendDemoModeEnabled()`.
-
-## 14. Cache Invalidation
-- Disbursement actions update/invalidate only the `admin_staff_payroll` ledger cache.
-
-## 15. Migration and Rollback
-- Canonical route `/admin/admin_staff/staff_payroll` remains unchanged.
-
-## 16. Test Coverage Map
-- `tests/AdminStaffPayrollDisburseControls.test.ts`
-- Local submodule harness and component tests under `tests/`.
-
-## 17. Architecture Exceptions
-- Adheres to WET sibling isolation with local slip formatting & CSV export helpers.
-
-## 18. Known Contract Gaps
-- Automated NEFT bank payout batch webhook integration awaits backend gateway specification.
-
-## 19. Rule Compliance Checklist
-- [x] Full 22-section specification, `_forbidden.md`, `_theme_contract.md`, and masked bank details.
-
-## 20. Standalone Run, Mock & Test Harness
-- Standalone fixtures and 8-state scenario registry under `mocks/`.
-
-## 21. Module Portability & Host Integration Guide
-- Portable autonomous submodule under `admin_staff/staff_payroll/`.
-
-## 22. Deliverables & Version History
-- V1.1 (2026-11-27): Expanded specification to full 22 sections and relocated payroll disbursement tests into `staff_payroll/tests/`.
-
+## 7. Verification Scope
+- Static audit, Vitest, repo-wide `repo-contracts-parity.test.ts`, and isolated strict `tsc` (`noUncheckedIndexedAccess: true`).
+- Runtime server/browser/7-viewport visual/zoom/Web Vitals checks: `DEFERRED_TO_HOST_RUNTIME`.

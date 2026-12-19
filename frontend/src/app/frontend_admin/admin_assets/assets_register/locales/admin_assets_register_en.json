@@ -122,7 +122,8 @@
     "EMPTY": {
       "TITLE": "No Assets Registered",
       "DESCRIPTION": "No physical assets match your active category or filter parameters."
-    }
+    },
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }
-

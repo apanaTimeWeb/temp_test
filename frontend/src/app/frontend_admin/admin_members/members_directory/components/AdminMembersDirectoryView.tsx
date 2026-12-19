@@ -9,7 +9,7 @@ import { AdminMembersDirectoryMemberDetailCard } from '@/app/frontend_admin/admi
 import AdminMembersDirectoryMemberForm from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberForm';
 import AdminMembersMemberTable from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberTable';
 import AdminMembersDirectorySecondaryViews from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectorySecondaryViews';
-import { ADMIN_MEMBERS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants';
 import type { AdminMembersDetailTab, AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -28,24 +28,24 @@ import { useMemo, useState } from 'react';
 
 const TAB_ICON_COLORS: Record<string, string> = {
   all: 'text-info-text',
-  categories: 'text-purple',
-  departments: 'text-primary',
+  categories: 'text-purple-text',
+  departments: 'text-primary-text',
   active: 'text-success-text',
   expired: 'text-danger-text',
   suspended: 'text-warning-text',
   blocked: 'text-danger-text',
   import: 'text-info-text',
   export: 'text-success-text',
-  documents: 'text-purple',
-  plans: 'text-primary',
+  documents: 'text-purple-text',
+  plans: 'text-primary-text',
   renewal: 'text-warning-text',
   profile: 'text-info-text',
   attendance: 'text-success-text',
-  membership: 'text-purple',
+  membership: 'text-purple-text',
   renewalHistory: 'text-warning-text',
   paymentHistory: 'text-success-text',
   lostHistory: 'text-danger-text',
-  activityHistory: 'text-primary',
+  activityHistory: 'text-primary-text',
 };
 
 const VALID_DETAIL_TABS: readonly AdminMembersDetailTab[] = [
@@ -78,7 +78,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
                 {viewingMember ? t('MEMBER_DETAIL_TITLE', { name: viewingMember.name }) : t('PAGE_TITLE')}
               </h1>
               {!viewingMember && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-micro font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                   Live Directory
                 </span>
@@ -120,7 +120,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
                   isActive ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
-                <item.icon size={16} aria-hidden="true" className={`${isActive ? 'text-on-primary' : (TAB_ICON_COLORS[item.id] || 'text-primary')} shrink-0`} />
+                <item.icon size={16} aria-hidden="true" className={`${isActive ? 'text-on-primary' : (TAB_ICON_COLORS[item.id] || 'text-primary-text')} shrink-0`} />
                 <span>{t(item.labelKey)}</span>
               </button>
             );
@@ -140,7 +140,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
                   isActive ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
-                <item.icon size={16} aria-hidden="true" className={`${isActive ? 'text-on-primary' : (TAB_ICON_COLORS[item.id] || 'text-primary')} shrink-0`} />
+                <item.icon size={16} aria-hidden="true" className={`${isActive ? 'text-on-primary' : (TAB_ICON_COLORS[item.id] || 'text-primary-text')} shrink-0`} />
                 <span>{t(item.labelKey)}</span>
               </button>
             );
@@ -195,7 +195,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="admin-members-list-title" className="text-base sm:text-lg font-bold text-text-primary tracking-tight">{t(memberListConfig.titleKey)}</h2>
             <div className="flex flex-wrap items-center gap-2.5">
-              <button type="button" onClick={() => setIsBulkImportOpen(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card" title={t('BULK_IMPORT_CSV_TITLE')}>
+              <button type="button" onClick={() => setIsBulkImportOpen(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity shadow-card" title={t('BULK_IMPORT_CSV_TITLE')}>
                 <Upload size={14} aria-hidden="true" /> {t('BULK_IMPORT_CSV')}
               </button>
               <button type="button" onClick={() => setIsBulkWhatsAppOpen(true)} disabled={branchFilteredMembers.length === 0} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-40 shadow-card">

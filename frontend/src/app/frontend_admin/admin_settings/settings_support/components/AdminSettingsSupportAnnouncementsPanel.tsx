@@ -1,8 +1,8 @@
 'use client';
 // RESPONSIBILITY: Displays live platform operational bulletins published for library administrators.
 
-import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSupportAnnouncementsData } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportAnnouncements';
+import { resolveAdminSettingsSupportErrorMessage } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
 import { BellRing } from 'lucide-react';
@@ -35,18 +35,18 @@ export default function AdminSettingsSupportAnnouncementsPanel() {
             {t('ANNOUNCEMENTS_SUBTITLE')}
           </p>
         </div>
-        <span className="self-start sm:self-auto text-micro font-mono font-semibold px-2.5 py-1 rounded-full bg-surface-highlight border border-border text-text-secondary">
+        <span className="self-start sm:self-auto text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-surface-highlight border border-border text-text-secondary">
           {t('ACTIVE_BULLETINS_COUNT', { count: announcements.length })}
         </span>
       </div>
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof ApiResponseError ? error.message : t('LOAD_ANNOUNCEMENTS_ERROR')}</span>
+          <span>{resolveAdminSettingsSupportErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_ANNOUNCEMENTS_ERROR') })}</span>
           <button
             type="button"
             onClick={() => void reload()}
-            className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover"
           >
             {t('RETRY')}
           </button>
@@ -70,7 +70,7 @@ export default function AdminSettingsSupportAnnouncementsPanel() {
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-micro font-mono font-semibold px-2 py-0.5 rounded-full bg-primary-subtle border border-border-focus text-primary">
+                  <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary-subtle border border-border-focus text-primary-text">
                     {formatBulletinDate(announcement.publishedAt)}
                   </span>
                   <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
@@ -78,12 +78,12 @@ export default function AdminSettingsSupportAnnouncementsPanel() {
                 <h3 className="font-bold text-sm text-text-primary">{announcement.title}</h3>
                 <p className="text-xs text-text-secondary leading-relaxed">{displayValue(announcement.message)}</p>
                 {announcement.validTill && (
-                  <p className="text-micro text-text-secondary font-mono">
+                  <p className="text-xs text-text-secondary font-mono">
                     {t('VALID_TILL_LABEL', { date: formatBulletinDate(announcement.validTill) })}
                   </p>
                 )}
               </div>
-              <div className="pt-2.5 border-t border-border flex items-center justify-between text-micro text-text-secondary">
+              <div className="pt-2.5 border-t border-border flex items-center justify-between text-xs text-text-secondary">
                 <span>{announcement.category}</span>
                 <span className="text-success-text font-semibold">{announcement.priority}</span>
               </div>

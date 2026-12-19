@@ -73,13 +73,13 @@ export function AdminBranchProvider({
     void fetchAdminNavigationBranches()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
+        const rows: unknown[] = Array.isArray(res.data)
           ? res.data
           : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
             ? ((res.data as { items: unknown[] }).items)
             : [];
         const mapped: AdminBranchItem[] = rows.map((raw, idx) => {
-          const r = raw as Record<string, unknown>;
+          const r = (raw ?? {}) as Record<string, unknown>;
           const st = String(r.status ?? 'ACTIVE').toUpperCase();
           return {
             id: String(r.id ?? ''),

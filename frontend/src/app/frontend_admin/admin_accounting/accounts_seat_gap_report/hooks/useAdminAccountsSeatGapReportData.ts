@@ -1,12 +1,16 @@
 // RESPONSIBILITY: Manage live seat-gap report loading and error surfacing for accounts_seat_gap_report.
 // DATA FLOW: AdminAccountsSeatGapReportPage -> useAdminAccountsSeatGapReportData -> TanStack Query -> API -> backend controller.
 import { fetchAdminSeatGapReport } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.api';
-import { adminAccountsSeatGapReportQueryKeys } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.query_keys';
+import {
+  adminAccountsSeatGapReportQueryKeys,
+  buildAccountsSeatGapReportScopeKey,
+} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.query_keys';
+import { resolveAdminAccountsSeatGapReportErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/resolveAdminAccountsSeatGapReportErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { ApiResponseError } from '@/lib/apiSchema';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 export function useAdminAccountsSeatGapReportData(filters?: {
   shift?: string;
@@ -17,9 +21,19 @@ export function useAdminAccountsSeatGapReportData(filters?: {
 }) {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const currentUser = getCurrentUser('admin');
   const branchId = selectedBranchId && selectedBranchId !== 'ALL' && selectedBranchId !== 'all' ? selectedBranchId : undefined;
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
-  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.libraryId ?? null;
+  const userId = currentUser?.userId ?? null;
+  const role = currentUser?.role ?? 'admin';
+  const scope = useMemo(() => ({ role, libraryId, branchId: branchId ?? null, userId }), [role, libraryId, branchId, userId]);
+  const scopeKey = buildAccountsSeatGapReportScopeKey(scope);
+  const prevScopeRef = useRef(scopeKey);
+  const scopeChanged = prevScopeRef.current !== scopeKey;
+  useEffect(() => {
+    prevScopeRef.current = scopeKey;
+  }, [scopeKey]);
+
   const isInvalidRange = Boolean(filters?.startDate && filters?.endDate && filters.startDate > filters.endDate);
 
   const query = useQuery({
@@ -40,17 +54,26 @@ export function useAdminAccountsSeatGapReportData(filters?: {
         endDate: filters?.endDate,
       }),
     enabled: !isInvalidRange,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (scopeChanged ? undefined : previousData),
   });
 
   const sourceRows = useMemo(() => query.data ?? [], [query.data]);
+  const errorMessage = isInvalidRange
+    ? t('DATE_ORDER_ERROR')
+    : query.isError
+      ? resolveAdminAccountsSeatGapReportErrorMessage(query.error, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('LOAD_FAILED'),
+        })
+      : '';
 
   return {
     sourceRows,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: isInvalidRange || query.isError,
-    errorMessage: isInvalidRange ? t('DATE_ORDER_ERROR') : query.error instanceof ApiResponseError ? query.error.message : t('LOAD_FAILED'),
+    errorMessage,
     refetch: () => query.refetch(),
     selectedBranch,
     isAllBranches,

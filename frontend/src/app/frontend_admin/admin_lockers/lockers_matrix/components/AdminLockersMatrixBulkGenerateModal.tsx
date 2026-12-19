@@ -93,7 +93,7 @@ export function AdminLockersMatrixBulkGenerateModal({
       <DialogContent className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
               <Layers size={20} aria-hidden="true" />
             </div>
             <div>
@@ -124,7 +124,7 @@ export function AdminLockersMatrixBulkGenerateModal({
 
           <div>
             <label htmlFor="bulk-locker-branch" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1.5">
-              <Building2 size={13} className="text-primary" aria-hidden="true" />
+              <Building2 size={13} className="text-primary-text" aria-hidden="true" />
               <span>Target Branch *</span>
             </label>
             <SearchableCombobox
@@ -210,11 +210,11 @@ export function AdminLockersMatrixBulkGenerateModal({
           <div className="rounded-xl border border-border bg-surface-highlight p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-text-secondary flex items-center gap-1.5">
-                <KeyRound size={13} className="text-primary" aria-hidden="true" />
+                <KeyRound size={13} className="text-primary-text" aria-hidden="true" />
                 Preview ({count} total{duplicateCount > 0 ? `, ${duplicateCount} already exist & will skip` : ''})
               </span>
               {count > 0 && (
-                <span className="font-mono text-micro text-primary font-semibold">
+                <span className="font-mono text-xs text-primary-text font-semibold">
                   {formatCode(startNum)} → {formatCode(endNum)}
                 </span>
               )}

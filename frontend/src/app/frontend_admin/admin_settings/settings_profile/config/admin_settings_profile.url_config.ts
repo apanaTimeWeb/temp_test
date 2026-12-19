@@ -6,6 +6,9 @@ import { Clock, Crown, Edit3, Key, MonitorSmartphone, User } from 'lucide-react'
 export const ADMIN_SETTINGS_PROFILE_ROUTES = {
   ROOT: "/admin/admin_settings/settings_profile",
   SUBSCRIPTION_SUPPORT: "/admin/admin_settings/settings_support?topic=upgrade",
+  BRANCHES: "/admin/admin_settings/settings_branches",
+  SECURITY: "/admin/admin_settings/settings_security",
+  DASHBOARD: "/admin/admin_dashboard/dashboard_overview",
 } as const;
 
 export const ADMIN_SETTINGS_PROFILE_API = {

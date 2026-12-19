@@ -1,20 +1,15 @@
-# admin_shifts_shift_management — Theme Contract
+# admin_shifts_management — Theme Contract
 
-## Source-derived tokens
-bg-warning-bg, border-warning-bg, text-warning
+## Active Tailwind v3 Semantic Tokens (`frontend/tailwind.config.js`)
+- Surfaces & borders: `bg-page`, `bg-card`, `bg-input`, `bg-overlay`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `border-border`, `border-border-focus`.
+- Brand & text: `bg-primary`, `hover:bg-primary-hover`, `bg-primary-subtle`, `fill-primary`, `text-on-primary`, `text-primary-text`, `text-text-primary`, `text-text-secondary`, `focus:ring-border-focus`, `focus-visible:ring-border-focus`.
+- Status pairs: `border-success` / `bg-success-bg` / `text-success-text`, `border-warning` / `bg-warning-bg` / `text-warning-text`, `border-danger` / `bg-danger-bg` / `text-danger-text`, `bg-danger`, `text-on-danger`, `border-info` / `bg-info-bg` / `text-info-text`, `border-purple-text` / `bg-purple-bg` / `text-purple-text`.
+- Elevation: `shadow-card`, `shadow-dialog`.
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
+## Removed Invalid Tokens & Utilities
+- Replaced `admin-dynamic-width-*` with an accessible inline `<svg>` progress bar (`role="progressbar"`).
+- Replaced `text-primary` → `text-primary-text`, `text-micro` → `text-xs`, `text-section-title` → `text-base`, `text-body` → `text-sm`, `focus:ring-primary` → `focus:ring-border-focus`, `focus-visible:ring-primary` → `focus-visible:ring-border-focus`.
 
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
-
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
-
-## V42 Additional Semantic Tokens (RBG16–20)
-
-Current leaf source references: `bg-card`, `bg-primary`, `bg-success-bg`, `bg-surface-highlight`, `bg-warning-bg`, `border-border`, `border-success-text`, `text-on-primary`, `text-primary`, `text-secondary`, `text-success`, `text-warning`. These names are consumed as semantic Tailwind classes and resolve through the canonical global theme mapping; the list records usage and does not redefine token values. No feature-owned CSS rule is required for these utilities.
+## Responsive & Accessibility Contract
+- KPI grid adapts 1 → 2 → 4 columns; shift cards adapt 1 → 2 → 3 columns.
+- Interactive controls preserve `min-h-11`, keyboard focus outlines, and `motion-safe:*` transitions.

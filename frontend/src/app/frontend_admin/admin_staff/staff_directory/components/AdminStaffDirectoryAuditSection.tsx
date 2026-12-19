@@ -57,7 +57,7 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
               setActivityPage(0);
             }}
             placeholder={t('SEARCH_ACTIVITY_PLACEHOLDER')}
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>

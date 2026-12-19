@@ -48,7 +48,7 @@ export function AdminSeatsMatrixFloorPlanView({
       headerName: 'SEAT',
       minWidth: 100,
       sortable: true,
-      cellRenderer: ({ data }) => <span className="font-mono font-bold text-primary">S-{data.id}</span>,
+      cellRenderer: ({ data }) => <span className="font-mono font-bold text-primary-text">S-{data.id}</span>,
     },
     {
       field: 'branchName',
@@ -57,7 +57,7 @@ export function AdminSeatsMatrixFloorPlanView({
       sortable: true,
       cellRenderer: ({ data }) => {
         const b = data.branchName || '—';
-        const cls = 'border-border-focus bg-primary-subtle text-primary';
+        const cls = 'border-border-focus bg-primary-subtle text-primary-text';
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
             <Building2 size={11} aria-hidden="true" /> {b}
@@ -108,7 +108,7 @@ export function AdminSeatsMatrixFloorPlanView({
       sortable: true,
       cellRenderer: ({ data }) =>
         data.shift ? (
-          <span className="inline-flex rounded-lg border border-border-focus bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
+          <span className="inline-flex rounded-lg border border-border-focus bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary-text">
             {data.shift}
           </span>
         ) : (
@@ -129,7 +129,7 @@ export function AdminSeatsMatrixFloorPlanView({
             e.stopPropagation();
             onSelectSeat(data);
           }}
-          className="rounded-lg border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity"
+          className="rounded-lg border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity"
         >
           Manage
         </button>
@@ -142,7 +142,7 @@ export function AdminSeatsMatrixFloorPlanView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-xs">
         <div className="flex flex-wrap items-center gap-5">
           <span className="font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
-            <Armchair size={14} className="text-primary" aria-hidden="true" /> Desk Status:
+            <Armchair size={14} className="text-primary-text" aria-hidden="true" /> Desk Status:
           </span>
           {LEGEND_ITEMS.map((item) => (
             <div key={item.label} className="inline-flex items-center gap-2">
@@ -154,8 +154,8 @@ export function AdminSeatsMatrixFloorPlanView({
 
         <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-surface-highlight border border-border text-xs">
           <span className="font-semibold text-text-secondary">4 Shift LEDs:</span>
-          <span className="text-micro font-mono px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success">M/A/E/N = Free</span>
-          <span className="text-micro font-mono px-1.5 py-0.5 rounded bg-danger-bg text-danger-text border border-danger">M/A/E/N = Booked</span>
+          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success">M/A/E/N = Free</span>
+          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-danger-bg text-danger-text border border-danger">M/A/E/N = Booked</span>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ export function AdminSeatsMatrixFloorPlanView({
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary flex items-center gap-2">
-              <Armchair size={17} className="text-primary" aria-hidden="true" />
+              <Armchair size={17} className="text-primary-text" aria-hidden="true" />
               {activeBranchFilter === 'All Branches' ? 'Library Network Floor Plan' : `${activeBranchFilter} Floor Plan`}
             </h2>
             <div className="flex items-center gap-2 text-xs">
@@ -217,7 +217,7 @@ export function AdminSeatsMatrixFloorPlanView({
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="font-mono text-xs font-bold tracking-wider text-text-primary">S-{seat.id}</span>
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-micro font-bold uppercase ${statusBadge}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-bold uppercase ${statusBadge}`}>
                         <span className="size-1 rounded-full bg-current" />
                         {seat.status === 'maintenance' ? 'Maint' : seat.status}
                       </span>
@@ -225,24 +225,24 @@ export function AdminSeatsMatrixFloorPlanView({
 
                     <div className="my-1 w-full truncate">
                       {seat.student ? (
-                        <div className="flex items-center gap-1 text-micro font-semibold text-text-primary">
-                          <User size={11} className="text-primary shrink-0" aria-hidden="true" />
+                        <div className="flex items-center gap-1 text-xs font-semibold text-text-primary">
+                          <User size={11} className="text-primary-text shrink-0" aria-hidden="true" />
                           <span className="truncate">{seat.student}</span>
                         </div>
                       ) : isMaint ? (
-                        <div className="flex items-center gap-1 text-micro text-text-secondary font-normal">
+                        <div className="flex items-center gap-1 text-xs text-text-secondary font-normal">
                           <Wrench size={10} className="text-warning-text" aria-hidden="true" />
                           <span>Out of Order</span>
                         </div>
                       ) : (
-                        <div className="text-micro text-success-text font-bold flex items-center gap-1">
+                        <div className="text-xs text-success-text font-bold flex items-center gap-1">
                           <span>+ Allocate</span>
                         </div>
                       )}
-                      <div className="text-micro text-text-secondary truncate mt-0.5">{seat.branchName || '—'}</div>
+                      <div className="text-xs text-text-secondary truncate mt-0.5">{seat.branchName || '—'}</div>
                     </div>
 
-                    <div className="flex items-center justify-between w-full pt-1.5 border-t border-border text-micro font-mono font-bold">
+                    <div className="flex items-center justify-between w-full pt-1.5 border-t border-border text-xs font-mono font-bold">
                       {([
                         ['M', 'Morning', dots.morning],
                         ['A', 'Afternoon', dots.afternoon],

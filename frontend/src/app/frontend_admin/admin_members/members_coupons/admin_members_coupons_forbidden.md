@@ -1,14 +1,10 @@
-# admin_coupons_main — Forbidden Patterns
+# Members Coupons — Forbidden Patterns
 
-## Allowed dependency boundary
-- This submodule may import its own local files, the parent domain URL config, approved shared UI primitives, and documented host contracts.
-- Sibling submodules must not be imported or runtime-coupled.
-
-## Prohibitions
-- Do not import business code from sibling submodules; duplicate small shared logic locally under the strict WET rule.
-- Do not add or guess API endpoints, DTO fields, permission names, amount units, or pagination envelopes.
-- Do not store server response data as the primary source in a Zustand/UI store.
-- Do not hardcode visible UI text; use the existing `next-intl` namespace and locale keys.
-- Do not bypass the domain URL config or hardcode a new public route.
-- Do not log tokens, credentials, secrets, or unnecessary PII.
-- Do not remove keyboard, focus, reduced-motion, or semantic accessibility behavior.
+- **Extra `url_config` exports:** `config/admin_members_coupons.url_config.ts` must export strictly `ADMIN_MEMBERS_COUPONS_ROUTES` and `ADMIN_MEMBERS_COUPONS_API` only.
+- **Sibling business imports:** Do not import business components, hooks, mocks, state, types, or utilities from sibling submodules.
+- **Raw error leakage:** Never throw untyped errors dropping `errorCode`/`statusCode`/`requestId`; route UI fallbacks through `resolveAdminMembersCouponsErrorMessage()`.
+- **Cross-scope cache leaks:** Never use unconditional `keepPreviousData` or omit `libraryId`/`branchId`/`userId`/`role` from authenticated TanStack Query scopes.
+- **Unescaped export/print HTML:** Never interpolate coupon data into print HTML or Excel XML without full 5-entity `escapeCouponHtml()` + formula-injection neutralization.
+- **Missing Tailwind v3 tokens:** Do not use `text-micro`, `text-purple`, `text-primary` (use `text-primary-text`), `text-section-title`, `text-body`, or `focus-visible:ring-primary`.
+- **Evidence-based claims:** Do not claim live browser/Playwright/backend runtime verification when runtime checks are waived or unexecuted.
+- **Feature preservation:** Do not remove coupon CRUD, flyer modal, print sheets, CSV/Excel export, or existing tests.

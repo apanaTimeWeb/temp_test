@@ -1,8 +1,37 @@
-import { ADMIN_SEAT_MATRIX_URLS } from "@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config";
-import { AdminSeatMatrixSeatListSchema } from "@/app/frontend_admin/admin_seats/seats_matrix/schemas/AdminSeatsMatrixApiSchema";
-import { apiFetch } from "@/app/frontend_admin/lib/api";
-import { parseApiResponseData } from "@/lib/apiSchema";
-import type { z } from "zod";
+// RESPONSIBILITY: Typed API client adapter for admin_seats_matrix backed by central apiFetch and Zod validation.
+
+import { ADMIN_SEATS_MATRIX_API } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
+import { AdminSeatMatrixSeatListSchema } from '@/app/frontend_admin/admin_seats/seats_matrix/schemas/AdminSeatsMatrixApiSchema';
+import { apiFetch } from '@/app/frontend_admin/lib/api';
+import { ApiResponseError, parseApiResponseData } from '@/lib/apiSchema';
+import type { z } from 'zod';
+
+interface ApiEnvelopeMeta {
+  success?: boolean;
+  message?: string;
+  errorCode?: string;
+  statusCode?: number;
+  requestId?: string;
+}
+
+function toApiError(res: unknown, fallbackMessage: string): ApiResponseError {
+  if (res && typeof res === 'object') {
+    const meta = res as ApiEnvelopeMeta;
+    return new ApiResponseError(meta.message || fallbackMessage, {
+      errorCode: meta.errorCode,
+      statusCode: meta.statusCode,
+      requestId: meta.requestId,
+    });
+  }
+  return new ApiResponseError(fallbackMessage);
+}
+
+function assertSuccess<T>(res: T, fallbackMessage: string): T {
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: boolean }).success === false) {
+    throw toApiError(res, fallbackMessage);
+  }
+  return res;
+}
 
 function normalizeSeatMatrixEnvelope(rawPayload: unknown): unknown {
   if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
@@ -51,14 +80,17 @@ export async function fetchAdminSeatMatrixSeatMatrix(branchId?: string) {
   do {
     const params = new URLSearchParams(baseParams);
     params.set('page', String(page));
-    const payload = await apiFetch<unknown>(`${ADMIN_SEAT_MATRIX_URLS.SEAT_MATRIX}?${params.toString()}`);
+    const payload = await apiFetch<unknown>(`${ADMIN_SEATS_MATRIX_API.LIST}?${params.toString()}`);
+    assertSuccess(payload, 'Failed to load seat matrix');
     const parsedPage = parseApiResponseData<z.output<typeof AdminSeatMatrixSeatListSchema>>(
       normalizeSeatMatrixEnvelope(payload),
       AdminSeatMatrixSeatListSchema as z.ZodType<z.output<typeof AdminSeatMatrixSeatListSchema>>,
     );
     combined.push(...parsedPage);
     const metaTotal =
-      payload && typeof payload === 'object' && 'meta' in payload && (payload as { meta?: { totalPages?: number } }).meta?.totalPages;
+      payload && typeof payload === 'object' && 'meta' in payload
+        ? (payload as { meta?: { totalPages?: number } }).meta?.totalPages
+        : undefined;
     totalPages = typeof metaTotal === 'number' && metaTotal > 0 ? metaTotal : 1;
     page += 1;
   } while (page <= totalPages && page <= 20);
@@ -67,9 +99,10 @@ export async function fetchAdminSeatMatrixSeatMatrix(branchId?: string) {
 
 export async function fetchAdminSeatMatrixOptions(branchId?: string): Promise<AdminSeatMatrixOptionsResponse> {
   const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<{ success?: boolean; data?: AdminSeatMatrixOptionsResponse }>(
-    `${ADMIN_SEAT_MATRIX_URLS.OPTIONS}${qs}`,
+  const res = await apiFetch<AdminSeatMatrixOptionsResponse>(
+    `${ADMIN_SEATS_MATRIX_API.OPTIONS}${qs}`,
   );
+  assertSuccess(res, 'Failed to load seat matrix options');
   if (!res?.success || !res.data) {
     return { shifts: [], plans: [], lockers: [] };
   }
@@ -77,15 +110,11 @@ export async function fetchAdminSeatMatrixOptions(branchId?: string): Promise<Ad
 }
 
 export async function updateAdminSeatMatrixStatus(seatId: string, status: string, idempotencyKey: string) {
-  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEAT_STATUS(seatId), {
-    method: 'PATCH',
-    idempotencyKey,
-    body: JSON.stringify({ status }),
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to update seat status');
-  }
-  return res;
+  const res = await apiFetch<{ success?: boolean; message?: string } & ApiEnvelopeMeta>(
+    ADMIN_SEATS_MATRIX_API.SEAT_STATUS(seatId),
+    { method: 'PATCH', idempotencyKey, body: JSON.stringify({ status }) },
+  );
+  return assertSuccess(res, 'Failed to update seat status');
 }
 
 export async function allocateAdminMatrixSeat(
@@ -103,26 +132,19 @@ export async function allocateAdminMatrixSeat(
   },
   idempotencyKey: string,
 ) {
-  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEAT_ALLOCATE(seatId), {
-    method: 'POST',
-    idempotencyKey,
-    body: JSON.stringify(body),
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to allocate seat');
-  }
-  return res;
+  const res = await apiFetch<{ success?: boolean; message?: string } & ApiEnvelopeMeta>(
+    ADMIN_SEATS_MATRIX_API.SEAT_ALLOCATE(seatId),
+    { method: 'POST', idempotencyKey, body: JSON.stringify(body) },
+  );
+  return assertSuccess(res, 'Failed to allocate seat');
 }
 
 export async function vacateAdminMatrixSeat(seatId: string, idempotencyKey: string) {
-  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEAT_VACATE(seatId), {
-    method: 'POST',
-    idempotencyKey,
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to vacate seat');
-  }
-  return res;
+  const res = await apiFetch<{ success?: boolean; message?: string } & ApiEnvelopeMeta>(
+    ADMIN_SEATS_MATRIX_API.SEAT_VACATE(seatId),
+    { method: 'POST', idempotencyKey },
+  );
+  return assertSuccess(res, 'Failed to vacate seat');
 }
 
 export async function updateAdminMatrixSeatShift(
@@ -130,15 +152,11 @@ export async function updateAdminMatrixSeatShift(
   body: { shiftId?: string; shiftName: string },
   idempotencyKey: string,
 ) {
-  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEAT_SHIFT(seatId), {
-    method: 'PATCH',
-    idempotencyKey,
-    body: JSON.stringify(body),
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to update seat shift');
-  }
-  return res;
+  const res = await apiFetch<{ success?: boolean; message?: string } & ApiEnvelopeMeta>(
+    ADMIN_SEATS_MATRIX_API.SEAT_SHIFT(seatId),
+    { method: 'PATCH', idempotencyKey, body: JSON.stringify(body) },
+  );
+  return assertSuccess(res, 'Failed to update seat shift');
 }
 
 export async function createAdminMatrixSeat(
@@ -148,16 +166,11 @@ export async function createAdminMatrixSeat(
     zoneLabel?: string;
     status?: 'FREE' | 'MAINTENANCE' | 'BROKEN';
   },
-  idempotencyKey: string
+  idempotencyKey: string,
 ) {
-  const res = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_SEAT_MATRIX_URLS.SEATS, {
-    method: 'POST',
-    idempotencyKey,
-    body: JSON.stringify(body),
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to create seat');
-  }
-  return res;
+  const res = await apiFetch<{ success?: boolean; message?: string } & ApiEnvelopeMeta>(
+    ADMIN_SEATS_MATRIX_API.SEATS,
+    { method: 'POST', idempotencyKey, body: JSON.stringify(body) },
+  );
+  return assertSuccess(res, 'Failed to create seat');
 }
-

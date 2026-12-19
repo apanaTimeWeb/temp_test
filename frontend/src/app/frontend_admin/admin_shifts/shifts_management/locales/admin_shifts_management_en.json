@@ -354,6 +354,12 @@
     "paginationRowsPerPage": "Rows per page:",
     "paginationPrevious": "Previous",
     "paginationNext": "Next",
-    "paginationPage": "Page"
+    "paginationPage": "Page",
+    "notFoundTitle": "Shift management page not found",
+    "notFoundDescription": "The requested shift management view does not exist or has moved.",
+    "notFoundBackToShifts": "Back to Shift Management",
+    "errorNetwork": "Network error. Please check your connection and try again.",
+    "errorTimeout": "Request timed out. Please try again.",
+    "errorGeneric": "Unable to complete this shift request. Please try again."
   }
 }

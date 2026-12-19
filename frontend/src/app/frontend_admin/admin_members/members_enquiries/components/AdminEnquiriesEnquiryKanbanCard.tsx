@@ -13,11 +13,11 @@ export default function AdminEnquiriesEnquiryKanbanCard({ enq, colClass, onClick
     <button
       type="button"
       data-testid="admin_enquiries-AdminEnquiriesEnquiryKanbanCard-control-001"
-      className={`w-full text-left rounded-lg border border-border bg-card p-3 shadow-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${colClass}`}
+      className={`w-full text-left rounded-lg border border-border bg-card p-3 shadow-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${colClass}`}
       onClick={onClick}
     >
       <div className="flex min-w-0 items-start gap-2">
-        <p className="truncate text-body font-semibold text-text-primary">{enq.name}</p>
+        <p className="truncate text-sm font-semibold text-text-primary">{enq.name}</p>
         <p className="mt-1 text-caption text-text-secondary"><Phone size={18} strokeWidth={2}/>{maskPhone(enq.phone)}</p>
       </div>
       <div data-testid="admin_enquiries-AdminEnquiriesEnquiryKanbanCard-state-002" className="mt-3 flex flex-wrap gap-1">

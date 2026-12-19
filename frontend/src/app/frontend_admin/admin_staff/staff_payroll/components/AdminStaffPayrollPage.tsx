@@ -26,7 +26,7 @@ export function AdminStaffPayrollPage() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
-              <DollarSign className="h-3.5 w-3.5 text-primary" />
+              <DollarSign className="h-3.5 w-3.5 text-primary-text" />
               {t('BADGE_COMPENSATION')}
             </span>
           </div>

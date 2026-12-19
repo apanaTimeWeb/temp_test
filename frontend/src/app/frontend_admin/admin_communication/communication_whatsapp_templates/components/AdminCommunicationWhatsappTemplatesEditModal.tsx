@@ -59,7 +59,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
           <button
             type="button"
             onClick={() => setShowEditModal(false)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             aria-label="Close"
           >
             <X size={16} />
@@ -77,7 +77,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
               id="wa-template-title"
               maxLength={100}
               type="text"
-              className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               placeholder="e.g. Fee Due Notice, Seat Expiry Warning"
               value={formTitle}
               onChange={(e) => setFormTitle(e.target.value)}
@@ -92,7 +92,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                 id="wa-template-category"
                 maxLength={100}
                 type="text"
-                className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 placeholder="e.g. Finance, Announcements"
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
@@ -106,7 +106,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                 id="wa-template-trigger"
                 maxLength={100}
                 type="text"
-                className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 placeholder="e.g. 3 days before expiry"
                 value={formTrigger}
                 onChange={(e) => setFormTrigger(e.target.value)}
@@ -121,7 +121,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
               id="wa-template-dispatch-mode"
               value={formDispatchMode}
               onChange={(e) => setFormDispatchMode(e.target.value as 'auto_api_single' | 'manual_free_web')}
-              className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 py-2 text-xs text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <option value="manual_free_web">WhatsApp Web (Free)</option>
               <option value="auto_api_single">Server API (1x Auto)</option>
@@ -138,9 +138,9 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             </div>
             <textarea
               id="wa-template-body"
-              maxLength={1000}
+              maxLength={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS}
               rows={6}
-              className="w-full rounded-xl border border-border-input bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-sans leading-relaxed resize-none"
+              className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-sans leading-relaxed resize-none"
               placeholder="Write your template message. Use tokens like {name}, {seat}, {duedate}..."
               value={formBody}
               onChange={(e) => setFormBody(e.target.value)}
@@ -156,7 +156,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                   key={token}
                   type="button"
                   onClick={() => setFormBody((prev) => `${prev} ${token}`)}
-                  className="min-h-9 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-mono text-info-text hover:bg-info-bg hover:border-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                  className="min-h-9 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-mono text-info-text hover:bg-info-bg hover:border-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
                   title={`Insert ${token}`}
                 >
                   {token}
@@ -170,7 +170,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             type="button"
             disabled={isSaving}
             onClick={() => setShowEditModal(false)}
-            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
           >
             Cancel
           </button>
@@ -178,7 +178,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             type="button"
             disabled={isSaving}
             onClick={onSaveTemplate}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <CheckCircle2 size={13} />
             <span>{editingTemplate ? 'Save Changes' : 'Create Template'}</span>

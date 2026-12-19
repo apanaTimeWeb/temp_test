@@ -25,15 +25,15 @@ export function AdminMembersPlansPreviewCard({
   return (
     <div className="rounded-xl border border-border-focus bg-primary-subtle p-4">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-micro font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+        <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
           <Layers size={13} aria-hidden="true" /> {t('PREVIEW_LIVE_CATALOG')}
         </span>
-        <span className="text-micro text-text-secondary">{t('PREVIEW_INTERFACE')}</span>
+        <span className="text-xs text-text-secondary">{t('PREVIEW_INTERFACE')}</span>
       </div>
       <div className="rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-start justify-between gap-2">
           <h4 className="text-sm font-bold text-text-primary">{name || t('PREVIEW_DEFAULT_NAME')}</h4>
-          <span className="rounded-full px-2 py-0.5 text-micro font-semibold border border-success bg-success-bg text-success-text">
+          <span className="rounded-full px-2 py-0.5 text-xs font-semibold border border-success bg-success-bg text-success-text">
             {t('STATUS_ACTIVE')}
           </span>
         </div>
@@ -44,20 +44,20 @@ export function AdminMembersPlansPreviewCard({
           <span className="text-xs text-text-secondary">{t('PREVIEW_DAYS_SUFFIX', { days: durationDays || '30' })}</span>
         </div>
         <div className="mt-2 flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-micro font-medium text-text-secondary">
-            <Building2 size={11} className="text-primary" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-medium text-text-secondary">
+            <Building2 size={11} className="text-primary-text" aria-hidden="true" />
             {branchApplicability}
           </span>
         </div>
         {parsedFeatures.length > 0 && (
           <div className="mt-3 border-t border-border pt-2 flex flex-wrap gap-1.5">
             {parsedFeatures.slice(0, 3).map((f) => (
-              <span key={f} className="inline-flex items-center gap-1 text-micro text-text-secondary bg-surface-highlight px-2 py-0.5 rounded">
+              <span key={f} className="inline-flex items-center gap-1 text-xs text-text-secondary bg-surface-highlight px-2 py-0.5 rounded">
                 <CheckCircle size={10} className="text-success-text" aria-hidden="true" /> {f}
               </span>
             ))}
             {parsedFeatures.length > 3 && (
-              <span className="text-micro text-text-secondary self-center">{t('PREVIEW_MORE_FEATURES', { count: parsedFeatures.length - 3 })}</span>
+              <span className="text-xs text-text-secondary self-center">{t('PREVIEW_MORE_FEATURES', { count: parsedFeatures.length - 3 })}</span>
             )}
           </div>
         )}

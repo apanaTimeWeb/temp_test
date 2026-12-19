@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Manage live notice creation, editing, broadcast dispatch, and deletion mutations with !res.success guards.
+// RESPONSIBILITY: Manage live notice creation, editing, broadcast dispatch, and deletion mutations with !res.success & pending guards.
 // DATA FLOW: AdminCommunicationNoticesPage -> useAdminCommunicationNoticesMutations -> API -> backend controller.
 import {
   broadcastAdminCommunicationNotice,
@@ -20,50 +20,29 @@ export function useAdminCommunicationNoticesMutations() {
     if (!keysRef.current[intent]) keysRef.current[intent] = createIdempotencyKey();
     return keysRef.current[intent];
   }, []);
-
   const clearKey = useCallback((intent: string) => {
     delete keysRef.current[intent];
   }, []);
+  const invalidateAll = () => queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
 
   const createMutation = useMutation({
-    mutationFn: async (body: {
-      branchId: string;
-      title: string;
-      message: string;
-      validTill: string;
-      priority?: NoticePriority;
-      channels?: string[];
-    }) => {
+    mutationFn: async (body: { branchId: string; title: string; message: string; validTill: string; priority?: NoticePriority; channels?: string[] }) => {
       const intent = `create:${body.branchId}:${body.title}`;
       const res = await createAdminCommunicationNotice(body, getKey(intent));
       clearKey(intent);
       return res;
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
-    },
+    onSuccess: invalidateAll,
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (vars: {
-      id: string;
-      body: {
-        branchId?: string;
-        title?: string;
-        message?: string;
-        validTill?: string;
-        priority?: NoticePriority;
-        channels?: string[];
-      };
-    }) => {
+    mutationFn: async (vars: { id: string; body: { branchId?: string; title?: string; message?: string; validTill?: string; priority?: NoticePriority; channels?: string[] } }) => {
       const intent = `update:${vars.id}:${vars.body.title ?? ''}`;
       const res = await updateAdminCommunicationNotice(vars.id, vars.body, getKey(intent));
       clearKey(intent);
       return res;
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
-    },
+    onSuccess: invalidateAll,
   });
 
   const broadcastMutation = useMutation({
@@ -73,9 +52,7 @@ export function useAdminCommunicationNoticesMutations() {
       clearKey(intent);
       return res;
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
-    },
+    onSuccess: invalidateAll,
   });
 
   const deleteMutation = useMutation({
@@ -85,20 +62,21 @@ export function useAdminCommunicationNoticesMutations() {
       clearKey(intent);
       return res;
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
-    },
+    onSuccess: invalidateAll,
   });
 
+  const isMutating =
+    createMutation.isPending || updateMutation.isPending || broadcastMutation.isPending || deleteMutation.isPending;
+
   return {
-    isMutating:
-      createMutation.isPending ||
-      updateMutation.isPending ||
-      broadcastMutation.isPending ||
-      deleteMutation.isPending,
-    createNotice: createMutation.mutateAsync,
-    updateNotice: updateMutation.mutateAsync,
-    broadcastNotice: broadcastMutation.mutateAsync,
-    deleteNotice: deleteMutation.mutateAsync,
+    isMutating,
+    createNotice: (body: Parameters<typeof createMutation.mutateAsync>[0]) =>
+      createMutation.isPending ? Promise.resolve(undefined) : createMutation.mutateAsync(body),
+    updateNotice: (vars: Parameters<typeof updateMutation.mutateAsync>[0]) =>
+      updateMutation.isPending ? Promise.resolve(undefined) : updateMutation.mutateAsync(vars),
+    broadcastNotice: (id: string) =>
+      broadcastMutation.isPending ? Promise.resolve(undefined) : broadcastMutation.mutateAsync(id),
+    deleteNotice: (id: string) =>
+      deleteMutation.isPending ? Promise.resolve(undefined) : deleteMutation.mutateAsync(id),
   };
 }

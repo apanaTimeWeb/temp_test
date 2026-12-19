@@ -1,6 +1,6 @@
-import { AdminStaffAttendancePage } from '@/app/frontend_admin/admin_staff/staff_attendance/components/AdminStaffAttendancePage';
+import AdminStaffAttendanceMain from '@/app/frontend_admin/admin_staff/staff_attendance/components/AdminStaffAttendanceMain';
 
 /** Canonical Server Component route entry delegating to client attendance workspace. */
 export default function AdminStaffAttendanceRoute() {
-  return <AdminStaffAttendancePage />;
+  return <AdminStaffAttendanceMain />;
 }

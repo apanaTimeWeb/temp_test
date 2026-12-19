@@ -1,4 +1,4 @@
-import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants';
 import type { AdminMembersRenewalUnit } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
 import { z } from 'zod';
 

@@ -1,6 +1,6 @@
 // Ambient host contracts for standalone compilation of admin_navigation/navigation_shell.
 // Signatures MUST stay 1:1 with real host src/lib/* exports to avoid shadowing in monorepo builds.
-declare module '@/lib/api' {
+declare module '@/lib/apiSchema' {
   export interface ApiSuccess<T> {
     success: true;
     message: string;
@@ -17,8 +17,15 @@ declare module '@/lib/api' {
     requestId: string;
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
+}
+
+declare module '@/lib/api' {
+  export interface ApiFetchOptions extends RequestInit {
+    idempotencyKey?: string;
+    locale?: string;
+  }
   export function createIdempotencyKey(): string;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit & { idempotencyKey?: string; locale?: string }): Promise<ApiResponse<T>>;
+  export function apiFetch<T = unknown>(endpoint: string | URL | Request, options?: ApiFetchOptions): Promise<T>;
 }
 
 declare module '@/lib/browserStorage' {

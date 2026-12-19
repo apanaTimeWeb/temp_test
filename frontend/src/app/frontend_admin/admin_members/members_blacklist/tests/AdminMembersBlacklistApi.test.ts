@@ -1,5 +1,5 @@
 import { fetchAdminBlacklist, nonBlankAdminBlacklistDisplayValue } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
-import { ADMIN_BLACKLIST_API_LIST } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
+import { ADMIN_MEMBERS_BLACKLIST_API } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
 import { apiFetch } from '@/lib/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,8 +19,8 @@ describe('fetchAdminBlacklist API contract boundary', () => {
       data: [{ id: 'bl-1', studentName: 'Rohan', phone: '9876543210', reason: 'Noise', blacklistedBy: 'Admin', status: 'BLACKLISTED' }],
     });
     const records = await fetchAdminBlacklist();
-    expect(ADMIN_BLACKLIST_API_LIST).toBe('/api/v1/admin/members/blacklist');
-    expect(apiFetch).toHaveBeenCalledWith(ADMIN_BLACKLIST_API_LIST);
+    expect(ADMIN_MEMBERS_BLACKLIST_API.LIST).toBe('/api/v1/admin/members/blacklist');
+    expect(apiFetch).toHaveBeenCalledWith(ADMIN_MEMBERS_BLACKLIST_API.LIST);
     expect(records).toHaveLength(1);
     expect(records[0]?.name).toBe('Rohan');
   });
@@ -51,7 +51,7 @@ describe('fetchAdminBlacklist API contract boundary', () => {
       }],
     });
     const records = await fetchAdminBlacklist('branch-1', { limit: 100 });
-    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_BLACKLIST_API_LIST}?limit=100&branchId=branch-1`);
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_BLACKLIST_API.LIST}?limit=100&branchId=branch-1`);
     expect(records[0]).toMatchObject({
       status: 'Pardoned',
       branch: 'North Wing',

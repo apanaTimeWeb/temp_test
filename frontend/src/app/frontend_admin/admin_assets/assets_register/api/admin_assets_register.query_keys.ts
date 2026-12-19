@@ -1,4 +1,5 @@
 export interface QueryTenantScope {
+  role?: string | null;
   libraryId?: string | null;
   branchId?: string | null;
   userId?: string | null;
@@ -10,9 +11,23 @@ export interface AdminAssetsRegisterListFilters {
   search?: string;
 }
 
+export function buildAssetsRegisterScopeKey(scope: QueryTenantScope): string {
+  return [scope.role ?? 'admin', scope.libraryId ?? '', scope.branchId ?? '', scope.userId ?? ''].join('|');
+}
+
 export const adminAssetsRegisterQueryKeys = {
   all: (scope: QueryTenantScope) =>
-    ['admin', 'assets', 'register', { libraryId: scope.libraryId ?? null, branchId: scope.branchId ?? null }] as const,
+    [
+      'admin',
+      'assets',
+      'register',
+      {
+        role: scope.role ?? 'admin',
+        libraryId: scope.libraryId ?? null,
+        branchId: scope.branchId ?? null,
+        userId: scope.userId ?? null,
+      },
+    ] as const,
   list: (scope: QueryTenantScope, filters?: AdminAssetsRegisterListFilters) =>
     [
       ...adminAssetsRegisterQueryKeys.all(scope),

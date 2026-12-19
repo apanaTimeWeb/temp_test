@@ -67,7 +67,7 @@ export default function AdminMembersBlacklistMain() {
         const isNetwork = data.banScope === 'NETWORK_WIDE' || !data.banScope;
         return (
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-micro font-bold border ${
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
               isNetwork ? 'bg-danger-bg text-danger-text border-danger' : 'bg-warning-bg text-warning-text border-warning'
             }`}
           >
@@ -105,11 +105,11 @@ export default function AdminMembersBlacklistMain() {
       sortable: true,
       cellRenderer: ({ value }: DataGridCellParams<AdminBlacklistRecord>) =>
         value === 'Pardoned' ? (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success-text border border-success">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
             Pardoned
           </span>
         ) : (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-micro font-semibold bg-danger-bg text-danger-text border border-danger">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
             {t('STATUS_BLACKLISTED')}
           </span>
         ),

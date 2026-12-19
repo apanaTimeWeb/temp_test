@@ -11,7 +11,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveAdminSettingsSupportErrorMessage } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
 import { displayValue } from '@/lib/display_value';
 import { useTranslations } from 'next-intl';
 
@@ -61,8 +61,8 @@ export function AdminSettingsSupportTicketDetailDialog({
 
         {isDetailError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
-            <span>{detailError instanceof ApiResponseError ? detailError.message : t('TICKET_DETAIL_ERROR')}</span>
-            <button type="button" onClick={onRetry} className="rounded-lg border border-danger bg-card px-2.5 py-1 font-semibold">
+            <span>{resolveAdminSettingsSupportErrorMessage(detailError, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('TICKET_DETAIL_ERROR') })}</span>
+            <button type="button" onClick={onRetry} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 font-semibold">
               {t('RETRY')}
             </button>
           </div>

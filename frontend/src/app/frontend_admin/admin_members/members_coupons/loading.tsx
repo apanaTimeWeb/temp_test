@@ -1,17 +1,41 @@
 'use client';
 
-import { AdminPageLoader } from '@/app/frontend_admin/components/AdminLoader';
+import {
+  ADMIN_MEMBERS_COUPONS_SKELETON_KPIS,
+  ADMIN_MEMBERS_COUPONS_SKELETON_ROWS,
+} from '@/app/frontend_admin/admin_members/members_coupons/constants/admin_members_coupons.constants';
 import { useTranslations } from 'next-intl';
 
 export default function AdminMembersLoading() {
   const t = useTranslations('ADMIN_COUPONS');
   return (
-    <AdminPageLoader
-      size="md"
-      icon="ticket"
-      variant="contra"
-      label={t('ROUTE_LOADING.ARIA_LABEL')}
-      screenReaderText={t('ROUTE_LOADING.SCREEN_READER_TEXT')}
-    />
+    <div
+      className="w-full space-y-6 motion-safe:animate-pulse"
+      role="status"
+      aria-busy="true"
+      aria-label={t('ROUTE_LOADING.ARIA_LABEL')}
+    >
+      <div className="space-y-2">
+        <div className="h-7 w-56 rounded-lg bg-skeleton-base" />
+        <div className="h-4 w-80 max-w-full rounded bg-skeleton-base" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {ADMIN_MEMBERS_COUPONS_SKELETON_KPIS.map((slot) => (
+          <div key={slot} className="h-28 rounded-2xl border border-border bg-card p-5 space-y-3">
+            <div className="h-4 w-24 rounded bg-skeleton-base" />
+            <div className="h-8 w-20 rounded bg-skeleton-base" />
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <div className="h-10 w-full rounded-xl bg-skeleton-base" />
+        {ADMIN_MEMBERS_COUPONS_SKELETON_ROWS.map((slot) => (
+          <div key={slot} className="h-12 w-full rounded-lg bg-skeleton-base" />
+        ))}
+      </div>
+      <span className="sr-only">{t('ROUTE_LOADING.SCREEN_READER_TEXT')}</span>
+    </div>
   );
 }

@@ -1,15 +1,13 @@
 # admin_shifts_gap — Forbidden Patterns
 
 ## Allowed dependency boundary
-- This submodule may import its own local files, the parent domain URL config, approved shared UI primitives, and documented host contracts.
-- Sibling submodules must not be imported or runtime-coupled.
+- This submodule may import only its own local files, approved zero-business host infrastructure, and documented host contracts.
+- Sibling submodules (including `shifts_management`, `seats_*`, and `lockers_*`) must not be imported or runtime-coupled.
 
 ## Prohibitions
-- Do not reintroduce unstyled legacy presentation hooks `ss-*`. Use semantic Tailwind utility classes and the global token contract; the feature-style checker rejects those hooks.
-- Do not import business code from sibling submodules; duplicate small shared logic locally under the strict WET rule.
-- Do not add or guess API endpoints, DTO fields, permission names, amount units, or pagination envelopes.
-- Do not store server response data as the primary source in a Zustand/UI store.
-- Do not hardcode visible UI text; use the existing `next-intl` namespace and locale keys.
-- Do not bypass the domain URL config or hardcode a new public route.
-- Do not log tokens, credentials, secrets, or unnecessary PII.
-- Do not remove keyboard, focus, reduced-motion, or semantic accessibility behavior.
+- Do not export anything other than `ADMIN_SHIFTS_GAP_ROUTES` and `ADMIN_SHIFTS_GAP_API` from `config/admin_shifts_gap.url_config.ts`.
+- Do not reintroduce nonexistent CSS classes (`admin-dynamic-width-*`, `text-micro`, `text-primary`, `text-section-title`, `text-body`, `focus-visible:ring-primary`).
+- Do not bypass `resolveAdminShiftsGapErrorMessage()` or expose raw `err.message`, SQL/Prisma errors, or stack traces.
+- Do not replace scope-gated `placeholderData` with unconditional `keepPreviousData`.
+- Do not use wildcard ambient stubs in `contracts/host-stubs.d.ts`.
+- Do not add write/mutation endpoints to this read-only analytics submodule without backend ownership approval.

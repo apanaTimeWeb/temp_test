@@ -168,7 +168,7 @@ export function AdminFinanceAutoSuspendKioskModal({
                 <div className="flex justify-between"><span className="text-text-secondary">Branch:</span><span className="text-text-primary">{scannedStudent.branch}</span></div>
               </div>
 
-              <p className="text-micro text-danger-text font-medium italic">
+              <p className="text-xs text-danger-text font-medium italic">
                 * Turnstile gate buzzer sounding. Please visit front desk to clear dues and restore access.
               </p>
             </div>

@@ -49,7 +49,7 @@ export function AdminCommunicationNoticesMobileCards({
                 type="button"
                 onClick={() => onEdit(notice)}
                 aria-label={t('NOTICE_ROW_EDIT_ARIA', { title: notice.title })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 <Edit2 size={16} aria-hidden="true" />
               </button>
@@ -57,7 +57,7 @@ export function AdminCommunicationNoticesMobileCards({
                 type="button"
                 onClick={() => onBroadcast(notice)}
                 aria-label={t('NOTICE_ROW_BROADCAST_ARIA', { title: notice.title })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 <Send size={16} aria-hidden="true" />
               </button>

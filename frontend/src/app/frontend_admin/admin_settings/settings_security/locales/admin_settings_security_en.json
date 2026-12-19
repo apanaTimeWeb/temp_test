@@ -141,6 +141,20 @@
     "ROUTE_ERROR_TITLE": "Security page could not be displayed",
     "ROUTE_ERROR_DESCRIPTION": "An unexpected error interrupted this page. Try again.",
     "ROUTE_TRY_AGAIN": "Try again",
-    "ROUTE_LOADING": "Loading security page"
+    "ROUTE_LOADING": "Loading security page",
+    "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
+    "ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TOAST_REVOKE_SESSION_ERROR": "Failed to revoke session. Please retry.",
+    "TOAST_TERMINATE_SESSIONS_ERROR": "Failed to terminate other sessions. Please retry.",
+    "TOAST_POLICY_UPDATE_ERROR": "Failed to update security policy. Please retry.",
+    "TOAST_USER_STATUS_ERROR": "Failed to update account lock status. Please retry.",
+    "TOAST_REVOKE_DEVICE_ERROR": "Failed to revoke device session. Please retry.",
+    "ERROR_LOAD_SESSIONS": "Failed to load active sessions.",
+    "ERROR_LOAD_DEVICE_SESSIONS": "Failed to load device sessions.",
+    "ERROR_LOAD_POLICY": "Failed to load security policy.",
+    "ERROR_LOAD_AUDIT_TRAIL": "Failed to load anti-fraud audit trail.",
+    "ERROR_LOAD_USERS": "Failed to load staff accounts.",
+    "ERROR_LOAD_EVENTS": "Failed to load security events.",
+    "ERROR_LOAD_FAILED_LOGINS": "Failed to load failed login attempts."
   }
 }

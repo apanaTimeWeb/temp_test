@@ -18,9 +18,10 @@ export {
   getTimeHorizonLabel,
 };
 
-function escapeCsvCell(value: unknown): string {
+export function escapeSecurityDepositCsvCell(value: unknown): string {
   const s = String(value ?? '');
-  const safe = /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `'${s}` : s;
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const safe = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `'${s}` : s;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
@@ -64,10 +65,10 @@ export function filterAndSortSecurityDeposits(
 
 export function exportSecurityDepositsCsv(rows: AdminFinanceSecurityDeposit[]): void {
   const headers = ['Student Name', 'Smart ID', 'Seat', 'Branch', 'Currency', 'Deposit Amount', 'Status', 'Collected By', 'Collected Date', 'Deduction Amount', 'Deduction Reason', 'Refunded Date', 'Phone']
-    .map(escapeCsvCell)
+    .map(escapeSecurityDepositCsvCell)
     .join(',');
   const body = rows
-    .map((d) => [d.studentName, d.smartId, d.seat || 'N/A', d.branch || '', d.currency || 'INR', d.depositAmount, d.status, d.collectedBy, d.collectedDate, d.deductionAmount || 0, d.deductionReason || '', d.refundedDate || '', d.phone || ''].map(escapeCsvCell).join(','))
+    .map((d) => [d.studentName, d.smartId, d.seat || 'N/A', d.branch || '', d.currency || 'INR', d.depositAmount, d.status, d.collectedBy, d.collectedDate, d.deductionAmount || 0, d.deductionReason || '', d.refundedDate || '', d.phone || ''].map(escapeSecurityDepositCsvCell).join(','))
     .join('\r\n');
   const blob = new Blob([`\uFEFF${headers}\r\n${body}`], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);

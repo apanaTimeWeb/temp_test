@@ -3,8 +3,13 @@ import { ADMIN_COUPONS_STATUS_VALUES, ADMIN_COUPONS_UNKNOWN_STATUS } from '@/app
 import type { AdminCouponsCoupon,AdminCouponsStatus } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { AdminCouponsApiRecordSchema,AdminCouponsApiResponseSchema } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { apiFetch } from '@/lib/api';
-import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 import type { z } from 'zod';
+
+function toApiError(res: { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string }, fallback: string): ApiResponseError {
+  const msg = typeof res.message === 'string' && res.message.trim().length > 0 ? res.message : fallback;
+  return new ApiResponseError(msg, { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+}
 
 export class AdminCouponsApiContractMissingError extends Error {
   constructor() {
@@ -67,8 +72,7 @@ export async function fetchAdminCoupons(options?: { limit?: number; branchApplic
   const requestUrl = query.length > 0 ? `${endpoint}?${query}` : endpoint;
   const raw = await apiFetch<unknown>(requestUrl);
   if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
-    const msg = (raw as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : 'Failed to load coupons.');
+    throw toApiError(raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to load coupons.');
   }
   const payload = parseApiResponseData(normalizeArrayEnvelope(raw), AdminCouponsApiResponseSchema);
   return mapAdminCouponsApiRecords(payload);
@@ -94,9 +98,11 @@ export async function createAdminCoupon(
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to create coupon');
+    throw toApiError(!res.success ? res : {}, 'Failed to create coupon');
   }
-  return mapAdminCouponsApiRecords([res.data])[0];
+  const mapped = mapAdminCouponsApiRecords([res.data])[0];
+  if (!mapped) throw toApiError({}, 'Failed to create coupon');
+  return mapped;
 }
 
 export async function updateAdminCoupon(
@@ -112,20 +118,22 @@ export async function updateAdminCoupon(
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to update coupon');
+    throw toApiError(!res.success ? res : {}, 'Failed to update coupon');
   }
-  return mapAdminCouponsApiRecords([res.data])[0];
+  const mapped = mapAdminCouponsApiRecords([res.data])[0];
+  if (!mapped) throw toApiError({}, 'Failed to update coupon');
+  return mapped;
 }
 
 export async function deleteAdminCoupon(id: string, idempotencyKey: string): Promise<void> {
   const detailFn = ADMIN_MEMBERS_COUPONS_API.DETAIL;
   if (!detailFn) throw new AdminCouponsApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; message?: string }>(detailFn(id), {
+  const res = await apiFetch<{ success?: boolean; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(detailFn(id), {
     method: 'DELETE',
     idempotencyKey,
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to delete coupon');
+    throw toApiError(res, 'Failed to delete coupon');
   }
 }
 

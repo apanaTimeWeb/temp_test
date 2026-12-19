@@ -95,7 +95,9 @@
       "REJECT_FAILED": "Failed to reject expense.",
       "REJECTION_REASON_PLACEHOLDER": "e.g. Quotation too high / Item already covered under AMC / Unapproved personal item",
       "DELETE_SUCCESS": "Expense deleted successfully.",
-      "DELETE_FAILED": "Failed to delete expense."
+      "DELETE_FAILED": "Failed to delete expense.",
+      "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+      "ERROR_TIMEOUT": "Request timed out. Please try again."
     },
     "SEAT_GAP": {
       "LIVE_UNAVAILABLE": "Unable to load live seat-gap data right now. Please retry.",
@@ -142,7 +144,9 @@
       "RANGE_TO": "to",
       "SCOPE_PREFIX": "Scope:",
       "GAP_SEATS_COUNT": "({count} gap seats)",
-      "DATE_ORDER_ERROR": "Start date must not be after end date."
+      "DATE_ORDER_ERROR": "Start date must not be after end date.",
+      "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+      "ERROR_TIMEOUT": "Request timed out. Please try again."
     },
     "ASSETS": {
       "LIVE_UNAVAILABLE": "Live asset records are not connected. Sample rows are hidden outside explicit development demo mode; asset changes are disabled.",
@@ -274,7 +278,9 @@
       "TREND_QUARTERLY": "Quarterly Breakdown",
       "TREND_YEARLY": "Annual Aggregate",
       "TREND_CUSTOM": "Custom Range Trend",
-      "DATE_ORDER_ERROR": "Start date must not be after end date."
+      "DATE_ORDER_ERROR": "Start date must not be after end date.",
+      "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+      "ERROR_TIMEOUT": "Request timed out. Please try again."
     },
     "COMMON": {
       "DEMO_NOTICE": "Demo preview only. Changes remain local and are not persisted to a backend.",
@@ -790,7 +796,17 @@
     "WHATSAPP_TEST_SEND_WA": "Open WhatsApp Test",
     "WHATSAPP_PREV_PAGE": "Previous",
     "WHATSAPP_NEXT_PAGE": "Next",
-    "WHATSAPP_PAGE_INFO": "Page {page} of {totalPages}"
+    "WHATSAPP_PAGE_INFO": "Page {page} of {totalPages}",
+    "NOTICE_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "NOTICE_ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "COMPLAINT_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "COMPLAINT_ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "NOTIFICATION_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "NOTIFICATION_ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "WHATSAPP_TEMPLATE_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "WHATSAPP_TEMPLATE_ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "WHATSAPP_LOG_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "WHATSAPP_LOG_ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "ADMIN_DASHBOARD": {
     "PAGE_TITLE": "Dashboard",
@@ -968,7 +984,29 @@
     "LEADERBOARD_SEATS_UNIT": "seats",
     "SYNC_FAILED_TOAST": "Failed to sync dashboard overview",
     "LOW_SEAT_OCCUPANCY": "Low seat occupancy",
-    "REALIZED_MONTH_SUB": "Realized this month (Network)"
+    "REALIZED_MONTH_SUB": "Realized this month (Network)",
+    "OPEN_COMPLAINTS_BOTTLENECK": "{count} open complaint(s)",
+    "SORT_HEADER_ASC_ARIA": "{label}, sort ascending",
+    "SORT_HEADER_DESC_ARIA": "{label}, sort descending",
+    "CUSTOM_DATE_INVALID_RANGE": "Start date must be on or before end date.",
+    "PULSE_UPDATED_SYNCING": "Status: Syncing...",
+    "PULSE_UPDATED_ERROR": "Status: Sync failed",
+    "LEADERBOARD_EMPTY_TITLE": "No branch metrics found",
+    "LEADERBOARD_EMPTY_DESC": "No branches returned performance data for the selected branch and time horizon.",
+    "LEADERBOARD_LOAD_ERROR": "Failed to load branch leaderboard.",
+    "NOT_FOUND_TITLE": "Dashboard view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested dashboard overview page does not exist or has moved.",
+    "NOT_FOUND_BACK_TO_DASHBOARD": "Back to Dashboard",
+    "SECTION_ERROR_TITLE": "This section could not be displayed",
+    "SECTION_ERROR_DESCRIPTION": "Other dashboard sections remain available. Try reloading this section.",
+    "SECTION_ERROR_RETRY": "Retry section",
+    "ERRORS_NETWORK": "Connection failed. Please check your internet connection.",
+    "ERRORS_TIMEOUT": "Request timed out. Please try again.",
+    "ERRORS_UNEXPECTED": "An unexpected error occurred. Please try again.",
+    "LOADING_OVERVIEW_LABEL": "Loading dashboard KPIs",
+    "LOADING_PULSE_LABEL": "Loading network operations pulse",
+    "LOADING_LEADERBOARD_LABEL": "Loading branch leaderboard",
+    "OCCUPANCY_PROGRESS_ARIA": "{name} seat occupancy: {percent}%"
   },
   "ADMIN_SHELL": {
     "OPEN_MENU": "Open menu",
@@ -1173,7 +1211,23 @@
     "WEEK_3": "W3",
     "WEEK_4": "W4",
     "LOAD_FAILED": "Failed to load dashboard reports. Please try again.",
-    "RETRY_BUTTON": "Retry"
+    "RETRY_BUTTON": "Retry",
+    "KPI_TOTAL_REVENUE_LAST_THREE_MONTHS": "Total revenue (3 months)",
+    "KPI_TOTAL_REVENUE_THIS_YEAR": "Total revenue this year",
+    "SORT_HEADER_ASC_ARIA": "Sort by {label} ascending",
+    "SORT_HEADER_DESC_ARIA": "Sort by {label} descending",
+    "PAGINATION_PREV_ARIA": "Previous page",
+    "PAGINATION_NEXT_ARIA": "Next page",
+    "OCCUPANCY_PROGRESS_ARIA": "{name} occupancy: {percent}%",
+    "SECTION_ERROR_TITLE": "This section could not be displayed.",
+    "SECTION_ERROR_DESCRIPTION": "Other report sections remain available. You can retry this section.",
+    "SECTION_ERROR_RETRY": "Retry section",
+    "NOT_FOUND_TITLE": "Report view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested dashboard report view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_REPORTS": "Back to reports",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The report request timed out. Please try again.",
+    "ERRORS_UNEXPECTED": "An unexpected error occurred while loading reports."
   },
   "ADMIN_FINANCE_COLLECT_FEE": {
     "BANNER_DEMO": "Demo preview only. Fee calculations use sample students; collection is disabled because no verified payment mutation API is supplied. No payment or receipt can be created here.",
@@ -1398,7 +1452,10 @@
     "KPI_CONVERSIONS": "{range} conversions",
     "KPI_EARNED_DESC": "Earned by advocates",
     "KPI_ADVOCATES": "Advocates",
-    "KPI_PROMOTERS": "Enrolled promoters"
+    "KPI_PROMOTERS": "Enrolled promoters",
+    "LOADING_REFERRALS": "Loading referral rewards ledger...",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "ADMIN_FINANCE_LATE_FEES": {
     "LIVE_UNAVAILABLE": "Live late-fee policy and overdue records are not connected. Sample data is hidden; policy changes are disabled.",
@@ -1530,7 +1587,9 @@
     "DEDUCT_BTN": "Deduct",
     "SETTLED_LABEL": "Settled",
     "DEDUCTION_INVALID": "Enter a positive deduction amount.",
-    "DEDUCTION_EXCEEDS": "Deduction exceeds the remaining refundable deposit."
+    "DEDUCTION_EXCEEDS": "Deduction exceeds the remaining refundable deposit.",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "ADMIN_FINANCE_PAYMENT_PROMISES": {
     "TITLE": "Payment Promises",
@@ -1676,7 +1735,9 @@
     "ACTION_RESTORE": "Restore",
     "ACTION_GATE_TEST": "Simulate Turnstile Gate QR Scan for {name}",
     "SENT_PREFIX": "Sent",
-    "EMPTY_SUBTITLE": "Try adjusting your search criteria or shift filters."
+    "EMPTY_SUBTITLE": "Try adjusting your search criteria or shift filters.",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "ADMIN_FINANCE_TRUST_SCORE": {
     "TITLE": "Trust Scores",
@@ -1846,7 +1907,20 @@
     "RECORDS_COUNT": "({count} records)",
     "RESET": "Reset",
     "EXPORT_EXCEL": "Excel (.xls)",
-    "COL_BRANCH": "Branch"
+    "COL_BRANCH": "Branch",
+    "PAYMENT_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "PAYMENT_ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "PAYMENT_ERROR_GENERIC": "Unable to load payment history. Please try again.",
+    "LOADING_REFUNDS": "Loading refund ledger...",
+    "REFUND_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "REFUND_ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "REFUND_ERROR_GENERIC": "Unable to process refund request. Please try again.",
+    "REFUND_APPROVE_SUCCESS": "Refund approved for {name}",
+    "REFUND_APPROVE_ERROR": "Failed to approve refund. Please try again.",
+    "REFUND_REJECT_SUCCESS": "Refund request rejected for {name}",
+    "REFUND_REJECT_ERROR": "Failed to reject refund. Please try again.",
+    "REFUND_DISBURSE_SUCCESS": "Refund disbursement recorded.",
+    "REFUND_DISBURSE_ERROR": "Failed to disburse refund. Please try again."
   },
   "ADMIN_FINANCE_INVOICE_DETAIL": {
     "UNAVAILABLE_TITLE": "Invoice detail is unavailable",
@@ -2320,7 +2394,17 @@
     "UNSAVED_CHANGES_TITLE": "Discard changes?",
     "UNSAVED_CHANGES_DESCRIPTION": "Your edits will be lost if you discard this draft.",
     "KEEP_EDITING": "Keep editing",
-    "DISCARD_CHANGES": "Discard changes"
+    "DISCARD_CHANGES": "Discard changes",
+    "NOT_FOUND_TITLE": "Blacklist view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested blacklist view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_BLACKLIST": "Back to blacklist",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load blacklist records. Please try again.",
+    "BAN_SCOPE_NETWORK_ENFORCED": "Network-Wide Ban Enforced across all branches",
+    "BAN_SCOPE_BRANCH_ENFORCED": "Branch Ban Enforced",
+    "BLACKLIST_CREATED_TOAST": "Student blacklisted successfully. {scope}. Active seat revoked.",
+    "BAN_REVOKED_TOAST": "Ban revoked for student. Member access reinstated."
   },
   "ADMIN_COUPONS": {
     "BREADCRUMB": "Smart Library Management › Admin › Coupons",
@@ -2405,7 +2489,13 @@
     "BRANCH_POLICY_TITLE": "Branch Condition Policy",
     "BRANCH_POLICY_ALL": "Global Network: Coupon can be redeemed across all branches.",
     "BRANCH_POLICY_SINGLE": "Branch-Exclusive: Restricted to \"{branch}\".",
-    "STATUS_DISABLED": "Disabled"
+    "STATUS_DISABLED": "Disabled",
+    "NOT_FOUND_TITLE": "Coupons view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested coupons view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_COUPONS": "Back to coupons",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load coupons. Please try again."
   },
   "ADMIN_MEMBERS": {
     "ADD_MEMBER_TITLE": "Add member",
@@ -2606,7 +2696,22 @@
     "BULK_IMPORT_CSV_TITLE": "Bulk Import Students from CSV/Excel",
     "BULK_WHATSAPP_COUNT": "Bulk WhatsApp ({count})",
     "SELECT_ALL_MEMBERS": "Select all members",
-    "SELECT_MEMBER": "Select {name}"
+    "SELECT_MEMBER": "Select {name}",
+    "LOADING_DIRECTORY": "Loading members directory",
+    "NOT_FOUND_TITLE": "Member view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested member directory view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_DIRECTORY": "Back to members directory",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load members directory. Please try again.",
+    "CREATE_MEMBER_FAILED": "Failed to create member. Please try again.",
+    "MEMBER_DELETE_SUCCESS": "Member removed from directory.",
+    "MEMBER_DELETE_FAILED": "Failed to remove member. Please try again.",
+    "NO_ACTIVE_BRANCH_ENROLL": "No active branch available for member enrollment.",
+    "NO_ACTIVE_BRANCH_IMPORT": "No active branch available for member import.",
+    "BULK_IMPORT_SUCCESS": "Successfully imported {count} students into directory.",
+    "BULK_IMPORT_FAILED_COUNT": "{count} student(s) failed to import.",
+    "RENEWAL_REMINDER_QUEUED": "Renewal reminder queued for {name}."
   },
   "ADMIN_ENQUIRIES": {
     "BREADCRUMB": "Enquiries",
@@ -2719,7 +2824,7 @@
     "SAVING": "Saving…",
     "SAVE_LEAD": "Save lead",
     "LEAD_CREATE_BLOCKED": "Lead creation is blocked until a verified CRM mutation API contract is supplied. No lead was saved.",
-    "DEMO_SAVE_NOTICE": "Enquiry saved successfully.",
+    "DEMO_SAVE_NOTICE": "Demo mode only: lead saved to this browser, not to the backend.",
     "VALIDATION_NAME_MIN": "Full name must be at least 2 characters",
     "VALIDATION_PHONE_REQUIRED": "Phone number is required",
     "VALIDATION_PHONE_FORMAT": "Enter a valid 10-digit mobile number",
@@ -2790,7 +2895,18 @@
     "SMS": "SMS",
     "SMS_TITLE": "SMS provider integration is not configured",
     "SMS_UNAVAILABLE": "SMS delivery requires a provider integration; no messages were sent.",
-    "ADD_ENQUIRY": "Add Enquiry"
+    "ADD_ENQUIRY": "Add Enquiry",
+    "LOADING_ENQUIRIES": "Loading enquiries",
+    "NOT_FOUND_TITLE": "Enquiry view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested enquiry view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_ENQUIRIES": "Back to enquiries",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load enquiries. Please try again.",
+    "STATUS_UPDATED_TOAST": "Lifecycle stage updated to {status}.",
+    "STATUS_UPDATE_FAILED": "Failed to update enquiry status. Please try again.",
+    "FOLLOWUP_ADDED_TOAST": "Follow-up note recorded.",
+    "FOLLOWUP_ADD_FAILED": "Failed to add follow-up note. Please try again."
   },
   "ADMIN_PLANS": {
     "BREADCRUMB": "Smart Library Management › Admin › Plans",
@@ -2870,7 +2986,13 @@
     "PRICING_MULTI_SHIFT": "Multi-Shift Combo Discount",
     "PRICING_MULTI_SHIFT_SUB": "When 2+ shifts selected",
     "PRICING_PER_MO": "{amount} / mo",
-    "PRICING_COMBO_OFF": "{pct}% Combo Off"
+    "PRICING_COMBO_OFF": "{pct}% Combo Off",
+    "NOT_FOUND_TITLE": "Plans view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested membership plans view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_PLANS": "Back to plans",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load membership plans. Please try again."
   },
   "ADMIN_STUDENTS": {
     "BREADCRUMB": "Smart Library Management › Admin › Students",
@@ -3720,7 +3842,13 @@
     "lostKeyChargeLabel": "Lost Key Replacement Charge ({currency})",
     "lateKeyFeeLabel": "Late Key Return Daily Fee ({currency})",
     "firstAllotmentDueLabel": "First Allotment Due (Rent + Security Deposit):",
-    "cautionMoneyTrackedNote": "* {amount} caution money is tracked in Security Deposits Ledger and refunded at exit."
+    "cautionMoneyTrackedNote": "* {amount} caution money is tracked in Security Deposits Ledger and refunded at exit.",
+    "lockerNotFoundTitle": "Locker matrix view not found",
+    "lockerNotFoundDescription": "The requested locker matrix view does not exist or has moved.",
+    "lockerNotFoundBackToMatrix": "Back to Locker Matrix",
+    "lockerErrorNetwork": "Network error. Please check your connection and try again.",
+    "lockerErrorTimeout": "Request timed out. Please try again.",
+    "lockerErrorGeneric": "Unable to complete this locker request. Please try again."
   },
   "ADMIN_SEATS": {
     "exportMatrix": "Export Matrix",
@@ -4058,7 +4186,13 @@
     "allBranchesLabel": "All Branches",
     "seatCreated": "Seat created",
     "seatUpdated": "Seat updated",
-    "seatDeleted": "Seat deleted"
+    "seatDeleted": "Seat deleted",
+    "notFoundTitle": "Seat management page not found",
+    "notFoundDescription": "The requested seat management view does not exist or has moved.",
+    "notFoundBackToSeats": "Back to Seat Management",
+    "errorNetwork": "Network error. Please check your connection and try again.",
+    "errorTimeout": "Request timed out. Please try again.",
+    "errorGeneric": "Unable to complete this seat request. Please try again."
   },
   "ADMIN_SEAT_MATRIX": {
     "exportMatrix": "Export Matrix",
@@ -4371,7 +4505,13 @@
     "daysCount": "{count, plural, one {# day} other {# days}}",
     "maintenanceCostPlaceholder": "e.g. 350",
     "maintenanceRemarkPlaceholder": "e.g. Chair leg repaired",
-    "night": "Night"
+    "night": "Night",
+    "notFoundTitle": "Seat matrix view not found",
+    "notFoundDescription": "The requested seat matrix view does not exist or has moved.",
+    "notFoundBackToMatrix": "Back to Seat Matrix",
+    "errorNetwork": "Network error. Please check your connection and try again.",
+    "errorTimeout": "Request timed out. Please try again.",
+    "errorGeneric": "Unable to complete this seat matrix request. Please try again."
   },
   "ADMIN_SHIFTS": {
     "exportMatrix": "Export Matrix",
@@ -4800,7 +4940,19 @@
     "deleteShiftDialogTitle": "Delete Shift",
     "deleteShiftDialogPrompt": "Soft-delete shift \"{name}\"? This cannot be undone if no active members are assigned.",
     "deleteShiftOccupiedWarning": "{count} active student(s) are currently enrolled in this shift. Reassign or deactivate them before deleting.",
-    "deleteConfirmBtn": "Delete Shift"
+    "deleteConfirmBtn": "Delete Shift",
+    "notFoundTitle": "Shift management page not found",
+    "notFoundDescription": "The requested shift management view does not exist or has moved.",
+    "notFoundBackToShifts": "Back to Shift Management",
+    "errorNetwork": "Network error. Please check your connection and try again.",
+    "errorTimeout": "Request timed out. Please try again.",
+    "errorGeneric": "Unable to complete this shift request. Please try again.",
+    "gapNotFoundTitle": "Shift gap view not found",
+    "gapNotFoundDescription": "The requested shift gap analytics view does not exist or has moved.",
+    "gapNotFoundBackToShiftGap": "Back to Shift Gap Analysis",
+    "gapErrorNetwork": "Network error. Please check your connection and try again.",
+    "gapErrorTimeout": "Request timed out. Please try again.",
+    "gapErrorGeneric": "Unable to load shift gap analytics. Please try again."
   },
   "ADMIN_BRANCHES": {
     "BACK_TO_LIST": "Back to branch list",
@@ -4983,7 +5135,14 @@
     "INACTIVE_LABEL": "Inactive",
     "SEATS_SUFFIX": "Seats",
     "MANAGER_AND_PHONE": "Manager & Phone",
-    "TIMINGS_SHORT": "Timings"
+    "TIMINGS_SHORT": "Timings",
+    "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
+    "ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TOAST_SAVE_ERROR": "Unable to save branch details. Please retry.",
+    "TOAST_STATUS_ERROR": "Unable to update branch status. Please retry.",
+    "TOAST_BRANCH_UPDATED": "{name} updated successfully.",
+    "TOAST_BRANCH_ACTIVATED": "{name} activated successfully.",
+    "TOAST_BRANCH_DEACTIVATED": "{name} deactivated successfully."
   },
   "ADMIN_PROFILE": {
     "NAV_PROFILE": "Profile overview",
@@ -5095,7 +5254,15 @@
     "NAV_DASHBOARD": "Security dashboard",
     "NAV_FAILED_LOGINS": "Failed logins",
     "NAV_BLOCKED_USERS": "Blocked users",
-    "NAV_AUDIT_TRAIL": "Audit trail & activity"
+    "NAV_AUDIT_TRAIL": "Audit trail & activity",
+    "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
+    "ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TOAST_SAVE_ERROR": "Failed to save profile settings. Please retry.",
+    "TOAST_PASSWORD_ERROR": "Failed to update password. Please retry.",
+    "TOAST_REVOKE_ERROR": "Failed to revoke session. Please retry.",
+    "ERROR_LOAD_HISTORY": "Failed to load login history.",
+    "ERROR_LOAD_SESSIONS": "Failed to load active sessions.",
+    "ERROR_LOAD_SUBSCRIPTION": "Unable to load live SaaS subscription usage quotas."
   },
   "ADMIN_SECURITY": {
     "PAGE_TITLE": "Library Security",
@@ -5239,7 +5406,21 @@
     "ENTITY_SEAT_STATUS": "Seat Matrix Overrides",
     "ENTITY_PAYMENT": "Cash Payment Adjustments",
     "ENTITY_SECURITY_DEPOSIT": "Deposit Refunds",
-    "ENTITY_EXPENSE_OVERRIDE": "Expense Overrides"
+    "ENTITY_EXPENSE_OVERRIDE": "Expense Overrides",
+    "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
+    "ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TOAST_REVOKE_SESSION_ERROR": "Failed to revoke session. Please retry.",
+    "TOAST_TERMINATE_SESSIONS_ERROR": "Failed to terminate other sessions. Please retry.",
+    "TOAST_POLICY_UPDATE_ERROR": "Failed to update security policy. Please retry.",
+    "TOAST_USER_STATUS_ERROR": "Failed to update account lock status. Please retry.",
+    "TOAST_REVOKE_DEVICE_ERROR": "Failed to revoke device session. Please retry.",
+    "ERROR_LOAD_SESSIONS": "Failed to load active sessions.",
+    "ERROR_LOAD_DEVICE_SESSIONS": "Failed to load device sessions.",
+    "ERROR_LOAD_POLICY": "Failed to load security policy.",
+    "ERROR_LOAD_AUDIT_TRAIL": "Failed to load anti-fraud audit trail.",
+    "ERROR_LOAD_USERS": "Failed to load staff accounts.",
+    "ERROR_LOAD_EVENTS": "Failed to load security events.",
+    "ERROR_LOAD_FAILED_LOGINS": "Failed to load failed login attempts."
   },
   "ADMIN_SUPPORT": {
     "PAGE_TITLE": "Help & Support Desk",
@@ -5387,7 +5568,9 @@
     "PAGINATION_ROWS_PER_PAGE": "Rows per page:",
     "PAGINATION_PREVIOUS": "Previous",
     "PAGINATION_NEXT": "Next",
-    "PAGINATION_PAGE": "Page"
+    "PAGINATION_PAGE": "Page",
+    "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
+    "ERROR_TIMEOUT": "The request timed out. Please try again."
   },
   "ANNOUNCEMENT_WELCOME_DATE": "Sample date — not a live notice",
   "ADMIN_STAFF_DIRECTORY": {
@@ -5628,7 +5811,11 @@
     "PAGINATION_OF": "of",
     "PAGINATION_RESULTS": "results",
     "PAGINATION_ROWS_PER_PAGE": "Rows per page:",
-    "PAGINATION_PAGE": "Page"
+    "PAGINATION_PAGE": "Page",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "SESSION_REVOKED_SUCCESS": "Staff session revoked.",
+    "SESSION_REVOKE_ERROR": "Failed to revoke session. Please try again."
   },
   "ADMIN_STAFF_ROLES_PERMISSIONS": {
     "BREADCRUMB": "Smart Library Management › Admin › Permissions",
@@ -6471,7 +6658,9 @@
       "SUB_EXPECTED": "Across all active branch shifts today",
       "SUB_CLEARED": "Verified deposits & transfers",
       "SUB_PENDING": "Awaiting admin clearance",
-      "SUB_DISCREPANCY": "Shortages flagged for audit"
+      "SUB_DISCREPANCY": "Shortages flagged for audit",
+      "SHIFTS_PENDING_SUB": "{count} shifts · Awaiting admin clearance",
+      "SHIFTS_FLAGGED_SUB": "{count} shifts · Shortages flagged for audit"
     },
     "FILTERS": {
       "BRANCH_PLACEHOLDER": "Filter by Branch",
@@ -6491,7 +6680,9 @@
       "HANDOVER_CASH": "Actual Handover",
       "VARIANCE": "Variance",
       "STATUS": "Audit Status",
-      "ACTIONS": "Actions"
+      "ACTIONS": "Actions",
+      "SORT_ASC_ARIA": "{label}, sort ascending",
+      "SORT_DESC_ARIA": "{label}, sort descending"
     },
     "STATUS": {
       "PENDING_APPROVAL": "Pending Clearance",
@@ -6519,7 +6710,8 @@
       "ADMIN_NOTES_PLACEHOLDER": "e.g., Verified in SBI statement / Cash received physically by Satyam",
       "SUBMIT": "Confirm Clearance & Mark Approved",
       "CANCEL": "Cancel",
-      "SUCCESS_TOAST": "Settlement {id} approved successfully and cash drawer cleared."
+      "SUCCESS_TOAST": "Settlement {id} approved successfully and cash drawer cleared.",
+      "VIEW_SLIP": "View Deposit Slip"
     },
     "MODAL_FLAG": {
       "TITLE": "Flag Settlement Discrepancy",
@@ -6536,7 +6728,24 @@
       "NOTES_PLACEHOLDER": "Explain discrepancy details, CCTV verification notes, or manager explanation...",
       "SUBMIT": "Flag Discrepancy & Alert Manager",
       "CANCEL": "Dismiss",
-      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified."
+      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified.",
+      "SUBMITTING": "Flagging...",
+      "BRANCH": "Branch",
+      "MANAGER": "Manager",
+      "EXPECTED": "Expected",
+      "REPORTED_HANDOVER": "Reported Handover",
+      "CALCULATED_VARIANCE": "Calculated Variance",
+      "RESOLUTION_LABEL": "Recovery & Adjustment Action *",
+      "RESOLUTION_CARDS": {
+        "DEDUCT_SALARY_TITLE": "Deduct from Salary",
+        "DEDUCT_SALARY_DESC": "Debit shortage from {manager}'s next monthly payroll disbursement.",
+        "CARRY_FORWARD_TITLE": "Carry-Forward Deficit",
+        "CARRY_FORWARD_DESC": "Carry forward liability to tomorrow's shift opening cash balance.",
+        "IMMEDIATE_DEPOSIT_TITLE": "Immediate Deposit",
+        "IMMEDIATE_DEPOSIT_DESC": "Manager deposited the cash shortage difference at counter immediately.",
+        "WRITE_OFF_TITLE": "Waive / Loss Absorption",
+        "WRITE_OFF_DESC": "Waive deficit as authorized operational variance / library expense."
+      }
     },
     "EMPTY": {
       "TITLE": "No Settlement Records Found",
@@ -6544,7 +6753,21 @@
     },
     "LOAD_ERROR": "Failed to load daily settlements.",
     "DIRECT_COUNTER": "Direct Counter",
-    "REAUDIT_CLEAR": "Re-audit & Clear"
+    "REAUDIT_CLEAR": "Re-audit & Clear",
+    "EXPORT_CSV_TITLE": "Export daily settlement history to CSV",
+    "EXPORT_EXCEL_TITLE": "Export daily settlement history to Excel (.xls)",
+    "PRINT_VOUCHER_TITLE": "Print Cash Handover Voucher",
+    "PRINT_VOUCHER_ARIA": "Print settlement voucher for {branch} on {date}",
+    "CASH_LABEL": "Cash",
+    "UPI_LABEL": "UPI",
+    "RESOLUTION": {
+      "DEDUCT_SALARY": "Deduct: Salary",
+      "CARRY_FORWARD": "Carry Forward",
+      "IMMEDIATE_DEPOSIT": "Paid On-Spot",
+      "WRITE_OFF": "Waived / Loss"
+    },
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "ADMIN_ASSETS_REGISTER": {
     "LOAD_FAILED": "Failed to load asset register.",
@@ -6669,7 +6892,9 @@
       "DESCRIPTION": "No physical assets match your active category or filter parameters."
     },
     "RETRY": "Retry",
-    "LOADING_ARIA": "Loading asset register"
+    "LOADING_ARIA": "Loading asset register",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "ADMIN_STAFF_ATTENDANCE": {
     "PAGE_TITLE": "Staff Attendance & Duty Shifts",
@@ -6766,7 +6991,13 @@
     "LOADING_PAGE": "Loading staff attendance...",
     "ROUTE_ERROR_TITLE": "Attendance module error",
     "ROUTE_ERROR_DESCRIPTION": "An unexpected error occurred while loading staff attendance.",
-    "SUBMODULE_STAFF_ATTENDANCE": "Staff Attendance"
+    "SUBMODULE_STAFF_ATTENDANCE": "Staff Attendance",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "TOAST_REGULARIZE_ERROR": "Failed to regularize attendance. Please try again.",
+    "TOAST_LEAVE_APPROVED": "Leave approved for {name}.",
+    "TOAST_LEAVE_REJECTED": "Leave rejected for {name}.",
+    "TOAST_LEAVE_ERROR": "Failed to update leave decision. Please try again."
   },
   "ADMIN_STAFF_PAYROLL": {
     "PAGE_TITLE": "Staff Payroll & Salaries",
@@ -6884,7 +7115,9 @@
     "LOADING_PAGE": "Loading staff payroll...",
     "ROUTE_ERROR_TITLE": "Payroll module error",
     "ROUTE_ERROR_DESCRIPTION": "An unexpected error occurred while loading staff payroll.",
-    "SUBMODULE_STAFF_PAYROLL": "Staff Payroll"
+    "SUBMODULE_STAFF_PAYROLL": "Staff Payroll",
+    "PAYROLL_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "PAYROLL_ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "PAGE_TITLE": "Staff Payroll & Salaries",
   "PAGE_SUBTITLE": "Monthly branch staff compensation, attendance-linked deductions, salary slips, and disbursement controls",
@@ -7064,5 +7297,13 @@
   "TOAST_BULK_SUCCESS": "Bulk disbursed ₹{amount} to {count} staff members.",
   "TOAST_BULK_ERROR": "Failed to bulk disburse payroll.",
   "TOAST_DISBURSE_ERROR": "Failed to disburse salary",
-  "TOAST_LOAD_ERROR": "Failed to load staff payroll."
+  "TOAST_LOAD_ERROR": "Failed to load staff payroll.",
+  "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+  "ERROR_TIMEOUT": "Request timed out. Please try again.",
+  "TOAST_REGULARIZE_ERROR": "Failed to regularize attendance. Please try again.",
+  "TOAST_LEAVE_APPROVED": "Leave approved for {name}.",
+  "TOAST_LEAVE_REJECTED": "Leave rejected for {name}.",
+  "TOAST_LEAVE_ERROR": "Failed to update leave decision. Please try again.",
+  "PAYROLL_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+  "PAYROLL_ERROR_TIMEOUT": "Request timed out. Please try again."
 }

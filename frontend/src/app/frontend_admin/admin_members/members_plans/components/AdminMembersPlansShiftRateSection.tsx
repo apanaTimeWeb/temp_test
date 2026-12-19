@@ -27,12 +27,12 @@ export function AdminMembersPlansShiftRateSection({ register }: AdminMembersPlan
           <Layers size={14} className="text-info-text" aria-hidden="true" />
           Shift-Specific Pricing Engine
         </span>
-        <span className="text-micro text-text-secondary">Used by Manager Admission workflow</span>
+        <span className="text-xs text-text-secondary">Used by Manager Admission workflow</span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
         {SHIFT_RATE_FIELDS.map((field) => (
           <div key={field.name}>
-            <label className="text-micro text-text-secondary block mb-1">{field.label}</label>
+            <label className="text-xs text-text-secondary block mb-1">{field.label}</label>
             <input
               maxLength={100}
               type="number"

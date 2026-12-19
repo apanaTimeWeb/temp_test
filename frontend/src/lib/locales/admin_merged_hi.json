@@ -130,7 +130,9 @@
       "TREND_QUARTERLY": "त्रैमासिक विभाजन",
       "TREND_YEARLY": "वार्षिक कुल",
       "TREND_CUSTOM": "कस्टम रेंज रुझान",
-      "DATE_ORDER_ERROR": "प्रारंभ तिथि अंतिम तिथि के बाद नहीं हो सकती।"
+      "DATE_ORDER_ERROR": "प्रारंभ तिथि अंतिम तिथि के बाद नहीं हो सकती।",
+      "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+      "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
     },
     "COMMON": {
       "DEMO_NOTICE": "केवल डेमो पूर्वावलोकन। बदलाव स्थानीय रहेंगे और बैकएंड पर सहेजे नहीं जाएंगे।",
@@ -306,7 +308,9 @@
       "MOBILE_CARD_LIST_ARIA": "खर्च रिकॉर्ड कार्ड",
       "REJECTION_REASON_PLACEHOLDER": "उदा. कोटेशन बहुत अधिक है / वस्तु AMC में शामिल है / अस्वीकृत व्यक्तिगत खर्च",
       "DELETE_SUCCESS": "खर्च सफलतापूर्वक हटाया गया।",
-      "DELETE_FAILED": "खर्च हटाने में विफल।"
+      "DELETE_FAILED": "खर्च हटाने में विफल।",
+      "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+      "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
     },
     "EXPENSE_ADD": {
       "LIVE_UNAVAILABLE": "लाइव खर्च निर्माण जुड़ा नहीं है। सत्यापित API अनुबंध मिलने तक सहेजना बंद है।",
@@ -393,7 +397,9 @@
       "RANGE_TO": "से",
       "SCOPE_PREFIX": "दायरा:",
       "GAP_SEATS_COUNT": "({count} गैप सीटें)",
-      "DATE_ORDER_ERROR": "प्रारंभ तिथि अंतिम तिथि के बाद नहीं हो सकती।"
+      "DATE_ORDER_ERROR": "प्रारंभ तिथि अंतिम तिथि के बाद नहीं हो सकती।",
+      "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+      "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
     },
     "SHIFT_GAP": {
       "TITLE": "शिफ्ट गैप विश्लेषक",
@@ -790,7 +796,17 @@
     "WHATSAPP_TEST_SEND_WA": "WhatsApp परीक्षण खोलें",
     "WHATSAPP_PREV_PAGE": "पिछला",
     "WHATSAPP_NEXT_PAGE": "अगला",
-    "WHATSAPP_PAGE_INFO": "पृष्ठ {page} / {totalPages}"
+    "WHATSAPP_PAGE_INFO": "पृष्ठ {page} / {totalPages}",
+    "NOTICE_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "NOTICE_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "COMPLAINT_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "COMPLAINT_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "NOTIFICATION_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "NOTIFICATION_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "WHATSAPP_TEMPLATE_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "WHATSAPP_TEMPLATE_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "WHATSAPP_LOG_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "WHATSAPP_LOG_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_DASHBOARD": {
     "PAGE_TITLE": "डैशबोर्ड",
@@ -968,7 +984,29 @@
     "LOAD_FAILED": "डैशबोर्ड सारांश लोड करने में विफल",
     "LOW_SEAT_OCCUPANCY": "कम सीट अधिभोग",
     "LEADERBOARD_MOBILE_CARDS_ARIA": "शाखा लीडरबोर्ड कार्ड",
-    "REALIZED_MONTH_SUB": "इस माह प्राप्त (नेटवर्क)"
+    "REALIZED_MONTH_SUB": "इस माह प्राप्त (नेटवर्क)",
+    "OPEN_COMPLAINTS_BOTTLENECK": "{count} खुली शिकायत(ें)",
+    "SORT_HEADER_ASC_ARIA": "{label}, आरोही क्रम में लगाएं",
+    "SORT_HEADER_DESC_ARIA": "{label}, अवरोही क्रम में लगाएं",
+    "CUSTOM_DATE_INVALID_RANGE": "प्रारंभ तिथि, समाप्ति तिथि से पहले या उसके बराबर होनी चाहिए।",
+    "PULSE_UPDATED_SYNCING": "स्थिति: सिंक हो रहा है...",
+    "PULSE_UPDATED_ERROR": "स्थिति: सिंक विफल",
+    "LEADERBOARD_EMPTY_TITLE": "कोई शाखा मेट्रिक्स नहीं मिला",
+    "LEADERBOARD_EMPTY_DESC": "चुनी गई शाखा और समय अवधि के लिए कोई प्रदर्शन डेटा उपलब्ध नहीं है।",
+    "LEADERBOARD_LOAD_ERROR": "शाखा लीडरबोर्ड लोड करने में विफल।",
+    "NOT_FOUND_TITLE": "डैशबोर्ड पृष्ठ नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित डैशबोर्ड अवलोकन पृष्ठ मौजूद नहीं है या स्थानांतरित हो चुका है।",
+    "NOT_FOUND_BACK_TO_DASHBOARD": "डैशबोर्ड पर लौटें",
+    "SECTION_ERROR_TITLE": "यह अनुभाग प्रदर्शित नहीं हो सका",
+    "SECTION_ERROR_DESCRIPTION": "डैशबोर्ड के अन्य अनुभाग उपलब्ध हैं। कृपया इस अनुभाग को फिर लोड करें।",
+    "SECTION_ERROR_RETRY": "अनुभाग फिर लोड करें",
+    "ERRORS_NETWORK": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट कनेक्शन जांचें।",
+    "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया फिर प्रयास करें।",
+    "ERRORS_UNEXPECTED": "एक अप्रत्याशित त्रुटि हुई। कृपया फिर प्रयास करें।",
+    "LOADING_OVERVIEW_LABEL": "डैशबोर्ड KPI लोड हो रहे हैं",
+    "LOADING_PULSE_LABEL": "नेटवर्क परिचालन पल्स लोड हो रहा है",
+    "LOADING_LEADERBOARD_LABEL": "शाखा लीडरबोर्ड लोड हो रहा है",
+    "OCCUPANCY_PROGRESS_ARIA": "{name} सीट अधिभोग: {percent}%"
   },
   "ADMIN_SHELL": {
     "OPEN_MENU": "मेन्यू खोलें",
@@ -1167,7 +1205,23 @@
     "WEEK_3": "सप्ताह 3",
     "WEEK_4": "सप्ताह 4",
     "LOAD_FAILED": "डैशबोर्ड रिपोर्ट लोड करने में विफल। कृपया पुनः प्रयास करें।",
-    "RETRY_BUTTON": "पुनः प्रयास करें"
+    "RETRY_BUTTON": "पुनः प्रयास करें",
+    "KPI_TOTAL_REVENUE_LAST_THREE_MONTHS": "कुल राजस्व (3 महीने)",
+    "KPI_TOTAL_REVENUE_THIS_YEAR": "इस वर्ष का कुल राजस्व",
+    "SORT_HEADER_ASC_ARIA": "{label} के अनुसार आरोही क्रम में क्रमबद्ध करें",
+    "SORT_HEADER_DESC_ARIA": "{label} के अनुसार अवरोही क्रम में क्रमबद्ध करें",
+    "PAGINATION_PREV_ARIA": "पिछला पृष्ठ",
+    "PAGINATION_NEXT_ARIA": "अगला पृष्ठ",
+    "OCCUPANCY_PROGRESS_ARIA": "{name} उपयोग: {percent}%",
+    "SECTION_ERROR_TITLE": "यह अनुभाग प्रदर्शित नहीं किया जा सका।",
+    "SECTION_ERROR_DESCRIPTION": "अन्य रिपोर्ट अनुभाग उपलब्ध हैं। आप इस अनुभाग को पुनः प्रयास कर सकते हैं।",
+    "SECTION_ERROR_RETRY": "अनुभाग पुनः प्रयास करें",
+    "NOT_FOUND_TITLE": "रिपोर्ट दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित डैशबोर्ड रिपोर्ट दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_REPORTS": "रिपोर्ट पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "रिपोर्ट अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "ERRORS_UNEXPECTED": "रिपोर्ट लोड करते समय एक अप्रत्याशित त्रुटि हुई।"
   },
   "ADMIN_FINANCE_COLLECT_FEE": {
     "BANNER_DEMO": "केवल डेमो पूर्वावलोकन। शुल्क की गणना नमूना छात्रों से होती है; सत्यापित भुगतान API उपलब्ध न होने के कारण भुगतान संग्रह बंद है। यहाँ भुगतान या रसीद नहीं बनाई जा सकती।",
@@ -1392,7 +1446,10 @@
     "KPI_CONVERSIONS": "{range} रूपांतरण",
     "KPI_EARNED_DESC": "प्रचारकों द्वारा अर्जित",
     "KPI_ADVOCATES": "प्रचारक",
-    "KPI_PROMOTERS": "पंजीकृत प्रचारक"
+    "KPI_PROMOTERS": "पंजीकृत प्रचारक",
+    "LOADING_REFERRALS": "रेफरल रिवार्ड लेज़र लोड हो रहा है...",
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_FINANCE_LATE_FEES": {
     "LIVE_UNAVAILABLE": "लाइव लेट-फ़ी नीति और बकाया रिकॉर्ड कनेक्ट नहीं हैं। नमूना डेटा छिपा है; नीति में बदलाव अक्षम हैं।",
@@ -1524,7 +1581,9 @@
     "DEDUCT_BTN": "कटौती",
     "SETTLED_LABEL": "निपटान हुआ",
     "DEDUCTION_INVALID": "कृपया वैध सकारात्मक कटौती राशि दर्ज करें।",
-    "DEDUCTION_EXCEEDS": "कटौती शेष रिफंड योग्य जमा राशि से अधिक है।"
+    "DEDUCTION_EXCEEDS": "कटौती शेष रिफंड योग्य जमा राशि से अधिक है।",
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_FINANCE_PAYMENT_PROMISES": {
     "TITLE": "भुगतान वादे",
@@ -1670,7 +1729,9 @@
     "ACTION_RESTORE": "बहाल करें",
     "ACTION_GATE_TEST": "{name} के लिए टर्नस्टाइल गेट क्यूआर स्कैन जांचें",
     "SENT_PREFIX": "भेजा गया",
-    "EMPTY_SUBTITLE": "कृपया अपनी खोज या शिफ्ट फ़िल्टर बदलकर पुनः प्रयास करें।"
+    "EMPTY_SUBTITLE": "कृपया अपनी खोज या शिफ्ट फ़िल्टर बदलकर पुनः प्रयास करें।",
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_FINANCE_TRUST_SCORE": {
     "TITLE": "विश्वास स्कोर",
@@ -1840,7 +1901,20 @@
     "RECORDS_COUNT": "({count} रिकॉर्ड)",
     "RESET": "रीसेट",
     "EXPORT_EXCEL": "एक्सेल (.xls)",
-    "COL_BRANCH": "शाखा"
+    "COL_BRANCH": "शाखा",
+    "PAYMENT_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "PAYMENT_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "PAYMENT_ERROR_GENERIC": "भुगतान इतिहास लोड नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "LOADING_REFUNDS": "रिफंड लेज़र लोड हो रहा है...",
+    "REFUND_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "REFUND_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "REFUND_ERROR_GENERIC": "रिफंड अनुरोध संसाधित नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+    "REFUND_APPROVE_SUCCESS": "{name} के लिए रिफंड स्वीकृत किया गया",
+    "REFUND_APPROVE_ERROR": "रिफंड स्वीकृत करने में विफल। कृपया पुनः प्रयास करें।",
+    "REFUND_REJECT_SUCCESS": "{name} का रिफंड अनुरोध अस्वीकार किया गया",
+    "REFUND_REJECT_ERROR": "रिफंड अस्वीकार करने में विफल। कृपया पुनः प्रयास करें।",
+    "REFUND_DISBURSE_SUCCESS": "रिफंड भुगतान दर्ज कर लिया गया।",
+    "REFUND_DISBURSE_ERROR": "रिफंड भुगतान दर्ज करने में विफल। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_FINANCE_INVOICE_DETAIL": {
     "UNAVAILABLE_TITLE": "इनवॉइस विवरण उपलब्ध नहीं है",
@@ -2314,7 +2388,17 @@
     "UNSAVED_CHANGES_TITLE": "बदलाव छोड़ दें?",
     "UNSAVED_CHANGES_DESCRIPTION": "यदि आप इस प्रारूप को छोड़ते हैं, तो आपके बदलाव खो जाएंगे।",
     "KEEP_EDITING": "संपादन जारी रखें",
-    "DISCARD_CHANGES": "बदलाव छोड़ें"
+    "DISCARD_CHANGES": "बदलाव छोड़ें",
+    "NOT_FOUND_TITLE": "ब्लैकलिस्ट दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित ब्लैकलिस्ट दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_BLACKLIST": "ब्लैकलिस्ट पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "LOAD_FAILED": "ब्लैकलिस्ट रिकॉर्ड लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "BAN_SCOPE_NETWORK_ENFORCED": "सभी शाखाओं में नेटवर्क-वाइड प्रतिबंध लागू",
+    "BAN_SCOPE_BRANCH_ENFORCED": "शाखा प्रतिबंध लागू",
+    "BLACKLIST_CREATED_TOAST": "छात्र को सफलतापूर्वक ब्लैकलिस्ट किया गया। {scope}। सक्रिय सीट निरस्त की गई।",
+    "BAN_REVOKED_TOAST": "छात्र से प्रतिबंध हटा लिया गया। सदस्य प्रवेश बहाल।"
   },
   "ADMIN_COUPONS": {
     "BREADCRUMB": "Smart Library › एडमिन › कूपन",
@@ -2399,7 +2483,13 @@
     "BRANCH_POLICY_TITLE": "शाखा शर्त नीति",
     "BRANCH_POLICY_ALL": "ग्लोबल नेटवर्क: यह कूपन सभी शाखाओं में लागू किया जा सकता है।",
     "BRANCH_POLICY_SINGLE": "शाखा-विशिष्ट: केवल \"{branch}\" तक सीमित।",
-    "STATUS_DISABLED": "निष्क्रिय"
+    "STATUS_DISABLED": "निष्क्रिय",
+    "NOT_FOUND_TITLE": "कूपन दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित कूपन दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_COUPONS": "कूपन पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "LOAD_FAILED": "कूपन लोड करने में विफल। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_MEMBERS": {
     "ADD_MEMBER_TITLE": "सदस्य जोड़ें",
@@ -2600,7 +2690,22 @@
     "BULK_IMPORT_CSV_TITLE": "CSV/Excel से छात्रों का थोक आयात करें",
     "BULK_WHATSAPP_COUNT": "बल्क WhatsApp ({count})",
     "SELECT_ALL_MEMBERS": "सभी सदस्य चुनें",
-    "SELECT_MEMBER": "{name} चुनें"
+    "SELECT_MEMBER": "{name} चुनें",
+    "LOADING_DIRECTORY": "सदस्य निर्देशिका लोड हो रही है",
+    "NOT_FOUND_TITLE": "सदस्य दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित सदस्य निर्देशिका दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_DIRECTORY": "सदस्य निर्देशिका पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "LOAD_FAILED": "सदस्य निर्देशिका लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "CREATE_MEMBER_FAILED": "सदस्य बनाने में विफल। कृपया पुनः प्रयास करें।",
+    "MEMBER_DELETE_SUCCESS": "सदस्य को निर्देशिका से हटा दिया गया।",
+    "MEMBER_DELETE_FAILED": "सदस्य को हटाने में विफल। कृपया पुनः प्रयास करें।",
+    "NO_ACTIVE_BRANCH_ENROLL": "सदस्य नामांकन के लिए कोई सक्रिय शाखा उपलब्ध नहीं है।",
+    "NO_ACTIVE_BRANCH_IMPORT": "सदस्य आयात के लिए कोई सक्रिय शाखा उपलब्ध नहीं है।",
+    "BULK_IMPORT_SUCCESS": "{count} छात्र निर्देशिका में सफलतापूर्वक आयात किए गए।",
+    "BULK_IMPORT_FAILED_COUNT": "{count} छात्र आयात नहीं हो सके।",
+    "RENEWAL_REMINDER_QUEUED": "{name} के लिए नवीनीकरण अनुस्मारक कतार में जोड़ा गया।"
   },
   "ADMIN_ENQUIRIES": {
     "BREADCRUMB": "पूछताछ",
@@ -2713,7 +2818,7 @@
     "SAVING": "सेव हो रहा है…",
     "SAVE_LEAD": "लीड सेव करें",
     "LEAD_CREATE_BLOCKED": "सत्यापित CRM बदलाव API कॉन्ट्रैक्ट मिलने तक लीड बनाना बंद है। कोई लीड सेव नहीं की गई।",
-    "DEMO_SAVE_NOTICE": "पूछताछ सफलतापूर्वक सहेजी गई।",
+    "DEMO_SAVE_NOTICE": "केवल डेमो मोड: लीड इस ब्राउज़र में सेव हुई है, बैकएंड में नहीं।",
     "VALIDATION_NAME_MIN": "पूरा नाम कम से कम 2 अक्षरों का होना चाहिए",
     "VALIDATION_PHONE_REQUIRED": "फ़ोन नंबर आवश्यक है",
     "VALIDATION_PHONE_FORMAT": "10 अंकों का सही मोबाइल नंबर दर्ज करें",
@@ -2784,7 +2889,18 @@
     "SMS": "SMS",
     "SMS_TITLE": "SMS प्रदाता इंटीग्रेशन कॉन्फ़िगर नहीं है",
     "SMS_UNAVAILABLE": "SMS संदेश भेजने के लिए प्रदाता इंटीग्रेशन आवश्यक है; कोई संदेश नहीं भेजा गया।",
-    "ADD_ENQUIRY": "पूछताछ जोड़ें"
+    "ADD_ENQUIRY": "पूछताछ जोड़ें",
+    "LOADING_ENQUIRIES": "पूछताछ लोड हो रही हैं",
+    "NOT_FOUND_TITLE": "पूछताछ दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित पूछताछ दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_ENQUIRIES": "पूछताछ पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "LOAD_FAILED": "पूछताछ लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "STATUS_UPDATED_TOAST": "चरण अपडेट होकर {status} हो गया।",
+    "STATUS_UPDATE_FAILED": "पूछताछ की स्थिति अपडेट करने में विफल। कृपया पुनः प्रयास करें।",
+    "FOLLOWUP_ADDED_TOAST": "फ़ॉलो-अप टिप्पणी दर्ज की गई।",
+    "FOLLOWUP_ADD_FAILED": "फ़ॉलो-अप टिप्पणी जोड़ने में विफल। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_PLANS": {
     "BREADCRUMB": "Smart Library Management › एडमिन › योजनाएँ",
@@ -2864,7 +2980,13 @@
     "PRICING_MULTI_SHIFT": "मल्टी-शिफ्ट कॉम्बो छूट",
     "PRICING_MULTI_SHIFT_SUB": "जब 2+ शिफ्ट चुनी जाएँ",
     "PRICING_PER_MO": "{amount} / माह",
-    "PRICING_COMBO_OFF": "{pct}% कॉम्बो छूट"
+    "PRICING_COMBO_OFF": "{pct}% कॉम्बो छूट",
+    "NOT_FOUND_TITLE": "योजना दृश्य नहीं मिला",
+    "NOT_FOUND_DESCRIPTION": "अनुरोधित सदस्यता योजना दृश्य मौजूद नहीं है या स्थानांतरित हो गया है।",
+    "NOT_FOUND_BACK_TO_PLANS": "योजनाओं पर वापस जाएँ",
+    "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "LOAD_FAILED": "सदस्यता योजनाएँ लोड करने में विफल। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_STUDENTS": {
     "BREADCRUMB": "स्मार्ट जिम 360 › एडमिन › छात्र",
@@ -3714,7 +3836,13 @@
     "lostKeyChargeLabel": "चाबी खोने का शुल्क ({currency})",
     "lateKeyFeeLabel": "विलंब चाबी वापसी दैनिक शुल्क ({currency})",
     "firstAllotmentDueLabel": "प्रथम आवंटन देय (किराया + जमानत):",
-    "cautionMoneyTrackedNote": "* {amount} जमानत राशि सिक्योरिटी डिपॉज़िट लेजर में ट्रैक की जाती है और निकासी पर वापस की जाती है।"
+    "cautionMoneyTrackedNote": "* {amount} जमानत राशि सिक्योरिटी डिपॉज़िट लेजर में ट्रैक की जाती है और निकासी पर वापस की जाती है।",
+    "lockerNotFoundTitle": "लॉकर मैट्रिक्स पेज नहीं मिला",
+    "lockerNotFoundDescription": "आपने जो लॉकर मैट्रिक्स व्यू मांगा है वह उपलब्ध नहीं है या बदल दिया गया है।",
+    "lockerNotFoundBackToMatrix": "लॉकर मैट्रिक्स पर वापस जाएं",
+    "lockerErrorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "lockerErrorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "lockerErrorGeneric": "लॉकर अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_SEATS": {
     "exportMatrix": "मैट्रिक्स निर्यात करें",
@@ -4052,7 +4180,13 @@
     "allBranchesLabel": "सभी शाखाएँ",
     "seatCreated": "सीट बनाई गई",
     "seatUpdated": "सीट अपडेट की गई",
-    "seatDeleted": "सीट हटाई गई"
+    "seatDeleted": "सीट हटाई गई",
+    "notFoundTitle": "सीट प्रबंधन पेज नहीं मिला",
+    "notFoundDescription": "आपने जो सीट प्रबंधन व्यू मांगा है वह उपलब्ध नहीं है या बदल दिया गया है।",
+    "notFoundBackToSeats": "सीट प्रबंधन पर वापस जाएं",
+    "errorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "errorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "errorGeneric": "सीट अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_SEAT_MATRIX": {
     "exportMatrix": "मैट्रिक्स निर्यात करें",
@@ -4365,7 +4499,13 @@
     "daysCount": "{count} दिन",
     "maintenanceCostPlaceholder": "उदा. 350",
     "maintenanceRemarkPlaceholder": "उदा. कुर्सी का पाया ठीक किया",
-    "night": "रात"
+    "night": "रात",
+    "notFoundTitle": "सीट मैट्रिक्स पेज नहीं मिला",
+    "notFoundDescription": "आपने जो सीट मैट्रिक्स व्यू मांगा है वह उपलब्ध नहीं है या बदल दिया गया है।",
+    "notFoundBackToMatrix": "सीट मैट्रिक्स पर वापस जाएं",
+    "errorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "errorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "errorGeneric": "सीट मैट्रिक्स अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_SHIFTS": {
     "exportMatrix": "मैट्रिक्स निर्यात करें",
@@ -4794,7 +4934,19 @@
     "deleteShiftDialogTitle": "शिफ्ट हटाएँ",
     "deleteShiftDialogPrompt": "क्या आप वाकई शिफ्ट \"{name}\" को हटाना चाहते हैं?",
     "deleteShiftOccupiedWarning": "इस शिफ्ट में वर्तमान में {count} सक्रिय विद्यार्थी नामांकित हैं। हटाने से पहले उन्हें स्थानांतरित करें।",
-    "deleteConfirmBtn": "शिफ्ट हटाएँ"
+    "deleteConfirmBtn": "शिफ्ट हटाएँ",
+    "notFoundTitle": "शिफ्ट प्रबंधन पेज नहीं मिला",
+    "notFoundDescription": "आपने जो शिफ्ट प्रबंधन व्यू मांगा है वह उपलब्ध नहीं है या बदल दिया गया है।",
+    "notFoundBackToShifts": "शिफ्ट प्रबंधन पर वापस जाएं",
+    "errorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "errorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "errorGeneric": "शिफ्ट अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "gapNotFoundTitle": "शिफ्ट गैप पेज नहीं मिला",
+    "gapNotFoundDescription": "आपने जो शिफ्ट गैप विश्लेषण व्यू मांगा है वह उपलब्ध नहीं है या बदल दिया गया है।",
+    "gapNotFoundBackToShiftGap": "शिफ्ट गैप विश्लेषण पर वापस जाएं",
+    "gapErrorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "gapErrorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "gapErrorGeneric": "शिफ्ट गैप विश्लेषण लोड नहीं हो सका। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_BRANCHES": {
     "BACK_TO_LIST": "शाखा सूची पर वापस जाएँ",
@@ -4977,7 +5129,14 @@
     "INACTIVE_LABEL": "निष्क्रिय",
     "SEATS_SUFFIX": "सीटें",
     "MANAGER_AND_PHONE": "प्रबंधक एवं फ़ोन",
-    "TIMINGS_SHORT": "समय"
+    "TIMINGS_SHORT": "समय",
+    "ERROR_NETWORK": "नेटवर्क कनेक्शन त्रुटि। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "TOAST_SAVE_ERROR": "शाखा विवरण सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।",
+    "TOAST_STATUS_ERROR": "शाखा स्थिति अपडेट नहीं हो सकी। कृपया पुनः प्रयास करें।",
+    "TOAST_BRANCH_UPDATED": "{name} सफलतापूर्वक अपडेट हो गया।",
+    "TOAST_BRANCH_ACTIVATED": "{name} सफलतापूर्वक सक्रिय हो गया।",
+    "TOAST_BRANCH_DEACTIVATED": "{name} सफलतापूर्वक निष्क्रिय हो गया।"
   },
   "ADMIN_PROFILE": {
     "NAV_PROFILE": "प्रोफ़ाइल अवलोकन",
@@ -5089,7 +5248,15 @@
     "NAV_DASHBOARD": "सुरक्षा डैशबोर्ड",
     "NAV_FAILED_LOGINS": "असफल लॉगिन",
     "NAV_BLOCKED_USERS": "अवरुद्ध उपयोगकर्ता",
-    "NAV_AUDIT_TRAIL": "ऑडिट ट्रेल एवं गतिविधि"
+    "NAV_AUDIT_TRAIL": "ऑडिट ट्रेल एवं गतिविधि",
+    "ERROR_NETWORK": "नेटवर्क कनेक्शन त्रुटि। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "TOAST_SAVE_ERROR": "प्रोफ़ाइल सेटिंग्स सहेजी नहीं जा सकीं। कृपया पुनः प्रयास करें।",
+    "TOAST_PASSWORD_ERROR": "पासवर्ड अपडेट नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "TOAST_REVOKE_ERROR": "सत्र समाप्त नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+    "ERROR_LOAD_HISTORY": "लॉगिन इतिहास लोड नहीं हो सका।",
+    "ERROR_LOAD_SESSIONS": "सक्रिय सत्र लोड नहीं हो सके।",
+    "ERROR_LOAD_SUBSCRIPTION": "लाइव SaaS सब्सक्रिप्शन उपयोग कोटा लोड नहीं हो सका।"
   },
   "ADMIN_SECURITY": {
     "PAGE_TITLE": "लाइब्रेरी सुरक्षा",
@@ -5233,7 +5400,21 @@
     "ENTITY_SEAT_STATUS": "सीट मैट्रिक्स बदलाव",
     "ENTITY_PAYMENT": "नकद भुगतान समायोजन",
     "ENTITY_SECURITY_DEPOSIT": "जमा राशि रिफंड",
-    "ENTITY_EXPENSE_OVERRIDE": "व्यय ओवरराइड"
+    "ENTITY_EXPENSE_OVERRIDE": "व्यय ओवरराइड",
+    "ERROR_NETWORK": "नेटवर्क कनेक्शन त्रुटि। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "TOAST_REVOKE_SESSION_ERROR": "सत्र समाप्त नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+    "TOAST_TERMINATE_SESSIONS_ERROR": "अन्य सत्र समाप्त नहीं किए जा सके। कृपया पुनः प्रयास करें।",
+    "TOAST_POLICY_UPDATE_ERROR": "सुरक्षा नीति अपडेट नहीं हो सकी। कृपया पुनः प्रयास करें।",
+    "TOAST_USER_STATUS_ERROR": "खाता लॉक स्थिति अपडेट नहीं हो सकी। कृपया पुनः प्रयास करें।",
+    "TOAST_REVOKE_DEVICE_ERROR": "डिवाइस सत्र समाप्त नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+    "ERROR_LOAD_SESSIONS": "सक्रिय सत्र लोड नहीं हो सके।",
+    "ERROR_LOAD_DEVICE_SESSIONS": "डिवाइस सत्र लोड नहीं हो सके।",
+    "ERROR_LOAD_POLICY": "सुरक्षा नीति लोड नहीं हो सकी।",
+    "ERROR_LOAD_AUDIT_TRAIL": "धोखाधड़ी-रोधी ऑडिट ट्रेल लोड नहीं हो सका।",
+    "ERROR_LOAD_USERS": "स्टाफ़ खाते लोड नहीं हो सके।",
+    "ERROR_LOAD_EVENTS": "सुरक्षा घटनाएँ लोड नहीं हो सकीं।",
+    "ERROR_LOAD_FAILED_LOGINS": "विफल लॉगिन प्रयास लोड नहीं हो सके।"
   },
   "ADMIN_SUPPORT": {
     "PAGE_TITLE": "सपोर्ट डेस्क | सहायता और टिकट प्रबंधन",
@@ -5381,7 +5562,9 @@
     "PAGINATION_ROWS_PER_PAGE": "प्रति पृष्ठ पंक्तियाँ:",
     "PAGINATION_PREVIOUS": "पिछला",
     "PAGINATION_NEXT": "अगला",
-    "PAGINATION_PAGE": "पृष्ठ"
+    "PAGINATION_PAGE": "पृष्ठ",
+    "ERROR_NETWORK": "नेटवर्क कनेक्शन त्रुटि। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "ANNOUNCEMENT_WELCOME_DATE": "नमूना तारीख — लाइव सूचना नहीं",
   "ADMIN_STAFF_DIRECTORY": {
@@ -5622,7 +5805,11 @@
     "PAGINATION_OF": "में से",
     "PAGINATION_RESULTS": "परिणाम",
     "PAGINATION_ROWS_PER_PAGE": "प्रति पृष्ठ पंक्तियाँ:",
-    "PAGINATION_PAGE": "पृष्ठ"
+    "PAGINATION_PAGE": "पृष्ठ",
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "SESSION_REVOKED_SUCCESS": "स्टाफ़ सत्र समाप्त कर दिया गया।",
+    "SESSION_REVOKE_ERROR": "सत्र समाप्त करने में विफल। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_STAFF_ROLES_PERMISSIONS": {
     "BREADCRUMB": "स्मार्ट जिम 360 › एडमिन › अनुमतियाँ",
@@ -6457,7 +6644,9 @@
       "SUB_EXPECTED": "आज की सभी सक्रिय शिफ्टों में",
       "SUB_CLEARED": "सत्यापित जमा एवं बैंक ट्रांसफर",
       "SUB_PENDING": "एडमिन स्वीकृति की प्रतीक्षा में",
-      "SUB_DISCREPANCY": "ऑडिट हेतु चिह्नित कमियां"
+      "SUB_DISCREPANCY": "ऑडिट हेतु चिह्नित कमियां",
+      "SHIFTS_PENDING_SUB": "{count} शिफ्ट · एडमिन स्वीकृति की प्रतीक्षा में",
+      "SHIFTS_FLAGGED_SUB": "{count} शिफ्ट · ऑडिट हेतु चिह्नित कमियां"
     },
     "FILTERS": {
       "BRANCH_PLACEHOLDER": "शाखा द्वारा फ़िल्टर करें",
@@ -6477,7 +6666,9 @@
       "HANDOVER_CASH": "वास्तविक हैंडओवर",
       "VARIANCE": "अंतर (कमी/बढ़ोतरी)",
       "STATUS": "ऑडिट स्थिति",
-      "ACTIONS": "कार्रवाई"
+      "ACTIONS": "कार्रवाई",
+      "SORT_ASC_ARIA": "{label}, आरोही क्रम में लगाएं",
+      "SORT_DESC_ARIA": "{label}, अवरोही क्रम में लगाएं"
     },
     "STATUS": {
       "PENDING_APPROVAL": "स्वीकृति लंबित",
@@ -6505,7 +6696,8 @@
       "ADMIN_NOTES_PLACEHOLDER": "उदा. SBI खाते में प्राप्त हुआ / काउंटर पर सत्यम द्वारा नकद प्राप्त",
       "SUBMIT": "हैंडओवर स्वीकृत एवं क्लीयर करें",
       "CANCEL": "रद्द करें",
-      "SUCCESS_TOAST": "निपटान {id} सफलतापूर्वक स्वीकृत हुआ और कैश ड्रॉवर क्लीयर हो गया।"
+      "SUCCESS_TOAST": "निपटान {id} सफलतापूर्वक स्वीकृत हुआ और कैश ड्रॉवर क्लीयर हो गया।",
+      "VIEW_SLIP": "जमा रसीद देखें"
     },
     "MODAL_FLAG": {
       "TITLE": "निपटान में विसंगति चिह्नित करें",
@@ -6522,7 +6714,24 @@
       "NOTES_PLACEHOLDER": "विसंगति का विवरण, CCTV जांच नोट्स या प्रबंधक का स्पष्टीकरण दर्ज करें...",
       "SUBMIT": "विसंगति चिह्नित करें और अलर्ट भेजें",
       "CANCEL": "खारिज करें",
-      "SUCCESS_TOAST": "निपटान {id} पर विसंगति चिह्नित की गई। प्रबंधक को सूचित कर दिया गया।"
+      "SUCCESS_TOAST": "निपटान {id} पर विसंगति चिह्नित की गई। प्रबंधक को सूचित कर दिया गया।",
+      "SUBMITTING": "चिह्नित किया जा रहा है...",
+      "BRANCH": "शाखा",
+      "MANAGER": "प्रबंधक",
+      "EXPECTED": "अपेक्षित",
+      "REPORTED_HANDOVER": "दर्ज हैंडओवर",
+      "CALCULATED_VARIANCE": "गणना किया गया अंतर",
+      "RESOLUTION_LABEL": "शॉर्टेज समाधान व समायोजन कार्रवाई *",
+      "RESOLUTION_CARDS": {
+        "DEDUCT_SALARY_TITLE": "वेतन से कटौती",
+        "DEDUCT_SALARY_DESC": "{manager} के अगले मासिक वेतन से कमी की राशि काटें।",
+        "CARRY_FORWARD_TITLE": "कमी आगे बढ़ाएं",
+        "CARRY_FORWARD_DESC": "देयता को कल की शिफ्ट के प्रारंभिक कैश बैलेंस में जोड़ें।",
+        "IMMEDIATE_DEPOSIT_TITLE": "तत्काल जमा",
+        "IMMEDIATE_DEPOSIT_DESC": "प्रबंधक ने तुरंत काउंटर पर कमी की राशि जमा कर दी।",
+        "WRITE_OFF_TITLE": "माफ़ करें / हानि समायोजन",
+        "WRITE_OFF_DESC": "कमी को अधिकृत परिचालन अंतर / लाइब्रेरी खर्च मानकर माफ़ करें।"
+      }
     },
     "EMPTY": {
       "TITLE": "कोई निपटान रिकॉर्ड नहीं मिला",
@@ -6538,7 +6747,21 @@
     "RECORDS_COUNT": "{count} रिकॉर्ड",
     "DIRECT_COUNTER": "सीधा काउंटर",
     "REAUDIT_CLEAR": "पुनः ऑडिट व क्लीयर",
-    "PRINT_SUMMARY": "सारांश प्रिंट करें"
+    "PRINT_SUMMARY": "सारांश प्रिंट करें",
+    "EXPORT_CSV_TITLE": "दैनिक निपटान इतिहास CSV में निर्यात करें",
+    "EXPORT_EXCEL_TITLE": "दैनिक निपटान इतिहास Excel (.xls) में निर्यात करें",
+    "PRINT_VOUCHER_TITLE": "कैश हैंडओवर वाउचर प्रिंट करें",
+    "PRINT_VOUCHER_ARIA": "{date} को {branch} का निपटान वाउचर प्रिंट करें",
+    "CASH_LABEL": "नकद",
+    "UPI_LABEL": "UPI",
+    "RESOLUTION": {
+      "DEDUCT_SALARY": "कटौती: वेतन",
+      "CARRY_FORWARD": "आगे बढ़ाएं",
+      "IMMEDIATE_DEPOSIT": "तत्काल जमा",
+      "WRITE_OFF": "माफ़ / हानि"
+    },
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_ASSETS_REGISTER": {
     "TITLE": "संपत्ति रजिस्टर एवं एएमसी रखरखाव जीवनचक्र",
@@ -6663,7 +6886,9 @@
     "LOAD_FAILED": "संपत्ति रजिस्टर लोड करने में विफल।",
     "RETRY": "पुनः प्रयास करें",
     "LOADING_ARIA": "संपत्ति रजिस्टर लोड हो रहा है",
-    "BADGE_TRACKING": "भौतिक संपत्तियाँ एवं एएमसी ट्रैकिंग"
+    "BADGE_TRACKING": "भौतिक संपत्तियाँ एवं एएमसी ट्रैकिंग",
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_STAFF_ATTENDANCE": {
     "PAGE_TITLE": "स्टाफ उपस्थिति एवं ड्यूटी शिफ्ट",
@@ -6760,7 +6985,13 @@
     "LOADING_PAGE": "स्टाफ उपस्थिति लोड हो रही है...",
     "ROUTE_ERROR_TITLE": "उपस्थिति मॉड्यूल त्रुटि",
     "ROUTE_ERROR_DESCRIPTION": "स्टाफ उपस्थिति लोड करते समय त्रुटि हुई।",
-    "SUBMODULE_STAFF_ATTENDANCE": "स्टाफ उपस्थिति"
+    "SUBMODULE_STAFF_ATTENDANCE": "स्टाफ उपस्थिति",
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "TOAST_REGULARIZE_ERROR": "उपस्थिति नियमित करने में विफल। कृपया पुनः प्रयास करें।",
+    "TOAST_LEAVE_APPROVED": "{name} के लिए अवकाश स्वीकृत किया गया।",
+    "TOAST_LEAVE_REJECTED": "{name} के लिए अवकाश अस्वीकृत किया गया।",
+    "TOAST_LEAVE_ERROR": "अवकाश निर्णय अपडेट करने में विफल। कृपया पुनः प्रयास करें।"
   },
   "ADMIN_STAFF_PAYROLL": {
     "PAGE_TITLE": "स्टाफ पेरोल एवं वेतन",
@@ -6878,7 +7109,9 @@
     "LOADING_PAGE": "स्टाफ पेरोल लोड हो रहा है...",
     "ROUTE_ERROR_TITLE": "पेरोल मॉड्यूल त्रुटि",
     "ROUTE_ERROR_DESCRIPTION": "स्टाफ पेरोल लोड करते समय त्रुटि हुई।",
-    "SUBMODULE_STAFF_PAYROLL": "स्टाफ पेरोल"
+    "SUBMODULE_STAFF_PAYROLL": "स्टाफ पेरोल",
+    "PAYROLL_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "PAYROLL_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   },
   "PAGE_TITLE": "स्टाफ पेरोल एवं वेतन",
   "PAGE_SUBTITLE": "शाखा स्टाफ का मासिक वेतन, उपस्थिति-आधारित कटौती, वेतन पर्ची और भुगतान नियंत्रण",
@@ -7058,5 +7291,13 @@
   "TOAST_BULK_SUCCESS": "{count} कर्मचारियों को ₹{amount} का थोक भुगतान संपन्न।",
   "TOAST_BULK_ERROR": "थोक पेरोल भुगतान विफल रहा।",
   "TOAST_DISBURSE_ERROR": "वेतन भुगतान विफल रहा",
-  "TOAST_LOAD_ERROR": "स्टाफ पेरोल लोड नहीं हो सका।"
+  "TOAST_LOAD_ERROR": "स्टाफ पेरोल लोड नहीं हो सका।",
+  "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+  "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+  "TOAST_REGULARIZE_ERROR": "उपस्थिति नियमित करने में विफल। कृपया पुनः प्रयास करें।",
+  "TOAST_LEAVE_APPROVED": "{name} के लिए अवकाश स्वीकृत किया गया।",
+  "TOAST_LEAVE_REJECTED": "{name} के लिए अवकाश अस्वीकृत किया गया।",
+  "TOAST_LEAVE_ERROR": "अवकाश निर्णय अपडेट करने में विफल। कृपया पुनः प्रयास करें।",
+  "PAYROLL_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+  "PAYROLL_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
 }

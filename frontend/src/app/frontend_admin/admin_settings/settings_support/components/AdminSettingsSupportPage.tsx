@@ -6,6 +6,7 @@ import AdminSettingsSupportAnnouncementsPanel from '@/app/frontend_admin/admin_s
 import AdminSupportTicketsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketsPanel';
 import { ADMIN_SUPPORT_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import useAdminSupportTabState from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportTabState';
+import AdminErrorBoundary from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveErrorBoundary';
 import { Headphones, LifeBuoy, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -14,15 +15,20 @@ export default function AdminSupportPage() {
   const [activeTab, setActiveTab] = useAdminSupportTabState();
 
   return (
+    <AdminErrorBoundary
+      title={t('ROUTE_ERROR_TITLE')}
+      description={t('ROUTE_ERROR_DESCRIPTION')}
+      retryLabel={t('RETRY')}
+    >
     <div className="min-w-0 space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border-focus bg-primary-subtle px-3 py-1 text-micro font-semibold text-primary">
-            <Headphones size={13} className="text-primary" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
+            <Headphones size={13} className="text-primary-text" aria-hidden="true" />
             <span>{t('HEADER_BADGE')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-primary-subtle border border-border-focus flex items-center justify-center text-primary shrink-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-primary-subtle border border-border-focus flex items-center justify-center text-primary-text shrink-0">
               <LifeBuoy size={18} aria-hidden="true" />
             </div>
             <span>{t('PAGE_TITLE')}</span>
@@ -38,7 +44,7 @@ export default function AdminSupportPage() {
           </div>
           <div>
             <span className="font-semibold text-text-primary block">{t('PRIORITY_SLA_TITLE')}</span>
-            <span className="text-micro text-success-text font-mono">{t('PRIORITY_SLA_VALUE')}</span>
+            <span className="text-xs text-success-text font-mono">{t('PRIORITY_SLA_VALUE')}</span>
           </div>
         </div>
       </header>
@@ -81,5 +87,6 @@ export default function AdminSupportPage() {
         {activeTab === 'announcements' && <AdminSettingsSupportAnnouncementsPanel />}
       </div>
     </div>
+    </AdminErrorBoundary>
   );
 }

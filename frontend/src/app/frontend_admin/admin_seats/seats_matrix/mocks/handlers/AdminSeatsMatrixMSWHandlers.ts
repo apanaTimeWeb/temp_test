@@ -1,6 +1,5 @@
-import { ADMIN_SEAT_MATRIX_URLS } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
-import { http,HttpResponse } from 'msw';
-
+import { ADMIN_SEATS_MATRIX_API } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
+import { http, HttpResponse } from 'msw';
 
 /** Module-owned synthetic API response fixtures for tests/MSW only. */
 export const ADMIN_SEAT_MATRIX_API_SEATS_FIXTURE = [
@@ -11,5 +10,12 @@ export const ADMIN_SEAT_MATRIX_API_SEATS_FIXTURE = [
 
 /** Test-only contract handlers; the data is synthetic and not persisted. */
 export const ADMIN_SEAT_MATRIX_MSW_HANDLERS = [
-  http.get(ADMIN_SEAT_MATRIX_URLS.SEAT_MATRIX, () => HttpResponse.json({ success: true, message: 'Synthetic seat matrix fixture loaded.', data: ADMIN_SEAT_MATRIX_API_SEATS_FIXTURE, requestId: 'mock-seats-matrix-seat-matrix' })),
+  http.get(ADMIN_SEATS_MATRIX_API.LIST, () =>
+    HttpResponse.json({
+      success: true,
+      message: 'Synthetic seat matrix fixture loaded.',
+      data: ADMIN_SEAT_MATRIX_API_SEATS_FIXTURE,
+      requestId: 'mock-seats-matrix-seat-matrix',
+    }),
+  ),
 ];

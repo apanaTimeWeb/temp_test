@@ -84,7 +84,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 if (r === 'Desk or Chair Damage') onDeductionAmountChange('300');
                 if (r === 'Lost Library RFID Smart ID') onDeductionAmountChange('100');
               }}
-              className="w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              className="w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
             >
               <option value="Locker Key Lost">Locker Key Lost ({formatAdminFinanceSecurityDepositsCurrency(150, 0, currency)})</option>
               <option value="Desk or Chair Damage">Desk or Chair Damage ({formatAdminFinanceSecurityDepositsCurrency(300, 0, currency)})</option>
@@ -112,7 +112,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 required
                 value={deductionAmount}
                 onChange={(e) => onDeductionAmountChange(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full pl-9 pr-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
               />
             </div>
           </div>

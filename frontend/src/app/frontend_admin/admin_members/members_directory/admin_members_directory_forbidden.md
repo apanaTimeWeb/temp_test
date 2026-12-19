@@ -1,22 +1,12 @@
-# admin_members_main — Forbidden Patterns
+# Members Directory — Forbidden Patterns
 
-## Allowed dependency boundary
-- This submodule may import its own local files, the parent domain URL config, approved shared UI primitives, and documented host contracts.
-- Sibling submodules must not be imported or runtime-coupled.
-
-## Prohibitions
-- Do not reintroduce unstyled legacy presentation hooks `ad-page-animate`. Use semantic Tailwind utility classes and the global token contract; the feature-style checker rejects those hooks.
-- Do not import business code from sibling submodules; duplicate small shared logic locally under the strict WET rule.
-- Do not add or guess API endpoints, DTO fields, permission names, amount units, or pagination envelopes.
-- Do not store server response data as the primary source in a Zustand/UI store.
-- Do not hardcode visible UI text; use the existing `next-intl` namespace and locale keys.
-- Do not bypass the domain URL config or hardcode a new public route.
-- Do not log tokens, credentials, secrets, or unnecessary PII.
-- Do not remove keyboard, focus, reduced-motion, or semantic accessibility behavior.
-
-## Legacy-only internal views
-- Do not expose gym Plans or Renewal workflows as active Library navigation without a verified requirement.
-- Do not delete legacy plan/renewal components or data fields as part of this navigation change.
-- Do not infer subscription, payment, or renewal API contracts from local fixtures.
-- Do not present local reminder markers as sent notifications.
-- **Forbidden regression (V43/RBG31–35 route-navigation follow-up):** Do not regress `useAdminMembersDirectoryUnsavedChangesGuard` to `beforeunload` only. Preserve same-origin anchor interception, pass navigation through the owning confirmation state, clear pending destinations when the user chooses Keep Editing, and reset the draft only after explicit discard. Keep its co-located regression test.
+- **Extra `url_config` exports:** `config/admin_members_directory.url_config.ts` must export strictly `ADMIN_MEMBERS_DIRECTORY_ROUTES` and `ADMIN_MEMBERS_DIRECTORY_API` only.
+- **Sibling business imports:** Do not import business components, hooks, mocks, state, types, or utilities from sibling submodules.
+- **Silent API error swallowing:** Never return empty arrays on `!res.success` (e.g., `fetchAdminMembersDirectoryOptions`); throw `ApiResponseError` with `errorCode`, `statusCode`, and `requestId`.
+- **Raw error leakage:** Never display raw `err.message`, stack traces, or unlocalized backend error codes in toasts; route through `resolveAdminMembersDirectoryErrorMessage()`.
+- **Cross-scope cache leaks:** Never use unconditional `keepPreviousData` or omit `libraryId`/`branchId`/`userId`/`role` from TanStack Query scopes.
+- **Unescaped export/print HTML:** Never interpolate raw member data into print HTML or Excel XML without full `escapeHtml`/`escapeExcelHtml` + formula-injection neutralization.
+- **Hardcoded `/ 100` currency math:** Derive minor-unit decimal precision from `Intl.NumberFormat` currency metadata.
+- **Missing Tailwind v3 tokens:** Do not use `admin-dynamic-width-*`, `text-micro`, `text-purple`, `text-primary` (use `text-primary-text`), `text-section-title`, `text-body`, or `focus-visible:ring-primary`.
+- **Evidence-based claims:** Do not claim live browser/Playwright/backend runtime verification when runtime checks are waived or unexecuted.
+- **Feature preservation:** Do not remove controls, compatibility deep links (`?view=plans`, `?view=renewal`), or existing tests.
