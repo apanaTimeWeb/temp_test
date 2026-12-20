@@ -1,1 +1,7 @@
-{}
+{
+  "ADMIN.AUTO_SUSPEND_RULES_LISTED": "Auto-suspend rules safaltapoorvak aa gaye.",
+  "ADMIN.AUTO_SUSPEND_RULE_UPDATED": "Auto-suspend rule safaltapoorvak update ho gaya.",
+  "ADMIN.AUTO_SUSPEND_EXECUTED": "Auto-suspend run safaltapoorvak poora ho gaya.",
+  "ADMIN.AUTO_SUSPEND_MEMBERS_LISTED": "Suspended members safaltapoorvak aa gaye.",
+  "ADMIN.AUTO_SUSPEND_MEMBER_RESTORED": "Suspended member safaltapoorvak ACTIVE ho gaya."
+}

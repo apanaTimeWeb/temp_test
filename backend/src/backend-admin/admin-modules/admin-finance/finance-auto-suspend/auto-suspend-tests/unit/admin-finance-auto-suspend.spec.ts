@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-finance-auto-suspend (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor auth, restore state guards, seat release safety, tenant-tz, audit/outbox, and error mapping.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,11 +9,23 @@ import { mapAdminFinanceAutoSuspendListToRag } from '@/backend-admin/admin-modul
 import { AdminFinanceAutoSuspendRepository } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-repositories/admin-finance-auto-suspend.repository.js';
 import { AdminFinanceAutoSuspendService } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-services/admin-finance-auto-suspend.service.js';
 import {
+  AdminFinanceAutoSuspendConflictException,
   AdminFinanceAutoSuspendNotFoundException,
+  AdminFinanceAutoSuspendTransactionFailedException,
+  AdminFinanceAutoSuspendUnauthorizedException,
   AdminFinanceAutoSuspendValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.js';
+import { ADMIN_FINANCE_AUTO_SUSPEND_EVENTS } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const RULE_ID = '33333333-3333-4333-8333-333333333333';
+const SEAT_ID = '44444444-4444-4444-8444-444444444444';
+const MEMBER_ID = '55555555-5555-4555-8555-555555555555';
+const ACTOR_ID = '66666666-6666-4666-8666-666666666666';
+const ACTOR = { actorId: ACTOR_ID, actorRole: 'LIBRARY_OWNER' };
 
 describe('AdminFinanceAutoSuspend unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -29,156 +41,122 @@ describe('AdminFinanceAutoSuspend unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminFinanceAutoSuspendListToRag(ADMINFINANCEAUTOSUSPEND_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
+  it('strips PII including phone and memberCode in RAG projection', () => {
+    const rag = mapAdminFinanceAutoSuspendListToRag([
+      { ...ADMINFINANCEAUTOSUSPEND_8_STATES.populated.items[0], phone: '9876543210', memberCode: 'MEM-1' },
+    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-finance-auto-suspend');
     assert.equal('email' in rag[0].metadata, false);
+    assert.equal('phone' in rag[0].metadata, false);
+    assert.equal('memberCode' in rag[0].metadata, false);
   });
 
-  it('fails closed on missing libraryId and returns paginated meta with SQL tenant predicate', async () => {
-    const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        queries.push({ sql, params });
-        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
-        return [];
-      },
-    } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminFinanceAutoSuspendRepository();
-    const service = new AdminFinanceAutoSuspendService(mockDs, repo);
+  it('requires verified actor UUID (401) for all mutations and fails closed on missing libraryId', async () => {
+    const ds = { isInitialized: true, manager: { query: async () => [] } } as unknown as DataSource;
+    const service = new AdminFinanceAutoSuspendService(ds, new AdminFinanceAutoSuspendRepository());
 
     await assert.rejects(() => service.listRules(undefined), AdminFinanceAutoSuspendValidationException);
-
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listRules(libraryId, undefined, 2, 10);
-    assert.equal(res.meta?.total, 1);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
+    await assert.rejects(() => service.upsertRule(LIB_ID, { branchId: BRANCH_ID }, undefined), AdminFinanceAutoSuspendUnauthorizedException);
+    await assert.rejects(() => service.executeRun(LIB_ID, BRANCH_ID, { actorId: 'bad' }), AdminFinanceAutoSuspendUnauthorizedException);
+    await assert.rejects(() => service.restoreMember(LIB_ID, MEMBER_ID, undefined, {}), AdminFinanceAutoSuspendUnauthorizedException);
   });
 
-  it('validates branch ownership inside transaction during upsertRule and preserves rule options', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
+  it('validates branch ownership on upsertRule and writes audit_logs + Rule 50 outbox event', async () => {
     let branchExists = false;
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
     const txManager = {
-      query: async (sql: string) => {
-        if (sql.includes('FROM public.branches')) return branchExists ? [{ id: branchId }] : [];
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.branches')) return branchExists ? [{ id: BRANCH_ID }] : [];
         if (sql.includes('INSERT INTO public.admin_auto_suspend_rules')) {
-          return [[{
-            id: '33333333-3333-4333-8333-333333333333',
-            library_id: libraryId,
-            branch_id: branchId,
-            enabled: true,
-            overdue_grace_days: 3,
-            max_consecutive_absent_days: 10,
-            release_seat_on_suspend: true,
-            updated_at: '2026-04-01T00:00:00.000Z',
-          }], 1];
+          return [[{ id: RULE_ID, library_id: LIB_ID, branch_id: BRANCH_ID, enabled: true, overdue_grace_days: 3, max_consecutive_absent_days: 10, release_seat_on_suspend: true, updated_at: '2026-04-01T00:00:00.000Z' }], 1];
         }
         return [];
       },
     } as unknown as EntityManager;
-    const mockDs = {
-      isInitialized: true,
-      manager: txManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager),
-    } as unknown as DataSource;
-    const service = new AdminFinanceAutoSuspendService(mockDs, new AdminFinanceAutoSuspendRepository());
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinanceAutoSuspendService(ds, new AdminFinanceAutoSuspendRepository());
 
-    await assert.rejects(
-      () => service.upsertRule(libraryId, { branchId, overdueGraceDays: 3 }),
-      AdminFinanceAutoSuspendNotFoundException,
-    );
+    await assert.rejects(() => service.upsertRule(LIB_ID, { branchId: BRANCH_ID, overdueGraceDays: 3 }, ACTOR), AdminFinanceAutoSuspendNotFoundException);
 
     branchExists = true;
-    const saved = await service.upsertRule(libraryId, {
-      branchId,
-      overdueGraceDays: 3,
-      maxConsecutiveAbsentDays: 10,
-      releaseSeatOnSuspend: true,
-      enabled: true,
-    });
+    const saved = await service.upsertRule(LIB_ID, { branchId: BRANCH_ID, overdueGraceDays: 3, maxConsecutiveAbsentDays: 10, releaseSeatOnSuspend: true, enabled: true }, ACTOR);
     assert.equal(saved.data.overdueGraceDays, 3);
-    assert.equal(saved.data.maxConsecutiveAbsentDays, 10);
-    assert.equal(saved.data.releaseSeatOnSuspend, true);
+    assert.equal(executed.filter((q) => q.sql.includes('INSERT INTO public.audit_logs')).length, 1);
+    const outbox = executed.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    assert.equal(outbox?.params[2], ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.RULE_UPDATED);
   });
 
-  it('releases occupied seats when executeRun runs with releaseSeatOnSuspend enabled', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const seatId = '44444444-4444-4444-8444-444444444444';
-    const executedSql: string[] = [];
+  it('uses tenant-tz CTE, FOR UPDATE OF m, and only releases OCCUPIED/EXPIRING seats during executeRun', async () => {
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
     const txManager = {
-      query: async (sql: string) => {
-        executedSql.push(sql);
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.branches')) return [{ id: BRANCH_ID }];
         if (sql.includes('COUNT(*)::text AS total')) return [{ total: '1' }];
         if (sql.includes('FROM public.admin_auto_suspend_rules')) {
-          return [{
-            id: '33333333-3333-4333-8333-333333333333',
-            library_id: libraryId,
-            branch_id: branchId,
-            enabled: true,
-            overdue_grace_days: 7,
-            max_consecutive_absent_days: 14,
-            release_seat_on_suspend: true,
-            updated_at: '2026-04-01T00:00:00.000Z',
-          }];
+          return [{ id: RULE_ID, library_id: LIB_ID, branch_id: BRANCH_ID, enabled: true, overdue_grace_days: 7, max_consecutive_absent_days: 14, release_seat_on_suspend: true, updated_at: '2026-04-01T00:00:00.000Z' }];
         }
-        if (sql.includes('WITH candidates AS')) {
-          return [[{ id: '55555555-5555-4555-8555-555555555555', released_seat_id: seatId }], 1];
-        }
+        if (sql.includes('WITH tenant_tz AS')) return [[{ id: MEMBER_ID, released_seat_id: SEAT_ID }], 1];
         if (sql.includes('UPDATE public.admin_seats')) return [[], 1];
         return [];
       },
     } as unknown as EntityManager;
-    const mockDs = {
-      isInitialized: true,
-      manager: txManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager),
-    } as unknown as DataSource;
-    const service = new AdminFinanceAutoSuspendService(mockDs, new AdminFinanceAutoSuspendRepository());
-    const result = await service.executeRun(libraryId, branchId);
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinanceAutoSuspendService(ds, new AdminFinanceAutoSuspendRepository());
+
+    const result = await service.executeRun(LIB_ID, BRANCH_ID, ACTOR);
     assert.equal(result.data.suspendedCount, 1);
-    assert.equal(executedSql.some((s) => s.includes('UPDATE public.admin_seats')), true);
+    const suspSql = executed.find((q) => q.sql.includes('FOR UPDATE OF m'))?.sql ?? '';
+    assert.match(suspSql, /bounds\.today/);
+    assert.match(suspSql, /ORDER BY m\.id ASC/);
+    const seatSql = executed.find((q) => q.sql.includes('UPDATE public.admin_seats'))?.sql ?? '';
+    assert.match(seatSql, /s\.status::text IN \('OCCUPIED', 'EXPIRING'\)/);
+    assert.equal(executed.find((q) => q.sql.includes('INSERT INTO public.outbox_events'))?.params[2], ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.EXECUTED);
   });
 
-  it('lists suspended members with joined planName, branchId, and currency', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
+  it('guards restoreMember: 404 missing, 409 BLOCKED/EXPIRED, restores SUSPENDED with audit & outbox', async () => {
+    let memberStatus: string | null = null;
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
+    const txManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
+        if (sql.includes('FOR UPDATE')) return memberStatus ? [{ id: MEMBER_ID, branch_id: BRANCH_ID, status: memberStatus }] : [];
+        if (sql.includes('UPDATE public.admin_members')) return [[{ id: MEMBER_ID, status: 'ACTIVE' }], 1];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinanceAutoSuspendService(ds, new AdminFinanceAutoSuspendRepository());
+
+    await assert.rejects(() => service.restoreMember(LIB_ID, MEMBER_ID, BRANCH_ID, ACTOR), AdminFinanceAutoSuspendNotFoundException);
+
+    memberStatus = 'BLOCKED';
+    await assert.rejects(() => service.restoreMember(LIB_ID, MEMBER_ID, BRANCH_ID, ACTOR), AdminFinanceAutoSuspendConflictException);
+
+    memberStatus = 'SUSPENDED';
+    const restored = await service.restoreMember(LIB_ID, MEMBER_ID, BRANCH_ID, ACTOR);
+    assert.equal(restored.data.status, 'ACTIVE');
+    assert.equal(executed.find((q) => q.sql.includes('INSERT INTO public.outbox_events'))?.params[2], ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.MEMBER_RESTORED);
+  });
+
+  it('lists suspended members with tenant-tz daysOverdue and maps PG 23505/22P02/500 safely', async () => {
     const mockManager = {
       query: async (sql: string) => {
         if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
-        return [{
-          id: '55555555-5555-4555-8555-555555555555',
-          name: 'Aman Verma',
-          member_code: 'MEM-901',
-          phone: '9876500001',
-          branch_id: branchId,
-          branch_name: 'North Campus',
-          plan_name: 'Full Day Plus',
-          seat_number: 'S-12',
-          shift_name: 'Morning',
-          due_fee_minor: '250000',
-          currency: 'USD',
-          days_overdue: 9,
-          status: 'SUSPENDED',
-          created_at: '2026-03-01T00:00:00.000Z',
-          updated_at: '2026-04-02T00:00:00.000Z',
-        }];
+        return [{ id: MEMBER_ID, name: 'Aman Verma', member_code: 'MEM-901', phone: '9876500001', branch_id: BRANCH_ID, branch_name: 'North Campus', plan_name: 'Full Day Plus', seat_number: 'S-12', shift_name: 'Morning', due_fee_minor: '250000', currency: 'USD', days_overdue: 9, status: 'SUSPENDED', created_at: '2026-03-01T00:00:00.000Z', updated_at: '2026-04-02T00:00:00.000Z' }];
       },
     } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const service = new AdminFinanceAutoSuspendService(mockDs, new AdminFinanceAutoSuspendRepository());
-    const res = await service.listSuspendedMembers(libraryId, branchId, 1, 100);
+    const service = new AdminFinanceAutoSuspendService({ isInitialized: true, manager: mockManager } as unknown as DataSource, new AdminFinanceAutoSuspendRepository());
+    const res = await service.listSuspendedMembers(LIB_ID, BRANCH_ID, 1, 100);
     assert.equal(res.meta?.total, 1);
-    const first = res.data[0] as Record<string, unknown>;
-    assert.equal(first.planName, 'Full Day Plus');
-    assert.equal(first.branchId, branchId);
-    assert.equal(first.currency, 'USD');
-    assert.equal(first.duesAmount, 2500);
+    assert.equal(res.data[0]?.planName, 'Full Day Plus');
+    assert.equal(res.data[0]?.duesAmount, 2500);
+
+    const makeErrSvc = (err: Error) => new AdminFinanceAutoSuspendService({ isInitialized: true, manager: { query: async () => { throw err; } }, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb({ query: async () => { throw err; } } as unknown as EntityManager) } as unknown as DataSource, new AdminFinanceAutoSuspendRepository());
+    await assert.rejects(() => makeErrSvc(Object.assign(new Error('dup'), { code: '23505' })).listRules(LIB_ID), AdminFinanceAutoSuspendConflictException);
+    await assert.rejects(() => makeErrSvc(Object.assign(new Error('bad'), { code: '22P02' })).listRules(LIB_ID), AdminFinanceAutoSuspendValidationException);
+    await assert.rejects(() => makeErrSvc(new Error('reset')).listRules(LIB_ID), AdminFinanceAutoSuspendTransactionFailedException);
   });
 });

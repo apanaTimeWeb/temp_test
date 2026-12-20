@@ -1,11 +1,13 @@
-// RESPONSIBILITY: DTOs for lockers matrix CRUD & allotment (Rule 37, Rule 116).
-// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixQueryController | AdminLockersMatrixService -> AdminLockersCreateDto
+// RESPONSIBILITY: DTOs for lockers matrix CRUD, allotment, and policy (Rule 37, Rule 116).
+// FLOW: controllers | services -> admin-lockers-matrix.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+import { ADMIN_LOCKER_FORMATS, ADMIN_LOCKER_STATUSES, LOCKER_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 
 export class AdminLockersCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -20,10 +22,10 @@ export class AdminLockersCreateDto {
 }
 
 export class AdminLockersUpdateDto {
-  @ApiPropertyOptional({ enum: ['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'] })
+  @ApiPropertyOptional({ enum: ADMIN_LOCKER_STATUSES })
   @IsOptional()
-  @IsIn(['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'])
-  declare status?: 'FREE' | 'OCCUPIED' | 'MAINTENANCE' | 'EXPIRED' | 'UNKNOWN';
+  @IsIn(ADMIN_LOCKER_STATUSES)
+  declare status?: (typeof ADMIN_LOCKER_STATUSES)[number];
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
@@ -48,14 +50,16 @@ export class AdminLockersUpdateDto {
   @MaxLength(120)
   declare allottedByManager?: string;
 
-  @ApiPropertyOptional({ example: '2026-11-01' })
+  @ApiPropertyOptional({ example: '2026-11-01', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @Matches(LOCKER_ISO_DATE_RE)
   declare allottedDate?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-01' })
+  @ApiPropertyOptional({ example: '2026-12-01', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @Matches(LOCKER_ISO_DATE_RE)
   declare expiryDate?: string;
 
   @ApiPropertyOptional({ maxLength: 32 })
@@ -75,72 +79,61 @@ export class AdminLockersUpdateDto {
   @IsBoolean()
   declare lostKeyReported?: boolean;
 
-  @ApiPropertyOptional({ minimum: 0 })
-  @IsOptional()
-  @IsInt()
-  @Min(0)
+  @ApiPropertyOptional({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @IsOptional() @IsInt() @Min(0) @Max(Number.MAX_SAFE_INTEGER)
   declare lostKeyFineMinor?: number;
 }
 
 export class AdminLockersUpsertPolicyDto {
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
+  @IsOptional() @IsUUID()
   declare branchId?: string;
 
-  @ApiProperty({ example: 20000 })
-  @IsInt()
-  @Min(0)
+  @ApiProperty({ example: 20000, minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @IsInt() @Min(0) @Max(Number.MAX_SAFE_INTEGER)
   declare monthlyRentMinor: number;
 
-  @ApiProperty({ example: 50000 })
-  @IsInt()
-  @Min(0)
+  @ApiProperty({ example: 50000, minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @IsInt() @Min(0) @Max(Number.MAX_SAFE_INTEGER)
   declare securityDepositMinor: number;
 
-  @ApiProperty({ example: 15000 })
-  @IsInt()
-  @Min(0)
+  @ApiProperty({ example: 15000, minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @IsInt() @Min(0) @Max(Number.MAX_SAFE_INTEGER)
   declare lostKeyFeeMinor: number;
 
-  @ApiProperty({ example: 2000 })
-  @IsInt()
-  @Min(0)
+  @ApiProperty({ example: 2000, minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @IsInt() @Min(0) @Max(Number.MAX_SAFE_INTEGER)
   declare lateFeePerDayMinor: number;
 
   @ApiPropertyOptional({ default: 'INR' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @IsOptional() @IsString() @Matches(/^[A-Z]{3}$/)
   declare currency?: string;
 }
 
 export class AdminLockersPolicyQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
+  @IsOptional() @IsUUID()
   declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_LOCKER_FORMATS })
+  @IsOptional() @IsIn(ADMIN_LOCKER_FORMATS)
+  declare format?: (typeof ADMIN_LOCKER_FORMATS)[number];
 }
 
 export class AdminLockersMatrixListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
+  @IsOptional() @IsUUID()
   declare branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'] })
-  @IsOptional()
-  @IsIn(['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'])
+  @ApiPropertyOptional({ enum: ADMIN_LOCKER_STATUSES })
+  @IsOptional() @IsIn(ADMIN_LOCKER_STATUSES)
   declare status?: string;
 
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
-  @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  declare format?: string;
+  @ApiPropertyOptional({ enum: ADMIN_LOCKER_FORMATS })
+  @IsOptional() @IsIn(ADMIN_LOCKER_FORMATS)
+  declare format?: (typeof ADMIN_LOCKER_FORMATS)[number];
+
   @ApiPropertyOptional({ example: '' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
+  @IsOptional() @IsString() @MaxLength(120)
   search?: string;
 }

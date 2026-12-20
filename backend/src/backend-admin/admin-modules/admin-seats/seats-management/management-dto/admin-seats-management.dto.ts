@@ -1,13 +1,17 @@
 // RESPONSIBILITY: Request DTOs for seats management (Rule 37, Rule 116).
-// FLOW: AdminSeatsManagementCommandController | AdminSeatsManagementService -> AdminSeatsCreateRequestDto
+// FLOW: controllers | services -> admin-seats-management.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-const SEAT_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
+import {
+  SEAT_FORMAT_VALUES,
+  SEAT_ISO_DATE_RE,
+  SEAT_STATUS_VALUES,
+} from '@/backend-admin/admin-modules/admin-seats/seats-management/management-constants/admin-seats-management.constants.js';
 
 export class AdminSeatsCreateRequestDto {
   @ApiProperty({ format: 'uuid' })
@@ -87,7 +91,7 @@ export class AdminSeatsUpdateRequestDto {
 
   @ApiPropertyOptional({ example: '2026-11-01' })
   @IsOptional()
-  @IsDateString()
+  @Matches(SEAT_ISO_DATE_RE, { message: 'lastMaintenanceDate must be YYYY-MM-DD' })
   declare lastMaintenanceDate?: string;
 }
 
@@ -102,14 +106,14 @@ export class AdminSeatsManagementListQueryDto extends PaginationQueryDto {
   @IsIn(SEAT_STATUS_VALUES)
   declare status?: (typeof SEAT_STATUS_VALUES)[number];
 
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @ApiPropertyOptional({ enum: SEAT_FORMAT_VALUES })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  declare format?: string;
+  @IsIn(SEAT_FORMAT_VALUES)
+  declare format?: (typeof SEAT_FORMAT_VALUES)[number];
+
   @ApiPropertyOptional({ example: '' })
   @IsOptional()
   @IsString()
   @MaxLength(120)
-  search?: string;
+  declare search?: string;
 }

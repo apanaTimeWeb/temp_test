@@ -1,13 +1,13 @@
-// RESPONSIBILITY: Query & command controllers for member coupons (Rule 48).
+// RESPONSIBILITY: Command controller for member coupon creation, updates, and soft-deletion (Rule 48).
 // FLOW: HTTP request -> AdminMembersCouponsCommandController -> AdminMembersCouponsService -> response envelope
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_MEMBERS_COUPONS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
@@ -26,46 +26,60 @@ export class AdminMembersCouponsCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Coupon created' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Coupon code already exists' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'Create a discount coupon' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   createCoupon(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminMembersCouponCreateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
-    return this.service.createCoupon(libraryId, body);
+    return this.service.createCoupon(libraryId, body, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Coupon updated' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload or maxUses < usedCount' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Coupon not found' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'Update coupon status or limits' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateCoupon(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersCouponUpdateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
-    return this.service.updateCoupon(libraryId, id, body);
+    return this.service.updateCoupon(libraryId, id, body, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Coupon soft-deleted' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Coupon not found' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a discount coupon' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteCoupon(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteCoupon(libraryId, id);
+    return this.service.deleteCoupon(libraryId, id, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

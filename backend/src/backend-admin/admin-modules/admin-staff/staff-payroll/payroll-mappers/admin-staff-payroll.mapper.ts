@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Pure mapper transforming SQL rows from admin_staff_payrolls into AdminStaffPayrollDomain.
-// FLOW: AdminStaffPayrollRepository -> admin-staff-payroll.mapper.ts -> mapped output
+// RESPONSIBILITY: Pure mapper and PG error code extractor for admin_staff_payrolls SQL rows.
+// FLOW: read/write repositories | service -> admin-staff-payroll.mapper.ts -> domain models
 
 import type {
   AdminPayrollDisbursalStatus,
@@ -33,6 +33,13 @@ export interface AdminStaffPayrollSqlRow {
   updated_at: Date | string;
 }
 
+export function extractPayrollPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  return rec.driverError && typeof rec.driverError.code === 'string' ? rec.driverError.code : undefined;
+}
+
 export function mapAdminPayrollRowToDomain(row: AdminStaffPayrollSqlRow): AdminStaffPayrollDomain {
   return {
     id: row.id,
@@ -56,9 +63,7 @@ export function mapAdminPayrollRowToDomain(row: AdminStaffPayrollSqlRow): AdminS
     transactionRef: row.transaction_ref,
     attendanceStats: row.attendance_stats ?? null,
     disbursedAt: row.disbursed_at
-      ? row.disbursed_at instanceof Date
-        ? row.disbursed_at.toISOString()
-        : String(row.disbursed_at)
+      ? row.disbursed_at instanceof Date ? row.disbursed_at.toISOString() : String(row.disbursed_at)
       : null,
     revision: Number(row.revision ?? 1),
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),

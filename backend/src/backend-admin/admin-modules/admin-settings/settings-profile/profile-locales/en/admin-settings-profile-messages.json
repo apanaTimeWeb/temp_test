@@ -1,1 +1,11 @@
-{}
+{
+  "ADMIN": {
+    "SETTINGS_PROFILE_RETRIEVED": "Profile settings retrieved successfully.",
+    "SETTINGS_PROFILE_UPDATED": "Profile settings updated successfully.",
+    "PASSWORD_UPDATED": "Password updated successfully.",
+    "PROFILE_SESSIONS_LISTED": "Active sessions retrieved successfully.",
+    "PROFILE_SESSION_REVOKED": "Session revoked successfully.",
+    "PROFILE_HISTORY_LISTED": "Login history retrieved successfully.",
+    "PROFILE_SUBSCRIPTION_RETRIEVED": "Subscription summary retrieved successfully."
+  }
+}

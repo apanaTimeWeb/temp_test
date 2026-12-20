@@ -1,9 +1,11 @@
 // RESPONSIBILITY: Request query DTO for seat gap & revenue loss reports (Rule 3, Rule 37, Rule 116).
-// FLOW: AdminAccountingSeatGapReportQueryController -> AdminAccountingSeatGapReportQueryDto -> AdminAccountingSeatGapReportService
+// FLOW: AdminAccountingSeatGapReportQueryController -> AdminAccountingSeatGapReportQueryDto -> Service
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export class AdminAccountingSeatGapReportQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
@@ -28,14 +30,16 @@ export class AdminAccountingSeatGapReportQueryDto {
   @MaxLength(120)
   declare search?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-01' })
+  @ApiPropertyOptional({ example: '2026-12-01', description: 'Business start date (YYYY-MM-DD, Rule 71).' })
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @Matches(ISO_DATE_RE, { message: 'startDate must be formatted as YYYY-MM-DD.' })
   declare startDate?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-31' })
+  @ApiPropertyOptional({ example: '2026-12-31', description: 'Business end date (YYYY-MM-DD, Rule 71).' })
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @Matches(ISO_DATE_RE, { message: 'endDate must be formatted as YYYY-MM-DD.' })
   declare endDate?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })

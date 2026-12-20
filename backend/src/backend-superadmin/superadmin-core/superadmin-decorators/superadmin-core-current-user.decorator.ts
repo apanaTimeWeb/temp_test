@@ -12,7 +12,8 @@ export function assertSuperadminActor(
   requiredPermission?: string,
   errorCode = 'AUTH.ROLE.FORBIDDEN',
 ): void {
-  if (!actor?.actorId || !actor.roleId || !SUPERADMIN_ALLOWED_ROLES.has(actor.roleId)) {
+  const normalizedRole = typeof actor?.roleId === 'string' ? actor.roleId.trim().toUpperCase() : '';
+  if (!actor?.actorId || !normalizedRole || !SUPERADMIN_ALLOWED_ROLES.has(normalizedRole)) {
     throw new ForbiddenException(errorCode);
   }
   if (requiredPermission && !actor.permissions?.includes(requiredPermission)) {

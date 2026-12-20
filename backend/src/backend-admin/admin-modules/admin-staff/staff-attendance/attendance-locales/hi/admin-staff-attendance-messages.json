@@ -1,1 +1,10 @@
-{}
+{
+  "ADMIN.STAFF_ATTENDANCE_LISTED": "Staff attendance records safaltapoorvak aa gaye.",
+  "ADMIN.STAFF_ATTENDANCE_RECORDED": "Staff attendance darj ho gayi.",
+  "ADMIN.STAFF_ATTENDANCE_REGULARIZED": "Staff attendance regularize ho gayi.",
+  "ADMIN.STAFF_ROSTER_LISTED": "Staff roster slots safaltapoorvak aa gaye.",
+  "ADMIN.STAFF_ROSTER_CREATED": "Staff roster slot ban gaya.",
+  "ADMIN.STAFF_LEAVES_LISTED": "Staff leave requests safaltapoorvak aa gayi.",
+  "ADMIN.STAFF_LEAVE_CREATED": "Staff leave request submit ho gayi.",
+  "ADMIN.STAFF_LEAVE_DECIDED": "Staff leave ka faisla save ho gaya."
+}

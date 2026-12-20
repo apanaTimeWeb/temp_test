@@ -1,0 +1,139 @@
+// RESPONSIBILITY: Transactional seat allocation SQL with atomic FREE locker claim and tenant-tz dates.
+// FLOW: AdminSeatsMatrixRepository -> allocation.repository.ts -> PostgreSQL
+
+import { randomUUID } from 'node:crypto';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import { AdminSeatsMatrixConflictException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+import { checkMatrixSeatActiveMember } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-read.repository.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  MatrixAllocateInput,
+  MatrixSeatLockRow,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-types/admin-seats-matrix.types.js';
+
+export async function allocateMatrixSeatRecord(
+  manager: EntityManager,
+  libraryId: string,
+  seat: MatrixSeatLockRow,
+  input: MatrixAllocateInput,
+): Promise<{ id: string; status: string; memberId: string }> {
+  if (seat.status === 'MAINTENANCE' || seat.status === 'BROKEN') {
+    throw new AdminSeatsMatrixConflictException('Seat is under maintenance and cannot be allocated');
+  }
+  if (await checkMatrixSeatActiveMember(manager, libraryId, seat.id)) {
+    throw new AdminSeatsMatrixConflictException('Seat already has an active member assigned');
+  }
+
+  let resolvedShiftId: string | null = input.shiftId ?? null;
+  if (!resolvedShiftId && input.shiftName?.trim()) {
+    const shRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, seat.branch_id, input.shiftName.trim()],
+    )) as Array<{ id: string }>;
+    resolvedShiftId = shRows[0]?.id ?? null;
+  }
+
+  let resolvedPlanId: string | null = input.planId ?? null;
+  if (!resolvedPlanId && input.planName?.trim()) {
+    const plRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND LOWER(name) = LOWER($2) AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, input.planName.trim()],
+    )) as Array<{ id: string }>;
+    resolvedPlanId = plRows[0]?.id ?? null;
+  }
+
+  let resolvedLockerId: string | null = null;
+  if (input.lockerCode?.trim()) {
+    const lkRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_lockers
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(locker_code) = LOWER($3)
+          AND status = 'FREE'::public.admin_lockers_status_enum AND allotted_member_id IS NULL AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, seat.branch_id, input.lockerCode.trim()],
+    )) as Array<{ id: string }>;
+    if (!lkRows[0]) throw new AdminSeatsMatrixConflictException('Requested locker is unavailable');
+    resolvedLockerId = lkRows[0].id;
+  }
+
+  const cleanCode = input.smartId?.trim() || null;
+  const cleanPhone = input.phone?.trim() || null;
+  const tenantTodayExpr = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
+  const expiryExpr = `COALESCE($10::date, (${tenantTodayExpr} + 30))`;
+
+  let existingMemberId: string | null = null;
+  if (cleanCode || cleanPhone) {
+    const memRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_members
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+          AND (($3::text IS NOT NULL AND UPPER(member_code) = UPPER($3)) OR ($4::text IS NOT NULL AND phone = $4))
+        ORDER BY created_at DESC, id DESC LIMIT 1`,
+      [libraryId, seat.branch_id, cleanCode, cleanPhone],
+    )) as Array<{ id: string }>;
+    existingMemberId = memRows[0]?.id ?? null;
+  }
+
+  let memberId = existingMemberId;
+  if (memberId) {
+    await manager.query(
+      `UPDATE public.admin_members
+          SET name = $3, member_code = COALESCE($4, member_code), phone = COALESCE($5, phone),
+              seat_id = $6::uuid, shift_id = COALESCE($7::uuid, shift_id), plan_id = COALESCE($8::uuid, plan_id),
+              locker_id = COALESCE($9::uuid, locker_id),
+              expiry_date = COALESCE($10::date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
+              status = 'ACTIVE'::public.admin_members_status_enum, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, memberId, input.studentName.trim(), cleanCode, cleanPhone, seat.id, resolvedShiftId, resolvedPlanId, resolvedLockerId, input.expiryDate?.trim() || null],
+    );
+  } else {
+    memberId = randomUUID();
+    const generatedEmail = `member-${memberId.slice(0, 12)}@library.local`;
+    await manager.query(
+      `INSERT INTO public.admin_members (
+         id, library_id, branch_id, member_code, name, email, phone,
+         plan_id, shift_id, seat_id, locker_id, status, fee_status, join_date, expiry_date
+       ) VALUES (
+         $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
+         $8::uuid, $9::uuid, $12::uuid, $11::uuid,
+         'ACTIVE'::public.admin_members_status_enum, 'PAID'::public.admin_members_fee_status_enum,
+         ${tenantTodayExpr}, ${expiryExpr}
+       )`,
+      [
+        memberId, libraryId, seat.branch_id, cleanCode ?? `SL-${seat.seat_code}`,
+        input.studentName.trim(), generatedEmail, cleanPhone ?? '0000000000',
+        resolvedPlanId, resolvedShiftId, input.expiryDate?.trim() || null, resolvedLockerId, seat.id,
+      ],
+    );
+  }
+
+  if (resolvedLockerId) {
+    const lkUpdated = extractReturningRows(
+      await manager.query(
+        `UPDATE public.admin_lockers
+            SET status = 'OCCUPIED'::public.admin_lockers_status_enum, allotted_member_id = $3::uuid, seat_number = $4,
+                allotted_date = COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE),
+                expiry_date = COALESCE($5::date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
+                updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND id = $2::uuid
+            AND status = 'FREE'::public.admin_lockers_status_enum AND allotted_member_id IS NULL AND deleted_at IS NULL
+          RETURNING id::text AS id`,
+        [libraryId, resolvedLockerId, memberId, seat.seat_code, input.expiryDate?.trim() || null],
+      ),
+    ) as Array<{ id: string }>;
+    if (!lkUpdated[0]) throw new AdminSeatsMatrixConflictException('Requested locker is unavailable');
+  }
+
+  await manager.query(
+    `UPDATE public.admin_seats
+        SET status = 'OCCUPIED'::public.admin_seats_status_enum, shift_id = COALESCE($3::uuid, shift_id),
+            revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+    [libraryId, seat.id, resolvedShiftId],
+  );
+
+  return { id: seat.id, status: 'OCCUPIED', memberId };
+}

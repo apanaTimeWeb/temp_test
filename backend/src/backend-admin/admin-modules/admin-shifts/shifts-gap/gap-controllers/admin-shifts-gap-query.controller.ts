@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query controller for shift capacity gap analytics (Rule 48).
+// RESPONSIBILITY: Query controller for shift capacity gap analytics (Rule 48, 116).
 // FLOW: HTTP request -> AdminShiftsGapQueryController -> AdminShiftsGapService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -28,9 +28,12 @@ export class AdminShiftsGapQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_GAP_RATE_TIER)
   @ApiOperation({ summary: 'Compute seat capacity gap per shift' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiQuery({ name: 'branchId', required: false })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Shift gap analytics computed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant, branch, or pagination parameters' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
   async getShiftGaps(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -39,7 +42,7 @@ export class AdminShiftsGapQueryController {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
     const res = await this.service.getShiftGaps(libraryId, authorizedBranchId, query);
     if (query?.format === 'rag') {
-      return mapAdminShiftsGapListToRag(res.data);
+      return mapAdminShiftsGapListToRag(res);
     }
     return res;
   }

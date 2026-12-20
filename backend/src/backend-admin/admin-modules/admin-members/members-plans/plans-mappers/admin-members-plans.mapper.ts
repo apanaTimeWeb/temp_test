@@ -1,45 +1,41 @@
-// RESPONSIBILITY: Pure mapper for admin_membership_plans (Rule 89).
-// FLOW: AdminMembersPlansRepository -> AdminMembersPlansMapper -> mapped output
+// RESPONSIBILITY: Pure mapper and LIKE escaper for admin_membership_plans (Rule 89).
+// FLOW: AdminMembersPlansRepository -> admin-members-plans.mapper.ts -> domain output
 
 import { Injectable } from '@nestjs/common';
 
 import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+import type { AdminMembershipPlanDbRow } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-types/admin-members-plans.types.js';
 
-export interface AdminMembershipPlanDbRow {
-  readonly id: string;
-  readonly library_id: string;
-  readonly name: string;
-  readonly price_minor: string;
-  readonly currency: string;
-  readonly duration_label: string;
-  readonly duration_days: number;
-  readonly features: string[];
-  readonly shift_rates_minor: Record<string, number> | null;
-  readonly multi_shift_discount: string | null;
-  readonly branch_applicability: string | null;
-  readonly status: string;
-  readonly subscribers?: number | string | null;
-  readonly created_at: Date | string;
+export type { AdminMembershipPlanDbRow };
+
+/** Escapes SQL LIKE wildcards (%, _, \) for ESCAPE '\' predicates. */
+export function escapePlanLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
+export function mapPlanRow(row: AdminMembershipPlanDbRow): AdminMembersPlanDomain {
+  return {
+    id: row.id,
+    libraryId: row.library_id,
+    name: row.name,
+    priceMinor: String(row.price_minor),
+    currency: row.currency,
+    durationLabel: row.duration_label,
+    durationDays: Number(row.duration_days),
+    features: Array.isArray(row.features) ? row.features : [],
+    shiftRatesMinor: row.shift_rates_minor,
+    multiShiftDiscount: row.multi_shift_discount,
+    branchApplicability: row.branch_applicability,
+    status: row.status,
+    ...(row.subscribers !== undefined && row.subscribers !== null ? { subscribers: Number(row.subscribers) } : {}),
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  };
 }
 
 @Injectable()
 export class AdminMembersPlansMapper {
+  /** Maps an admin_membership_plans SQL row to its pure domain model. */
   toDomain(row: AdminMembershipPlanDbRow): AdminMembersPlanDomain {
-    return {
-      id: row.id,
-      libraryId: row.library_id,
-      name: row.name,
-      priceMinor: String(row.price_minor),
-      currency: row.currency,
-      durationLabel: row.duration_label,
-      durationDays: Number(row.duration_days),
-      features: Array.isArray(row.features) ? row.features : [],
-      shiftRatesMinor: row.shift_rates_minor,
-      multiShiftDiscount: row.multi_shift_discount,
-      branchApplicability: row.branch_applicability,
-      status: row.status,
-      ...(row.subscribers !== undefined && row.subscribers !== null ? { subscribers: Number(row.subscribers) } : {}),
-      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
-    };
+    return mapPlanRow(row);
   }
 }

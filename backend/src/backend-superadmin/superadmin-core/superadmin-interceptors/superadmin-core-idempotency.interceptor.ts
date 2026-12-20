@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Enforces Idempotency-Key header and payload-conflict protection on backend-superadmin mutations (Rule 103).
-// FLOW: callers in superadmin-core -> SuperadminIdempotencyInterceptor
+// RESPONSIBILITY: Enforces durable PostgreSQL Idempotency-Key + replay + conflict protection on backend-superadmin mutations (Rule 103).
+// FLOW: HTTP Mutation -> SuperadminIdempotencyInterceptor -> public.idempotency_keys -> Controller
 
 import { createHash, randomUUID } from 'node:crypto';
 
@@ -9,25 +9,29 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { from, lastValueFrom, of, tap, type Observable } from 'rxjs';
+import { catchError, from, of, switchMap, tap, throwError, type Observable } from 'rxjs';
+
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
+
 import type { DataSource } from 'typeorm';
 
-interface CachedResponse {
-  readonly expiresAt: number;
-  readonly payloadHash: string;
-  readonly body: unknown;
-}
+interface CachedResponse { readonly expiresAt: number; readonly statusCode: number; readonly payloadHash: string; readonly body: unknown; }
+interface StoredIdempotencyRow { readonly id: string; readonly request_fingerprint: string; readonly status: string; readonly response_status: number | null; readonly response_payload: unknown; }
+interface HttpResponseLike { statusCode?: number; status?(code: number): unknown; setHeader?(name: string, value: string): void; }
 
 const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH']);
 const MAX_CACHE_ENTRIES = 1000;
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function toDeterministicUuid(value: string): string {
-  if (UUID_V4_REGEX.test(value)) {
-    return value.toLowerCase();
-  }
+  if (UUID_V4_REGEX.test(value)) return value.toLowerCase();
   const hex = createHash('sha256').update(value).digest('hex');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+function readHeaderValue(headers: Record<string, string | string[] | undefined> | undefined, name: string): string | undefined {
+  const raw = headers?.[name];
+  return (Array.isArray(raw) ? raw[0] : raw)?.trim();
 }
 
 @Injectable()
@@ -37,159 +41,121 @@ export class SuperadminIdempotencyInterceptor implements NestInterceptor {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const request = context.switchToHttp().getRequest<{
-      method?: string;
-      url?: string;
-      body?: unknown;
-      headers?: Record<string, string | string[] | undefined>;
-      user?: { actorId?: string };
-    }>();
+    const http = context.switchToHttp();
+    const request = http.getRequest<{ method?: string; url?: string; body?: unknown; headers?: Record<string, string | string[] | undefined>; user?: { actorId?: string } }>();
+    const response = typeof http.getResponse === 'function' ? (http.getResponse<HttpResponseLike>() ?? undefined) : undefined;
 
     const method = (request?.method ?? '').toUpperCase();
-    if (!MUTATION_METHODS.has(method)) {
-      return next.handle();
-    }
+    if (!MUTATION_METHODS.has(method)) return next.handle();
 
-    const rawKey = request?.headers?.['idempotency-key'] ?? request?.headers?.['x-idempotency-key'];
-    const key = Array.isArray(rawKey) ? rawKey[0] : rawKey;
-    if (!key || typeof key !== 'string' || key.trim().length < 8) {
-      throw new BadRequestException('IDEMPOTENCY.KEY_REQUIRED');
-    }
+    const primary = readHeaderValue(request?.headers, 'idempotency-key');
+    const alias = readHeaderValue(request?.headers, 'x-idempotency-key');
+    if (primary && alias && primary !== alias) throw new BadRequestException('IDEMPOTENCY.KEY_CONFLICT');
+    const key = primary || alias;
+    if (!key || key.length < 8) throw new BadRequestException('IDEMPOTENCY.KEY_REQUIRED');
 
-    const trimmedKey = key.trim();
     const rawActorId = request?.user?.actorId?.trim();
-    const endpointKey = `${method}:${request.url ?? ''}`;
-    const payloadHash = createHash('sha256')
-      .update(JSON.stringify(request?.body ?? null))
-      .digest('hex');
+    const path = (request.url ?? '').split('?')[0] ?? '';
+    const endpointKey = `${method}:${path}`;
+    const payloadHash = createHash('sha256').update(JSON.stringify(request?.body ?? null)).digest('hex');
 
     if (this.dataSource?.isInitialized) {
-      if (!rawActorId) {
-        throw new ForbiddenException('IDEMPOTENCY.ACTOR_REQUIRED');
-      }
-      return from(
-        this.executeDurableIdempotency(rawActorId, endpointKey, trimmedKey, payloadHash, next),
-      );
+      if (!rawActorId) throw new ForbiddenException('IDEMPOTENCY.ACTOR_REQUIRED');
+      return this.executeDurable(rawActorId, endpointKey, key, payloadHash, response, next);
     }
-
-    if (process.env.NODE_ENV === 'production') {
-      throw new ServiceUnavailableException('IDEMPOTENCY.DATABASE_UNAVAILABLE');
-    }
+    if (process.env.NODE_ENV === 'production') throw new ServiceUnavailableException('IDEMPOTENCY.DATABASE_UNAVAILABLE');
 
     // Unit-test harness mode when DataSource is absent outside production.
-    const actorId = rawActorId ?? 'superadmin';
-    const cacheKey = `${actorId}:${endpointKey}:${trimmedKey}`;
+    const cacheKey = `${rawActorId ?? 'superadmin'}:${endpointKey}:${key}`;
     const now = Date.now();
     const cached = this.testFallbackCache.get(cacheKey);
     if (cached && cached.expiresAt > now) {
-      if (cached.payloadHash !== payloadHash) {
-        throw new ConflictException('IDEMPOTENCY.PAYLOAD_CONFLICT');
-      }
+      if (cached.payloadHash !== payloadHash) throw new ConflictException('IDEMPOTENCY.PAYLOAD_CONFLICT');
+      response?.setHeader?.('X-Cache', 'IDEMPOTENCY_HIT');
+      response?.status?.(cached.statusCode);
       return of(cached.body);
     }
-
-    if (this.testFallbackCache.size >= MAX_CACHE_ENTRIES) {
-      for (const [k, entry] of this.testFallbackCache.entries()) {
-        if (entry.expiresAt <= now) {
-          this.testFallbackCache.delete(k);
-        }
-      }
-      if (this.testFallbackCache.size >= MAX_CACHE_ENTRIES) {
-        const oldestKey = this.testFallbackCache.keys().next().value;
-        if (oldestKey !== undefined) {
-          this.testFallbackCache.delete(oldestKey);
-        }
-      }
-    }
-
+    this.evictExpiredIfFull(now);
     return next.handle().pipe(
       tap((body) => {
-        this.testFallbackCache.set(cacheKey, {
-          expiresAt: Date.now() + 5 * 60 * 1000,
-          payloadHash,
-          body,
-        });
+        this.testFallbackCache.set(cacheKey, { expiresAt: Date.now() + 300_000, statusCode: response?.statusCode ?? HttpStatus.OK, payloadHash, body });
       }),
     );
   }
 
-  private async executeDurableIdempotency(
-    actorId: string,
-    endpointKey: string,
-    idempotencyKey: string,
-    payloadHash: string,
-    next: CallHandler,
-  ): Promise<unknown> {
-    const ds = this.dataSource!;
-    const keyUuid = toDeterministicUuid(idempotencyKey);
-    const scopeKey = `superadmin:${actorId}`;
+  private evictExpiredIfFull(now: number): void {
+    if (this.testFallbackCache.size < MAX_CACHE_ENTRIES) return;
+    for (const [k, entry] of this.testFallbackCache.entries()) {
+      if (entry.expiresAt <= now) this.testFallbackCache.delete(k);
+    }
+    if (this.testFallbackCache.size >= MAX_CACHE_ENTRIES) {
+      const oldestKey = this.testFallbackCache.keys().next().value;
+      if (oldestKey !== undefined) this.testFallbackCache.delete(oldestKey);
+    }
+  }
 
-    // Resolve an authoritative UUID in public.users to satisfy FK_idempotency_keys_users_actor_id.
+  private executeDurable(
+    actorId: string, endpointKey: string, idempotencyKey: string, payloadHash: string,
+    response: HttpResponseLike | undefined, next: CallHandler,
+  ): Observable<unknown> {
+    const ds = this.dataSource!;
+    return from(this.reserveOrReplay(ds, actorId, `superadmin:${actorId}`, endpointKey, toDeterministicUuid(idempotencyKey), payloadHash)).pipe(
+      switchMap((result) => {
+        if (result.replayed) {
+          response?.setHeader?.('X-Cache', 'IDEMPOTENCY_HIT');
+          response?.status?.(result.statusCode);
+          return of(result.body);
+        }
+        return next.handle().pipe(
+          switchMap((body) => from(ds.query(
+            `UPDATE public.idempotency_keys
+                SET status = 'COMPLETED', response_status = $2, response_payload = $3::jsonb, updated_at = CURRENT_TIMESTAMP
+              WHERE id = $1::uuid`,
+            [result.reservationId, response?.statusCode ?? HttpStatus.OK, JSON.stringify(body ?? null)],
+          )).pipe(switchMap(() => of(body)))),
+          catchError((err: unknown) => from(ds.query(
+            `DELETE FROM public.idempotency_keys WHERE id = $1::uuid AND status = 'PENDING'`,
+            [result.reservationId],
+          )).pipe(switchMap(() => throwError(() => err)))),
+        );
+      }),
+    );
+  }
+
+  private async reserveOrReplay(
+    ds: DataSource, actorId: string, scopeKey: string, endpointKey: string, keyUuid: string, payloadHash: string,
+  ): Promise<{ replayed: true; statusCode: number; body: unknown } | { replayed: false; reservationId: string }> {
     const actorCandidate = UUID_V4_REGEX.test(actorId) ? actorId.toLowerCase() : null;
     const actorRows = (await ds.query(
-      `SELECT id
-       FROM public.users
-       WHERE deleted_at IS NULL
-         AND ($1::uuid IS NOT NULL AND id = $1::uuid)
-       LIMIT 1`,
+      `SELECT id FROM public.users WHERE deleted_at IS NULL AND ($1::uuid IS NOT NULL AND id = $1::uuid) LIMIT 1`,
       [actorCandidate],
     )) as Array<{ id: string }>;
-
     const durableActorId = actorRows[0]?.id ?? null;
-    if (!durableActorId) {
-      throw new ForbiddenException('IDEMPOTENCY.ACTOR_NOT_FOUND');
-    }
+    if (!durableActorId) throw new ForbiddenException('IDEMPOTENCY.ACTOR_NOT_FOUND');
 
-    return ds.transaction('READ COMMITTED', async (manager) => {
-      const reservationId = randomUUID();
-      await manager.query(
-        `INSERT INTO public.idempotency_keys (
-           id, actor_id, tenant_scope_key, endpoint_key, idempotency_key,
-           request_fingerprint, status, expires_at
-         )
-         VALUES ($1, $2, $3, $4, $5, $6, 'PENDING', CURRENT_TIMESTAMP + INTERVAL '24 hours')
-         ON CONFLICT (actor_id, tenant_scope_key, endpoint_key, idempotency_key) DO NOTHING`,
-        [reservationId, durableActorId, scopeKey, endpointKey, keyUuid, payloadHash],
-      );
+    const reservationId = randomUUID();
+    const inserted = extractReturningRows(await ds.query(
+      `INSERT INTO public.idempotency_keys (id, actor_id, tenant_scope_key, endpoint_key, idempotency_key, request_fingerprint, status, expires_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4, $5::uuid, $6, 'PENDING', CURRENT_TIMESTAMP + INTERVAL '24 hours')
+       ON CONFLICT (actor_id, tenant_scope_key, endpoint_key, idempotency_key) DO NOTHING
+       RETURNING id::text AS id`,
+      [reservationId, durableActorId, scopeKey, endpointKey, keyUuid, payloadHash],
+    ));
+    if (inserted.length === 1) return { replayed: false, reservationId };
 
-      const lockedRows = (await manager.query(
-        `SELECT id, request_fingerprint, status, response_payload
+    const rows = (await ds.query(
+      `SELECT id::text AS id, request_fingerprint, status, response_status, response_payload
          FROM public.idempotency_keys
-         WHERE actor_id = $1 AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4
-         FOR UPDATE`,
-        [durableActorId, scopeKey, endpointKey, keyUuid],
-      )) as Array<{
-        id: string;
-        request_fingerprint: string;
-        status: string;
-        response_payload: unknown;
-      }>;
-
-      const existing = lockedRows[0];
-      if (!existing) {
-        throw new ConflictException('IDEMPOTENCY.RESERVATION_MISSING');
-      }
-
-      if (existing.request_fingerprint !== payloadHash) {
-        throw new ConflictException('IDEMPOTENCY.PAYLOAD_CONFLICT');
-      }
-
-      if (existing.status === 'COMPLETED' && existing.response_payload !== null) {
-        return existing.response_payload;
-      }
-
-      const result = await lastValueFrom(next.handle());
-      await manager.query(
-        `UPDATE public.idempotency_keys
-         SET status = 'COMPLETED',
-             response_status = $3,
-             response_payload = $2::jsonb,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [existing.id, JSON.stringify(result ?? null), HttpStatus.OK],
-      );
-
-      return result;
-    });
+        WHERE actor_id = $1::uuid AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4::uuid
+        LIMIT 1`,
+      [durableActorId, scopeKey, endpointKey, keyUuid],
+    )) as StoredIdempotencyRow[];
+    const existing = rows[0];
+    if (!existing) throw new ConflictException('IDEMPOTENCY.IN_PROGRESS');
+    if (existing.request_fingerprint.trim() !== payloadHash) throw new ConflictException('IDEMPOTENCY.PAYLOAD_CONFLICT');
+    if (existing.status === 'COMPLETED') {
+      return { replayed: true, statusCode: existing.response_status ?? HttpStatus.OK, body: existing.response_payload };
+    }
+    throw new ConflictException('IDEMPOTENCY.IN_PROGRESS');
   }
 }

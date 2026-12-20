@@ -1,83 +1,55 @@
 # Admin members-plans Frozen API & Event Contract
 
-Base path: `/api/v1/admin/members/plans` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/members/plans` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/members/plans`
-- **Handler**: `AdminMembersPlansCommandController.createPlan` → `AdminMembersPlansService.createPlan()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersPlanCreateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlanUpdateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlansListQueryDto` (admin-members-plans.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (6 routes)
 
-### 2. `PATCH /api/v1/admin/members/plans/:id`
-- **Handler**: `AdminMembersPlansCommandController.updatePlan` → `AdminMembersPlansService.updatePlan()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersPlanCreateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlanUpdateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlansListQueryDto` (admin-members-plans.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 3. `DELETE /api/v1/admin/members/plans/:id`
-- **Handler**: `AdminMembersPlansCommandController.deletePlan` → `AdminMembersPlansService.deletePlan()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersPlanCreateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlanUpdateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlansListQueryDto` (admin-members-plans.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 4. `GET /api/v1/admin/members/plans`
+### 1. `GET /api/v1/admin/members/plans`
 - **Handler**: `AdminMembersPlansQueryController.listPlans` → `AdminMembersPlansService.listPlans()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersPlanCreateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlanUpdateDto` (admin-members-plans.dto.ts): fields not statically extractable
-  - `AdminMembersPlansListQueryDto` (admin-members-plans.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
+- **Query**: `status` (`ACTIVE|INACTIVE`), `format` (`json|rag`), `page`, `limit`, `search`
+- **Response**: `ApiSuccess<AdminMembersPlanDomain[]>` with `meta` pagination and active `subscribers` count (`ADMIN.MEMBERS_PLANS_LISTED`). `?format=rag` preserves envelope with PII-redacted RAG docs.
 
-## Emitted Domain Events
-### `ADMIN.MEMBERS_PLANS.CREATED`
-- Constant: `CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 2. `GET /api/v1/admin/members/plans/pricing-rules`
+- **Handler**: `AdminMembersPlansQueryController.getPricingRules` → `AdminMembersPlansService.getPricingRules()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
+- **Response**: `ApiSuccess<AdminMembersPricingRulesDomain | null>` (`ADMIN.MEMBERS_PRICING_RULES_RETRIEVED`).
 
-### `ADMIN.MEMBERS_PLANS.UPDATED`
-- Constant: `UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 3. `PUT /api/v1/admin/members/plans/pricing-rules`
+- **Handler**: `AdminMembersPlansCommandController.upsertPricingRules` → `AdminMembersPlansService.upsertPricingRules()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminMembersPricingRulesUpsertDto` (`shifts`, `durationTiers`, `lockerMonthlyFee`, `reservedSeatMonthlyFee`, `multiShiftDiscountPercent`, `defaultRegistrationFee`, `defaultSecurityDeposit`)
+- **Behavior**: Verifies actor (`401`), upserts via partial unique index `uq_adm_lib_pricing_rules_library_id`, writes `audit_logs` + `outbox_events` (`ADMIN.MEMBERS_PLANS.PRICING_RULES_UPDATED`).
+- **Response**: `200 OK`, `ApiSuccess<AdminMembersPricingRulesDomain>` (`ADMIN.MEMBERS_PRICING_RULES_SAVED`).
 
-### `ADMIN.MEMBERS_PLANS.DELETED`
-- Constant: `DELETED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 4. `POST /api/v1/admin/members/plans`
+- **Handler**: `AdminMembersPlansCommandController.createPlan` → `AdminMembersPlansService.createPlan()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminMembersPlanCreateDto` (`name`, `priceMinor`, `durationLabel`, `durationDays`, optional `currency`, `features`, `shiftRatesMinor`, `multiShiftDiscount`, `branchApplicability`)
+- **Behavior**: Verifies actor (`401`), validates non-blank strings and non-negative integer `shiftRatesMinor`, inserts `admin_membership_plans`, maps `23505 -> 409`, writes `audit_logs` + `outbox_events` (`ADMIN.MEMBERS_PLANS.CREATED`).
+- **Response**: `201 Created`, `ApiSuccess<AdminMembersPlanDomain>` (`ADMIN.MEMBERS_PLAN_CREATED`).
+
+### 5. `PATCH /api/v1/admin/members/plans/:id`
+- **Handler**: `AdminMembersPlansCommandController.updatePlan` → `AdminMembersPlansService.updatePlan()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminMembersPlanUpdateDto` (partial update incl. `status`, `branchApplicability`, `shiftRatesMinor`)
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF p` (`404`), validates non-blank `name`/`durationLabel` & `shiftRatesMinor`, updates row, maps `23505 -> 409`, writes `audit_logs` + `outbox_events` (`ADMIN.MEMBERS_PLANS.UPDATED`).
+- **Response**: `200 OK`, `ApiSuccess<AdminMembersPlanDomain>` (`ADMIN.MEMBERS_PLAN_UPDATED`).
+
+### 6. `DELETE /api/v1/admin/members/plans/:id`
+- **Handler**: `AdminMembersPlansCommandController.deletePlan` → `AdminMembersPlansService.deletePlan()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF p` (`404`), soft-deletes via `deleted_at = clock_timestamp()`, writes `audit_logs` + `outbox_events` (`ADMIN.MEMBERS_PLANS.DELETED`).
+- **Response**: `200 OK`, `ApiSuccess<{ deleted: boolean }>` (`ADMIN.MEMBERS_PLAN_DELETED`).
+
+## Emitted Domain Events (Rule 50 Outbox)
+- `ADMIN.MEMBERS_PLANS.CREATED`
+- `ADMIN.MEMBERS_PLANS.UPDATED`
+- `ADMIN.MEMBERS_PLANS.DELETED`
+- `ADMIN.MEMBERS_PLANS.PRICING_RULES_UPDATED`
 
 ## Consumed Events
-None declared.
+None.
+
+## Frontend Contract Parity (Read-Only Verified)
+- Matches `frontend/src/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config.ts` (`LIST`, `DETAIL`, `PRICING_RULES`).

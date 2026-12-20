@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-security-deposits (Rule 117).
-// FLOW: AdminFinanceSecurityDepositsCommandController | AdminFinanceSecurityDepositsQueryController -> admin-finance-security-deposits-rag.mapper.ts -> mapped output
+// FLOW: AdminFinanceSecurityDepositsQueryController -> admin-finance-security-deposits-rag.mapper.ts -> PII-redacted output
 
 export interface AdminFinanceSecurityDepositsRagDocument {
   readonly id: string;
@@ -10,7 +10,20 @@ export interface AdminFinanceSecurityDepositsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'studentPhone', 'studentEmail', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'studentPhone',
+  'studentEmail',
+  'smartId',
+  'collectedBy',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
 ]);
 
 export function mapAdminFinanceSecurityDepositsToRag(item: unknown, index = 0): AdminFinanceSecurityDepositsRagDocument {
@@ -19,17 +32,17 @@ export function mapAdminFinanceSecurityDepositsToRag(item: unknown, index = 0): 
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-finance-security-deposits-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `admin-finance-security-deposits-${String(index)}`;
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.studentName === 'string' && rec.studentName) ||
     id;
   return {
     id,
     source: 'admin-finance-security-deposits',
     title,
-    summary: 'admin-finance-security-deposits record ' + title,
+    summary: `admin-finance-security-deposits record ${title}`,
     metadata,
   };
 }

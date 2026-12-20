@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.DASH_REPORTS.VALIDATION_FAILED": "Please check the report filter parameters and try again.",
+  "ADMIN.DASH_REPORTS.DATABASE_UNAVAILABLE": "Dashboard reports service is temporarily unavailable.",
+  "ADMIN.DASH_REPORTS.TRANSACTION_FAILED": "Could not generate dashboard reports right now. Please try again."
+}

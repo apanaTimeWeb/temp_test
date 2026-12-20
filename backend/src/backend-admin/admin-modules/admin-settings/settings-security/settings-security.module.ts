@@ -5,8 +5,11 @@ import { Module } from '@nestjs/common';
 
 import { AdminSettingsSecurityCommandController } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-controllers/admin-settings-security-command.controller.js';
 import { AdminSettingsSecurityQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-controllers/admin-settings-security-query.controller.js';
+import { AdminSettingsSecurityEventMapper } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-event.mapper.js';
 import { AdminSettingsSecurityMapper } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
 import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
+import { AdminSettingsSecuritySessionReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-session-read.repository.js';
+import { AdminSettingsSecuritySessionWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-session-write.repository.js';
 import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
 import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-services/admin-settings-security.service.js';
 
@@ -14,10 +17,13 @@ import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admi
   controllers: [AdminSettingsSecurityQueryController, AdminSettingsSecurityCommandController],
   providers: [
     AdminSettingsSecurityMapper,
+    AdminSettingsSecurityEventMapper,
     AdminSettingsSecurityReadRepository,
     AdminSettingsSecurityWriteRepository,
+    AdminSettingsSecuritySessionReadRepository,
+    AdminSettingsSecuritySessionWriteRepository,
     AdminSettingsSecurityService,
   ],
   exports: [AdminSettingsSecurityService],
 })
-export class SettingsSecurityModule { }
+export class SettingsSecurityModule {}

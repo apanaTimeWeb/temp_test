@@ -1,11 +1,13 @@
 // RESPONSIBILITY: DTOs for admin support tickets (Rule 37, Rule 116).
-// FLOW: AdminSettingsSupportCommandController | AdminSettingsSupportService -> AdminSettingsSupportCreateTicketDto
+// FLOW: AdminSettingsSupportCommandController | AdminSettingsSupportQueryController | AdminSettingsSupportService -> DTOs
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+const SUPPORT_PRIORITIES = ['low', 'medium', 'high', 'critical', 'urgent', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'URGENT'] as const;
 
 export class AdminSettingsSupportCreateTicketDto {
   @ApiProperty({ format: 'uuid' })
@@ -28,17 +30,17 @@ export class AdminSettingsSupportCreateTicketDto {
   @MaxLength(4000)
   declare description: string;
 
-  @ApiPropertyOptional({ enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'], default: 'MEDIUM' })
+  @ApiPropertyOptional({ enum: SUPPORT_PRIORITIES, default: 'MEDIUM' })
   @IsOptional()
-  @IsIn(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'])
-  declare priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  @IsIn(SUPPORT_PRIORITIES)
+  declare priority?: (typeof SUPPORT_PRIORITIES)[number];
 }
 
 export class AdminSettingsSupportDetailQueryDto {
-  @ApiPropertyOptional({ enum: ['rag'] })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsIn(['rag'])
-  declare format?: 'rag';
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }
 
 export class AdminSettingsSupportListQueryDto extends PaginationQueryDto {
@@ -47,8 +49,8 @@ export class AdminSettingsSupportListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['rag'] })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsIn(['rag'])
-  declare format?: 'rag';
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }

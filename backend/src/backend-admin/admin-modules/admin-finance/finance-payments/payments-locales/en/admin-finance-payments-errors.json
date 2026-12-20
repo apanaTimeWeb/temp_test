@@ -1,1 +1,8 @@
-{}
+{
+  "errors.admin_finance_payments.unauthorized": "Authentication is required to record or reverse payments.",
+  "errors.admin_finance_payments.validationFailed": "Please check the payment details and try again.",
+  "errors.admin_finance_payments.notFound": "Payment or member was not found.",
+  "errors.admin_finance_payments.conflict": "This payment request conflicts with the current receipt or payment status.",
+  "errors.admin_finance_payments.databaseUnavailable": "Payments service is temporarily unavailable.",
+  "errors.admin_finance_payments.transactionFailed": "Could not complete the payment request. Please try again."
+}

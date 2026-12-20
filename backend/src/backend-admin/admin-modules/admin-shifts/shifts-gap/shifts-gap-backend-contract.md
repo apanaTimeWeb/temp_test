@@ -2,21 +2,8 @@
 
 Base path: `/api/v1/admin/shifts/gap` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `GET /api/v1/admin/shifts/gap`
-- **Handler**: `AdminShiftsGapQueryController.getShiftGaps` → `AdminShiftsGapService.getShiftGaps()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+## Public HTTP Endpoints (1 read-only route)
+1. `GET /api/v1/admin/shifts/gap` — `getShiftGaps` (optional `x-library-id`, `branchId`, `page`, `limit`, `?format=json|rag` envelope-preserving RAG projection; computes `vacantSeats = max(0, capacity - occupiedSeats)` and `occupancyPercent` clamped `[0, 100]` using `m.status = 'ACTIVE'::public.admin_members_status_enum`, ordered `s.start_time ASC, s.id ASC`).
 
-## Emitted Domain Events
-None.
-
-## Consumed Events
-None declared.
+## Emitted / Consumed Events
+None (read-only analytics submodule).

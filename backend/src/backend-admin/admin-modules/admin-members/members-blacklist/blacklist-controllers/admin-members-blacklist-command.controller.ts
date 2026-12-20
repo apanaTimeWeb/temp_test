@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & command controllers for member blacklist (Rule 48).
+// RESPONSIBILITY: Command controller for creating and revoking blacklist entries (Rule 48).
 // FLOW: HTTP request -> AdminMembersBlacklistCommandController -> AdminMembersBlacklistService -> response envelope
 
 import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -26,11 +26,15 @@ export class AdminMembersBlacklistCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Blacklist entry created' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch or member not found' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
   @ApiOperation({ summary: 'Blacklist a member and revoke resources' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   createEntry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
@@ -38,16 +42,21 @@ export class AdminMembersBlacklistCommandController {
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createEntry(libraryId, payload, tenantContext?.actorId);
+    return this.service.createEntry(libraryId, payload, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Blacklist ban revoked' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload or UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Blacklist entry not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Blacklist entry already revoked' })
   @Patch(':id/revoke')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
   @ApiOperation({ summary: 'Revoke a blacklist ban' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   revokeEntry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -55,6 +64,6 @@ export class AdminMembersBlacklistCommandController {
     @Param('id') id: string,
     @Body() body?: AdminMembersBlacklistRevokeDto,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
-    return this.service.revokeEntry(libraryId, id, tenantContext?.branchId, body, tenantContext?.actorId);
+    return this.service.revokeEntry(libraryId, id, tenantContext?.branchId, body, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

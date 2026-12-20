@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Pure mapper for admin_shifts (Rule 89).
-// FLOW: AdminShiftsManagementReadRepository | AdminShiftsManagementWriteRepository -> AdminShiftsManagementMapper -> mapped output
+// RESPONSIBILITY: Pure mapper and PG error helper for admin_shifts (Rule 89).
+// FLOW: repositories | service -> AdminShiftsManagementMapper -> domain objects
 
 import { Injectable } from '@nestjs/common';
 
@@ -21,8 +21,18 @@ export interface AdminShiftDbRow {
   readonly created_at: Date | string;
 }
 
+/** Extracts a PostgreSQL error code from direct or TypeORM driverError shapes. */
+export function extractShiftPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
+
 @Injectable()
 export class AdminShiftsManagementMapper {
+  /** Maps a DB shift row into a pure domain object. */
   toDomain(row: AdminShiftDbRow): AdminShiftsManagementDomain {
     return {
       id: row.id,

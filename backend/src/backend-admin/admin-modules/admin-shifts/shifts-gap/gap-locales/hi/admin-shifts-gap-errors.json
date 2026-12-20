@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "admin_shifts_gap": {
+      "validationFailed": "Shift gap query parameters sahi nahi hain.",
+      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
+      "queryFailed": "Shift gap analytics query poori nahi ho saki."
+    }
+  }
+}

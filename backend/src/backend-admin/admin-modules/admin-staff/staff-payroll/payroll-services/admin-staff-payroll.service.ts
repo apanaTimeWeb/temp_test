@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating staff payroll calculation, slip generation, and salary disbursal.
-// FLOW: AdminStaffPayrollCommandController | AdminStaffPayrollQueryController -> AdminStaffPayrollService -> DataSource | AdminStaffPayrollRepository
+// RESPONSIBILITY: Service orchestrating staff payroll calculation (BigInt), slip retrieval, and atomic disbursal with ledger, audit & outbox.
+// FLOW: controllers -> AdminStaffPayrollService -> read/write repositories -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
@@ -10,54 +10,94 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
+  ADMIN_STAFF_PAYROLL_EVENTS,
+  ADMIN_STAFF_PAYROLL_MESSAGES,
+  ADMIN_STAFF_PAYROLL_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
+import {
   AdminStaffPayrollCreateDto,
   AdminStaffPayrollDisburseDto,
   AdminStaffPayrollListQueryDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
 import {
+  AdminStaffPayrollConflictException,
   AdminStaffPayrollDatabaseUnavailableException,
+  AdminStaffPayrollNotFoundException,
   AdminStaffPayrollTransactionFailedException,
+  AdminStaffPayrollUnauthorizedException,
   AdminStaffPayrollValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
-import { AdminStaffPayrollRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll.repository.js';
+import { extractPayrollPgErrorCode } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll.mapper.js';
+import { AdminStaffPayrollReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll-read.repository.js';
+import { AdminStaffPayrollWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll-write.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+import type {
+  AdminStaffPayrollActor,
+  PayrollMutationRecordParams,
+  VerifiedStaffPayrollActor,
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-types/admin-staff-payroll.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-staff-payroll.service implementation.
- */
 @Injectable()
 export class AdminStaffPayrollService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
-    private readonly repository: AdminStaffPayrollRepository,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminStaffPayrollReadRepository,
+    private readonly writeRepository: AdminStaffPayrollWriteRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) throw new AdminStaffPayrollValidationException(`Valid ${field} UUID is required`);
+    if (!t || !ADMIN_STAFF_PAYROLL_UUID_RE.test(t)) throw new AdminStaffPayrollValidationException(`Valid ${field} UUID is required`, { [field]: [`Valid ${field} UUID is required`] });
     return t;
   }
 
+  private assertActor(actor?: AdminStaffPayrollActor): VerifiedStaffPayrollActor {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !ADMIN_STAFF_PAYROLL_UUID_RE.test(actorId)) throw new AdminStaffPayrollUnauthorizedException();
+    return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+  }
+
   private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new AdminStaffPayrollDatabaseUnavailableException();
-    }
+    if (!this.dataSource?.isInitialized) throw new AdminStaffPayrollDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  private normalizeActorId(actorId?: string): string | null {
-    const trimmed = actorId?.trim().toLowerCase();
-    return trimmed && UUID_RE.test(trimmed) ? trimmed : null;
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractPayrollPgErrorCode(err);
+    if (code === '23505') throw new AdminStaffPayrollConflictException('Payroll already exists for this staff member and month');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminStaffPayrollValidationException('Invalid database input or constraint violation');
+    throw new AdminStaffPayrollTransactionFailedException();
   }
 
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown, fallback: string): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminStaffPayrollValidationException(fallback);
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length === 0) return dto;
+    const validationErrors: Record<string, string[]> = {};
+    for (const err of errors) validationErrors[err.property] = Object.values(err.constraints ?? {});
+    throw new AdminStaffPayrollValidationException('Validation failed', validationErrors);
+  }
+
+  private async runTx<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
+    try { return await this.assertDb().transaction(fn); } catch (err) { this.mapPgError(err); }
+  }
+
+  private async recordMutation(manager: EntityManager, p: PayrollMutationRecordParams): Promise<void> {
+    await this.writeRepository.writeAuditLog(manager, {
+      libraryId: p.libraryId, actorId: p.actor.actorId, actorRole: p.actor.actorRole, operation: p.eventType,
+      resourceId: p.resourceId, requestId: p.requestId, reason: p.reason,
+      oldValue: p.oldValue ?? null, newValue: p.newValue ?? null,
+    });
+    await this.writeRepository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+  }
+
+  /** Lists paginated monthly staff payroll entries. */
   async listPayrolls(
     libraryId?: string,
     branchId?: string,
@@ -67,7 +107,6 @@ export class AdminStaffPayrollService {
   ): Promise<ApiSuccess<AdminStaffPayrollDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-
     let page = 1;
     let limit = 100;
     let offset = 0;
@@ -79,159 +118,99 @@ export class AdminStaffPayrollService {
     } catch {
       throw new AdminStaffPayrollValidationException('Invalid pagination parameters');
     }
-
-    const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listPayrolls(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        payrollMonth?.trim() || undefined,
-        status?.trim() || undefined,
-        limit,
-        offset,
+      const { items, total } = await this.readRepository.listPayrolls(
+        this.assertDb().manager, validLibraryId, validBranchId, payrollMonth?.trim() || undefined, status?.trim() || undefined, limit, offset,
       );
-      return {
-        success: true,
-        message: 'ADMIN.STAFF_PAYROLL_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffPayrollTransactionFailedException();
-    }
+      return { success: true, message: ADMIN_STAFF_PAYROLL_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err); }
   }
 
-  /**
-   * @description Executes getSlip operation.
-   * @returns Promise resolving to the operation result.
-   */
+  /** Retrieves a single salary slip scoped to library and optional branch. */
   async getSlip(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
+    const [validLibraryId, validId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(id, 'id')];
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
     try {
-      const slip = await this.repository.getSlipById(ds.manager, validLibraryId, validId, validBranchId);
-      return { success: true, message: 'ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED', data: slip, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffPayrollTransactionFailedException();
-    }
+      const slip = await this.readRepository.getSlipById(this.assertDb().manager, validLibraryId, validId, validBranchId);
+      return { success: true, message: ADMIN_STAFF_PAYROLL_MESSAGES.SLIP_RETRIEVED, data: slip, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err); }
   }
 
-  /**
-   * @description Executes createPayroll operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createPayroll(libraryId: string | undefined, rawInput: unknown, actorId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+  /** Creates a monthly payroll entry using BigInt minor units atomically with audit log and outbox event. */
+  async createPayroll(libraryId: string | undefined, rawInput: unknown, actor?: AdminStaffPayrollActor): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = this.normalizeActorId(actorId);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminStaffPayrollValidationException('Invalid payroll payload');
-    }
-    const dto = plainToInstance(AdminStaffPayrollCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminStaffPayrollValidationException('Validation failed');
-
+    const dto = this.validateDto(AdminStaffPayrollCreateDto, rawInput, 'Invalid payroll payload');
     const gross = BigInt(dto.grossAmountMinor);
     const allowances = BigInt(dto.allowancesMinor ?? '0');
     const deductions = BigInt(dto.deductionsMinor ?? '0');
     const advance = BigInt(dto.advanceSalaryDeductionMinor ?? '0');
     const net = gross + allowances - deductions - advance;
-    if (net < 0n) {
-      throw new AdminStaffPayrollValidationException('Net payable salary cannot be negative');
-    }
+    if (net < 0n) throw new AdminStaffPayrollValidationException('Net payable salary cannot be negative', { netAmountMinor: ['netAmountMinor cannot be negative'] });
 
-    const ds = this.assertDb();
-    try {
-      const payload = {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        staffId: dto.staffId.toLowerCase(),
-        payrollMonth: dto.payrollMonth,
-        grossAmountMinor: gross.toString(),
-        allowancesMinor: allowances.toString(),
-        deductionsMinor: deductions.toString(),
-        advanceSalaryDeductionMinor: advance.toString(),
-        netAmountMinor: net.toString(),
-        currency: dto.currency ?? 'INR',
-        attendanceStats: dto.attendanceStats
-          ? {
-              ...(dto.attendanceStats.totalWorkingDays !== undefined ? { totalWorkingDays: dto.attendanceStats.totalWorkingDays } : {}),
-              ...(dto.attendanceStats.presentDays !== undefined ? { presentDays: dto.attendanceStats.presentDays } : {}),
-              ...(dto.attendanceStats.absentDays !== undefined ? { absentDays: dto.attendanceStats.absentDays } : {}),
-              ...(dto.attendanceStats.leavesTaken !== undefined ? { leavesTaken: dto.attendanceStats.leavesTaken } : {}),
-            }
-          : null,
-      };
-      const writeCreated = async (manager: Parameters<AdminStaffPayrollRepository['createPayroll']>[0]) => {
-        const created = await this.repository.createPayroll(manager, payload);
-        await this.repository.insertAuditLog?.(manager, {
-          libraryId: validLibraryId,
-          actorId: validActorId,
-          operation: 'PAYROLL_CREATED',
-          resourceType: 'STAFF_PAYROLL',
-          resourceId: created.id,
-          reason: `Created payroll ${created.payrollMonth} for staff ${created.staffId} (net=${created.netAmountMinor} ${created.currency})`,
-        });
-        return created;
-      };
-      const created = typeof ds.transaction === 'function' ? await ds.transaction(writeCreated) : await writeCreated(ds.manager);
-      return { success: true, message: 'ADMIN.STAFF_PAYROLL_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffPayrollTransactionFailedException();
-    }
+    const attendanceStats = dto.attendanceStats
+      ? {
+          ...(dto.attendanceStats.totalWorkingDays !== undefined ? { totalWorkingDays: dto.attendanceStats.totalWorkingDays } : {}),
+          ...(dto.attendanceStats.presentDays !== undefined ? { presentDays: dto.attendanceStats.presentDays } : {}),
+          ...(dto.attendanceStats.absentDays !== undefined ? { absentDays: dto.attendanceStats.absentDays } : {}),
+          ...(dto.attendanceStats.leavesTaken !== undefined ? { leavesTaken: dto.attendanceStats.leavesTaken } : {}),
+        }
+      : null;
+
+    const requestId = randomUUID();
+    return this.runTx(async (manager) => {
+      const [branchId, staffId] = [dto.branchId.toLowerCase(), dto.staffId.toLowerCase()];
+      if (!(await this.readRepository.staffBelongsToBranch(manager, validLibraryId, branchId, staffId))) {
+        throw new AdminStaffPayrollValidationException('Referenced staffId does not belong to branchId/libraryId');
+      }
+      if (await this.readRepository.hasDuplicatePayroll(manager, validLibraryId, staffId, dto.payrollMonth)) {
+        throw new AdminStaffPayrollConflictException('Payroll already exists for this staff member and month');
+      }
+      const created = await this.writeRepository.createPayroll(manager, {
+        libraryId: validLibraryId, branchId, staffId, payrollMonth: dto.payrollMonth,
+        grossAmountMinor: gross.toString(), allowancesMinor: allowances.toString(),
+        deductionsMinor: deductions.toString(), advanceSalaryDeductionMinor: advance.toString(),
+        netAmountMinor: net.toString(), currency: dto.currency ?? 'INR', attendanceStats,
+      });
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_PAYROLL_EVENTS.CREATED,
+        resourceId: created.id, requestId,
+        reason: `Created payroll ${created.payrollMonth} for staff ${created.staffId} (net=${created.netAmountMinor} ${created.currency})`,
+        newValue: { payrollMonth: created.payrollMonth, netAmountMinor: created.netAmountMinor, currency: created.currency, status: created.status },
+        payload: { libraryId: validLibraryId, branchId, staffId, payrollId: created.id, netAmountMinor: created.netAmountMinor, currency: created.currency, actorId: verifiedActor.actorId, requestId },
+      });
+      return { success: true, message: ADMIN_STAFF_PAYROLL_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
+    });
   }
 
-  /**
-   * @description Executes disbursePayroll operation.
-   * @returns Promise resolving to the operation result.
-   */
+  /** Disburses a PENDING payroll entry under FOR UPDATE lock with balanced double-entry ledger, audit log & outbox event. */
   async disbursePayroll(
     libraryId: string | undefined,
     rawInput: unknown,
     branchId?: string,
-    actorId?: string,
+    actor?: AdminStaffPayrollActor,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = this.normalizeActorId(actorId);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminStaffPayrollValidationException('Invalid disbursal payload');
-    }
-    const dto = plainToInstance(AdminStaffPayrollDisburseDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminStaffPayrollValidationException('Validation failed');
-
-    const ds = this.assertDb();
-    try {
-      return await ds.transaction(async (manager) => {
-        const disbursed = await this.repository.disbursePayroll(
-          manager,
-          validLibraryId,
-          dto.payrollId.toLowerCase(),
-          dto.paymentMethod,
-          dto.transactionRef?.trim() ?? null,
-          validBranchId,
-        );
-        await this.repository.insertAuditLog?.(manager, {
-          libraryId: validLibraryId,
-          actorId: validActorId,
-          operation: 'PAYROLL_DISBURSED',
-          resourceType: 'STAFF_PAYROLL',
-          resourceId: disbursed.id,
-          reason: `Disbursed payroll ${disbursed.id} via ${dto.paymentMethod}`,
-        });
-        return { success: true, message: 'ADMIN.STAFF_PAYROLL_DISBURSED', data: disbursed, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    const dto = this.validateDto(AdminStaffPayrollDisburseDto, rawInput, 'Invalid disbursal payload');
+    const requestId = randomUUID();
+    return this.runTx(async (manager) => {
+      const payrollId = dto.payrollId.toLowerCase();
+      const existing = await this.readRepository.findPayrollForUpdate(manager, validLibraryId, payrollId, validBranchId);
+      if (!existing) throw new AdminStaffPayrollNotFoundException();
+      if (existing.status !== 'PENDING') throw new AdminStaffPayrollConflictException(`Payroll status is ${existing.status} and cannot be disbursed`);
+      const disbursed = await this.writeRepository.markDisbursed(manager, validLibraryId, payrollId, dto.paymentMethod, dto.transactionRef?.trim() ?? null, validBranchId);
+      if (!disbursed) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
+      await this.writeRepository.writeDoubleEntryLedger(manager, validLibraryId, BigInt(existing.net_amount_minor ?? '0'), existing.currency || 'INR');
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_PAYROLL_EVENTS.DISBURSED,
+        resourceId: disbursed.id, requestId, reason: `Disbursed payroll ${disbursed.id} via ${dto.paymentMethod}`,
+        oldValue: { status: existing.status },
+        newValue: { status: disbursed.status, paymentMethod: dto.paymentMethod, netAmountMinor: disbursed.netAmountMinor },
+        payload: { libraryId: validLibraryId, branchId: disbursed.branchId, payrollId: disbursed.id, netAmountMinor: disbursed.netAmountMinor, currency: disbursed.currency, paymentMethod: dto.paymentMethod, actorId: verifiedActor.actorId, requestId },
       });
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffPayrollTransactionFailedException();
-    }
+      return { success: true, message: ADMIN_STAFF_PAYROLL_MESSAGES.DISBURSED, data: disbursed, requestId, statusCode: HttpStatus.OK };
+    });
   }
 }

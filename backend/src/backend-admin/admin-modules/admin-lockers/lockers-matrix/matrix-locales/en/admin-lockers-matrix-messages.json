@@ -1,1 +1,12 @@
-{}
+{
+  "messages": {
+    "admin_lockers_matrix": {
+      "listed": "Lockers loaded successfully.",
+      "created": "Locker created successfully.",
+      "bulkCreated": "Lockers generated successfully.",
+      "updated": "Locker updated successfully.",
+      "policyFetched": "Locker policy loaded successfully.",
+      "policySaved": "Locker policy saved successfully."
+    }
+  }
+}

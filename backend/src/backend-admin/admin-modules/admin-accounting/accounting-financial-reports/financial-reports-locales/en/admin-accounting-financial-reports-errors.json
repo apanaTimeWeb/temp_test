@@ -1,1 +1,6 @@
-{}
+{
+  "errors.admin_accounting_financial_reports.validationFailed": "Financial report query validation failed.",
+  "errors.admin_accounting_financial_reports.invalidDateRange": "startDate must be on or before endDate.",
+  "errors.admin_accounting_financial_reports.databaseUnavailable": "Database service is temporarily unavailable.",
+  "errors.admin_accounting_financial_reports.transactionFailed": "Unable to generate financial report. Please try again."
+}

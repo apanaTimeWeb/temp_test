@@ -3,13 +3,21 @@
   "role": "admin",
   "domain": "admin-accounting",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "emittedEvents": [
-    "admin.accounting.financial_report.generated"
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "TenantContext",
+    "ApiResponse",
+    "AuthGuard",
+    "RolesGuard"
   ],
+  "contracts": [
+    { "slot": 1, "name": "TenantContext", "source": "@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator" },
+    { "slot": 2, "name": "ApiResponse", "source": "@/core/types/api-response.types" },
+    { "slot": 3, "name": "AuthGuard", "source": "@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard" },
+    { "slot": 4, "name": "RolesGuard", "source": "@/backend-admin/admin-core/admin-guards/admin-roles.guard" }
+  ],
+  "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

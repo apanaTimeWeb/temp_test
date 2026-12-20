@@ -1,25 +1,27 @@
-// RESPONSIBILITY: Pure mapper transforming admin_notifications rows to domain model.
-// FLOW: AdminCommunicationNotificationCenterRepository -> admin-communication-notification-center.mapper.ts -> mapped output
+// RESPONSIBILITY: Pure mapper transforming admin_notifications rows with LIKE escaping and safe actionLink guard.
+// FLOW: repositories | services -> admin-communication-notification-center.mapper.ts -> domain model
 
 import type {
   AdminCommunicationNotificationDomain,
   AdminNotificationPriorityType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+import type { AdminNotificationSqlRow } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-types/admin-communication-notification-center.types.js';
 
-export interface AdminNotificationSqlRow {
-  id: string;
-  library_id: string;
-  branch_id: string;
-  branch_name?: string | null;
-  title: string;
-  message: string;
-  category: string;
-  priority: string;
-  icon: string | null;
-  action_link: string | null;
-  is_read: boolean;
-  created_at: Date | string;
-  updated_at: Date | string;
+export function escapeLikePattern(raw: string): string {
+  return raw.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+}
+
+/** Allows relative app paths (single leading slash) or http/https URLs; blocks javascript:/data:/protocol-relative. */
+export function isSafeActionLink(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (/^\/(?!\/)/.test(trimmed)) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
 }
 
 export function mapAdminNotificationRow(row: AdminNotificationSqlRow): AdminCommunicationNotificationDomain {

@@ -1,12 +1,11 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for staff directory CRUD.
-// FLOW: controllers/services -> AdminStaffDirectoryUpdateDto
+// RESPONSIBILITY: Validated update, query, and password reset DTOs for staff directory.
+// FLOW: controllers -> service -> admin-staff-directory-extra.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsEmail,
   IsIn,
   IsObject,
   IsOptional,
@@ -20,8 +19,8 @@ import {
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
 import { ADMIN_STAFF_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
 
 import type { AdminStaffAccountStatus } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 

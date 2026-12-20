@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-communication-complaints (Rule 117).
-// FLOW: AdminCommunicationComplaintsCommandController | AdminCommunicationComplaintsQueryController -> admin-communication-complaints-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with strict PII & anonymous redaction (Rule 117).
+// FLOW: AdminCommunicationComplaintsQueryController -> admin-communication-complaints-rag.mapper.ts -> RAG output
 
 export interface AdminCommunicationComplaintsRagDocument {
   readonly id: string;
@@ -10,7 +10,24 @@ export interface AdminCommunicationComplaintsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'studentName',
+  'studentPhone',
+  'memberId',
+  'resolvedBy',
+  'student_name',
+  'student_phone',
+  'member_id',
+  'resolved_by',
 ]);
 
 export function mapAdminCommunicationComplaintsToRag(item: unknown, index = 0): AdminCommunicationComplaintsRagDocument {
@@ -19,17 +36,17 @@ export function mapAdminCommunicationComplaintsToRag(item: unknown, index = 0): 
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-communication-complaints-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `admin-communication-complaints-${String(index)}`;
   const title =
+    (typeof rec.subject === 'string' && rec.subject) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
   return {
     id,
     source: 'admin-communication-complaints',
     title,
-    summary: 'admin-communication-complaints record ' + title,
+    summary: `admin-communication-complaints record ${title}`,
     metadata,
   };
 }

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Service orchestrating dashboard analytics reports.
+// RESPONSIBILITY: Service orchestrating dashboard analytics reports with strict validation and safe error mapping.
 // FLOW: AdminDashboardReportsQueryController -> AdminDashboardReportsService -> DataSource | AdminDashboardReportsRepository
 
 import { randomUUID } from 'node:crypto';
@@ -6,7 +6,11 @@ import { randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { ADMIN_DASHBOARD_REPORT_RANGES } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
+import {
+  ADMIN_DASHBOARD_REPORT_RANGES,
+  ADMIN_DASHBOARD_REPORTS_MESSAGES,
+  ADMIN_DASHBOARD_REPORTS_UUID_REGEX,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
 import {
   AdminDashboardReportsDatabaseUnavailableException,
   AdminDashboardReportsTransactionFailedException,
@@ -21,23 +25,27 @@ import type {
   AdminDashboardReportsDomain,
 } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-domain/admin-dashboard-reports.domain.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function getPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  return rec.driverError && typeof rec.driverError.code === 'string' ? rec.driverError.code : undefined;
+}
 
-/**
- * admin-dashboard-reports.service implementation.
- */
 @Injectable()
 export class AdminDashboardReportsService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminDashboardReportsRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) throw new AdminDashboardReportsValidationException(`Valid ${field} UUID is required`);
+    if (!t || !ADMIN_DASHBOARD_REPORTS_UUID_REGEX.test(t)) {
+      throw new AdminDashboardReportsValidationException(`Valid ${field} UUID is required`, [
+        { field, message: `${field} must be a valid UUID` },
+      ]);
+    }
     return t;
   }
 
@@ -46,6 +54,15 @@ export class AdminDashboardReportsService {
       throw new AdminDashboardReportsDatabaseUnavailableException();
     }
     return this.dataSource;
+  }
+
+  private rethrowMappedError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = getPgErrorCode(err);
+    if (code === '22P02' || code === '22007' || code === '22008') {
+      throw new AdminDashboardReportsValidationException('Invalid parameter format for dashboard reports');
+    }
+    throw new AdminDashboardReportsTransactionFailedException();
   }
 
   async getReports(
@@ -57,16 +74,23 @@ export class AdminDashboardReportsService {
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const normRange = (range?.trim() || 'thisMonth') as AdminDashboardReportRange;
     if (!(ADMIN_DASHBOARD_REPORT_RANGES as readonly string[]).includes(normRange)) {
-      throw new AdminDashboardReportsValidationException('range must be thisMonth, last3Months, or thisYear');
+      throw new AdminDashboardReportsValidationException('range must be thisMonth, last3Months, or thisYear', [
+        { field: 'range', message: `range must be one of: ${ADMIN_DASHBOARD_REPORT_RANGES.join(', ')}` },
+      ]);
     }
 
     const ds = this.assertDb();
     try {
       const data = await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId);
-      return { success: true, message: 'ADMIN.DASHBOARD_REPORTS_GENERATED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: ADMIN_DASHBOARD_REPORTS_MESSAGES.GENERATED,
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminDashboardReportsTransactionFailedException();
+      this.rethrowMappedError(err);
     }
   }
 }

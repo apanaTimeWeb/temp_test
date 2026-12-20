@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-daily-settlement (Rule 117).
-// FLOW: AdminAccountingDailySettlementCommandController | AdminAccountingDailySettlementQueryController -> admin-accounting-daily-settlement-rag.mapper.ts -> mapped output
+// FLOW: AdminAccountingDailySettlementQueryController -> admin-accounting-daily-settlement-rag.mapper.ts -> sanitized output
 
 export interface AdminAccountingDailySettlementRagDocument {
   readonly id: string;
@@ -10,9 +10,25 @@ export interface AdminAccountingDailySettlementRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'password',
+  'passwordHash',
+  'token',
+  'accessToken',
+  'refreshToken',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'bankAccountNumber',
+  'ifscCode',
 ]);
 
+/**
+ * Projects a single settlement/KPI object into a sanitized RAG document excluding PII and secrets.
+ */
 export function mapAdminAccountingDailySettlementToRag(item: unknown, index = 0): AdminAccountingDailySettlementRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
@@ -21,6 +37,7 @@ export function mapAdminAccountingDailySettlementToRag(item: unknown, index = 0)
   }
   const id = typeof rec.id === 'string' ? rec.id : 'admin-accounting-daily-settlement-' + String(index);
   const title =
+    (typeof rec.shiftName === 'string' && typeof rec.settlementDate === 'string' && `${rec.settlementDate} ${rec.shiftName}`) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
@@ -34,6 +51,9 @@ export function mapAdminAccountingDailySettlementToRag(item: unknown, index = 0)
   };
 }
 
+/**
+ * Projects a list, single item, or envelope payload into RAG format while stripping sensitive fields.
+ */
 export function mapAdminAccountingDailySettlementListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapAdminAccountingDailySettlementToRag(item, idx));

@@ -1,1 +1,9 @@
-{}
+{
+  "ADMIN.ASSETS.VALIDATION_FAILED": "Invalid asset request details. Please check all fields and formats.",
+  "ADMIN.ASSETS.UNAUTHORIZED": "Authentication is required to perform this asset action.",
+  "ADMIN.ASSETS.FORBIDDEN": "You do not have permission to perform this asset action.",
+  "ADMIN.ASSETS.NOT_FOUND": "Requested asset or branch was not found in this library.",
+  "ADMIN.ASSETS.CONFLICT": "An asset with this asset code already exists for this library.",
+  "ADMIN.ASSETS.DATABASE_UNAVAILABLE": "Asset database is temporarily unavailable. Please try again later.",
+  "ADMIN.ASSETS.TRANSACTION_FAILED": "Could not complete the asset operation. Please try again."
+}

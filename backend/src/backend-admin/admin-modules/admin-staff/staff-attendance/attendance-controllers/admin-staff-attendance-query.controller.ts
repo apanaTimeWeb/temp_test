@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & command controllers for staff attendance, roster & leave requests (Rule 48).
+// RESPONSIBILITY: Query controller for staff attendance, roster & leave requests (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffAttendanceQueryController -> AdminStaffAttendanceService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -36,12 +36,14 @@ export class AdminStaffAttendanceQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'List daily staff attendance records' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'staffId', required: false })
   @ApiQuery({ name: 'attendanceDate', required: false })
   @ApiQuery({ name: 'status', required: false })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff attendance listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or pagination parameters' })
   async listAttendance(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -57,7 +59,7 @@ export class AdminStaffAttendanceQueryController {
       query,
     );
     if (query?.format === 'rag') {
-      return mapAdminStaffAttendanceListToRag(res.data);
+      return mapAdminStaffAttendanceListToRag(res);
     }
     return res;
   }
@@ -66,8 +68,10 @@ export class AdminStaffAttendanceQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'List weekly staff shift roster slots' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff roster slots listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or pagination parameters' })
   listRoster(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -81,9 +85,11 @@ export class AdminStaffAttendanceQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'List staff leave requests' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff leave requests listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or pagination parameters' })
   listLeaves(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,

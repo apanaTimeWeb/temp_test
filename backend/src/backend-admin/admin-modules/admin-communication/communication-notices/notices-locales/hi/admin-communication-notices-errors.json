@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.NOTICES.VALIDATION_FAILED": "Notice details invalid hain. Kripya sabhi fields sahi format mein bhejein.",
+  "ADMIN.NOTICES.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
+  "ADMIN.NOTICES.NOT_FOUND": "Requested notice ya branch is library mein nahi mila.",
+  "ADMIN.NOTICES.CONFLICT": "Notice request process karte waqt conflict aaya.",
+  "ADMIN.NOTICES.DATABASE_UNAVAILABLE": "Notices database abhi unavailable hai. Kripya thodi der baad try karein.",
+  "ADMIN.NOTICES.TRANSACTION_FAILED": "Notice operation save nahi ho saka. Kripya dobara koshish karein."
+}

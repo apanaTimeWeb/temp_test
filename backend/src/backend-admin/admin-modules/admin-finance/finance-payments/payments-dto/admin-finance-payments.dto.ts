@@ -1,11 +1,18 @@
-// RESPONSIBILITY: Request DTOs for finance payments (Rule 37, Rule 116).
-// FLOW: AdminFinancePaymentsCommandController | AdminFinancePaymentsQueryController | AdminFinancePaymentsService -> AdminFinancePaymentCreateDto
+// RESPONSIBILITY: Validated request/query DTOs with Swagger metadata for finance payments (Rule 37, 109, 116).
+// FLOW: controllers | service -> admin-finance-payments.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+import {
+  ADMIN_FINANCE_PAYMENT_MODE_VALUES,
+  ADMIN_FINANCE_PAYMENT_STATUS_VALUES,
+  ADMIN_FINANCE_PAYMENTS_FORMAT_VALUES,
+  ADMIN_FINANCE_PAYMENTS_ISO_DATE_REGEX,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
 
 export class AdminFinancePaymentCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -22,18 +29,20 @@ export class AdminFinancePaymentCreateDto {
   declare couponId?: string;
 
   @ApiProperty({ example: '2026-11-01' })
-  @IsDateString()
+  @Matches(ADMIN_FINANCE_PAYMENTS_ISO_DATE_REGEX, { message: 'paymentDate must be YYYY-MM-DD' })
   declare paymentDate: string;
 
   @ApiProperty({ example: 150000, description: 'Amount in minor units (paise)' })
   @IsInt()
   @Min(1)
+  @Max(Number.MAX_SAFE_INTEGER)
   declare amountMinor: number;
 
   @ApiPropertyOptional({ default: 0, minimum: 0 })
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
   declare lateFeeMinor?: number;
 
   @ApiPropertyOptional({ default: 'INR' })
@@ -42,9 +51,9 @@ export class AdminFinancePaymentCreateDto {
   @Matches(/^[A-Z]{3}$/)
   declare currency?: string;
 
-  @ApiProperty({ enum: ['CASH', 'UPI', 'CARD', 'BANK'] })
-  @IsIn(['CASH', 'UPI', 'CARD', 'BANK'])
-  declare mode: 'CASH' | 'UPI' | 'CARD' | 'BANK';
+  @ApiProperty({ enum: ADMIN_FINANCE_PAYMENT_MODE_VALUES })
+  @IsIn(ADMIN_FINANCE_PAYMENT_MODE_VALUES)
+  declare mode: (typeof ADMIN_FINANCE_PAYMENT_MODE_VALUES)[number];
 
   @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
@@ -52,7 +61,7 @@ export class AdminFinancePaymentCreateDto {
   @MaxLength(120)
   declare txnId?: string;
 
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: 120, description: 'Deprecated client hint; verified JWT actorId is authoritative' })
   @IsOptional()
   @IsString()
   @MaxLength(120)
@@ -71,22 +80,22 @@ export class AdminFinancePaymentsListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['PAID', 'COMPLETED', 'PENDING', 'REVERSED', 'REFUNDED', 'VOIDED'] })
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_PAYMENT_STATUS_VALUES })
   @IsOptional()
-  @IsIn(['PAID', 'COMPLETED', 'PENDING', 'REVERSED', 'REFUNDED', 'VOIDED'])
+  @IsIn(ADMIN_FINANCE_PAYMENT_STATUS_VALUES)
   declare status?: string;
 
-  @ApiPropertyOptional({ enum: ['CASH', 'UPI', 'CARD', 'BANK'] })
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_PAYMENT_MODE_VALUES })
   @IsOptional()
-  @IsIn(['CASH', 'UPI', 'CARD', 'BANK'])
+  @IsIn(ADMIN_FINANCE_PAYMENT_MODE_VALUES)
   declare mode?: string;
 
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_PAYMENTS_FORMAT_VALUES })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  declare format?: string;
-  @ApiPropertyOptional({ example: '' })
+  @IsIn(ADMIN_FINANCE_PAYMENTS_FORMAT_VALUES)
+  declare format?: (typeof ADMIN_FINANCE_PAYMENTS_FORMAT_VALUES)[number];
+
+  @ApiPropertyOptional({ example: '', maxLength: 120 })
   @IsOptional()
   @IsString()
   @MaxLength(120)

@@ -2,78 +2,47 @@
 
 Base path: `/api/v1/admin/communication/notifications` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/communication/notifications`
-- **Handler**: `AdminCommunicationNotificationCenterCommandController.createNotification` → `AdminCommunicationNotificationCenterService.createNotification()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminCommunicationNotificationCreateDto` (admin-communication-notification-center.dto.ts): `category`, `priority`, `icon`, `actionLink`
-  - `AdminCommunicationNotificationCenterListQueryDto` (admin-communication-notification-center.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Canonical Envelope (`ApiSuccess<T>`)
+```json
+{ "success": true, "statusCode": 200, "message": "ADMIN.NOTIF.*", "requestId": "<uuid>", "data": {} }
+```
+List routes also return `meta: { total, page, limit, totalPages, hasNextPage, hasPrevPage }`.
 
-### 2. `PATCH /api/v1/admin/communication/notifications/mark-all-read`
-- **Handler**: `AdminCommunicationNotificationCenterCommandController.markAllRead` → `AdminCommunicationNotificationCenterService.markAllRead()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminCommunicationNotificationCreateDto` (admin-communication-notification-center.dto.ts): `category`, `priority`, `icon`, `actionLink`
-  - `AdminCommunicationNotificationCenterListQueryDto` (admin-communication-notification-center.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (5 Routes)
 
-### 3. `PATCH /api/v1/admin/communication/notifications/:id/read`
-- **Handler**: `AdminCommunicationNotificationCenterCommandController.markRead` → `AdminCommunicationNotificationCenterService.markRead()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminCommunicationNotificationCreateDto` (admin-communication-notification-center.dto.ts): `category`, `priority`, `icon`, `actionLink`
-  - `AdminCommunicationNotificationCenterListQueryDto` (admin-communication-notification-center.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+### 1. `GET /api/v1/admin/communication/notifications`
+- **Query DTO:** `AdminCommunicationNotificationCenterListQueryDto` (`branchId?`, `category?`, `priority?`, `highOnly?` `'true'|'false'`, `unreadOnly?` `'true'|'false'`, `search?` max 120 escaped with `ESCAPE '\\'`, `page?`, `limit?` max 100, `format?` `'json'|'rag'`)
+- **Sort:** deterministic `ORDER BY n.created_at DESC, n.id DESC`.
 
-### 4. `GET /api/v1/admin/communication/notifications`
-- **Handler**: `AdminCommunicationNotificationCenterQueryController.listNotifications` → `AdminCommunicationNotificationCenterService.listNotifications()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminCommunicationNotificationCreateDto` (admin-communication-notification-center.dto.ts): `category`, `priority`, `icon`, `actionLink`
-  - `AdminCommunicationNotificationCenterListQueryDto` (admin-communication-notification-center.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+### 2. `POST /api/v1/admin/communication/notifications`
+- **Headers:** `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid-v4>` (Required), `x-library-id` (Optional)
+- **DTO:** `AdminCommunicationNotificationCreateDto` (`branchId`, `title` max 160, `message` max 4000, `category?` max 64, `priority?`, `icon?` max 16, `actionLink?` max 255 — must be single-slash relative path or `http/https` URL)
+- **Status:** `201 Created` (`ADMIN.NOTIF.CREATED`) | `400` | `401` | `403` | `404` | `503`
+- **Side Effects:** `branchBelongsToLibrary`, atomic `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.CREATED` v1).
 
-## Emitted Domain Events
-### `admin.communication.notification.created`
-- Constant: `CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 3. `PATCH /api/v1/admin/communication/notifications/mark-all-read`
+- **Headers:** `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid-v4>` (Required), `x-library-id` (Optional)
+- **Query DTO:** `AdminNotificationMarkAllReadQueryDto` (`branchId?`)
+- **Status:** `200 OK` (`ADMIN.NOTIF.ALL_READ`) | `400` | `401` | `403` | `503`
+- **Side Effects:** transactional bulk read update + `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.ALL_READ` v1).
 
-### `admin.communication.notification.read`
-- Constant: `READ`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 4. `PATCH /api/v1/admin/communication/notifications/:id/read`
+- **Headers:** `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid-v4>` (Required), `x-library-id` (Optional)
+- **Status:** `200 OK` (`ADMIN.NOTIF.MARKED_READ`) | `400` | `401` | `403` | `404` | `503`
+- **Side Effects:** `FOR UPDATE OF n`, `is_read = true, revision = revision + 1`, atomic `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.READ` v1).
 
-### `admin.communication.notification.all_read`
-- Constant: `ALL_READ`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 5. `DELETE /api/v1/admin/communication/notifications/:id`
+- **Headers:** `Authorization: Bearer <jwt>`, `x-library-id` (Optional). Naturally idempotent soft-delete.
+- **Status:** `200 OK` (`ADMIN.NOTIF.DISMISSED`) | `400` | `401` | `403` | `404` | `503`
+- **Side Effects:** `FOR UPDATE OF n`, sets `deleted_at = NOW(), revision = revision + 1`, atomic `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.DISMISSED` v1).
+
+## Emitted Domain Events (Rule 50, v1 via `public.outbox_events`)
+| Event | Constant | Aggregate |
+|---|---|---|
+| `COMMUNICATION.NOTIFICATION.CREATED` | `ADMIN_NOTIFICATION_CENTER_EVENTS.CREATED` | `notificationId` |
+| `COMMUNICATION.NOTIFICATION.READ` | `ADMIN_NOTIFICATION_CENTER_EVENTS.READ` | `notificationId` |
+| `COMMUNICATION.NOTIFICATION.ALL_READ` | `ADMIN_NOTIFICATION_CENTER_EVENTS.ALL_READ` | `branchId ?? libraryId` |
+| `COMMUNICATION.NOTIFICATION.DISMISSED` | `ADMIN_NOTIFICATION_CENTER_EVENTS.DISMISSED` | `notificationId` |
 
 ## Consumed Events
-None declared.
+None.

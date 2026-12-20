@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Service orchestrating staff directory CRUD & validation.
-// FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryQueryController -> AdminStaffDirectoryService -> DataSource | AdminStaffDirectoryRepository
+// RESPONSIBILITY: Service orchestrating staff directory CRUD, identity resets, audit queries, locking, audit logs & outbox events.
+// FLOW: controllers -> AdminStaffDirectoryService -> read/write/identity/audit repositories -> PostgreSQL
 
-import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -10,23 +10,42 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
-  AdminStaffDirectoryCreateDto,
-  AdminStaffDirectoryUpdateDto,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
+  ADMIN_STAFF_DIRECTORY_EVENTS,
+  ADMIN_STAFF_DIRECTORY_MESSAGES,
+  ADMIN_STAFF_DIRECTORY_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import {
+  generateTemporaryStaffPassword,
+  hashStaffPassword,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory-password.helper.js';
+import { AdminStaffDirectoryCreateDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
 import {
   AdminStaffDirectoryAuditQueryDto,
   AdminStaffDirectoryListQueryDto,
   AdminStaffDirectoryResetPasswordDto,
+  AdminStaffDirectoryUpdateDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
 import {
+  AdminStaffDirectoryConflictException,
   AdminStaffDirectoryDatabaseUnavailableException,
+  AdminStaffDirectoryNotFoundException,
   AdminStaffDirectoryTransactionFailedException,
+  AdminStaffDirectoryUnauthorizedException,
   AdminStaffDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
-import { AdminStaffDirectoryRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory.repository.js';
+import { extractStaffPgErrorCode } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
+import {
+  queryStaffActivity,
+  queryStaffLoginHistory,
+  queryStaffSessions,
+  revokeStaffSessionInDb,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-audit-queries.repository.js';
+import { AdminStaffDirectoryIdentityRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-identity.repository.js';
+import { AdminStaffDirectoryReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-read.repository.js';
+import { AdminStaffDirectoryWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-write.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminStaffActivityDomain,
@@ -34,426 +53,243 @@ import type {
   AdminStaffLoginHistoryDomain,
   AdminStaffSessionDomain,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+import type {
+  AdminStaffDirectoryActor,
+  DirectoryMutationRecordParams,
+  VerifiedStaffDirectoryActor,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-types/admin-staff-directory.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-staff-directory.service implementation.
- */
 @Injectable()
 export class AdminStaffDirectoryService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
-    private readonly repository: AdminStaffDirectoryRepository,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminStaffDirectoryReadRepository,
+    private readonly writeRepository: AdminStaffDirectoryWriteRepository,
+    private readonly identityRepository: AdminStaffDirectoryIdentityRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) throw new AdminStaffDirectoryValidationException(`Valid ${field} UUID is required`);
+    if (!t || !ADMIN_STAFF_DIRECTORY_UUID_RE.test(t)) throw new AdminStaffDirectoryValidationException(`Valid ${field} UUID is required`, { [field]: [`Valid ${field} UUID is required`] });
     return t;
   }
 
+  private assertActor(actor?: AdminStaffDirectoryActor): VerifiedStaffDirectoryActor {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !ADMIN_STAFF_DIRECTORY_UUID_RE.test(actorId)) throw new AdminStaffDirectoryUnauthorizedException();
+    return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+  }
+
   private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new AdminStaffDirectoryDatabaseUnavailableException();
-    }
+    if (!this.dataSource?.isInitialized) throw new AdminStaffDirectoryDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  private normalizeActorId(actorId?: string): string | null {
-    const trimmed = actorId?.trim().toLowerCase();
-    return trimmed && UUID_RE.test(trimmed) ? trimmed : null;
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractStaffPgErrorCode(err);
+    if (code === '23505') throw new AdminStaffDirectoryConflictException('Username or email already exists for this library');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminStaffDirectoryValidationException('Invalid database input or constraint violation');
+    throw new AdminStaffDirectoryTransactionFailedException();
   }
 
-  async listStaff(
-    libraryId?: string,
-    branchId?: string,
-    status?: string,
-    roleLabel?: string,
-    query?: AdminStaffDirectoryListQueryDto,
-  ): Promise<ApiSuccess<AdminStaffDirectoryDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-
-    let page = 1;
-    let limit = 100;
-    let offset = 0;
-    try {
-      ({ page, limit, offset } = parseNumberedPage({
-        ...(query?.page !== undefined ? { page: query.page } : {}),
-        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
-      }));
-    } catch {
-      throw new AdminStaffDirectoryValidationException('Invalid pagination parameters');
-    }
-
-    const ds = this.assertDb();
-    try {
-      const { items, total } = await this.repository.listStaff(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        status?.trim() || undefined,
-        roleLabel?.trim() || undefined,
-        limit,
-        offset,
-      );
-      return {
-        success: true,
-        message: 'ADMIN.STAFF_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown, fallback: string): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminStaffDirectoryValidationException(fallback);
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length === 0) return dto;
+    const validationErrors: Record<string, string[]> = {};
+    for (const err of errors) validationErrors[err.property] = Object.values(err.constraints ?? {});
+    throw new AdminStaffDirectoryValidationException('Validation failed', validationErrors);
   }
 
-  /**
-   * @description Executes getStaffById operation.
-   * @returns Promise resolving to the operation result.
-   */
+  private parsePage(query?: { page?: number; limit?: number }) {
+    try { return parseNumberedPage({ ...(query?.page !== undefined ? { page: query.page } : {}), ...(query?.limit !== undefined ? { limit: query.limit } : {}) }); }
+    catch { throw new AdminStaffDirectoryValidationException('Invalid pagination parameters'); }
+  }
+
+  private async runTx<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
+    try { return await this.assertDb().transaction(fn); } catch (err) { this.mapPgError(err); }
+  }
+
+  private async recordMutation(manager: EntityManager, p: DirectoryMutationRecordParams): Promise<void> {
+    await this.writeRepository.writeAuditLog(manager, {
+      libraryId: p.libraryId, actorId: p.actor.actorId, actorRole: p.actor.actorRole, operation: p.eventType,
+      resourceType: p.resourceType, resourceId: p.resourceId, requestId: p.requestId,
+      reason: p.reason, oldValue: p.oldValue ?? null, newValue: p.newValue ?? null,
+    });
+    await this.writeRepository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+  }
+
+  /** Lists paginated staff and managers for a library and optional branch. */
+  async listStaff(libraryId?: string, branchId?: string, status?: string, roleLabel?: string, query?: AdminStaffDirectoryListQueryDto): Promise<ApiSuccess<AdminStaffDirectoryDomain[]>> {
+    const [validLibraryId, validBranchId] = [this.assertUuid(libraryId, 'libraryId'), branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined];
+    const { page, limit, offset } = this.parsePage(query);
+    try {
+      const { items, total } = await this.readRepository.listStaff(this.assertDb().manager, validLibraryId, validBranchId, status?.trim() || undefined, roleLabel?.trim() || undefined, limit, offset);
+      return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err); }
+  }
+
+  /** Retrieves a single staff member scoped to library and optional branch. */
   async getStaffById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
+    const [validLibraryId, validId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(id, 'id')];
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
     try {
-      const item = await this.repository.getById(ds.manager, validLibraryId, validId, validBranchId);
-      return { success: true, message: 'ADMIN.STAFF_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+      const item = await this.readRepository.getById(this.assertDb().manager, validLibraryId, validId, validBranchId);
+      return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.RETRIEVED, data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err); }
   }
 
-  /**
-   * @description Executes createStaff operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createStaff(libraryId: string | undefined, rawInput: unknown, actorId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+  /** Creates a staff profile (and optional platform user login) atomically with audit log and outbox event. */
+  async createStaff(libraryId: string | undefined, rawInput: unknown, actor?: AdminStaffDirectoryActor): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = this.normalizeActorId(actorId);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminStaffDirectoryValidationException('Invalid staff payload');
-    }
-    const dto = plainToInstance(AdminStaffDirectoryCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminStaffDirectoryValidationException('Validation failed');
-
-    const name = dto.name.trim();
-    const username = dto.username.trim();
-    const phone = dto.phone.trim();
-    if (!name || !username || !phone) {
-      throw new AdminStaffDirectoryValidationException('name, username, and phone cannot be blank');
-    }
-
-    const ds = this.assertDb();
-    try {
-      const rawPassword = dto.password?.trim();
-      const normalizedEmail = dto.email.trim().toLowerCase();
-      const roleLabel = dto.roleLabel?.trim() || 'Manager';
-      const status = dto.status ?? 'ACTIVE';
-
-      const created = await ds.transaction(async (manager) => {
-        let masterUserId = dto.masterUserId?.toLowerCase() ?? null;
-        if (rawPassword) {
-          const salt = randomBytes(16).toString('hex');
-          const derived = scryptSync(rawPassword, salt, 64).toString('hex');
-          const passwordHash = `${salt}:${derived}`;
-          masterUserId = await this.repository.provisionMasterUser(manager, {
-            libraryId: validLibraryId,
-            name,
-            email: normalizedEmail,
-            username,
-            phone,
-            status,
-            passwordHash,
-          });
-        }
-
-        const staff = await this.repository.createStaff(manager, {
-          libraryId: validLibraryId,
-          branchId: dto.branchId.toLowerCase(),
-          masterUserId,
-          branchManagerAssignmentId: dto.branchManagerAssignmentId?.toLowerCase() ?? null,
-          staffCode: dto.staffCode?.trim() ?? null,
-          name,
-          username,
-          email: normalizedEmail,
-          phone,
-          roleLabel,
-          status,
-          baseSalaryMinor: dto.baseSalaryMinor ?? '0',
-          currency: dto.currency ?? 'INR',
-          bankDetails: dto.bankDetails ?? null,
-        });
-        await this.repository.insertAuditLog?.(manager, {
-          libraryId: validLibraryId,
-          actorId: validActorId,
-          operation: 'STAFF_CREATED',
-          resourceType: 'STAFF',
-          resourceId: staff.id,
-          reason: `Created staff profile ${staff.name} (${staff.roleLabel})`,
-        });
-        return staff;
+    const dto = this.validateDto(AdminStaffDirectoryCreateDto, rawInput, 'Invalid staff payload');
+    const [name, username, phone, email] = [dto.name.trim(), dto.username.trim(), dto.phone.trim(), dto.email.trim().toLowerCase()];
+    if (!name || !username || !phone) throw new AdminStaffDirectoryValidationException('name, username, and phone cannot be blank');
+    const [roleLabel, status, rawPassword, requestId] = [dto.roleLabel?.trim() || 'Manager', dto.status ?? 'ACTIVE', dto.password?.trim(), randomUUID()];
+    return this.runTx(async (manager) => {
+      const branchId = dto.branchId.toLowerCase();
+      const branchName = await this.readRepository.findBranchName(manager, validLibraryId, branchId);
+      if (branchName === undefined) throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this library');
+      if (await this.readRepository.hasDuplicateStaff(manager, validLibraryId, username, email)) {
+        throw new AdminStaffDirectoryConflictException('Username or email already exists for this library');
+      }
+      const masterUserId = rawPassword
+        ? await this.identityRepository.provisionMasterUser(manager, { libraryId: validLibraryId, name, email, username, phone, status, passwordHash: hashStaffPassword(rawPassword) })
+        : (dto.masterUserId?.toLowerCase() ?? null);
+      const staff = await this.writeRepository.createStaff(manager, {
+        libraryId: validLibraryId, branchId, masterUserId, branchManagerAssignmentId: dto.branchManagerAssignmentId?.toLowerCase() ?? null,
+        staffCode: dto.staffCode?.trim() ?? null, name, username, email, phone, roleLabel, status,
+        baseSalaryMinor: dto.baseSalaryMinor ?? '0', currency: dto.currency ?? 'INR', bankDetails: dto.bankDetails ?? null,
+      }, branchName);
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_DIRECTORY_EVENTS.CREATED, resourceType: 'STAFF',
+        resourceId: staff.id, requestId, reason: `Created staff profile ${staff.name} (${staff.roleLabel})`,
+        newValue: { status: staff.status, roleLabel: staff.roleLabel, branchId: staff.branchId },
+        payload: { libraryId: validLibraryId, branchId, staffId: staff.id, actorId: verifiedActor.actorId, requestId },
       });
-      return { success: true, message: 'ADMIN.STAFF_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+      return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.CREATED, data: staff, requestId, statusCode: HttpStatus.CREATED };
+    });
   }
 
-  /**
-   * @description Executes updateStaff operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async updateStaff(
-    libraryId: string | undefined,
-    id: string,
-    rawInput: unknown,
-    branchId?: string,
-    actorId?: string,
-  ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
+  /** Updates a staff profile under FOR UPDATE lock atomically with audit log and outbox event. */
+  async updateStaff(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string, actor?: AdminStaffDirectoryActor): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    const verifiedActor = this.assertActor(actor);
+    const [validLibraryId, validId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(id, 'id')];
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = this.normalizeActorId(actorId);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminStaffDirectoryValidationException('Invalid staff update payload');
-    }
-    const dto = plainToInstance(AdminStaffDirectoryUpdateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminStaffDirectoryValidationException('Validation failed');
-    if (dto.name !== undefined && dto.name.trim().length === 0) {
-      throw new AdminStaffDirectoryValidationException('name cannot be blank');
-    }
-
-    const ds = this.assertDb();
-    try {
-      const updated = await ds.transaction(async (manager) => {
-        const result = await this.repository.updateStaff(
-          manager,
-          validLibraryId,
-          validId,
-          {
-            branchId: dto.branchId?.toLowerCase(),
-            name: dto.name?.trim(),
-            phone: dto.phone?.trim(),
-            roleLabel: dto.roleLabel?.trim(),
-            status: dto.status,
-            baseSalaryMinor: dto.baseSalaryMinor,
-            bankDetails: dto.bankDetails,
-          },
-          validBranchId,
-        );
-        await this.repository.insertAuditLog?.(manager, {
-          libraryId: validLibraryId,
-          actorId: validActorId,
-          operation: dto.status ? 'STAFF_STATUS_UPDATED' : 'STAFF_UPDATED',
-          resourceType: 'STAFF',
-          resourceId: result.id,
-          reason: `Updated staff profile ${result.name} (status=${result.status})`,
-        });
-        return result;
+    const dto = this.validateDto(AdminStaffDirectoryUpdateDto, rawInput, 'Invalid staff update payload');
+    if (dto.name !== undefined && dto.name.trim().length === 0) throw new AdminStaffDirectoryValidationException('name cannot be blank');
+    const requestId = randomUUID();
+    return this.runTx(async (manager) => {
+      const existing = await this.readRepository.findStaffForUpdate(manager, validLibraryId, validId, validBranchId);
+      if (!existing) throw new AdminStaffDirectoryNotFoundException();
+      const targetBranchId = dto.branchId?.toLowerCase();
+      if (targetBranchId && (await this.readRepository.findBranchName(manager, validLibraryId, targetBranchId)) === undefined) {
+        throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this library');
+      }
+      const updated = await this.writeRepository.updateStaff(manager, validLibraryId, validId, {
+        branchId: targetBranchId, name: dto.name?.trim(), phone: dto.phone?.trim(), roleLabel: dto.roleLabel?.trim(),
+        status: dto.status, baseSalaryMinor: dto.baseSalaryMinor, bankDetails: dto.bankDetails,
+      }, validBranchId);
+      const eventType = dto.status && dto.status !== existing.status ? ADMIN_STAFF_DIRECTORY_EVENTS.STATUS_CHANGED : ADMIN_STAFF_DIRECTORY_EVENTS.UPDATED;
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType, resourceType: 'STAFF',
+        resourceId: updated.id, requestId, reason: `Updated staff profile ${updated.name} (status=${updated.status})`,
+        oldValue: { status: existing.status, branchId: existing.branch_id }, newValue: { status: updated.status, branchId: updated.branchId },
+        payload: { libraryId: validLibraryId, branchId: updated.branchId, staffId: updated.id, actorId: verifiedActor.actorId, requestId },
       });
-      return { success: true, message: 'ADMIN.STAFF_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+      return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
+    });
   }
 
-  async deleteStaff(libraryId: string | undefined, id: string, branchId?: string, actorId?: string): Promise<ApiSuccess<{ id: string }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
+  /** Deactivates and soft-deletes a staff profile under FOR UPDATE lock atomically with audit log and outbox event. */
+  async deleteStaff(libraryId: string | undefined, id: string, branchId?: string, actor?: AdminStaffDirectoryActor): Promise<ApiSuccess<{ id: string }>> {
+    const verifiedActor = this.assertActor(actor);
+    const [validLibraryId, validId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(id, 'id')];
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = this.normalizeActorId(actorId);
-    const ds = this.assertDb();
-    try {
-      const deleted = await ds.transaction(async (manager) => {
-        const result = await this.repository.softDeleteStaff(manager, validLibraryId, validId, validBranchId);
-        await this.repository.insertAuditLog?.(manager, {
-          libraryId: validLibraryId,
-          actorId: validActorId,
-          operation: 'STAFF_DELETED',
-          resourceType: 'STAFF',
-          resourceId: result.id,
-          reason: `Deactivated and soft-deleted staff profile ${result.id}`,
-        });
-        return result;
+    const requestId = randomUUID();
+    return this.runTx(async (manager) => {
+      const existing = await this.readRepository.findStaffForUpdate(manager, validLibraryId, validId, validBranchId);
+      if (!existing) throw new AdminStaffDirectoryNotFoundException();
+      const deleted = await this.writeRepository.softDeleteStaff(manager, validLibraryId, validId, validBranchId);
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_DIRECTORY_EVENTS.DELETED, resourceType: 'STAFF',
+        resourceId: deleted.id, requestId, reason: `Deactivated and soft-deleted staff profile ${deleted.id}`,
+        oldValue: { status: existing.status }, newValue: { deleted: true },
+        payload: { libraryId: validLibraryId, branchId: existing.branch_id, staffId: deleted.id, actorId: verifiedActor.actorId, requestId },
       });
-      return { success: true, message: 'ADMIN.STAFF_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+      return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.DELETED, data: deleted, requestId, statusCode: HttpStatus.OK };
+    });
   }
 
-  async resetPassword(
-    libraryId: string | undefined,
-    id: string,
-    rawInput: unknown,
-    branchId?: string,
-    actorId?: string,
-  ): Promise<
-    ApiSuccess<{
-      staffId: string;
-      name: string;
-      username: string;
-      email: string;
-      temporaryPassword: string;
-      mustChangePassword: boolean;
-    }>
-  > {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
+  /** Resets a staff member password (never logging plaintext password) atomically with audit log and outbox event. */
+  async resetPassword(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string, actor?: AdminStaffDirectoryActor): Promise<ApiSuccess<{ staffId: string; name: string; username: string; email: string; temporaryPassword: string; mustChangePassword: boolean }>> {
+    const verifiedActor = this.assertActor(actor);
+    const [validLibraryId, validId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(id, 'id')];
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = this.normalizeActorId(actorId);
-
-    const inputObj = rawInput && typeof rawInput === 'object' ? rawInput : {};
-    const dto = plainToInstance(AdminStaffDirectoryResetPasswordDto, inputObj);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminStaffDirectoryValidationException('Validation failed');
-
-    const mode = dto.mode ?? (dto.password && dto.password.trim().length > 0 ? 'manual' : 'auto');
-    const plainPassword =
-      mode === 'manual'
-        ? (dto.password?.trim() ?? '')
-        : `Mgr@${randomBytes(4).toString('hex').toUpperCase()}#${(randomBytes(1).readUInt8(0) % 90) + 10}`;
-
-    if (plainPassword.length < 8 || plainPassword.length > 128) {
-      throw new AdminStaffDirectoryValidationException('Password must be between 8 and 128 characters');
-    }
-
-    const requirePasswordChange = dto.requirePasswordChange ?? true;
-    const salt = randomBytes(16).toString('hex');
-    const derived = scryptSync(plainPassword, salt, 64).toString('hex');
-    const passwordHash = `${salt}:${derived}`;
-
-    const ds = this.assertDb();
-    try {
-      const resetResult = await ds.transaction(async (manager) => {
-        const res = await this.repository.resetStaffPassword(manager, {
-          libraryId: validLibraryId,
-          id: validId,
-          branchId: validBranchId,
-          passwordHash,
-          requirePasswordChange,
-        });
-        await this.repository.insertAuditLog?.(manager, {
-          libraryId: validLibraryId,
-          actorId: validActorId,
-          operation: 'STAFF_PASSWORD_RESET',
-          resourceType: 'STAFF',
-          resourceId: res.staffId,
-          reason: `Issued ${mode} password reset for staff ${res.name} (requireChange=${String(requirePasswordChange)})`,
-        });
-        return res;
+    const dto = this.validateDto(AdminStaffDirectoryResetPasswordDto, rawInput && typeof rawInput === 'object' ? rawInput : {}, 'Invalid password reset payload');
+    const mode = dto.mode ?? (dto.password?.trim() ? 'manual' : 'auto');
+    const plainPassword = mode === 'manual' ? (dto.password?.trim() ?? '') : generateTemporaryStaffPassword();
+    if (plainPassword.length < 8 || plainPassword.length > 128) throw new AdminStaffDirectoryValidationException('Password must be between 8 and 128 characters');
+    const [requirePasswordChange, passwordHash, requestId] = [dto.requirePasswordChange ?? true, hashStaffPassword(plainPassword), randomUUID()];
+    return this.runTx(async (manager) => {
+      const res = await this.identityRepository.resetStaffPassword(manager, { libraryId: validLibraryId, id: validId, branchId: validBranchId, passwordHash, requirePasswordChange });
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_DIRECTORY_EVENTS.PASSWORD_RESET, resourceType: 'STAFF',
+        resourceId: res.staffId, requestId, reason: `Issued ${mode} password reset for staff ${res.name} (requireChange=${String(requirePasswordChange)})`,
+        newValue: { mustChangePassword: requirePasswordChange, mode },
+        payload: { libraryId: validLibraryId, staffId: res.staffId, masterUserId: res.masterUserId, mode, mustChangePassword: requirePasswordChange, actorId: verifiedActor.actorId, requestId },
       });
       return {
-        success: true,
-        message: 'ADMIN.STAFF_PASSWORD_RESET',
-        data: {
-          staffId: resetResult.staffId,
-          name: resetResult.name,
-          username: resetResult.username,
-          email: resetResult.email,
-          temporaryPassword: plainPassword,
-          mustChangePassword: requirePasswordChange,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.PASSWORD_RESET, requestId, statusCode: HttpStatus.OK,
+        data: { staffId: res.staffId, name: res.name, username: res.username, email: res.email, temporaryPassword: plainPassword, mustChangePassword: requirePasswordChange },
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+    });
+  }
+
+  /** Revokes one active staff session with targeted cache invalidation, audit log, and outbox event. */
+  async revokeSession(libraryId: string | undefined, sessionId: string, branchId?: string, actor?: AdminStaffDirectoryActor): Promise<ApiSuccess<{ id: string }>> {
+    const verifiedActor = this.assertActor(actor);
+    const [validLibraryId, validSessionId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(sessionId, 'sessionId')];
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const requestId = randomUUID();
+    const revoked = await this.runTx(async (manager) => {
+      const res = await revokeStaffSessionInDb(manager, validLibraryId, validSessionId, validBranchId);
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_DIRECTORY_EVENTS.SESSION_REVOKED, resourceType: 'STAFF_SESSION',
+        resourceId: res.id, requestId, reason: `Revoked active staff session ${res.id}`,
+        newValue: { revoked: true }, payload: { libraryId: validLibraryId, sessionId: res.id, actorId: verifiedActor.actorId, requestId },
+      });
+      return res;
+    });
+    await this.identityRepository.invalidateRevokedSession(revoked.userId, revoked.id);
+    return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.SESSION_REVOKED, data: { id: revoked.id }, requestId, statusCode: HttpStatus.OK };
   }
 
   private async runAuditList<T>(
-    libraryId: string | undefined,
-    branchId: string | undefined,
-    query: AdminStaffDirectoryAuditQueryDto | undefined,
-    message: string,
-    fetcher: (lib: string, branch: string | undefined, staff: string | undefined, limit: number, offset: number) => Promise<{ items: T[]; total: number }>,
+    libraryId: string | undefined, branchId: string | undefined, query: AdminStaffDirectoryAuditQueryDto | undefined, message: string,
+    fetcher: (manager: EntityManager, lib: string, branch: string | undefined, staff: string | undefined, limit: number, offset: number) => Promise<{ items: T[]; total: number }>,
   ): Promise<ApiSuccess<T[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const [validLibraryId, validBranchId] = [this.assertUuid(libraryId, 'libraryId'), branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined];
     const validStaffId = query?.staffId?.trim() ? this.assertUuid(query.staffId, 'staffId') : undefined;
-    let page = 1;
-    let limit = 50;
-    let offset = 0;
+    const { page, limit, offset } = this.parsePage(query);
     try {
-      ({ page, limit, offset } = parseNumberedPage({
-        ...(query?.page !== undefined ? { page: query.page } : {}),
-        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
-      }));
-    } catch {
-      throw new AdminStaffDirectoryValidationException('Invalid pagination parameters');
-    }
-    this.assertDb();
-    try {
-      const { items, total } = await fetcher(validLibraryId, validBranchId, validStaffId, limit, offset);
+      const { items, total } = await fetcher(this.assertDb().manager, validLibraryId, validBranchId, validStaffId, limit, offset);
       return { success: true, message, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+    } catch (err) { this.mapPgError(err); }
   }
 
   listSessions(libraryId?: string, branchId?: string, query?: AdminStaffDirectoryAuditQueryDto): Promise<ApiSuccess<AdminStaffSessionDomain[]>> {
-    return this.runAuditList(libraryId, branchId, query, 'ADMIN.STAFF_SESSIONS_LISTED', (lib, br, stf, limit, offset) =>
-      this.repository.listSessions(this.assertDb().manager, lib, br, stf, limit, offset),
-    );
-  }
-
-  async revokeSession(
-    libraryId: string | undefined,
-    sessionId: string,
-    branchId?: string,
-    actorId?: string,
-  ): Promise<ApiSuccess<{ id: string }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validSessionId = this.assertUuid(sessionId, 'sessionId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = this.normalizeActorId(actorId);
-    const ds = this.assertDb();
-    try {
-      const revoked = await ds.transaction(async (manager) => {
-        const result = await this.repository.revokeSession(manager, validLibraryId, validSessionId, validBranchId);
-        await this.repository.insertAuditLog?.(manager, {
-          libraryId: validLibraryId,
-          actorId: validActorId,
-          operation: 'STAFF_SESSION_REVOKED',
-          resourceType: 'STAFF_SESSION',
-          resourceId: result.id,
-          reason: `Revoked active staff session ${result.id}`,
-        });
-        return result;
-      });
-      return { success: true, message: 'ADMIN.STAFF_SESSION_REVOKED', data: revoked, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminStaffDirectoryTransactionFailedException();
-    }
+    return this.runAuditList(libraryId, branchId, query, ADMIN_STAFF_DIRECTORY_MESSAGES.SESSIONS_LISTED, queryStaffSessions);
   }
 
   listLoginHistory(libraryId?: string, branchId?: string, query?: AdminStaffDirectoryAuditQueryDto): Promise<ApiSuccess<AdminStaffLoginHistoryDomain[]>> {
-    return this.runAuditList(libraryId, branchId, query, 'ADMIN.STAFF_LOGIN_HISTORY_LISTED', (lib, br, stf, limit, offset) =>
-      this.repository.listLoginHistory(this.assertDb().manager, lib, br, stf, limit, offset),
-    );
+    return this.runAuditList(libraryId, branchId, query, ADMIN_STAFF_DIRECTORY_MESSAGES.LOGIN_HISTORY_LISTED, queryStaffLoginHistory);
   }
 
   listActivity(libraryId?: string, branchId?: string, query?: AdminStaffDirectoryAuditQueryDto): Promise<ApiSuccess<AdminStaffActivityDomain[]>> {
-    return this.runAuditList(libraryId, branchId, query, 'ADMIN.STAFF_ACTIVITY_LISTED', (lib, br, stf, limit, offset) =>
-      this.repository.listActivity(this.assertDb().manager, lib, br, stf, limit, offset),
-    );
+    return this.runAuditList(libraryId, branchId, query, ADMIN_STAFF_DIRECTORY_MESSAGES.ACTIVITY_LISTED, queryStaffActivity);
   }
 }

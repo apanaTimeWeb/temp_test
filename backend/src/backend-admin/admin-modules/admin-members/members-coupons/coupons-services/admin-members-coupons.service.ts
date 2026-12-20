@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating member coupon CRUD & validation.
-// FLOW: AdminMembersCouponsCommandController | AdminMembersCouponsQueryController -> AdminMembersCouponsService -> DataSource | AdminMembersCouponsRepository
+// RESPONSIBILITY: Service orchestrating coupon CRUD, validation, row locks, audit, and outbox.
+// FLOW: controllers -> AdminMembersCouponsService -> AdminMembersCouponsRepository
 
 import { randomUUID } from 'node:crypto';
 
@@ -11,42 +11,41 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
+import { ADMIN_MEMBERS_COUPONS_EVENTS, ADMIN_MEMBERS_COUPONS_MESSAGES, COUPON_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
 import {
   AdminMembersCouponsConflictException,
   AdminMembersCouponsDatabaseUnavailableException,
   AdminMembersCouponsNotFoundException,
   AdminMembersCouponsTransactionFailedException,
+  AdminMembersCouponsUnauthorizedException,
   AdminMembersCouponsValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-exceptions/admin-members-coupons.exceptions.js';
+import { isValidCouponCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
 import { AdminMembersCouponsRepository } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons.repository.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+import type { AdminCouponActorContext } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-types/admin-members-coupons.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-members-coupons.service implementation.
- */
 @Injectable()
 export class AdminMembersCouponsService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersCouponsRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) {
-      throw new AdminMembersCouponsValidationException(`Valid ${field} UUID is required`, {
-        [field]: [`Valid ${field} UUID is required`],
-      });
-    }
+    if (!t || !COUPON_UUID_RE.test(t)) throw new AdminMembersCouponsValidationException(`Valid ${field} UUID is required`, [{ field, message: `Valid ${field} UUID is required` }]);
     return t;
+  }
+
+  private assertActor(actor?: AdminCouponActorContext): { actorId: string; actorRole: string | null } {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !COUPON_UUID_RE.test(actorId)) throw new AdminMembersCouponsUnauthorizedException('Authenticated actor ID is required');
+    return { actorId, actorRole: actor?.actorRole?.trim() || null };
   }
 
   private assertDb(): DataSource {
@@ -54,129 +53,144 @@ export class AdminMembersCouponsService {
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listCoupons operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async listCoupons(
-    libraryId?: string,
-    status?: string,
-    page?: number,
-    limit?: number,
-    search?: string,
-    branchApplicability?: string,
-  ): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid request payload');
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const details = errors.map((e) => ({ field: e.property, message: Object.values(e.constraints ?? {})[0] ?? 'Invalid value' }));
+      throw new AdminMembersCouponsValidationException('Validation failed', details);
+    }
+    return dto;
+  }
+
+  private assertCalendarDate(raw: string | undefined, field: string): string {
+    const t = raw?.trim();
+    if (!t || !isValidCouponCalendarDate(t)) throw new AdminMembersCouponsValidationException(`Invalid ${field}; expected YYYY-MM-DD`);
+    return t;
+  }
+
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
+    if (code === '23505') throw new AdminMembersCouponsConflictException('Coupon code already exists for this library');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
+      throw new AdminMembersCouponsValidationException('Invalid coupon data reference or constraint');
+    }
+    throw new AdminMembersCouponsTransactionFailedException();
+  }
+
+  private async emitAuditAndOutbox(
+    manager: EntityManager,
+    p: { libraryId: string; actorId: string; actorRole: string | null; eventType: string; resourceId: string; requestId: string; oldValue: Record<string, unknown> | null; newValue: Record<string, unknown>; payload: Record<string, unknown> },
+  ): Promise<void> {
+    await this.repository.writeAuditLog(manager, { libraryId: p.libraryId, actorId: p.actorId, actorRole: p.actorRole, operation: p.eventType, resourceId: p.resourceId, requestId: p.requestId, oldValue: p.oldValue, newValue: p.newValue });
+    await this.repository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+  }
+
+  /** Lists tenant-scoped coupons with escaped search and deterministic sorting. */
+  async listCoupons(libraryId?: string, status?: string, page?: number, limit?: number, search?: string, branchApplicability?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listByLibraryId(
-        ds.manager,
-        validLibraryId,
-        status?.trim() || undefined,
-        safePage,
-        safeLimit,
-        search?.trim() || undefined,
-        branchApplicability?.trim() || undefined,
-      );
-      return {
-        success: true,
-        message: 'ADMIN.MEMBERS_COUPONS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, safePage, safeLimit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const { items, total } = await this.repository.listByLibraryId(ds.manager, {
+        libraryId: validLibraryId, status: status?.trim() || undefined, page: safePage, limit: safeLimit, search: search?.trim() || undefined, branchApplicability: branchApplicability?.trim() || undefined,
+      });
+      return { success: true, message: ADMIN_MEMBERS_COUPONS_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersCouponsTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes createCoupon operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createCoupon(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
+  /** Creates a coupon with strict date/percent validation, verified actor, audit, and outbox. */
+  async createCoupon(libraryId: string | undefined, rawInput: unknown, actor?: AdminCouponActorContext): Promise<ApiSuccess<AdminMembersCouponDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid coupon payload');
-    const dto = plainToInstance(AdminMembersCouponCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminMembersCouponsValidationException('Validation failed', fieldErrors);
-    }
-    if (dto.code.trim().length === 0) throw new AdminMembersCouponsValidationException('Coupon code must not be blank');
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminMembersCouponCreateDto, rawInput);
+    const code = dto.code.trim().toUpperCase();
+    if (!code) throw new AdminMembersCouponsValidationException('Coupon code must not be blank');
     const normalizedDiscountType = dto.discountType === 'PERCENTAGE' ? 'PERCENT' : dto.discountType;
     const rawValidUntil = dto.validUntil ?? dto.expiryDate;
     if (!rawValidUntil) throw new AdminMembersCouponsValidationException('validUntil or expiryDate is required');
+    const validUntil = this.assertCalendarDate(rawValidUntil, 'validUntil');
     if (normalizedDiscountType === 'PERCENT' && dto.discountValue > 100) {
       throw new AdminMembersCouponsValidationException('Percentage discount cannot exceed 100');
     }
-
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createCoupon(ds.manager, {
-        libraryId: validLibraryId,
-        code: dto.code.trim().toUpperCase(),
-        discountType: normalizedDiscountType,
-        discountValue: dto.discountValue,
-        currency: dto.currency ?? 'INR',
-        maxUses: dto.maxUses ?? 100,
-        validUntil: rawValidUntil.slice(0, 10),
-        branchApplicability: dto.branchApplicability?.trim() ?? null,
+      return await ds.transaction(async (manager) => {
+        const created = await this.repository.createCoupon(manager, {
+          libraryId: validLibraryId, code, discountType: normalizedDiscountType, discountValue: dto.discountValue,
+          currency: dto.currency ?? 'INR', maxUses: dto.maxUses ?? 100, validUntil, branchApplicability: dto.branchApplicability?.trim() ?? null,
+        });
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_COUPONS_EVENTS.CREATED, resourceId: created.id, requestId,
+          oldValue: null, newValue: { code: created.code, discountType: created.discountType, discountValue: created.discountValue, maxUses: created.maxUses },
+          payload: { libraryId: validLibraryId, couponId: created.id, code: created.code, status: created.status },
+        });
+        return { success: true, message: ADMIN_MEMBERS_COUPONS_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
-      return { success: true, message: 'ADMIN.MEMBERS_COUPON_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      if ((err as { code?: string })?.code === '23505') throw new AdminMembersCouponsConflictException();
-      throw new AdminMembersCouponsTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes updateCoupon operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async updateCoupon(libraryId: string | undefined, couponId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
+  /** Updates coupon under row lock, blocking maxUses below usedCount, with audit and outbox. */
+  async updateCoupon(libraryId: string | undefined, couponId: string, rawInput: unknown, actor?: AdminCouponActorContext): Promise<ApiSuccess<AdminMembersCouponDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validCouponId = this.assertUuid(couponId, 'couponId');
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid coupon update payload');
-    const dto = plainToInstance(AdminMembersCouponUpdateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminMembersCouponsValidationException('Validation failed', fieldErrors);
-    }
-
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminMembersCouponUpdateDto, rawInput);
+    const validUntil = dto.validUntil !== undefined ? this.assertCalendarDate(dto.validUntil, 'validUntil') : undefined;
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateCoupon(ds.manager, validLibraryId, validCouponId, {
-        status: dto.status,
-        maxUses: dto.maxUses,
-        validUntil: dto.validUntil?.slice(0, 10),
+      return await ds.transaction(async (manager) => {
+        const existing = await this.repository.findForUpdate(manager, validLibraryId, validCouponId);
+        if (!existing) throw new AdminMembersCouponsNotFoundException('Coupon not found');
+        if (dto.maxUses !== undefined && dto.maxUses < Number(existing.used_count)) {
+          throw new AdminMembersCouponsValidationException('maxUses must not be less than current usedCount');
+        }
+        const updated = await this.repository.updateCoupon(manager, validLibraryId, validCouponId, { status: dto.status, maxUses: dto.maxUses, validUntil });
+        if (!updated) throw new AdminMembersCouponsNotFoundException('Coupon not found');
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_COUPONS_EVENTS.UPDATED, resourceId: updated.id, requestId,
+          oldValue: { status: existing.status, maxUses: Number(existing.max_uses) },
+          newValue: { status: updated.status, maxUses: updated.maxUses, validUntil: updated.validUntil },
+          payload: { libraryId: validLibraryId, couponId: updated.id, status: updated.status, maxUses: updated.maxUses },
+        });
+        return { success: true, message: ADMIN_MEMBERS_COUPONS_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
-      if (!updated) throw new AdminMembersCouponsNotFoundException();
-      return { success: true, message: 'ADMIN.MEMBERS_COUPON_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersCouponsTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async deleteCoupon(libraryId: string | undefined, couponId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+  /** Soft-deletes a coupon under row lock with audit trail and outbox event. */
+  async deleteCoupon(libraryId: string | undefined, couponId: string, actor?: AdminCouponActorContext): Promise<ApiSuccess<{ deleted: boolean }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validCouponId = this.assertUuid(couponId, 'couponId');
+    const { actorId, actorRole } = this.assertActor(actor);
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteCoupon(ds.manager, validLibraryId, validCouponId);
-      if (!deleted) throw new AdminMembersCouponsNotFoundException();
-      return { success: true, message: 'ADMIN.MEMBERS_COUPON_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return await ds.transaction(async (manager) => {
+        const existing = await this.repository.findForUpdate(manager, validLibraryId, validCouponId);
+        if (!existing) throw new AdminMembersCouponsNotFoundException('Coupon not found');
+        const deleted = await this.repository.softDeleteCoupon(manager, validLibraryId, validCouponId);
+        if (!deleted) throw new AdminMembersCouponsNotFoundException('Coupon not found');
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_COUPONS_EVENTS.DELETED, resourceId: validCouponId, requestId,
+          oldValue: { code: existing.code, status: existing.status }, newValue: { deleted: true },
+          payload: { libraryId: validLibraryId, couponId: validCouponId, code: existing.code },
+        });
+        return { success: true, message: ADMIN_MEMBERS_COUPONS_MESSAGES.DELETED, data: { deleted: true }, requestId, statusCode: HttpStatus.OK };
+      });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersCouponsTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

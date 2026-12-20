@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.NOTIF.VALIDATION_FAILED": "Invalid notification request details. Please check all fields and formats.",
+  "ADMIN.NOTIF.UNAUTHORIZED": "Authentication is required to perform this notification action.",
+  "ADMIN.NOTIF.NOT_FOUND": "Requested notification or branch was not found in this library.",
+  "ADMIN.NOTIF.CONFLICT": "Conflict while processing the notification request.",
+  "ADMIN.NOTIF.DATABASE_UNAVAILABLE": "Notifications database is temporarily unavailable. Please try again later.",
+  "ADMIN.NOTIF.TRANSACTION_FAILED": "Could not complete the notification operation. Please try again."
+}

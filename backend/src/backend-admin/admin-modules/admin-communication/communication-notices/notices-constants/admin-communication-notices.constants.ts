@@ -1,18 +1,58 @@
-// RESPONSIBILITY: Constants, enums, events, and error codes for communication notices.
-// FLOW: AdminCommunicationNoticeCreateDto | AdminCommunicationNoticesCommandController | AdminCommunicationNoticesQueryController | AdminCommunicationNoticesValidationException -> admin-communication-notices.constants.ts
+// RESPONSIBILITY: Constants, enums, Rule 50 events, messages, and error codes for communication notices.
+// FLOW: controllers | dto | exceptions | repositories | services -> admin-communication-notices.constants.ts
 
 export const ADMIN_COMMUNICATION_NOTICES_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
+export const ADMIN_COMMUNICATION_NOTICES_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
+export const ADMIN_COMMUNICATION_NOTICES_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const ADMIN_COMMUNICATION_NOTICES_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const ADMIN_NOTICE_PRIORITY_VALUES = ['STANDARD', 'URGENT', 'EMERGENCY'] as const;
+export const ADMIN_NOTICE_CHANNEL_VALUES = ['WHATSAPP', 'EMAIL', 'SMS', 'PUSH', 'IN_APP'] as const;
 
 export const ADMIN_COMMUNICATION_NOTICES_EVENTS = {
-  CREATED: 'admin.communication.notice.created',
-  DELETED: 'admin.communication.notice.deleted',
+  CREATED: 'COMMUNICATION.NOTICE.CREATED',
+  UPDATED: 'COMMUNICATION.NOTICE.UPDATED',
+  BROADCASTED: 'COMMUNICATION.NOTICE.BROADCASTED',
+  DELETED: 'COMMUNICATION.NOTICE.DELETED',
+} as const;
+
+export const ADMIN_COMMUNICATION_NOTICES_MESSAGES = {
+  LISTED: 'ADMIN.NOTICES.LISTED',
+  CREATED: 'ADMIN.NOTICES.CREATED',
+  UPDATED: 'ADMIN.NOTICES.UPDATED',
+  BROADCASTED: 'ADMIN.NOTICES.BROADCASTED',
+  DELETED: 'ADMIN.NOTICES.DELETED',
 } as const;
 
 export const ADMIN_COMMUNICATION_NOTICES_ERRORS = {
-  VALIDATION_FAILED: { error: 'BAD_REQUEST', errorCode: 'ADMIN_NOTICES_VALIDATION_FAILED', messageKey: 'ADMIN.NOTICES.VALIDATION_FAILED' },
-  NOT_FOUND: { error: 'NOT_FOUND', errorCode: 'ADMIN_NOTICES_NOT_FOUND', messageKey: 'ADMIN.NOTICES.NOT_FOUND' },
-  DATABASE_UNAVAILABLE: { error: 'SERVICE_UNAVAILABLE', errorCode: 'ADMIN_NOTICES_DB_UNAVAILABLE', messageKey: 'ADMIN.NOTICES.DATABASE_UNAVAILABLE' },
-  TRANSACTION_FAILED: { error: 'INTERNAL_SERVER_ERROR', errorCode: 'ADMIN_NOTICES_TX_FAILED', messageKey: 'ADMIN.NOTICES.TRANSACTION_FAILED' },
+  VALIDATION_FAILED: {
+    error: 'BAD_REQUEST',
+    errorCode: 'ADMIN_NOTICES_VALIDATION_FAILED',
+    messageKey: 'ADMIN.NOTICES.VALIDATION_FAILED',
+  },
+  UNAUTHORIZED: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'ADMIN_NOTICES_UNAUTHORIZED',
+    messageKey: 'ADMIN.NOTICES.UNAUTHORIZED',
+  },
+  NOT_FOUND: {
+    error: 'NOT_FOUND',
+    errorCode: 'ADMIN_NOTICES_NOT_FOUND',
+    messageKey: 'ADMIN.NOTICES.NOT_FOUND',
+  },
+  CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'ADMIN_NOTICES_CONFLICT',
+    messageKey: 'ADMIN.NOTICES.CONFLICT',
+  },
+  DATABASE_UNAVAILABLE: {
+    error: 'SERVICE_UNAVAILABLE',
+    errorCode: 'ADMIN_NOTICES_DB_UNAVAILABLE',
+    messageKey: 'ADMIN.NOTICES.DATABASE_UNAVAILABLE',
+  },
+  TRANSACTION_FAILED: {
+    error: 'INTERNAL_SERVER_ERROR',
+    errorCode: 'ADMIN_NOTICES_TX_FAILED',
+    messageKey: 'ADMIN.NOTICES.TRANSACTION_FAILED',
+  },
 } as const;

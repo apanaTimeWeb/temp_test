@@ -1,194 +1,112 @@
 ---
 feature: "admin-accounting-financial-reports"
 owner_role: "admin"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "accounting-financial-reports-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "COMPLETE"
+portability_score: "SOURCE_VERIFIED_HOST_RUNTIME_NOTES"
 ---
 
 # Admin accounting-financial-reports Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 1 HTTP routes under `/api/v1/admin/accounting/reports/financial`: `GET /api/v1/admin/accounting/reports/financial`
-- **In-Scope**: Business services `AdminAccountingFinancialReportsService` and repositories `AdminAccountingFinancialReportsRepository`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `accounting-daily-settlement`, `accounting-expenses`, `accounting-seat-gap-report` are never imported (events only, Rule 0A.2).
+- **In-Scope**: Read-only aggregated P&L endpoint (`GET /api/v1/admin/accounting/reports/financial`) combining income (`admin_payments`), expenses (`admin_expenses`), and refunds (`admin_refunds`), returning BigInt totals, monthly series, and category percentages.
+- **Non-Scope / Delegated**: Auth/RBAC (`admin-core`), table ownership/writes for `admin_payments`, `admin_expenses`, and `admin_refunds`, and PDF/Excel export rendering (handled client-side).
 
 ## 2. Sub-Module Directory & Component Inventory
 | Directory / File | Type | Responsibility |
 |---|---|---|
-| `accounting-financial-reports.module.ts` | module | NestJS module wiring for accounting-financial-reports: registers its controllers, services, repositories and mappers. |
-| `financial-reports-constants/admin-accounting-financial-reports.constants.ts` | constants | Constants, events, and error codes for financial reports. |
-| `financial-reports-controllers/admin-accounting-financial-reports.controller.ts` | controller | Query controller for accounting financial P&L reports (Rule 48). |
-| `financial-reports-domain/admin-accounting-financial-reports.domain.ts` | domain | Pure domain models for financial P&L summary, monthly trends, and expense categories. |
-| `financial-reports-exceptions/admin-accounting-financial-reports.exceptions.ts` | exception | Typed exceptions for financial reports. |
-| `financial-reports-mappers/admin-accounting-financial-reports-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-accounting-financial-reports (Rule 117). |
-| `financial-reports-mappers/admin-accounting-financial-reports.mapper.ts` | mapper | Pure domain-persistence mapper for admin-accounting-financial-reports (Rule 89). |
-| `financial-reports-repositories/admin-accounting-financial-reports.repository.ts` | repository | Parameterized SQL aggregation for P&L across admin_payments, admin_expenses, and admin_refunds. |
-| `financial-reports-services/admin-accounting-financial-reports.service.ts` | service | Service computing financial P&L reports with strict UUID & date validation. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `accounting-financial-reports.module.ts` | module | Autonomous NestJS sub-module wiring |
+| `financial-reports-constants/admin-accounting-financial-reports.constants.ts` | constants | Rate tier, defaults, Rule 50 constant, error codes, message keys |
+| `financial-reports-controllers/admin-accounting-financial-reports.controller.ts` | controller | Single read-only query route with `HttpStatus.*` Swagger & `?format=rag` |
+| `financial-reports-domain/admin-accounting-financial-reports.domain.ts` | domain | Pure domain interfaces |
+| `financial-reports-dto/admin-accounting-financial-reports.dto.ts` | dto | Strict `YYYY-MM-DD` & UUID query DTO |
+| `financial-reports-exceptions/admin-accounting-financial-reports.exceptions.ts` | exception | Structured typed HTTP exceptions with `errorCode` & `messageKey` |
+| `financial-reports-mappers/admin-accounting-financial-reports.mapper.ts` | mapper | BigInt SQL-row-to-domain mapper |
+| `financial-reports-mappers/admin-accounting-financial-reports-rag.mapper.ts` | mapper | PII/secret-stripping RAG mapper |
+| `financial-reports-repositories/admin-accounting-financial-reports.repository.ts` | repository | Parallel read-only SQL aggregations with tenant timezone |
+| `financial-reports-services/admin-accounting-financial-reports.service.ts` | service | Calendar-date validation, `startDate <= endDate`, `22P02` mapping |
+| `financial-reports-types/admin-accounting-financial-reports.types.ts` | types | SQL row interfaces |
+| `financial-reports-locales/{en,hi}/*.json` | locales | Matching EN/HI Roman Hinglish error & message keys |
+| `financial-reports-tests/{unit,fixtures,harness}/*` | tests | Unit suite, 8-state catalog, standalone harness & seed |
+| `contracts/{core-contracts.stub.ts,required-core-contracts.json}` | contracts | Ambient host stubs & `4/7` manifest |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
+| Controller | Method | Path | Purpose | Status Codes | Auth Guards |
 |---|---|---|---|---|---|
-| `AdminAccountingFinancialReportsQueryController.getFinancialReport` | GET | `/api/v1/admin/accounting/reports/financial` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+| `QueryController.getFinancialReport` | GET | `/api/v1/admin/accounting/reports/financial` | P&L summary, monthly trends, category breakdown (`?format=rag`) | `200`, `400`, `403`, `503` | `JwtAuthGuard`, `RolesGuard` |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `GET /api/v1/admin/accounting/reports/financial` | query: validated in AdminAccountingFinancialReportsService | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-accounting-financial-reports-rag.mapper.ts`, `admin-accounting-financial-reports.mapper.ts`; no standalone response DTO interface was detected.
+See `accounting-financial-reports-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/accounting/reports/financial` (accept @Query parameters validated in the service).
+Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/accounts_financial_reports/api/admin_accounts_financial_reports.api.ts`:
+- `totalIncomeMinor`, `totalExpenseMinor`, `totalRefundsMinor`, `netProfitMinor`, `currency`, `monthly[{ month, incomeMinor, expenseMinor, netMinor }]`, `expenseByCategory[{ category, amountMinor, pct }]`.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**GET /api/v1/admin/accounting/reports/financial**
-1. AdminAccountingFinancialReportsQueryController.getFinancialReport runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingFinancialReportsService.getFinancialReport().
-3. AdminAccountingFinancialReportsRepository reads/writes `admin_payments`, `admin_expenses`, `admin_refunds`, `income_m`, `expense_m`.
+`JwtAuthGuard` -> `RolesGuard` -> `resolveAuthorizedBranchId` -> calendar-date & range validation -> `Promise.all([summary, monthly, categories])` -> `Mapper.toDomain()` (BigInt math) -> `ApiSuccess` (or sanitized RAG projection).
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- Guards: `JwtAuthGuard`, `RolesGuard`; `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`.
+- Every subquery binds `library_id = $1::uuid`, optional `branch_id`, and `deleted_at IS NULL`.
 
 ## 8. Data and State Architecture
-- **DB Entities**: no ORM entity classes.
-- **Tables referenced by repository SQL**: `admin_payments`, `admin_expenses`, `admin_refunds`, `income_m`, `expense_m`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+- **Owned Tables**: None (read-only reporting sub-module; zero DDL/migrations).
+- **Read-Only Same-DB Tables**: `public.admin_payments`, `public.admin_expenses`, `public.admin_refunds`, `public.libraries` (`timezone`).
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminAccountingFinancialReportsRepository` | `admin_payments`, `admin_expenses`, `admin_refunds`, `income_m`, `expense_m` | `getFinancialReport` | no | no |
+- Single read repository (`124L`, 1 query method — compliant under Rule 7 & Rule 75).
+- Parallel execution via `Promise.all`; `, category ASC` deterministic tie-breaker.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- No Redis cache used (`Rule 106` `NOT_APPLICABLE`).
 
 ## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `GENERATED` | `admin.accounting.financial_report.generated` | none |
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- Emits no runtime events (`ACCOUNTING.FINANCIAL_REPORT.GENERATED` constant normalized to Rule 50 uppercase form).
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- None (`NOT_APPLICABLE`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: none.
+- Strictly read-only `GET` (`Rule 41`, `Rule 103` `NOT_APPLICABLE`).
 
 ## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+| Exception | `errorCode` | HTTP Status | `messageKey` |
+|---|---|---|---|
+| `AdminAccountingFinancialReportsValidationException` | `VALIDATION.DTO.FAILED` | `400` | `errors.admin_accounting_financial_reports.validationFailed` |
+| `AdminAccountingFinancialReportsInvalidDateRangeException` | `ADMIN.FINANCIAL_REPORT.INVALID_DATE_RANGE` | `400` | `errors.admin_accounting_financial_reports.invalidDateRange` |
+| `AdminAccountingFinancialReportsDatabaseUnavailableException` | `ADMIN.FINANCIAL_REPORT.DB_UNAVAILABLE` | `503` | `errors.admin_accounting_financial_reports.databaseUnavailable` |
+| `AdminAccountingFinancialReportsTransactionFailedException` | `ADMIN.FINANCIAL_REPORT.TX_FAILED` | `500` | `errors.admin_accounting_financial_reports.transactionFailed` |
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- Zero PII exposed (aggregated totals only); RAG mapper strips sensitive keys.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- Zero sibling imports. `4/7` core slots declared in `contracts/required-core-contracts.json`.
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- Every `.ts` file carries `// RESPONSIBILITY:` + `// FLOW:`. All files strictly within Rule 75 ceilings.
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Known Contract Gaps
+- **ADR-001 (Financial Formula Decision — Resolved 2026-12-20)**: Expenses strictly include `status::text = 'APPROVED'` only (excluding `PENDING_APPROVAL` and `REJECTED`), matching Units 11 & 12 (`monthly[].netMinor = income - expense`, overall `netProfitMinor = income - expense - refunds`).
+- **Note**: `admin-accounting-dependencies.md` (outside Unit 03 scope) still lists old lowercase event name `'admin.accounting.financial_report.generated'`.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-accounting/accounting-financial-reports/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: accounting-daily-settlement, accounting-expenses, accounting-seat-gap-report) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 14 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 1/1 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | COMPLIANT | Every mutating route reads the idempotency header. |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 1/1. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | NOT_APPLICABLE | 0/0 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | NOT_APPLICABLE | 0/0 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-accounting-financial-reports-8states.fixture.ts`, `admin-accounting-financial-reports-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `accounting-financial-reports.seed.ts`, `admin-accounting-financial-reports.harness.ts`. |
-| 19 | Documentation trio present | COMPLIANT | accounting-financial-reports-backend-feature.md, accounting-financial-reports-backend-forbidden.md, accounting-financial-reports-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | NOT_APPLICABLE | Tables: none. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+- Rules 0A.2, 0G, 0H, 0I (`11` non-test non-mig `.ts` files), 3, 4, 5, 6, 7, 9, 10, 11, 12/116, 19, 28, 29, 34, 37, 48, 50, 62, 64, 69, 71, 73/109, 75, 76/79, 80, 82A, 83, 84, 88, 89, 92, 107, 117 verified.
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `accounting-financial-reports.seed.ts`, `admin-accounting-financial-reports.harness.ts` in `financial-reports-tests/harness/`.
-2. **Fixtures**: `admin-accounting-financial-reports-8states.fixture.ts`, `admin-accounting-financial-reports-mock-scenarios.ts` in `financial-reports-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Harness: `financial-reports-tests/harness/admin-accounting-financial-reports.harness.ts` & `accounting-financial-reports.seed.ts`.
+- 8-State Mock Catalog: `financial-reports-tests/fixtures/admin-accounting-financial-reports-mock-scenarios.ts`.
+- Unit tests: `financial-reports-tests/unit/admin-accounting-financial-reports.spec.ts`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
 1. Copy `accounting-financial-reports/` into `src/backend-admin/admin-modules/admin-accounting/`.
-2. Import `AccountingFinancialReportsModule` in `admin-accounting.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+2. Wire `AccountingFinancialReportsModule` in `admin-accounting.module.ts` (already wired).
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| `1.0.0` | `2026-12-10` | AI Architect | Initial static scan documentation |
+| `1.1.0` | `2026-12-20` | AI Architect | Fixed `tenant_tz` refund date filtering, parallel `Promise.all` reads, typed BigInt mapper, calendar-date validation, `HttpStatus.*` Swagger, Rule 50 event constant, EN/HI Roman Hinglish locales, `contracts/` & docs trio, expanded tests |

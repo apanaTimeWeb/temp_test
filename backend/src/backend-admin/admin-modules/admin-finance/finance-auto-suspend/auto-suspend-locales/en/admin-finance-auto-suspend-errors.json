@@ -1,1 +1,8 @@
-{}
+{
+  "errors.admin_finance_auto_suspend.unauthorized": "Authentication is required to modify auto-suspend settings or member access.",
+  "errors.admin_finance_auto_suspend.validationFailed": "Please check the auto-suspend parameters and try again.",
+  "errors.admin_finance_auto_suspend.notFound": "Auto-suspend rule, branch, or member was not found.",
+  "errors.admin_finance_auto_suspend.conflict": "This operation conflicts with the current rule or member status.",
+  "errors.admin_finance_auto_suspend.databaseUnavailable": "Auto-suspend service is temporarily unavailable.",
+  "errors.admin_finance_auto_suspend.transactionFailed": "Could not complete the auto-suspend request. Please try again."
+}

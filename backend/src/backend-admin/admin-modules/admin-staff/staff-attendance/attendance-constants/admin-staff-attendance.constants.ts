@@ -1,22 +1,38 @@
-// RESPONSIBILITY: Constants, enums, events, and error codes for staff attendance, roster & leaves.
-// FLOW: AdminStaffAttendanceCommandController | AdminStaffAttendanceMarkDto | AdminStaffAttendanceQueryController | AdminStaffAttendanceValidationException | +1 more -> admin-staff-attendance.constants.ts
+// RESPONSIBILITY: Constants, enums, events, messages, regexes, and error codes for staff attendance, roster & leaves.
+// FLOW: controllers | dto | exceptions | service -> admin-staff-attendance.constants.ts
 
 export const ADMIN_STAFF_ATTENDANCE_RATE_TIER = 'ADMIN_STAFF_STANDARD' as const;
+
+export const ADMIN_STAFF_ATTENDANCE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const ADMIN_STAFF_ATTENDANCE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const ADMIN_STAFF_ATTENDANCE_HOURS_RE = /^\d{1,2}(\.\d{1,2})?$/;
 
 export const ADMIN_STAFF_ATTENDANCE_STATUS_VALUES = ['PRESENT', 'LATE', 'ABSENT', 'ON_LEAVE'] as const;
 export const ADMIN_STAFF_LEAVE_TYPE_VALUES = ['CASUAL', 'SICK', 'VACATION', 'EMERGENCY', 'UNPAID'] as const;
 export const ADMIN_STAFF_LEAVE_DECISION_VALUES = ['APPROVED', 'REJECTED'] as const;
 
 export const ADMIN_STAFF_ATTENDANCE_EVENTS = {
-  MARKED: 'admin.staff.attendance.marked',
-  REGULARIZED: 'admin.staff.attendance.regularized',
-  ROSTER_SAVED: 'admin.staff.roster.saved',
-  LEAVE_REQUESTED: 'admin.staff.leave.requested',
-  LEAVE_DECIDED: 'admin.staff.leave.decided',
+  MARKED: 'ADMIN.STAFF_ATTENDANCE.MARKED',
+  REGULARIZED: 'ADMIN.STAFF_ATTENDANCE.REGULARIZED',
+  ROSTER_SAVED: 'ADMIN.STAFF_ATTENDANCE.ROSTER_SAVED',
+  LEAVE_REQUESTED: 'ADMIN.STAFF_ATTENDANCE.LEAVE_REQUESTED',
+  LEAVE_DECIDED: 'ADMIN.STAFF_ATTENDANCE.LEAVE_DECIDED',
+} as const;
+
+export const ADMIN_STAFF_ATTENDANCE_MESSAGES = {
+  ATTENDANCE_LISTED: 'ADMIN.STAFF_ATTENDANCE_LISTED',
+  ATTENDANCE_RECORDED: 'ADMIN.STAFF_ATTENDANCE_RECORDED',
+  ATTENDANCE_REGULARIZED: 'ADMIN.STAFF_ATTENDANCE_REGULARIZED',
+  ROSTER_LISTED: 'ADMIN.STAFF_ROSTER_LISTED',
+  ROSTER_CREATED: 'ADMIN.STAFF_ROSTER_CREATED',
+  LEAVES_LISTED: 'ADMIN.STAFF_LEAVES_LISTED',
+  LEAVE_CREATED: 'ADMIN.STAFF_LEAVE_CREATED',
+  LEAVE_DECIDED: 'ADMIN.STAFF_LEAVE_DECIDED',
 } as const;
 
 export const ADMIN_STAFF_ATTENDANCE_ERRORS = {
   VALIDATION_FAILED: { error: 'BAD_REQUEST', errorCode: 'ADMIN_STAFF_ATT_VALIDATION_FAILED', messageKey: 'ADMIN.STAFF_ATT.VALIDATION_FAILED' },
+  UNAUTHORIZED: { error: 'UNAUTHORIZED', errorCode: 'ADMIN_STAFF_ATT_UNAUTHORIZED', messageKey: 'ADMIN.STAFF_ATT.UNAUTHORIZED' },
   NOT_FOUND: { error: 'NOT_FOUND', errorCode: 'ADMIN_STAFF_ATT_NOT_FOUND', messageKey: 'ADMIN.STAFF_ATT.NOT_FOUND' },
   CONFLICT: { error: 'CONFLICT', errorCode: 'ADMIN_STAFF_ATT_CONFLICT', messageKey: 'ADMIN.STAFF_ATT.CONFLICT' },
   DATABASE_UNAVAILABLE: { error: 'SERVICE_UNAVAILABLE', errorCode: 'ADMIN_STAFF_ATT_DB_UNAVAILABLE', messageKey: 'ADMIN.STAFF_ATT.DATABASE_UNAVAILABLE' },

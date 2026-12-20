@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating admin security policy & fraud alert queries/updates.
-// FLOW: AdminSettingsSecurityCommandController | AdminSettingsSecurityQueryController -> AdminSettingsSecurityService -> DataSource | AdminSettingsSecurityReadRepository | AdminSettingsSecurityWriteRepository
+// RESPONSIBILITY: Service orchestrating admin security policies, fraud alerts, sessions, failed logins, users, events, audit, and outbox.
+// FLOW: controllers -> AdminSettingsSecurityService -> repositories -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
@@ -9,165 +9,84 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
-import {
-  AdminSettingsSecurityEventsQueryDto,
-  AdminSettingsSecurityListQueryDto,
-  AdminSettingsSecurityPolicyUpsertDto,
-  AdminSettingsSecurityUpdateUserStatusDto,
-} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
-import {
-  AdminSettingsSecurityDatabaseUnavailableException,
-  AdminSettingsSecurityNotFoundException,
-  AdminSettingsSecurityTransactionFailedException,
-  AdminSettingsSecurityValidationException,
-} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
+import { ADMIN_SETTINGS_SECURITY_EVENTS } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security-events.constants.js';
+import { ADMIN_SETTINGS_SECURITY_MESSAGES, ADMIN_SETTINGS_SECURITY_UUID_RE } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security.constants.js';
+import { AdminSettingsSecurityEventsQueryDto, AdminSettingsSecurityListQueryDto, AdminSettingsSecurityPolicyUpsertDto, AdminSettingsSecurityUpdateUserStatusDto } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
+import { AdminSettingsSecurityConflictException, AdminSettingsSecurityDatabaseUnavailableException, AdminSettingsSecurityNotFoundException, AdminSettingsSecurityTransactionFailedException, AdminSettingsSecurityUnauthorizedException, AdminSettingsSecurityValidationException } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
+import { extractSecurityPgErrorCode } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-event.mapper.js';
 import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
+import { AdminSettingsSecuritySessionReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-session-read.repository.js';
+import { AdminSettingsSecuritySessionWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-session-write.repository.js';
 import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminSettingsSecurityEventDomain,
-  AdminSettingsSecurityFailedLoginDomain,
-  AdminSettingsSecurityFraudAlertDomain,
-  AdminSettingsSecurityManagedUserDomain,
-  AdminSettingsSecurityPolicyDomain,
-  AdminSettingsSecuritySessionDomain,
-} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+import type { AdminSettingsSecurityEventDomain, AdminSettingsSecurityFailedLoginDomain, AdminSettingsSecurityFraudAlertDomain, AdminSettingsSecurityManagedUserDomain, AdminSettingsSecurityPolicyDomain, AdminSettingsSecuritySessionDomain } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+import type { AdminSettingsSecurityActor } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-types/admin-settings-security.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+interface MutationRecordParams {
+  libraryId: string;
+  actor: { actorId: string; actorRole: string };
+  eventType: string;
+  operation: string;
+  resourceType: string;
+  resourceId: string;
+  aggregateId: string;
+  requestId: string;
+  reason?: string | null;
+  oldValue?: Record<string, unknown> | null;
+  newValue?: Record<string, unknown> | null;
+  payload: Record<string, unknown>;
+}
 
-/**
- * admin-settings-security.service implementation.
- */
 @Injectable()
 export class AdminSettingsSecurityService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSettingsSecurityReadRepository,
     private readonly writeRepository: AdminSettingsSecurityWriteRepository,
+    private readonly sessionReadRepository: AdminSettingsSecuritySessionReadRepository,
+    private readonly sessionWriteRepository: AdminSettingsSecuritySessionWriteRepository,
   ) {}
 
   private assertUuid(value: string | undefined, field: string): string {
     const trimmed = value?.trim();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new AdminSettingsSecurityValidationException(`Valid ${field} UUID is required`, {
-        [field]: [`Valid ${field} UUID is required`],
-      });
+    if (!trimmed || !ADMIN_SETTINGS_SECURITY_UUID_RE.test(trimmed)) {
+      throw new AdminSettingsSecurityValidationException(`Valid ${field} UUID is required`, { [field]: [`Valid ${field} UUID is required`] });
     }
     return trimmed.toLowerCase();
   }
 
+  private assertActor(actor?: AdminSettingsSecurityActor): { actorId: string; actorRole: string } {
+    const actorId = actor?.actorId?.trim();
+    if (!actorId || !ADMIN_SETTINGS_SECURITY_UUID_RE.test(actorId)) throw new AdminSettingsSecurityUnauthorizedException();
+    return { actorId: actorId.toLowerCase(), actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+  }
+
   private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new AdminSettingsSecurityDatabaseUnavailableException();
-    }
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsSecurityDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  /**
-   * @description Executes getPolicy operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async getPolicy(libraryId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-    try {
-      const existing = await this.readRepository.findPolicyByLibraryId(ds.manager, validLibraryId);
-      const data: AdminSettingsSecurityPolicyDomain = existing ?? {
-        id: validLibraryId,
-        libraryId: validLibraryId,
-        mfaRequired: false,
-        sessionTimeoutMinutes: 60,
-        maxFailedAttempts: 5,
-        ipAllowlist: [],
-        updatedAt: new Date().toISOString(),
-      };
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_POLICY_RETRIEVED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractSecurityPgErrorCode(err);
+    if (code === '23505') throw new AdminSettingsSecurityConflictException('Security record conflict');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
+      throw new AdminSettingsSecurityValidationException('Invalid database input or constraint violation');
     }
+    throw new AdminSettingsSecurityTransactionFailedException();
   }
 
-  async upsertPolicy(
-    libraryId: string | undefined,
-    rawInput: unknown,
-    actorId?: string,
-  ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminSettingsSecurityValidationException('Invalid security policy payload');
-    }
-
-    const dto = plainToInstance(AdminSettingsSecurityPolicyUpsertDto, rawInput);
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown, fallback: string): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSettingsSecurityValidationException(fallback);
+    const dto = plainToInstance(cls, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminSettingsSecurityValidationException('Validation failed', fieldErrors);
-    }
-
-    const ds = this.assertDb();
-    try {
-      return await ds.transaction(async (manager) => {
-        const current = await this.readRepository.findPolicyByLibraryId(manager, validLibraryId);
-        const saved = await this.writeRepository.upsertPolicy(manager, {
-          libraryId: validLibraryId,
-          mfaRequired: dto.mfaRequired ?? dto.twoFactorRequired ?? current?.mfaRequired ?? false,
-          sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 60,
-          maxFailedAttempts: dto.maxFailedAttempts ?? current?.maxFailedAttempts ?? 5,
-          ipAllowlist: Array.from(new Set((dto.ipAllowlist ?? current?.ipAllowlist ?? []).map((ip) => ip.trim()).filter(Boolean))),
-          ...(validActorId ? { actorId: validActorId } : {}),
-        });
-        return {
-          success: true,
-          message: 'ADMIN.SETTINGS_SECURITY_POLICY_UPDATED',
-          data: saved,
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
-      });
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
-    }
-  }
-
-  async listFraudAlerts(
-    libraryId?: string,
-    branchId?: string,
-    query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const { page, limit, offset } = this.resolvePage(query);
-
-    const ds = this.assertDb();
-    try {
-      const { items, total } = await this.readRepository.listFraudAlerts(ds.manager, validLibraryId, validBranchId, limit, offset);
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_FRAUD_ALERTS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
-    }
+    if (errors.length === 0) return dto;
+    const validationErrors: Record<string, string[]> = {};
+    for (const err of errors) validationErrors[err.property] = Object.values(err.constraints ?? {});
+    throw new AdminSettingsSecurityValidationException('Validation failed', validationErrors);
   }
 
   private resolvePage(query?: { page?: number; limit?: number }): { page: number; limit: number; offset: number } {
@@ -181,196 +100,197 @@ export class AdminSettingsSecurityService {
     }
   }
 
-  async listSessions(
-    libraryId?: string,
-    currentSessionId?: string,
-    query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecuritySessionDomain[]>> {
+  private ok<T>(message: string, data: T, requestId = randomUUID(), meta?: ReturnType<typeof buildPaginationMeta>): ApiSuccess<T> {
+    return { success: true, message, data, ...(meta ? { meta } : {}), requestId, statusCode: HttpStatus.OK };
+  }
+
+  private async recordMutation(manager: EntityManager, p: MutationRecordParams): Promise<void> {
+    await this.writeRepository.writeAuditLog(manager, {
+      libraryId: p.libraryId, actorId: p.actor.actorId, actorRole: p.actor.actorRole, operation: p.operation,
+      resourceType: p.resourceType, resourceId: p.resourceId, requestId: p.requestId,
+      reason: p.reason ?? null, oldValue: p.oldValue ?? null, newValue: p.newValue ?? null,
+    });
+    await this.writeRepository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.aggregateId, payload: p.payload });
+  }
+
+  /** Fetches active tenant security policy or default baseline when uninitialized. */
+  async getPolicy(libraryId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const { page, limit, offset } = this.resolvePage(query);
-    const ds = this.assertDb();
     try {
-      const { items, total } = await this.readRepository.listActiveSessions(ds.manager, validLibraryId, currentSessionId, limit, offset);
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_SESSIONS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+      const existing = await this.readRepository.findPolicyByLibraryId(this.assertDb().manager, validLibraryId);
+      const data: AdminSettingsSecurityPolicyDomain = existing ?? {
+        id: validLibraryId, libraryId: validLibraryId, mfaRequired: false,
+        sessionTimeoutMinutes: 60, maxFailedAttempts: 5, ipAllowlist: [], updatedAt: new Date().toISOString(),
       };
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.POLICY_RETRIEVED, data);
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async revokeSession(libraryId: string | undefined, sessionId: string, actorId?: string): Promise<ApiSuccess<{ id: string }>> {
+  /** Upserts tenant security policy atomically with FOR UPDATE lock, audit log, and outbox event. */
+  async upsertPolicy(libraryId: string | undefined, rawInput: unknown, actor?: AdminSettingsSecurityActor): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
+    const verifiedActor = this.assertActor(actor);
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const dto = this.validateDto(AdminSettingsSecurityPolicyUpsertDto, rawInput, 'Invalid security policy payload');
+    const requestId = randomUUID();
+    try {
+      return await this.assertDb().transaction(async (manager) => {
+        const current = await this.readRepository.findPolicyForUpdate(manager, validLibraryId);
+        const saved = await this.writeRepository.upsertPolicy(manager, {
+          libraryId: validLibraryId,
+          mfaRequired: dto.mfaRequired ?? dto.twoFactorRequired ?? current?.mfaRequired ?? false,
+          sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 60,
+          maxFailedAttempts: dto.maxFailedAttempts ?? current?.maxFailedAttempts ?? 5,
+          ipAllowlist: Array.from(new Set((dto.ipAllowlist ?? current?.ipAllowlist ?? []).map((ip) => ip.trim()).filter(Boolean))),
+        });
+        await this.recordMutation(manager, {
+          libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_SECURITY_EVENTS.POLICY_UPDATED,
+          operation: 'SECURITY_POLICY_UPDATED', resourceType: 'SECURITY_POLICY', resourceId: validLibraryId, aggregateId: saved.id, requestId,
+          reason: `MFA=${saved.mfaRequired ? 'REQUIRED' : 'OPTIONAL'}, Timeout=${saved.sessionTimeoutMinutes}m, MaxAttempts=${saved.maxFailedAttempts}`,
+          oldValue: current ? { mfaRequired: current.mfaRequired, sessionTimeoutMinutes: current.sessionTimeoutMinutes, maxFailedAttempts: current.maxFailedAttempts } : null,
+          newValue: { mfaRequired: saved.mfaRequired, sessionTimeoutMinutes: saved.sessionTimeoutMinutes, maxFailedAttempts: saved.maxFailedAttempts, ipAllowlistCount: saved.ipAllowlist.length },
+          payload: { libraryId: validLibraryId, policyId: saved.id, actorId: verifiedActor.actorId, requestId },
+        });
+        return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.POLICY_UPDATED, saved, requestId);
+      });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Lists fraud alerts scoped to tenant and optional branch. */
+  async listFraudAlerts(libraryId?: string, branchId?: string, query?: AdminSettingsSecurityListQueryDto): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page, limit, offset } = this.resolvePage(query);
+    try {
+      const { items, total } = await this.readRepository.listFraudAlerts(this.assertDb().manager, validLibraryId, validBranchId, limit, offset);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.FRAUD_ALERTS_LISTED, items, randomUUID(), buildPaginationMeta(total, page, limit));
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Lists active tenant user sessions with pagination. */
+  async listSessions(libraryId?: string, currentSessionId?: string, query?: AdminSettingsSecurityListQueryDto): Promise<ApiSuccess<AdminSettingsSecuritySessionDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { page, limit, offset } = this.resolvePage(query);
+    try {
+      const { items, total } = await this.sessionReadRepository.listActiveSessions(this.assertDb().manager, validLibraryId, currentSessionId, limit, offset);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.SESSIONS_LISTED, items, randomUUID(), buildPaginationMeta(total, page, limit));
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Revokes a specific active tenant session atomically with audit log and outbox event. */
+  async revokeSession(libraryId: string | undefined, sessionId: string, actor?: AdminSettingsSecurityActor): Promise<ApiSuccess<{ id: string }>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validSessionId = this.assertUuid(sessionId, 'sessionId');
-    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
-    const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      return await ds.transaction(async (manager) => {
-        const revoked = await this.writeRepository.revokeSession(manager, validLibraryId, validSessionId, validActorId);
-        if (!revoked) {
-          throw new AdminSettingsSecurityNotFoundException('Active session not found');
+      return await this.assertDb().transaction(async (manager) => {
+        const revoked = await this.sessionWriteRepository.revokeSession(manager, validLibraryId, validSessionId);
+        if (!revoked) throw new AdminSettingsSecurityNotFoundException('Active session not found');
+        await this.recordMutation(manager, {
+          libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_SECURITY_EVENTS.SESSION_REVOKED,
+          operation: 'SESSION_REVOKED', resourceType: 'USER_SESSION', resourceId: revoked.id, aggregateId: revoked.id, requestId,
+          reason: 'Single session revoked by administrator',
+          payload: { libraryId: validLibraryId, sessionId: revoked.id, targetUserId: revoked.userId, actorId: verifiedActor.actorId, requestId },
+        });
+        return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.SESSION_REVOKED, { id: revoked.id }, requestId);
+      });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Revokes active sessions for the tenant except optional current session atomically with audit/outbox. */
+  async revokeOtherSessions(libraryId: string | undefined, exceptSessionId?: string, actor?: AdminSettingsSecurityActor): Promise<ApiSuccess<{ revokedCount: number }>> {
+    const verifiedActor = this.assertActor(actor);
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validExcept = exceptSessionId?.trim() && ADMIN_SETTINGS_SECURITY_UUID_RE.test(exceptSessionId.trim()) ? exceptSessionId.trim().toLowerCase() : undefined;
+    const requestId = randomUUID();
+    try {
+      return await this.assertDb().transaction(async (manager) => {
+        const result = await this.sessionWriteRepository.revokeOtherSessions(manager, validLibraryId, validExcept);
+        if (result.revokedCount > 0) {
+          await this.recordMutation(manager, {
+            libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_SECURITY_EVENTS.OTHER_SESSIONS_REVOKED,
+            operation: 'OTHER_SESSIONS_REVOKED', resourceType: 'USER_SESSION', resourceId: validLibraryId, aggregateId: validLibraryId, requestId,
+            reason: `Revoked ${result.revokedCount} active session(s)`,
+            payload: { libraryId: validLibraryId, revokedCount: result.revokedCount, actorId: verifiedActor.actorId, requestId },
+          });
         }
-        return {
-          success: true,
-          message: 'ADMIN.SETTINGS_SECURITY_SESSION_REVOKED',
-          data: revoked,
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
+        return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.SESSIONS_REVOKED, result, requestId);
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async revokeOtherSessions(libraryId: string | undefined, exceptSessionId?: string, actorId?: string): Promise<ApiSuccess<{ revokedCount: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validExcept = exceptSessionId?.trim() && UUID_RE.test(exceptSessionId.trim()) ? exceptSessionId.trim().toLowerCase() : undefined;
-    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
-    const ds = this.assertDb();
-    try {
-      return await ds.transaction(async (manager) => {
-        const result = await this.writeRepository.revokeOtherSessions(manager, validLibraryId, validExcept, validActorId);
-        return {
-          success: true,
-          message: 'ADMIN.SETTINGS_SECURITY_SESSIONS_REVOKED',
-          data: result,
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
-      });
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
-    }
-  }
-
-  async listFailedLogins(
-    libraryId?: string,
-    query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityFailedLoginDomain[]>> {
+  /** Lists failed login attempts scoped to tenant library. */
+  async listFailedLogins(libraryId?: string, query?: AdminSettingsSecurityListQueryDto): Promise<ApiSuccess<AdminSettingsSecurityFailedLoginDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { page, limit, offset } = this.resolvePage(query);
-    const ds = this.assertDb();
     try {
-      const { items, total } = await this.readRepository.listFailedLogins(ds.manager, validLibraryId, limit, offset);
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_FAILED_LOGINS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const { items, total } = await this.sessionReadRepository.listFailedLogins(this.assertDb().manager, validLibraryId, limit, offset);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.FAILED_LOGINS_LISTED, items, randomUUID(), buildPaginationMeta(total, page, limit));
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async listManagedUsers(
-    libraryId?: string,
-    query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain[]>> {
+  /** Lists tenant staff accounts with lock status. */
+  async listManagedUsers(libraryId?: string, query?: AdminSettingsSecurityListQueryDto): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { page, limit, offset } = this.resolvePage(query);
-    const ds = this.assertDb();
     try {
-      const { items, total } = await this.readRepository.listManagedUsers(ds.manager, validLibraryId, limit, offset);
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_USERS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const { items, total } = await this.sessionReadRepository.listManagedUsers(this.assertDb().manager, validLibraryId, limit, offset);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.USERS_LISTED, items, randomUUID(), buildPaginationMeta(total, page, limit));
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async updateUserStatus(
-    libraryId: string | undefined,
-    targetUserId: string,
-    actorId: string | undefined,
-    rawInput: unknown,
-  ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain>> {
+  /** Locks or unlocks a tenant user account atomically with self-lockout guard, audit log, and outbox event. */
+  async updateUserStatus(libraryId: string | undefined, targetUserId: string, actor: AdminSettingsSecurityActor | undefined, rawInput: unknown): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validUserId = this.assertUuid(targetUserId, 'userId');
-    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminSettingsSecurityValidationException('Invalid account status payload');
+    const dto = this.validateDto(AdminSettingsSecurityUpdateUserStatusDto, rawInput, 'Invalid account status payload');
+    if (dto.status === 'LOCKED' && verifiedActor.actorId === validUserId) {
+      throw new AdminSettingsSecurityValidationException('You cannot lock your own active admin account', { userId: ['Self-lockout is prohibited'] });
     }
-    const dto = plainToInstance(AdminSettingsSecurityUpdateUserStatusDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminSettingsSecurityValidationException('Validation failed', fieldErrors);
-    }
-
-    if (dto.status === 'LOCKED' && validActorId && validActorId === validUserId) {
-      throw new AdminSettingsSecurityValidationException('You cannot lock your own active admin account', {
-        userId: ['Self-lockout is prohibited'],
-      });
-    }
-
-    const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      return await ds.transaction(async (manager) => {
-        const updated = await this.writeRepository.updateUserLockStatus(manager, {
-          libraryId: validLibraryId,
-          targetUserId: validUserId,
-          status: dto.status,
-          reason: dto.reason,
-          actorId: validActorId,
+      return await this.assertDb().transaction(async (manager) => {
+        const updated = await this.writeRepository.updateUserLockStatus(manager, { libraryId: validLibraryId, targetUserId: validUserId, status: dto.status, reason: dto.reason });
+        if (!updated) throw new AdminSettingsSecurityNotFoundException('User account not found in this tenant');
+        await this.recordMutation(manager, {
+          libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_SECURITY_EVENTS.USER_STATUS_UPDATED,
+          operation: dto.status === 'LOCKED' ? 'ACCOUNT_LOCKED' : 'ACCOUNT_UNLOCKED', resourceType: 'USER_ACCOUNT',
+          resourceId: validUserId, aggregateId: validUserId, requestId, reason: updated.lockReason, newValue: { status: updated.status },
+          payload: { libraryId: validLibraryId, targetUserId: validUserId, status: updated.status, actorId: verifiedActor.actorId, requestId },
         });
-        if (!updated) {
-          throw new AdminSettingsSecurityNotFoundException('User account not found in this tenant');
-        }
-        return {
-          success: true,
-          message: 'ADMIN.SETTINGS_SECURITY_USER_STATUS_UPDATED',
-          data: updated,
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
+        return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.USER_STATUS_UPDATED, updated, requestId);
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async listEvents(
-    libraryId?: string,
-    query?: AdminSettingsSecurityEventsQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityEventDomain[]>> {
+  /** Lists immutable security audit events for the tenant library. */
+  async listEvents(libraryId?: string, query?: AdminSettingsSecurityEventsQueryDto): Promise<ApiSuccess<AdminSettingsSecurityEventDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { page, limit, offset } = this.resolvePage(query);
-    const ds = this.assertDb();
     try {
-      const { items, total } = await this.readRepository.listSecurityEvents(ds.manager, validLibraryId, query?.category, limit, offset);
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_EVENTS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const { items, total } = await this.readRepository.listSecurityEvents(this.assertDb().manager, validLibraryId, query?.category, limit, offset);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.EVENTS_LISTED, items, randomUUID(), buildPaginationMeta(total, page, limit));
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSecurityTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

@@ -1,19 +1,60 @@
-// RESPONSIBILITY: Pure domain-persistence mapper for admin-seats-matrix (Rule 89).
-// FLOW: services -> AdminSeatsMatrixMapper -> mapped output
+// RESPONSIBILITY: Pure mapper, local-getter date formatter, and calendar validator for seat matrix cells.
+// FLOW: repositories -> admin-seats-matrix.mapper.ts -> domain output
 
-export interface AdminSeatsMatrixRecord {
-  readonly id?: string;
-  readonly libraryId?: string;
-  readonly library_id?: string;
-  readonly [key: string]: unknown;
+import { SEAT_MATRIX_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
+
+import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+import type { MatrixCellSqlRow } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-types/admin-seats-matrix.types.js';
+
+/** Formats a PostgreSQL DATE value (Date or ISO string) without UTC shift. */
+export function formatMatrixDateOnly(val: Date | string | null | undefined): string | null {
+  if (!val) return null;
+  if (val instanceof Date) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  return String(val).slice(0, 10);
 }
 
-export class AdminSeatsMatrixMapper {
-  static toDomain<T extends Record<string, unknown>>(entity: T): T {
-    return { ...entity };
-  }
+/** Validates strict YYYY-MM-DD calendar date (rejects e.g. 2026-02-29). */
+export function isValidMatrixCalendarDate(val: string): boolean {
+  if (!SEAT_MATRIX_ISO_DATE_RE.test(val)) return false;
+  const [y, m, d] = val.split('-').map((n) => Number.parseInt(n, 10));
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
 
-  static toEntity<T extends Record<string, unknown>>(domain: T): T {
-    return { ...domain };
+/** Maps a SQL seat matrix row into a typed cell domain object with occupancyStatus. */
+export function mapMatrixCellRow(r: MatrixCellSqlRow, nowMs = Date.now()): AdminSeatsMatrixCellDomain {
+  const validFrom = formatMatrixDateOnly(r.valid_from);
+  const expiryDate = formatMatrixDateOnly(r.expiry_date);
+  let occupancyStatus: AdminSeatsMatrixCellDomain['occupancyStatus'] = 'free';
+  if (r.hardware_status === 'MAINTENANCE' || r.hardware_status === 'BROKEN') {
+    occupancyStatus = 'maintenance';
+  } else if (r.hardware_status === 'EXPIRING') {
+    occupancyStatus = 'expiring';
+  } else if (r.student_name || r.hardware_status === 'OCCUPIED') {
+    const expMs = expiryDate ? Date.parse(expiryDate) : NaN;
+    occupancyStatus = Number.isFinite(expMs) && expMs - nowMs <= 7 * 86400_000 ? 'expiring' : 'occupied';
   }
+  return {
+    id: r.id,
+    seatCode: r.seat_code,
+    zoneLabel: r.zone_label,
+    shiftId: r.shift_id,
+    branchId: r.branch_id,
+    branchName: r.branch_name ?? null,
+    hardwareStatus: r.hardware_status,
+    occupancyStatus,
+    studentName: r.student_name,
+    memberCode: r.member_code,
+    phone: r.phone ?? null,
+    shiftName: r.shift_name,
+    planName: r.plan_name ?? null,
+    lockerCode: r.locker_code ?? null,
+    validFrom,
+    expiryDate,
+  };
 }

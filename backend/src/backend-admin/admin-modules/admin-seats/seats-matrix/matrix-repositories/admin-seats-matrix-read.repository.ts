@@ -1,0 +1,138 @@
+// RESPONSIBILITY: Parameterized read, ownership check, row-lock, and options SQL for seat matrix.
+// FLOW: AdminSeatsMatrixRepository -> read.repository.ts -> PostgreSQL
+
+import { mapMatrixCellRow } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-mappers/admin-seats-matrix.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminSeatsMatrixCellDomain,
+  AdminSeatsMatrixOptionsDomain,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+import type {
+  MatrixCellSqlRow,
+  MatrixSeatLockRow,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-types/admin-seats-matrix.types.js';
+
+export async function querySeatMatrix(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+  limit = 100,
+  offset = 0,
+): Promise<{ items: AdminSeatsMatrixCellDomain[]; total: number }> {
+  const baseParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+  const branchClause = branchId ? ' AND s.branch_id = $2::uuid' : '';
+  const countRows = (await manager.query(
+    `SELECT COUNT(*)::int AS total FROM public.admin_seats s WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL`,
+    baseParams,
+  )) as Array<{ total: number }>;
+  const total = Number(countRows[0]?.total ?? 0);
+
+  const rows = (await manager.query(
+    `SELECT s.id::text AS id, s.seat_code, s.zone_label, COALESCE(m.shift_id, s.shift_id)::text AS shift_id,
+            s.branch_id::text AS branch_id, b.name AS branch_name,
+            s.status::text AS hardware_status, m.name AS student_name, m.member_code, m.phone,
+            sh.name AS shift_name, p.name AS plan_name, l.locker_code,
+            m.join_date::text AS valid_from, m.expiry_date::text AS expiry_date
+       FROM public.admin_seats s
+       LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+         SELECT mem.id, mem.name, mem.member_code, mem.phone, mem.shift_id, mem.plan_id, mem.locker_id, mem.join_date, mem.expiry_date
+           FROM public.admin_members mem
+          WHERE mem.seat_id = s.id AND mem.library_id = s.library_id AND mem.branch_id = s.branch_id
+            AND mem.status = 'ACTIVE'::public.admin_members_status_enum AND mem.deleted_at IS NULL
+          ORDER BY mem.created_at DESC, mem.id DESC
+          LIMIT 1
+       ) m ON true
+       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.library_id = s.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = s.library_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers l ON l.id = m.locker_id AND l.library_id = s.library_id AND l.deleted_at IS NULL
+      WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
+      ORDER BY s.seat_code ASC, s.id ASC
+      LIMIT $${baseParams.length + 1} OFFSET $${baseParams.length + 2}`,
+    [...baseParams, limit, offset],
+  )) as MatrixCellSqlRow[];
+
+  const nowMs = Date.now();
+  return { items: rows.map((r) => mapMatrixCellRow(r, nowMs)), total };
+}
+
+export async function queryMatrixOptions(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+): Promise<AdminSeatsMatrixOptionsDomain> {
+  const branchParams = branchId ? [libraryId, branchId] : [libraryId];
+  const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
+  const planBranchFilter = branchId
+    ? ` AND (branch_applicability IS NULL OR UPPER(branch_applicability) = 'ALL' OR branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\')`
+    : '';
+  const [shifts, plans, lockers] = await Promise.all([
+    manager.query(
+      `SELECT id::text AS id, name, start_time AS "startTime", end_time AS "endTime"
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid${branchClause} AND active = true AND deleted_at IS NULL
+        ORDER BY start_time ASC, name ASC, id ASC LIMIT 100`,
+      branchParams,
+    ) as Promise<AdminSeatsMatrixOptionsDomain['shifts']>,
+    manager.query(
+      `SELECT id::text AS id, name, duration_days AS "durationDays"
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL${planBranchFilter}
+        ORDER BY duration_days ASC, name ASC, id ASC LIMIT 100`,
+      branchParams,
+    ) as Promise<AdminSeatsMatrixOptionsDomain['plans']>,
+    manager.query(
+      `SELECT id::text AS id, locker_code AS "lockerCode"
+         FROM public.admin_lockers
+        WHERE library_id = $1::uuid${branchClause} AND status = 'FREE'::public.admin_lockers_status_enum AND deleted_at IS NULL
+        ORDER BY locker_code ASC, id ASC LIMIT 500`,
+      branchParams,
+    ) as Promise<AdminSeatsMatrixOptionsDomain['lockers']>,
+  ]);
+  return { shifts, plans, lockers };
+}
+
+export async function lockMatrixSeatForUpdate(
+  manager: EntityManager,
+  libraryId: string,
+  seatId: string,
+  branchId?: string,
+): Promise<MatrixSeatLockRow | null> {
+  const rows = (await manager.query(
+    `SELECT s.id::text AS id, s.branch_id::text AS branch_id, s.seat_code, s.status::text AS status, s.shift_id::text AS shift_id
+       FROM public.admin_seats s
+      WHERE s.library_id = $1::uuid AND s.id = $2::uuid
+        AND ($3::uuid IS NULL OR s.branch_id = $3::uuid) AND s.deleted_at IS NULL
+      FOR UPDATE OF s`,
+    [libraryId, seatId, branchId ?? null],
+  )) as MatrixSeatLockRow[];
+  return rows[0] ?? null;
+}
+
+export async function checkMatrixSeatActiveMember(manager: EntityManager, libraryId: string, seatId: string): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT 1 AS found FROM public.admin_members
+      WHERE library_id = $1::uuid AND seat_id = $2::uuid
+        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, seatId],
+  )) as Array<{ found: number }>;
+  return Boolean(rows[0]);
+}
+
+export async function checkMatrixBranchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, branchId],
+  )) as Array<{ id: string }>;
+  return Boolean(rows[0]);
+}
+
+export async function checkMatrixShiftExists(manager: EntityManager, libraryId: string, branchId: string, shiftId: string): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, branchId, shiftId],
+  )) as Array<{ id: string }>;
+  return Boolean(rows[0]);
+}

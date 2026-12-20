@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Constants, enums, events, and error codes for assets register.
-// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterCreateDto | AdminAssetsRegisterQueryController | AdminAssetsRegisterUpdateAmcDto | +2 more -> admin-assets-register.constants.ts
+// RESPONSIBILITY: Constants, enums, Rule 50 events, and error codes for assets register.
+// FLOW: controllers | dto | exceptions | repositories | services -> admin-assets-register.constants.ts
 
 export const ADMIN_ASSETS_REGISTER_RATE_TIER = 'ADMIN_ASSETS_STANDARD' as const;
 
@@ -28,17 +28,63 @@ export const ADMIN_ASSET_AMC_STATUS_VALUES = [
   'NOT_APPLICABLE',
 ] as const;
 
+export const ADMIN_ASSETS_REGISTER_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
+export const ADMIN_ASSETS_REGISTER_WARRANTY_ALERT_DAYS = 30 as const;
+export const ADMIN_ASSETS_REGISTER_MAX_BIGINT = 9223372036854775807n;
+export const ADMIN_ASSETS_REGISTER_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const ADMIN_ASSETS_REGISTER_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const ADMIN_ASSETS_REGISTER_EVENTS = {
-  CREATED: 'admin.assets.created',
-  UPDATED: 'admin.assets.updated',
-  AMC_UPDATED: 'admin.assets.amc_updated',
-  DELETED: 'admin.assets.deleted',
+  CREATED: 'ASSETS.REGISTER.CREATED',
+  UPDATED: 'ASSETS.REGISTER.UPDATED',
+  AMC_UPDATED: 'ASSETS.REGISTER.AMC_UPDATED',
+  DELETED: 'ASSETS.REGISTER.DELETED',
+} as const;
+
+export const ADMIN_ASSETS_REGISTER_MESSAGES = {
+  LISTED: 'ADMIN.ASSETS.LISTED',
+  KPIS_RETRIEVED: 'ADMIN.ASSETS.KPIS_RETRIEVED',
+  RETRIEVED: 'ADMIN.ASSETS.RETRIEVED',
+  CREATED: 'ADMIN.ASSETS.CREATED',
+  UPDATED: 'ADMIN.ASSETS.UPDATED',
+  AMC_UPDATED: 'ADMIN.ASSETS.AMC_UPDATED',
+  DELETED: 'ADMIN.ASSETS.DELETED',
 } as const;
 
 export const ADMIN_ASSETS_REGISTER_ERRORS = {
-  VALIDATION_FAILED: { error: 'BAD_REQUEST', errorCode: 'ADMIN_ASSETS_VALIDATION_FAILED', messageKey: 'ADMIN.ASSETS.VALIDATION_FAILED' },
-  NOT_FOUND: { error: 'NOT_FOUND', errorCode: 'ADMIN_ASSETS_NOT_FOUND', messageKey: 'ADMIN.ASSETS.NOT_FOUND' },
-  CONFLICT: { error: 'CONFLICT', errorCode: 'ADMIN_ASSETS_CONFLICT', messageKey: 'ADMIN.ASSETS.CONFLICT' },
-  DATABASE_UNAVAILABLE: { error: 'SERVICE_UNAVAILABLE', errorCode: 'ADMIN_ASSETS_DB_UNAVAILABLE', messageKey: 'ADMIN.ASSETS.DATABASE_UNAVAILABLE' },
-  TRANSACTION_FAILED: { error: 'INTERNAL_SERVER_ERROR', errorCode: 'ADMIN_ASSETS_TX_FAILED', messageKey: 'ADMIN.ASSETS.TRANSACTION_FAILED' },
+  VALIDATION_FAILED: {
+    error: 'BAD_REQUEST',
+    errorCode: 'ADMIN_ASSETS_VALIDATION_FAILED',
+    messageKey: 'ADMIN.ASSETS.VALIDATION_FAILED',
+  },
+  UNAUTHORIZED: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'ADMIN_ASSETS_UNAUTHORIZED',
+    messageKey: 'ADMIN.ASSETS.UNAUTHORIZED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'ADMIN_ASSETS_FORBIDDEN',
+    messageKey: 'ADMIN.ASSETS.FORBIDDEN',
+  },
+  NOT_FOUND: {
+    error: 'NOT_FOUND',
+    errorCode: 'ADMIN_ASSETS_NOT_FOUND',
+    messageKey: 'ADMIN.ASSETS.NOT_FOUND',
+  },
+  CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'ADMIN_ASSETS_CONFLICT',
+    messageKey: 'ADMIN.ASSETS.CONFLICT',
+  },
+  DATABASE_UNAVAILABLE: {
+    error: 'SERVICE_UNAVAILABLE',
+    errorCode: 'ADMIN_ASSETS_DB_UNAVAILABLE',
+    messageKey: 'ADMIN.ASSETS.DATABASE_UNAVAILABLE',
+  },
+  TRANSACTION_FAILED: {
+    error: 'INTERNAL_SERVER_ERROR',
+    errorCode: 'ADMIN_ASSETS_TX_FAILED',
+    messageKey: 'ADMIN.ASSETS.TRANSACTION_FAILED',
+  },
 } as const;

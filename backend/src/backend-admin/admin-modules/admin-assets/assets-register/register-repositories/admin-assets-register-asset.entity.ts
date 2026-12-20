@@ -20,6 +20,8 @@ export enum AdminAssetAmcStatus {
   UNDER_WARRANTY = 'UNDER_WARRANTY',
   EXPIRED = 'EXPIRED',
   EXPIRED_NO_AMC = 'EXPIRED_NO_AMC',
+  // NOTE: Live PostgreSQL enum admin_assets_amc_status_enum uses NONE (mapped <-> NOT_APPLICABLE at API boundary).
+  NOT_APPLICABLE = 'NOT_APPLICABLE',
   NONE = 'NONE',
 }
 

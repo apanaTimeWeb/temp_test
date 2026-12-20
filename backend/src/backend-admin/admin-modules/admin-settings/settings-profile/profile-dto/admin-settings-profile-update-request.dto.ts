@@ -5,6 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
+import { ADMIN_SETTINGS_PROFILE_LOGO_URL_RE } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export class AdminSettingsProfileUpdateRequestDto {
@@ -60,6 +61,7 @@ export class AdminSettingsProfileUpdateRequestDto {
   @IsOptional()
   @IsString()
   @MaxLength(512)
+  @Matches(ADMIN_SETTINGS_PROFILE_LOGO_URL_RE, { message: 'logoUrl must be an http(s) URL or relative path' })
   declare logoUrl?: string;
 
   @ApiPropertyOptional({ maxLength: 1000 })
@@ -90,10 +92,10 @@ export class AdminSettingsProfileChangePasswordDto {
 }
 
 export class AdminSettingsProfileQueryDto {
-  @ApiPropertyOptional({ enum: ['rag'] })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsIn(['rag'])
-  declare format?: 'rag';
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }
 
 export class AdminSettingsProfileUpdateRequestListQueryDto extends PaginationQueryDto {}

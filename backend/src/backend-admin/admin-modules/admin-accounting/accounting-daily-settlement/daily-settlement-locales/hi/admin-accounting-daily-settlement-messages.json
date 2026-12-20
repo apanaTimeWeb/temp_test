@@ -1,1 +1,7 @@
-{}
+{
+  "messages.admin_accounting_settlement.listed": "Daily settlements ki list safaltapoorvak mil gayi.",
+  "messages.admin_accounting_settlement.created": "Daily settlement safaltapoorvak jama ho gaya.",
+  "messages.admin_accounting_settlement.retrieved": "Daily settlement ki detail mil gayi.",
+  "messages.admin_accounting_settlement.verified": "Daily settlement verification save ho gaya.",
+  "messages.admin_accounting_settlement.kpis": "Daily settlement KPI summary mil gayi."
+}

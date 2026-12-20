@@ -5,15 +5,15 @@
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
   "emittedEvents": [
-    "admin.staff.attendance.marked",
-    "admin.staff.attendance.regularized",
-    "admin.staff.roster.saved",
-    "admin.staff.leave.requested",
-    "admin.staff.leave.decided"
+    "ADMIN.STAFF_ATTENDANCE.MARKED",
+    "ADMIN.STAFF_ATTENDANCE.REGULARIZED",
+    "ADMIN.STAFF_ATTENDANCE.ROSTER_SAVED",
+    "ADMIN.STAFF_ATTENDANCE.LEAVE_REQUESTED",
+    "ADMIN.STAFF_ATTENDANCE.LEAVE_DECIDED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
+  "offlineTestable": true,
   "maxContracts": 7,
   "contracts": []
 }

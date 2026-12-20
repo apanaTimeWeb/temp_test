@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_members_enquiries": {
+      "validationFailed": "Member enquiry request data sahi nahi hai.",
+      "unauthorized": "Login actor ID zaroori hai.",
+      "notFound": "Enquiry ya juda hua record nahi mila.",
+      "conflict": "Enquiry record mein takraav hai.",
+      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
+      "transactionFailed": "Enquiry transaction poora nahi ho saka."
+    }
+  }
+}

@@ -3,54 +3,31 @@
 Base path: `/api/v1/admin/finance/referrals` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/finance/referrals`
-- **Handler**: `AdminFinanceReferralsCommandController.createReferral` → `AdminFinanceReferralsService.createReferral()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminFinanceReferralCreateDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-  - `AdminFinanceReferralVoucherCreateDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-  - `AdminFinanceReferralsListQueryDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
 
-### 2. `POST /api/v1/admin/finance/referrals/:id/vouchers`
-- **Handler**: `AdminFinanceReferralsCommandController.issueVoucher` → `AdminFinanceReferralsService.issueVoucher()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminFinanceReferralCreateDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-  - `AdminFinanceReferralVoucherCreateDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-  - `AdminFinanceReferralsListQueryDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 3. `GET /api/v1/admin/finance/referrals`
+### 1. `GET /api/v1/admin/finance/referrals`
 - **Handler**: `AdminFinanceReferralsQueryController.listReferrals` → `AdminFinanceReferralsService.listReferrals()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminFinanceReferralCreateDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-  - `AdminFinanceReferralVoucherCreateDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-  - `AdminFinanceReferralsListQueryDto` (admin-finance-referrals.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional hint)
+- **Query (`AdminFinanceReferralsListQueryDto`)**: `branchId?` (UUID), `format?` (`json|rag`), `dateFrom?`/`dateTo?` (strict real `YYYY-MM-DD`, evaluated in tenant `public.libraries.timezone` fallback `'Asia/Kolkata'`), `search?` (max 120, `ESCAPE '\\'`), `page?`, `limit?` (1–100)
+- **Response**: `200 OK` `ApiSuccess<AdminFinanceReferralDomain[]>` + `PaginationMeta`, ordered `ar.created_at DESC, ar.id DESC` (`latestVoucher` ordered `v.created_at DESC, v.id DESC`). `?format=rag` redacts `referrerPhone`, `referrerEmail`, `referrerCode`, `referredMemberNames`, and secrets.
 
-## Emitted Domain Events
-None.
+### 2. `POST /api/v1/admin/finance/referrals`
+- **Handler**: `AdminFinanceReferralsCommandController.createReferral` → `AdminFinanceReferralsService.createReferral()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional hint)
+- **Body (`AdminFinanceReferralCreateDto`)**: `branchId` (UUID), `referrerMemberId` (UUID), `referredMemberNames?` (`string[]`, max 100 items, max 120 chars each), `bonusEarnedMinor` (`0..MAX_SAFE_INTEGER`), `currency?` (`^[A-Z]{3}$`, default `INR`).
+- **Side effects (atomic tx)**: member ownership check (`404`), insert `public.admin_referrals`, balanced double-entry `public.ledger_entries` journal (`DEBIT REFERRAL_PROMOTION_EXPENSE` / `CREDIT MEMBER_REFERRAL_LIABILITY`), `public.audit_logs`, and `public.outbox_events` (`FINANCE.REFERRAL.CREATED` v1).
+- **Errors**: `400`, `401`, `403`, `404`, `409`, `500`, `503`.
 
-## Consumed Events
-None declared.
+### 3. `POST /api/v1/admin/finance/referrals/:id/vouchers`
+- **Handler**: `AdminFinanceReferralsCommandController.issueVoucher` → `AdminFinanceReferralsService.issueVoucher()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional hint)
+- **Body (`AdminFinanceReferralVoucherCreateDto`)**: `amountMinor` (`1..MAX_SAFE_INTEGER`), `mode?` (`FEE_ADJUSTMENT|CASH_UPI`), `utrReference?`, `authorizedBy?` (deprecated client hint; ignored in favor of verified JWT `actorId`), `notes?`.
+- **Side effects (atomic tx)**: atomic guarded debit (`balance_minor >= amountMinor`), `404` if referral missing vs `409` if insufficient balance, insert `public.admin_referral_payout_vouchers` (`::public.admin_referral_payout_vouchers_mode_enum`), balanced `public.ledger_entries` journal (`DEBIT MEMBER_REFERRAL_LIABILITY` / `CREDIT REFERRAL_VOUCHER_PAYOUT`), `public.audit_logs`, and `public.outbox_events` (`FINANCE.REFERRAL.VOUCHER_ISSUED` v1).
+- **Errors**: `400`, `401`, `403`, `404`, `409`, `500`, `503`.
+
+## Emitted Domain Events (Rule 50, schemaVersion=1)
+- `FINANCE.REFERRAL.CREATED`
+- `FINANCE.REFERRAL.VOUCHER_ISSUED`
+
+## Host Follow-Ups (`⚠️`)
+- Register `FINANCE.REFERRAL.*` in `src/core/event-registry.constants.ts`.
+- Durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).

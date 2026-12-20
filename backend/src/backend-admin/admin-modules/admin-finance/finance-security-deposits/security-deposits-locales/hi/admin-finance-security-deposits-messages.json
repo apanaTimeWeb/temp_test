@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "admin_finance_deposits": {
+      "listed": "Security deposits list mil gayi.",
+      "created": "Security deposit save ho gaya.",
+      "settled": "Security deposit update ho gaya."
+    }
+  }
+}

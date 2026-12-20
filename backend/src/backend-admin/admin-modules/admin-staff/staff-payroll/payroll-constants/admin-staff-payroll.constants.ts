@@ -1,18 +1,28 @@
-// RESPONSIBILITY: Constants, enums, events, and error codes for staff payroll.
-// FLOW: AdminStaffPayrollAttendanceStatsDto | AdminStaffPayrollCommandController | AdminStaffPayrollQueryController | AdminStaffPayrollValidationException -> admin-staff-payroll.constants.ts
+// RESPONSIBILITY: Constants, enums, events, messages, regexes, and error codes for staff payroll.
+// FLOW: controllers | dto | exceptions | service -> admin-staff-payroll.constants.ts
 
 export const ADMIN_STAFF_PAYROLL_RATE_TIER = 'ADMIN_STAFF_PAYROLL' as const;
+
+export const ADMIN_STAFF_PAYROLL_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const ADMIN_PAYROLL_STATUS_VALUES = ['PENDING', 'DISBURSED', 'ON_HOLD'] as const;
 export const ADMIN_PAYROLL_PAYMENT_METHODS = ['BANK_TRANSFER', 'UPI', 'CASH'] as const;
 
 export const ADMIN_STAFF_PAYROLL_EVENTS = {
-  CREATED: 'admin.staff.payroll.created',
-  DISBURSED: 'admin.staff.payroll.disbursed',
+  CREATED: 'ADMIN.STAFF_PAYROLL.CREATED',
+  DISBURSED: 'ADMIN.STAFF_PAYROLL.DISBURSED',
+} as const;
+
+export const ADMIN_STAFF_PAYROLL_MESSAGES = {
+  LISTED: 'ADMIN.STAFF_PAYROLL_LISTED',
+  SLIP_RETRIEVED: 'ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED',
+  CREATED: 'ADMIN.STAFF_PAYROLL_CREATED',
+  DISBURSED: 'ADMIN.STAFF_PAYROLL_DISBURSED',
 } as const;
 
 export const ADMIN_STAFF_PAYROLL_ERRORS = {
   VALIDATION_FAILED: { error: 'BAD_REQUEST', errorCode: 'ADMIN_STAFF_PAYROLL_VALIDATION_FAILED', messageKey: 'ADMIN.STAFF_PAYROLL.VALIDATION_FAILED' },
+  UNAUTHORIZED: { error: 'UNAUTHORIZED', errorCode: 'ADMIN_STAFF_PAYROLL_UNAUTHORIZED', messageKey: 'ADMIN.STAFF_PAYROLL.UNAUTHORIZED' },
   NOT_FOUND: { error: 'NOT_FOUND', errorCode: 'ADMIN_STAFF_PAYROLL_NOT_FOUND', messageKey: 'ADMIN.STAFF_PAYROLL.NOT_FOUND' },
   CONFLICT: { error: 'CONFLICT', errorCode: 'ADMIN_STAFF_PAYROLL_CONFLICT', messageKey: 'ADMIN.STAFF_PAYROLL.CONFLICT' },
   DATABASE_UNAVAILABLE: { error: 'SERVICE_UNAVAILABLE', errorCode: 'ADMIN_STAFF_PAYROLL_DB_UNAVAILABLE', messageKey: 'ADMIN.STAFF_PAYROLL.DATABASE_UNAVAILABLE' },

@@ -10,7 +10,7 @@ export interface AdminSeatsManagementRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'parentPhone', 'parentEmail', 'address', 'dob', 'documents', 'assignedTo', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminSeatsManagementToRag(item: unknown, index = 0): AdminSeatsManagementRagDocument {

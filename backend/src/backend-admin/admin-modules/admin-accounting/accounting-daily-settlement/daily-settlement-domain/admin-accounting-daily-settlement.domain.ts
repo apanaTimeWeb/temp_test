@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Pure domain model for daily cash settlements (Rule 89).
-// FLOW: AdminAccountingDailySettlementCommandController | AdminAccountingDailySettlementQueryController | AdminAccountingDailySettlementRepository | AdminAccountingDailySettlementRepositoryBase | +1 more -> admin-accounting-daily-settlement.domain.ts
+// RESPONSIBILITY: Pure domain models for daily cash settlements and KPIs (Rule 89, Rule 82A).
+// FLOW: repositories | mappers | services | controllers -> admin-accounting-daily-settlement.domain.ts
 
 export interface AdminAccountingDailySettlementDomain {
   readonly id: string;
@@ -28,4 +28,25 @@ export interface AdminAccountingDailySettlementDomain {
   readonly approvedBy: string | null;
   readonly approvedAt: string | null;
   readonly createdAt: string;
+}
+
+/**
+ * KPI projection preserving legacy summary fields and providing complete Rule 82A frontend contract fields.
+ * Monetary amounts remain integer minor-unit strings (BIGINT precision, Rule 73/109).
+ */
+export interface AdminAccountingDailySettlementKpisDomain {
+  readonly totalSettlements: number;
+  readonly pendingApprovalCount: number;
+  readonly approvedCount: number;
+  readonly discrepancyCount: number;
+  readonly totalCashCollectedMinor: string;
+  readonly totalUpiCollectedMinor: string;
+  readonly totalDifferenceMinor: string;
+  readonly expectedCashMinor: string;
+  readonly clearedCashMinor: string;
+  readonly pendingHandoverMinor: string;
+  readonly discrepancyShortageMinor: string;
+  readonly totalPendingCount: number;
+  readonly totalFlaggedCount: number;
+  readonly currency: string;
 }

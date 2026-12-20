@@ -3,16 +3,22 @@
   "role": "admin",
   "domain": "admin-staff",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "consumedHostContracts": [
+    "CoreAuthorizationContextService"
+  ],
   "emittedEvents": [
-    "admin.staff.created",
-    "admin.staff.updated",
-    "admin.staff.status_changed",
-    "admin.staff.deleted"
+    "ADMIN.STAFF_DIRECTORY.CREATED",
+    "ADMIN.STAFF_DIRECTORY.UPDATED",
+    "ADMIN.STAFF_DIRECTORY.STATUS_CHANGED",
+    "ADMIN.STAFF_DIRECTORY.DELETED",
+    "ADMIN.STAFF_DIRECTORY.PASSWORD_RESET",
+    "ADMIN.STAFF_DIRECTORY.SESSION_REVOKED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
+  "offlineTestable": true,
   "maxContracts": 7,
-  "contracts": []
+  "contracts": [
+    "CoreAuthorizationContextService"
+  ]
 }

@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.DASH_OVERVIEW.VALIDATION_FAILED": "Please check the dashboard filter parameters and date range.",
+  "ADMIN.DASH_OVERVIEW.DATABASE_UNAVAILABLE": "Dashboard overview service is temporarily unavailable.",
+  "ADMIN.DASH_OVERVIEW.TRANSACTION_FAILED": "Could not load dashboard overview right now. Please try again."
+}

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating member complaint listing, submission & resolution.
-// FLOW: AdminCommunicationComplaintsCommandController | AdminCommunicationComplaintsQueryController -> AdminCommunicationComplaintsService -> DataSource | AdminCommunicationComplaintsRepository
+// RESPONSIBILITY: Service orchestrating complaint listing, submission, resolution, audit_logs, and outbox_events.
+// FLOW: controllers -> AdminCommunicationComplaintsService -> DataSource | AdminCommunicationComplaintsRepository
 
 import { randomUUID } from 'node:crypto';
 
@@ -7,43 +7,77 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
-import { validateSync } from 'class-validator';
+import { validateSync, type ValidationError } from 'class-validator';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
+import {
+  ADMIN_COMMUNICATION_COMPLAINTS_EVENTS,
+  ADMIN_COMMUNICATION_COMPLAINTS_MESSAGES,
+  ADMIN_COMMUNICATION_COMPLAINTS_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-constants/admin-communication-complaints.constants.js';
 import {
   AdminCommunicationComplaintCreateDto,
   AdminCommunicationComplaintUpdateStatusDto,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-dto/admin-communication-complaints.dto.js';
 import {
+  AdminCommunicationComplaintsConflictException,
   AdminCommunicationComplaintsDatabaseUnavailableException,
+  AdminCommunicationComplaintsNotFoundException,
   AdminCommunicationComplaintsTransactionFailedException,
+  AdminCommunicationComplaintsUnauthorizedException,
   AdminCommunicationComplaintsValidationException,
+  type AdminComplaintFieldError,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-exceptions/admin-communication-complaints.exceptions.js';
 import { AdminCommunicationComplaintsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-repositories/admin-communication-complaints.repository.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminCommunicationComplaintDomain } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
+import type {
+  AdminCommunicationComplaintDomain,
+  AdminComplaintPriorityType,
+  AdminComplaintStatusType,
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export interface AdminComplaintActorMeta {
+  readonly actorId?: string;
+  readonly actorRole?: string;
+}
 
-/**
- * admin-communication-complaints.service implementation.
- */
+function flattenErrors(errors: ValidationError[], prefix = ''): AdminComplaintFieldError[] {
+  const out: AdminComplaintFieldError[] = [];
+  for (const err of errors) {
+    const field = prefix ? `${prefix}.${err.property}` : err.property;
+    if (err.constraints) {
+      for (const message of Object.values(err.constraints)) out.push({ field, message });
+    }
+    if (err.children && err.children.length > 0) out.push(...flattenErrors(err.children, field));
+  }
+  return out;
+}
+
+/** Orchestrates tenant-scoped complaint workflows with atomic audit/outbox persistence. */
 @Injectable()
 export class AdminCommunicationComplaintsService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationComplaintsRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) throw new AdminCommunicationComplaintsValidationException(`Valid ${field} UUID is required`);
+    if (!t || !ADMIN_COMMUNICATION_COMPLAINTS_UUID_RE.test(t)) {
+      throw new AdminCommunicationComplaintsValidationException(`Valid ${field} UUID is required`, [{ field, message: `Valid ${field} UUID is required` }]);
+    }
     return t;
+  }
+
+  private assertActor(actor?: AdminComplaintActorMeta): { actorId: string; actorRole: string } {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !ADMIN_COMMUNICATION_COMPLAINTS_UUID_RE.test(actorId)) {
+      throw new AdminCommunicationComplaintsUnauthorizedException('Authenticated actor identity is required');
+    }
+    return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN' };
   }
 
   private assertDb(): DataSource {
@@ -53,11 +87,38 @@ export class AdminCommunicationComplaintsService {
     return this.dataSource;
   }
 
+  private runInTx<T>(ds: DataSource, work: (manager: EntityManager) => Promise<T>): Promise<T> {
+    return typeof ds.transaction === 'function' ? ds.transaction(work) : work(ds.manager);
+  }
+
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown): T {
+    if (!rawInput || typeof rawInput !== 'object' || Array.isArray(rawInput)) {
+      throw new AdminCommunicationComplaintsValidationException('Invalid payload', [{ field: 'body', message: 'Expected JSON object' }]);
+    }
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      throw new AdminCommunicationComplaintsValidationException('Validation failed', flattenErrors(errors));
+    }
+    return dto;
+  }
+
+  private handleDbError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const e = err as { code?: string; driverError?: { code?: string } };
+    const code = e?.code ?? e?.driverError?.code;
+    if (code === '23505') throw new AdminCommunicationComplaintsConflictException('Complaint conflict');
+    if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
+      throw new AdminCommunicationComplaintsValidationException('Invalid input value or reference');
+    }
+    throw new AdminCommunicationComplaintsTransactionFailedException();
+  }
+
   async listComplaints(
     libraryId?: string,
     branchId?: string,
-    status?: string,
-    priority?: string,
+    status?: AdminComplaintStatusType,
+    priority?: AdminComplaintPriorityType,
     escalated?: string,
     page = 1,
     limit = 50,
@@ -70,71 +131,85 @@ export class AdminCommunicationComplaintsService {
     const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 50;
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listComplaints(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        status?.trim() || undefined,
-        priority?.trim() || undefined,
-        escalatedFlag,
-        safePage,
-        safeLimit,
-        search?.trim() || undefined,
-      );
+      const { items, total } = await this.repository.listComplaints(ds.manager, {
+        libraryId: validLibraryId,
+        branchId: validBranchId,
+        status,
+        priority,
+        escalated: escalatedFlag,
+        page: safePage,
+        limit: safeLimit,
+        search: search?.trim() || undefined,
+      });
       return {
         success: true,
-        message: 'ADMIN.COMPLAINTS_LISTED',
+        message: ADMIN_COMMUNICATION_COMPLAINTS_MESSAGES.LISTED,
         data: items,
         meta: buildPaginationMeta(total, safePage, safeLimit),
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminCommunicationComplaintsTransactionFailedException();
+      this.handleDbError(err);
     }
   }
 
-  /**
-   * @description Executes createComplaint operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createComplaint(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
+  async createComplaint(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    actor?: AdminComplaintActorMeta,
+  ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminCommunicationComplaintsValidationException('Invalid complaint payload');
-    }
-    const dto = plainToInstance(AdminCommunicationComplaintCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminCommunicationComplaintsValidationException('Validation failed');
-
+    const trustedActor = this.assertActor(actor);
+    const dto = this.validateDto(AdminCommunicationComplaintCreateDto, rawInput);
     const subject = dto.subject.trim();
     const description = dto.description.trim();
     if (!subject || !description) {
-      throw new AdminCommunicationComplaintsValidationException('subject and description cannot be blank');
+      throw new AdminCommunicationComplaintsValidationException('subject and description cannot be blank', [
+        { field: !subject ? 'subject' : 'description', message: 'Cannot be blank' },
+      ]);
     }
-
+    const anonymous = Boolean(dto.anonymous);
     const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      const executeCreate = (manager: typeof ds.manager) =>
-        this.repository.createComplaint(manager, {
+      const created = await this.runInTx(ds, async (manager) => {
+        if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, dto.branchId.toLowerCase()))) {
+          throw new AdminCommunicationComplaintsNotFoundException('Referenced branch does not exist for this library');
+        }
+        const row = await this.repository.createComplaint(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
-          memberId: dto.memberId?.toLowerCase() ?? null,
-          anonymous: Boolean(dto.anonymous),
+          memberId: anonymous ? null : (dto.memberId?.toLowerCase() ?? null),
+          anonymous,
           subject,
           description,
           priority: dto.priority ?? 'MEDIUM',
-          category: dto.category?.trim() ?? null,
-          seatNumber: dto.seatNumber?.trim() ?? null,
-          studentName: dto.studentName?.trim() || null,
-          studentPhone: dto.studentPhone?.trim() ?? null,
+          category: dto.category?.trim() || null,
+          seatNumber: dto.seatNumber?.trim() || null,
+          studentName: anonymous ? null : (dto.studentName?.trim() || null),
+          studentPhone: anonymous ? null : (dto.studentPhone?.trim() || null),
         });
-      const created = typeof ds.transaction === 'function' ? await ds.transaction(executeCreate) : await executeCreate(ds.manager);
-      return { success: true, message: 'ADMIN.COMPLAINT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        await this.repository.insertAuditLog(manager, {
+          libraryId: validLibraryId,
+          actorId: trustedActor.actorId,
+          actorRole: trustedActor.actorRole,
+          operation: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.SUBMITTED,
+          resourceId: row.id,
+          requestId,
+          oldValue: null,
+          newValue: { status: row.status, priority: row.priority, anonymous: row.anonymous, branchId: row.branchId },
+        });
+        await this.repository.insertOutboxEvent(manager, {
+          eventType: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.SUBMITTED,
+          aggregateId: row.id,
+          payload: { libraryId: validLibraryId, branchId: row.branchId, complaintId: row.id, priority: row.priority, anonymous: row.anonymous },
+        });
+        return row;
+      });
+      return { success: true, message: ADMIN_COMMUNICATION_COMPLAINTS_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminCommunicationComplaintsTransactionFailedException();
+      this.handleDbError(err);
     }
   }
 
@@ -143,42 +218,47 @@ export class AdminCommunicationComplaintsService {
     id: string,
     rawInput: unknown,
     branchId?: string,
-    trustedActorId?: string,
+    actor?: AdminComplaintActorMeta,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = trustedActorId?.trim() ? trustedActorId.trim().toLowerCase() : undefined;
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminCommunicationComplaintsValidationException('Invalid status payload');
-    }
-    const dto = plainToInstance(AdminCommunicationComplaintUpdateStatusDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminCommunicationComplaintsValidationException('Validation failed');
-
-    const resolvedByValue =
-      dto.resolvedBy?.trim() ?? (dto.status === 'RESOLVED' ? validActorId ?? 'ADMIN' : undefined);
-
+    const trustedActor = this.assertActor(actor);
+    const dto = this.validateDto(AdminCommunicationComplaintUpdateStatusDto, rawInput);
     const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      const executeUpdate = (manager: typeof ds.manager) =>
-        this.repository.updateStatus(
-          manager,
-          validLibraryId,
-          validId,
-          {
-            status: dto.status,
-            isEscalatedToHq: dto.isEscalatedToHq,
-            resolvedBy: resolvedByValue,
-            resolvedNote: dto.resolvedNote?.trim(),
-          },
-          validBranchId,
-        );
-      const updated = typeof ds.transaction === 'function' ? await ds.transaction(executeUpdate) : await executeUpdate(ds.manager);
-      return { success: true, message: 'ADMIN.COMPLAINT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const updated = await this.runInTx(ds, async (manager) => {
+        const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
+        if (!before) throw new AdminCommunicationComplaintsNotFoundException();
+        // Server-derived authority: always ignore client-supplied dto.resolvedBy
+        const row = await this.repository.updateStatus(manager, validLibraryId, validId, {
+          status: dto.status,
+          isEscalatedToHq: dto.isEscalatedToHq,
+          resolvedBy: dto.status === 'RESOLVED' ? trustedActor.actorId : null,
+          resolvedNote: dto.resolvedNote === undefined ? undefined : (dto.resolvedNote.trim() || null),
+        }, validBranchId);
+        if (!row) throw new AdminCommunicationComplaintsNotFoundException();
+        await this.repository.insertAuditLog(manager, {
+          libraryId: validLibraryId,
+          actorId: trustedActor.actorId,
+          actorRole: trustedActor.actorRole,
+          operation: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.STATUS_UPDATED,
+          resourceId: row.id,
+          requestId,
+          oldValue: { status: before.status, isEscalatedToHq: before.isEscalatedToHq },
+          newValue: { status: row.status, isEscalatedToHq: row.isEscalatedToHq, resolvedBy: row.resolvedBy },
+        });
+        await this.repository.insertOutboxEvent(manager, {
+          eventType: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.STATUS_UPDATED,
+          aggregateId: row.id,
+          payload: { libraryId: validLibraryId, branchId: row.branchId, complaintId: row.id, status: row.status, isEscalatedToHq: row.isEscalatedToHq, actorId: trustedActor.actorId },
+        });
+        return row;
+      });
+      return { success: true, message: ADMIN_COMMUNICATION_COMPLAINTS_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminCommunicationComplaintsTransactionFailedException();
+      this.handleDbError(err);
     }
   }
 }

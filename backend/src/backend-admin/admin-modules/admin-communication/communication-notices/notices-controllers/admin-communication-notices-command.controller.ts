@@ -1,13 +1,18 @@
-// RESPONSIBILITY: Query & command controllers for communication notices (Rule 48).
-// FLOW: HTTP request -> AdminCommunicationNoticesCommandController -> AdminCommunicationNoticesService -> response envelope
+// RESPONSIBILITY: Thin command controller for communication notices with JWT/RBAC and idempotency.
+// FLOW: HTTP request -> AdminCommunicationNoticesCommandController -> service -> ApiSuccess
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import {
+  AdminTenantId,
+  AdminTenantScope,
+  resolveAuthorizedBranchId,
+  type AdminTenantContext,
+} from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
-import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_COMMUNICATION_NOTICES_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
@@ -31,12 +36,18 @@ export class AdminCommunicationNoticesCommandController {
   constructor(private readonly service: AdminCommunicationNoticesService) {}
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
-  @ApiOperation({ summary: 'Create and broadcast a notice to members' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiOperation({ summary: 'Create a notice for members' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Notice created successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation error' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Referenced branch not found in library' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   createNotice(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -44,17 +55,26 @@ export class AdminCommunicationNoticesCommandController {
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createNotice(libraryId, scopedBody);
+    return this.service.createNotice(libraryId, scopedBody, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
   @ApiOperation({ summary: 'Update an existing notice' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Notice updated successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation error' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Notice or branch not found' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   updateNotice(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -63,38 +83,57 @@ export class AdminCommunicationNoticesCommandController {
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.updateNotice(libraryId, id, scopedBody, tenantContext?.branchId);
+    return this.service.updateNotice(libraryId, id, scopedBody, tenantContext?.branchId, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post(':id/broadcast')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
-  @ApiOperation({ summary: 'Dispatch notice broadcast across active recipients' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiOperation({ summary: 'Enqueue notice broadcast across active recipients via outbox' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Broadcast event enqueued successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Notice not found' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   broadcastNotice(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminCommunicationNoticeBroadcastDomain>> {
-    return this.service.broadcastNotice(libraryId, id, tenantContext?.branchId);
+    return this.service.broadcastNotice(libraryId, id, tenantContext?.branchId, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
   }
 
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
-  @ApiOperation({ summary: 'Soft-delete a notice' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiOperation({ summary: 'Soft-delete a notice (naturally idempotent)' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Notice soft-deleted successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Notice not found' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   deleteNotice(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteNotice(libraryId, id, tenantContext?.branchId);
+    return this.service.deleteNotice(libraryId, id, tenantContext?.branchId, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
   }
 }

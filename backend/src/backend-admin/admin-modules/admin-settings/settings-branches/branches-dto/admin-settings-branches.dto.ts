@@ -125,8 +125,8 @@ export class AdminSettingsBranchesListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['rag'] })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsIn(['rag'])
-  declare format?: 'rag';
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }

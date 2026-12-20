@@ -115,6 +115,8 @@ export class SuperadminJwtAuthGuard implements CanActivate {
         role: roleId,
       });
       permissions = [...verified.permissions];
+    } else if (process.env.NODE_ENV === 'production') {
+      throw new UnauthorizedException('AUTH.ACTOR_CONTEXT.UNAVAILABLE');
     } else {
       const rawPerms = (payload as { permissions?: unknown }).permissions;
       permissions = Array.isArray(rawPerms) ? rawPerms.filter((p): p is string => typeof p === 'string') : [];

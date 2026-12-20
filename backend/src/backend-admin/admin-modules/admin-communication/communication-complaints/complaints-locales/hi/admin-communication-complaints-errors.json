@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.COMPLAINTS.VALIDATION_FAILED": "Complaint details invalid hain. Kripya sabhi fields sahi format mein bhejein.",
+  "ADMIN.COMPLAINTS.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
+  "ADMIN.COMPLAINTS.NOT_FOUND": "Requested complaint ya branch is library mein nahi mila.",
+  "ADMIN.COMPLAINTS.CONFLICT": "Complaint request process karte waqt conflict aaya.",
+  "ADMIN.COMPLAINTS.DATABASE_UNAVAILABLE": "Complaints database abhi unavailable hai. Kripya thodi der baad try karein.",
+  "ADMIN.COMPLAINTS.TRANSACTION_FAILED": "Complaint operation save nahi ho saka. Kripya dobara koshish karein."
+}

@@ -5,6 +5,9 @@ import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin
 import type { AdminAccountingDailySettlementRecordEntity } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-record.entity.js';
 
 export class AdminAccountingDailySettlementMapper {
+  /**
+   * Maps a TypeORM settlement entity to its pure domain representation (zero ORM leakage).
+   */
   static toDomain(entity: AdminAccountingDailySettlementRecordEntity): AdminAccountingDailySettlementDomain {
     return {
       id: entity.id,
@@ -27,6 +30,7 @@ export class AdminAccountingDailySettlementMapper {
       managerNotes: entity.managerNotes,
       adminNotes: entity.adminNotes,
       status: entity.status,
+      discrepancyReason: entity.discrepancyReason ?? null,
       resolutionAction: entity.resolutionAction,
       approvedBy: entity.approvedBy,
       approvedAt: entity.approvedAt ? entity.approvedAt.toISOString() : null,

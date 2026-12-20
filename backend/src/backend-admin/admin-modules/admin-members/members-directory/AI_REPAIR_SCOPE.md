@@ -5,9 +5,23 @@
 - Strictly prohibited from creating or modifying files outside this folder.
 
 ## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
+- Declared in `contracts/required-core-contracts.json` (`7/7`):
+  - `AdminJwtAuthGuard`
+  - `AdminRolesGuard`
+  - `AdminIdempotencyInterceptor`
+  - `normalize-pg-rows`
+  - `pagination.utils`
+  - `api-response.types`
+  - `base-branch-scoped.entity`
 
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
-- Verify with the 8-State Mock Catalog in `directory-tests/fixtures/admin-members-directory-mock-scenarios.ts`
+## 3. Emitted Events (Rule 50 Outbox)
+- `MEMBER.CREATED`
+- `MEMBER.UPDATED`
+- `MEMBER.WAIVER_GRANTED`
+- `MEMBER.DELETED`
+
+## 4. Verification Commands
+- Isolated TS check: `npx tsc -p scratch/tsconfig.unit21.json`
+- Compiled unit suite: `node --test` on `unit21-dist/.../admin-members-directory.spec.js`
+- SQL parity check: `npm run test:sql-parity`
+- Live PG rollback test against `public.admin_members`, `public.admin_member_waivers`, `public.ledger_entries`, `public.audit_logs`, `public.outbox_events`

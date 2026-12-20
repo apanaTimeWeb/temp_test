@@ -1,14 +1,16 @@
-// RESPONSIBILITY: Write repository for TENANT_DB admin_profile_settings (Rule 7, 99).
-// FLOW: AdminSettingsProfileService -> AdminSettingsProfileWriteRepository -> PostgreSQL (admin_profile_settings)
+// RESPONSIBILITY: Write repository for TENANT_DB admin_profile_settings, user credentials/sessions, audit_logs, and outbox_events (Rule 7, 99).
+// FLOW: AdminSettingsProfileService -> AdminSettingsProfileWriteRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
-import { Inject, Injectable, InternalServerErrorException, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { deriveProfileInitials } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile-password.helper.js';
+import { AdminSettingsProfileTransactionFailedException } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-exceptions/admin-settings-profile.exceptions.js';
 import {
   AdminSettingsProfileMapper,
   type AdminSettingsProfileDbRow,
@@ -16,7 +18,11 @@ import {
 
 import type { EntityManager } from 'typeorm';
 import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
-import type { UpsertProfileSettingInput } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
+import type {
+  AdminSettingsProfileAuditInput,
+  AdminSettingsProfileOutboxInput,
+  UpsertProfileSettingInput,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
 
 @Injectable()
 export class AdminSettingsProfileWriteRepository {
@@ -26,33 +32,26 @@ export class AdminSettingsProfileWriteRepository {
   ) {}
 
   /**
-   * [Scope: TENANT_DB] Upserts tenant profile settings atomically.
+   * [Scope: TENANT_DB] Upserts tenant profile settings atomically matching UQ_adm_prof_set_library_id.
    */
   async upsertProfile(manager: EntityManager, input: UpsertProfileSettingInput): Promise<AdminSettingsProfileDomain> {
-    const computedInitials =
-      input.initials ??
-      (input.libraryName
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((s) => s[0]?.toUpperCase() ?? '')
-        .join('') ||
-        null);
+    const computedInitials = input.initials ?? deriveProfileInitials(input.libraryName);
 
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_profile_settings
         (id, library_id, library_name, initials, contact_email, contact_phone, business_timezone, currency_code, logo_url, bio, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, 0)
-       ON CONFLICT (library_id) WHERE deleted_at IS NULL
+       ON CONFLICT (library_id)
        DO UPDATE SET
+         deleted_at = NULL,
          library_name = EXCLUDED.library_name,
          initials = COALESCE(EXCLUDED.initials, admin_profile_settings.initials),
          contact_email = EXCLUDED.contact_email,
          contact_phone = EXCLUDED.contact_phone,
          business_timezone = EXCLUDED.business_timezone,
          currency_code = EXCLUDED.currency_code,
-         logo_url = COALESCE(EXCLUDED.logo_url, admin_profile_settings.logo_url),
-         bio = COALESCE(EXCLUDED.bio, admin_profile_settings.bio),
+         logo_url = CASE WHEN $11::boolean THEN EXCLUDED.logo_url ELSE admin_profile_settings.logo_url END,
+         bio = CASE WHEN $12::boolean THEN EXCLUDED.bio ELSE admin_profile_settings.bio END,
          revision = admin_profile_settings.revision + 1,
          updated_at = CURRENT_TIMESTAMP
        RETURNING id::text AS id, library_id::text AS library_id, library_name, initials, contact_email, contact_phone,
@@ -71,19 +70,22 @@ export class AdminSettingsProfileWriteRepository {
         input.currencyCode,
         input.logoUrl ?? null,
         input.bio ?? null,
+        input.logoUrl !== undefined,
+        input.bio !== undefined,
       ],
     )) as AdminSettingsProfileDbRow[];
 
     if (!rows[0]) {
-      throw new InternalServerErrorException('PROFILE_UPSERT_EMPTY_RESULT');
+      throw new AdminSettingsProfileTransactionFailedException();
     }
     return this.mapper.toDomain(rows[0]);
   }
 
   /**
    * [Scope: MASTER_DB] Updates user password hash and clears temporary password flag.
+   * Cross-role superadmin_users_directory_records sync is decoupled via ADMIN.SETTINGS_PROFILE.PASSWORD_CHANGED outbox event (Rule 0A.2).
    */
-  async updateUserPassword(manager: EntityManager, userId: string, email: string, passwordHash: string): Promise<void> {
+  async updateUserPassword(manager: EntityManager, userId: string, passwordHash: string): Promise<void> {
     await manager.query(
       `UPDATE public.users
        SET password_hash = $1,
@@ -93,18 +95,6 @@ export class AdminSettingsProfileWriteRepository {
        WHERE id = $2::uuid`,
       [passwordHash, userId],
     );
-
-    try {
-      await manager.query(
-        `UPDATE public.superadmin_users_directory_records
-         SET is_temporary_password = false,
-             updated_at = NOW()
-         WHERE lower(email) = lower($1) AND deleted_at IS NULL`,
-        [email],
-      );
-    } catch {
-      // Directory table may not exist in isolated admin-only test environments
-    }
   }
 
   /**
@@ -128,5 +118,42 @@ export class AdminSettingsProfileWriteRepository {
       await this.authContext?.invalidateSession(userId, sessionId);
     }
     return rows[0] ?? null;
+  }
+
+  /**
+   * Writes an audit log record in public.audit_logs within the active transaction.
+   */
+  async writeAuditLog(manager: EntityManager, input: AdminSettingsProfileAuditInput): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs (
+         id, library_id, actor_id, actor_role, operation, occurred_at, outcome,
+         resource_type, resource_id, request_id, old_value, new_value
+       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', $6, $7, $8::uuid, $9::jsonb, $10::jsonb)`,
+      [
+        randomUUID(),
+        input.libraryId,
+        input.actorId,
+        input.actorRole,
+        input.operation,
+        input.resourceType,
+        input.resourceId,
+        input.requestId,
+        input.oldValue ? JSON.stringify(input.oldValue) : null,
+        JSON.stringify(input.newValue),
+      ],
+    );
+  }
+
+  /**
+   * Writes a Rule 50 transactional outbox event in public.outbox_events within the active transaction.
+   */
+  async writeOutboxEvent(manager: EntityManager, input: AdminSettingsProfileOutboxInput): Promise<void> {
+    const eventId = randomUUID();
+    await manager.query(
+      `INSERT INTO public.outbox_events (
+         id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
+       ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
+      [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId })],
+    );
   }
 }

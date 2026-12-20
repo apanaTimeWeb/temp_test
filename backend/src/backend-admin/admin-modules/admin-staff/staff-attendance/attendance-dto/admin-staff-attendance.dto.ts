@@ -1,33 +1,27 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for staff attendance, roster & leave requests.
-// FLOW: AdminStaffAttendanceCommandController | AdminStaffAttendanceQueryController | AdminStaffAttendanceService -> AdminStaffAttendanceMarkDto
+// RESPONSIBILITY: Validated DTOs with Swagger metadata for staff attendance marking, regularization, and roster slots.
+// FLOW: controllers -> service -> admin-staff-attendance.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
+  ArrayMaxSize,
   ArrayNotEmpty,
   IsArray,
   IsDateString,
   IsIn,
-  IsInt,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
-  Min,
 } from 'class-validator';
 
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
-
 import {
+  ADMIN_STAFF_ATTENDANCE_HOURS_RE,
   ADMIN_STAFF_ATTENDANCE_STATUS_VALUES,
-  ADMIN_STAFF_LEAVE_DECISION_VALUES,
-  ADMIN_STAFF_LEAVE_TYPE_VALUES,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-constants/admin-staff-attendance.constants.js';
 
-import type {
-  AdminStaffAttendanceStatus,
-  AdminStaffLeaveType,
-} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+import type { AdminStaffAttendanceStatus } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 
 export class AdminStaffAttendanceMarkDto {
   @ApiProperty({ format: 'uuid' })
@@ -68,6 +62,7 @@ export class AdminStaffAttendanceMarkDto {
   @IsOptional()
   @IsString()
   @MaxLength(12)
+  @Matches(ADMIN_STAFF_ATTENDANCE_HOURS_RE, { message: 'totalHours must be a valid decimal hour string' })
   totalHours?: string;
 
   @ApiPropertyOptional()
@@ -107,6 +102,7 @@ export class AdminStaffAttendanceRegularizeDto {
   @IsOptional()
   @IsString()
   @MaxLength(12)
+  @Matches(ADMIN_STAFF_ATTENDANCE_HOURS_RE, { message: 'totalHours must be a valid decimal hour string' })
   totalHours?: string;
 
   @ApiPropertyOptional()
@@ -142,8 +138,8 @@ export class AdminStaffRosterUpsertDto {
   @ApiProperty({ example: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] })
   @IsArray()
   @ArrayNotEmpty()
+  @ArrayMaxSize(7)
   @IsString({ each: true })
+  @MaxLength(16, { each: true })
   daysActive!: string[];
 }
-
-export { AdminStaffLeaveCreateDto, AdminStaffLeaveDecisionDto, AdminStaffAttendanceListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance-extra.dto.js';

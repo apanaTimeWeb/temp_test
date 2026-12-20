@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN": {
+    "SHIFTS_LISTED": "Shifts successfully mil gayi.",
+    "SHIFT_CREATED": "Shift successfully ban gayi.",
+    "SHIFT_UPDATED": "Shift update ho gayi.",
+    "SHIFT_DELETED": "Shift delete ho gayi."
+  }
+}

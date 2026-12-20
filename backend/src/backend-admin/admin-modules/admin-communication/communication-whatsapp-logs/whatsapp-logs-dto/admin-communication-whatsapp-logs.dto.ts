@@ -1,13 +1,16 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for WhatsApp dispatch logs.
-// FLOW: AdminCommunicationWhatsappLogsCommandController | AdminCommunicationWhatsappLogsQueryController | AdminCommunicationWhatsappLogsService -> AdminCommunicationWhatsappLogCreateDto
+// RESPONSIBILITY: Validated DTOs with strict YYYY-MM-DD, format enum, and Swagger metadata for WhatsApp logs.
+// FLOW: controllers | service -> admin-communication-whatsapp-logs.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { ADMIN_WA_DELIVERY_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
+import {
+  ADMIN_WA_DELIVERY_STATUS_VALUES,
+  ADMIN_WA_LOGS_DATE_RE,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
 
 import type { AdminWhatsappDeliveryStatusType } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
@@ -26,7 +29,7 @@ export class AdminCommunicationWhatsappLogCreateDto {
   @IsUUID()
   templateId?: string;
 
-  @ApiProperty({ example: '+919876543210' })
+  @ApiProperty({ example: '+919876543210', maxLength: 32 })
   @IsString()
   @MaxLength(32)
   recipientPhone!: string;
@@ -36,25 +39,25 @@ export class AdminCommunicationWhatsappLogCreateDto {
   @IsIn(ADMIN_WA_DELIVERY_STATUS_VALUES)
   status?: AdminWhatsappDeliveryStatusType;
 
-  @ApiPropertyOptional({ example: 'fee_reminder' })
+  @ApiPropertyOptional({ example: 'fee_reminder', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)
   messageType?: string;
 
-  @ApiPropertyOptional({ example: 'auto_api_single' })
+  @ApiPropertyOptional({ example: 'auto_api_single', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)
   dispatchMode?: string;
 
-  @ApiPropertyOptional({ example: 'Hi Rahul, your fee receipt #REC-101 is generated.' })
+  @ApiPropertyOptional({ example: 'Hi Rahul, your fee receipt #REC-101 is generated.', maxLength: 4000 })
   @IsOptional()
   @IsString()
   @MaxLength(4000)
   messageContent?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 128 })
   @IsOptional()
   @IsString()
   @MaxLength(128)
@@ -66,13 +69,13 @@ export class AdminCommunicationWhatsappLogStatusDto {
   @IsIn(ADMIN_WA_DELIVERY_STATUS_VALUES)
   status!: AdminWhatsappDeliveryStatusType;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
   @MaxLength(255)
   errorMessage?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 128 })
   @IsOptional()
   @IsString()
   @MaxLength(128)
@@ -90,34 +93,34 @@ export class AdminCommunicationWhatsappLogsListQueryDto extends PaginationQueryD
   @IsIn(ADMIN_WA_DELIVERY_STATUS_VALUES)
   status?: AdminWhatsappDeliveryStatusType;
 
-  @ApiPropertyOptional({ example: 'fee_reminder' })
+  @ApiPropertyOptional({ example: 'fee_reminder', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)
   messageType?: string;
 
-  @ApiPropertyOptional({ example: 'auto_api_single' })
+  @ApiPropertyOptional({ example: 'auto_api_single', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)
   dispatchMode?: string;
 
-  @ApiPropertyOptional({ example: '2026-01-01' })
+  @ApiPropertyOptional({ example: '2026-01-01', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_WA_LOGS_DATE_RE, { message: 'dateFrom must be YYYY-MM-DD' })
   dateFrom?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-31' })
+  @ApiPropertyOptional({ example: '2026-12-31', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_WA_LOGS_DATE_RE, { message: 'dateTo must be YYYY-MM-DD' })
   dateTo?: string;
 
-  @ApiPropertyOptional({ example: 'rag' })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  format?: string;
-  @ApiPropertyOptional({ example: '' })
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
+
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
   @MaxLength(120)

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-dashboard-reports (Rule 117).
-// FLOW: AdminDashboardReportsQueryController -> admin-dashboard-reports-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with PII redaction for admin-dashboard-reports (Rule 117).
+// FLOW: AdminDashboardReportsQueryController -> admin-dashboard-reports-rag.mapper.ts -> RAG output
 
 export interface AdminDashboardReportsRagDocument {
   readonly id: string;
@@ -10,7 +10,24 @@ export interface AdminDashboardReportsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'contact',
+  'managerName',
+  'manager_name',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'apiKey',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
+  'bankAccount',
+  'upiId',
+  'cardNumber',
 ]);
 
 export function mapAdminDashboardReportsToRag(item: unknown, index = 0): AdminDashboardReportsRagDocument {
@@ -19,17 +36,22 @@ export function mapAdminDashboardReportsToRag(item: unknown, index = 0): AdminDa
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-dashboard-reports-' + String(index);
+  const id =
+    (typeof rec.id === 'string' && rec.id) ||
+    (typeof rec.libraryId === 'string' && rec.libraryId) ||
+    `admin-dashboard-reports-${String(index)}`;
+  const rangeLabel = typeof rec.range === 'string' && rec.range ? `Dashboard Reports (${rec.range})` : '';
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
+    rangeLabel ||
     id;
   return {
     id,
     source: 'admin-dashboard-reports',
     title,
-    summary: 'admin-dashboard-reports record ' + title,
+    summary: `admin-dashboard-reports record ${title}`,
     metadata,
   };
 }

@@ -2,26 +2,30 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (accounting-daily-settlement, accounting-financial-reports, accounting-seat-gap-report) from accounting-expenses.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: accounting-expenses can no longer be compiled/repaired in isolation and a change in a sibling silently alters accounting-expenses behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, or the `@Module` of sibling sub-modules (`accounting-daily-settlement`, `accounting-financial-reports`, `accounting-seat-gap-report`).**
+   Consequence: Breaks standalone AI repairability and creates hidden cross-submodule coupling.
+   Rule: 0A.2 items 4 & 7, Gate 3.
 
-2. **Never create `admin-accounting/common/`, `admin-accounting/shared/` or loose business files at the admin-accounting root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never create `admin-accounting/common/`, `admin-accounting/shared/`, or loose business files at the `admin-accounting` root.**
+   Consequence: Re-introduces shared business coupling and violates domain quarantine.
+   Rule: 0A.2 item 3, Critical Structure Gate.
 
-3. **Never call AdminAccountingExpensesRepository (tables branches, admin_expense_categories, admin_expenses) from controllers such as AdminAccountingExpensesCommandController; only services of accounting-expenses may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never query nonexistent `is_active` column on live `public.admin_expense_categories`.**
+   Consequence: Runtime `42703: column "is_active" does not exist` crash whenever `categoryId` is provided on `POST /expenses`. Filter strictly with `deleted_at IS NULL` and `library_id = $2::uuid`.
+   Rule: 24, 90 Gate 5.
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside accounting-expenses's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never leave unqualified `library_id` in `RETURNING` subqueries or trust client-supplied `approvedBy` / `libraryId`.**
+   Consequence: Cross-tenant branch name leakage (tautology `b.library_id = b.library_id`) or audit-trail spoofing (P0 security vulnerability).
+   Rule: 0G, 30, 39, 83.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never skip `FOR UPDATE`, `audit_logs`, `outbox_events`, or `IdempotencyInterceptor` on `POST`/`PATCH` expense mutations.**
+   Consequence: Concurrent approval races, duplicate expenses, and missing immutable audit/event history.
+   Rule: 8A.1, 30, 41, 103, 118.
 
-6. **Never return ORM entities (`AdminAccountingExpensesCategoryEntity`, `AdminAccountingExpensesExpenseEntity`) from services or controllers; map to domain/response objects first.**
-   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
-   Rule: 89
+6. **Never accept `javascript:` URLs in `receiptUrl`, unescaped `ILIKE` search patterns, raw SQL/stack leaks, or raw numeric HTTP status codes.**
+   Consequence: Stored XSS, wildcard DoS, sensitive leak, or silent status code bugs.
+   Rule: 6, 9, 28, 35, 46, 92.
+
+7. **Never exceed Rule 75 file-size ceilings or hard-delete `admin_expenses` rows.**
+   Consequence: Bloated files degrade AI edits and hard deletes break financial audit recovery.
+   Rule: 29, 75.

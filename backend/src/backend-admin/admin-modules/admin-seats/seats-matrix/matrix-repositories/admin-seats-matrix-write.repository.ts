@@ -1,0 +1,133 @@
+// RESPONSIBILITY: Parameterized write SQL for seat creation, status, vacate, shift, audit_logs, and outbox_events.
+// FLOW: AdminSeatsMatrixRepository -> write.repository.ts -> PostgreSQL
+
+import { randomUUID } from 'node:crypto';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import { AdminSeatsMatrixQueryFailedException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  MatrixAuditLogInput,
+  MatrixOutboxEventInput,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-types/admin-seats-matrix.types.js';
+
+export async function updateMatrixSeatStatus(manager: EntityManager, libraryId: string, seatId: string, status: string, branchId?: string): Promise<boolean> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_seats
+          SET status = $3::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL
+        RETURNING id::text AS id`,
+      [libraryId, seatId, status, branchId ?? null],
+    ),
+  ) as Array<{ id: string }>;
+  return Boolean(rows[0]);
+}
+
+export async function vacateMatrixSeatRecord(manager: EntityManager, libraryId: string, seatId: string, branchId?: string): Promise<boolean> {
+  const seatRows = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_seats
+          SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        RETURNING id::text AS id`,
+      [libraryId, seatId, branchId ?? null],
+    ),
+  ) as Array<{ id: string }>;
+  if (!seatRows[0]) return false;
+
+  await manager.query(
+    `UPDATE public.admin_members SET seat_id = NULL, updated_at = CURRENT_TIMESTAMP
+      WHERE library_id = $1::uuid AND seat_id = $2::uuid AND deleted_at IS NULL`,
+    [libraryId, seatId],
+  );
+  return true;
+}
+
+export async function updateMatrixSeatShiftRecord(
+  manager: EntityManager,
+  libraryId: string,
+  seatId: string,
+  seatBranchId: string,
+  shiftName: string,
+  shiftId?: string,
+): Promise<{ id: string; shiftId: string | null; shiftName: string }> {
+  let resolvedShiftId: string | null = shiftId ?? null;
+  let resolvedShiftName = shiftName.trim();
+  if (!resolvedShiftId) {
+    const shRows = (await manager.query(
+      `SELECT id::text AS id, name FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, seatBranchId, resolvedShiftName],
+    )) as Array<{ id: string; name: string }>;
+    if (shRows[0]) {
+      resolvedShiftId = shRows[0].id;
+      resolvedShiftName = shRows[0].name;
+    }
+  }
+  if (resolvedShiftId) {
+    await manager.query(
+      `UPDATE public.admin_seats SET shift_id = $3::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, seatId, resolvedShiftId],
+    );
+    await manager.query(
+      `UPDATE public.admin_members SET shift_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND seat_id = $2::uuid
+          AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+      [libraryId, seatId, resolvedShiftId],
+    );
+  }
+  return { id: seatId, shiftId: resolvedShiftId, shiftName: resolvedShiftName };
+}
+
+export async function insertMatrixSeatRecord(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  seatCode: string,
+  zoneLabel: string | null,
+  status = 'FREE',
+): Promise<{ id: string; libraryId: string; branchId: string; seatCode: string; zoneLabel: string | null; status: string }> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `INSERT INTO public.admin_seats (id, library_id, branch_id, seat_code, zone_label, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::public.admin_seats_status_enum, 0)
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label, status::text AS status`,
+      [randomUUID(), libraryId, branchId, seatCode, zoneLabel, status],
+    ),
+  ) as Array<{ id: string; library_id: string; branch_id: string; seat_code: string; zone_label: string | null; status: string }>;
+  const row = rows[0];
+  if (!row) throw new AdminSeatsMatrixQueryFailedException();
+  return { id: row.id, libraryId: row.library_id, branchId: row.branch_id, seatCode: row.seat_code, zoneLabel: row.zone_label, status: row.status };
+}
+
+export async function insertMatrixAuditLog(manager: EntityManager, input: MatrixAuditLogInput): Promise<void> {
+  await manager.query(
+    `INSERT INTO public.audit_logs (
+       id, library_id, actor_id, actor_role, operation, occurred_at, outcome,
+       resource_type, resource_id, request_id, old_value, new_value
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', $6, $7, $8::uuid, $9::jsonb, $10::jsonb)`,
+    [
+      randomUUID(), input.libraryId, input.actorId, input.actorRole, input.operation,
+      input.resourceType, input.resourceId, input.requestId,
+      input.oldValue ? JSON.stringify(input.oldValue) : null,
+      JSON.stringify(input.newValue),
+    ],
+  );
+}
+
+export async function insertMatrixOutboxEvent(manager: EntityManager, input: MatrixOutboxEventInput): Promise<void> {
+  const eventId = randomUUID();
+  await manager.query(
+    `INSERT INTO public.outbox_events (
+       id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId })],
+  );
+}

@@ -1,1 +1,6 @@
-{}
+{
+  "ADMIN.WA_TEMPLATES_LISTED": "WhatsApp templates safaltapoorvak aa gaye.",
+  "ADMIN.WA_TEMPLATE_CREATED": "WhatsApp template safaltapoorvak ban gaya.",
+  "ADMIN.WA_TEMPLATE_UPDATED": "WhatsApp template safaltapoorvak update ho gaya.",
+  "ADMIN.WA_TEMPLATE_DELETED": "WhatsApp template safaltapoorvak delete ho gaya."
+}

@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_settings_security": {
+      "validationFailed": "Security settings request data sahi nahi hai.",
+      "unauthorized": "Login actor ID zaroori hai.",
+      "notFound": "Security session ya user record nahi mila.",
+      "conflict": "Security settings mein takraav hai.",
+      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
+      "transactionFailed": "Security settings kaam poora nahi ho saka."
+    }
+  }
+}

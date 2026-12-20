@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> AdminSeatsManagementCommandController -> AdminSeatsManagementService -> response envelope
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -29,11 +29,16 @@ export class AdminSeatsManagementCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Seat created' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid seat payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch or shift not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate seat code in branch' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Create a physical seat in a branch' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   createSeat(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -41,16 +46,21 @@ export class AdminSeatsManagementCommandController {
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createSeat(libraryId, scopedBody);
+    return this.service.createSeat(libraryId, scopedBody, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat updated' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid update payload or date' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Seat or shift not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate seat code in branch' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Update a seat' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateSeat(
     @AdminTenantId() libraryId: string | undefined,
@@ -59,16 +69,20 @@ export class AdminSeatsManagementCommandController {
     @Body() body: AdminSeatsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext);
-    return this.service.updateSeat(libraryId, id, body, authorizedBranchId);
+    return this.service.updateSeat(libraryId, id, body, authorizedBranchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat soft-deleted' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Seat has an active occupant' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Seat not found' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a seat' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteSeat(
     @AdminTenantId() libraryId: string | undefined,
@@ -76,6 +90,6 @@ export class AdminSeatsManagementCommandController {
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext);
-    return this.service.deleteSeat(libraryId, id, authorizedBranchId);
+    return this.service.deleteSeat(libraryId, id, authorizedBranchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

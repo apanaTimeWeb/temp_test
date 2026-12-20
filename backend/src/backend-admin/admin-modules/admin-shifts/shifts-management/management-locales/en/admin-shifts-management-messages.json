@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN": {
+    "SHIFTS_LISTED": "Shifts retrieved successfully.",
+    "SHIFT_CREATED": "Shift created successfully.",
+    "SHIFT_UPDATED": "Shift updated successfully.",
+    "SHIFT_DELETED": "Shift deleted successfully."
+  }
+}

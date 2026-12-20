@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_shifts_management": {
+      "validationFailed": "Invalid shift request payload.",
+      "unauthorized": "Authenticated actor ID is required.",
+      "notFound": "Shift or branch record not found.",
+      "conflict": "Shift conflict occurred.",
+      "databaseUnavailable": "Database is currently unavailable.",
+      "transactionFailed": "Shift operation could not be completed."
+    }
+  }
+}

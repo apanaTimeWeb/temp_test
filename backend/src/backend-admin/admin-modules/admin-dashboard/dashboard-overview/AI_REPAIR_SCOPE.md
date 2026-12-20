@@ -5,9 +5,14 @@
 - Strictly prohibited from creating or modifying files outside this folder.
 
 ## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
+- Declared in `contracts/required-core-contracts.json` (4/7 slots):
+  1. `JwtAuthGuard` (`@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js`)
+  2. `RolesGuard` (`@/backend-admin/admin-core/admin-guards/admin-roles.guard.js`)
+  3. `AdminTenantScope` (`@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js`)
+  4. `ApiSuccess` (`@/core/types/api-response.types.js`)
 
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
-- Verify with the 8-State Mock Catalog in `overview-tests/fixtures/admin-dashboard-overview-mock-scenarios.ts`
+## 3. Host Verification Commands
+- Isolated strict TypeScript compile (`tsconfig.unit11.json`)
+- Compiled unit suite (`node:test`) with `overview-tests/fixtures/admin-dashboard-overview-mock-scenarios.ts`
+- Live PostgreSQL `BEGIN READ ONLY ... ROLLBACK` verification against tenant-scoped read tables
+- Repo SQL parity check: `npm run test:sql-parity`

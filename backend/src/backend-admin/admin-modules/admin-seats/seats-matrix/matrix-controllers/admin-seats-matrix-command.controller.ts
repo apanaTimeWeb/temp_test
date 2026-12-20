@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & command controllers for seat matrix (Rule 48).
+// RESPONSIBILITY: Command controller for seat matrix creation, status, allocation, vacate, and shift updates (Rule 48).
 // FLOW: HTTP request -> AdminSeatsMatrixCommandController -> AdminSeatsMatrixService -> response envelope
 
 import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -30,26 +30,35 @@ export class AdminSeatsMatrixCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Seat created' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid seat payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate seat code' })
   @Post('seats')
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Create seat from seat matrix workflow' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   createSeat(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminSeatsMatrixCreateSeatDto,
   ): Promise<ApiSuccess<unknown>> {
-    return this.service.createSeat(libraryId, body, resolveAuthorizedBranchId(tenantContext, body?.branchId));
+    return this.service.createSeat(libraryId, body, resolveAuthorizedBranchId(tenantContext, body?.branchId), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat status updated' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Seat not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Seat has active member' })
   @Patch(':id/status')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Update seat operational status from matrix' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
     @AdminTenantId() libraryId: string | undefined,
@@ -57,16 +66,21 @@ export class AdminSeatsMatrixCommandController {
     @Param('id') id: string,
     @Body() body: AdminSeatsMatrixStatusUpdateDto,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
-    return this.service.updateStatus(libraryId, id, body, resolveAuthorizedBranchId(tenantContext));
+    return this.service.updateStatus(libraryId, id, body, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat allocated' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid allocation payload or date' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Seat not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Seat or locker unavailable' })
   @Post(':id/allocate')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Allocate seat to student in PostgreSQL' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   allocateSeat(
     @AdminTenantId() libraryId: string | undefined,
@@ -74,32 +88,38 @@ export class AdminSeatsMatrixCommandController {
     @Param('id') id: string,
     @Body() body: AdminSeatsMatrixAllocateSeatDto,
   ): Promise<ApiSuccess<{ id: string; status: string; memberId: string }>> {
-    return this.service.allocateSeat(libraryId, id, body, resolveAuthorizedBranchId(tenantContext));
+    return this.service.allocateSeat(libraryId, id, body, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat vacated' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Seat not found' })
   @Post(':id/vacate')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Vacate allocated seat and mark FREE in PostgreSQL' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   vacateSeat(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
-    return this.service.vacateSeat(libraryId, id, resolveAuthorizedBranchId(tenantContext));
+    return this.service.vacateSeat(libraryId, id, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat shift updated' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Seat or shift not found' })
   @Patch(':id/shift')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Update assigned shift for seat and active occupant' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateSeatShift(
     @AdminTenantId() libraryId: string | undefined,
@@ -107,6 +127,6 @@ export class AdminSeatsMatrixCommandController {
     @Param('id') id: string,
     @Body() body: AdminSeatsMatrixUpdateShiftDto,
   ): Promise<ApiSuccess<{ id: string; shiftId: string | null; shiftName: string }>> {
-    return this.service.updateSeatShift(libraryId, id, body, resolveAuthorizedBranchId(tenantContext));
+    return this.service.updateSeatShift(libraryId, id, body, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

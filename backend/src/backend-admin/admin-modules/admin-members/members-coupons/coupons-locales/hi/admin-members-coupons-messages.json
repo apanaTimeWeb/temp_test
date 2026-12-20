@@ -1,1 +1,10 @@
-{}
+{
+  "messages": {
+    "admin_members_coupons": {
+      "listed": "Coupons list mil gayi.",
+      "created": "Coupon ban gaya.",
+      "updated": "Coupon update ho gaya.",
+      "deleted": "Coupon delete ho gaya."
+    }
+  }
+}

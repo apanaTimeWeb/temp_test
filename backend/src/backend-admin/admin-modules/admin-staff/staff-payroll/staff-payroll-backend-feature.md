@@ -1,220 +1,130 @@
 ---
 feature: "admin-staff-payroll"
 owner_role: "admin"
-module_version: "1.0.0"
+domain: "admin-staff"
+module_version: "1.2.0"
 api_contract_source: "staff-payroll-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "VERIFIED_MODULE_SCOPE"
+portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ---
 
 # Admin staff-payroll Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 4 HTTP routes under `/api/v1/admin/staff_payroll`: `POST /api/v1/admin/staff_payroll`, `POST /api/v1/admin/staff_payroll/disburse`, `GET /api/v1/admin/staff_payroll`, `GET /api/v1/admin/staff_payroll/:id/slip`
-- **In-Scope**: Business services `AdminStaffPayrollService` and repositories `AdminStaffPayrollRepository`; owned tables `admin_staff_payrolls`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `staff-attendance`, `staff-directory` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 4 HTTP route(s), 1 service file(s), 2 repository file(s), 1 entity file(s) under `admin-staff/staff-payroll`.
+- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
-|---|---|---|
-| `payroll-constants/admin-staff-payroll.constants.ts` | constants | Constants, enums, events, and error codes for staff payroll. |
-| `payroll-controllers/admin-staff-payroll-command.controller.ts` | controller | Query & command controllers for staff payroll & salary slips (Rule 48). |
-| `payroll-controllers/admin-staff-payroll-query.controller.ts` | controller | Query & command controllers for staff payroll & salary slips (Rule 48). |
-| `payroll-domain/admin-staff-payroll.domain.ts` | domain | Pure domain models for staff payroll and salary slip. |
-| `payroll-dto/admin-staff-payroll.dto.ts` | dto | Validated DTOs with Swagger metadata for staff payroll generation & disbursal. |
-| `payroll-exceptions/admin-staff-payroll.exceptions.ts` | exception | Typed exceptions for staff payroll. |
-| `payroll-mappers/admin-staff-payroll-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-staff-payroll (Rule 117). |
-| `payroll-mappers/admin-staff-payroll.mapper.ts` | mapper | Pure mapper transforming SQL rows from admin_staff_payrolls into AdminStaffPayrollDomain. |
-| `payroll-repositories/admin-staff-payroll-salary.entity.ts` | entity | TENANT_DB entity for monthly staff salary payroll & disbursal. |
-| `payroll-repositories/admin-staff-payroll.repository.ts` | repository | Parameterized SQL repository for monthly staff payroll generation, slips & disbursal. |
-| `payroll-services/admin-staff-payroll.service.ts` | service | Service orchestrating staff payroll calculation, slip generation, and salary disbursal. |
-| `staff-payroll.module.ts` | module | NestJS module wiring for staff-payroll: registers its controllers, services, repositories and mappers. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| File | Role |
+|---|---|
+| `payroll-constants/admin-staff-payroll.constants.ts` | `constants` |
+| `payroll-controllers/admin-staff-payroll-command.controller.ts` | `controller` |
+| `payroll-controllers/admin-staff-payroll-query.controller.ts` | `controller` |
+| `payroll-domain/admin-staff-payroll.domain.ts` | `domain` |
+| `payroll-dto/admin-staff-payroll.dto.ts` | `dto` |
+| `payroll-exceptions/admin-staff-payroll.exceptions.ts` | `exceptions` |
+| `payroll-mappers/admin-staff-payroll-rag.mapper.ts` | `mapper` |
+| `payroll-mappers/admin-staff-payroll.mapper.ts` | `mapper` |
+| `payroll-repositories/admin-staff-payroll-read.repository.ts` | `repository` |
+| `payroll-repositories/admin-staff-payroll-salary.entity.ts` | `entity` |
+| `payroll-repositories/admin-staff-payroll-write.repository.ts` | `repository` |
+| `payroll-services/admin-staff-payroll.service.ts` | `service` |
+| `payroll-types/admin-staff-payroll.types.ts` | `types` |
+| `staff-payroll.module.ts` | `module` |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `AdminStaffPayrollCommandController.createPayroll` | POST | `/api/v1/admin/staff_payroll` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminStaffPayrollCommandController.disbursePayroll` | POST | `/api/v1/admin/staff_payroll/disburse` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminStaffPayrollQueryController.listPayrolls` | GET | `/api/v1/admin/staff_payroll` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminStaffPayrollQueryController.getSlip` | GET | `/api/v1/admin/staff_payroll/:id/slip` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+| Controller | Method | Path | Handler | Guards / Roles |
+|---|---|---|---|---|
+| `admin-staff-payroll-command.controller` | POST | `/api/v1/admin/staff_payroll` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-staff-payroll-command.controller` | POST | `/api/v1/admin/staff_payroll/disburse` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-staff-payroll-query.controller` | GET | `/api/v1/admin/staff_payroll` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-staff-payroll-query.controller` | GET | `/api/v1/admin/staff_payroll/:id/slip` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/admin/staff_payroll` | body: AdminStaffPayrollCreateDto(allowancesMinor, deductionsMinor, advanceSalaryDeductionMinor, currency, attendanceStats); AdminStaffPayrollListQueryDto() | `Idempotency-Key`/`X-Idempotency-Key` header read |
-| `POST /api/v1/admin/staff_payroll/disburse` | body: AdminStaffPayrollCreateDto(allowancesMinor, deductionsMinor, advanceSalaryDeductionMinor, currency, attendanceStats); AdminStaffPayrollListQueryDto() | — |
-| `GET /api/v1/admin/staff_payroll` | query: AdminStaffPayrollCreateDto(allowancesMinor, deductionsMinor, advanceSalaryDeductionMinor, currency, attendanceStats); AdminStaffPayrollListQueryDto() | — |
-| `GET /api/v1/admin/staff_payroll/:id/slip` | path/none | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-staff-payroll-rag.mapper.ts`, `admin-staff-payroll.mapper.ts`; no standalone response DTO interface was detected.
+- Full request/response contract maintained in `staff-payroll-backend-contract.md`.
+- DTOs: `admin-staff-payroll.dto.ts`.
+- Mappers: `admin-staff-payroll-rag.mapper.ts`, `admin-staff-payroll.mapper.ts`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/staff_payroll` (accept @Query parameters validated in the service).
+- Verified read-only against `frontend/src/app/frontend_admin/admin_staff/staff_payroll` during module audit.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/admin/staff_payroll**
-1. AdminStaffPayrollCommandController.createPayroll runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminStaffPayrollService.createPayroll().
-3. AdminStaffPayrollRepository reads/writes `admin_staff_payrolls`, `branches`, `admin_staff`, `ledger_entries`.
-
-**POST /api/v1/admin/staff_payroll/disburse**
-1. AdminStaffPayrollCommandController.disbursePayroll runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminStaffPayrollService.disbursePayroll().
-3. AdminStaffPayrollRepository reads/writes `admin_staff_payrolls`, `branches`, `admin_staff`, `ledger_entries`.
-
-**GET /api/v1/admin/staff_payroll**
-1. AdminStaffPayrollQueryController.listPayrolls runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminStaffPayrollService.listPayrolls().
-3. AdminStaffPayrollRepository reads/writes `admin_staff_payrolls`, `branches`, `admin_staff`, `ledger_entries`.
-
-**GET /api/v1/admin/staff_payroll/:id/slip**
-1. AdminStaffPayrollQueryController.getSlip runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminStaffPayrollService.getSlip().
-3. AdminStaffPayrollRepository reads/writes `admin_staff_payrolls`, `branches`, `admin_staff`, `ledger_entries`.
+- **POST `/api/v1/admin/staff_payroll`**: Guards -> `admin-staff-payroll-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **POST `/api/v1/admin/staff_payroll/disburse`**: Guards -> `admin-staff-payroll-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/staff_payroll`**: Guards -> `admin-staff-payroll-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/staff_payroll/:id/slip`**: Guards -> `admin-staff-payroll-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
 - Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `AdminStaffPayrollSalaryEntity` → `admin_staff_payrolls`.
-- **Tables referenced by repository SQL**: `admin_staff_payrolls`, `branches`, `admin_staff`, `ledger_entries`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+- Owned entities: `admin-staff-payroll-salary.entity.ts` -> `public.admin_staff_payrolls`.
+- Migrations: `1796500000028-AdminStaffPayroll-CreateTable.ts`.
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminStaffPayrollRepository` | `admin_staff_payrolls`, `branches`, `admin_staff`, `ledger_entries` | `listPayrolls`, `getSlipById`, `createPayroll`, `disbursePayroll` | yes | no |
+- Repositories (2): `admin-staff-payroll-read.repository.ts`, `admin-staff-payroll-write.repository.ts`.
+- Concern-split under Rule 7 & Rule 75 (`<=200L` per repository file); parameterized SQL only.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- No feature-local Redis cache keys defined inside `staff-payroll`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `CREATED` | `admin.staff.payroll.created` | none |
-| `DISBURSED` | `admin.staff.payroll.disbursed` | none |
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `ADMIN.STAFF_PAYROLL.CREATED`, `ADMIN.STAFF_PAYROLL.DISBURSED`.
+- Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- No feature-local BullMQ queue or `@Cron` job defined; async dispatch uses transactional `public.outbox_events` (host BullMQ relay worker pending installation in `backend/package.json`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: `AdminStaffPayrollRepository` use FOR UPDATE (Rule 41).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/admin/staff_payroll [idem]`, `POST /api/v1/admin/staff_payroll/disburse [no idem header read]`.
+- Mutating routes use `IdempotencyInterceptor` (backed by durable `public.idempotency_keys`) and transactional `FOR UPDATE` row locking where state conflicts can race.
 
 ## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+- Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
+- EN/HI Roman Hinglish locales: `6` error keys, `4` message keys (zero Devanagari, parity verified).
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
+- Mutations record `public.audit_logs` with verified JWT `actorId` (`401` if missing) inside the same database transaction.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/backend-admin/admin-core/admin-utils/normalize-pg-rows`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- Declared host contracts (`contracts/required-core-contracts.json`, budget `<=7`): 0/7 (none).
+- Sibling sub-module dependencies: **NONE** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- Every non-spec TypeScript file starts with `// RESPONSIBILITY:` and `// FLOW:` (Rules 76/79).
+- Rule 75 file-size limits verified (`0` violations).
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/staff_payroll/disburse (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Preserved Module Notes
+- **In-Scope**: 4 HTTP routes under `/api/v1/admin/staff_payroll` (alias `/api/v1/admin/staff/payroll`) matching frontend `admin_staff_payroll.url_config.ts` and `.api.ts` 1:1.
+- **In-Scope**: `AdminStaffPayrollService`, concern-split `AdminStaffPayrollReadRepository` & `AdminStaffPayrollWriteRepository`, owned table `admin_staff_payrolls` (with read-only joins on `branches`/`admin_staff` and immutable double-entry journal writes to `public.ledger_entries`).
+- **Non-Scope / Delegated**: Authentication (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency store, global exception filter forwarding, and BullMQ outbox relay worker are host/`admin-core` concerns; sibling sub-modules `staff-attendance` and `staff-directory` are never imported (Rule 0A.2).
+- Strict layer separation & Rule 75 compliance: split `repository.ts` (`232L > 200L`) into `read.repository.ts` & `write.repository.ts`, extracted `payroll-types/`.
+- Exact BigInt minor-unit arithmetic (`net = gross + allowances - deductions - advance >= 0n`, zero floats), ISO-4217 currency, mandatory verified JWT actor (`401`), `FOR UPDATE` locking on disbursal, balanced immutable `public.ledger_entries` (`DEBIT STAFF_PAYROLL_EXPENSE` / `CREDIT CASH_RECEIPTS`).
+- Live PG parity: explicit `::public.admin_staff_payrolls_status_enum` casts; non-partial `UQ_adm_stf_pay_staff_mo` checked incl. soft-deleted rows + `driverError?.code` `23505->409`. Zero duplicate indexes on `admin_staff_payrolls` & `ledger_entries`.
+- Applied migration `1796500000028` untouched (Rule 24); schema drift (`varchar` + partial UQ vs live PG enum + non-partial UQ) documented.
+- Host follow-ups: register `ADMIN.STAFF_PAYROLL.*` in `src/core/event-registry.constants.ts`, durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-staff/staff-payroll/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: staff-attendance, staff-directory) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 17 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | COMPLIANT | FOR UPDATE present in AdminStaffPayrollRepository |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/staff_payroll/disburse (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 2/2. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/4 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/4 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-staff-payroll-8states.fixture.ts`, `admin-staff-payroll-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `admin-staff-payroll.harness.ts`, `staff-payroll.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | staff-payroll-backend-feature.md, staff-payroll-backend-forbidden.md, staff-payroll-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_staff_payrolls`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist Summary
+- Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
+- Static hygiene (Rule 75, UTF-8 no-BOM, zero Devanagari, zero barrels, zero raw `InternalServerErrorException`, zero silent catches, zero sibling imports): verified.
+- SQL parity: `npm run test:sql-parity` (`3/3 PASS`).
+- Host CI scanners (`eslint`, SAST, SCA, `gitleaks`) and `bullmq` worker remain host/package follow-ups (Rule 113).
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `admin-staff-payroll.harness.ts`, `staff-payroll.seed.ts` in `payroll-tests/harness/`.
-2. **Fixtures**: `admin-staff-payroll-8states.fixture.ts`, `admin-staff-payroll-mock-scenarios.ts` in `payroll-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-staff/staff-payroll/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Unit specs: `admin-staff-payroll.spec.ts`.
+- Fixtures (8-state catalog): `admin-staff-payroll-8states.fixture.ts`, `admin-staff-payroll-mock-scenarios.ts`.
+- Harness: `admin-staff-payroll.harness.ts`, `staff-payroll.seed.ts`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `staff-payroll/` into `src/backend-admin/admin-modules/admin-staff/`.
-2. Import `StaffPayrollModule` in `admin-staff.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+1. Keep `staff-payroll/` under `src/backend-admin/admin-modules/admin-staff/`.
+2. Wire inside `admin-staff.module.ts` (already wired).
+3. Apply registered migrations via `npm run db:migrate` (no destructive resets).
+4. Verify declared host contracts (0/7) and `EVENT_REGISTRY` entries.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

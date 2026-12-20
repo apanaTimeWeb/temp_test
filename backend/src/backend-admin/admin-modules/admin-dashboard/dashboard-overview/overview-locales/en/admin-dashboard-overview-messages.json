@@ -1,1 +1,4 @@
-{}
+{
+  "ADMIN.DASHBOARD_OVERVIEW_RETRIEVED": "Dashboard overview fetched successfully.",
+  "ADMIN.DASHBOARD_BRANCH_SUMMARY_RETRIEVED": "Branch summary fetched successfully."
+}

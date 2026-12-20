@@ -1,17 +1,22 @@
-// RESPONSIBILITY: Query & command controllers for communication notices (Rule 48).
-// FLOW: HTTP request -> AdminCommunicationNoticesQueryController -> AdminCommunicationNoticesService -> response envelope
+// RESPONSIBILITY: Thin query controller for communication notices with tenant-tz activeOnly and RAG projection.
+// FLOW: HTTP request -> AdminCommunicationNoticesQueryController -> service -> ApiSuccess / RAG
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import {
+  AdminTenantId,
+  AdminTenantScope,
+  resolveAuthorizedBranchId,
+  type AdminTenantContext,
+} from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
-import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
-import { mapAdminCommunicationNoticesListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices-rag.mapper.js';
 import { ADMIN_COMMUNICATION_NOTICES_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
 import { AdminCommunicationNoticesListQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
+import { mapAdminCommunicationNoticesListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices-rag.mapper.js';
 import { AdminCommunicationNoticesService } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-services/admin-communication-notices.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -28,14 +33,19 @@ export class AdminCommunicationNoticesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
   @ApiOperation({ summary: 'List library notices & announcements' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'priority', required: false })
-  @ApiQuery({ name: 'activeOnly', required: false })
+  @ApiQuery({ name: 'activeOnly', required: false, enum: ['true', 'false'] })
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated notices returned' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   async listNotices(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -52,7 +62,7 @@ export class AdminCommunicationNoticesQueryController {
       query?.search,
     );
     if (query?.format === 'rag') {
-      return mapAdminCommunicationNoticesListToRag(res.data);
+      return mapAdminCommunicationNoticesListToRag(res);
     }
     return res;
   }

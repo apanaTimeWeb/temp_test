@@ -1,245 +1,148 @@
 ---
 feature: "admin-accounting-daily-settlement"
 owner_role: "admin"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "accounting-daily-settlement-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "COMPLETE"
+portability_score: "SOURCE_VERIFIED_HOST_RUNTIME_NOTES"
 ---
 
 # Admin accounting-daily-settlement Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 7 HTTP routes under `/api/v1/admin/accounting/daily-settlement`: `POST /api/v1/admin/accounting/daily-settlement`, `PATCH /api/v1/admin/accounting/daily-settlement/:id/verify`, `PATCH /api/v1/admin/accounting/daily-settlement/:id/approve`, `PATCH /api/v1/admin/accounting/daily-settlement/:id/flag-discrepancy`, `GET /api/v1/admin/accounting/daily-settlement`, `GET /api/v1/admin/accounting/daily-settlement/kpis`, `GET /api/v1/admin/accounting/daily-settlement/:id`
-- **In-Scope**: Business services `AdminAccountingDailySettlementService` and repositories `AdminAccountingDailySettlementRepositoryBase`, `AdminAccountingDailySettlementRepository`; owned tables `admin_daily_settlements`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `accounting-expenses`, `accounting-financial-reports`, `accounting-seat-gap-report` are never imported (events only, Rule 0A.2).
+- **In-Scope**: Daily branch cash/UPI settlement submission (`POST /`), list/filter/search (`GET /`), KPI summary (`GET /kpis`), detail view (`GET /:id`), and verification/approval/discrepancy flagging (`PATCH /:id/verify`, `/:id/approve`, `/:id/flag-discrepancy`) under dual prefixes `/api/v1/admin/accounting/daily-settlement` and `/api/v1/admin/accounts/daily-settlements`.
+- **In-Scope**: Authoritative ownership of `public.admin_daily_settlements`, BigInt minor-unit balance math, tenant-timezone KPI aggregations, transactional `audit_logs` + `outbox_events` emission, and EN/HI Roman Hinglish locales.
+- **Non-Scope / Delegated**: Authentication (`AdminCoreJwtAuthGuard`), role gating (`AdminCoreRolesGuard`), idempotency storage (`AdminCoreIdempotencyInterceptor` — durable PG upgrade tracked at host level), global `event-registry.constants.ts` registration, and sibling sub-modules (`accounting-expenses`, `accounting-financial-reports`, `accounting-seat-gap-report`).
 
 ## 2. Sub-Module Directory & Component Inventory
 | Directory / File | Type | Responsibility |
 |---|---|---|
-| `accounting-daily-settlement.module.ts` | module | Autonomous NestJS sub-module definition for accounting-daily-settlement. |
-| `daily-settlement-constants/admin-accounting-daily-settlement.constants.ts` | constants | Constants and error codes for daily cash settlements. |
-| `daily-settlement-controllers/admin-accounting-daily-settlement-command.controller.ts` | controller | Query & command controllers for daily settlements (Rule 48). |
-| `daily-settlement-controllers/admin-accounting-daily-settlement-query.controller.ts` | controller | Query & command controllers for daily settlements (Rule 48). |
-| `daily-settlement-domain/admin-accounting-daily-settlement.domain.ts` | domain | Pure domain model for daily cash settlements (Rule 89). |
-| `daily-settlement-dto/admin-accounting-daily-settlement.dto.ts` | dto | Request DTOs for daily settlements (Rule 37, Rule 116). |
-| `daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.ts` | exception | Typed exceptions for daily settlements. |
-| `daily-settlement-mappers/admin-accounting-daily-settlement-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-accounting-daily-settlement (Rule 117). |
-| `daily-settlement-mappers/admin-accounting-daily-settlement.mapper.ts` | mapper | Pure domain-persistence mapper for admin-accounting-daily-settlement (Rule 89). |
-| `daily-settlement-repositories/admin-accounting-daily-settlement-base.repository.ts` | repository | Repository for TENANT_DB admin_daily_settlements (Rule 7). |
-| `daily-settlement-repositories/admin-accounting-daily-settlement-record.entity.ts` | entity | TENANT_DB entity for end-of-day branch cash settlement & handover verification. |
-| `daily-settlement-repositories/admin-accounting-daily-settlement.repository.ts` | repository | Repository for TENANT_DB admin_daily_settlements (Rule 7). |
-| `daily-settlement-services/admin-accounting-daily-settlement.service.ts` | service | Service orchestrating daily cash settlement submission & audit approval. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `accounting-daily-settlement.module.ts` | module | Autonomous NestJS sub-module wiring |
+| `daily-settlement-constants/admin-accounting-daily-settlement.constants.ts` | constants | Rate tier, defaults, status/resolution enums, error codes, message keys |
+| `daily-settlement-constants/admin-accounting-daily-settlement-events.constants.ts` | constants | Local `ACCOUNTING.DAILY_SETTLEMENT.*` event names |
+| `daily-settlement-controllers/admin-accounting-daily-settlement-command.controller.ts` | controller | 4 mutation routes with class-level `IdempotencyInterceptor` |
+| `daily-settlement-controllers/admin-accounting-daily-settlement-query.controller.ts` | controller | 3 read routes with `?format=rag` support |
+| `daily-settlement-domain/admin-accounting-daily-settlement.domain.ts` | domain | Pure domain interfaces (`Settlement`, `Kpis`) |
+| `daily-settlement-dto/admin-accounting-daily-settlement-create.dto.ts` | dto | Strict create payload DTO (`YYYY-MM-DD`, safe URL, `MAX_SAFE_INTEGER`) |
+| `daily-settlement-dto/admin-accounting-daily-settlement-verify.dto.ts` | dto | Verification/approval/discrepancy DTO |
+| `daily-settlement-dto/admin-accounting-daily-settlement-query.dto.ts` | dto | List, KPI, and detail query DTOs |
+| `daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.ts` | exception | Structured typed HTTP exceptions with `errorCode`, `messageKey`, `validationErrors` |
+| `daily-settlement-mappers/admin-accounting-daily-settlement.mapper.ts` | mapper | Entity → Domain mapper (includes `discrepancyReason`) |
+| `daily-settlement-mappers/admin-accounting-daily-settlement-row.mapper.ts` | mapper | SQL row → Domain mapper + `escapeLikePattern` |
+| `daily-settlement-mappers/admin-accounting-daily-settlement-rag.mapper.ts` | mapper | PII/secret-stripping RAG projection mapper |
+| `daily-settlement-repositories/admin-accounting-daily-settlement-record.entity.ts` | entity | TypeORM entity for `admin_daily_settlements` |
+| `daily-settlement-repositories/admin-accounting-daily-settlement-read.repository.ts` | repository | Concern-split reads (`list`, `getById`, `getByIdForUpdate`, `getKpis`, `branchBelongsToLibrary`) |
+| `daily-settlement-repositories/admin-accounting-daily-settlement-write.repository.ts` | repository | Concern-split writes (`create`, `verify`, `insertAuditLog`, `insertOutboxEvent`) |
+| `daily-settlement-repositories/admin-accounting-daily-settlement.repository.ts` | repository | Thin facade preserving DI compatibility |
+| `daily-settlement-services/admin-accounting-daily-settlement.service.ts` | service | Transactional orchestration, validation, BigInt math, PG error mapping |
+| `daily-settlement-types/admin-accounting-daily-settlement.types.ts` | types | Repository input/output and SQL row interfaces |
+| `daily-settlement-migrations/1796500000001-*.ts`, `1796600000002-*.ts` | migration | Table creation + additive `discrepancy_reason` column |
+| `daily-settlement-locales/{en,hi}/*.json` | locales | Matching EN/HI Roman Hinglish error & message keys |
+| `daily-settlement-tests/{unit,fixtures,harness}/*` | tests | Unit suite, 8-state catalog, standalone harness & seed |
+| `contracts/{core-contracts.stub.ts,required-core-contracts.json}` | contracts | Ambient host stubs & `7/7` dependency manifest |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
+| Controller | Method | Path | Purpose | Status Codes | Auth Guards |
 |---|---|---|---|---|---|
-| `AdminAccountingDailySettlementCommandController.createSettlement` | POST | `/api/v1/admin/accounting/daily-settlement` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminAccountingDailySettlementCommandController.verifySettlement` | PATCH | `/api/v1/admin/accounting/daily-settlement/:id/verify` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminAccountingDailySettlementCommandController.approveSettlement` | PATCH | `/api/v1/admin/accounting/daily-settlement/:id/approve` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminAccountingDailySettlementCommandController.flagDiscrepancy` | PATCH | `/api/v1/admin/accounting/daily-settlement/:id/flag-discrepancy` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminAccountingDailySettlementQueryController.listSettlements` | GET | `/api/v1/admin/accounting/daily-settlement` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminAccountingDailySettlementQueryController.getKpis` | GET | `/api/v1/admin/accounting/daily-settlement/kpis` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminAccountingDailySettlementQueryController.getSettlementById` | GET | `/api/v1/admin/accounting/daily-settlement/:id` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+| `CommandController.createSettlement` | POST | `/` | Submit daily cash settlement | `201`, `400`, `403`, `404`, `409` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` |
+| `CommandController.verifySettlement` | PATCH | `/:id/verify` | Verify/approve/flag settlement | `200`, `400`, `401`, `403`, `404`, `409` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` |
+| `CommandController.approveSettlement` | PATCH | `/:id/approve` | Force `APPROVED` transition | `200`, `400`, `401`, `403`, `404`, `409` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` |
+| `CommandController.flagDiscrepancy` | PATCH | `/:id/flag-discrepancy` | Force `DISCREPANCY_FLAGGED` transition | `200`, `400`, `401`, `403`, `404`, `409` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` |
+| `QueryController.listSettlements` | GET | `/` | Paginated filtered list (`?format=rag`) | `200`, `400`, `403` | `JwtAuthGuard`, `RolesGuard` |
+| `QueryController.getKpis` | GET | `/kpis` | Tenant-timezone KPI summary (`?format=rag`) | `200`, `400`, `403` | `JwtAuthGuard`, `RolesGuard` |
+| `QueryController.getSettlementById` | GET | `/:id` | Single detail view (`?format=rag`) | `200`, `400`, `403`, `404` | `JwtAuthGuard`, `RolesGuard` |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/admin/accounting/daily-settlement` | body: AdminAccountingDailySettlementCreateDto(); AdminAccountingDailySettlementListQueryDto() | — |
-| `PATCH /api/v1/admin/accounting/daily-settlement/:id/verify` | body: AdminAccountingDailySettlementCreateDto(); AdminAccountingDailySettlementListQueryDto() | — |
-| `PATCH /api/v1/admin/accounting/daily-settlement/:id/approve` | body: AdminAccountingDailySettlementCreateDto(); AdminAccountingDailySettlementListQueryDto() | — |
-| `PATCH /api/v1/admin/accounting/daily-settlement/:id/flag-discrepancy` | body: AdminAccountingDailySettlementCreateDto(); AdminAccountingDailySettlementListQueryDto() | — |
-| `GET /api/v1/admin/accounting/daily-settlement` | query: AdminAccountingDailySettlementCreateDto(); AdminAccountingDailySettlementListQueryDto() | — |
-| `GET /api/v1/admin/accounting/daily-settlement/kpis` | query: AdminAccountingDailySettlementCreateDto(); AdminAccountingDailySettlementListQueryDto() | — |
-| `GET /api/v1/admin/accounting/daily-settlement/:id` | path/none | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-accounting-daily-settlement-rag.mapper.ts`, `admin-accounting-daily-settlement.mapper.ts`; no standalone response DTO interface was detected.
+See `accounting-daily-settlement-backend-contract.md` for full request DTOs, KPI response fields, headers, and outbox event schemas.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/accounting/daily-settlement`, `GET /api/v1/admin/accounting/daily-settlement/kpis` (accept @Query parameters validated in the service).
+Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/accounts_daily_settlement`:
+- **Table/Detail fields**: `id`, `settlementDate` (FE normalizes to `date`), `branchId`, `branchName`, `shiftName`, `managerId`, `managerName`, `openingCashMinor`, `cashCollectedMinor`, `upiCollectedMinor`, `expensesPaidMinor`, `expectedClosingCashMinor`, `actualHandoverCashMinor`, `differenceMinor`, `currency`, `bankDepositSlipUrl`, `bankReferenceNumber`, `managerNotes`, `adminNotes`, `status`, `discrepancyReason`, `resolutionAction`, `approvedBy`, `approvedAt`, `createdAt`.
+- **KPI fields**: `expectedCashMinor`, `clearedCashMinor`, `pendingHandoverMinor`, `discrepancyShortageMinor`, `totalPendingCount`, `totalFlaggedCount` (plus legacy `totalSettlements`, `pendingApprovalCount`, `approvedCount`, `discrepancyCount`, `totalCashCollectedMinor`, `totalUpiCollectedMinor`, `totalDifferenceMinor`, `currency`).
+- **Filters**: `branchId`, `status`, `startDate`, `endDate`, `search`, `page`, `limit`.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/admin/accounting/daily-settlement**
-1. AdminAccountingDailySettlementCommandController.createSettlement runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingDailySettlementService.createSettlement().
-3. AdminAccountingDailySettlementRepository reads/writes `admin_daily_settlements`.
-
-**PATCH /api/v1/admin/accounting/daily-settlement/:id/verify**
-1. AdminAccountingDailySettlementCommandController.verifySettlement runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingDailySettlementService.verifySettlement().
-3. AdminAccountingDailySettlementRepository reads/writes `admin_daily_settlements`.
-
-**PATCH /api/v1/admin/accounting/daily-settlement/:id/approve**
-1. AdminAccountingDailySettlementCommandController.approveSettlement runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingDailySettlementService.verifySettlement().
-3. AdminAccountingDailySettlementRepository reads/writes `admin_daily_settlements`.
-
-**PATCH /api/v1/admin/accounting/daily-settlement/:id/flag-discrepancy**
-1. AdminAccountingDailySettlementCommandController.flagDiscrepancy runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingDailySettlementService.verifySettlement().
-3. AdminAccountingDailySettlementRepository reads/writes `admin_daily_settlements`.
-
-**GET /api/v1/admin/accounting/daily-settlement**
-1. AdminAccountingDailySettlementQueryController.listSettlements runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingDailySettlementService.listSettlements().
-3. AdminAccountingDailySettlementRepository reads/writes `admin_daily_settlements`.
-
-**GET /api/v1/admin/accounting/daily-settlement/kpis**
-1. AdminAccountingDailySettlementQueryController.getKpis runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingDailySettlementService.getKpis().
-3. AdminAccountingDailySettlementRepository reads/writes `admin_daily_settlements`.
-
-**GET /api/v1/admin/accounting/daily-settlement/:id**
-1. AdminAccountingDailySettlementQueryController.getSettlementById runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminAccountingDailySettlementService.getSettlementById().
-3. AdminAccountingDailySettlementRepository reads/writes `admin_daily_settlements`.
+- **Create**: `JwtAuthGuard` → `RolesGuard` → `IdempotencyInterceptor` → `resolveAuthorizedBranchId` → DTO validation (`validationErrors`) → TX: `branchBelongsToLibrary` → `createSettlement` (BigInt math + qualified `RETURNING` subquery) → `insertAuditLog` → `insertOutboxEvent` (`CREATED`) → commit.
+- **Verify/Approve/Flag**: Guards + `IdempotencyInterceptor` → require JWT `actorId` → DTO validation → TX: `getByIdForUpdate` (`FOR UPDATE OF s`) → block already `APPROVED` (`409`) → `verifySettlement` → `insertAuditLog` → `insertOutboxEvent` (`APPROVED` / `DISCREPANCY_FLAGGED`) → commit.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- Guards: `JwtAuthGuard`, `RolesGuard`; `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`.
+- Tenant key: `libraryId` strictly from verified JWT `TenantContext`; `branchId` enforced via `resolveAuthorizedBranchId` + `branchBelongsToLibrary` on insert.
+- Optional `x-library-id` header is validated strictly as a match against JWT `libraryId`, never used as authority.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `AdminAccountingDailySettlementRecordEntity` → `admin_daily_settlements`.
-- **Tables referenced by repository SQL**: `admin_daily_settlements`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 2/2 repositories reference `deleted_at` (Rule 29).
+- **Owned Table**: `public.admin_daily_settlements` (`TENANT_DB`, soft-delete `deleted_at`).
+- **Read-Only Same-DB Joins**: `public.branches` (`id`, `library_id`, `name`, `deleted_at`), `public.libraries` (`id`, `timezone`, `deleted_at`).
+- **Shared Platform Writes**: `public.audit_logs` (immutable), `public.outbox_events` (transactional outbox).
+- **Live PG Schema Note**: Live columns `status` and `resolution_action` use PostgreSQL enums (`admin_daily_settlements_status_enum`, `admin_daily_settlements_resolution_action_enum`); PK constraint in live DB is `PK_8c3d678b9bb275060a9df22ec40` (historical, untouched per Rule 24).
+- **Migrations**: `1796500000001-AdminAccountingDailySettlement-CreateTable.ts`, `1796600000002-AdminAccountingDailySettlement-AddDiscrepancyReason.ts` (both registered and applied in `public.migrations`).
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminAccountingDailySettlementRepositoryBase` | `admin_daily_settlements` | `listByLibraryId`, `getById`, `getKpis` | no | no |
-| `AdminAccountingDailySettlementRepository` | `admin_daily_settlements` | `createSettlement`, `verifySettlement` | no | no |
+- Concern-split: `ReadRepository` (`branchBelongsToLibrary`, `listByLibraryId`, `getById`, `getByIdForUpdate`, `getKpis`) & `WriteRepository` (`createSettlement`, `verifySettlement`, `insertAuditLog`, `insertOutboxEvent`), wrapped by thin DI facade.
+- `ORDER BY s.settlement_date DESC, s.created_at DESC, s.id DESC`; `ILIKE ... ESCAPE '\\'`.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- No Redis cache used in this sub-module (`Rule 106` `NOT_APPLICABLE` until caching is introduced).
 
 ## 11. Event Emitter & Consumer Registry
-- Emits no domain events (no `*EVENTS` constant with entries).
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- **Emitted (via `public.outbox_events` v1)**: `ACCOUNTING.DAILY_SETTLEMENT.CREATED`, `ACCOUNTING.DAILY_SETTLEMENT.APPROVED`, `ACCOUNTING.DAILY_SETTLEMENT.DISCREPANCY_FLAGGED`.
+- **Consumed**: None.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- No BullMQ queue or scheduled job owned by this sub-module (`NOT_APPLICABLE`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/admin/accounting/daily-settlement [no idem header read]`, `PATCH /api/v1/admin/accounting/daily-settlement/:id/verify [no idem header read]`, `PATCH /api/v1/admin/accounting/daily-settlement/:id/approve [no idem header read]`, `PATCH /api/v1/admin/accounting/daily-settlement/:id/flag-discrepancy [no idem header read]`.
+- Pessimistic row lock: `FOR UPDATE OF s` in `getByIdForUpdate` during verify/approve/flag.
+- State guard: `WHERE status <> 'APPROVED' AND deleted_at IS NULL` prevents double-approval (`409`).
+- All 4 mutation routes bind class-level `IdempotencyInterceptor` (`Idempotency-Key` UUIDv4).
 
 ## 14. Error & Exception Registry
-| Exception | Error code |
-|---|---|
-| `AdminAccountingSettlementValidationException` | `ADMIN.ACCOUNTING_SETTLEMENT.NOT_FOUND` |
-| `AdminAccountingSettlementValidationException` | `ADMIN.ACCOUNTING_SETTLEMENT.CONFLICT` |
-| `AdminAccountingSettlementValidationException` | `ADMIN.ACCOUNTING_SETTLEMENT.DATABASE_UNAVAILABLE` |
-| `AdminAccountingSettlementValidationException` | `ADMIN.ACCOUNTING_SETTLEMENT.TRANSACTION_FAILED` |
+| Exception | `errorCode` | HTTP Status | `messageKey` |
+|---|---|---|---|
+| `AdminAccountingSettlementValidationException` | `VALIDATION.DTO.FAILED` | `400` | `errors.admin_accounting_settlement.validationFailed` |
+| `AdminAccountingSettlementInvalidDateRangeException` | `ADMIN.ACCOUNTING_SETTLEMENT.INVALID_DATE_RANGE` | `400` | `errors.admin_accounting_settlement.invalidDateRange` |
+| `AdminAccountingSettlementActorRequiredException` | `ADMIN.ACCOUNTING_SETTLEMENT.ACTOR_REQUIRED` | `401` | `errors.admin_accounting_settlement.actorRequired` |
+| `AdminAccountingSettlementBranchNotFoundException` | `ADMIN.ACCOUNTING_SETTLEMENT.BRANCH_NOT_FOUND` | `404` | `errors.admin_accounting_settlement.branchNotFound` |
+| `AdminAccountingSettlementNotFoundException` | `ADMIN.ACCOUNTING_SETTLEMENT.NOT_FOUND` | `404` | `errors.admin_accounting_settlement.notFound` |
+| `AdminAccountingSettlementConflictException` | `ADMIN.ACCOUNTING_SETTLEMENT.CONFLICT` | `409` | `errors.admin_accounting_settlement.conflict` |
+| `AdminAccountingSettlementDatabaseUnavailableException` | `ADMIN.ACCOUNTING_SETTLEMENT.DATABASE_UNAVAILABLE` | `503` | `errors.admin_accounting_settlement.databaseUnavailable` |
+| `AdminAccountingSettlementTransactionFailedException` | `ADMIN.ACCOUNTING_SETTLEMENT.TRANSACTION_FAILED` | `500` | `errors.admin_accounting_settlement.transactionFailed` |
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- Zero client-spoofed `approvedBy` / `libraryId`.
+- Safe `http`/`https` URL validation on `bankDepositSlipUrl`.
+- Immutable `public.audit_logs` written inside TX with zero secrets/PII payloads.
+- RAG mapper strips `email`, `phone`, `mobile`, `password`, `passwordHash`, `token`, `accessToken`, `refreshToken`, `secret`, `otp`, `aadhaar`, `pan`, `bankAccountNumber`, `ifscCode`.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/backend-admin/admin-core/admin-utils/normalize-pg-rows`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- Zero sibling imports. Core contracts declared in `contracts/required-core-contracts.json` (`7/7` budget).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- Every `.ts` file carries `// RESPONSIBILITY:` + `// FLOW:`. All files strictly within Rule 75 ceilings (no exceptions needed).
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/accounting/daily-settlement; PATCH /api/v1/admin/accounting/daily-settlement/:id/verify; PATCH /api/v1/admin/accounting/daily-settlement/:id/approve; PATCH /api/v1/admin/accounting/daily-settlement/:id/flag-discrepancy (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+- **ADR-001**: KPI response keeps all legacy fields while adding `expectedCashMinor`, `clearedCashMinor`, `pendingHandoverMinor`, `discrepancyShortageMinor`, `totalPendingCount`, `totalFlaggedCount` using `libraries.timezone` (fallback `Asia/Kolkata`) for "today" boundaries.
+- **Host follow-ups**: Register 3 `ACCOUNTING.DAILY_SETTLEMENT.*` events in `src/core/event-registry.constants.ts`; durable PG-backed `AdminCoreIdempotencyInterceptor` (`admin-core` currently uses in-memory `Map`); global `ValidationExceptionFilter` / `CoreApiExceptionFilter` `validationErrors` forwarding; BullMQ/Redis relay worker; CI scanners (SAST/SCA/gitleaks/eslint).
+- **Schema note**: Live PG uses enum types for `status`/`resolution_action`, while initial migration `1796500000001` declares `varchar(32)`; applied migration left untouched per Rule 24.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: accounting-expenses, accounting-financial-reports, accounting-seat-gap-report) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 18 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 2/2 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/accounting/daily-settlement; PATCH /api/v1/admin/accounting/daily-settlement/:id/verify; PATCH /api/v1/admin/accounting/daily-settlement/:id/approve; PATCH /api/v1/admin/accounting/daily-settlement/:id/flag-discrepancy (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 5/3. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/5 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/5 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-accounting-daily-settlement-8states.fixture.ts`, `admin-accounting-daily-settlement-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `accounting-daily-settlement.seed.ts`, `admin-accounting-daily-settlement.harness.ts`. |
-| 19 | Documentation trio present | COMPLIANT | accounting-daily-settlement-backend-feature.md, accounting-daily-settlement-backend-forbidden.md, accounting-daily-settlement-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_daily_settlements`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+- Rules 0A.2, 0G, 0H, 0I (`18` non-test non-mig `.ts` files), 3, 4, 5, 6, 7 (concern-split), 8A.1 (outbox), 9 (`HttpStatus.*`), 10 (`@/`), 11, 12/116, 17, 19, 24, 28, 29, 30, 37, 41 (`FOR UPDATE`), 48, 50, 62, 64, 69, 71, 73/109, 75, 76/79, 80, 82A, 83, 84, 88, 89, 92, 94, 98, 103, 107, 117 verified in source and unit tests.
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `accounting-daily-settlement.seed.ts`, `admin-accounting-daily-settlement.harness.ts` in `daily-settlement-tests/harness/`.
-2. **Fixtures**: `admin-accounting-daily-settlement-8states.fixture.ts`, `admin-accounting-daily-settlement-mock-scenarios.ts` in `daily-settlement-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Harness: `daily-settlement-tests/harness/admin-accounting-daily-settlement.harness.ts` & `accounting-daily-settlement.seed.ts`.
+- 8-State Mock Catalog: `daily-settlement-tests/fixtures/admin-accounting-daily-settlement-mock-scenarios.ts`.
+- Unit test suite: `daily-settlement-tests/unit/admin-accounting-daily-settlement.spec.ts`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
 1. Copy `accounting-daily-settlement/` into `src/backend-admin/admin-modules/admin-accounting/`.
-2. Import `AccountingDailySettlementModule` in `admin-accounting.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+2. Wire `AccountingDailySettlementModule` in `admin-accounting.module.ts` (already wired).
+3. Register migrations `1796500000001` & `1796600000002` in migration runner (already registered & applied).
+4. Register 3 `ACCOUNTING.DAILY_SETTLEMENT.*` events in host `src/core/event-registry.constants.ts`.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| `1.0.0` | `2026-12-10` | AI Architect | Initial static scan documentation |
+| `1.1.0` | `2026-12-20` | AI Architect | Full audit & repair: fixed cross-tenant `RETURNING` subquery, added Rule 82A KPIs, concern-split repos & DTOs under Rule 75, added `FOR UPDATE` + `audit_logs` + `outbox_events` + `branchBelongsToLibrary` + `IdempotencyInterceptor` on `/verify` + EN/HI Roman Hinglish locales + strict URL/date validation + expanded tests |

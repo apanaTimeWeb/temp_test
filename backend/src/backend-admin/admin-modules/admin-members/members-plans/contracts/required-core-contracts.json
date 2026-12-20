@@ -3,15 +3,32 @@
   "role": "admin",
   "domain": "admin-members",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "AdminJwtAuthGuard",
+    "AdminRolesGuard",
+    "AdminIdempotencyInterceptor",
+    "normalize-pg-rows",
+    "pagination.utils",
+    "api-response.types",
+    "base-tenant.entity"
+  ],
   "emittedEvents": [
     "ADMIN.MEMBERS_PLANS.CREATED",
     "ADMIN.MEMBERS_PLANS.UPDATED",
-    "ADMIN.MEMBERS_PLANS.DELETED"
+    "ADMIN.MEMBERS_PLANS.DELETED",
+    "ADMIN.MEMBERS_PLANS.PRICING_RULES_UPDATED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true,
+  "contracts": [
+    { "name": "AdminJwtAuthGuard", "source": "@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js" },
+    { "name": "AdminRolesGuard", "source": "@/backend-admin/admin-core/admin-guards/admin-roles.guard.js" },
+    { "name": "AdminIdempotencyInterceptor", "source": "@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js" },
+    { "name": "normalize-pg-rows", "source": "@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js" },
+    { "name": "pagination.utils", "source": "@/core/utils/pagination.utils.js" },
+    { "name": "api-response.types", "source": "@/core/types/api-response.types.js" },
+    { "name": "base-tenant.entity", "source": "@/core/entities/base-tenant.entity.js" }
+  ]
 }

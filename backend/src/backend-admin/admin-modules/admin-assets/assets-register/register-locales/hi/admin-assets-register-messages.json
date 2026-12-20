@@ -1,1 +1,9 @@
-{}
+{
+  "ADMIN.ASSETS.LISTED": "Assets list successfully fetch ho gayi.",
+  "ADMIN.ASSETS.KPIS_RETRIEVED": "Asset KPI summary successfully fetch ho gaya.",
+  "ADMIN.ASSETS.RETRIEVED": "Asset details successfully fetch ho gayi.",
+  "ADMIN.ASSETS.CREATED": "Naya asset successfully register ho gaya.",
+  "ADMIN.ASSETS.UPDATED": "Asset details successfully update ho gayi.",
+  "ADMIN.ASSETS.AMC_UPDATED": "Asset AMC contract successfully update ho gaya.",
+  "ADMIN.ASSETS.DELETED": "Asset register se successfully remove ho gaya."
+}

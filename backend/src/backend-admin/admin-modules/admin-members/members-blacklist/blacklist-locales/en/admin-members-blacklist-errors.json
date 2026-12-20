@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_members_blacklist": {
+      "validationFailed": "Invalid blacklist request data provided.",
+      "unauthorized": "Authentication is required to manage blacklist entries.",
+      "notFound": "Blacklist entry, branch, or member record was not found.",
+      "conflict": "Blacklist entry has already been revoked or conflicts with an existing record.",
+      "databaseUnavailable": "Database service is currently unavailable.",
+      "transactionFailed": "Blacklist operation could not be completed."
+    }
+  }
+}

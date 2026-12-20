@@ -4,9 +4,10 @@ import { createHmac } from 'node:crypto';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { UnauthorizedException, type ExecutionContext } from '@nestjs/common';
+import { ForbiddenException, UnauthorizedException, type ExecutionContext } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 
 const SECRET = 'test-superadmin-jwt-secret-key';
@@ -66,4 +67,30 @@ test('SuperadminJwtAuthGuard rejects non-HS256 alg and missing or expired exp', 
     () => guard.canActivate(mockContext(`Bearer ${expiredToken}`).ctx),
     (err: unknown) => err instanceof UnauthorizedException,
   );
+});
+
+test('SuperadminJwtAuthGuard fails closed in production when authContext is absent', async () => {
+  const prevEnv = process.env.NODE_ENV;
+  try {
+    process.env.NODE_ENV = 'production';
+    const guard = new SuperadminJwtAuthGuard({ get: () => SECRET } as unknown as ConfigService);
+    const token = signJwt(
+      { alg: 'HS256', typ: 'JWT' },
+      { sub: 'sa-1', role: 'SUPERADMIN', permissions: ['superadmin.audit.view'], exp: Math.floor(Date.now() / 1000) + 3600 },
+    );
+    await assert.rejects(
+      () => guard.canActivate(mockContext(`Bearer ${token}`).ctx),
+      (err: unknown) => err instanceof UnauthorizedException,
+    );
+  } finally {
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
+  }
+});
+
+test('assertSuperadminActor matches allowed roles case-insensitively and enforces permissions', () => {
+  assert.doesNotThrow(() => assertSuperadminActor({ actorId: 'sa-1', roleId: 'superadmin', permissions: ['p.read'] }, 'p.read'));
+  assert.doesNotThrow(() => assertSuperadminActor({ actorId: 'sa-1', roleId: 'platform_superadmin' }));
+  assert.throws(() => assertSuperadminActor({ actorId: 'sa-1', roleId: 'ADMIN' }), (err: unknown) => err instanceof ForbiddenException);
+  assert.throws(() => assertSuperadminActor({ actorId: 'sa-1', roleId: 'SUPERADMIN', permissions: [] }, 'p.write'), (err: unknown) => err instanceof ForbiddenException);
 });

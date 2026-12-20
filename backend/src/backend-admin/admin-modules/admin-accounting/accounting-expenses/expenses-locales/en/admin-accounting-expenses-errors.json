@@ -1,1 +1,11 @@
-{}
+{
+  "errors.admin_accounting_expenses.validationFailed": "Expense request validation failed.",
+  "errors.admin_accounting_expenses.branchNotFound": "Authorized branch was not found for this library.",
+  "errors.admin_accounting_expenses.categoryNotFound": "Expense category was not found for this library.",
+  "errors.admin_accounting_expenses.actorRequired": "Verified actor identity is required for expense approval.",
+  "errors.admin_accounting_expenses.invalidDateRange": "startDate must be on or before endDate.",
+  "errors.admin_accounting_expenses.notFound": "Expense record not found.",
+  "errors.admin_accounting_expenses.conflict": "Expense request has already been processed.",
+  "errors.admin_accounting_expenses.databaseUnavailable": "Database service is temporarily unavailable.",
+  "errors.admin_accounting_expenses.transactionFailed": "Unable to complete expense operation. Please try again."
+}

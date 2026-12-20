@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-auto-suspend (Rule 117).
-// FLOW: AdminFinanceAutoSuspendCommandController | AdminFinanceAutoSuspendQueryController -> admin-finance-auto-suspend-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with PII redaction for admin-finance-auto-suspend (Rule 117).
+// FLOW: AdminFinanceAutoSuspendQueryController -> admin-finance-auto-suspend-rag.mapper.ts -> RAG output
 
 export interface AdminFinanceAutoSuspendRagDocument {
   readonly id: string;
@@ -10,7 +10,24 @@ export interface AdminFinanceAutoSuspendRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'contact',
+  'memberCode',
+  'member_code',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'apiKey',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
+  'bankAccount',
+  'upiId',
+  'cardNumber',
 ]);
 
 export function mapAdminFinanceAutoSuspendToRag(item: unknown, index = 0): AdminFinanceAutoSuspendRagDocument {
@@ -19,9 +36,10 @@ export function mapAdminFinanceAutoSuspendToRag(item: unknown, index = 0): Admin
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-finance-auto-suspend-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-finance-auto-suspend-${String(index)}`;
   const title =
     (typeof rec.name === 'string' && rec.name) ||
+    (typeof rec.branchName === 'string' && rec.branchName) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;
@@ -29,7 +47,7 @@ export function mapAdminFinanceAutoSuspendToRag(item: unknown, index = 0): Admin
     id,
     source: 'admin-finance-auto-suspend',
     title,
-    summary: 'admin-finance-auto-suspend record ' + title,
+    summary: `admin-finance-auto-suspend record ${title}`,
     metadata,
   };
 }

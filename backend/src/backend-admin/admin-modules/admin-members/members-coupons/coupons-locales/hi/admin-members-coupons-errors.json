@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_members_coupons": {
+      "validationFailed": "Coupon request ka data sahi nahi hai.",
+      "unauthorized": "Coupon manage karne ke liye login zaroori hai.",
+      "notFound": "Coupon record nahi mila.",
+      "conflict": "Yeh coupon code is library mein pehle se maujood hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Coupon operation poora nahi ho saka."
+    }
+  }
+}

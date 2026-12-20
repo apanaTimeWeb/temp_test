@@ -1,1 +1,9 @@
-{}
+{
+  "ADMIN.ASSETS.LISTED": "Assets retrieved successfully.",
+  "ADMIN.ASSETS.KPIS_RETRIEVED": "Asset KPI summary retrieved successfully.",
+  "ADMIN.ASSETS.RETRIEVED": "Asset details retrieved successfully.",
+  "ADMIN.ASSETS.CREATED": "Asset registered successfully.",
+  "ADMIN.ASSETS.UPDATED": "Asset updated successfully.",
+  "ADMIN.ASSETS.AMC_UPDATED": "Asset AMC contract updated successfully.",
+  "ADMIN.ASSETS.DELETED": "Asset deleted successfully."
+}

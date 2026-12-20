@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.WA_TPL.UNAUTHORIZED": "Authentication is required to modify WhatsApp templates.",
+  "ADMIN.WA_TPL.VALIDATION_FAILED": "Please check the WhatsApp template details and try again.",
+  "ADMIN.WA_TPL.NOT_FOUND": "WhatsApp template was not found.",
+  "ADMIN.WA_TPL.CONFLICT": "A WhatsApp template with this template key already exists.",
+  "ADMIN.WA_TPL.DATABASE_UNAVAILABLE": "WhatsApp templates service is temporarily unavailable.",
+  "ADMIN.WA_TPL.TRANSACTION_FAILED": "Could not complete the WhatsApp template request. Please try again."
+}

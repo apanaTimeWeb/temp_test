@@ -1,1 +1,7 @@
-{}
+{
+  "messages.admin_accounting_settlement.listed": "Daily settlements listed successfully.",
+  "messages.admin_accounting_settlement.created": "Daily settlement submitted successfully.",
+  "messages.admin_accounting_settlement.retrieved": "Daily settlement retrieved successfully.",
+  "messages.admin_accounting_settlement.verified": "Daily settlement verification saved successfully.",
+  "messages.admin_accounting_settlement.kpis": "Daily settlement KPI summary retrieved successfully."
+}

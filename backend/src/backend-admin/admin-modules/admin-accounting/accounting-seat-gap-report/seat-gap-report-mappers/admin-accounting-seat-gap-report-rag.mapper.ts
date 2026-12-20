@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-seat-gap-report (Rule 117).
-// FLOW: AdminAccountingSeatGapReportQueryController -> admin-accounting-seat-gap-report-rag.mapper.ts -> mapped output
+// FLOW: AdminAccountingSeatGapReportQueryController -> admin-accounting-seat-gap-report-rag.mapper.ts -> sanitized output
 
 export interface AdminAccountingSeatGapReportRagDocument {
   readonly id: string;
@@ -10,9 +10,11 @@ export interface AdminAccountingSeatGapReportRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'accessToken',
+  'refreshToken', 'secret', 'otp', 'aadhaar', 'pan', 'bankAccountNumber', 'ifscCode',
 ]);
 
+/** Projects a seat-gap report summary into a sanitized RAG document excluding PII and secrets. */
 export function mapAdminAccountingSeatGapReportToRag(item: unknown, index = 0): AdminAccountingSeatGapReportRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
@@ -23,17 +25,12 @@ export function mapAdminAccountingSeatGapReportToRag(item: unknown, index = 0): 
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.totalGapSeats === 'number' && `Seat Gap Report (${rec.totalGapSeats} seats)`) ||
     id;
-  return {
-    id,
-    source: 'admin-accounting-seat-gap-report',
-    title,
-    summary: 'admin-accounting-seat-gap-report record ' + title,
-    metadata,
-  };
+  return { id, source: 'admin-accounting-seat-gap-report', title, summary: 'admin-accounting-seat-gap-report record ' + title, metadata };
 }
 
+/** Projects a list, single item, or envelope payload into RAG format while stripping sensitive fields. */
 export function mapAdminAccountingSeatGapReportListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapAdminAccountingSeatGapReportToRag(item, idx));

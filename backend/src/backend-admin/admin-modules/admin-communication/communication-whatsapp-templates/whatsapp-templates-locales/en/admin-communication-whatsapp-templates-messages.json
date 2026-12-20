@@ -1,1 +1,6 @@
-{}
+{
+  "ADMIN.WA_TEMPLATES_LISTED": "WhatsApp templates fetched successfully.",
+  "ADMIN.WA_TEMPLATE_CREATED": "WhatsApp template created successfully.",
+  "ADMIN.WA_TEMPLATE_UPDATED": "WhatsApp template updated successfully.",
+  "ADMIN.WA_TEMPLATE_DELETED": "WhatsApp template deleted successfully."
+}

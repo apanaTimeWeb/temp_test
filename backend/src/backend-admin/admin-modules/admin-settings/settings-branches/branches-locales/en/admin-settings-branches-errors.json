@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_settings_branches": {
+      "validationFailed": "Branch settings request data invalid hai.",
+      "unauthorized": "Authenticated actor ID zaroori hai.",
+      "notFound": "Branch record nahi mila.",
+      "conflict": "Branch settings mein conflict hai.",
+      "databaseUnavailable": "Database abhi unavailable hai.",
+      "transactionFailed": "Branch settings transaction complete nahi ho saka."
+    }
+  }
+}

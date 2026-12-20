@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query controller for admin support tickets (Rule 48, Rule 116).
+// RESPONSIBILITY: Query controller for admin support tickets and announcements (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsSupportQueryController -> AdminSettingsSupportService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -34,9 +34,11 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'List support tickets for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiQuery({ name: 'branchId', required: false })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Support tickets listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
   async listTickets(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -45,7 +47,7 @@ export class AdminSettingsSupportQueryController {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
     const res = await this.service.listTickets(libraryId, authorizedBranchId, query);
     if (query?.format === 'rag') {
-      return mapAdminSettingsSupportListToRag(res.data);
+      return mapAdminSettingsSupportListToRag(res);
     }
     return res;
   }
@@ -54,7 +56,8 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'List active platform operational announcements' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Platform announcements listed successfully' })
   listAnnouncements(
     @AdminTenantId() libraryId?: string,
   ): Promise<ApiSuccess<AdminSettingsSupportAnnouncementDomain[]>> {
@@ -65,9 +68,11 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'Get support ticket detail by ID' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Support ticket retrieved successfully' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Support ticket not found' })
   async getTicket(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -76,7 +81,7 @@ export class AdminSettingsSupportQueryController {
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain> | unknown> {
     const res = await this.service.getTicket(libraryId, id, tenantContext?.branchId);
     if (query?.format === 'rag') {
-      return mapAdminSettingsSupportListToRag([res.data]);
+      return mapAdminSettingsSupportListToRag(res);
     }
     return res;
   }

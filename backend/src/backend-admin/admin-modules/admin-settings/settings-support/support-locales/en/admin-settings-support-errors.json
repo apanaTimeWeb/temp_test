@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_settings_support": {
+      "validationFailed": "Invalid support ticket request payload.",
+      "unauthorized": "Authenticated actor ID is required.",
+      "notFound": "Support ticket or branch not found.",
+      "idempotencyConflict": "Support ticket conflict occurred.",
+      "databaseUnavailable": "Database is currently unavailable.",
+      "transactionFailed": "Support ticket operation could not be completed."
+    }
+  }
+}

@@ -1,17 +1,17 @@
-// RESPONSIBILITY: Query controller for seat gap & revenue loss reports (Rule 48).
-// FLOW: HTTP request -> AdminAccountingSeatGapReportQueryController -> AdminAccountingSeatGapReportService -> response envelope
+// RESPONSIBILITY: Query controller for seat gap & revenue loss reports with RAG projection (Rule 48, Rule 117).
+// FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> AdminAccountingSeatGapReportQueryController -> Service
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
-import { mapAdminAccountingSeatGapReportListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-mappers/admin-accounting-seat-gap-report-rag.mapper.js';
 import { ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
 import { AdminAccountingSeatGapReportQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-dto/admin-accounting-seat-gap-report.dto.js';
+import { mapAdminAccountingSeatGapReportListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-mappers/admin-accounting-seat-gap-report-rag.mapper.js';
 import { AdminAccountingSeatGapReportService } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-services/admin-accounting-seat-gap-report.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -28,13 +28,17 @@ export class AdminAccountingSeatGapReportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER)
   @ApiOperation({ summary: 'Get vacant/maintenance seat gap days and estimated revenue loss' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat gap revenue loss report generated.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID, status, or date range.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable.' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'shift', required: false })
   @ApiQuery({ name: 'status', required: false, enum: ['all', 'vacant', 'maintenance'] })
   @ApiQuery({ name: 'search', required: false })
-  @ApiQuery({ name: 'startDate', required: false })
-  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'startDate', required: false, description: 'YYYY-MM-DD' })
+  @ApiQuery({ name: 'endDate', required: false, description: 'YYYY-MM-DD' })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getSeatGapReport(
     @AdminTenantScope() tenantContext?: AdminTenantContext,

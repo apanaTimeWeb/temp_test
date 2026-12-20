@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN": {
+    "SEATS_LISTED": "Seats list successfully mil gayi.",
+    "SEAT_CREATED": "Seat successfully ban gayi.",
+    "SEAT_UPDATED": "Seat successfully update ho gayi.",
+    "SEAT_DELETED": "Seat successfully delete ho gayi."
+  }
+}

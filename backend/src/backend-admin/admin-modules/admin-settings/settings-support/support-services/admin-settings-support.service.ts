@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating admin support ticket listing, detail & creation.
-// FLOW: AdminSettingsSupportCommandController | AdminSettingsSupportQueryController -> AdminSettingsSupportService -> DataSource | AdminSettingsSupportReadRepository | AdminSettingsSupportWriteRepository
+// RESPONSIBILITY: Service orchestrating admin support ticket listing, detail, creation, announcements, audit, and outbox.
+// FLOW: controllers -> AdminSettingsSupportService -> repositories -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
@@ -9,16 +9,24 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { ADMIN_SETTINGS_SUPPORT_EVENTS } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support-events.constants.js';
+import {
+  ADMIN_SETTINGS_SUPPORT_MESSAGES,
+  ADMIN_SETTINGS_SUPPORT_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
 import {
   AdminSettingsSupportCreateTicketDto,
   AdminSettingsSupportListQueryDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   AdminSettingsSupportDatabaseUnavailableException,
+  AdminSettingsSupportIdempotencyConflictException,
   AdminSettingsSupportNotFoundException,
   AdminSettingsSupportTransactionFailedException,
+  AdminSettingsSupportUnauthorizedException,
   AdminSettingsSupportValidationException,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
+import { extractSupportPgErrorCode } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
 import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
 import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
@@ -29,25 +37,19 @@ import type {
   AdminSettingsSupportAnnouncementDomain,
   AdminSettingsSupportTicketDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+import type { AdminSettingsSupportActor } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-types/admin-settings-support.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-settings-support.service implementation.
- */
 @Injectable()
 export class AdminSettingsSupportService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSettingsSupportReadRepository,
     private readonly writeRepository: AdminSettingsSupportWriteRepository,
   ) {}
 
   private assertUuid(value: string | undefined, field: string): string {
     const trimmed = value?.trim();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
+    if (!trimmed || !ADMIN_SETTINGS_SUPPORT_UUID_RE.test(trimmed)) {
       throw new AdminSettingsSupportValidationException(`Valid ${field} UUID is required`, {
         [field]: [`Valid ${field} UUID is required`],
       });
@@ -55,17 +57,28 @@ export class AdminSettingsSupportService {
     return trimmed.toLowerCase();
   }
 
+  private assertActor(actor?: AdminSettingsSupportActor): { actorId: string; actorRole: string } {
+    const actorId = actor?.actorId?.trim();
+    if (!actorId || !ADMIN_SETTINGS_SUPPORT_UUID_RE.test(actorId)) throw new AdminSettingsSupportUnauthorizedException();
+    return { actorId: actorId.toLowerCase(), actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+  }
+
   private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new AdminSettingsSupportDatabaseUnavailableException();
-    }
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsSupportDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listTickets operation with bounded pagination.
-   * @returns Promise resolving to the paginated support tickets.
-   */
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractSupportPgErrorCode(err);
+    if (code === '23505') throw new AdminSettingsSupportIdempotencyConflictException('Support ticket conflict');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
+      throw new AdminSettingsSupportValidationException('Invalid database input or constraint violation');
+    }
+    throw new AdminSettingsSupportTransactionFailedException();
+  }
+
+  /** Lists support tickets for a tenant with bounded pagination. */
   async listTickets(
     libraryId?: string,
     branchId?: string,
@@ -73,7 +86,6 @@ export class AdminSettingsSupportService {
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-
     let page = 1;
     let limit = 100;
     let offset = 0;
@@ -85,118 +97,86 @@ export class AdminSettingsSupportService {
     } catch {
       throw new AdminSettingsSupportValidationException('Invalid pagination parameters');
     }
-
-    const ds = this.assertDb();
     try {
-      const { items, total } = await this.readRepository.listByLibraryId(ds.manager, validLibraryId, validBranchId, limit, offset);
+      const { items, total } = await this.readRepository.listByLibraryId(this.assertDb().manager, validLibraryId, validBranchId, limit, offset);
       return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SUPPORT_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.LISTED, data: items,
+        meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSupportTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes getTicket operation.
-   * @returns Promise resolving to the operation result.
-   */
+  /** Fetches a single support ticket scoped to the tenant and optional branch. */
   async getTicket(libraryId: string | undefined, ticketId: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validTicketId = this.assertUuid(ticketId, 'ticketId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
     try {
-      const item = await this.readRepository.findById(ds.manager, validLibraryId, validTicketId, validBranchId);
+      const item = await this.readRepository.findById(this.assertDb().manager, validLibraryId, validTicketId, validBranchId);
       if (!item) throw new AdminSettingsSupportNotFoundException();
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SUPPORT_RETRIEVED',
-        data: item,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.RETRIEVED, data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSupportTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
+  /** Creates a support ticket atomically with verified actor, branch check, audit log, and outbox event. */
   async createTicket(
     libraryId: string | undefined,
     rawInput: unknown,
-    actorId?: string,
+    actor?: AdminSettingsSupportActor,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const trimmedActorId = actorId?.trim();
-    const validActorId = trimmedActorId && UUID_RE.test(trimmedActorId) ? trimmedActorId.toLowerCase() : undefined;
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminSettingsSupportValidationException('Invalid support ticket payload');
-    }
-
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSettingsSupportValidationException('Invalid support ticket payload');
     const dto = plainToInstance(AdminSettingsSupportCreateTicketDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
     if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminSettingsSupportValidationException('Validation failed', fieldErrors);
+      const validationErrors: Record<string, string[]> = {};
+      for (const err of errors) validationErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminSettingsSupportValidationException('Validation failed', validationErrors);
     }
-
     if (dto.subject.trim().length === 0 || dto.description.trim().length === 0) {
       throw new AdminSettingsSupportValidationException('Subject and description must not be blank');
     }
-
-    const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      return await ds.transaction(async (manager) => {
-        const branchOk = await this.readRepository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
+      return await this.assertDb().transaction(async (manager) => {
+        const branchId = dto.branchId.toLowerCase();
+        const branchOk = await this.readRepository.branchExists(manager, validLibraryId, branchId);
         if (!branchOk) throw new AdminSettingsSupportNotFoundException();
-
         const created = await this.writeRepository.createTicket(manager, {
-          libraryId: validLibraryId,
-          branchId: dto.branchId.toLowerCase(),
-          category: dto.category,
-          subject: dto.subject.trim(),
-          description: dto.description.trim(),
-          priority: dto.priority ?? 'MEDIUM',
-          ...(validActorId ? { actorId: validActorId } : {}),
+          libraryId: validLibraryId, branchId, category: dto.category,
+          subject: dto.subject.trim(), description: dto.description.trim(),
+          priority: (dto.priority ?? 'MEDIUM').toUpperCase(),
         });
-
-        return {
-          success: true,
-          message: 'ADMIN.SETTINGS_SUPPORT_CREATED',
-          data: created,
-          requestId: randomUUID(),
-          statusCode: HttpStatus.CREATED,
-        };
+        await this.writeRepository.writeAuditLog(manager, {
+          libraryId: validLibraryId, actorId: verifiedActor.actorId, actorRole: verifiedActor.actorRole,
+          operation: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_CREATED, resourceId: created.id, requestId,
+          reason: `${created.ticketCode}: ${created.subject}`,
+          newValue: { ticketCode: created.ticketCode, category: created.category, priority: created.priority, status: created.status },
+        });
+        await this.writeRepository.writeOutboxEvent(manager, {
+          eventType: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_CREATED, aggregateId: created.id,
+          payload: { libraryId: validLibraryId, branchId, ticketId: created.id, ticketCode: created.ticketCode, actorId: verifiedActor.actorId, requestId },
+        });
+        return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSupportTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
+  /** Lists active platform announcements published for tenant admins. */
   async listAnnouncements(libraryId?: string): Promise<ApiSuccess<AdminSettingsSupportAnnouncementDomain[]>> {
     this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listAnnouncements(ds.manager, 25);
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SUPPORT_ANNOUNCEMENTS_LISTED',
-        data: items,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const items = await this.readRepository.listAnnouncements(this.assertDb().manager, 25);
+      return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.ANNOUNCEMENTS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsSupportTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

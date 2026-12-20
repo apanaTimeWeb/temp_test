@@ -1,1 +1,8 @@
-{}
+{
+  "errors.admin_finance_auto_suspend.unauthorized": "Auto-suspend settings ya member status badalne ke liye login zaroori hai.",
+  "errors.admin_finance_auto_suspend.validationFailed": "Kripya auto-suspend parameters check karke dobara try karein.",
+  "errors.admin_finance_auto_suspend.notFound": "Auto-suspend rule, branch ya member nahi mila.",
+  "errors.admin_finance_auto_suspend.conflict": "Yeh kaam maujooda rule ya member status se takra raha hai.",
+  "errors.admin_finance_auto_suspend.databaseUnavailable": "Auto-suspend service abhi uplabdh nahi hai.",
+  "errors.admin_finance_auto_suspend.transactionFailed": "Auto-suspend request poori nahi ho saki. Kripya dobara try karein."
+}

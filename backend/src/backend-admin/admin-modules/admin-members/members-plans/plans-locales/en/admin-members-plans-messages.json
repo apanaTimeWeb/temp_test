@@ -1,1 +1,10 @@
-{}
+{
+  "ADMIN": {
+    "MEMBERS_PLANS_LISTED": "Membership plans retrieved successfully.",
+    "MEMBERS_PLAN_CREATED": "Membership plan created successfully.",
+    "MEMBERS_PLAN_UPDATED": "Membership plan updated successfully.",
+    "MEMBERS_PLAN_DELETED": "Membership plan deleted successfully.",
+    "MEMBERS_PRICING_RULES_RETRIEVED": "Pricing rules retrieved successfully.",
+    "MEMBERS_PRICING_RULES_SAVED": "Pricing rules saved successfully."
+  }
+}

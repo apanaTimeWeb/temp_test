@@ -1,1 +1,8 @@
-{}
+{
+  "messages.admin_accounting_expenses.categoriesListed": "Expense categories listed successfully.",
+  "messages.admin_accounting_expenses.listed": "Expenses listed successfully.",
+  "messages.admin_accounting_expenses.created": "Expense recorded successfully.",
+  "messages.admin_accounting_expenses.retrieved": "Expense record retrieved successfully.",
+  "messages.admin_accounting_expenses.updated": "Expense approval status updated successfully.",
+  "messages.admin_accounting_expenses.deleted": "Expense record deleted successfully."
+}

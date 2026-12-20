@@ -1,1 +1,10 @@
-{}
+{
+  "errors.admin_accounting_settlement.validationFailed": "Settlement request mein validation galti hai.",
+  "errors.admin_accounting_settlement.branchNotFound": "Is library ke liye authorized branch nahi mili.",
+  "errors.admin_accounting_settlement.actorRequired": "Settlement verify karne ke liye verified actor identity zaroori hai.",
+  "errors.admin_accounting_settlement.notFound": "Daily settlement record nahi mila.",
+  "errors.admin_accounting_settlement.conflict": "Daily settlement pehle se maujood hai ya pehle hi approve ho chuka hai.",
+  "errors.admin_accounting_settlement.invalidDateRange": "startDate hamesha endDate se pehle ya barabar honi chahiye.",
+  "errors.admin_accounting_settlement.databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+  "errors.admin_accounting_settlement.transactionFailed": "Settlement kaam poora nahi ho saka. Kripya dobara koshish karein."
+}

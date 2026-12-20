@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Query & command controllers for staff directory (Rule 48).
+// RESPONSIBILITY: Command controller for staff directory CRUD, password resets, and session revocation (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffDirectoryCommandController -> AdminStaffDirectoryService -> response envelope
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
@@ -11,19 +11,34 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import { AdminStaffDirectoryCreateDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
 import {
-  AdminStaffDirectoryCreateDto,
   AdminStaffDirectoryResetPasswordDto,
   AdminStaffDirectoryResetPasswordResultDto,
   AdminStaffDirectoryUpdateDto,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
 import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-services/admin-staff-directory.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+import type { AdminStaffDirectoryActor } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-types/admin-staff-directory.types.js';
 
-function extractActorId(req?: { user?: { userId?: string; sub?: string; id?: string } }): string | undefined {
-  return req?.user?.userId ?? req?.user?.sub ?? req?.user?.id;
+interface AuthenticatedDirectoryRequest {
+  readonly user?: {
+    readonly actorId?: string;
+    readonly userId?: string;
+    readonly sub?: string;
+    readonly id?: string;
+    readonly role?: string;
+    readonly roles?: string[];
+  };
+}
+
+function extractActor(req?: AuthenticatedDirectoryRequest): AdminStaffDirectoryActor {
+  return {
+    actorId: req?.user?.actorId ?? req?.user?.userId ?? req?.user?.sub ?? req?.user?.id,
+    actorRole: req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN,
+  };
 }
 
 @ApiTags('Admin Staff - Directory')
@@ -35,101 +50,108 @@ export class AdminStaffDirectoryCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Create a staff / branch manager profile' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Staff profile created successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid staff payload or branch mismatch' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate username or email' })
   createStaff(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffDirectoryCreateDto,
-    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
+    @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createStaff(libraryId, payload, extractActorId(req));
+    return this.service.createStaff(libraryId, payload, extractActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Update staff profile, salary, bank details, or status' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff profile updated successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid update payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Staff profile not found' })
   updateStaff(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffDirectoryUpdateDto,
-    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
+    @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.updateStaff(libraryId, id, payload, tenantContext?.branchId, extractActorId(req));
+    return this.service.updateStaff(libraryId, id, payload, tenantContext?.branchId, extractActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @Delete('sessions/:sessionId')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Revoke an active staff session' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'sessionId', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff session revoked successfully' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Active session not found' })
   revokeSession(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('sessionId') sessionId: string,
-    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
+    @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.revokeSession(libraryId, sessionId, tenantContext?.branchId, extractActorId(req));
+    return this.service.revokeSession(libraryId, sessionId, tenantContext?.branchId, extractActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @Post(':id/reset-password')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Issue a one-time temporary or manual password reset for an existing staff member / branch manager' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminStaffDirectoryResetPasswordResultDto })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Staff profile not found' })
   resetPassword(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffDirectoryResetPasswordDto,
-    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
-  ): Promise<
-    ApiSuccess<{
-      staffId: string;
-      name: string;
-      username: string;
-      email: string;
-      temporaryPassword: string;
-      mustChangePassword: boolean;
-    }>
-  > {
-    return this.service.resetPassword(libraryId, id, body, tenantContext?.branchId, extractActorId(req));
+    @Req() req?: AuthenticatedDirectoryRequest,
+  ): Promise<ApiSuccess<{ staffId: string; name: string; username: string; email: string; temporaryPassword: string; mustChangePassword: boolean }>> {
+    return this.service.resetPassword(libraryId, id, body, tenantContext?.branchId, extractActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Deactivate & soft-delete a staff member' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff profile soft-deleted successfully' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Staff profile not found' })
   deleteStaff(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
-    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
+    @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteStaff(libraryId, id, tenantContext?.branchId, extractActorId(req));
+    return this.service.deleteStaff(libraryId, id, tenantContext?.branchId, extractActor(req));
   }
 }

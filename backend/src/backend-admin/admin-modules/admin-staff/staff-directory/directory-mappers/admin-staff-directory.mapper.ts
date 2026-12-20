@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Pure mapper transforming SQL rows from admin_staff into AdminStaffDirectoryDomain.
-// FLOW: AdminStaffDirectoryRepository | AdminStaffDirectoryRepositoryBase -> admin-staff-directory.mapper.ts -> mapped output
+// RESPONSIBILITY: Pure mapper and PG error code extractor for admin_staff rows.
+// FLOW: read/write repositories | service -> admin-staff-directory.mapper.ts -> domain models
 
 import type {
   AdminStaffAccountStatus,
@@ -30,6 +30,13 @@ export interface AdminStaffSqlRow {
   updated_at: Date | string;
 }
 
+export function extractStaffPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  return rec.driverError && typeof rec.driverError.code === 'string' ? rec.driverError.code : undefined;
+}
+
 export function mapAdminStaffRowToDomain(row: AdminStaffSqlRow): AdminStaffDirectoryDomain {
   return {
     id: row.id,
@@ -48,9 +55,7 @@ export function mapAdminStaffRowToDomain(row: AdminStaffSqlRow): AdminStaffDirec
     baseSalaryMinor: String(row.base_salary_minor ?? '0'),
     currency: row.currency ?? 'INR',
     lastActiveAt: row.last_active_at
-      ? row.last_active_at instanceof Date
-        ? row.last_active_at.toISOString()
-        : String(row.last_active_at)
+      ? row.last_active_at instanceof Date ? row.last_active_at.toISOString() : String(row.last_active_at)
       : null,
     bankDetails: row.bank_details ?? null,
     revision: Number(row.revision ?? 1),

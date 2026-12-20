@@ -1,1 +1,14 @@
-{}
+{
+  "ADMIN": {
+    "SETTINGS_SECURITY_POLICY_RETRIEVED": "Security policy successfully mil gayi.",
+    "SETTINGS_SECURITY_POLICY_UPDATED": "Security policy update ho gayi.",
+    "SETTINGS_SECURITY_FRAUD_ALERTS_LISTED": "Fraud alerts successfully mil gaye.",
+    "SETTINGS_SECURITY_SESSIONS_LISTED": "Active sessions successfully mil gaye.",
+    "SETTINGS_SECURITY_SESSION_REVOKED": "Session successfully revoke ho gaya.",
+    "SETTINGS_SECURITY_SESSIONS_REVOKED": "Active sessions successfully revoke ho gaye.",
+    "SETTINGS_SECURITY_FAILED_LOGINS_LISTED": "Failed login attempts successfully mil gaye.",
+    "SETTINGS_SECURITY_USERS_LISTED": "Managed tenant users successfully mil gaye.",
+    "SETTINGS_SECURITY_USER_STATUS_UPDATED": "User account status update ho gaya.",
+    "SETTINGS_SECURITY_EVENTS_LISTED": "Security audit events successfully mil gaye."
+  }
+}

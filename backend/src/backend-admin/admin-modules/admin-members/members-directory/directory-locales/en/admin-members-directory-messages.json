@@ -1,1 +1,12 @@
-{}
+{
+  "ADMIN": {
+    "MEMBERS_LISTED": "Members list retrieved successfully.",
+    "MEMBER_RETRIEVED": "Member profile retrieved successfully.",
+    "MEMBER_LEDGER_RETRIEVED": "Member ledger retrieved successfully.",
+    "MEMBER_CREATED": "Member enrolled successfully.",
+    "MEMBER_UPDATED": "Member updated successfully.",
+    "MEMBER_DELETED": "Member removed successfully.",
+    "MEMBER_WAIVER_GRANTED": "Member fee waiver granted successfully.",
+    "MEMBER_OPTIONS_LISTED": "Member form options retrieved successfully."
+  }
+}

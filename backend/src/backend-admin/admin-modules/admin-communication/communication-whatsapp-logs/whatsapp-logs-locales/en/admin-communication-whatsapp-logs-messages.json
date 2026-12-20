@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.WA_LOGS.LISTED": "WhatsApp delivery logs retrieved successfully.",
+  "ADMIN.WA_LOGS.CREATED": "WhatsApp dispatch log recorded successfully.",
+  "ADMIN.WA_LOGS.UPDATED": "WhatsApp log status updated successfully."
+}

@@ -1,1 +1,6 @@
-{}
+{
+  "errors.admin_accounting_seat_gap_report.validationFailed": "Seat gap report query mein validation galti hai.",
+  "errors.admin_accounting_seat_gap_report.invalidDateRange": "startDate hamesha endDate se pehle ya barabar honi chahiye.",
+  "errors.admin_accounting_seat_gap_report.databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+  "errors.admin_accounting_seat_gap_report.transactionFailed": "Seat gap report tayyar nahi ho saki. Kripya dobara koshish karein."
+}

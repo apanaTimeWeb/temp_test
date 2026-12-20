@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.DASH_OVERVIEW.VALIDATION_FAILED": "Kripya dashboard filter parameters aur date range check karein.",
+  "ADMIN.DASH_OVERVIEW.DATABASE_UNAVAILABLE": "Dashboard overview service abhi uplabdh nahi hai.",
+  "ADMIN.DASH_OVERVIEW.TRANSACTION_FAILED": "Dashboard overview abhi load nahi ho saka. Kripya dobara try karein."
+}

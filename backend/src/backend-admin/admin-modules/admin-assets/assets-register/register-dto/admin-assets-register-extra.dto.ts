@@ -1,9 +1,9 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for assets register CRUD & AMC updates.
-// FLOW: controllers/services -> AdminAssetsRegisterUpdateAmcDto
+// RESPONSIBILITY: Validated DTOs for AMC updates, asset list filters, and KPI queries.
+// FLOW: controllers -> AdminAssetsRegisterUpdateAmcDto | ListQueryDto | KpiQueryDto -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -11,6 +11,7 @@ import {
   ADMIN_ASSET_AMC_STATUS_VALUES,
   ADMIN_ASSET_CATEGORY_VALUES,
   ADMIN_ASSET_STATUS_VALUES,
+  ADMIN_ASSETS_REGISTER_DATE_RE,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
 
 import type {
@@ -24,31 +25,31 @@ export class AdminAssetsRegisterUpdateAmcDto {
   @IsIn(ADMIN_ASSET_AMC_STATUS_VALUES)
   amcStatus!: AdminAssetAmcStatus;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
-  @MaxLength(160)
+  @MaxLength(120)
   amcVendorName?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
   @IsString()
   @MaxLength(64)
   amcVendorContact?: string;
 
-  @ApiPropertyOptional({ example: '2027-06-10' })
+  @ApiPropertyOptional({ example: '2027-06-10', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_ASSETS_REGISTER_DATE_RE, { message: 'amcExpiryDate must be YYYY-MM-DD' })
   amcExpiryDate?: string;
 
-  @ApiPropertyOptional({ example: '2026-09-15' })
+  @ApiPropertyOptional({ example: '2026-09-15', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_ASSETS_REGISTER_DATE_RE, { message: 'lastServiceDate must be YYYY-MM-DD' })
   lastServiceDate?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-15' })
+  @ApiPropertyOptional({ example: '2026-12-15', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_ASSETS_REGISTER_DATE_RE, { message: 'nextScheduledServiceDate must be YYYY-MM-DD' })
   nextScheduledServiceDate?: string;
 
   @ApiPropertyOptional({ maxLength: 1000 })
@@ -64,31 +65,41 @@ export class AdminAssetsRegisterListQueryDto extends PaginationQueryDto {
   @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ maxLength: 64 })
+  @ApiPropertyOptional({ enum: ADMIN_ASSET_CATEGORY_VALUES })
   @IsOptional()
-  @IsString()
-  @MaxLength(64)
-  category?: string;
+  @IsIn(ADMIN_ASSET_CATEGORY_VALUES)
+  category?: AdminAssetCategory;
 
-  @ApiPropertyOptional({ maxLength: 32 })
+  @ApiPropertyOptional({ enum: ADMIN_ASSET_STATUS_VALUES })
   @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  status?: string;
+  @IsIn(ADMIN_ASSET_STATUS_VALUES)
+  status?: AdminAssetStatus;
 
-  @ApiPropertyOptional({ maxLength: 32 })
+  @ApiPropertyOptional({ enum: ADMIN_ASSET_AMC_STATUS_VALUES })
   @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  amcStatus?: string;
+  @IsIn(ADMIN_ASSET_AMC_STATUS_VALUES)
+  amcStatus?: AdminAssetAmcStatus;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])
   declare format?: 'json' | 'rag';
 
-  @ApiPropertyOptional({ example: '' })
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
   @MaxLength(120)
   search?: string;
+}
+
+export class AdminAssetsRegisterKpiQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

@@ -1,13 +1,17 @@
-// RESPONSIBILITY: Query & command controllers for WhatsApp message templates (Rule 48).
-// FLOW: HTTP request -> AdminCommunicationWhatsappTemplatesCommandController -> AdminCommunicationWhatsappTemplatesService -> response envelope
+// RESPONSIBILITY: Thin command controller for WhatsApp message templates with verified actor context and idempotency.
+// FLOW: HTTP request -> AdminCommunicationWhatsappTemplatesCommandController -> service -> ApiSuccess
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import {
+  AdminTenantId,
+  AdminTenantScope,
+  type AdminTenantContext,
+} from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
-import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_WA_TEMPLATES_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
@@ -27,48 +31,76 @@ import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/a
 export class AdminCommunicationWhatsappTemplatesCommandController {
   constructor(private readonly service: AdminCommunicationWhatsappTemplatesService) {}
 
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
+  @UseInterceptors(IdempotencyInterceptor)
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Create a customizable WhatsApp template' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'WhatsApp template created' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation failed' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Template key already exists for this library' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   createTemplate(
     @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationWhatsappTemplateCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
-    return this.service.createTemplate(libraryId, body);
+    return this.service.createTemplate(libraryId, body, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
   }
 
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
+  @UseInterceptors(IdempotencyInterceptor)
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Update a WhatsApp template body or dispatch mode' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'WhatsApp template updated' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation failed' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Template not found' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   updateTemplate(
     @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminCommunicationWhatsappTemplateUpdateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
-    return this.service.updateTemplate(libraryId, id, body);
+    return this.service.updateTemplate(libraryId, id, body, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
   }
 
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a WhatsApp template' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'WhatsApp template soft-deleted' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Template not found' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   deleteTemplate(
     @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteTemplate(libraryId, id);
+    return this.service.deleteTemplate(libraryId, id, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
   }
 }

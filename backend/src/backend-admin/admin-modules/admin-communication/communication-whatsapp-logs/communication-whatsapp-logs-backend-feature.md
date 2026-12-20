@@ -1,213 +1,111 @@
 ---
 feature: "admin-communication-whatsapp-logs"
 owner_role: "admin"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "communication-whatsapp-logs-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "AUDITED_AND_VERIFIED_MODULE_SCOPED"
+portability_score: "MODULE_SCOPED_PASS (host/env follow-ups tracked in AI_REPAIR_SCOPE.md)"
 ---
 
 # Admin communication-whatsapp-logs Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/admin/communication/whatsapp/logs`: `POST /api/v1/admin/communication/whatsapp/logs`, `PATCH /api/v1/admin/communication/whatsapp/logs/:id/status`, `GET /api/v1/admin/communication/whatsapp/logs`
-- **In-Scope**: Business services `AdminCommunicationWhatsappLogsService` and repositories `AdminCommunicationWhatsappLogsRepository`; owned tables `admin_whatsapp_logs`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `communication-complaints`, `communication-notices`, `communication-notification-center`, `communication-whatsapp-templates` are never imported (events only, Rule 0A.2).
+- **In-Scope:** 3 HTTP routes under `/api/v1/admin/communication/whatsapp/logs`; `AdminCommunicationWhatsappLogsService`; concern-split repositories (`read`, `write`, facade); owned table `public.admin_whatsapp_logs`.
+- **Non-Scope / Delegated:** Auth (`JwtAuthGuard`), RBAC (`RolesGuard`), tenant extraction (`AdminTenantScope`), idempotency interceptor, global exception filter, BullMQ outbox relay & WhatsApp providers live in `admin-core/` or `src/core/`.
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
+| File | Type | Responsibility |
 |---|---|---|
-| `communication-whatsapp-logs.module.ts` | module | NestJS module wiring for communication-whatsapp-logs: registers its controllers, services, repositories and mappers. |
-| `whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.ts` | constants | Constants, enums, events, and error codes for WhatsApp logs. |
-| `whatsapp-logs-controllers/admin-communication-whatsapp-logs-command.controller.ts` | controller | Query & command controllers for WhatsApp delivery logs (Rule 48). |
-| `whatsapp-logs-controllers/admin-communication-whatsapp-logs-query.controller.ts` | controller | Query & command controllers for WhatsApp delivery logs (Rule 48). |
-| `whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.ts` | domain | Pure domain model for WhatsApp dispatch logs. |
-| `whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.ts` | dto | Validated DTOs with Swagger metadata for WhatsApp dispatch logs. |
-| `whatsapp-logs-exceptions/admin-communication-whatsapp-logs.exceptions.ts` | exception | Typed exceptions for WhatsApp dispatch logs. |
-| `whatsapp-logs-mappers/admin-communication-whatsapp-logs-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-communication-whatsapp-logs (Rule 117). |
-| `whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.ts` | mapper | Pure mapper transforming admin_whatsapp_logs rows to domain model. |
-| `whatsapp-logs-repositories/admin-communication-whatsapp-logs-log.entity.ts` | entity | TENANT_DB entity for WhatsApp dispatch delivery logs. |
-| `whatsapp-logs-repositories/admin-communication-whatsapp-logs.repository.ts` | repository | Parameterized SQL repository for admin_whatsapp_logs. |
-| `whatsapp-logs-services/admin-communication-whatsapp-logs.service.ts` | service | Service orchestrating WhatsApp dispatch logs & status updates. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `communication-whatsapp-logs.module.ts` | module | NestJS module registration |
+| `whatsapp-logs-constants/...constants.ts` | constants | Delivery status enum, Rule 50 events, messages, error codes |
+| `whatsapp-logs-controllers/...command.controller.ts` | controller | 2 mutation routes (`POST`, `PATCH :id/status`) |
+| `whatsapp-logs-controllers/...query.controller.ts` | controller | 1 query route (`GET`) with `?format=rag` |
+| `whatsapp-logs-domain/...domain.ts` | domain | Pure domain types |
+| `whatsapp-logs-dto/...dto.ts` | dto | Create, Status, ListQuery DTOs (`YYYY-MM-DD`, `format` enum) |
+| `whatsapp-logs-exceptions/...exceptions.ts` | exception | Typed HTTP exceptions with `messageKey` & `validationErrors` |
+| `whatsapp-logs-mappers/...mapper.ts` | mapper | Row->Domain, `escapeLikePattern`, `isValidCalendarDate`, `maskPhoneForAudit` |
+| `whatsapp-logs-mappers/...rag.mapper.ts` | mapper | `?format=rag` projection with strict PII/message redaction |
+| `whatsapp-logs-repositories/...entity.ts` | entity | TypeORM entity for `public.admin_whatsapp_logs` |
+| `whatsapp-logs-repositories/...read.repository.ts` | repository | Tenant-tz date filters, `ESCAPE '\\'`, `FOR UPDATE OF l`, branch check |
+| `whatsapp-logs-repositories/...write.repository.ts` | repository | Qualified `RETURNING` writes, `audit_logs`, `outbox_events` |
+| `whatsapp-logs-repositories/...repository.ts` | repository | Thin injectable facade |
+| `whatsapp-logs-services/...service.ts` | service | Orchestration + date bounds + masked audit/outbox |
+| `whatsapp-logs-types/...types.ts` | types | Internal SQL row, filter, write, audit, outbox types |
+| `whatsapp-logs-migrations/1796500000007-...` | migration | Registered initial migration (untouched, Rule 24) |
+| `contracts/core-contracts.stub.ts` | contract | 7/7 host contract slots |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
+| Controller | Verb | Path | Guards | Roles | Idempotency |
 |---|---|---|---|---|---|
-| `AdminCommunicationWhatsappLogsCommandController.createLog` | POST | `/api/v1/admin/communication/whatsapp/logs` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminCommunicationWhatsappLogsCommandController.updateStatus` | PATCH | `/api/v1/admin/communication/whatsapp/logs/:id/status` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminCommunicationWhatsappLogsQueryController.listLogs` | GET | `/api/v1/admin/communication/whatsapp/logs` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+| `QueryController.listLogs` | `GET` | `/api/v1/admin/communication/whatsapp/logs` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | N/A |
+| `CommandController.createLog` | `POST` | `/api/v1/admin/communication/whatsapp/logs` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
+| `CommandController.updateStatus` | `PATCH` | `/api/v1/admin/communication/whatsapp/logs/:id/status` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/admin/communication/whatsapp/logs` | body: AdminCommunicationWhatsappLogCreateDto(memberId, templateId, status, messageType, dispatchMode, messageContent, providerMessageId); AdminCommunicationWhatsappLogsListQueryDto() | — |
-| `PATCH /api/v1/admin/communication/whatsapp/logs/:id/status` | body: AdminCommunicationWhatsappLogCreateDto(memberId, templateId, status, messageType, dispatchMode, messageContent, providerMessageId); AdminCommunicationWhatsappLogsListQueryDto() | — |
-| `GET /api/v1/admin/communication/whatsapp/logs` | query: AdminCommunicationWhatsappLogCreateDto(memberId, templateId, status, messageType, dispatchMode, messageContent, providerMessageId); AdminCommunicationWhatsappLogsListQueryDto() | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-communication-whatsapp-logs-rag.mapper.ts`, `admin-communication-whatsapp-logs.mapper.ts`; no standalone response DTO interface was detected.
+See `communication-whatsapp-logs-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/communication/whatsapp/logs` (accept @Query parameters validated in the service).
+Verified read-only against `frontend/src/app/frontend_admin/admin_communication/communication_whatsapp_logs/` (`url_config.ts`, `api.ts`, `_features.md`):
+- Endpoints: 2/2 frontend routes match backend routes (`POST` create preserved as producer endpoint).
+- Response fields: all 14 frontend fields match (`id`, `branchId`, `branchName`, `studentName`, `recipientPhone`, `status`, `messageType`, `dispatchMode`, `messageContent`, `errorMessage`, `createdAt`, etc.).
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/admin/communication/whatsapp/logs**
-1. AdminCommunicationWhatsappLogsCommandController.createLog runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminCommunicationWhatsappLogsService.createLog().
-3. AdminCommunicationWhatsappLogsRepository reads/writes `admin_whatsapp_logs`, `branches`.
+- Reads: Controller -> `Service` -> `Repository` -> `read.repository.ts` -> PostgreSQL (`WITH tenant_tz` + `library_id` + optional `branch_id` + `deleted_at IS NULL`).
+- Mutations: Controller (`IdempotencyInterceptor`) -> `Service` -> `ds.transaction` -> `branchBelongsToLibrary` / `FOR UPDATE OF l` -> `write.repository.ts` -> `audit_logs` + `outbox_events` (masked phone).
 
-**PATCH /api/v1/admin/communication/whatsapp/logs/:id/status**
-1. AdminCommunicationWhatsappLogsCommandController.updateStatus runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminCommunicationWhatsappLogsService.updateStatus().
-3. AdminCommunicationWhatsappLogsRepository reads/writes `admin_whatsapp_logs`, `branches`.
+## 7. Security, Multi-Tenancy & RBAC
+- Authoritative `libraryId` and `actorId` come from verified JWT (`AdminTenantScope`). `x-library-id` is optional hint only.
+- Missing/invalid `actorId` throws `401 Unauthorized`.
+- RAG projection strips `recipientPhone`, `studentName`, `memberId`, `messageContent`; audit/outbox mask phones (`***3210`).
 
-**GET /api/v1/admin/communication/whatsapp/logs**
-1. AdminCommunicationWhatsappLogsQueryController.listLogs runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminCommunicationWhatsappLogsService.listLogs().
-3. AdminCommunicationWhatsappLogsRepository reads/writes `admin_whatsapp_logs`, `branches`.
+## 8. Database Schema & Migrations (Live PG Parity)
+- Owner table: `public.admin_whatsapp_logs` (`TENANT_DB`). Live PG columns and `admin_whatsapp_logs_status_enum` match entity 100%.
+- Duplicate index `idx_adm_wa_log_gym_status` vs `"IDX_adm_wa_log_gym_status"` noted for optional forward migration cleanup; applied migration `1796500000007` untouched (Rule 24).
+- Shared tables written in-transaction: `public.audit_logs`, `public.outbox_events`. Read-only joins: `public.branches`, `public.admin_members`, `public.libraries` (timezone).
 
-## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
+## 9. Transactions, Locking & Idempotency
+- Both mutations wrapped in `ds.transaction` with `FOR UPDATE OF l` on status updates.
+- `POST` and `PATCH :id/status` enforce `IdempotencyInterceptor`.
 
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+## 10. Validation & Error Handling
+- Strict `YYYY-MM-DD` regex + `isValidCalendarDate` + `dateFrom <= dateTo`, `@IsIn(['json','rag'])` format, blank `recipientPhone` rejection.
+- Maps `23505 -> 409`, `22P02/22001/22003/23503 -> 400`, unknown errors -> safe `500`.
 
-## 8. Data and State Architecture
-- **DB Entities**: `AdminCommunicationWhatsappLogsLogEntity` → `admin_whatsapp_logs`.
-- **Tables referenced by repository SQL**: `admin_whatsapp_logs`, `branches`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+## 11. Pagination, Search & RAG Projection
+- `ESCAPE '\\'` LIKE escaping across `recipient_phone`, `message_content`, `message_type`, `m.name`, `b.name`; deterministic `ORDER BY l.created_at DESC, l.id DESC`; limit capped at `100`.
 
-## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminCommunicationWhatsappLogsRepository` | `admin_whatsapp_logs`, `branches` | `listLogs`, `createLog`, `updateStatus` | no | no |
+## 12. Business Rules & Timezone Handling
+- `dateFrom`/`dateTo` evaluated in tenant `libraries.timezone` (fallback `'Asia/Kolkata'`) via inline `WITH tenant_tz AS (...)`.
 
-## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+## 13. Events & Outbox Contracts
+- `COMMUNICATION.WHATSAPP_LOG.{DISPATCHED,STATUS_UPDATED}` (schema v1, `status: 'PENDING'`).
 
-## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `DISPATCHED` | `admin.communication.whatsapp_log.dispatched` | none |
-| `STATUS_UPDATED` | `admin.communication.whatsapp_log.status_updated` | none |
+## 14. Caching, Jobs & Queues
+- None owned locally. BullMQ/Redis outbox relay is a host concern.
 
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+## 15. Localization (i18n EN / HI Roman Hinglish)
+- `whatsapp-logs-locales/en/` & `hi/`: `6` error keys and `3` message keys, exact key parity, Roman Hinglish in `hi/` (zero Devanagari).
 
-## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+## 16. Core Contract Slots (7 / 7)
+- Declared in `contracts/required-core-contracts.json` and `contracts/core-contracts.stub.ts`.
 
-## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/admin/communication/whatsapp/logs [no idem header read]`, `PATCH /api/v1/admin/communication/whatsapp/logs/:id/status [no idem header read]`.
+## 17. Rule 0I Decomposition Check
+- 15 non-test, non-migration, non-stub `.ts` source files (within Rule 0I target `5-20`).
+- Single entity lifecycle (`admin_whatsapp_logs`) mapped 1:1 to frontend route `/admin/admin_communication/communication_whatsapp_logs`.
 
-## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+## 18. Rule 75 Line-Count Compliance
+- Zero `ARCHITECTURE-EXCEPTION` comments; every `.ts` file within its Rule 75 ceiling.
 
-## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+## 19. Dependency & Isolation Audit
+- Zero sibling imports, zero relative parent imports, zero DTO barrels, zero `forRoot`/`forRootAsync`.
 
-## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/backend-admin/admin-core/admin-utils/normalize-pg-rows`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+## 20. Test Fixtures & Harness
+- 8 canonical states + standalone harness + deterministic seed + compiled unit suite.
 
-## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+## 21. Verification Evidence Summary
+- Verified via strict `tsc`, compiled unit suite, live PostgreSQL `BEGIN ... ROLLBACK`, static hygiene scan, and `npm run test:sql-parity`.
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/communication/whatsapp/logs; PATCH /api/v1/admin/communication/whatsapp/logs/:id/status (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
-
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: communication-complaints, communication-notices, communication-notification-center, communication-whatsapp-templates) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 17 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/communication/whatsapp/logs; PATCH /api/v1/admin/communication/whatsapp/logs/:id/status (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 2/1. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/1 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/1 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-communication-whatsapp-logs-8states.fixture.ts`, `admin-communication-whatsapp-logs-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `admin-communication-whatsapp-logs.harness.ts`, `communication-whatsapp-logs.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | communication-whatsapp-logs-backend-feature.md, communication-whatsapp-logs-backend-forbidden.md, communication-whatsapp-logs-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_whatsapp_logs`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
-
-## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `admin-communication-whatsapp-logs.harness.ts`, `communication-whatsapp-logs.seed.ts` in `whatsapp-logs-tests/harness/`.
-2. **Fixtures**: `admin-communication-whatsapp-logs-8states.fixture.ts`, `admin-communication-whatsapp-logs-mock-scenarios.ts` in `whatsapp-logs-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
-
-## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `communication-whatsapp-logs/` into `src/backend-admin/admin-modules/admin-communication/`.
-2. Import `CommunicationWhatsappLogsModule` in `admin-communication.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
-
-## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+## 22. Open Risks / Host Follow-Ups
+- See `AI_REPAIR_SCOPE.md` Section 3.

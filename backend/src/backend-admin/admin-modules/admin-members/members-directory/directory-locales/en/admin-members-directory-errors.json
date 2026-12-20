@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_members_directory": {
+      "validationFailed": "Member directory request data invalid hai.",
+      "unauthorized": "Authenticated actor ID zaroori hai.",
+      "notFound": "Member record nahi mila.",
+      "conflict": "Member email ya resource allocation conflict hai.",
+      "databaseUnavailable": "Database abhi unavailable hai.",
+      "transactionFailed": "Member transaction complete nahi ho saka."
+    }
+  }
+}

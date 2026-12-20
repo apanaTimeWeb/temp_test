@@ -1,11 +1,17 @@
 // RESPONSIBILITY: Request DTOs for member enquiries & follow-ups (Rule 37, Rule 116).
-// FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesQueryController | AdminMembersEnquiriesService -> AdminMembersEnquiryCreateDto
+// FLOW: controllers | services -> admin-members-enquiries.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+import {
+  ENQUIRY_FORMATS,
+  ENQUIRY_ISO_DATE_RE,
+  ENQUIRY_STATUSES,
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
 
 export class AdminMembersEnquiryCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -18,7 +24,7 @@ export class AdminMembersEnquiryCreateDto {
   @MaxLength(120)
   declare name: string;
 
-  @ApiProperty({ example: '9876543210', maxLength: 32 })
+  @ApiProperty({ example: '9876543210', minLength: 7, maxLength: 32 })
   @IsString()
   @MinLength(7)
   @MaxLength(32)
@@ -42,7 +48,7 @@ export class AdminMembersEnquiryCreateDto {
   @MaxLength(120)
   declare handledBy?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 2000 })
   @IsOptional()
   @IsString()
   @MaxLength(2000)
@@ -50,14 +56,14 @@ export class AdminMembersEnquiryCreateDto {
 
   @ApiPropertyOptional({ example: '2026-11-01' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ENQUIRY_ISO_DATE_RE, { message: 'enquiryDate must be YYYY-MM-DD' })
   declare enquiryDate?: string;
 }
 
 export class AdminMembersEnquiryStatusUpdateDto {
-  @ApiProperty({ enum: ['NEW', 'FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST'] })
-  @IsIn(['NEW', 'FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST'])
-  declare status: 'NEW' | 'FOLLOW_UP' | 'VISITED' | 'CONVERTED' | 'LOST';
+  @ApiProperty({ enum: ENQUIRY_STATUSES })
+  @IsIn(ENQUIRY_STATUSES)
+  declare status: (typeof ENQUIRY_STATUSES)[number];
 
   @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
@@ -73,7 +79,7 @@ export class AdminMembersEnquiryStatusUpdateDto {
 
 export class AdminMembersEnquiryFollowUpDto {
   @ApiProperty({ example: '2026-11-05' })
-  @IsDateString()
+  @Matches(ENQUIRY_ISO_DATE_RE, { message: 'followUpDate must be YYYY-MM-DD' })
   declare followUpDate: string;
 
   @ApiProperty({ minLength: 3, maxLength: 255 })
@@ -82,7 +88,7 @@ export class AdminMembersEnquiryFollowUpDto {
   @MaxLength(255)
   declare remark: string;
 
-  @ApiProperty({ example: 'Vikram Singh', maxLength: 120 })
+  @ApiProperty({ example: 'Vikram Singh', minLength: 2, maxLength: 120 })
   @IsString()
   @MinLength(2)
   @MaxLength(120)
@@ -95,19 +101,19 @@ export class AdminMembersEnquiriesListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['NEW', 'FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST'] })
+  @ApiPropertyOptional({ enum: ENQUIRY_STATUSES })
   @IsOptional()
-  @IsIn(['NEW', 'FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST'])
-  declare status?: 'NEW' | 'FOLLOW_UP' | 'VISITED' | 'CONVERTED' | 'LOST';
+  @IsIn(ENQUIRY_STATUSES)
+  declare status?: (typeof ENQUIRY_STATUSES)[number];
 
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @ApiPropertyOptional({ enum: ENQUIRY_FORMATS })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  declare format?: string;
+  @IsIn(ENQUIRY_FORMATS)
+  declare format?: (typeof ENQUIRY_FORMATS)[number];
+
   @ApiPropertyOptional({ example: '' })
   @IsOptional()
   @IsString()
   @MaxLength(120)
-  search?: string;
+  declare search?: string;
 }

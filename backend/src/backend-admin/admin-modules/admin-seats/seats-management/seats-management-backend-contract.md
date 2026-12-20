@@ -1,83 +1,42 @@
 # Admin seats-management Frozen API & Event Contract
 
-Base path: `/api/v1/admin/seats` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/seats` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/seats`
-- **Handler**: `AdminSeatsManagementCommandController.createSeat` → `AdminSeatsManagementService.createSeat()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSeatsCreateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsUpdateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsManagementListQueryDto` (admin-seats-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (4 routes)
 
-### 2. `PATCH /api/v1/admin/seats/:id`
-- **Handler**: `AdminSeatsManagementCommandController.updateSeat` → `AdminSeatsManagementService.updateSeat()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSeatsCreateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsUpdateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsManagementListQueryDto` (admin-seats-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 3. `DELETE /api/v1/admin/seats/:id`
-- **Handler**: `AdminSeatsManagementCommandController.deleteSeat` → `AdminSeatsManagementService.deleteSeat()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSeatsCreateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsUpdateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsManagementListQueryDto` (admin-seats-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 4. `GET /api/v1/admin/seats`
+### 1. `GET /api/v1/admin/seats`
 - **Handler**: `AdminSeatsManagementQueryController.listSeats` → `AdminSeatsManagementService.listSeats()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSeatsCreateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsUpdateRequestDto` (admin-seats-management.dto.ts): fields not statically extractable
-  - `AdminSeatsManagementListQueryDto` (admin-seats-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
+- **Query**: `branchId`, `status` (`FREE|OCCUPIED|EXPIRING|MAINTENANCE|BROKEN`), `format` (`json|rag`), `page`, `limit`, `search`
+- **Response**: `ApiSuccess<AdminSeatsManagementDomain[]>` with `meta` pagination, `branchName`, and active `assignedTo` (`ADMIN.SEATS_LISTED`). `?format=rag` preserves envelope and strips `assignedTo`/PII.
 
-## Emitted Domain Events
-### `ADMIN.SEATS_MANAGEMENT.CREATED`
-- Constant: `CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 2. `POST /api/v1/admin/seats`
+- **Handler**: `AdminSeatsManagementCommandController.createSeat` → `AdminSeatsManagementService.createSeat()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminSeatsCreateRequestDto` (`branchId`, `seatCode`, optional `zoneLabel`/`floorLabel`, `shiftId`, `status`, `maintenanceNote`)
+- **Behavior**: Verifies actor (`401`), branch & optional shift ownership (`404`), uppercases `seatCode`, inserts `admin_seats` with enum cast, maps `23505 -> 409`, writes `audit_logs` + `outbox_events` (`ADMIN.SEATS_MANAGEMENT.CREATED`).
+- **Response**: `201 Created`, `ApiSuccess<AdminSeatsManagementDomain>` (`ADMIN.SEAT_CREATED`).
 
-### `ADMIN.SEATS_MANAGEMENT.UPDATED`
-- Constant: `UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 3. `PATCH /api/v1/admin/seats/:id`
+- **Handler**: `AdminSeatsManagementCommandController.updateSeat` → `AdminSeatsManagementService.updateSeat()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminSeatsUpdateRequestDto` (partial update incl. `seatCode`, `zoneLabel`/`floorLabel`, `shiftId`, `status`, `maintenanceNote`, `lastMaintenanceDate`)
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF s` (`404`), validates non-blank `seatCode`, calendar `lastMaintenanceDate`, and optional `shiftId` ownership (`404`), updates row, maps `23505 -> 409`, writes `audit_logs` + `outbox_events` (`ADMIN.SEATS_MANAGEMENT.UPDATED`).
+- **Response**: `200 OK`, `ApiSuccess<AdminSeatsManagementDomain>` (`ADMIN.SEAT_UPDATED`).
 
-### `ADMIN.SEATS_MANAGEMENT.DELETED`
-- Constant: `DELETED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 4. `DELETE /api/v1/admin/seats/:id`
+- **Handler**: `AdminSeatsManagementCommandController.deleteSeat` → `AdminSeatsManagementService.deleteSeat()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF s` (`404`), blocks deletion if active occupant exists (`400`), soft-deletes via `deleted_at = clock_timestamp()`, writes `audit_logs` + `outbox_events` (`ADMIN.SEATS_MANAGEMENT.DELETED`).
+- **Response**: `200 OK`, `ApiSuccess<{ deleted: boolean }>` (`ADMIN.SEAT_DELETED`).
+
+## Emitted Domain Events (Rule 50 Outbox)
+- `ADMIN.SEATS_MANAGEMENT.CREATED`
+- `ADMIN.SEATS_MANAGEMENT.UPDATED`
+- `ADMIN.SEATS_MANAGEMENT.DELETED`
 
 ## Consumed Events
-None declared.
+None.
+
+## Frontend Contract Parity (Read-Only Verified)
+- Matches `frontend/src/app/frontend_admin/admin_seats/seats_management/config/admin_seats_management.url_config.ts` (`LIST`, `BY_ID`).

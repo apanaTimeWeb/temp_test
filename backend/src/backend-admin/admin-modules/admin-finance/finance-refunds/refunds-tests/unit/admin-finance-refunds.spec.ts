@@ -1,4 +1,5 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-finance-refunds (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor enforcement, date safety, row locking, ledger, audit, outbox, and RAG PII redaction.
+// FLOW: node --test -> admin-finance-refunds.spec.ts -> service/repo/mapper assertions
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,155 +7,190 @@ import assert from 'node:assert/strict';
 import { ADMINFINANCEREFUNDS_8_STATES } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-tests/fixtures/admin-finance-refunds-8states.fixture.js';
 import { createAdminFinanceRefundsHarness } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-tests/harness/admin-finance-refunds.harness.js';
 import { mapAdminFinanceRefundsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-mappers/admin-finance-refunds-rag.mapper.js';
-import { AdminFinanceRefundsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-mappers/admin-finance-refunds.mapper.js';
+import {
+  escapeRefundsLikePattern,
+  formatRefundDateOnly,
+  isValidRefundCalendarDate,
+} from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-mappers/admin-finance-refunds.mapper.js';
 import { AdminFinanceRefundsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-repositories/admin-finance-refunds.repository.js';
 import { AdminFinanceRefundsService } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-services/admin-finance-refunds.service.js';
 import {
   AdminFinanceRefundsConflictException,
+  AdminFinanceRefundsNotFoundException,
+  AdminFinanceRefundsTransactionFailedException,
+  AdminFinanceRefundsUnauthorizedException,
   AdminFinanceRefundsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-exceptions/admin-finance-refunds.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const MEMBER_ID = '33333333-3333-4333-8333-333333333333';
+const REFUND_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '55555555-5555-4555-8555-555555555555';
+
+function sampleRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: REFUND_ID,
+    library_id: LIB_ID,
+    branch_id: BRANCH_ID,
+    branch_name: 'Downtown Central',
+    member_id: MEMBER_ID,
+    student_name: 'Aditi Rao',
+    smart_id: 'SL-1002',
+    student_phone: '9876543220',
+    student_email: 'aditi@example.com',
+    payment_id: null,
+    security_deposit_id: null,
+    exit_date: '2026-04-12',
+    deposit_held_minor: '250000',
+    deduction_amount_minor: '50000',
+    refund_amount_minor: '200000',
+    currency: 'INR',
+    reason: 'Membership exit',
+    payment_method: 'UPI Transfer',
+    rejection_reason: null,
+    processed_date: '2026-04-14',
+    status: 'PENDING',
+    processed_by: ACTOR_ID,
+    created_at: '2026-04-10T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function makeDs(queryFn: (sql: string, params?: unknown[]) => Promise<unknown>): DataSource {
+  const manager = { query: queryFn } as unknown as EntityManager;
+  return {
+    isInitialized: true,
+    manager,
+    transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager),
+  } as unknown as DataSource;
+}
+
 describe('AdminFinanceRefunds unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination harness', () => {
     assert.equal(Object.keys(ADMINFINANCEREFUNDS_8_STATES).length, 8);
     assert.equal(ADMINFINANCEREFUNDS_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminFinanceRefundsHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createAdminFinanceRefundsHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminFinanceRefundsListToRag(ADMINFINANCEREFUNDS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'admin-finance-refunds');
-    assert.equal('email' in rag[0].metadata, false);
+  it('formats Date-only values using local getters and validates calendar dates & LIKE escaping', () => {
+    const localMidnight = new Date(2026, 3, 12, 0, 0, 0);
+    assert.equal(formatRefundDateOnly(localMidnight), '2026-04-12');
+    assert.equal(formatRefundDateOnly('2026-04-14'), '2026-04-14');
+    assert.equal(formatRefundDateOnly(null), null);
+    assert.equal(isValidRefundCalendarDate('2026-02-28'), true);
+    assert.equal(isValidRefundCalendarDate('2026-02-29'), false);
+    assert.equal(escapeRefundsLikePattern('100%_a\\b'), '100\\%\\_a\\\\b');
   });
 
-  it('fails closed on missing libraryId, returns paginated meta, and rejects duplicate disbursement', async () => {
-    const mockManager = {
-      query: async (sql: string) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '3' }];
-        if (sql.includes('UPDATE public.admin_refunds')) return [];
-        if (sql.includes('SELECT status FROM public.admin_refunds')) return [{ status: 'DISBURSED' }];
-        return [];
-      },
-    } as unknown as EntityManager;
-    const mockDs = {
-      isInitialized: true,
-      manager: mockManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
-    } as unknown as DataSource;
-    const repo = new AdminFinanceRefundsRepository(new AdminFinanceRefundsMapper());
-    const service = new AdminFinanceRefundsService(mockDs, repo);
+  it('strips PII keys including studentPhone, studentEmail, smartId, and processedBy in RAG output', () => {
+    const rag = mapAdminFinanceRefundsListToRag([
+      { id: REFUND_ID, studentName: 'Aditi Rao', smartId: 'SL-1', studentPhone: '999', studentEmail: 'a@b.c', processedBy: ACTOR_ID, email: 'x@y.z' },
+    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
+    assert.equal(rag[0].source, 'admin-finance-refunds');
+    for (const k of ['email', 'studentEmail', 'studentPhone', 'smartId', 'processedBy']) {
+      assert.equal(k in rag[0].metadata, false);
+    }
+  });
 
+  it('rejects missing libraryId, invalid date strings, and inverted date ranges', async () => {
+    const ds = makeDs(async () => []);
+    const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());
     await assert.rejects(() => service.listRefunds(undefined), AdminFinanceRefundsValidationException);
+    await assert.rejects(() => service.listRefunds(LIB_ID, undefined, undefined, 1, 10, undefined, '2026-02-30'), AdminFinanceRefundsValidationException);
+    await assert.rejects(() => service.listRefunds(LIB_ID, undefined, undefined, 1, 10, undefined, '2026-05-01', '2026-04-01'), AdminFinanceRefundsValidationException);
+  });
 
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const refundId = '22222222-2222-4222-8222-222222222222';
-    const res = await service.listRefunds(libraryId, undefined, 'PENDING', 2, 10, 'exit');
-    assert.equal(res.meta?.total, 3);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
+  it('lists with escaped LIKE search, tenant TZ CTE, and deterministic id tiebreaker', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+      return [sampleRow()];
+    });
+    const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());
+    const res = await service.listRefunds(LIB_ID, BRANCH_ID, 'PENDING', 2, 10, '50%_off', '2026-04-01', '2026-04-30');
+    assert.equal(res.meta?.total, 1);
+    assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes('ORDER BY r.created_at DESC, r.id DESC') && c.sql.includes('AT TIME ZONE tz.tz')), true);
+    assert.equal(calls.some((c) => c.params.includes('%50\\%\\_off%')), true);
+  });
+
+  it('enforces 401 actor auth, checks links, ignores spoofed processedBy, and writes audit+outbox on create', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
+      if (sql.includes('INSERT INTO public.admin_refunds')) return [[sampleRow()], 1];
+      return [];
+    });
+    const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());
 
     await assert.rejects(
-      () => service.updateStatus(libraryId, refundId, { status: 'DISBURSED' }),
-      AdminFinanceRefundsConflictException,
+      () => service.createRefund(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, refundAmountMinor: 1000, reason: 'Exit refund' }),
+      AdminFinanceRefundsUnauthorizedException,
     );
+
+    const created = await service.createRefund(
+      LIB_ID,
+      { branchId: BRANCH_ID, memberId: MEMBER_ID, refundAmountMinor: 200000, reason: 'Exit refund' },
+      { actorId: ACTOR_ID, actorRole: 'ADMIN' },
+    );
+    assert.equal(created.statusCode, 201);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.REFUND.CREATED')), true);
   });
 
-  it('hydrates studentName/smartId/branchName, strips studentPhone/studentEmail in RAG, persists paymentMethod & ledger entries', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const memberId = '33333333-3333-4333-8333-333333333333';
-    const refundId = '44444444-4444-4444-8444-444444444444';
-    const queries: string[] = [];
+  it('distinguishes 404 vs 409 under FOR UPDATE, ignores spoofed processedBy, and posts balanced ledger+audit+outbox', async () => {
+    let scenario: 'missing' | 'finalized' | 'active' = 'missing';
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FOR UPDATE OF r')) {
+        if (scenario === 'missing') return [];
+        if (scenario === 'finalized') return [sampleRow({ status: 'DISBURSED' })];
+        return [sampleRow({ status: 'APPROVED' })];
+      }
+      if (sql.includes('UPDATE public.admin_refunds')) return [[sampleRow({ status: 'PROCESSED', processed_by: ACTOR_ID })], 1];
+      return [];
+    });
+    const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
 
-    const txManager = {
-      query: async (sql: string) => {
-        queries.push(sql);
-        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
-        if (sql.includes('FROM public.admin_refunds r')) {
-          return [{
-            id: refundId,
-            library_id: libraryId,
-            branch_id: branchId,
-            branch_name: 'Downtown Central',
-            member_id: memberId,
-            student_name: 'Aditi Rao',
-            smart_id: 'SL-1002',
-            student_phone: '9876543220',
-            student_email: 'aditi@example.com',
-            payment_id: null,
-            security_deposit_id: null,
-            exit_date: '2026-04-12',
-            deposit_held_minor: '250000',
-            deduction_amount_minor: '50000',
-            refund_amount_minor: '200000',
-            currency: 'INR',
-            reason: 'Membership exit',
-            payment_method: 'UPI Transfer',
-            rejection_reason: null,
-            processed_date: '2026-04-14',
-            status: 'PROCESSED',
-            processed_by: 'Admin',
-            created_at: '2026-04-10T00:00:00.000Z',
-          }];
-        }
-        if (sql.includes('UPDATE public.admin_refunds')) {
-          return [[{
-            id: refundId,
-            library_id: libraryId,
-            branch_id: branchId,
-            branch_name: 'Downtown Central',
-            member_id: memberId,
-            student_name: 'Aditi Rao',
-            smart_id: 'SL-1002',
-            student_phone: '9876543220',
-            student_email: 'aditi@example.com',
-            payment_id: null,
-            security_deposit_id: null,
-            exit_date: '2026-04-12',
-            deposit_held_minor: '250000',
-            deduction_amount_minor: '50000',
-            refund_amount_minor: '200000',
-            currency: 'INR',
-            reason: 'Membership exit',
-            payment_method: 'UPI Transfer',
-            rejection_reason: null,
-            processed_date: '2026-04-14',
-            status: 'PROCESSED',
-            processed_by: 'Admin',
-            created_at: '2026-04-10T00:00:00.000Z',
-          }], 1];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
+    await assert.rejects(() => service.updateStatus(LIB_ID, REFUND_ID, { status: 'PROCESSED' }, BRANCH_ID, undefined), AdminFinanceRefundsUnauthorizedException);
+    await assert.rejects(() => service.updateStatus(LIB_ID, REFUND_ID, { status: 'PROCESSED' }, BRANCH_ID, actor), AdminFinanceRefundsNotFoundException);
 
-    const mockDs = {
-      isInitialized: true,
-      manager: txManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager),
-    } as unknown as DataSource;
-    const service = new AdminFinanceRefundsService(mockDs, new AdminFinanceRefundsRepository(new AdminFinanceRefundsMapper()));
+    scenario = 'finalized';
+    await assert.rejects(() => service.updateStatus(LIB_ID, REFUND_ID, { status: 'DISBURSED' }, BRANCH_ID, actor), AdminFinanceRefundsConflictException);
 
-    const list = await service.listRefunds(libraryId, branchId, undefined, 1, 100, 'Aditi', '2026-04-01', '2026-04-30');
-    assert.equal(list.data[0]?.studentName, 'Aditi Rao');
-    assert.equal(list.data[0]?.branchName, 'Downtown Central');
+    scenario = 'active';
+    const updated = await service.updateStatus(
+      LIB_ID,
+      REFUND_ID,
+      { status: 'PROCESSED', processedBy: 'spoofed-user', paymentMethod: 'UPI Transfer' },
+      BRANCH_ID,
+      actor,
+    );
+    assert.equal(updated.data.processedBy, ACTOR_ID);
+    const updateCall = calls.find((c) => c.sql.includes('UPDATE public.admin_refunds'));
+    assert.equal(updateCall?.params[3], ACTOR_ID);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.ledger_entries')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.REFUND.STATUS_UPDATED')), true);
+  });
 
-    const rag = mapAdminFinanceRefundsListToRag(list.data) as Array<{ metadata: Record<string, unknown> }>;
-    assert.equal('studentPhone' in rag[0].metadata, false);
-    assert.equal('studentEmail' in rag[0].metadata, false);
+  it('maps PostgreSQL error codes 23505 -> 409, 22P02 -> 400, and unknown -> 500', async () => {
+    const err23505 = makeDs(async () => { throw { code: '23505' }; });
+    const err22P02 = makeDs(async () => { throw { code: '22P02' }; });
+    const errOther = makeDs(async () => { throw new Error('boom'); });
+    const repo = new AdminFinanceRefundsRepository();
 
-    const updated = await service.updateStatus(libraryId, refundId, { status: 'PROCESSED', paymentMethod: 'UPI Transfer' }, branchId);
-    assert.equal(updated.data.paymentMethod, 'UPI Transfer');
-    assert.equal(queries.some((s) => s.includes('INSERT INTO public.ledger_entries')), true);
+    await assert.rejects(() => new AdminFinanceRefundsService(err23505, repo).listRefunds(LIB_ID), AdminFinanceRefundsConflictException);
+    await assert.rejects(() => new AdminFinanceRefundsService(err22P02, repo).listRefunds(LIB_ID), AdminFinanceRefundsValidationException);
+    await assert.rejects(() => new AdminFinanceRefundsService(errOther, repo).listRefunds(LIB_ID), AdminFinanceRefundsTransactionFailedException);
   });
 });

@@ -3,13 +3,39 @@
   "role": "admin",
   "domain": "admin-dashboard",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "JwtAuthGuard",
+    "RolesGuard",
+    "AdminTenantScope",
+    "ApiSuccess"
+  ],
+  "contracts": [
+    {
+      "id": "JwtAuthGuard",
+      "path": "@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js",
+      "kind": "guard"
+    },
+    {
+      "id": "RolesGuard",
+      "path": "@/backend-admin/admin-core/admin-guards/admin-roles.guard.js",
+      "kind": "guard"
+    },
+    {
+      "id": "AdminTenantScope",
+      "path": "@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js",
+      "kind": "decorator"
+    },
+    {
+      "id": "ApiSuccess",
+      "path": "@/core/types/api-response.types.js",
+      "kind": "type"
+    }
+  ],
   "emittedEvents": [
-    "admin.dashboard.reports.generated"
+    "DASHBOARD.REPORTS.GENERATED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

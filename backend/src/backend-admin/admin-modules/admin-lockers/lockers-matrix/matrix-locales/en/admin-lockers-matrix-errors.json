@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_lockers_matrix": {
+      "validationFailed": "Invalid locker request data provided.",
+      "unauthorized": "Authentication is required to manage lockers.",
+      "notFound": "Locker, branch, or member record was not found.",
+      "conflict": "Locker code already exists or member already holds an active locker.",
+      "databaseUnavailable": "Database service is currently unavailable.",
+      "transactionFailed": "Locker operation could not be completed."
+    }
+  }
+}

@@ -3,43 +3,25 @@
 Base path: `/api/v1/admin/settings/profile` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
-### 1. `PATCH /api/v1/admin/settings/profile`
-- **Handler**: `AdminSettingsProfileCommandController.updateProfile` → `AdminSettingsProfileService.updateProfile()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSettingsProfileUpdateRequestDto` (admin-settings-profile-update-request.dto.ts): fields not statically extractable
-  - `AdminSettingsProfileUpdateRequestListQueryDto` (admin-settings-profile-update-request.dto.ts): fields not statically extractable
-  - `AdminSettingsProfileResponseDto` (admin-settings-profile-response.dto.ts): fields not statically extractable
-  - `AdminSettingsProfileResponseListQueryDto` (admin-settings-profile-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+1. `GET /api/v1/admin/settings/profile` — `AdminSettingsProfileQueryController.getProfile` → `AdminSettingsProfileService.getProfile()` (optional `x-library-id`, `?format=json|rag` envelope-preserving RAG projection stripping PII incl. `contactEmail`, `contactPhone`, `ipAddress`, `licenseKey`).
+2. `PATCH /api/v1/admin/settings/profile` — `AdminSettingsProfileCommandController.updateProfile` → `AdminSettingsProfileService.updateProfile()` (`Idempotency-Key` required, verified actor required `401`, `FOR UPDATE`, `ON CONFLICT (library_id)` matching `UQ_adm_prof_set_library_id`, writes `audit_logs` + `outbox_events`).
+3. `PATCH /api/v1/admin/settings/profile/password` — `AdminSettingsProfileCommandController.changePassword` → `AdminSettingsProfileService.changePassword()` (`Idempotency-Key` required, verified actor required `401`, `class-validator` + password match/diff checks, scrypt verification, writes `audit_logs` + `outbox_events` with `mustChangePassword: false`; decoupled from direct `superadmin_users_directory_records` writes per Rule 0A.2).
+4. `GET /api/v1/admin/settings/profile/sessions` — `AdminSettingsProfileQueryController.listSessions` → `AdminSettingsProfileService.listSessions()` (verified actor required `401`, ordered `last_seen_at DESC, id DESC`).
+5. `DELETE /api/v1/admin/settings/profile/sessions/:sessionId` — `AdminSettingsProfileCommandController.revokeSession` → `AdminSettingsProfileService.revokeSession()` (`Idempotency-Key` required, verified actor required `401`, `404` when absent, atomic `audit_logs` + `outbox_events`, optional `CoreAuthorizationContextService.invalidateSession`).
+6. `GET /api/v1/admin/settings/profile/history` — `AdminSettingsProfileQueryController.listLoginHistory` → `AdminSettingsProfileService.listLoginHistory()` (verified actor required `401`, ordered `occurred_at DESC, id DESC`).
+7. `GET /api/v1/admin/settings/profile/subscription` — `AdminSettingsProfileQueryController.getSubscription` → `AdminSettingsProfileSubscriptionRepository.findSubscriptionSummary()` (optional `x-library-id`, zero silent DB swallows, ordered `sub.starts_at DESC, sub.id DESC`).
 
-### 2. `GET /api/v1/admin/settings/profile`
-- **Handler**: `AdminSettingsProfileQueryController.getProfile` → `AdminSettingsProfileService.getProfile()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSettingsProfileUpdateRequestDto` (admin-settings-profile-update-request.dto.ts): fields not statically extractable
-  - `AdminSettingsProfileUpdateRequestListQueryDto` (admin-settings-profile-update-request.dto.ts): fields not statically extractable
-  - `AdminSettingsProfileResponseDto` (admin-settings-profile-response.dto.ts): fields not statically extractable
-  - `AdminSettingsProfileResponseListQueryDto` (admin-settings-profile-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+## Emitted Domain Events (Transactional Outbox `public.outbox_events`)
+- `ADMIN.SETTINGS_PROFILE.UPDATED`
+- `ADMIN.SETTINGS_PROFILE.PASSWORD_CHANGED`
+- `ADMIN.SETTINGS_PROFILE.SESSION_REVOKED`
 
-## Emitted Domain Events
-### `ADMIN.SETTINGS_PROFILE.UPDATED`
-- Constant: `UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+## Audit Trail (`public.audit_logs`)
+Written inside the same DB transaction for `updateProfile`, `changePassword`, and `revokeSession`.
 
 ## Consumed Events
 None declared.
+
+## Known Follow-Ups
+- `src/core/event-registry.constants.ts` registration for the 3 emitted events (`⚠️`).
+- Direct cross-role write to `public.superadmin_users_directory_records.is_temporary_password` removed (2026-12-20); future Superadmin read-model sync should consume `ADMIN.SETTINGS_PROFILE.PASSWORD_CHANGED` from `public.outbox_events`.

@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.FINANCE_PAYMENTS_LISTED": "Payments safaltapoorvak aa gaye.",
+  "ADMIN.FINANCE_PAYMENT_CREATED": "Payment safaltapoorvak record ho gaya.",
+  "ADMIN.FINANCE_PAYMENT_REVERSED": "Payment safaltapoorvak reverse ho gaya."
+}

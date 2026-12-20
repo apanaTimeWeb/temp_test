@@ -1,19 +1,37 @@
-// RESPONSIBILITY: Constants, enums, events, and error codes for staff directory.
-// FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryCreateDto | AdminStaffDirectoryQueryController | AdminStaffDirectoryUpdateDto | +1 more -> admin-staff-directory.constants.ts
+// RESPONSIBILITY: Constants, enums, events, messages, regexes, and error codes for staff directory.
+// FLOW: controllers | dto | exceptions | service -> admin-staff-directory.constants.ts
 
 export const ADMIN_STAFF_DIRECTORY_RATE_TIER = 'ADMIN_STAFF_STANDARD' as const;
+
+export const ADMIN_STAFF_DIRECTORY_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const ADMIN_STAFF_STATUS_VALUES = ['ACTIVE', 'SUSPENDED', 'DEACTIVATED'] as const;
 
 export const ADMIN_STAFF_DIRECTORY_EVENTS = {
-  CREATED: 'admin.staff.created',
-  UPDATED: 'admin.staff.updated',
-  STATUS_CHANGED: 'admin.staff.status_changed',
-  DELETED: 'admin.staff.deleted',
+  CREATED: 'ADMIN.STAFF_DIRECTORY.CREATED',
+  UPDATED: 'ADMIN.STAFF_DIRECTORY.UPDATED',
+  STATUS_CHANGED: 'ADMIN.STAFF_DIRECTORY.STATUS_CHANGED',
+  DELETED: 'ADMIN.STAFF_DIRECTORY.DELETED',
+  PASSWORD_RESET: 'ADMIN.STAFF_DIRECTORY.PASSWORD_RESET',
+  SESSION_REVOKED: 'ADMIN.STAFF_DIRECTORY.SESSION_REVOKED',
+} as const;
+
+export const ADMIN_STAFF_DIRECTORY_MESSAGES = {
+  LISTED: 'ADMIN.STAFF_LISTED',
+  RETRIEVED: 'ADMIN.STAFF_RETRIEVED',
+  CREATED: 'ADMIN.STAFF_CREATED',
+  UPDATED: 'ADMIN.STAFF_UPDATED',
+  DELETED: 'ADMIN.STAFF_DELETED',
+  PASSWORD_RESET: 'ADMIN.STAFF_PASSWORD_RESET',
+  SESSIONS_LISTED: 'ADMIN.STAFF_SESSIONS_LISTED',
+  SESSION_REVOKED: 'ADMIN.STAFF_SESSION_REVOKED',
+  LOGIN_HISTORY_LISTED: 'ADMIN.STAFF_LOGIN_HISTORY_LISTED',
+  ACTIVITY_LISTED: 'ADMIN.STAFF_ACTIVITY_LISTED',
 } as const;
 
 export const ADMIN_STAFF_DIRECTORY_ERRORS = {
   VALIDATION_FAILED: { error: 'BAD_REQUEST', errorCode: 'ADMIN_STAFF_VALIDATION_FAILED', messageKey: 'ADMIN.STAFF.VALIDATION_FAILED' },
+  UNAUTHORIZED: { error: 'UNAUTHORIZED', errorCode: 'ADMIN_STAFF_UNAUTHORIZED', messageKey: 'ADMIN.STAFF.UNAUTHORIZED' },
   NOT_FOUND: { error: 'NOT_FOUND', errorCode: 'ADMIN_STAFF_NOT_FOUND', messageKey: 'ADMIN.STAFF.NOT_FOUND' },
   CONFLICT: { error: 'CONFLICT', errorCode: 'ADMIN_STAFF_CONFLICT', messageKey: 'ADMIN.STAFF.CONFLICT' },
   DATABASE_UNAVAILABLE: { error: 'SERVICE_UNAVAILABLE', errorCode: 'ADMIN_STAFF_DB_UNAVAILABLE', messageKey: 'ADMIN.STAFF.DATABASE_UNAVAILABLE' },

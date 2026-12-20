@@ -10,7 +10,7 @@ export interface AdminSeatsMatrixRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'studentName', 'memberCode', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'parentPhone', 'parentEmail', 'address', 'dob', 'documents', 'studentName', 'memberCode', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminSeatsMatrixToRag(item: unknown, index = 0): AdminSeatsMatrixRagDocument {

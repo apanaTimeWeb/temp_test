@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.FINANCE_PAYMENTS_LISTED": "Payments fetched successfully.",
+  "ADMIN.FINANCE_PAYMENT_CREATED": "Payment recorded successfully.",
+  "ADMIN.FINANCE_PAYMENT_REVERSED": "Payment reversed successfully."
+}
