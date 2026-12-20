@@ -37,4 +37,19 @@ describe('dashboard_overview audit regressions', () => {
     expect(mainSrc).not.toMatch(/(?<!text-)text-secondary/);
     expect(mainSrc).toContain('COPY.LIVE_TELEMETRY');
   });
+
+  it('sanitizes API errors, preserves zero KPI values, enforces semantic tokens and not-found a11y', () => {
+    const apiSrc = readMod('api/superadmin_dashboard_overview.api.ts');
+    const kpiSrc = readMod('components/SuperadminDashboardOverviewKpiCard.tsx');
+    const libTableSrc = readMod('components/SuperadminDashboardOverviewRecentLibrariesTable.tsx');
+    const tableSrc = readMod('components/SuperadminDashboardOverviewSemanticTable.tsx');
+    const notFoundSrc = readMod('not-found.tsx');
+
+    expect(apiSrc).toContain('safeApiError');
+    expect(kpiSrc).toContain('formatDisplayValue(displayValue)');
+    expect(libTableSrc).toContain('displayValue(value)');
+    expect(tableSrc).not.toMatch(/(?<!text-)text-secondary\b/);
+    expect(notFoundSrc).toContain("getTranslations('SUPERADMIN_DASHBOARD')");
+    expect(notFoundSrc).toContain('min-h-11');
+  });
 });

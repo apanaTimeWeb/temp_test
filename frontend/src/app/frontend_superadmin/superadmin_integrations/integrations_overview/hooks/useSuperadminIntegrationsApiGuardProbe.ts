@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { createIdempotencyKey } from '@/lib/api';
 import {
   extractIntegrationsArray,
@@ -21,6 +22,7 @@ export type ProbeScenario = 'authorized' | 'feature_disabled' | 'rate_limit' | '
 export type HttpMethod = 'POST' | 'GET' | 'PUT' | 'DELETE';
 
 export function useSuperadminIntegrationsApiGuardProbe(enabled: boolean) {
+  const t = useTranslations('SUPERADMIN_INTEGRATIONS.COPY');
   const [selectedLibraryId, setSelectedLibraryId] = useState('');
   const idempotencyKeyRef = useRef<string | null>(null);
   const scope = useMemo(() => readIntegrationsScope(), []);
@@ -31,7 +33,7 @@ export function useSuperadminIntegrationsApiGuardProbe(enabled: boolean) {
     queryFn: async (): Promise<IntegrationsLibraryOption[]> => {
       const res = await fetchIntegrationsLibraries();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load library tenants');
+        throw new Error(t('LOAD_LIBRARIES_ERROR'));
       }
       const rawItems = extractIntegrationsArray(res) ?? [];
       return rawItems
@@ -51,7 +53,7 @@ export function useSuperadminIntegrationsApiGuardProbe(enabled: boolean) {
     staleTime: 60 * 1000,
   });
 
-  const libraries = librariesQuery.data ?? [];
+  const libraries = useMemo(() => librariesQuery.data ?? [], [librariesQuery.data]);
 
   useEffect(() => {
     if (libraries.length > 0 && !selectedLibraryId) {
@@ -71,7 +73,7 @@ export function useSuperadminIntegrationsApiGuardProbe(enabled: boolean) {
       }
       const res = await runApiGuardProbe(params, idempotencyKeyRef.current);
       if (!res.success || !res.data) {
-        throw new Error(res.message || 'Failed to evaluate API guard policy');
+        throw new Error(t('PROBE_ERROR'));
       }
       return res.data;
     },
@@ -94,13 +96,13 @@ export function useSuperadminIntegrationsApiGuardProbe(enabled: boolean) {
   return {
     libraries,
     isLoadingLibraries: librariesQuery.isPending,
-    librariesError: librariesQuery.error instanceof Error ? librariesQuery.error.message : null,
+    librariesError: librariesQuery.isError ? t('LOAD_LIBRARIES_ERROR') : null,
     selectedLibraryId,
     setSelectedLibraryId,
     runProbe,
     resetProbeResult: probeMutation.reset,
     isProbing: probeMutation.isPending,
-    probeError: probeMutation.error instanceof Error ? probeMutation.error.message : null,
+    probeError: probeMutation.isError ? t('PROBE_ERROR') : null,
     simulationResult: probeMutation.data ?? null,
   };
 }

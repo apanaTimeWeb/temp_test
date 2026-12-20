@@ -98,7 +98,13 @@ export function useSuperadminPlansPromotionsForm({ tCopy, onCreate, onUpdate }: 
           : tCopy('COPY.PROMO_TOAST_CREATED', { code: payload.code }),
       );
     } catch (err) {
-      showFeedback(err instanceof Error && err.message.trim() ? err.message : tCopy('COPY.PROMO_TOAST_SAVE_ERROR'), true);
+      const code = err instanceof Error ? err.message : '';
+      showFeedback(
+        code === 'PROMO_TOGGLE_ERROR'
+          ? tCopy('COPY.PROMO_TOAST_TOGGLE_ERROR')
+          : tCopy('COPY.PROMO_TOAST_SAVE_ERROR'),
+        true,
+      );
     }
   };
 

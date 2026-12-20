@@ -160,7 +160,7 @@ export default function SuperadminRolePermissionEditorModal({
                           onClick={() => toggleCell(mod.key, act.key)}
                           className={`inline-flex items-center justify-center h-6 w-6 rounded-md motion-safe:transition-all cursor-pointer ${
                             isChecked
-                              ? 'bg-success-bg border border-success text-success-text hover:bg-success-bg'
+                              ? 'bg-success-bg border border-success-border text-success-text hover:bg-success-bg'
                               : 'bg-card border border-border text-transparent hover:border-border-focus'
                           }`}
                           title={`${mod.label} - ${act.label}: ${isChecked ? 'Allowed' : 'Denied'}`}

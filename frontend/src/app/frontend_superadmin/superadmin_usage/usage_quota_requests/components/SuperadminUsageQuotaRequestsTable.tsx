@@ -83,13 +83,13 @@ export function SuperadminUsageQuotaRequestsTable({
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-bold">
-              <th className="py-3.5 px-4 whitespace-nowrap">Library & Plan</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Resource Type</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Current → Requested</th>
-              <th className="py-3.5 px-4">Business Justification</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Submitted By</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Status</th>
-              <th className="py-3.5 px-4 whitespace-nowrap text-right">SuperAdmin Action</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Library & Plan</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Resource Type</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Current → Requested</th>
+              <th scope="col" className="py-3.5 px-4">Business Justification</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Submitted By</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Status</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap text-right">SuperAdmin Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

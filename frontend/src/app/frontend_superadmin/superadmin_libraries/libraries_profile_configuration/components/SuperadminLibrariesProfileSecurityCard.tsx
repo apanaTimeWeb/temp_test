@@ -64,9 +64,9 @@ export default function SuperadminLibrariesProfileSecurityCard({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch (err) {
+    } catch {
       setPasswordStatus({
-        message: err instanceof Error ? err.message : tCopy('COPY.PROFILE_PWD_ERR_FAILED'),
+        message: tCopy('COPY.PROFILE_PWD_ERR_FAILED'),
         isError: true,
       });
     }

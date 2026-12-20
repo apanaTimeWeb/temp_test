@@ -82,4 +82,44 @@ describe('branches_overview audit regressions', () => {
     expect(read('components/SuperadminBranchesOverviewFilterBar.tsx')).toContain("aria-label={t('CLEAR_SEARCH')}");
     expect(read('components/SuperadminBranchesOverviewCreateModal.tsx')).toContain('aria-label="Close create branch dialog"');
   });
+
+  it('blocks raw error.message/err.message leaks and enforces export/print/a11y/i18n hygiene', async () => {
+    const pageSrc = read('components/SuperadminBranchesOverviewPageClient.tsx');
+    const mutationsSrc = read('hooks/useSuperadminBranchesOverviewMutations.ts');
+    const hookSrc = read('hooks/useSuperadminBranchesOverview.ts');
+    const tableSrc = read('components/SuperadminBranchesOverviewSemanticTable.tsx');
+    const printSrc = read('utils/superadmin_branches_overview_print_utils.ts');
+    const notFoundSrc = read('not-found.tsx');
+    const routePageSrc = read('page.tsx');
+
+    expect(pageSrc).not.toMatch(/error\.message|err\.message/);
+    expect(mutationsSrc).not.toMatch(/err\.message|error\.message/);
+    expect(hookSrc).not.toContain('throw new Error(res.message');
+
+    expect(tableSrc).toContain('aria-sort=');
+    expect(tableSrc).toContain('displayValue');
+    expect((tableSrc.match(/scope="col"/g) ?? []).length).toBe(7);
+
+    expect(printSrc).toContain("replaceAll(\"'\", '&#39;')");
+    expect(printSrc).toContain('locale = ');
+
+    expect(notFoundSrc).toContain("getTranslations('SUPERADMIN_BRANCHES.OVERVIEW')");
+    expect(notFoundSrc).toContain('min-h-11');
+    expect(routePageSrc).toContain("getTranslations('SUPERADMIN_BRANCHES.OVERVIEW')");
+
+    const { escapeExcelCell } = await import(
+      '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_export_utils'
+    );
+    expect(escapeExcelCell('=1+1')).toBe('&#39;=1+1');
+    expect(escapeExcelCell('+cmd')).toBe('&#39;+cmd');
+    expect(escapeExcelCell('@SUM(A1)')).toBe('&#39;@SUM(A1)');
+    expect(escapeExcelCell('\t=1')).toBe('&#39;\t=1');
+    expect(escapeExcelCell(`<img src='x' onerror="alert(1)">&`)).toBe(
+      '&lt;img src=&#39;x&#39; onerror=&quot;alert(1)&quot;&gt;&amp;',
+    );
+
+    const en = JSON.parse(read('locales/superadmin_branches_overview_en.json')).SUPERADMIN_BRANCHES.OVERVIEW;
+    const hi = JSON.parse(read('locales/superadmin_branches_overview_hi.json')).SUPERADMIN_BRANCHES.OVERVIEW;
+    expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
+  });
 });

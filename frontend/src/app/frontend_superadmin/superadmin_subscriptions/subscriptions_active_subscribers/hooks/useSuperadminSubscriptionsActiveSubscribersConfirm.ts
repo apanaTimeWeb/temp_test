@@ -61,7 +61,7 @@ export function useSuperadminSubscriptionsActiveSubscribersConfirm() {
       }
       const body = document.createElement('p');
       body.id = descriptionId;
-      body.className = 'text-sm leading-6 text-secondary';
+      body.className = 'text-sm leading-6 text-text-secondary';
       body.textContent = message;
       const actions = document.createElement('div');
       actions.className = 'flex flex-wrap justify-end gap-3';

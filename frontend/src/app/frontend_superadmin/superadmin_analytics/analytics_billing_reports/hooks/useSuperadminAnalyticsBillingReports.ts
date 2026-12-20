@@ -52,30 +52,25 @@ export function useSuperadminAnalyticsBillingReports() {
   });
 
   const reportData = response?.data;
-
-  const filteredRecords = useMemo(() => {
-    if (!reportData?.items) return [];
-    return reportData.items.filter((item) => {
-      if (filters.paymentStatus !== 'ALL' && item.paymentStatus !== filters.paymentStatus) return false;
-      if (filters.plan !== 'ALL' && item.planName !== filters.plan) return false;
-      if (filters.searchQuery.trim()) {
-        const q = filters.searchQuery.toLowerCase();
-        const matches =
-          item.invoiceNumber.toLowerCase().includes(q) ||
-          item.libraryName.toLowerCase().includes(q) ||
-          item.transactionId.toLowerCase().includes(q) ||
-          item.paymentMethod.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      return true;
-    });
-  }, [reportData?.items, filters.paymentStatus, filters.plan, filters.searchQuery]);
+  const currency = reportData?.currency ?? 'INR';
+  // Authoritative server-filtered & paginated records (no client-side re-filtering on paged slices).
+  const filteredRecords: BillingReportTableRecord[] = reportData?.items ?? [];
 
   const updateFilter = useCallback((key: keyof SuperadminAnalyticsBillingReportsFilters, val: unknown) => {
     setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
   }, []);
 
+  const handleSortChange = useCallback((sortBy: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      sortBy,
+      sortOrder: prev.sortBy === sortBy && prev.sortOrder === 'desc' ? 'asc' : 'desc',
+      page: 1,
+    }));
+  }, []);
+
   const resetFilters = useCallback(() => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setFilters(DEFAULT_BILLING_REPORTS_FILTERS);
     setSearchInput('');
   }, []);
@@ -97,8 +92,8 @@ export function useSuperadminAnalyticsBillingReports() {
   );
 
   return {
-    filters, searchInput, setSearchInput, handleSearchChange, updateFilter, resetFilters,
-    reportData, filteredRecords, isPending, isFetching, isError, error, refetch, exportReport,
+    filters, searchInput, setSearchInput, handleSearchChange, updateFilter, handleSortChange, resetFilters,
+    reportData, currency, filteredRecords, isPending, isFetching, isError, error, refetch, exportReport,
     selectedRecord, setSelectedRecord, isExportModalOpen, setIsExportModalOpen,
   };
 }

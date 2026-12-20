@@ -118,7 +118,7 @@ export default function SuperadminUserSecurityControlsTab({
             type="button"
             onClick={() => setShowMfaConfirm(true)}
             disabled={!user.mfaEnabled}
-            className="px-3.5 py-1.5 rounded-lg border border-warning bg-warning-bg text-warning-text hover:bg-warning-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+            className="px-3.5 py-1.5 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-warning-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             Reset MFA Token
           </button>

@@ -29,4 +29,38 @@ describe('communication_notices audit regressions', () => {
     expect(notFoundSource).not.toMatch(/(?<!text-)text-secondary\b/);
     expect(pageSource).not.toMatch(/(?<!text-)text-secondary\b/);
   });
+
+  it('enforces export/print escaping, confirm z-30, aria-sort, not-found a11y, and EN/HI parity', async () => {
+    const confirmSrc = readFileSync(resolve(LEAF_DIR, 'hooks/useSuperadminCommunicationNoticesConfirm.ts'), 'utf8');
+    const tableSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesSemanticTable.tsx'), 'utf8');
+    const printSrc = readFileSync(resolve(LEAF_DIR, 'utils/SuperadminCommunicationNoticesPrintUtils.ts'), 'utf8');
+    const notFoundSrc = readFileSync(resolve(LEAF_DIR, 'not-found.tsx'), 'utf8');
+
+    expect(confirmSrc).toContain('fixed inset-0 z-30');
+    expect(tableSrc).toContain('aria-sort=');
+    expect(printSrc).toContain("replaceAll(\"'\", '&#39;')");
+    expect(printSrc).toContain('locale = ');
+    expect(notFoundSrc).toContain("getTranslations('SUPERADMIN_COMMUNICATION')");
+    expect(notFoundSrc).toContain('min-h-11');
+
+    const { escapeExcelCell } = await import(
+      '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesExportUtils'
+    );
+    expect(escapeExcelCell('=1+1')).toBe('&#39;=1+1');
+    expect(escapeExcelCell('+cmd')).toBe('&#39;+cmd');
+    expect(escapeExcelCell('@SUM(A1)')).toBe('&#39;@SUM(A1)');
+    expect(escapeExcelCell('\t=1')).toBe('&#39;\t=1');
+    expect(escapeExcelCell(`<img src='x' onerror="alert(1)">&`)).toBe(
+      '&lt;img src=&#39;x&#39; onerror=&quot;alert(1)&quot;&gt;&amp;',
+    );
+
+    const en = JSON.parse(readFileSync(resolve(LEAF_DIR, 'locales/superadmin_communication_notices_en.json'), 'utf8'));
+    const hi = JSON.parse(readFileSync(resolve(LEAF_DIR, 'locales/superadmin_communication_notices_hi.json'), 'utf8'));
+    expect(Object.keys(en.SUPERADMIN_COMMUNICATION.COPY).sort()).toEqual(
+      Object.keys(hi.SUPERADMIN_COMMUNICATION.COPY).sort(),
+    );
+    expect(Object.keys(en.SUPERADMIN_COMMUNICATION.VALIDATION).sort()).toEqual(
+      Object.keys(hi.SUPERADMIN_COMMUNICATION.VALIDATION).sort(),
+    );
+  });
 });

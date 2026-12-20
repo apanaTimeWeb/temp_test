@@ -34,4 +34,32 @@ describe('communication_notification_center audit regressions', () => {
     expect(logsSource).not.toContain('SuperadminTablePagination');
     expect(notFoundSource).not.toMatch(/(?<!text-)text-secondary\b/);
   });
+
+  it('enforces scope="col" on all 21 table headers, dialog a11y, safe API errors, and EN/HI parity', () => {
+    const logsSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterLogsTable.tsx'), 'utf8');
+    const usageSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterUsageView.tsx'), 'utf8');
+    const walletSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationTenantWalletView.tsx'), 'utf8');
+    const apiSrc = readFileSync(resolve(LEAF_DIR, 'api/superadmin_communication_notification_center.api.ts'), 'utf8');
+    const tmplApiSrc = readFileSync(resolve(LEAF_DIR, 'api/superadmin_communication_notification_center_templates.api.ts'), 'utf8');
+    const notFoundSrc = readFileSync(resolve(LEAF_DIR, 'not-found.tsx'), 'utf8');
+
+    expect((logsSrc.match(/scope="col"/g) ?? []).length).toBe(7);
+    expect((usageSrc.match(/scope="col"/g) ?? []).length).toBe(6);
+    expect((walletSrc.match(/scope="col"/g) ?? []).length).toBe(8);
+    expect(walletSrc).toContain('aria-modal="true"');
+    expect(walletSrc).toContain('role="dialog"');
+    expect(walletSrc).toContain("e.key === 'Escape'");
+    expect(walletSrc).toContain('intentKeysRef');
+
+    expect(apiSrc).toContain('safeApiError');
+    expect(tmplApiSrc).toContain('safeApiError');
+    expect(notFoundSrc).toContain("getTranslations('SUPERADMIN_NOTIFICATION_CENTER')");
+    expect(notFoundSrc).toContain('min-h-11');
+
+    const en = JSON.parse(readFileSync(resolve(LEAF_DIR, 'locales/superadmin_communication_notification_center_en.json'), 'utf8'));
+    const hi = JSON.parse(readFileSync(resolve(LEAF_DIR, 'locales/superadmin_communication_notification_center_hi.json'), 'utf8'));
+    expect(Object.keys(en.SUPERADMIN_NOTIFICATION_CENTER).sort()).toEqual(
+      Object.keys(hi.SUPERADMIN_NOTIFICATION_CENTER).sort(),
+    );
+  });
 });

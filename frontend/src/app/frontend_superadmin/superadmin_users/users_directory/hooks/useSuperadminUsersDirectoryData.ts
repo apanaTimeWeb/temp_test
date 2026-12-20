@@ -67,9 +67,7 @@ export function useSuperadminUsersDirectoryData(params: UseSuperadminUsersDirect
   const users = directoryQuery.data?.items ?? [];
   const total = directoryQuery.data?.total ?? users.length;
   const summary = directoryQuery.data?.summary ?? EMPTY_SUMMARY;
-  const errorMessage = directoryQuery.error instanceof Error
-    ? directoryQuery.error.message
-    : directoryQuery.error ? 'Failed to load users directory' : null;
+  const errorMessage = directoryQuery.error ? 'USERS_DIRECTORY_LOAD_ERROR' : null;
   const mutations = useSuperadminUsersDirectoryMutations({ showToast });
 
   return {

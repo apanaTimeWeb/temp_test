@@ -20,7 +20,10 @@ describe('superadmin_navigation/navigation_shell audit regressions', () => {
 
     const api = read('api/superadmin_navigation_shell.api.ts');
     expect(api).not.toContain('extractSuperadminArray');
+    expect(api).not.toContain('apiFetch<ApiResponse<');
+    expect(api).not.toContain('res.message');
     expect(api).toContain('extractShellObject');
+    expect(read('components/SuperadminNavigationShellCommandPalette.tsx')).not.toMatch(/(?<!text-)\btext-secondary\b/);
 
     expect(read('components/SuperadminNavigationShellHeader.tsx').split(/\r?\n/).length).toBeLessThanOrEqual(300);
     expect(read('hooks/useSuperadminNavigationShellState.ts').split(/\r?\n/).length).toBeLessThanOrEqual(150);

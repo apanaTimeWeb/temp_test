@@ -28,6 +28,26 @@ describe('support_tickets audit regressions', () => {
     expect(tableSource).not.toContain('border-border/');
     expect(hookSource).toContain('rawSearch.trim()), 300)');
     expect(notFoundSource).not.toMatch(/(?<!text-)text-secondary\b/);
+    expect(notFoundSource).toContain('min-h-11');
     expect(pageSource).not.toMatch(/(?<!text-)text-secondary\b/);
+    expect(readFileSync(resolve(LEAF_DIR, 'api/superadmin_support_tickets_overview.api.ts'), 'utf8')).not.toContain('obj.message');
+    expect(hookSource).not.toContain('ticketsQuery.error.message');
+    expect(pageClientSource).toContain("t('COPY.SUPPORT_TICKETS_LOAD_ERROR')");
+    expect(readFileSync(resolve(LEAF_DIR, 'utils/SuperadminSupportTicketsOverviewExportUtils.ts'), 'utf8')).toContain('&#39;');
+    expect(readFileSync(resolve(LEAF_DIR, 'utils/SuperadminSupportTicketsOverviewExportUtils.ts'), 'utf8')).toContain('<th scope="col">Ticket ID</th>');
+    expect(readFileSync(resolve(LEAF_DIR, 'utils/SuperadminSupportTicketsOverviewPrintUtils.ts'), 'utf8')).toContain('&#39;');
+    expect(readFileSync(resolve(LEAF_DIR, 'utils/SuperadminSupportTicketsOverviewPrintUtils.ts'), 'utf8')).toContain('<th scope="col" style="width: 11%;">Ticket ID</th>');
+    for (const rel of [
+      'components/SuperadminSupportTicketsErrorFallback.tsx',
+      'components/SuperadminSupportTicketsOverviewEmptyState.tsx',
+      'components/SuperadminSupportTicketsSectionErrorBoundary.tsx',
+      'hooks/useSuperadminSupportTicketsOverviewConfirm.ts',
+    ]) {
+      const src = readFileSync(resolve(LEAF_DIR, rel), 'utf8');
+      expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
+      expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
+      expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
+      expect(src, `${rel} bare border-danger`).not.toMatch(/\bborder-danger(?!-border)\b/);
+    }
   });
 });

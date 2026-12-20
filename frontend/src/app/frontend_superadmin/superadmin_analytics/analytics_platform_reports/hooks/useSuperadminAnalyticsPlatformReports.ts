@@ -52,31 +52,24 @@ export function useSuperadminAnalyticsPlatformReports() {
   });
 
   const reportData = response?.data;
-
-  const filteredRecords = useMemo(() => {
-    if (!reportData?.items) return [];
-    return reportData.items.filter((item) => {
-      if (filters.status !== 'ALL' && item.status !== filters.status) return false;
-      if (filters.plan !== 'ALL' && item.plan !== filters.plan) return false;
-      if (filters.paymentStatus !== 'ALL' && item.paymentStatus !== filters.paymentStatus) return false;
-      if (filters.searchQuery.trim()) {
-        const q = filters.searchQuery.toLowerCase();
-        const matches =
-          item.libraryName.toLowerCase().includes(q) ||
-          item.libraryCode.toLowerCase().includes(q) ||
-          item.adminName.toLowerCase().includes(q) ||
-          item.city.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      return true;
-    });
-  }, [reportData?.items, filters.status, filters.plan, filters.paymentStatus, filters.searchQuery]);
+  // Authoritative server-filtered & paginated records (no client-side re-filtering on paged slices).
+  const filteredRecords: PlatformReportTableRecord[] = reportData?.items ?? [];
 
   const updateFilter = useCallback((key: keyof SuperadminAnalyticsPlatformReportsFilters, val: unknown) => {
     setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
   }, []);
 
+  const handleSortChange = useCallback((sortBy: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      sortBy,
+      sortOrder: prev.sortBy === sortBy && prev.sortOrder === 'desc' ? 'asc' : 'desc',
+      page: 1,
+    }));
+  }, []);
+
   const resetFilters = useCallback(() => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setFilters(DEFAULT_PLATFORM_REPORTS_FILTERS);
     setSearchInput('');
   }, []);
@@ -98,7 +91,7 @@ export function useSuperadminAnalyticsPlatformReports() {
   );
 
   return {
-    filters, searchInput, setSearchInput, handleSearchChange, updateFilter, resetFilters,
+    filters, searchInput, setSearchInput, handleSearchChange, updateFilter, handleSortChange, resetFilters,
     reportData, filteredRecords, isPending, isFetching, isError, error, refetch, exportReport,
     selectedRecord, setSelectedRecord, isExportModalOpen, setIsExportModalOpen,
   };

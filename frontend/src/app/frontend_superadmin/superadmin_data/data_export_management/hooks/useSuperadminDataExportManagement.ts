@@ -1,6 +1,7 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_export_management/hooks/useSuperadminDataExportManagement.ts
 import { useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { superadminDataExportManagementKeys } from '@/app/frontend_superadmin/superadmin_data/data_export_management/api/superadmin_data_export_management.query_keys';
@@ -13,6 +14,7 @@ import type { CreateExportPayload } from '@/app/frontend_superadmin/superadmin_d
 import { readExportManagementCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementScope';
 
 export function useSuperadminDataExportManagement() {
+  const t = useTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT');
   const queryClient = useQueryClient();
   const cacheScope = useMemo(() => readExportManagementCacheScope(), []);
   const exportIntentRef = useRef<{ sig: string; key: string } | null>(null);
@@ -50,12 +52,12 @@ export function useSuperadminDataExportManagement() {
     },
     onSuccess: (job) => {
       exportIntentRef.current = null;
-      toast.success(`Export job ${job.exportNumber} queued successfully`, { id: `export-queued-${job.id}` });
+      toast.success(t('toast_export_queued', { exportNumber: job.exportNumber }), { id: `export-queued-${job.id}` });
       closeExportModal();
       void queryClient.invalidateQueries({ queryKey: jobsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error('Failed to trigger export job', { id: 'export-trigger-err' }),
+    onError: () => toast.error(t('toast_export_err'), { id: 'export-trigger-err' }),
   });
 
   const cancelMutation = useMutation({
@@ -67,11 +69,11 @@ export function useSuperadminDataExportManagement() {
       return res;
     },
     onSuccess: () => {
-      toast.success('Export job cancelled', { id: 'export-cancel-ok' });
+      toast.success(t('toast_cancel_ok'), { id: 'export-cancel-ok' });
       void queryClient.invalidateQueries({ queryKey: jobsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error('Failed to cancel export job', { id: 'export-cancel-err' }),
+    onError: () => toast.error(t('toast_cancel_err'), { id: 'export-cancel-err' }),
   });
 
   return {

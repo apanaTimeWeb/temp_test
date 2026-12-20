@@ -22,8 +22,7 @@ export const SUPERADMINSYSTEMSETTINGS_API_CONTRACT_STATUS = {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 
@@ -66,10 +65,7 @@ export async function testLibraryConfigurationConnection(
     body: JSON.stringify({}),
   });
   assertApiOk(res, 'Connection check failed.');
-  const msg =
-    res && typeof res === 'object' && 'message' in res && typeof (res as { message?: unknown }).message === 'string'
-      ? (res as { message: string }).message
-      : 'Notification connection verified.';
+  const msg = 'Notification connection verified.';
   const obj = extractLibraryConfigObject(res);
   const parsed = NotificationConnectionStatusSchema.safeParse(obj);
   if (!parsed.success) {

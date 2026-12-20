@@ -138,12 +138,12 @@ export default function SuperadminUsersDirectoryPageClient() {
       </SuperadminUsersDirectorySectionBoundary>
 
       {isError && (
-        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
             <span>Failed to load users directory.</span>
           </div>
-          <button type="button" onClick={() => void refetch()} className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer">
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer">
             <RefreshCw size={12} aria-hidden="true" />
             <span>Retry</span>
           </button>

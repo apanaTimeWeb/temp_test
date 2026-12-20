@@ -3,18 +3,22 @@
 
 import React from 'react';
 import { X, Receipt, CheckCircle2, Printer, ShieldCheck } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import type { BillingReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { BILLING_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
-import { formatBillingCurrency, printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
+import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
+import { printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsPrintUtils';
 
 interface Props {
   record: BillingReportTableRecord | null;
+  currency?: string;
   onClose: () => void;
 }
 
-export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }: Props) {
+export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency = 'INR', onClose }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
+  const locale = useLocale();
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   React.useEffect(() => {
     if (!record) return;
@@ -36,7 +40,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
   const taxPercent = subtotalAmount > 0 ? Math.round((taxAmount / subtotalAmount) * 100) : 0;
 
   const handlePrint = () => {
-    printBillingReportsRoster([record], `Invoice ${record.invoiceNumber || record.id}`);
+    printBillingReportsRoster([record], `Invoice ${record.invoiceNumber || record.id}`, currency, locale);
   };
 
   return (
@@ -63,11 +67,11 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
                   {t('DETAIL_TITLE')}
                 </h2>
                 <span className="font-mono text-xs font-bold text-primary-text px-2 py-0.5 rounded-md bg-primary-subtle border border-border">
-                  {record.invoiceNumber || '—'}
+                  {displayValue(record.invoiceNumber)}
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">
-                {record.libraryName || '—'} • <span className="text-text-primary">{record.branchName || '—'}</span>
+                {displayValue(record.libraryName)} • <span className="text-text-primary">{displayValue(record.branchName)}</span>
               </p>
             </div>
           </div>
@@ -87,10 +91,10 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('DETAIL_TOTAL_SETTLED')}</span>
             <div className="text-2xl sm:text-3xl font-black text-text-primary font-mono mt-0.5 tabular-nums">
-              {formatBillingCurrency(record.amountMinor)}
+              {formatBillingCurrency(record.amountMinor, currency, locale)}
             </div>
             <p className="text-xs text-text-secondary mt-1">
-              {t('DETAIL_INCLUDES_TAX', { percent: taxPercent, amount: formatBillingCurrency(taxAmount) })}
+              {t('DETAIL_INCLUDES_TAX', { percent: taxPercent, amount: formatBillingCurrency(taxAmount, currency, locale) })}
             </p>
           </div>
 
@@ -99,7 +103,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
               {record.paymentStatus}
             </span>
             <span className="text-xs font-mono text-text-secondary">
-              {t('DETAIL_ISSUED', { date: record.invoiceDate || '—' })}
+              {t('DETAIL_ISSUED', { date: displayValue(record.invoiceDate) })}
             </span>
           </div>
         </div>
@@ -115,19 +119,19 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
             <div className="space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-text-secondary">{t('DETAIL_LIBRARY')}</span>
-                <span className="font-semibold text-text-primary text-right">{record.libraryName || '—'}</span>
+                <span className="font-semibold text-text-primary text-right">{displayValue(record.libraryName)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">{t('DETAIL_BRANCH')}</span>
-                <span className="font-medium text-text-primary">{record.branchName || '—'}</span>
+                <span className="font-medium text-text-primary">{displayValue(record.branchName)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">{t('DETAIL_TIER')}</span>
-                <span className="font-semibold text-info-text">{record.planName || '—'}</span>
+                <span className="font-semibold text-info-text">{displayValue(record.planName)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">{t('DETAIL_CADENCE')}</span>
-                <span className="font-mono text-text-primary uppercase">{record.billingCycle || '—'}</span>
+                <span className="font-mono text-text-primary uppercase">{displayValue(record.billingCycle)}</span>
               </div>
             </div>
           </div>
@@ -145,13 +149,13 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-text-secondary">{t('DETAIL_TX_ID')}</span>
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-card border border-border text-primary-text truncate max-w-[140px]">
-                  {record.transactionId || '—'}
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-card border border-border text-primary-text truncate max-w-36">
+                  {displayValue(record.transactionId)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">{t('DETAIL_DUE_DATE')}</span>
-                <span className="font-mono text-text-primary">{record.dueDate || '—'}</span>
+                <span className="font-mono text-text-primary">{displayValue(record.dueDate)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">{t('DETAIL_SETTLED_AT')}</span>
@@ -165,15 +169,15 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
         <div className="p-4 rounded-2xl bg-input border border-border space-y-2 text-xs">
           <div className="flex justify-between text-text-secondary">
             <span>{t('DETAIL_BASE_FEE')}</span>
-            <span className="font-mono text-text-primary">{formatBillingCurrency(subtotalAmount)}</span>
+            <span className="font-mono text-text-primary">{formatBillingCurrency(subtotalAmount, currency, locale)}</span>
           </div>
           <div className="flex justify-between text-text-secondary">
             <span>{t('DETAIL_GST', { percent: taxPercent })}</span>
-            <span className="font-mono text-text-primary">{formatBillingCurrency(taxAmount)}</span>
+            <span className="font-mono text-text-primary">{formatBillingCurrency(taxAmount, currency, locale)}</span>
           </div>
           <div className="flex justify-between pt-2 border-t border-border font-bold text-text-primary text-sm">
             <span>{t('DETAIL_GROSS_TOTAL')}</span>
-            <span className="font-mono text-success-text">{formatBillingCurrency(record.amountMinor)}</span>
+            <span className="font-mono text-success-text">{formatBillingCurrency(record.amountMinor, currency, locale)}</span>
           </div>
         </div>
 

@@ -100,7 +100,11 @@
       "BTN_ONBOARD_TENANT": "Onboard Tenant",
       "BTN_RETRY_TELEMETRY": "Retry Telemetry",
       "SECTION_ERROR_TITLE": "Section could not be displayed",
-      "SECTION_ERROR_MESSAGE": "An unexpected render error occurred in this telemetry section. Retry this section."
+      "SECTION_ERROR_MESSAGE": "An unexpected render error occurred in this telemetry section. Retry this section.",
+      "TABLE_CLEAR_SEARCH": "Clear search",
+      "TABLE_SEARCH_PLACEHOLDER": "Search records...",
+      "ACTION_LABEL": "Action",
+      "MANAGE_LABEL": "Manage"
     }
   }
 }

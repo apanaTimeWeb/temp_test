@@ -96,28 +96,28 @@ export function useSuperadminSecurityLoginSecurity() {
         saveIntentRef.current = null;
         loginForm.reset(toRules(saved));
         queryClient.setQueryData(policyKey, saved);
-        toast.success('Login security policy saved to PostgreSQL.', { id: 'superadmin:security_login_security:update-success' });
-      } catch (err) {
-        toast.error('Failed to save login security policy', { id: 'superadmin:security_login_security:update-error' });
+        toast.success(tCopy('COPY.LOGIN_SEC_SAVE_SUCCESS'), { id: 'superadmin:security_login_security:update-success' });
+      } catch {
+        toast.error(tCopy('COPY.LOGIN_SEC_SAVE_ERROR'), { id: 'superadmin:security_login_security:update-error' });
       } finally { setSaving(false); }
     })();
-  }, [loginForm, policyKey, queryClient]);
+  }, [loginForm, policyKey, queryClient, tCopy]);
 
   const handleUnlockAccount = useCallback((id: string, email: string) => {
-    void confirmAction(`Unlock account ${email} and clear failed attempt lock?`, { confirmLabel: 'Unlock Account', destructive: true }).then(async (ok) => {
+    void confirmAction(tCopy('COPY.LOGIN_SEC_UNLOCK_CONFIRM', { email }), { confirmLabel: tCopy('COPY.LOGIN_SEC_UNLOCK_LABEL'), destructive: true }).then(async (ok) => {
       if (!ok) return;
       const intent = `unlock:${id}`;
       setUnlockingId(id);
       try {
         await unlockLockedAccount(id, getIntentKey(intent));
         actionKeysRef.current.delete(intent);
-        toast.success(`Account unlocked: ${email}.`, { id: `unlock-${id}` });
+        toast.success(tCopy('COPY.LOGIN_SEC_UNLOCK_SUCCESS', { email }), { id: `unlock-${id}` });
         await queryClient.invalidateQueries({ queryKey: lockedAllKey });
-      } catch (err) {
-        toast.error(`Failed to unlock ${email}`, { id: `unlock-error-${id}` });
+      } catch {
+        toast.error(tCopy('COPY.LOGIN_SEC_UNLOCK_ERROR', { email }), { id: `unlock-error-${id}` });
       } finally { setUnlockingId(null); }
     });
-  }, [confirmAction, lockedAllKey, queryClient]);
+  }, [confirmAction, lockedAllKey, queryClient, tCopy]);
 
   const handleSendRecoveryLink = useCallback(async (id: string, email: string) => {
     const intent = `recovery:${id}`;
@@ -126,15 +126,15 @@ export function useSuperadminSecurityLoginSecurity() {
     try {
       await sendLockedAccountRecoveryLink(id, getIntentKey(intent));
       actionKeysRef.current.delete(intent);
-      toast.success(`Recovery link dispatch recorded (${expiryMins}-min expiry) for ${email}.`, { id: `recovery-${id}` });
+      toast.success(tCopy('COPY.LOGIN_SEC_RECOVERY_SUCCESS', { mins: expiryMins, email }), { id: `recovery-${id}` });
       await queryClient.invalidateQueries({ queryKey: lockedAllKey });
-    } catch (err) {
-      toast.error(`Failed to send recovery link to ${email}`, { id: `recovery-error-${id}` });
+    } catch {
+      toast.error(tCopy('COPY.LOGIN_SEC_RECOVERY_ERROR', { email }), { id: `recovery-error-${id}` });
     } finally { setSendingRecoveryId(null); }
-  }, [lockedAllKey, loginForm, queryClient]);
+  }, [lockedAllKey, loginForm, queryClient, tCopy]);
 
   const rawError = policyQuery.error ?? lockedQuery.error;
-  const errorMessage = rawError instanceof Error ? rawError.message : rawError ? 'Failed to load login security settings' : null;
+  const errorMessage = rawError ? 'LOGIN_SEC_LOAD_ERROR' : null;
   const lockedAccounts = lockedQuery.data?.items ?? [];
   const lockedTotal = lockedQuery.data?.meta?.total ?? lockedQuery.data?.total ?? lockedAccounts.length;
 

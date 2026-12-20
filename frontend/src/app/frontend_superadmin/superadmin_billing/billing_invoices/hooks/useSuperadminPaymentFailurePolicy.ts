@@ -2,6 +2,7 @@
 // DATA FLOW: superadmin_billing_invoices.api.ts -> useSuperadminPaymentFailurePolicy.ts -> SuperadminPaymentFailureRulesModal
 import { useRef, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
@@ -25,6 +26,7 @@ function readSessionScope(): BillingInvoicesQueryScope {
 
 export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
   const queryClient = useQueryClient();
+  const tCopy = useTranslations('SUPERADMIN_BILLING');
   const scope = useMemo(() => readSessionScope(), []);
   const idempKeyRef = useRef<string | null>(null);
   const policyKey = useMemo(
@@ -76,10 +78,10 @@ export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
     onSuccess: () => {
       idempKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: policyKey });
-      toast.success('Payment failure policy saved.', { id: 'superadmin:billing_invoices:failure-policy-saved' });
+      toast.success(tCopy('INVOICES.TOAST_POLICY_SAVED'), { id: 'superadmin:billing_invoices:failure-policy-saved' });
     },
-    onError: (err) => {
-      toast.error('Failed to save payment failure policy', {
+    onError: () => {
+      toast.error(tCopy('INVOICES.TOAST_POLICY_ERR'), {
         id: 'superadmin:billing_invoices:failure-policy-error',
       });
     },

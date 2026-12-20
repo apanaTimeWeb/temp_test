@@ -2,8 +2,9 @@
 // RESPONSIBILITY: Render tabular billing invoice records focusing on essential metrics with Cyber-Luxury styling.
 
 import React, { useState } from 'react';
-import { Eye, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import type { BillingReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { BILLING_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
@@ -11,6 +12,7 @@ import { SuperadminAnalyticsBillingReportsEmptyState } from '@/app/frontend_supe
 
 interface Props {
   records: BillingReportTableRecord[];
+  currency?: string;
   isLoading?: boolean;
   selectedRecord?: BillingReportTableRecord | null;
   onSelectRecord: (record: BillingReportTableRecord) => void;
@@ -19,10 +21,14 @@ interface Props {
   currentPage?: number;
   pageSize?: number;
   onPageChange?: (page: number) => void;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  onSortChange?: (field: string) => void;
 }
 
 export function SuperadminAnalyticsBillingReportsTable({
   records,
+  currency = 'INR',
   isLoading,
   selectedRecord,
   onSelectRecord,
@@ -31,9 +37,18 @@ export function SuperadminAnalyticsBillingReportsTable({
   currentPage: controlledPage,
   pageSize: controlledPageSize,
   onPageChange,
+  sortBy,
+  sortOrder,
+  onSortChange,
 }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
+  const locale = useLocale();
   const [internalPage, setInternalPage] = useState(1);
+
+  const renderSortIcon = (field: string) => {
+    if (sortBy !== field) return <ArrowUpDown size={12} aria-hidden="true" />;
+    return sortOrder === 'asc' ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />;
+  };
   const pageSize = controlledPageSize ?? 10;
   const currentPage = controlledPage ?? internalPage;
   const count = totalCount ?? records.length;
@@ -75,12 +90,32 @@ export function SuperadminAnalyticsBillingReportsTable({
         <table className="w-full text-left text-xs" role="table">
           <thead className="bg-surface-zebra text-text-secondary uppercase text-xs tracking-wider border-b border-border font-bold whitespace-nowrap">
             <tr>
-              <th scope="col" className="py-3.5 px-4">{t('COL_INVOICE')}</th>
-              <th scope="col" className="py-3.5 px-4">{t('COL_LIBRARY_BRANCH')}</th>
+              <th scope="col" className="py-3.5 px-4">
+                <button type="button" onClick={() => onSortChange?.('invoiceNumber')} aria-label={t('SORT_BY_ARIA', { column: t('COL_INVOICE') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_INVOICE')}</span>{onSortChange && renderSortIcon('invoiceNumber')}
+                </button>
+              </th>
+              <th scope="col" className="py-3.5 px-4">
+                <button type="button" onClick={() => onSortChange?.('libraryName')} aria-label={t('SORT_BY_ARIA', { column: t('COL_LIBRARY_BRANCH') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_LIBRARY_BRANCH')}</span>{onSortChange && renderSortIcon('libraryName')}
+                </button>
+              </th>
               <th scope="col" className="py-3.5 px-4">{t('COL_PLAN')}</th>
-              <th scope="col" className="py-3.5 px-4 text-right">{t('COL_AMOUNT')}</th>
-              <th scope="col" className="py-3.5 px-4 text-center">{t('COL_STATUS')}</th>
-              <th scope="col" className="py-3.5 px-4">{t('COL_DATE')}</th>
+              <th scope="col" className="py-3.5 px-4 text-right">
+                <button type="button" onClick={() => onSortChange?.('amountMinor')} aria-label={t('SORT_BY_ARIA', { column: t('COL_AMOUNT') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_AMOUNT')}</span>{onSortChange && renderSortIcon('amountMinor')}
+                </button>
+              </th>
+              <th scope="col" className="py-3.5 px-4 text-center">
+                <button type="button" onClick={() => onSortChange?.('paymentStatus')} aria-label={t('SORT_BY_ARIA', { column: t('COL_STATUS') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_STATUS')}</span>{onSortChange && renderSortIcon('paymentStatus')}
+                </button>
+              </th>
+              <th scope="col" className="py-3.5 px-4">
+                <button type="button" onClick={() => onSortChange?.('invoiceDate')} aria-label={t('SORT_BY_ARIA', { column: t('COL_DATE') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_DATE')}</span>{onSortChange && renderSortIcon('invoiceDate')}
+                </button>
+              </th>
               <th scope="col" className="py-3.5 px-4 text-right">{t('COL_ACTION')}</th>
             </tr>
           </thead>
@@ -107,28 +142,28 @@ export function SuperadminAnalyticsBillingReportsTable({
                 >
                   {/* Invoice # */}
                   <td className="py-3.5 px-4 font-mono text-xs text-primary-text font-bold whitespace-nowrap">
-                    {r.invoiceNumber || '—'}
+                    {displayValue(r.invoiceNumber)}
                   </td>
 
                   {/* Library & Branch */}
                   <td className="py-3.5 px-4">
-                    <p className="font-bold text-text-primary leading-tight">{r.libraryName || '—'}</p>
-                    <p className="text-xs text-text-secondary mt-0.5">{r.branchName || '—'}</p>
+                    <p className="font-bold text-text-primary leading-tight">{displayValue(r.libraryName)}</p>
+                    <p className="text-xs text-text-secondary mt-0.5">{displayValue(r.branchName)}</p>
                   </td>
 
                   {/* Subscription Plan & Cycle */}
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-medium text-text-primary">{r.planName || '—'}</span>
+                      <span className="font-medium text-text-primary">{displayValue(r.planName)}</span>
                       <span className="px-1.5 py-0.5 rounded text-xs font-mono uppercase bg-input border border-border text-text-secondary">
-                        {r.billingCycle || '—'}
+                        {displayValue(r.billingCycle)}
                       </span>
                     </div>
                   </td>
 
                   {/* Amount */}
                   <td className="py-3.5 px-4 text-right font-mono font-bold text-success-text text-xs whitespace-nowrap tabular-nums">
-                    {formatBillingCurrency(r.amountMinor)}
+                    {formatBillingCurrency(r.amountMinor, currency, locale)}
                   </td>
 
                   {/* Status */}
@@ -140,7 +175,7 @@ export function SuperadminAnalyticsBillingReportsTable({
 
                   {/* Invoice Date */}
                   <td className="py-3.5 px-4 text-text-secondary whitespace-nowrap font-mono text-xs">
-                    {r.invoiceDate || '—'}
+                    {displayValue(r.invoiceDate)}
                   </td>
 
                   {/* Action: View full details in popup */}

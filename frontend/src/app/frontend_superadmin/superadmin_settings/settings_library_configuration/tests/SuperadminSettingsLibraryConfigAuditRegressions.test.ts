@@ -45,9 +45,29 @@ describe('settings_library_configuration audit regressions', () => {
     const notFoundSource = readFileSync(resolve(LEAF_DIR, 'not-found.tsx'), 'utf8');
     expect(loadingSource).not.toContain('SuperadminPageLoader');
     expect(apiSource).not.toContain('extractSuperadminObject');
+    expect(apiSource).not.toContain('message?: unknown');
     expect(navSource).not.toMatch(/(?<!text-)text-secondary\b/);
     expect(navSource).not.toContain('<h1');
     expect(pageSource).not.toMatch(/(?<!text-)text-secondary\b/);
     expect(notFoundSource).not.toMatch(/(?<!text-)text-secondary\b/);
+    expect(notFoundSource).toContain('min-h-11');
+    const formHook = readFileSync(resolve(LEAF_DIR, 'hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationForm.ts'), 'utf8');
+    expect(formHook).not.toContain('settingsQuery.error');
+    const pageClient = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx'), 'utf8');
+    expect(pageClient).toContain("tCopy('COPY.LIBCFG_LOAD_ERROR')");
+    for (const rel of [
+      'not-found.tsx',
+      'components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx',
+      'components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx',
+      'components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx',
+      'components/SuperadminSettingsLibraryConfigSectionBoundary.tsx',
+      'hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts',
+    ]) {
+      const src = readFileSync(resolve(LEAF_DIR, rel), 'utf8');
+      expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
+      expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
+      expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
+      expect(src, `${rel} bare border-danger`).not.toMatch(/\bborder-danger(?!-border)\b/);
+    }
   });
 });

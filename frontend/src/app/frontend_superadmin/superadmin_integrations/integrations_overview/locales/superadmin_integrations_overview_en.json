@@ -90,7 +90,14 @@
       "ERROR_BODY": "Unable to connect to the integration gateway registry. Please verify backend status and retry.",
       "ERROR_RETRY": "Retry Connection",
       "EMPTY_DEFAULT_SUBTITLE": "No integration providers or records match the selected category or search filter.",
-      "MUTATION_ERROR": "Operation failed. Please review your settings and try again."
+      "MUTATION_ERROR": "Operation failed. Please review your settings and try again.",
+      "MUTATION_SUCCESS": "Integration updated successfully.",
+      "NOT_FOUND_TITLE": "Integration Resource Not Found",
+      "NOT_FOUND_BODY": "The requested integration view or provider does not exist.",
+      "NOT_FOUND_RETURN": "Back to Integrations Hub",
+      "LOAD_ERROR": "Failed to load integration data. Please retry.",
+      "LOAD_LIBRARIES_ERROR": "Failed to load library tenants",
+      "PROBE_ERROR": "Failed to evaluate API guard policy"
     }
   }
 }

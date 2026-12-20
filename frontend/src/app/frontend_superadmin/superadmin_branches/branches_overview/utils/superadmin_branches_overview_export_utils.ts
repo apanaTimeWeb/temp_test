@@ -1,6 +1,18 @@
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import { formatBranchStatusLabel, formatCurrencyInr } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 
+/** Escapes HTML entities and neutralizes spreadsheet formula injection for Excel XML/HTML cells. */
+export function escapeExcelCell(value: unknown): string {
+  const raw = String(value ?? '');
+  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return formulaSafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 /** Builds an HTML/XML Excel spreadsheet from branch records. */
 export function buildSuperadminBranchesExcel(branches: readonly SuperadminBranchRecord[]): string {
   const headers = ['ID', 'Branch Code', 'Branch Name', 'Tenant / Library', 'City', 'Status', 'Capacity', 'Enrolled Students', 'Member Dues (INR)'];
@@ -31,10 +43,10 @@ export function buildSuperadminBranchesExcel(branches: readonly SuperadminBranch
     <body>
       <table>
         <thead>
-          <tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr>
+          <tr>${headers.map((h) => `<th>${escapeExcelCell(h)}</th>`).join('')}</tr>
         </thead>
         <tbody>
-          ${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}
+          ${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelCell(cell)}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
     </body>

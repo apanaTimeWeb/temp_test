@@ -160,7 +160,10 @@
       "PLANS_TOAST_CREATED": "Plan \"{name}\" created successfully",
       "PLANS_TOAST_SAVE_ERROR": "Failed to save plan",
       "PLANS_SECTION_ERROR_TITLE": "Section could not be rendered",
-      "PLANS_SECTION_ERROR_MESSAGE": "An unexpected error occurred in this section. Retry to reload it."
+      "PLANS_SECTION_ERROR_MESSAGE": "An unexpected error occurred in this section. Retry to reload it.",
+      "PLANS_LOAD_ERROR": "Failed to load pricing catalog. Please try again.",
+      "PLANS_CREATE_ERROR": "Failed to create pricing plan.",
+      "PLANS_UPDATE_ERROR": "Failed to update pricing plan."
     }
   }
 }

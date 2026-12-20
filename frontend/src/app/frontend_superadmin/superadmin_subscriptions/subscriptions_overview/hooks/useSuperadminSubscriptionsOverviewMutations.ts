@@ -42,32 +42,26 @@ export function useSuperadminSubscriptionsOverviewMutations({
       const actionPayload = buildSubscriptionActionPayload(params.updated, params.reason);
       const res = await applySubscriptionAction(actionPayload, key);
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.message || t('COPY.ERROR_UPDATE_FAILED'));
+        throw new Error(t('COPY.ERROR_UPDATE_FAILED'));
       }
       return {
         updated: params.updated,
-        serverMessage: res && typeof res === 'object' && 'message' in res && typeof res.message === 'string'
-          ? res.message
-          : '',
       };
     },
-    onSuccess: ({ updated, serverMessage }) => {
+    onSuccess: ({ updated }) => {
       actionKeyRef.current = null;
       onActionSuccess();
       toast.success(
-        serverMessage || t('COPY.TOAST_SUBSCRIPTION_UPDATED', { tenant: updated.tenant }),
+        t('COPY.TOAST_SUBSCRIPTION_UPDATED', { tenant: updated.tenant }),
         { id: `superadmin-subscription-updated-${updated.id}` },
       );
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all });
     },
-    onError: (err, { updated }) => {
+    onError: (_err, { updated }) => {
       const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
-      const msg = !isOnline
-        ? t('COPY.ERROR_NETWORK')
-        : err instanceof Error && err.message && !/failed to fetch/i.test(err.message)
-          ? err.message
-          : t('COPY.ERROR_UPDATE_FAILED');
-      toast.error(msg, { id: `superadmin-subscription-update-error:${updated.id}` });
+      toast.error(isOnline ? t('COPY.ERROR_UPDATE_FAILED') : t('COPY.ERROR_NETWORK'), {
+        id: `superadmin-subscription-update-error:${updated.id}`,
+      });
     },
   });
 
@@ -78,32 +72,26 @@ export function useSuperadminSubscriptionsOverviewMutations({
       const createPayload = buildSubscriptionCreatePayload(newSub);
       const res = await createSubscription(createPayload, key);
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.message || t('COPY.ERROR_CREATE_FAILED'));
+        throw new Error(t('COPY.ERROR_CREATE_FAILED'));
       }
       return {
         newSub,
-        serverMessage: res && typeof res === 'object' && 'message' in res && typeof res.message === 'string'
-          ? res.message
-          : '',
       };
     },
-    onSuccess: ({ newSub, serverMessage }) => {
+    onSuccess: ({ newSub }) => {
       createKeyRef.current = null;
       onCreateSuccess();
       toast.success(
-        serverMessage || t('COPY.TOAST_SUBSCRIPTION_CREATED', { tenant: newSub.tenant }),
+        t('COPY.TOAST_SUBSCRIPTION_CREATED', { tenant: newSub.tenant }),
         { id: `superadmin-subscription-created-${newSub.tenant}` },
       );
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all });
     },
-    onError: (err) => {
+    onError: () => {
       const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
-      const msg = !isOnline
-        ? t('COPY.ERROR_NETWORK')
-        : err instanceof Error && err.message && !/failed to fetch/i.test(err.message)
-          ? err.message
-          : t('COPY.ERROR_CREATE_FAILED');
-      toast.error(msg, { id: 'superadmin-subscription-create-error' });
+      toast.error(isOnline ? t('COPY.ERROR_CREATE_FAILED') : t('COPY.ERROR_NETWORK'), {
+        id: 'superadmin-subscription-create-error',
+      });
     },
   });
 

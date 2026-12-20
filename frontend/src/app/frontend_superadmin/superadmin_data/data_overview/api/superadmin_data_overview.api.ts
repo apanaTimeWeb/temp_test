@@ -22,9 +22,22 @@ import type {
   SuperadminDataOverviewStorageCategory,
 } from '@/app/frontend_superadmin/superadmin_data/data_overview/types/superadmin_data_overview.types';
 
+export function safeApiError(res: unknown, fallback = 'Request failed'): string {
+  const code =
+    res && typeof res === 'object' && 'code' in res
+      ? String((res as { code?: unknown }).code ?? '').toUpperCase()
+      : '';
+  if (code === 'UNAUTHORIZED' || code === 'UNAUTHENTICATED') return 'Authentication required.';
+  if (code === 'FORBIDDEN') return 'You do not have permission to perform this action.';
+  if (code === 'NOT_FOUND') return 'Requested resource was not found.';
+  if (code === 'CONFLICT') return 'Request conflicts with current state. Please refresh and retry.';
+  if (code === 'VALIDATION_ERROR' || code === 'BAD_REQUEST') return 'Invalid request parameters.';
+  return fallback;
+}
+
 function assertNotFailureEnvelope(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(String((res as { message?: unknown }).message || 'Request failed'));
+    throw new Error(safeApiError(res, 'Request failed'));
   }
 }
 

@@ -43,7 +43,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
       {errorMessage && (
         <div className="flex items-start gap-3 rounded-2xl border border-border bg-danger-bg p-4 text-xs sm:text-sm text-danger-text" role="alert">
           <AlertCircle size={18} className="mt-0.5 shrink-0 text-danger-text" aria-hidden="true" />
-          <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+          <p className="min-w-0 flex-1 leading-relaxed">{tCopy('COPY.SESSION_LOAD_ERROR')}</p>
         </div>
       )}
 

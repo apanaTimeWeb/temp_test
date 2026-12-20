@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
@@ -18,6 +19,7 @@ import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS } from '@/app/frontend_sup
 import { readSystemHealthScope } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/utils/SuperadminSystemHealthOverviewScope';
 
 export function useSuperadminSystemHealthOverview() {
+  const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
   const queryClient = useQueryClient();
   const scope = useMemo(() => readSystemHealthScope(), []);
   const overviewKey = useMemo(() => SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.scopedList(scope, { scope: 'overview' }), [scope]);
@@ -54,13 +56,9 @@ export function useSuperadminSystemHealthOverview() {
   useEffect(() => {
     if (healthQuery.error) {
       logger.error('SystemHealthOverviewFetchError', healthQuery.error);
-      const message =
-        healthQuery.error instanceof Error
-          ? healthQuery.error.message
-          : 'Failed to load system health overview';
-      toast.error(message, { id: 'superadmin:system_health:load-error' });
+      toast.error(t('COPY.HEALTH_LOAD_ERROR'), { id: 'superadmin:system_health:load-error' });
     }
-  }, [healthQuery.error]);
+  }, [healthQuery.error, t]);
 
   const handleRefresh = useCallback(() => {
     setLastUpdated(new Date());
@@ -100,9 +98,8 @@ export function useSuperadminSystemHealthOverview() {
         });
       }
     },
-    onError: (err, payload) => {
-      const msg = err instanceof Error ? err.message : 'Operational action failed';
-      toast.error(msg, { id: `superadmin:system_health:action-error:${payload.actionType}` });
+    onError: (_err, payload) => {
+      toast.error(t('COPY.HEALTH_ACTION_ERROR'), { id: `superadmin:system_health:action-error:${payload.actionType}` });
     },
   });
 
@@ -118,12 +115,7 @@ export function useSuperadminSystemHealthOverview() {
     [actionMutation],
   );
 
-  const error =
-    healthQuery.error instanceof Error
-      ? healthQuery.error.message
-      : healthQuery.error
-        ? 'Failed to load system health overview'
-        : null;
+  const error = healthQuery.error ? 'HEALTH_LOAD_ERROR' : null;
 
   return {
     autoRefreshInterval,

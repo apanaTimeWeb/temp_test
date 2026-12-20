@@ -46,11 +46,11 @@ export function SuperadminAnalyticsPlatformReportsCharts({
                 <div className="w-full flex justify-center items-end gap-1 h-full">
                   <div
                     className={`sa-h-${Math.max(0, Math.min(100, Math.round((point.newLibraries / maxLibs) * 100)))} w-3 sm:w-4 rounded-t-sm bg-primary motion-safe:transition-all`}
-                    title={`New Libraries: ${point.newLibraries}`}
+                    title={t('CHART_TOOLTIP_NEW_LIBS', { count: point.newLibraries })}
                   />
                   <div
                     className={`sa-h-${Math.max(0, Math.min(100, Math.round((point.newBranches / maxBranches) * 100)))} w-3 sm:w-4 rounded-t-sm bg-info motion-safe:transition-all`}
-                    title={`New Branches: ${point.newBranches}`}
+                    title={t('CHART_TOOLTIP_BRANCHES', { count: point.newBranches })}
                   />
                 </div>
                 <span className="text-xs text-text-secondary truncate w-full text-center">

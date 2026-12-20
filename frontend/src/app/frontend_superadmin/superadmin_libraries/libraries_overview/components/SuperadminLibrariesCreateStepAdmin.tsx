@@ -222,7 +222,7 @@ export default function SuperadminLibrariesCreateStepAdmin({
               type="checkbox"
               checked={data.mfaEnforced}
               onChange={(e) => onChange({ ...data, mfaEnforced: e.target.checked })}
-              className="rounded border-border text-primary focus:ring-focus-ring w-4 h-4 cursor-pointer"
+              className="rounded border-border text-primary-text focus:ring-focus-ring w-4 h-4 cursor-pointer"
             />
             <span>Enforce Mandatory Multi-Factor Authentication (MFA)</span>
           </label>

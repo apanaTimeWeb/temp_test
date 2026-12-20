@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Regression tests covering Rule 11 exports, backend integer discountPercent & non-null maxUses parity, Envelope unwrap, scoped query keys, and 300ms debounce.
 // FLOW: Test runner -> SuperadminPlansPromotionsAuditRegressions.test.ts -> module units.
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as urlConfig from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/config/superadmin_plans_promotions.url_config';
 import { SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.query_keys';
@@ -69,5 +71,33 @@ describe('plans_promotions audit regressions', () => {
       ),
     ).toEqual(['superadmin', 'superadmin_plans', 'plans_promotions', 't-1', 'b-2', 'u-3', 'list', { page: 1 }]);
     expect(PLANS_PROMOTIONS_SEARCH_DEBOUNCE_MS).toBeGreaterThanOrEqual(300);
+  });
+
+  it('encodes dynamic id params, prevents raw error leaks, and uses semantic tokens + min-h-11', () => {
+    const rawId = 'promo/a b?x=1';
+    expect(urlConfig.SUPERADMIN_PLANS_PROMOTIONS_API.detail(rawId)).toBe(
+      `/api/v1/superadmin/plans/promotions/${encodeURIComponent(rawId)}`,
+    );
+    expect(urlConfig.SUPERADMIN_PLANS_PROMOTIONS_API.update(rawId)).toBe(
+      `/api/v1/superadmin/plans/promotions/${encodeURIComponent(rawId)}`,
+    );
+
+    const root = resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_plans/plans_promotions');
+    const hookSrc = readFileSync(resolve(root, 'hooks/useSuperadminPlansPromotions.ts'), 'utf8');
+    const formSrc = readFileSync(resolve(root, 'hooks/useSuperadminPlansPromotionsForm.ts'), 'utf8');
+    const pageSrc = readFileSync(resolve(root, 'components/SuperadminPlansPromotionsPageClient.tsx'), 'utf8');
+    const fallbackSrc = readFileSync(resolve(root, 'components/SuperadminPlansPromotionsErrorFallback.tsx'), 'utf8');
+    const confirmSrc = readFileSync(resolve(root, 'hooks/useSuperadminPlansPromotionsConfirm.ts'), 'utf8');
+    const notFoundSrc = readFileSync(resolve(root, 'not-found.tsx'), 'utf8');
+
+    expect(hookSrc).not.toContain('res.message');
+    expect(hookSrc).not.toContain('error.message');
+    expect(formSrc).not.toContain('err.message.trim()');
+    expect(pageSrc).not.toContain('{vm.errorMessage}');
+
+    for (const src of [fallbackSrc, confirmSrc, notFoundSrc]) {
+      expect(src).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    }
+    expect(notFoundSrc).toContain('min-h-11');
   });
 });

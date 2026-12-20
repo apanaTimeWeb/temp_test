@@ -136,11 +136,11 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {error && (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
-          <span>{error}</span>
+          <span>{t('COPY.AUDIT_LOGS_LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={reload}
-            className="shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="min-h-11 shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             {t('COPY.RETRY')}
           </button>

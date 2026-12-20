@@ -9,11 +9,7 @@ export function unwrapDirectoryEnvelope(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
   const obj = raw as Record<string, unknown>;
   if ('success' in obj && obj.success === false) {
-    const message =
-      typeof obj.message === 'string' && obj.message.trim()
-        ? obj.message
-        : 'Users directory request failed';
-    throw new Error(message);
+    throw new Error('Users directory request failed');
   }
   if ('data' in obj && obj.data !== undefined && obj.data !== null) {
     return obj.data;

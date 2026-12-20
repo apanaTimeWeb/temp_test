@@ -1,9 +1,19 @@
 import type { SuperadminCommunicationNotice as Notice } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/types/SuperadminCommunicationNoticesTypes';
 
 /** Prints notices broadcast roster in 1 landscape page without overflow. */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) =>
+  String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 
-export function printSuperadminNoticesRoster(notices: readonly Notice[], title = 'SuperAdmin Notices & Broadcast Roster'): void {
+export function printSuperadminNoticesRoster(
+  notices: readonly Notice[],
+  title = 'SuperAdmin Notices & Broadcast Roster',
+  locale = 'en-IN',
+): void {
   if (typeof window === 'undefined') return;
   const printWindow = window.open('', '_blank', 'width=1000,height=700');
   if (!printWindow) {
@@ -11,7 +21,7 @@ export function printSuperadminNoticesRoster(notices: readonly Notice[], title =
     return;
   }
   printWindow.opener = null;
-  const dateStr = new Date().toLocaleDateString('en-IN', {
+  const dateStr = new Date().toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -61,9 +71,9 @@ export function printSuperadminNoticesRoster(notices: readonly Notice[], title =
           </div>
         </div>
         <div class="kpi-strip">
-          <div class="kpi-chip"><span>Total Broadcasts</span><strong>${notices.length}</strong></div>
-          <div class="kpi-chip"><span>Active Notices</span><strong>${activeCount}</strong></div>
-          <div class="kpi-chip"><span>Archived / Expired</span><strong>${expiredCount}</strong></div>
+          <div class="kpi-chip"><span>Total Broadcasts</span><strong>${escapeHtml(notices.length)}</strong></div>
+          <div class="kpi-chip"><span>Active Notices</span><strong>${escapeHtml(activeCount)}</strong></div>
+          <div class="kpi-chip"><span>Archived / Expired</span><strong>${escapeHtml(expiredCount)}</strong></div>
         </div>
         <table>
           <thead>

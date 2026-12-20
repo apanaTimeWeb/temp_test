@@ -11,7 +11,7 @@ type SubscriberContactFields = SuperadminSubscriptionRecord & {
 /**
  * Prints subscriber roster.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function printSuperadminSubscriptionsRoster(
   subscribers: SuperadminSubscriptionRecord[],
@@ -85,12 +85,12 @@ export function printSuperadminSubscriptionsRoster(
       <table>
         <thead>
           <tr>
-            <th style="width: 25%;">Tenant / Library</th>
-            <th style="width: 12%; text-align: center;">Plan</th>
-            <th style="width: 12%; text-align: center;">Cycle</th>
-            <th style="width: 16%; text-align: right;">MRR Contribution</th>
-            <th style="width: 14%; text-align: center;">Payment Status</th>
-            <th style="width: 21%;">Contact Details</th>
+            <th scope="col" style="width: 25%;">Tenant / Library</th>
+            <th scope="col" style="width: 12%; text-align: center;">Plan</th>
+            <th scope="col" style="width: 12%; text-align: center;">Cycle</th>
+            <th scope="col" style="width: 16%; text-align: right;">MRR Contribution</th>
+            <th scope="col" style="width: 14%; text-align: center;">Payment Status</th>
+            <th scope="col" style="width: 21%;">Contact Details</th>
           </tr>
         </thead>
         <tbody>

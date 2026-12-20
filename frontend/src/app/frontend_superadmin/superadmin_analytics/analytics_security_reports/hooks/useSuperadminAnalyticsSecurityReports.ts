@@ -80,7 +80,19 @@ export function useSuperadminAnalyticsSecurityReports() {
     setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
   }, []);
 
+  const handleSortChange = useCallback((sortBy: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      sortBy,
+      sortOrder: prev.sortBy === sortBy && prev.sortOrder === 'desc' ? 'asc' : 'desc',
+      page: 1,
+    }));
+  }, []);
+
   const resetFilters = useCallback(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+    }
     setFilters(DEFAULT_SECURITY_REPORTS_FILTERS);
     setSearchInput('');
   }, []);
@@ -116,6 +128,7 @@ export function useSuperadminAnalyticsSecurityReports() {
     setSearchInput,
     handleSearchChange,
     updateFilter,
+    handleSortChange,
     resetFilters,
     reportData,
     filteredRecords,

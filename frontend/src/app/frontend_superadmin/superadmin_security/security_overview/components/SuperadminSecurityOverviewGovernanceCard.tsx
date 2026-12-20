@@ -219,7 +219,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
                 type="checkbox"
                 checked={isReadOnly}
                 onChange={(e) => setIsReadOnly(e.target.checked)}
-                className="rounded border-border text-primary focus:ring-focus-ring"
+                className="rounded border-border text-primary-text focus:ring-focus-ring"
               />
               <span className="font-semibold text-text-primary">Enforce Read-Only Mode (Recommended)</span>
             </label>

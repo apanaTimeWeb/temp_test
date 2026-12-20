@@ -17,10 +17,13 @@ describe('superadmin_data/data_restore_operations audit regressions', () => {
       'SUPERADMIN_DATA_RESTORE_OPERATIONS_ROUTES',
       'SUPERADMIN_DATA_RESTORE_OPERATIONS_API',
     ]);
+    expect(urlConfig).toContain('encodeURIComponent(id)');
 
     const api = read('api/superadmin_data_restore_operations.api.ts');
     expect(api).not.toContain('extractSuperadminArray');
     expect(api).toContain('extractRestoreOperationsArray');
+    expect(api).toContain('safeApiError');
+    expect(api).not.toContain('.message ||');
     expect(api).toContain('Malformed backup snapshot record received from server');
     expect(api).toContain('Malformed restore drill record received from server');
 
@@ -38,11 +41,26 @@ describe('superadmin_data/data_restore_operations audit regressions', () => {
     expect(hook).toContain('restoreIntentRef');
     expect(hook).toContain('drillIntentRef');
     expect(hook).toContain('checksumKeysRef');
+    expect(hook).toContain("useTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS')");
     expect(hook).toContain('300');
     expect(hook.split(/\r?\n/).length).toBeLessThanOrEqual(150);
 
     const main = read('components/SuperadminDataRestoreOperationsMain.tsx');
     expect(main).toContain('SuperadminDataRestoreOperationsSectionBoundary');
+
+    const notFound = read('not-found.tsx');
+    expect(notFound).toContain("getTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS')");
+    expect(notFound).toContain('min-h-11');
+
+    const en = JSON.parse(read('locales/superadmin_data_restore_operations_en.json')) as {
+      SUPERADMIN_DATA_RESTORE_OPERATIONS: Record<string, string>;
+    };
+    const hi = JSON.parse(read('locales/superadmin_data_restore_operations_hi.json')) as {
+      SUPERADMIN_DATA_RESTORE_OPERATIONS: Record<string, string>;
+    };
+    expect(Object.keys(hi.SUPERADMIN_DATA_RESTORE_OPERATIONS).sort()).toEqual(
+      Object.keys(en.SUPERADMIN_DATA_RESTORE_OPERATIONS).sort(),
+    );
   });
 
   it('removes raw error leaks, opacity modifiers, z-50 hazards, unsafe motion, and bare tokens', () => {

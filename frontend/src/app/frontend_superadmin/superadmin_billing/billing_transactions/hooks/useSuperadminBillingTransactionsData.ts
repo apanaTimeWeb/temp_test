@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { getCurrentUser } from '@/lib/auth';
 import {
@@ -26,6 +27,7 @@ function readSessionScope(): BillingTransactionsQueryScope {
 }
 
 export function useSuperadminBillingTransactionsData(filters?: BillingTransactionsFilterParams) {
+  const tCopy = useTranslations('SUPERADMIN_BILLING_TRANSACTIONS');
   const scope = useMemo(() => readSessionScope(), []);
   const stableFilters = useMemo<BillingTransactionsFilterParams>(
     () => ({
@@ -52,11 +54,11 @@ export function useSuperadminBillingTransactionsData(filters?: BillingTransactio
 
   useEffect(() => {
     if (query.error) {
-      toast.error('Failed to load transactions ledger',
+      toast.error(tCopy('TOAST_LOAD_ERROR'),
         { id: 'superadmin:billing_transactions:txn-load-error' },
       );
     }
-  }, [query.error]);
+  }, [query.error, tCopy]);
 
   const refetch = useCallback(async () => {
     const result = await query.refetch();

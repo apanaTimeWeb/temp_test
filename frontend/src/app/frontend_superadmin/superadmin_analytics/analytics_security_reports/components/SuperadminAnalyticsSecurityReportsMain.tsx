@@ -21,13 +21,13 @@ export function SuperadminAnalyticsSecurityReportsMain() {
     searchInput,
     handleSearchChange,
     updateFilter,
+    handleSortChange,
     resetFilters,
     reportData,
     filteredRecords,
     isPending,
     isFetching,
     isError,
-    error,
     refetch,
     exportReport,
     selectedRecord,
@@ -85,7 +85,7 @@ export function SuperadminAnalyticsSecurityReportsMain() {
       {/* ── Error Banner ── */}
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{error ? t('LOAD_ERROR') : t('LOAD_ERROR')}</span>
+          <span>{t('LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => refetch()}
@@ -97,12 +97,12 @@ export function SuperadminAnalyticsSecurityReportsMain() {
       )}
 
       {/* ── 1. KPI Metric Summary Grid ── */}
-      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_KPI_ERROR')}>
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_KPI_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsSecurityReportsKpiGrid kpis={reportData?.kpis} />
       </SuperadminAnalyticsSecurityReportsSectionBoundary>
 
       {/* ── 2. Security Trends & Threat Vector Distribution ── */}
-      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')}>
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsSecurityReportsCharts
           auditTrends={reportData?.auditTrends}
           threatDistribution={reportData?.kpis?.threatDistribution}
@@ -110,7 +110,7 @@ export function SuperadminAnalyticsSecurityReportsMain() {
       </SuperadminAnalyticsSecurityReportsSectionBoundary>
 
       {/* ── 3. Filter Bar (7 Controls + Search) ── */}
-      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')}>
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsSecurityReportsFilterBar
           filters={filters}
           searchInput={searchInput}
@@ -122,16 +122,20 @@ export function SuperadminAnalyticsSecurityReportsMain() {
       </SuperadminAnalyticsSecurityReportsSectionBoundary>
 
       {/* ── 4. Detailed Security Events Table ── */}
-      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_TABLE_ERROR')}>
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_TABLE_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsSecurityReportsTable
           records={filteredRecords}
           isLoading={isPending || isFetching}
           selectedRecord={selectedRecord}
           onSelectRecord={setSelectedRecord}
+          onResetFilters={resetFilters}
           totalCount={reportData?.totalCount ?? filteredRecords.length}
           currentPage={filters.page}
           pageSize={filters.limit}
           onPageChange={(page) => updateFilter('page', page)}
+          sortBy={filters.sortBy}
+          sortOrder={filters.sortOrder}
+          onSortChange={handleSortChange}
         />
       </SuperadminAnalyticsSecurityReportsSectionBoundary>
 

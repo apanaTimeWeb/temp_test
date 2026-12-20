@@ -19,8 +19,7 @@ export const SUPERADMIN_SECURITY_PASSWORD_POLICY_API_CONTRACT_STATUS = {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim() ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 

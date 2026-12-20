@@ -104,7 +104,7 @@ export function buildSuperadminSubscriptionsActiveSubscribersColumns({
                 ? 'border-success bg-success-bg text-success-text'
                 : isDue
                   ? 'border-warning bg-warning-bg text-warning-text'
-                  : 'border-danger bg-danger-bg text-danger-text'
+                  : 'border-danger-border bg-danger-bg text-danger-text'
             }`}
           >
             <span

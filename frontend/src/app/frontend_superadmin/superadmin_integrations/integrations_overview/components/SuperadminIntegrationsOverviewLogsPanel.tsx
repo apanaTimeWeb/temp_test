@@ -100,13 +100,13 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
           <table className="w-full text-left text-xs">
             <thead className="bg-surface border-b border-border font-semibold text-text-secondary whitespace-nowrap">
               <tr>
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Provider</th>
-                <th className="px-4 py-3">Direction</th>
-                <th className="px-4 py-3">Method & Endpoint</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Latency</th>
-                <th className="px-4 py-3 text-right">Payload</th>
+                <th scope="col" className="px-4 py-3">Timestamp</th>
+                <th scope="col" className="px-4 py-3">Provider</th>
+                <th scope="col" className="px-4 py-3">Direction</th>
+                <th scope="col" className="px-4 py-3">Method & Endpoint</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">Latency</th>
+                <th scope="col" className="px-4 py-3 text-right">Payload</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

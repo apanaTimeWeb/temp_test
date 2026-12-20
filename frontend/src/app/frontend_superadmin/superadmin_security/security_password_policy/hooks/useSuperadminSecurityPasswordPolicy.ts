@@ -93,25 +93,20 @@ export function useSuperadminSecurityPasswordPolicy() {
         saveIntentRef.current = null;
         passwordForm.reset(toPolicyValues(saved));
         queryClient.setQueryData(policyKey, saved);
-        toast.success('Password policy saved to PostgreSQL.', {
+        toast.success(tCopy('COPY.PW_POLICY_SAVE_SUCCESS'), {
           id: 'superadmin:security_password_policy:update-success',
         });
-      } catch (err) {
-        toast.error('Operation failed', {
+      } catch {
+        toast.error(tCopy('COPY.PW_POLICY_SAVE_ERROR'), {
           id: 'superadmin:security_password_policy:update-error',
         });
       } finally {
         setSaving(false);
       }
     })();
-  }, [passwordForm, policyKey, queryClient]);
+  }, [passwordForm, policyKey, queryClient, tCopy]);
 
-  const errorMessage =
-    policyQuery.error instanceof Error
-      ? policyQuery.error.message
-      : policyQuery.error
-        ? 'Failed to load password policy'
-        : null;
+  const errorMessage = policyQuery.error ? 'PW_POLICY_LOAD_ERROR' : null;
 
   return {
     loading: policyQuery.isLoading,

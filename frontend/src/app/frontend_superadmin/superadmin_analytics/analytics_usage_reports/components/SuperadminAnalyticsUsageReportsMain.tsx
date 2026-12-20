@@ -20,6 +20,7 @@ export function SuperadminAnalyticsUsageReportsMain() {
     filters,
     searchInput,
     handleSearchChange,
+    handleSortChange,
     updateFilter,
     resetFilters,
     reportData,
@@ -27,7 +28,6 @@ export function SuperadminAnalyticsUsageReportsMain() {
     isPending,
     isFetching,
     isError,
-    error,
     refetch,
     exportReport,
     selectedRecord,
@@ -85,7 +85,7 @@ export function SuperadminAnalyticsUsageReportsMain() {
       {/* ── Error Banner ── */}
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{error ? t('LOAD_ERROR') : t('LOAD_ERROR')}</span>
+          <span>{t('LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => refetch()}
@@ -97,12 +97,12 @@ export function SuperadminAnalyticsUsageReportsMain() {
       )}
 
       {/* ── 1. KPI Metric Summary Grid ── */}
-      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_KPI_ERROR')}>
+      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_KPI_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsUsageReportsKpiGrid kpis={reportData?.kpis} />
       </SuperadminAnalyticsUsageReportsSectionBoundary>
 
       {/* ── 2. Usage Trends & Quota Consumption Charts ── */}
-      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')}>
+      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsUsageReportsCharts
           usageTrends={reportData?.usageTrends}
           consumptionBreakdown={reportData?.kpis?.consumptionBreakdown}
@@ -110,7 +110,7 @@ export function SuperadminAnalyticsUsageReportsMain() {
       </SuperadminAnalyticsUsageReportsSectionBoundary>
 
       {/* ── 3. Filter Bar (7 Controls + Search) ── */}
-      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')}>
+      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsUsageReportsFilterBar
           filters={filters}
           searchInput={searchInput}
@@ -122,7 +122,7 @@ export function SuperadminAnalyticsUsageReportsMain() {
       </SuperadminAnalyticsUsageReportsSectionBoundary>
 
       {/* ── 4. Detailed Usage Ingress Table ── */}
-      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_TABLE_ERROR')}>
+      <SuperadminAnalyticsUsageReportsSectionBoundary title={t('SECTION_TABLE_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsUsageReportsTable
           records={filteredRecords}
           isLoading={isPending || isFetching}
@@ -132,6 +132,10 @@ export function SuperadminAnalyticsUsageReportsMain() {
           currentPage={filters.page}
           pageSize={filters.limit}
           onPageChange={(page) => updateFilter('page', page)}
+          sortBy={filters.sortBy}
+          sortOrder={filters.sortOrder}
+          onSortChange={handleSortChange}
+          onResetFilters={resetFilters}
         />
       </SuperadminAnalyticsUsageReportsSectionBoundary>
 

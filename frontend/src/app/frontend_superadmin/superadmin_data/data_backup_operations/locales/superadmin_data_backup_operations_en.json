@@ -23,6 +23,17 @@
     "feature_dual_sync": "Dual-Region Cloud Sync",
     "feature_encrypted": "AES-256-GCM Encrypted",
     "feature_zero_bleed": "Zero Tenant Bleed Partition",
-    "trigger_full_backup": "Trigger Full Platform Backup"
+    "trigger_full_backup": "Trigger Full Platform Backup",
+    "not_found_title": "Backup Schedule Not Found",
+    "not_found_desc": "The requested backup schedule or policy does not exist.",
+    "not_found_back": "Return to Backup Operations",
+    "toast_create_ok": "Backup policy schedule created successfully!",
+    "toast_create_err": "Failed to create backup policy schedule",
+    "toast_update_ok": "Backup policy schedule updated successfully!",
+    "toast_update_err": "Failed to update backup policy schedule",
+    "toast_toggle_ok": "Backup schedule status updated!",
+    "toast_toggle_err": "Failed to update schedule status",
+    "toast_backup_ok": "Full Platform Backup snapshot initiated!",
+    "toast_backup_err": "Failed to trigger full platform backup"
   }
 }

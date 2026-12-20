@@ -153,8 +153,8 @@ export default function SuperadminUserSecurityAccountsTable({
                   <td className="py-3 px-4 whitespace-nowrap">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                       user.isLocked
-                        ? 'bg-danger-bg text-danger-text border border-danger'
-                        : 'bg-success-bg text-success-text border border-success'
+                        ? 'bg-danger-bg text-danger-text border border-danger-border'
+                        : 'bg-success-bg text-success-text border border-success-border'
                     }`}>
                       {user.isLocked ? <Lock size={10} /> : <Unlock size={10} />}
                       {user.isLocked ? 'LOCKED' : 'ACTIVE'}
@@ -200,8 +200,8 @@ export default function SuperadminUserSecurityAccountsTable({
                         onClick={() => onToggleLock(user.id)}
                         className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border motion-safe:transition-all cursor-pointer shrink-0 ${
                           user.isLocked
-                            ? 'border-success bg-success-bg text-success-text hover:bg-success-bg'
-                            : 'border-danger bg-danger-bg text-danger-text hover:bg-surface-hover'
+                            ? 'border-success-border bg-success-bg text-success-text hover:bg-success-bg'
+                            : 'border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover'
                         }`}
                         title={user.isLocked ? 'Unlock Account' : 'Lock Account'}
                       >

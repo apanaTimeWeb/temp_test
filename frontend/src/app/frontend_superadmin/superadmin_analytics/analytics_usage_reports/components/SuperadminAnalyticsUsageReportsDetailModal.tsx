@@ -3,7 +3,8 @@
 
 import React, { useEffect, useRef } from 'react';
 import { X, Gauge, HardDrive, Users, Activity, MessageSquare, ShieldCheck, Mail, Calendar } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import type { UsageReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 import { formatUsageNumber, formatStorageSize } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/utils/SuperadminAnalyticsUsageReportsFormatters';
 
@@ -14,6 +15,7 @@ interface Props {
 
 export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
+  const locale = useLocale();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -58,14 +60,14 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 id="usage-detail-modal-title" className="text-base sm:text-lg font-black text-text-primary tracking-tight">
-                  {record.libraryName || '—'}
+                  {displayValue(record.libraryName)}
                 </h2>
                 <span className="font-mono text-xs font-bold text-success-text px-2 py-0.5 rounded-md bg-success-bg border border-border">
-                  {record.libraryCode || '—'}
+                  {displayValue(record.libraryCode)}
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">
-                {record.branchName || '—'} • <span className="text-text-primary">{record.plan || '—'}</span>
+                {displayValue(record.branchName)} • <span className="text-text-primary">{displayValue(record.plan)}</span>
               </p>
             </div>
           </div>
@@ -90,7 +92,7 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
               <span>{t('DETAIL_MEMBERS_STAFF')}</span>
             </div>
             <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-text-primary pt-1">
-              {formatUsageNumber(record.membersCount)}
+              {formatUsageNumber(record.membersCount, locale)}
             </div>
             <p className="text-xs text-text-secondary tabular-nums">
               {t('DETAIL_ACTIVE_STAFF', { count: record.staffCount })}
@@ -116,7 +118,7 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
               <span>{t('DETAIL_API_TITLE')}</span>
             </div>
             <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-warning-text pt-1">
-              {formatUsageNumber(record.apiCalls)}
+              {formatUsageNumber(record.apiCalls, locale)}
             </div>
             <p className="text-xs text-text-secondary">{t('DETAIL_API_SUB')}</p>
           </div>
@@ -128,10 +130,10 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
               <span>{t('DETAIL_MESSAGING_TITLE')}</span>
             </div>
             <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-success-text pt-1">
-              {t('DETAIL_WA_VALUE', { count: formatUsageNumber(record.whatsappCount) })}
+              {t('DETAIL_WA_VALUE', { count: formatUsageNumber(record.whatsappCount, locale) })}
             </div>
             <p className="text-xs text-text-secondary font-mono tabular-nums">
-              {t('DETAIL_SMS_SUB', { count: formatUsageNumber(record.smsCount) })}
+              {t('DETAIL_SMS_SUB', { count: formatUsageNumber(record.smsCount, locale) })}
             </p>
           </div>
         </div>
@@ -148,11 +150,11 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
                 <Mail size={12} aria-hidden="true" />
                 <span>{t('DETAIL_ADMIN_LABEL')}</span>
               </span>
-              <span className="font-medium text-text-primary">{record.adminName || '—'} ({maskedEmail})</span>
+              <span className="font-medium text-text-primary">{displayValue(record.adminName)} ({maskedEmail})</span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-border">
               <span className="text-text-secondary">{t('DETAIL_TIER_LABEL')}</span>
-              <span className="font-semibold text-info-text">{record.plan || '—'}</span>
+              <span className="font-semibold text-info-text">{displayValue(record.plan)}</span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-border">
               <span className="text-text-secondary">{t('DETAIL_STATUS_LABEL')}</span>
@@ -177,7 +179,7 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
                 <Calendar size={12} aria-hidden="true" />
                 <span>{t('DETAIL_SYNC_LABEL')}</span>
               </span>
-              <span className="font-mono text-text-primary">{record.lastActiveDate || '—'}</span>
+              <span className="font-mono text-text-primary">{displayValue(record.lastActiveDate)}</span>
             </div>
           </div>
         </div>

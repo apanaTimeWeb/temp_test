@@ -11,10 +11,10 @@ export const SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS = {
 } as const;
 
 export const SUPERADMIN_SYSTEM_HEALTH_NETWORK_COLORS = {
-  requests: 'text-warning',
-  latency: 'text-info',
-  errors: 'text-danger',
-  websockets: 'text-info',
+  requests: 'text-warning-text',
+  latency: 'text-info-text',
+  errors: 'text-danger-text',
+  websockets: 'text-info-text',
 } as const;
 
 export const SUPERADMIN_SYSTEM_HEALTH_INTEGRATION_ICONS = {

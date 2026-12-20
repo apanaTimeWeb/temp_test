@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "THREATS_LOAD_ERROR": "Unable to load security threat records. Please try again.",
+      "THREATS_VALIDATION_ERROR": "Provide valid threat incident details.",
+      "THREATS_REPORT_SUCCESS": "Security threat from {ip} ({severity}) recorded to database.",
+      "THREATS_REPORT_ERROR": "Failed to record security threat incident. Please try again.",
+      "THREATS_MITIGATE_CONFIRM_TITLE": "Mitigate security threat",
+      "THREATS_MITIGATE_CONFIRM_MESSAGE": "Mark threat incident from {ip} as mitigated? This records a permanent audit entry.",
+      "THREATS_MITIGATE_CONFIRM_LABEL": "Mark Mitigated",
+      "THREATS_MITIGATE_SUCCESS": "Threat incident from {ip} marked as MITIGATED.",
+      "THREATS_MITIGATE_ERROR": "Failed to mitigate security threat. Please try again."
     }
   }
 }

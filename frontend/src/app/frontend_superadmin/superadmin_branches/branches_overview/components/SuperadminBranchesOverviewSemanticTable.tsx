@@ -1,7 +1,9 @@
 'use client';
 // RESPONSIBILITY: Render accessible sortable paginated table for Branch Management with single-line horizontal actions.
 import { useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GitBranch } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 interface SuperadminBranchesOverviewSemanticTableProps {
@@ -23,6 +25,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
   onView,
   renderActionButtons,
 }: SuperadminBranchesOverviewSemanticTableProps) {
+  const t = useTranslations('SUPERADMIN_BRANCHES.OVERVIEW');
   const [pageSize, setPageSize] = useState(5);
   const [currentPage, setCurrentPage] = useState(0);
   const [sortField, setSortField] = useState<keyof SuperadminBranchRecord>('name');
@@ -61,32 +64,40 @@ export default function SuperadminBranchesOverviewSemanticTable({
           <thead className="bg-primary-subtle border-b border-border text-primary font-bold whitespace-normal xl:whitespace-nowrap">
             <tr>
               {/* Sticky First Column on wide viewports */}
-              <th className="xl:sticky xl:start-0 z-10 bg-primary-subtle border-e border-border px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider min-w-32">
+              <th
+                scope="col"
+                aria-sort={sortField === 'name' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+                className="xl:sticky xl:start-0 z-10 bg-primary-subtle border-e border-border px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider min-w-32"
+              >
                 <button type="button" onClick={() => handleSort('name')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
-                  <span>Branch Name & Code</span>
-                  <span>{sortField === 'name' ? (sortAsc ? '↑' : '↓') : ''}</span>
+                  <span>{t('TABLE_COL_BRANCH')}</span>
+                  <span aria-hidden="true">{sortField === 'name' ? (sortAsc ? '↑' : '↓') : ''}</span>
                 </button>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-28">
+              <th
+                scope="col"
+                aria-sort={sortField === 'libraryName' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+                className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-28"
+              >
                 <button type="button" onClick={() => handleSort('libraryName')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
-                  <span>Parent Library</span>
-                  <span>{sortField === 'libraryName' ? (sortAsc ? '↑' : '↓') : ''}</span>
+                  <span>{t('TABLE_COL_LIBRARY')}</span>
+                  <span aria-hidden="true">{sortField === 'libraryName' ? (sortAsc ? '↑' : '↓') : ''}</span>
                 </button>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
-                <span>Location</span>
+              <th scope="col" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
+                <span>{t('TABLE_COL_LOCATION')}</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
-                <span>Manager</span>
+              <th scope="col" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
+                <span>{t('TABLE_COL_MANAGER')}</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24 text-right">
-                <span>Capacity</span>
+              <th scope="col" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24 text-right">
+                <span>{t('TABLE_COL_CAPACITY')}</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
-                <span>Status</span>
+              <th scope="col" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-24">
+                <span>{t('TABLE_COL_STATUS')}</span>
               </th>
-              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-[190px]">
-                <span>Actions</span>
+              <th scope="col" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-[190px]">
+                <span>{t('TABLE_COL_ACTIONS')}</span>
               </th>
             </tr>
           </thead>
@@ -95,8 +106,8 @@ export default function SuperadminBranchesOverviewSemanticTable({
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center text-muted">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <GitBranch size={28} className="text-muted" />
-                    <span>No branches match the selected filters.</span>
+                    <GitBranch size={28} className="text-muted" aria-hidden="true" />
+                    <span>{t('TABLE_EMPTY')}</span>
                   </div>
                 </td>
               </tr>
@@ -122,25 +133,25 @@ export default function SuperadminBranchesOverviewSemanticTable({
                   {/* Parent Library */}
                   <td data-label="Parent Library" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
                     <p className="font-semibold text-text-primary">{branch.libraryName}</p>
-                    <span className="text-xs text-text-secondary">Admin: {branch.adminName || '—'}</span>
+                    <span className="text-xs text-text-secondary">{t('TABLE_ADMIN_PREFIX')}: {displayValue(branch.adminName)}</span>
                   </td>
 
                   {/* Location */}
                   <td data-label="Location" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-text-secondary">
-                    <p className="font-medium text-text-primary">{branch.city || '—'}</p>
-                    <span className="text-xs text-text-secondary">{branch.state || '—'}</span>
+                    <p className="font-medium text-text-primary">{displayValue(branch.city)}</p>
+                    <span className="text-xs text-text-secondary">{displayValue(branch.state)}</span>
                   </td>
 
                   {/* Manager */}
                   <td data-label="Manager" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
-                    <p className="font-semibold text-info">{branch.managerName}</p>
-                    <span className="text-xs text-text-secondary block truncate">{branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : '—'}</span>
+                    <p className="font-semibold text-info">{displayValue(branch.managerName)}</p>
+                    <span className="text-xs text-text-secondary block truncate">{displayValue(branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : null)}</span>
                   </td>
 
                   {/* Capacity & Operational Assets */}
                   <td data-label="Capacity" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-right font-medium text-text-primary">
-                    <div><strong className="text-warning">{branch.capacity}</strong> seats</div>
-                    <div className="text-xs text-info-text">{branch.activeMembers} active students</div>
+                    <div><strong className="text-warning">{branch.capacity}</strong> {t('TABLE_SEATS')}</div>
+                    <div className="text-xs text-info-text">{t('TABLE_ACTIVE_STUDENTS', { count: branch.activeMembers })}</div>
                   </td>
 
                   {/* Status */}
@@ -167,12 +178,16 @@ export default function SuperadminBranchesOverviewSemanticTable({
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-border bg-card text-xs text-text-secondary">
         <div className="flex items-center gap-3">
           <span className="text-muted">
-            Showing {sorted.length === 0 ? 0 : activePage * pageSize + 1} to {Math.min((activePage + 1) * pageSize, sorted.length)} of {sorted.length} branches
+            {t('TABLE_SHOWING', {
+              from: sorted.length === 0 ? 0 : activePage * pageSize + 1,
+              to: Math.min((activePage + 1) * pageSize, sorted.length),
+              total: sorted.length,
+            })}
           </span>
           <div className="flex items-center gap-1.5 ml-2">
-            <span className="text-xs text-text-secondary">Per page:</span>
+            <span className="text-xs text-text-secondary">{t('TABLE_PER_PAGE')}</span>
             <select
-              aria-label="Rows per page"
+              aria-label={t('TABLE_ROWS_PER_PAGE_ARIA')}
               value={pageSize}
               onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(0); }}
               className="rounded-lg border border-border bg-surface px-2 py-1 text-xs text-text-primary cursor-pointer focus:border-border-focus outline-none"
@@ -190,9 +205,10 @@ export default function SuperadminBranchesOverviewSemanticTable({
             disabled={activePage === 0}
             onClick={() => setCurrentPage(0)}
             className="p-1.5 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-            title="First page"
+            title={t('TABLE_FIRST_PAGE')}
+            aria-label={t('TABLE_FIRST_PAGE')}
           >
-            <ChevronsLeft size={14} />
+            <ChevronsLeft size={14} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -200,8 +216,8 @@ export default function SuperadminBranchesOverviewSemanticTable({
             onClick={() => setCurrentPage(Math.max(0, activePage - 1))}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
           >
-            <ChevronLeft size={13} />
-            <span>Previous</span>
+            <ChevronLeft size={13} aria-hidden="true" />
+            <span>{t('TABLE_PREVIOUS')}</span>
           </button>
 
           {Array.from({ length: pageCount }).map((_, i) => (
@@ -225,17 +241,18 @@ export default function SuperadminBranchesOverviewSemanticTable({
             onClick={() => setCurrentPage(Math.min(pageCount - 1, activePage + 1))}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
           >
-            <span>Next</span>
-            <ChevronRight size={13} />
+            <span>{t('TABLE_NEXT')}</span>
+            <ChevronRight size={13} aria-hidden="true" />
           </button>
           <button
             type="button"
             disabled={activePage + 1 >= pageCount}
             onClick={() => setCurrentPage(Math.max(0, pageCount - 1))}
             className="p-1.5 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-            title="Last page"
+            title={t('TABLE_LAST_PAGE')}
+            aria-label={t('TABLE_LAST_PAGE')}
           >
-            <ChevronsRight size={14} />
+            <ChevronsRight size={14} aria-hidden="true" />
           </button>
         </div>
       </div>

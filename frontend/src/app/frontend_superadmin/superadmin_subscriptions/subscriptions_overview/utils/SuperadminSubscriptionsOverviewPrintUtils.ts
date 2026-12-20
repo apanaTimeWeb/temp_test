@@ -9,7 +9,8 @@ const escapeHtml = (v: unknown) =>
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 
 export function printSuperadminSubscriptionsRoster(
   subs: SuperadminSubscriptionRecord[],
@@ -53,7 +54,7 @@ export function printSuperadminSubscriptionsRoster(
         <div class="kpi"><strong>Active Tenants:</strong> ${activeCount}</div>
         <div class="kpi"><strong>Total MRR:</strong> ${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale))}</div>
       </div>
-      <table><thead><tr><th>Tenant</th><th>Plan</th><th>Cycle</th><th>MRR</th><th>Status</th><th>Renewal Date</th><th>Contact</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <table><thead><tr><th scope="col">Tenant</th><th scope="col">Plan</th><th scope="col">Cycle</th><th scope="col">MRR</th><th scope="col">Status</th><th scope="col">Renewal Date</th><th scope="col">Contact</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     </body></html>`;
 
   printWindow.document.write(html);

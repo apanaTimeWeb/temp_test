@@ -42,7 +42,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationNot
       <CardContent className="space-y-5">
         <div className="flex items-center justify-between p-4 rounded-xl bg-card border border-border">
           <div>
-            <p id="enable-notifications-label" className="text-sm font-medium text-primary">
+            <p id="enable-notifications-label" className="text-sm font-medium text-text-primary">
               Enable Default Automated Notifications
             </p>
             <p className="text-xs text-text-secondary">
@@ -95,7 +95,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationNot
             {isTestingConnection ? 'Checking Readiness...' : 'Test Connection'}
           </Button>
           {lastConnectionResult && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-primary">
               <CheckCircle2 size={14} aria-hidden="true" />
               <span>
                 {lastConnectionResult.connected

@@ -5,6 +5,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Building2, Download, RefreshCw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import { useSuperadminAnalyticsPlatformReports } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/hooks/useSuperadminAnalyticsPlatformReports';
 import { SuperadminAnalyticsPlatformReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsKpiGrid';
 import { SuperadminAnalyticsPlatformReportsCharts } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsCharts';
@@ -20,13 +21,13 @@ export function SuperadminAnalyticsPlatformReportsMain() {
     searchInput,
     handleSearchChange,
     updateFilter,
+    handleSortChange,
     resetFilters,
     reportData,
     filteredRecords,
     isPending,
     isFetching,
     isError,
-    error,
     refetch,
     exportReport,
     selectedRecord,
@@ -98,7 +99,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
       {/* ── Error Banner ── */}
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{error ? t('LOAD_ERROR') : t('LOAD_ERROR')}</span>
+          <span>{t('LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => refetch()}
@@ -110,12 +111,12 @@ export function SuperadminAnalyticsPlatformReportsMain() {
       )}
 
       {/* ── 1. KPI Cards (6 Key Metrics) ── */}
-      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_KPI_ERROR')}>
+      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_KPI_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsPlatformReportsKpiGrid kpis={reportData?.kpis} />
       </SuperadminAnalyticsPlatformReportsSectionBoundary>
 
       {/* ── 2. Visual Growth & Status Distribution Charts ── */}
-      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')}>
+      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsPlatformReportsCharts
           growthTimeline={reportData?.growthTimeline}
           statusDistribution={reportData?.statusDistribution}
@@ -123,7 +124,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
       </SuperadminAnalyticsPlatformReportsSectionBoundary>
 
       {/* ── 3. Filters & Search Bar ── */}
-      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')}>
+      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsPlatformReportsFilterBar
           filters={filters}
           searchInput={searchInput}
@@ -136,7 +137,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
       </SuperadminAnalyticsPlatformReportsSectionBoundary>
 
       {/* ── 4. Detailed Data Table ── */}
-      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_TABLE_ERROR')}>
+      <SuperadminAnalyticsPlatformReportsSectionBoundary title={t('SECTION_TABLE_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsPlatformReportsTable
           records={filteredRecords}
           isLoading={isPending || isFetching}
@@ -146,6 +147,9 @@ export function SuperadminAnalyticsPlatformReportsMain() {
           currentPage={filters.page}
           pageSize={filters.limit}
           onPageChange={(page: number) => updateFilter('page', page)}
+          sortBy={filters.sortBy}
+          sortOrder={filters.sortOrder}
+          onSortChange={handleSortChange}
         />
       </SuperadminAnalyticsPlatformReportsSectionBoundary>
 
@@ -174,10 +178,10 @@ export function SuperadminAnalyticsPlatformReportsMain() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <span className="text-xs font-bold font-mono text-info-text uppercase tracking-wider">
-                  {selectedRecord.libraryCode || '—'}
+                  {displayValue(selectedRecord.libraryCode)}
                 </span>
                 <h2 id="record-detail-title" className="text-base font-bold text-text-primary">
-                  {selectedRecord.libraryName || '—'}
+                  {displayValue(selectedRecord.libraryName)}
                 </h2>
               </div>
               <button
@@ -198,16 +202,16 @@ export function SuperadminAnalyticsPlatformReportsMain() {
               </div>
               <div className="p-3 rounded-xl bg-input border border-border">
                 <dt className="text-text-secondary text-xs">{t('DETAIL_LOCATION')}</dt>
-                <dd className="font-bold text-text-primary mt-0.5">{selectedRecord.city || '—'}, {selectedRecord.state || '—'}</dd>
+                <dd className="font-bold text-text-primary mt-0.5">{displayValue(selectedRecord.city)}, {displayValue(selectedRecord.state)}</dd>
               </div>
               <div className="p-3 rounded-xl bg-input border border-border">
                 <dt className="text-text-secondary text-xs">{t('DETAIL_ADMIN')}</dt>
-                <dd className="font-bold text-text-primary mt-0.5">{selectedRecord.adminName || '—'}</dd>
-                <dd className="text-xs text-text-secondary truncate font-mono">{selectedRecord.adminEmail ? selectedRecord.adminEmail.replace(/^(.{2})(.*)(?=@)/, '$1***') : '—'}</dd>
+                <dd className="font-bold text-text-primary mt-0.5">{displayValue(selectedRecord.adminName)}</dd>
+                <dd className="text-xs text-text-secondary truncate font-mono">{selectedRecord.adminEmail ? selectedRecord.adminEmail.replace(/^(.{2})(.*)(?=@)/, '$1***') : displayValue(null)}</dd>
               </div>
               <div className="p-3 rounded-xl bg-input border border-border">
                 <dt className="text-text-secondary text-xs">{t('DETAIL_PLAN')}</dt>
-                <dd className="font-bold text-info-text mt-0.5">{selectedRecord.plan || '—'}</dd>
+                <dd className="font-bold text-info-text mt-0.5">{displayValue(selectedRecord.plan)}</dd>
               </div>
               <div className="p-3 rounded-xl bg-input border border-border">
                 <dt className="text-text-secondary text-xs">{t('DETAIL_STATUS')}</dt>
@@ -220,11 +224,11 @@ export function SuperadminAnalyticsPlatformReportsMain() {
               <div className="sm:col-span-2 p-3 rounded-xl bg-input border border-border flex flex-col sm:flex-row justify-between gap-2">
                 <div>
                   <dt className="text-text-secondary text-xs">{t('DETAIL_ONBOARDED')}</dt>
-                  <dd className="font-semibold text-text-primary mt-0.5">{selectedRecord.createdDate || '—'}</dd>
+                  <dd className="font-semibold text-text-primary mt-0.5">{displayValue(selectedRecord.createdDate)}</dd>
                 </div>
                 <div className="sm:text-right">
                   <dt className="text-text-secondary text-xs">{t('DETAIL_LAST_ACTIVITY')}</dt>
-                  <dd className="font-semibold text-text-primary mt-0.5">{selectedRecord.lastActiveDate || '—'}</dd>
+                  <dd className="font-semibold text-text-primary mt-0.5">{displayValue(selectedRecord.lastActiveDate)}</dd>
                 </div>
               </div>
             </dl>

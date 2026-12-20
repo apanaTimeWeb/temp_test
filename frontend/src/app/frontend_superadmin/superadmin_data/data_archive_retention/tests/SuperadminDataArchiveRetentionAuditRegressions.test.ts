@@ -73,5 +73,19 @@ describe('superadmin_data/data_archive_retention audit regressions', () => {
       );
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
     }
+
+    const urlConfig = read('config/superadmin_data_archive_retention.url_config.ts');
+    expect((urlConfig.match(/encodeURIComponent\(id\)/g) ?? []).length).toBe(3);
+
+    const api = read('api/superadmin_data_archive_retention.api.ts');
+    expect(api).toContain('safeApiError');
+
+    const notFound = read('not-found.tsx');
+    expect(notFound).toContain("getTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION')");
+    expect(notFound).toContain('min-h-11');
+
+    const en = JSON.parse(read('locales/superadmin_data_archive_retention_en.json')).SUPERADMIN_DATA_ARCHIVE_RETENTION;
+    const hi = JSON.parse(read('locales/superadmin_data_archive_retention_hi.json')).SUPERADMIN_DATA_ARCHIVE_RETENTION;
+    expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
   });
 });

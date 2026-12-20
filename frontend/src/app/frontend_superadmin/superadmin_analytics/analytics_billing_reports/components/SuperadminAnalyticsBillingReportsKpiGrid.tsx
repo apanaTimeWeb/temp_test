@@ -3,16 +3,18 @@
 
 import React from 'react';
 import { IndianRupee, TrendingUp, Calendar, AlertCircle, XCircle, RotateCcw } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { BillingReportsKpiData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
 
 interface Props {
   kpis?: BillingReportsKpiData;
+  currency?: string;
 }
 
-export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis }: Props) {
+export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis, currency = 'INR' }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
+  const locale = useLocale();
   const data = kpis ?? {
     totalRevenueMinor: 0,
     mrrMinor: 0,
@@ -29,7 +31,7 @@ export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis }: Props) {
   const cards = [
     {
       title: t('KPI_GROSS_TITLE'),
-      value: formatBillingCurrency(data.totalRevenueMinor),
+      value: formatBillingCurrency(data.totalRevenueMinor, currency, locale),
       subtitle: t('KPI_GROSS_SUB'),
       icon: IndianRupee,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -40,7 +42,7 @@ export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_MRR_TITLE'),
-      value: formatBillingCurrency(data.mrrMinor),
+      value: formatBillingCurrency(data.mrrMinor, currency, locale),
       subtitle: t('KPI_MRR_SUB'),
       icon: TrendingUp,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -51,7 +53,7 @@ export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_YRR_TITLE'),
-      value: formatBillingCurrency(data.yrrMinor),
+      value: formatBillingCurrency(data.yrrMinor, currency, locale),
       subtitle: t('KPI_YRR_SUB'),
       icon: Calendar,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -62,7 +64,7 @@ export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_PENDING_TITLE'),
-      value: formatBillingCurrency(data.pendingAmountMinor),
+      value: formatBillingCurrency(data.pendingAmountMinor, currency, locale),
       subtitle: t('KPI_PENDING_SUB', { count: data.pendingInvoicesCount }),
       icon: AlertCircle,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -73,7 +75,7 @@ export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_FAILED_TITLE'),
-      value: formatBillingCurrency(data.failedAmountMinor),
+      value: formatBillingCurrency(data.failedAmountMinor, currency, locale),
       subtitle: t('KPI_FAILED_SUB', { count: data.failedPaymentsCount }),
       icon: XCircle,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -84,7 +86,7 @@ export function SuperadminAnalyticsBillingReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_REFUNDS_TITLE'),
-      value: formatBillingCurrency(data.refundAmountMinor),
+      value: formatBillingCurrency(data.refundAmountMinor, currency, locale),
       subtitle: t('KPI_REFUNDS_SUB', { count: data.refundsCount }),
       icon: RotateCcw,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',

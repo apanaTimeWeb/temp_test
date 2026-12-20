@@ -66,7 +66,10 @@
       "NAV_SYSTEM_HEALTH_OVERVIEW": "System Health Overview",
       "NAVIGATION_SECONDARY": "Secondary navigation",
       "MODULE_ROUTE_LOADING": "Loading feature…",
-      "RETRY": "Retry"
+      "RETRY": "Retry",
+      "AUDIT_LOGS_LOAD_ERROR": "Unable to load system audit logs right now. Please retry.",
+      "AUDIT_LOGS_REFRESH_ERROR": "Unable to refresh system audit logs. Please retry.",
+      "AUDIT_LOGS_REFRESH_SUCCESS": "System audit log stream re-synchronized"
     }
   }
 }

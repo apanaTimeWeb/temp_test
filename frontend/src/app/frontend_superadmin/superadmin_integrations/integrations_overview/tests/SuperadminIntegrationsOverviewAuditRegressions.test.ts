@@ -33,6 +33,10 @@ describe('integrations_overview audit regressions', () => {
     const keysSource = readFileSync(resolve(LEAF_DIR, 'api/superadmin_integrations_api_keys.api.ts'), 'utf8');
     const loadingSource = readFileSync(resolve(LEAF_DIR, 'loading.tsx'), 'utf8');
     const logsSource = readFileSync(resolve(LEAF_DIR, 'components/SuperadminIntegrationsOverviewLogsPanel.tsx'), 'utf8');
+    const entSource = readFileSync(resolve(LEAF_DIR, 'components/SuperadminIntegrationsOverviewEntitlementsPanel.tsx'), 'utf8');
+    const probeSource = readFileSync(resolve(LEAF_DIR, 'hooks/useSuperadminIntegrationsApiGuardProbe.ts'), 'utf8');
+    const mutSource = readFileSync(resolve(LEAF_DIR, 'hooks/useSuperadminIntegrationsOverviewMutations.ts'), 'utf8');
+    const qSource = readFileSync(resolve(LEAF_DIR, 'hooks/useSuperadminIntegrationsQueries.ts'), 'utf8');
     const confirmSource = readFileSync(resolve(LEAF_DIR, 'hooks/useSuperadminIntegrationsOverviewConfirm.ts'), 'utf8');
     const notFoundSource = readFileSync(resolve(LEAF_DIR, 'not-found.tsx'), 'utf8');
     expect(apiSource).not.toContain('extractSuperadminArray');
@@ -42,7 +46,25 @@ describe('integrations_overview audit regressions', () => {
     expect(loadingSource).not.toContain('SuperadminPageLoader');
     expect(logsSource).not.toContain('SuperadminTablePagination');
     expect(logsSource).not.toContain('z-50');
+    expect((logsSource.match(/<th scope="col"/g) ?? []).length).toBe(7);
+    expect((entSource.match(/<th scope="col"/g) ?? []).length).toBe(2);
+    expect(entSource).not.toContain('aria-pressed');
+    expect(probeSource).not.toContain('res.message');
+    expect(probeSource).not.toContain('.error.message');
+    expect(mutSource).not.toContain('res.message');
+    expect(qSource).not.toContain('res.message');
     expect(confirmSource).not.toContain('border-border/');
+    expect(notFoundSource).toContain("getTranslations('SUPERADMIN_INTEGRATIONS.COPY')");
+    expect(notFoundSource).toContain('min-h-11');
     expect(notFoundSource).not.toMatch(/(?<!text-)text-secondary\b/);
+    const en = JSON.parse(readFileSync(resolve(LEAF_DIR, 'locales/superadmin_integrations_overview_en.json'), 'utf8')) as {
+      SUPERADMIN_INTEGRATIONS: { COPY: Record<string, string> };
+    };
+    const hi = JSON.parse(readFileSync(resolve(LEAF_DIR, 'locales/superadmin_integrations_overview_hi.json'), 'utf8')) as {
+      SUPERADMIN_INTEGRATIONS: { COPY: Record<string, string> };
+    };
+    expect(Object.keys(hi.SUPERADMIN_INTEGRATIONS.COPY).sort()).toEqual(
+      Object.keys(en.SUPERADMIN_INTEGRATIONS.COPY).sort(),
+    );
   });
 });

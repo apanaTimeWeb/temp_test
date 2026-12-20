@@ -21,12 +21,15 @@ export async function fetchBillingTransactionsLedger(
     ? `${SUPERADMIN_BILLING_TRANSACTIONS_API.list}?${query}`
     : SUPERADMIN_BILLING_TRANSACTIONS_API.list;
   const res = await apiFetch<unknown>(url, { method: 'GET' });
-  if (res && typeof res === 'object' && 'success' in res && res.success && res.data !== undefined && res.data !== null) {
-    const parsed = billingTransactionsLedgerResponseSchema.safeParse(res.data);
-    if (!parsed.success) {
-      throw new Error(`Invalid transactions ledger contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+  if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
+    if (res.success && res.data !== undefined && res.data !== null) {
+      const parsed = billingTransactionsLedgerResponseSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid transactions ledger contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
     }
-    return { ...res, data: parsed.data };
+    return res;
   }
-  return res;
+  throw new Error('Unexpected response envelope from transactions ledger endpoint');
 }

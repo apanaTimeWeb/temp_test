@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Bulk override and scope-reset operations for SuperAdmin Feature Governance.
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { saveTenantOverride, deleteTenantOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
 import type { TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
@@ -27,6 +28,7 @@ export function useSuperadminFeaturesBulkOverrides({
   setOverrides,
   showNotification,
 }: UseBulkOverridesProps) {
+  const t = useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY');
   const performBulkOverride = useCallback(
     (status: 'Force_Enabled' | 'Force_Disabled', label: string) => {
       if (selectedTenantId === 'global' || !selectedTenant) return;
@@ -47,7 +49,7 @@ export function useSuperadminFeaturesBulkOverrides({
       )
         .then((results) => {
           const failed = results.find((r) => !r.success);
-          if (failed) throw new Error(failed.message || 'Bulk override persistence failed');
+          if (failed) throw new Error(t('toast_bulk_override_err'));
           const persisted = results.map((r) => r.data);
           setOverrides((prev) => [
             ...persisted,
@@ -55,14 +57,14 @@ export function useSuperadminFeaturesBulkOverrides({
           ]);
           showNotification(`All 16 modules force-${statusWord} for ${selectedTenant.name}.`, 'success');
         })
-        .catch((err) => {
+        .catch(() => {
           setOverrides(previousOverrides);
-          toast.error('Bulk override persistence failed', {
+          toast.error(t('toast_bulk_override_err'), {
             id: 'superadmin:features_overview:bulk-override-error',
           });
         });
     },
-    [selectedTenantId, selectedTenant, selectedBranchId, selectedBranch, overrides, setOverrides, showNotification]
+    [selectedTenantId, selectedTenant, selectedBranchId, selectedBranch, overrides, setOverrides, showNotification, t]
   );
 
   const resetAllForCurrentScope = useCallback(() => {
@@ -79,19 +81,19 @@ export function useSuperadminFeaturesBulkOverrides({
       void Promise.all(toDelete.map((o) => deleteTenantOverride(o.id)))
         .then((results) => {
           const failed = results.find((r) => !r.success);
-          if (failed) throw new Error(failed.message || 'Bulk reset failed');
+          if (failed) throw new Error(t('toast_bulk_reset_err'));
           showNotification(`All module overrides cleared for ${selectedTenant.name}. Restored to plan defaults.`, 'info');
         })
-        .catch((err) => {
+        .catch(() => {
           setOverrides(previousOverrides);
-          toast.error('Bulk reset failed', {
+          toast.error(t('toast_bulk_reset_err'), {
             id: 'superadmin:features_overview:bulk-reset-error',
           });
         });
     } else {
       showNotification(`All module overrides cleared for ${selectedTenant.name}. Restored to plan defaults.`, 'info');
     }
-  }, [selectedTenantId, selectedTenant, selectedBranchId, overrides, setOverrides, showNotification]);
+  }, [selectedTenantId, selectedTenant, selectedBranchId, overrides, setOverrides, showNotification, t]);
 
   return {
     enableAllForCurrentScope: () => performBulkOverride('Force_Enabled', 'enabled'),

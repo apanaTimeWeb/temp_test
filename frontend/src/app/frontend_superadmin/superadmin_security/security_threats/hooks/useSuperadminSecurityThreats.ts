@@ -4,6 +4,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createIdempotencyKey } from '@/lib/api';
 import {
@@ -32,6 +33,7 @@ export interface ThreatsBannerMessage {
 const EMPTY_COUNTS: SecurityThreatsCountsDto = { total: 0, openCount: 0, mitigatedCount: 0, criticalCount: 0 };
 
 export function useSuperadminSecurityThreats() {
+  const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const confirm = useSuperadminSecurityThreatsConfirm();
   const queryClient = useQueryClient();
   const cacheScope = useMemo(() => readSecurityThreatsCacheScope(), []);
@@ -68,9 +70,7 @@ export function useSuperadminSecurityThreats() {
     [threatsQuery.data?.items],
   );
 
-  const errorMessage = threatsQuery.error instanceof Error
-    ? threatsQuery.error.message
-    : threatsQuery.isError ? 'Unable to load security threat records.' : null;
+  const errorMessage = threatsQuery.isError ? 'THREATS_LOAD_ERROR' : null;
 
   const invalidateLists = useCallback(
     () => queryClient.invalidateQueries({ queryKey: SUPERADMIN_SECURITY_THREATS_QUERY_KEYS.scopedLists(cacheScope) }),
@@ -80,7 +80,7 @@ export function useSuperadminSecurityThreats() {
   const handleReportThreat = useCallback(async (payload: SecurityThreatCreateDto): Promise<boolean> => {
     const parsed = SecurityThreatCreateSchema.safeParse(payload);
     if (!parsed.success) {
-      setBanner({ type: 'error', text: parsed.error.issues[0]?.message ?? 'Provide valid threat incident details.' });
+      setBanner({ type: 'error', text: parsed.error.issues[0]?.message ?? tCopy('COPY.THREATS_VALIDATION_ERROR') });
       return false;
     }
     const sig = JSON.stringify(parsed.data);
@@ -90,21 +90,21 @@ export function useSuperadminSecurityThreats() {
     try {
       const created = await createSecurityThreatRule(parsed.data, createIntentRef.current.key);
       createIntentRef.current = null;
-      setBanner({ type: 'success', text: `Security threat from ${created.sourceIp} (${created.severity}) recorded to database.` });
+      setBanner({ type: 'success', text: tCopy('COPY.THREATS_REPORT_SUCCESS', { ip: created.sourceIp, severity: created.severity }) });
       await invalidateLists();
       return true;
-    } catch (error) {
-      setBanner({ type: 'error', text: error instanceof Error ? error.message : 'Failed to record security threat incident.' });
+    } catch {
+      setBanner({ type: 'error', text: tCopy('COPY.THREATS_REPORT_ERROR') });
       return false;
     } finally {
       setIsSubmitting(false);
     }
-  }, [invalidateLists]);
+  }, [invalidateLists, tCopy]);
 
   const handleMitigateThreat = useCallback(async (id: string, sourceIp: string): Promise<void> => {
     const confirmed = await confirm(
-      `Mark threat incident from ${sourceIp} as mitigated? This records a permanent audit entry.`,
-      { title: 'Mitigate security threat', confirmLabel: 'Mark Mitigated', cancelLabel: 'Cancel', destructive: false },
+      tCopy('COPY.THREATS_MITIGATE_CONFIRM_MESSAGE', { ip: sourceIp }),
+      { title: tCopy('COPY.THREATS_MITIGATE_CONFIRM_TITLE'), confirmLabel: tCopy('COPY.THREATS_MITIGATE_CONFIRM_LABEL'), cancelLabel: tCopy('COPY.CONFIRM_DIALOG_CANCEL'), destructive: false },
     );
     if (!confirmed) return;
     let key = mitigateKeysRef.current.get(id);
@@ -114,14 +114,14 @@ export function useSuperadminSecurityThreats() {
     try {
       await mitigateSecurityThreat(id, key);
       mitigateKeysRef.current.delete(id);
-      setBanner({ type: 'success', text: `Threat incident from ${sourceIp} marked as MITIGATED.` });
+      setBanner({ type: 'success', text: tCopy('COPY.THREATS_MITIGATE_SUCCESS', { ip: sourceIp }) });
       await invalidateLists();
-    } catch (error) {
-      setBanner({ type: 'error', text: error instanceof Error ? error.message : 'Failed to mitigate security threat.' });
+    } catch {
+      setBanner({ type: 'error', text: tCopy('COPY.THREATS_MITIGATE_ERROR') });
     } finally {
       setMitigatingId(null);
     }
-  }, [confirm, invalidateLists]);
+  }, [confirm, invalidateLists, tCopy]);
 
   const handleResetFilters = useCallback(() => {
     setSearchQueryState(''); setDebouncedSearch(''); setSeverityFilterState('ALL'); setStatusFilterState('ALL'); setPage(1);

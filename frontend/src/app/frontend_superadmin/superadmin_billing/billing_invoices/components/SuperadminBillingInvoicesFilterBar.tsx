@@ -50,18 +50,18 @@ export default function SuperadminBillingInvoicesFilterBar({
         <option value="all" className="bg-popover text-text-primary">{tCopy('INVOICES.FILTER_ALL_STATUSES')}</option>
         <option value="Paid" className="bg-popover text-text-primary">{tCopy('COPY.PAID')}</option>
         <option value="Overdue" className="bg-popover text-text-primary">{tCopy('COPY.OVERDUE')}</option>
-        <option value="Pending" className="bg-popover text-text-primary">Pending</option>
-        <option value="Partially Paid" className="bg-popover text-text-primary">Partially Paid</option>
-        <option value="Failed" className="bg-popover text-text-primary">Failed</option>
-        <option value="Refunded" className="bg-popover text-text-primary">Refunded</option>
+        <option value="Pending" className="bg-popover text-text-primary">{tCopy('INVOICES.STATUS_PENDING')}</option>
+        <option value="Partially Paid" className="bg-popover text-text-primary">{tCopy('INVOICES.STATUS_PARTIALLY_PAID')}</option>
+        <option value="Failed" className="bg-popover text-text-primary">{tCopy('INVOICES.STATUS_FAILED')}</option>
+        <option value="Refunded" className="bg-popover text-text-primary">{tCopy('INVOICES.STATUS_REFUNDED')}</option>
       </select>
 
       <select aria-label={tCopy('INVOICES.FILTER_METHOD_ARIA')} value={methodFilter} onChange={(e) => setMethodFilter(e.target.value)} className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
         <option value="all" className="bg-popover text-text-primary">{tCopy('INVOICES.FILTER_ALL_METHODS')}</option>
         <option value="UPI" className="bg-popover text-text-primary">UPI</option>
         <option value="Card" className="bg-popover text-text-primary">Card</option>
-        <option value="NetBanking" className="bg-popover text-text-primary">Net Banking</option>
-        <option value="Bank Transfer" className="bg-popover text-text-primary">Bank Transfer</option>
+        <option value="NetBanking" className="bg-popover text-text-primary">{tCopy('INVOICES.METHOD_NETBANKING_LABEL')}</option>
+        <option value="Bank Transfer" className="bg-popover text-text-primary">{tCopy('INVOICES.METHOD_BANK_TRANSFER_LABEL')}</option>
       </select>
 
       {hasActiveFilters && (

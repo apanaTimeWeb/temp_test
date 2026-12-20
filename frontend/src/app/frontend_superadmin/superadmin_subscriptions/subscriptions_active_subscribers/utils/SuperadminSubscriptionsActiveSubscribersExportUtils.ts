@@ -92,7 +92,7 @@ export function downloadSuperadminSubscriptionsExcel(
     <h2>Smart Library SaaS - Active Subscribers Roster</h2>
     <p>Export Date: ${escapeHtml(new Date().toLocaleString(locale))} | Total Subscribers: ${subscribers.length}</p>
     <table>
-      <thead><tr><th>Tenant / Library</th><th>Plan</th><th>Cycle</th><th>MRR Contribution</th><th>Status</th><th>Billing Contact</th><th>Phone</th><th>Email</th></tr></thead>
+      <thead><tr><th scope="col">Tenant / Library</th><th scope="col">Plan</th><th scope="col">Cycle</th><th scope="col">MRR Contribution</th><th scope="col">Status</th><th scope="col">Billing Contact</th><th scope="col">Phone</th><th scope="col">Email</th></tr></thead>
       <tbody>${tableRows}</tbody>
     </table>
   </body>

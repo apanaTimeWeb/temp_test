@@ -94,11 +94,11 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
           params,
         ) as Promise<PlanWiseSqlRow[]>,
         ds.query(
-          `SELECT TO_CHAR(DATE_TRUNC('month', i.created_at), 'YYYY-MM') AS period,
+          `SELECT TO_CHAR(DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)), 'YYYY-MM') AS period,
                   COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'PAID'), 0)::text AS collected_minor,
                   COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, 'PENDING')) <> 'PAID'), 0)::text AS pending_minor
            ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
-           GROUP BY DATE_TRUNC('month', i.created_at) ORDER BY DATE_TRUNC('month', i.created_at) ASC`,
+           GROUP BY DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)) ORDER BY DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)) ASC`,
           params,
         ) as Promise<TrendSqlRow[]>,
       ]);

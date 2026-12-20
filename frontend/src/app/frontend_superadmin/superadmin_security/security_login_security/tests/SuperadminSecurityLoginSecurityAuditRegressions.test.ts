@@ -56,5 +56,18 @@ describe('security_login_security audit regressions', () => {
     expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
     expect(confirmHook).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
     expect(confirmHook).not.toMatch(/\btext-danger(?!-text)\b/);
+
+    const api = readFileSync(resolve(ROOT, 'api/superadmin_security_login_security.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityLoginSecurity.ts'), 'utf8');
+    const routePage = readFileSync(resolve(ROOT, 'page.tsx'), 'utf8');
+
+    expect(api).not.toContain('message?: unknown');
+    expect(hook).not.toContain('rawError.message');
+    expect(hook).toContain('COPY.LOGIN_SEC_SAVE_ERROR');
+    expect(hook).toContain('COPY.LOGIN_SEC_UNLOCK_ERROR');
+    expect(hook).toContain('COPY.LOGIN_SEC_RECOVERY_ERROR');
+    expect(pageClient).not.toContain('{errorMessage}');
+    expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    expect(notFound).toContain('min-h-11');
   });
 });

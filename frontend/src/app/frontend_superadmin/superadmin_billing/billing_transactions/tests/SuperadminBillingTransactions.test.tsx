@@ -59,7 +59,8 @@ describe('SuperadminBillingTransactionsLedger', () => {
       .mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'req-test-2', data: { items: SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS } });
 
     renderLedger();
-    expect(await screen.findByText(/Ledger service unavailable/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Failed to load transactions ledger\. Please retry or check your connection\./i)).toBeInTheDocument();
+    expect(screen.queryByText(/Ledger service unavailable/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Retry Query/i }));
     expect(await screen.findByText('TXN-884920')).toBeInTheDocument();
   });

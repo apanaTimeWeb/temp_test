@@ -53,7 +53,7 @@ export function useSuperadminLibrariesProfileConfigurationConfirm() {
       let warningRoot: ReturnType<typeof createRoot> | undefined;
       if (destructive) {
         const warningIcon = document.createElement('span');
-        warningIcon.className = 'inline-flex h-5 w-5 shrink-0 text-danger';
+        warningIcon.className = 'inline-flex h-5 w-5 shrink-0 text-danger-text';
         warningIcon.setAttribute('aria-hidden', 'true');
         warningRoot = createRoot(warningIcon);
         warningRoot.render(createElement(AlertTriangle, { size: 18, strokeWidth: 2, 'aria-hidden': true }));

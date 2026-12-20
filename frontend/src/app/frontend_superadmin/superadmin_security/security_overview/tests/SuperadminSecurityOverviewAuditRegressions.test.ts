@@ -52,5 +52,20 @@ describe('security_overview audit regressions', () => {
     expect(notFound).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
     expect(fallback).not.toMatch(/(?<!motion-safe:)active:scale-95/);
     expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
+
+    const overviewHook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityOverview.ts'), 'utf8');
+    const confirmHook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityOverviewConfirm.ts'), 'utf8');
+    const govCard = readFileSync(resolve(ROOT, 'components/SuperadminSecurityOverviewGovernanceCard.tsx'), 'utf8');
+    const exportUtil = readFileSync(resolve(ROOT, 'utils/SuperadminSecurityOverviewExport.ts'), 'utf8');
+
+    for (const src of [overviewHook, govHook, probeHook]) {
+      expect(src).not.toContain('res.message');
+      expect(src).not.toContain('.error.message');
+    }
+    expect(pageClient).not.toContain('{errorMessage}');
+    expect(exportUtil).toContain('/^[=+\\-@\\t\\r]/');
+    expect(confirmHook).not.toMatch(/(?<![-\w])text-(?:primary|secondary|danger)(?![-\w])/);
+    expect(govCard).not.toMatch(/(?<![-\w])text-primary(?![-\w])/);
+    expect(notFound).toContain('min-h-11');
   });
 });

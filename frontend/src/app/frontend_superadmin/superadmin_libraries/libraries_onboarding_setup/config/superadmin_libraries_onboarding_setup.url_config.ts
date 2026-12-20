@@ -65,6 +65,6 @@ export const SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES = {
 /** No verified API endpoint constants were supplied in this URL config. */
 /** Verified backend API endpoints for `SuperadminLibrariesOnboardingSetupQueryController` & `CommandController`. */
 export const SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_API = {
-  getState: (libraryId: string) => `/api/v1/superadmin/libraries/onboarding/${libraryId}`,
+  getState: (libraryId: string) => `/api/v1/superadmin/libraries/onboarding/${encodeURIComponent(libraryId)}`,
   saveStep: '/api/v1/superadmin/libraries/onboarding/save',
 } as const;

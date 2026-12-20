@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
@@ -36,6 +37,7 @@ function readSessionScope(): BillingRevenueReportsQueryScope {
 
 export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstandingFilterParams) {
   const queryClient = useQueryClient();
+  const tCopy = useTranslations('SUPERADMIN_BILLING_REVENUE_REPORTS');
   const scope = useMemo(() => readSessionScope(), []);
   const lateFeeKeyRef = useRef<{ invoiceId: string; key: string } | null>(null);
   const stableFilters = useMemo<BillingOutstandingFilterParams>(
@@ -66,11 +68,11 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
 
   useEffect(() => {
     if (reportsQuery.error) {
-      toast.error('Failed to load outstanding revenue report',
+      toast.error(tCopy('TOAST_LOAD_ERROR'),
         { id: 'superadmin:billing_revenue_reports:load-error' },
       );
     }
-  }, [reportsQuery.error]);
+  }, [reportsQuery.error, tCopy]);
 
   const lateFeeMutation = useMutation({
     mutationFn: async (invoiceId: string) => {
@@ -84,12 +86,12 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
     onSuccess: async (_res, invoiceId) => {
       lateFeeKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_REVENUE_REPORTS_QUERY_KEYS.scopedAll(scope) });
-      toast.success('Applied late penalty and persisted to database.', {
+      toast.success(tCopy('TOAST_LATE_FEE_OK'), {
         id: `superadmin:billing_revenue_reports:late-fee:${invoiceId}`,
       });
     },
-    onError: (err, invoiceId) => {
-      toast.error('Failed to apply late fee', {
+    onError: (_err, invoiceId) => {
+      toast.error(tCopy('TOAST_LATE_FEE_ERR'), {
         id: `superadmin:billing_revenue_reports:late-fee-error:${invoiceId}`,
       });
     },

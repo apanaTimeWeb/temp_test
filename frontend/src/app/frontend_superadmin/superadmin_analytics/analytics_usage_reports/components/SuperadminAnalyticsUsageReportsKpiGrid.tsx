@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { Users, UserCheck, GitBranch, HardDrive, Cpu, MessageSquare } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { UsageReportsKpiData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 import { formatUsageNumber, formatStorageSize } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/utils/SuperadminAnalyticsUsageReportsFormatters';
 
@@ -13,6 +13,7 @@ interface Props {
 
 export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
+  const locale = useLocale();
   const data = kpis ?? {
     totalMembers: 0,
     totalStaff: 0,
@@ -28,7 +29,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
   const cards = [
     {
       title: t('KPI_MEMBERS'),
-      value: formatUsageNumber(data.totalMembers),
+      value: formatUsageNumber(data.totalMembers, locale),
       subtitle: t('KPI_MEMBERS_SUB'),
       icon: Users,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -39,7 +40,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_STAFF'),
-      value: formatUsageNumber(data.totalStaff),
+      value: formatUsageNumber(data.totalStaff, locale),
       subtitle: t('KPI_STAFF_SUB'),
       icon: UserCheck,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -50,7 +51,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_BRANCHES'),
-      value: formatUsageNumber(data.activeBranches),
+      value: formatUsageNumber(data.activeBranches, locale),
       subtitle: t('KPI_BRANCHES_SUB'),
       icon: GitBranch,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -72,7 +73,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_API'),
-      value: formatUsageNumber(data.apiCallsCount),
+      value: formatUsageNumber(data.apiCallsCount, locale),
       subtitle: t('KPI_API_SUB'),
       icon: Cpu,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
@@ -83,7 +84,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
     },
     {
       title: t('KPI_MESSAGING'),
-      value: `${formatUsageNumber(data.smsConsumed)} / ${formatUsageNumber(data.whatsappConsumed)}`,
+      value: `${formatUsageNumber(data.smsConsumed, locale)} / ${formatUsageNumber(data.whatsappConsumed, locale)}`,
       subtitle: t('KPI_MESSAGING_SUB'),
       icon: MessageSquare,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',

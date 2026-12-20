@@ -17,6 +17,11 @@ describe('superadmin_data/data_import_migration audit regressions', () => {
       'IMPORT_MIGRATION_ROUTES',
       'IMPORT_MIGRATION_URLS',
     ]);
+    expect((urlConfig.match(/encodeURIComponent\(batchId\)/g) ?? []).length).toBe(2);
+
+    const normalizers = read('utils/SuperadminDataImportMigrationNormalizers.ts');
+    expect(normalizers).toContain('safeApiError');
+    expect(normalizers).not.toContain('.message ||');
 
     const api = read('api/superadmin_data_import_migration.api.ts');
     expect(api).not.toContain('extractSuperadminArray');
@@ -47,6 +52,20 @@ describe('superadmin_data/data_import_migration audit regressions', () => {
 
     const main = read('components/SuperadminDataImportMigrationMain.tsx');
     expect(main).toContain('SuperadminDataImportMigrationSectionBoundary');
+
+    const notFound = read('not-found.tsx');
+    expect(notFound).toContain("getTranslations('SUPERADMIN_DATA_IMPORT_MIGRATION')");
+    expect(notFound).toContain('min-h-11');
+
+    const en = JSON.parse(read('locales/superadmin_data_import_migration_en.json')) as {
+      SUPERADMIN_DATA_IMPORT_MIGRATION: Record<string, string>;
+    };
+    const hi = JSON.parse(read('locales/superadmin_data_import_migration_hi.json')) as {
+      SUPERADMIN_DATA_IMPORT_MIGRATION: Record<string, string>;
+    };
+    expect(Object.keys(hi.SUPERADMIN_DATA_IMPORT_MIGRATION).sort()).toEqual(
+      Object.keys(en.SUPERADMIN_DATA_IMPORT_MIGRATION).sort(),
+    );
   });
 
   it('removes raw error leaks, opacity modifiers, unsafe motion, and bare semantic tokens', () => {

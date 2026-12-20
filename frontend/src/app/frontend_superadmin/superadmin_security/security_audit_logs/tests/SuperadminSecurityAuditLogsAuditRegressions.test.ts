@@ -42,5 +42,16 @@ describe('security_audit_logs audit regressions', () => {
     expect(errorPage).not.toContain('error.message');
     expect(main).toContain('SuperadminSecurityAuditLogsSectionBoundary');
     expect(main).toContain('<th scope="col"');
+
+    const api = readFileSync(resolve(ROOT, 'api/superadmin_security_audit_logs.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityAuditLogs.ts'), 'utf8');
+    const notFound = readFileSync(resolve(ROOT, 'not-found.tsx'), 'utf8');
+
+    expect(api).not.toContain('res.message');
+    expect(hook).not.toContain('query.error.message');
+    expect(hook).toContain("t('export_error')");
+    expect(hook).toContain('/^[=+\\-@\\t\\r]/');
+    expect(notFound).toContain('min-h-11');
+    expect(notFound).toContain("getTranslations('SUPERADMIN_AUDIT_LOGS_COPY')");
   });
 });

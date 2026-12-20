@@ -28,7 +28,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         <div className="flex items-center gap-3">
           <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
             isMaintenanceActive
-              ? 'bg-danger-bg border-danger text-danger-text'
+              ? 'bg-danger-bg border-danger-border text-danger-text'
               : 'bg-danger-bg border-border text-danger-text'
           }`}>
             <ShieldAlert size={20} aria-hidden="true" />
@@ -45,12 +45,12 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         <div className="flex items-center gap-2">
           <Link
             href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.systemHealthOverview}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-danger-bg hover:bg-surface-hover border border-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-danger-bg hover:bg-surface-hover border border-danger-border text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open System Health 15</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-danger-bg border border-danger px-3 py-1 text-xs font-semibold text-danger-text">
+          <span className="rounded-full bg-danger-bg border border-danger-border px-3 py-1 text-xs font-semibold text-danger-text">
             Disaster Recovery
           </span>
         </div>
@@ -60,7 +60,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
       {isMaintenanceActive && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-danger-bg border border-danger flex items-start gap-3 shadow-card"
+          className="p-4 rounded-xl bg-danger-bg border border-danger-border flex items-start gap-3 shadow-card"
           data-testid="settings-maintenance-active-banner"
         >
           <AlertTriangle className="text-danger-text shrink-0 mt-0.5" size={20} aria-hidden="true" />
@@ -89,7 +89,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
           id="settings-maintenance-toggle"
           type="checkbox"
           {...register('maintenance.enabled')}
-          className="h-5 w-5 rounded-md border-danger bg-input text-danger-text accent-danger cursor-pointer"
+          className="h-5 w-5 rounded-md border-danger-border bg-input text-danger-text accent-danger cursor-pointer"
           data-testid="settings-maintenance-toggle-input"
         />
       </div>
@@ -100,7 +100,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
           <label htmlFor="settings-maintenance-message" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Broadcast Maintenance Message <span className="text-danger-text">*</span>
           </label>
-          <textarea maxLength={1000}
+          <textarea maxLength={500}
             id="settings-maintenance-message"
             rows={3}
             {...register('maintenance.message')}
@@ -123,7 +123,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             <Clock size={13} className="text-primary-text" aria-hidden="true" />
             Estimated Downtime Display
           </label>
-          <input maxLength={30}
+          <input maxLength={100}
             id="settings-maintenance-downtime"
             type="text"
             placeholder="e.g. 45 Minutes, 2 Hours"
@@ -139,7 +139,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             <KeyRound size={13} className="text-danger-text" aria-hidden="true" />
             Emergency Header Bypass Token
           </label>
-          <input maxLength={30}
+          <input maxLength={100}
             id="settings-maintenance-bypass-key"
             type="text"
             {...register('maintenance.emergencyBypassKey')}
@@ -154,7 +154,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             <Network size={13} className="text-primary-text" aria-hidden="true" />
             Whitelisted CIDRs & IP Addresses (Comma-separated)
           </label>
-          <input maxLength={30}
+          <input maxLength={500}
             id="settings-maintenance-ips"
             type="text"
             placeholder="103.24.120.0/24, 182.74.88.10/32"

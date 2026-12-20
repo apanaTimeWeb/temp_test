@@ -69,8 +69,27 @@ describe('billing_transactions audit regressions', () => {
     for (const file of ['components/SuperadminBillingTransactionsLedger.tsx', 'hooks/useSuperadminBillingTransactionsData.ts', 'loading.tsx']) {
       expect(readMod(file), file).not.toMatch(/@\/app\/frontend_superadmin\/(components|lib|hooks)\//);
     }
-    expect(readMod('components/SuperadminBillingTransactionsLedger.tsx')).toContain('SuperadminBillingTransactionsSectionBoundary');
-    expect(readMod('components/SuperadminBillingTransactionsLedger.tsx')).toContain('SuperadminBillingTransactionsEmptyState');
-    expect(readMod('components/SuperadminBillingTransactionsLedger.tsx')).toContain('FormatCurrency');
+    const ledgerSrc = readMod('components/SuperadminBillingTransactionsLedger.tsx');
+    expect(ledgerSrc).toContain('SuperadminBillingTransactionsSectionBoundary');
+    expect(ledgerSrc).toContain('SuperadminBillingTransactionsEmptyState');
+    expect(ledgerSrc).toContain('FormatCurrency');
+    expect(ledgerSrc).not.toContain('error.message');
+    expect(ledgerSrc).toContain('scope="col"');
+    expect(ledgerSrc).toContain("tCopy('STATUS_FAILED')");
+
+    expect(readMod('api/superadmin_billing_transactions.api.ts')).toContain('Unexpected response envelope');
+    expect(readMod('hooks/useSuperadminBillingTransactionsData.ts')).toContain("useTranslations('SUPERADMIN_BILLING_TRANSACTIONS')");
+    expect(readMod('not-found.tsx')).toContain("getTranslations('SUPERADMIN_BILLING_TRANSACTIONS')");
+    expect(readMod('not-found.tsx')).toContain('min-h-11');
+
+    const enKeys = Object.keys(
+      (JSON.parse(readMod('locales/superadmin_billing_transactions_en.json')) as { SUPERADMIN_BILLING_TRANSACTIONS: Record<string, string> })
+        .SUPERADMIN_BILLING_TRANSACTIONS,
+    ).sort();
+    const hiKeys = Object.keys(
+      (JSON.parse(readMod('locales/superadmin_billing_transactions_hi.json')) as { SUPERADMIN_BILLING_TRANSACTIONS: Record<string, string> })
+        .SUPERADMIN_BILLING_TRANSACTIONS,
+    ).sort();
+    expect(enKeys).toEqual(hiKeys);
   });
 });

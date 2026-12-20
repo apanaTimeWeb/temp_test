@@ -52,7 +52,7 @@ export function useSuperadminLibrariesOverview() {
     queryKey: SUPERADMIN_LIBRARIES_OVERVIEW_QUERY_KEYS.scopedList(scope, listFilters),
     queryFn: async () => {
       const res = await fetchLibrariesDirectory(listFilters);
-      if (!res.success) throw new Error(res.message || 'Failed to load libraries');
+      if (!res.success) throw new Error('Failed to load libraries');
       return extractLibrariesOverviewArray(res).map((row) => normalizeDirectoryRow((row ?? {}) as Record<string, unknown>));
     },
   });
@@ -66,7 +66,7 @@ export function useSuperadminLibrariesOverview() {
     const payload = buildCreateLibraryPayload(input);
     const slot = `create:${payload.code}`;
     const res = await createLibraryDirectoryEntry(payload, getIntentKey(slot));
-    if (!res.success) throw new Error(res.message || 'Failed to create library');
+    if (!res.success) throw new Error('Failed to create library');
     clearIntentKey(slot);
     await refetch();
     return res;
@@ -89,7 +89,7 @@ export function useSuperadminLibrariesOverview() {
           revision,
         )
       : await updateLibraryDirectoryEntry(id, buildReplaceLibraryPayload(library, updates), getIntentKey(slot), revision);
-    if (!res.success) throw new Error(res.message || 'Failed to update library');
+    if (!res.success) throw new Error('Failed to update library');
     clearIntentKey(slot);
     await refetch();
   }, [libraries, getIntentKey, clearIntentKey, refetch]);
@@ -101,7 +101,7 @@ export function useSuperadminLibrariesOverview() {
     const nextStatus = String(library.status ?? '').toUpperCase() === 'ACTIVE' ? 'Maintenance' : 'Active';
     const slot = `status:${id}:${nextStatus}:${revision}`;
     const res = await updateLibraryStatus(id, { status: nextStatus }, getIntentKey(slot), revision);
-    if (!res.success) throw new Error(res.message || 'Failed to update library status');
+    if (!res.success) throw new Error('Failed to update library status');
     clearIntentKey(slot);
     await refetch();
   }, [libraries, getIntentKey, clearIntentKey, refetch]);
@@ -112,7 +112,7 @@ export function useSuperadminLibrariesOverview() {
   ) => {
     const slot = `admin:${libraryId}:${adminAccount.username.trim().toLowerCase()}`;
     const res = await createLibraryAdminAccount(libraryId, adminAccount, getIntentKey(slot));
-    if (!res.success) throw new Error(res.message || 'Failed to provision admin user');
+    if (!res.success) throw new Error('Failed to provision admin user');
     clearIntentKey(slot);
     await refetch();
     return res;
@@ -121,7 +121,7 @@ export function useSuperadminLibrariesOverview() {
   const impersonateLibrary = useCallback(async (libraryId: string, payload: { reason: string; ticketRef?: string }) => {
     const slot = `impersonate:${libraryId}:${payload.ticketRef ?? 'default'}`;
     const res = await startLibraryImpersonation(libraryId, payload, getIntentKey(slot));
-    if (!res.success) throw new Error(res.message || 'Failed to authorize impersonation session');
+    if (!res.success) throw new Error('Failed to authorize impersonation session');
     clearIntentKey(slot);
     return res;
   }, [getIntentKey, clearIntentKey]);
@@ -130,7 +130,7 @@ export function useSuperadminLibrariesOverview() {
     const rev = readLibraryRevision(libraries.find((c) => c.id === id));
     const slot = `delete:${id}:${rev ?? 'none'}`;
     const res = await deleteLibraryDirectoryEntry(id, getIntentKey(slot), rev);
-    if (!res.success) throw new Error(res.message || 'Failed to delete library');
+    if (!res.success) throw new Error('Failed to delete library');
     clearIntentKey(slot);
     await refetch();
     return res;
@@ -139,7 +139,7 @@ export function useSuperadminLibrariesOverview() {
   return {
     libraries,
     loading: listQuery.isPending,
-    error: listQuery.isError ? (listQuery.error instanceof Error ? listQuery.error.message : 'Failed to load libraries') : null,
+    error: listQuery.isError ? 'Failed to load libraries' : null,
     createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus, deleteLibrary, refetch,
   };
 }

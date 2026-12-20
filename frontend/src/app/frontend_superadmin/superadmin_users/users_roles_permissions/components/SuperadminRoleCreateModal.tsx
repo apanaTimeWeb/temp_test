@@ -87,7 +87,7 @@ export default function SuperadminRoleCreateModal({
         </div>
 
         {errorMsg && (
-          <div role="alert" className="mt-4 p-3 rounded-xl border border-danger bg-danger-bg text-xs text-danger-text flex items-center gap-2">
+          <div role="alert" className="mt-4 p-3 rounded-xl border border-danger-border bg-danger-bg text-xs text-danger-text flex items-center gap-2">
             <AlertCircle size={15} className="shrink-0" />
             <span>{errorMsg}</span>
           </div>

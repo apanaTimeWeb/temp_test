@@ -55,5 +55,21 @@ describe('security_ip_firewall audit regressions', () => {
     expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
     expect(confirmHook).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
     expect(confirmHook).not.toMatch(/\btext-danger(?!-text)\b/);
+
+    const api = readFileSync(resolve(ROOT, 'api/superadmin_security_ip_firewall.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityIpFirewall.ts'), 'utf8');
+    const exportUtil = readFileSync(resolve(ROOT, 'utils/SuperadminSecurityIpFirewallExport.ts'), 'utf8');
+    const emptyState = readFileSync(resolve(ROOT, 'components/SuperadminSecurityIpFirewallEmptyState.tsx'), 'utf8');
+    const routePage = readFileSync(resolve(ROOT, 'page.tsx'), 'utf8');
+
+    expect(api).not.toContain('message?: unknown');
+    expect(hook).not.toContain('rulesQuery.error.message');
+    expect(hook).toContain('COPY.IP_FIREWALL_SAVE_ERROR');
+    expect(hook).toContain('COPY.IP_FIREWALL_REMOVE_ERROR');
+    expect(exportUtil).toContain('/^[=+\\-@\\t\\r]/');
+    expect(pageClient).not.toContain('{errorMessage}');
+    expect(emptyState).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    expect(notFound).toContain('min-h-11');
   });
 });

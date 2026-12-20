@@ -2,7 +2,7 @@
 // FLOW: node --test -> superadmin-analytics-platform-reports-command-workflows.spec.ts -> Service | WriteRepo | DTO | Locales
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import {
@@ -93,7 +93,12 @@ test('exportReport enforces RBAC, fails fast without writeRepository, and saniti
 });
 
 test('EN and HI locale files are valid JSON with matching keys and no BOM', () => {
-  const base = new URL('../../platform-reports-locales/', import.meta.url);
+  const localBase = new URL('../../platform-reports-locales/', import.meta.url);
+  const srcBase = new URL(
+    'src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-locales/',
+    `file://${process.cwd().replace(/\\/g, '/')}/`,
+  );
+  const base = existsSync(localBase) ? localBase : srcBase;
   for (const kind of ['errors', 'messages']) {
     const enRaw = readFileSync(new URL(`en/superadmin-analytics-platform-reports-${kind}.json`, base), 'utf8');
     const hiRaw = readFileSync(new URL(`hi/superadmin-analytics-platform-reports-${kind}.json`, base), 'utf8');

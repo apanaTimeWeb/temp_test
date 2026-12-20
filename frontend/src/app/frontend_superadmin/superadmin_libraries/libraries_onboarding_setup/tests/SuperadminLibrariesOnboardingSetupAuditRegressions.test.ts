@@ -23,8 +23,26 @@ describe('libraries_onboarding_setup audit regressions', () => {
 
     const hookSrc = readMod('hooks/useSuperadminLibrariesOnboardingSetupWizard.ts');
     expect(hookSrc).not.toContain('extractSuperadminObject');
+    expect(hookSrc).not.toContain('res.message');
+    expect(hookSrc).not.toContain('err.message');
+    expect(hookSrc).toContain('tRef');
     expect(hookSrc).toContain('getStepKey');
     expect(hookSrc).toContain('clearStepKey');
+    expect(hookSrc.split(/\r?\n/).length).toBeLessThanOrEqual(150);
+
+    const urlCfg = readMod('config/superadmin_libraries_onboarding_setup.url_config.ts');
+    expect(urlCfg).toContain('encodeURIComponent(libraryId)');
+
+    const confirmSrc = readMod('hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts');
+    expect(confirmSrc).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
+    expect(confirmSrc).not.toMatch(/\btext-danger(?!-text)\b/);
+
+    const notFoundSrc = readMod('not-found.tsx');
+    expect(notFoundSrc).toContain('text-text-secondary');
+    expect(notFoundSrc).toContain('min-h-11');
+
+    const pageSrc = readMod('page.tsx');
+    expect(pageSrc).toContain('text-text-secondary');
 
     expect(readMod('loading.tsx')).not.toContain('SuperadminLoader');
   });

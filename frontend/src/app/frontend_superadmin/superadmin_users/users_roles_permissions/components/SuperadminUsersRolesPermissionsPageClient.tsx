@@ -132,7 +132,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
       {isError && (
         <div
           role="alert"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text"
         >
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
@@ -141,7 +141,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw size={12} aria-hidden="true" />
             <span>Retry</span>
@@ -235,7 +235,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
 
       {roleToDelete && (
         <div role="dialog" aria-modal="true" aria-labelledby="delete-custom-role-title" className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-danger bg-overlay p-6 text-text-primary space-y-4 shadow-dialog">
+          <div className="w-full max-w-sm rounded-2xl border border-danger-border bg-overlay p-6 text-text-primary space-y-4 shadow-dialog">
             <h3 id="delete-custom-role-title" className="text-base font-bold text-text-primary">Delete Custom Role</h3>
             <p className="text-xs text-text-secondary">
               Are you sure you want to delete this custom role? This cannot be undone and will revoke custom permissions.

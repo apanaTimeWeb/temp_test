@@ -27,9 +27,8 @@ export default function SuperadminSystemHealthOverviewRestartModal({
         id: `superadmin:system_health:restart:${service.id}`,
       });
       onClose();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : `Failed to restart ${service.name}`;
-      toast.error(msg, { id: `superadmin:system_health:restart-err:${service.id}` });
+    } catch {
+      toast.error(`Failed to restart ${service.name}. Please retry.`, { id: `superadmin:system_health:restart-err:${service.id}` });
     } finally {
       setRestarting(false);
     }

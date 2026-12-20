@@ -32,4 +32,31 @@ describe('usage_quota_requests audit regressions', () => {
     expect(rejectSource).toContain('aria-modal="true"');
     expect(notFoundSource).not.toMatch(/(?<!text-)text-secondary\b/);
   });
+
+  it('strips raw error leaks, enforces semantic tokens, min-h-11 touch targets, and table scope="col"', () => {
+    const api = readFileSync(resolve(LEAF_DIR, 'api/superadmin_usage_quota_requests.api.ts'), 'utf8');
+    const approve = readFileSync(resolve(LEAF_DIR, 'components/SuperadminUsageQuotaRequestsApproveModal.tsx'), 'utf8');
+    const reject = readFileSync(resolve(LEAF_DIR, 'components/SuperadminUsageQuotaRequestsRejectModal.tsx'), 'utf8');
+    const secBoundary = readFileSync(resolve(LEAF_DIR, 'components/SuperadminUsageQuotaRequestsSectionBoundary.tsx'), 'utf8');
+    const table = readFileSync(resolve(LEAF_DIR, 'components/SuperadminUsageQuotaRequestsTable.tsx'), 'utf8');
+    const errBoundary = readFileSync(resolve(LEAF_DIR, 'error.tsx'), 'utf8');
+    const notFound = readFileSync(resolve(LEAF_DIR, 'not-found.tsx'), 'utf8');
+
+    expect(api).not.toContain('obj.message');
+    expect(approve).not.toContain('err.message');
+    expect(approve).toContain('border-success-border');
+    expect(approve).toContain('border-danger-border');
+    expect(approve).not.toMatch(/\bborder-(?:danger|success|warning|primary)(?!-)\b/);
+    expect(reject).not.toContain('err.message');
+    expect(secBoundary).toContain('border-danger-border');
+    expect(secBoundary).toContain('min-h-11');
+    expect((table.match(/<th scope="col"/g) ?? []).length).toBe(7);
+    expect(errBoundary).toContain('text-danger-text');
+    expect(errBoundary).toContain('border-danger-border');
+    expect(errBoundary).toContain('text-text-primary');
+    expect(errBoundary).toContain('text-text-secondary');
+    expect(errBoundary).toContain('min-h-11');
+    expect(notFound).toContain('border-warning-border');
+    expect(notFound).toContain('min-h-11');
+  });
 });

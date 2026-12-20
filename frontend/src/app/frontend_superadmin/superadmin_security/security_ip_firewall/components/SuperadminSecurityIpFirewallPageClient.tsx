@@ -57,7 +57,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           role="alert"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+          <p className="min-w-0 flex-1 leading-relaxed">{tCopy('COPY.IP_FIREWALL_LOAD_ERROR')}</p>
         </div>
       )}
 

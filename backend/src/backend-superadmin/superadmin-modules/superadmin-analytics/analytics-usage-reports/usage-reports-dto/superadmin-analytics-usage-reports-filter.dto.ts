@@ -63,7 +63,7 @@ export class SuperadminAnalyticsUsageReportsFilterDto {
   @IsIn([...SUPERADMIN_ANALYTICS_USAGE_REPORTS_DATE_RANGES])
   dateRange?: UsageAnalyticsDateRange;
 
-  @ApiPropertyOptional({ description: 'Search query by library name, code, or owner email' })
+  @ApiPropertyOptional({ description: 'Search query by library name, code, branch name, owner name, or owner email' })
   @IsOptional()
   @IsString()
   @MaxLength(100)

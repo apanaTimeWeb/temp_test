@@ -76,7 +76,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex min-h-10 min-w-10 items-center justify-center p-2 rounded-lg text-danger-text hover:bg-surface-hover bg-danger-bg border border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-danger-text hover:bg-surface-hover bg-danger-bg border border-danger-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           aria-label={t('COPY.FILTER_RESET')}
           title={t('COPY.FILTER_RESET')}
         >

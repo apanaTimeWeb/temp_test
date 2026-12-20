@@ -8,6 +8,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 interface SectionBoundaryProps {
   children: ReactNode;
   title?: string;
+  retryLabel?: string;
 }
 
 interface SectionBoundaryState {
@@ -47,7 +48,7 @@ export default class SuperadminAnalyticsUsageReportsSectionBoundary extends Comp
             onClick={this.handleReset}
             className="rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
-            Retry section
+            {this.props.retryLabel ?? 'Retry section'}
           </button>
         </div>
       );

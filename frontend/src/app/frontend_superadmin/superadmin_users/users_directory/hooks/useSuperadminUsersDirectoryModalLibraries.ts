@@ -34,7 +34,7 @@ export function useSuperadminUsersDirectoryModalLibraries(enabled: boolean) {
     staleTime: 60000,
   });
 
-  const libraries: DirectoryLibraryOption[] = libsQuery.data ?? [];
+  const libraries = useMemo<DirectoryLibraryOption[]>(() => libsQuery.data ?? [], [libsQuery.data]);
 
   const libraryOptions = useMemo<ComboboxOption[]>(
     () =>

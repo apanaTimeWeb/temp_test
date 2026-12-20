@@ -23,7 +23,7 @@ export default function SuperadminLibrariesCreateStepBranchModules({
               type="checkbox"
               checked={isAllowed}
               onChange={() => onToggleModule(modKey as keyof LibraryBranchCreationItem['allowedModules'])}
-              className="rounded border-border text-primary focus:ring-focus-ring"
+              className="rounded border-border text-primary-text focus:ring-focus-ring"
             />
             <span>{modKey}</span>
           </label>
@@ -49,7 +49,7 @@ export default function SuperadminLibrariesCreateStepBranchModules({
               type="checkbox"
               checked={branch.hasAirConditioning}
               onChange={(e) => onUpdate({ hasAirConditioning: e.target.checked })}
-              className="rounded border-border text-primary"
+              className="rounded border-border text-primary-text"
             />
             <span>AC Cooling</span>
           </label>
@@ -58,7 +58,7 @@ export default function SuperadminLibrariesCreateStepBranchModules({
               type="checkbox"
               checked={branch.hasLockers}
               onChange={(e) => onUpdate({ hasLockers: e.target.checked })}
-              className="rounded border-border text-primary"
+              className="rounded border-border text-primary-text"
             />
             <span>Lockers</span>
           </label>

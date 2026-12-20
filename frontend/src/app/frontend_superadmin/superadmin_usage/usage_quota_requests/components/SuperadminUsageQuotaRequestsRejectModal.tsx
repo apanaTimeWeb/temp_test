@@ -48,8 +48,8 @@ export function SuperadminUsageQuotaRequestsRejectModal({
       await rejectRequest(data);
       reset();
       onClose();
-    } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Rejection failed. Please retry.');
+    } catch {
+      setFormError('Rejection failed. Please retry.');
     }
   };
 

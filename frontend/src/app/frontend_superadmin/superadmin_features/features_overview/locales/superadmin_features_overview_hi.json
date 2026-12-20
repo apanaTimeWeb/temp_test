@@ -19,6 +19,15 @@
     "kpi_killswitch_title": "प्लेटफ़ॉर्म किलस्विच (L1)",
     "kpi_killswitch_sub": "पूरे सिस्टम में वैश्विक रूप से अवरुद्ध",
     "kpi_overrides_title": "सक्रिय ओवरराइड (L3)",
-    "kpi_overrides_sub": "कस्टम किरायेदार/शाखा नियम"
+    "kpi_overrides_sub": "कस्टम किरायेदार/शाखा नियम",
+    "not_found_title": "फ़ीचर रूट नहीं मिला",
+    "not_found_desc": "अनुरोधित फ़ीचर शासन रूट नहीं मिल सका।",
+    "not_found_return": "फ़ीचर नियंत्रण पर लौटें",
+    "toast_load_states_err": "फ़ीचर स्थितियां लोड करने में विफल",
+    "toast_load_tenants_err": "किरायेदार निर्देशिका लोड करने में विफल",
+    "toast_load_overrides_err": "ओवरराइड लोड करने में विफल",
+    "toast_op_failed": "ऑपरेशन विफल रहा",
+    "toast_bulk_override_err": "बल्क ओवरराइड सहेजने में विफल",
+    "toast_bulk_reset_err": "बल्क रीसेट विफल रहा"
   }
 }

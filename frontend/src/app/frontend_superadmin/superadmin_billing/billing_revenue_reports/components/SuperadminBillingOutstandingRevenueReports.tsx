@@ -36,7 +36,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
   }), [agingFilter, statusFilter]);
 
   const {
-    records, kpis, isLoading, isFetching, isError, error, refetch,
+    records, kpis, isLoading, isFetching, isError, refetch,
     isApplyingLateFee, applyingInvoiceId, applyLateFee,
   } = useSuperadminBillingRevenueReportsData(apiFilters);
 
@@ -117,7 +117,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
 
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{tCopy('LOAD_ERROR', { message: error instanceof Error ? error.message : 'Server error' })}</span>
+          <span>{tCopy('LOAD_ERROR')}</span>
           <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">{tCopy('BTN_RETRY_QUERY')}</button>
         </div>
       )}
@@ -155,9 +155,9 @@ export default function SuperadminBillingOutstandingRevenueReports() {
         </select>
         <select aria-label={tCopy('FILTER_STATUS_ARIA')} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="" className="bg-popover text-text-primary">{tCopy('ALL_STATUSES')}</option>
-          <option value="Overdue" className="bg-popover text-text-primary">Overdue</option>
-          <option value="Failed" className="bg-popover text-text-primary">Failed</option>
-          <option value="Partially Paid" className="bg-popover text-text-primary">Partially Paid</option>
+          <option value="Overdue" className="bg-popover text-text-primary">{tCopy('STATUS_OVERDUE')}</option>
+          <option value="Failed" className="bg-popover text-text-primary">{tCopy('STATUS_FAILED')}</option>
+          <option value="Partially Paid" className="bg-popover text-text-primary">{tCopy('STATUS_PARTIALLY_PAID')}</option>
         </select>
         {hasFilters && (
           <button type="button" onClick={resetFilters} className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer" title={tCopy('RESET_FILTERS')} aria-label={tCopy('RESET_FILTERS')}>
@@ -179,12 +179,12 @@ export default function SuperadminBillingOutstandingRevenueReports() {
             <table className="w-full text-left text-xs border-collapse">
               <thead className="border-b border-border bg-surface-zebra text-text-secondary uppercase tracking-wider font-semibold text-xs whitespace-nowrap">
                 <tr>
-                  <th className="p-3.5">{tCopy('COL_TENANT')}</th>
-                  <th className="p-3.5">{tCopy('COL_INVOICE_ID')}</th>
-                  <th className="p-3.5">{tCopy('COL_OVERDUE_DAYS')}</th>
-                  <th className="p-3.5 text-right">{tCopy('COL_OUTSTANDING')}</th>
-                  <th className="p-3.5">{tCopy('COL_CONTACT')}</th>
-                  <th className="p-3.5 text-right">{tCopy('COL_ACTIONS')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_TENANT')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_INVOICE_ID')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_OVERDUE_DAYS')}</th>
+                  <th scope="col" className="p-3.5 text-right">{tCopy('COL_OUTSTANDING')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_CONTACT')}</th>
+                  <th scope="col" className="p-3.5 text-right">{tCopy('COL_ACTIONS')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-text-primary">

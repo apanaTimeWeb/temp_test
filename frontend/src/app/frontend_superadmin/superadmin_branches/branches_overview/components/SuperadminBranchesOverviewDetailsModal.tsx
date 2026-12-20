@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Building2, MapPin, Phone, Mail, Clock, Armchair, Wallet } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
@@ -73,8 +74,8 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
             <p className="text-xs font-bold text-primary flex items-center gap-1.5"><MapPin size={13} /> Location & Address</p>
             <p className="text-text-primary">{branch.address}, {branch.city}, {branch.state} - {branch.pinCode}</p>
             <div className="flex flex-wrap items-center gap-4 text-text-secondary pt-1">
-              <span className="flex items-center gap-1"><Phone size={12} />{branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : '—'}</span>
-              <span className="flex items-center gap-1"><Mail size={12} />{branch.email || '—'}</span>
+              <span className="flex items-center gap-1"><Phone size={12} aria-hidden="true" />{displayValue(branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : null)}</span>
+              <span className="flex items-center gap-1"><Mail size={12} aria-hidden="true" />{displayValue(branch.email)}</span>
             </div>
           </div>
 
@@ -83,7 +84,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
             <div className="p-3.5 rounded-xl border border-border bg-card">
               <p className="font-bold text-info mb-1">Branch Manager</p>
               <p className="font-semibold text-text-primary">{branch.managerName}</p>
-              <p className="text-text-secondary mt-0.5">{branch.managerEmail || '—'} • {branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : '—'}</p>
+              <p className="text-text-secondary mt-0.5">{displayValue(branch.managerEmail)} • {displayValue(branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : null)}</p>
               <p className="text-xs text-text-secondary mt-1">Has operational desk access strictly to this branch.</p>
             </div>
             <div className="p-3.5 rounded-xl border border-border bg-card">

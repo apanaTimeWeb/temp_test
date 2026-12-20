@@ -3,6 +3,7 @@
 
 import { useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_data/data_overview/api/superadmin_data_overview.query_keys';
@@ -18,14 +19,15 @@ import { useSuperadminDataOverviewStore } from '@/app/frontend_superadmin/supera
 import type { SuperadminDataQuickBackupPayload } from '@/app/frontend_superadmin/superadmin_data/data_overview/schemas/superadmin_data_overview.schemas';
 import { readDataOverviewCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewScope';
 
-function unwrapDataPayload<T>(res: { success?: boolean; message?: string; data?: T | null }): T | undefined {
+function unwrapDataPayload<T>(res: { success?: boolean; data?: T | null }): T | undefined {
   if (res && typeof res === 'object' && 'success' in res && !res.success) {
-    throw new Error(res.message || 'Failed to load data overview');
+    throw new Error('Failed to load data overview');
   }
   return res.data ?? undefined;
 }
 
 export function useSuperadminDataOverview() {
+  const t = useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY');
   const queryClient = useQueryClient();
   const cacheScope = useMemo(() => readDataOverviewCacheScope(), []);
   const quickBackupIntentRef = useRef<{ sig: string; key: string } | null>(null);
@@ -63,17 +65,17 @@ export function useSuperadminDataOverview() {
         quickBackupIntentRef.current = { sig, key: createIdempotencyKey() };
       }
       const res = await triggerSuperadminQuickBackup(payload, quickBackupIntentRef.current.key);
-      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error(res.message);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error('Failed to initiate quick backup');
       return res;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       quickBackupIntentRef.current = null;
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedAll(cacheScope) });
-      toast.success(data.message || 'Quick Backup Snapshot initiated successfully!', { id: 'quick-backup-success' });
+      toast.success(t('TOAST_QUICK_BACKUP_OK'), { id: 'quick-backup-success' });
       closeQuickBackupModal();
     },
-    onError: (err: Error) => {
-      toast.error('Failed to initiate quick backup', { id: 'quick-backup-error' });
+    onError: () => {
+      toast.error(t('TOAST_QUICK_BACKUP_ERR'), { id: 'quick-backup-error' });
     },
   });
 
@@ -92,12 +94,12 @@ export function useSuperadminDataOverview() {
       restoreDrillKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedAll(cacheScope) });
       toast.success(
-        `Restore Drill Passed! Verified ${data?.tablesVerified ?? 0} database relations in ${data?.durationMs ?? 0}ms.`,
+        t('TOAST_DRILL_OK', { tables: data?.tablesVerified ?? 0, ms: data?.durationMs ?? 0 }),
         { id: 'drill-success' },
       );
     },
-    onError: (err: Error) => {
-      toast.error('Restore drill failed', { id: 'drill-error' });
+    onError: () => {
+      toast.error(t('TOAST_DRILL_ERR'), { id: 'drill-error' });
     },
     onSettled: () => setIsSimulatingDrill(false),
   });
@@ -106,7 +108,7 @@ export function useSuperadminDataOverview() {
     metrics: metricsQuery.data, rpoRto: rpoRtoQuery.data, activities: filteredActivity, storage: storageQuery.data,
     isLoading: metricsQuery.isPending || rpoRtoQuery.isPending,
     isError: metricsQuery.isError || rpoRtoQuery.isError,
-    errorMessage: metricsQuery.error?.message || rpoRtoQuery.error?.message,
+    errorMessage: metricsQuery.isError || rpoRtoQuery.isError ? t('ERR_BODY') : undefined,
     refetch: () => {
       void metricsQuery.refetch();
       void rpoRtoQuery.refetch();

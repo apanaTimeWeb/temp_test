@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "SESSION_LOAD_ERROR": "Failed to load active sessions. Please try again.",
+      "SESSION_REVOKE_ERROR": "Failed to revoke session {id}. Please try again.",
+      "SESSION_REVOKE_SUCCESS": "Session {id} revoked.",
+      "SESSION_REVOKE_ALL_ERROR": "Failed to terminate all active sessions. Please try again.",
+      "SESSION_REVOKE_ALL_SUCCESS": "Revoked {count} active sessions.",
+      "SESSION_CONFIRM_REVOKE": "Terminate active session for {label}?",
+      "SESSION_CONFIRM_REVOKE_LABEL": "Force Logout",
+      "SESSION_CONFIRM_REVOKE_ALL": "Terminate all {count} active sessions across the platform? Every signed-in administrator and staff session will require re-authentication.",
+      "SESSION_CONFIRM_REVOKE_ALL_LABEL": "Terminate All Sessions"
     }
   }
 }

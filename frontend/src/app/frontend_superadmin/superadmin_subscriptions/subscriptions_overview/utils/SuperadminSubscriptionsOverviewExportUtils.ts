@@ -9,7 +9,8 @@ const escapeHtml = (v: unknown) =>
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 
 const esc = (v: unknown) => {
   const s = String(v ?? '');
@@ -88,7 +89,7 @@ export function downloadSuperadminSubscriptionsExcel(
       <h2>Smart Library SaaS - Subscriptions & Tenants Roster</h2>
       <p>Export Date: ${escapeHtml(new Date().toLocaleString(locale))} | Total: ${subs.length}</p>
       <table>
-        <thead><tr><th>Tenant</th><th>Plan</th><th>Cycle</th><th>MRR (INR)</th><th>Status</th><th>Renewal Date</th><th>Branches</th><th>Contact</th></tr></thead>
+        <thead><tr><th scope="col">Tenant</th><th scope="col">Plan</th><th scope="col">Cycle</th><th scope="col">MRR (INR)</th><th scope="col">Status</th><th scope="col">Renewal Date</th><th scope="col">Branches</th><th scope="col">Contact</th></tr></thead>
         <tbody>${tableRows}</tbody>
       </table>
     </body>

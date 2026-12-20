@@ -70,6 +70,9 @@ export interface SecurityReportTableRecord {
 }
 
 export interface SecurityReportsOverviewData {
+  blockedAttempts24h?: number;
+  mfaAdoptionPercent?: number;
+  generatedAt?: string;
   kpis: SecurityReportsKpiData;
   auditTrends: SecurityAuditTrendPoint[];
   items: SecurityReportTableRecord[];

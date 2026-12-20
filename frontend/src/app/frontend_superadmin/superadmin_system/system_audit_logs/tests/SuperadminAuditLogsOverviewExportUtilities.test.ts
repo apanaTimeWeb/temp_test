@@ -26,4 +26,12 @@ describe('buildSuperadminAuditLogsSampleCsv', () => {
     expect(csv).toContain('केवल नमूना');
     expect(csv).toContain('\"id\",\"time\",\"user\"');
   });
+  it('prefixes leading tab and carriage-return formula vectors', () => {
+    const csv = buildSuperadminAuditLogsSampleCsv([{
+      id: 'SAFE-TAB', time: 't', user: '\tcmd', entity: 'E',
+      target: '\rcmd', action: 'Created', ip: '127.0.0.1', detail: 'ok',
+    }]);
+    expect(csv).toContain('"\'\tcmd"');
+    expect(csv).toContain('"\'\rcmd"');
+  });
 });

@@ -5,7 +5,7 @@ import type { SuperadminSupportTicket } from '@/app/frontend_superadmin/superadm
 /**
  * Prints support tickets roster.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function printSuperadminSupportTicketsRoster(
   tickets: SuperadminSupportTicket[],
@@ -80,14 +80,14 @@ export function printSuperadminSupportTicketsRoster(
       <table>
         <thead>
           <tr>
-            <th style="width: 11%;">Ticket ID</th>
-            <th style="width: 29%;">Subject</th>
-            <th style="width: 17%;">Tenant</th>
-            <th style="width: 13%; text-align: center;">Category</th>
-            <th style="width: 8%; text-align: center;">Priority</th>
-            <th style="width: 8%; text-align: center;">Status</th>
-            <th style="width: 9%;">Assignee</th>
-            <th style="width: 5%; text-align: center;">Age</th>
+            <th scope="col" style="width: 11%;">Ticket ID</th>
+            <th scope="col" style="width: 29%;">Subject</th>
+            <th scope="col" style="width: 17%;">Tenant</th>
+            <th scope="col" style="width: 13%; text-align: center;">Category</th>
+            <th scope="col" style="width: 8%; text-align: center;">Priority</th>
+            <th scope="col" style="width: 8%; text-align: center;">Status</th>
+            <th scope="col" style="width: 9%;">Assignee</th>
+            <th scope="col" style="width: 5%; text-align: center;">Age</th>
           </tr>
         </thead>
         <tbody>

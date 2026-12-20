@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 import { SUPERADMIN_LIBRARIES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/config/superadmin_libraries_overview.url_config';
 import { SUPERADMIN_LIBRARIES_IMPERSONATION_SCHEMA } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema';
+import { displayValue } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewDisplayValue';
 
 interface SuperadminLibrariesImpersonateModalProps {
   library: SuperadminLibrariesLibrary;
@@ -104,7 +105,7 @@ export default function SuperadminLibrariesImpersonateModal({
             </div>
             <div className="flex justify-between items-center gap-2">
               <span className="text-text-secondary">Admin Email:</span>
-              <span className="font-mono text-text-primary text-right break-all">{library.email || '—'}</span>
+              <span className="font-mono text-text-primary text-right break-all">{displayValue(library.email)}</span>
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_restore_operations/hooks/useSuperadminDataRestoreOperations.ts
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { superadminDataRestoreOperationsKeys } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/api/superadmin_data_restore_operations.query_keys';
@@ -20,6 +21,7 @@ const getIntentKey = (ref: React.MutableRefObject<IntentKey | null>, payload: un
 };
 
 export function useSuperadminDataRestoreOperations() {
+  const t = useTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS');
   const queryClient = useQueryClient();
   const cacheScope = useMemo(() => readRestoreOperationsCacheScope(), []);
   const restoreIntentRef = useRef<IntentKey | null>(null);
@@ -59,10 +61,10 @@ export function useSuperadminDataRestoreOperations() {
       restoreIntentRef.current = null;
       setActiveRestoreJobId(data.restoreJobId);
       closeRestoreModal();
-      toast.success('Restore operation queued for verification.', { id: 'restore-exec-ok' });
+      toast.success(t('toast_restore_ok'), { id: 'restore-exec-ok' });
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedAll(cacheScope) });
     },
-    onError: () => toast.error('Failed to execute restore operation.', { id: 'restore-exec-err' }),
+    onError: () => toast.error(t('toast_restore_err'), { id: 'restore-exec-err' }),
   });
 
   const drillMutation = useMutation({
@@ -71,11 +73,11 @@ export function useSuperadminDataRestoreOperations() {
     onSuccess: () => {
       drillIntentRef.current = null;
       closeDrillModal();
-      toast.success('Sandbox disaster recovery drill triggered.', { id: 'restore-drill-ok' });
+      toast.success(t('toast_drill_ok'), { id: 'restore-drill-ok' });
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedDrills(cacheScope) });
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedOverview(cacheScope) });
     },
-    onError: () => toast.error('Failed to trigger sandbox drill.', { id: 'restore-drill-err' }),
+    onError: () => toast.error(t('toast_drill_err'), { id: 'restore-drill-err' }),
   });
 
   const verifyChecksumMutation = useMutation({
@@ -87,10 +89,10 @@ export function useSuperadminDataRestoreOperations() {
       return res;
     },
     onSuccess: () => {
-      toast.success('Snapshot SHA-256 checksum verified in PostgreSQL.', { id: 'verify-checksum-ok' });
+      toast.success(t('toast_checksum_ok'), { id: 'verify-checksum-ok' });
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedAll(cacheScope) });
     },
-    onError: () => toast.error('Failed to verify snapshot checksum.', { id: 'verify-checksum-err' }),
+    onError: () => toast.error(t('toast_checksum_err'), { id: 'verify-checksum-err' }),
   });
 
   const refetchAll = async () => {

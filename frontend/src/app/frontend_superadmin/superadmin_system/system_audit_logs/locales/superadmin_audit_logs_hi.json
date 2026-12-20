@@ -66,7 +66,10 @@
       "NAV_SYSTEM_HEALTH_OVERVIEW": "सिस्टम स्वास्थ्य",
       "NAVIGATION_SECONDARY": "द्वितीयक नेविगेशन",
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
-      "RETRY": "पुनः प्रयास करें"
+      "RETRY": "पुनः प्रयास करें",
+      "AUDIT_LOGS_LOAD_ERROR": "अभी सिस्टम ऑडिट लॉग लोड नहीं किए जा सके। कृपया पुनः प्रयास करें।",
+      "AUDIT_LOGS_REFRESH_ERROR": "सिस्टम ऑडिट लॉग रीफ़्रेश नहीं किए जा सके। कृपया पुनः प्रयास करें।",
+      "AUDIT_LOGS_REFRESH_SUCCESS": "सिस्टम ऑडिट लॉग स्ट्रीम पुनः सिंक्रनाइज़ हो गई"
     }
   }
 }

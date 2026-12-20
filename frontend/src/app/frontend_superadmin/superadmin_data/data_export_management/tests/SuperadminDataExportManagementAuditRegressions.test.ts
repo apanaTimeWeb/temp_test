@@ -71,5 +71,19 @@ describe('superadmin_data/data_export_management audit regressions', () => {
       );
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
     }
+
+    const urlConfig = read('config/superadmin_data_export_management.url_config.ts');
+    expect((urlConfig.match(/encodeURIComponent\(id\)/g) ?? []).length).toBe(2);
+
+    const api = read('api/superadmin_data_export_management.api.ts');
+    expect(api).toContain('safeApiError');
+
+    const notFound = read('not-found.tsx');
+    expect(notFound).toContain("getTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT')");
+    expect(notFound).toContain('min-h-11');
+
+    const en = JSON.parse(read('locales/superadmin_data_export_management_en.json')).SUPERADMIN_DATA_EXPORT_MANAGEMENT;
+    const hi = JSON.parse(read('locales/superadmin_data_export_management_hi.json')).SUPERADMIN_DATA_EXPORT_MANAGEMENT;
+    expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
   });
 });

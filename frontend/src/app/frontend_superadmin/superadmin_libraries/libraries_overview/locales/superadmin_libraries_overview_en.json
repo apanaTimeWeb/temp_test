@@ -106,7 +106,11 @@
       "DELETE_LIBRARY_TITLE": "Delete Library",
       "DELETE_LIBRARY_BUTTON": "Delete Library",
       "DELETE_LIBRARY_CONFIRM": "Are you sure you want to delete library \"{name}\"? It will be soft-deleted and hidden from active directories.",
-      "DELETE_LIBRARY_SUCCESS": "Library \"{name}\" deleted successfully."
+      "DELETE_LIBRARY_SUCCESS": "Library \"{name}\" deleted successfully.",
+      "ERR_ADMIN_PROVISION": "Library \"{name}\" created, but Admin creation failed. Please retry from Admin Management.",
+      "ERR_CREATE_LIBRARY": "Failed to create library",
+      "ERR_DUPLICATE_LIBRARY": "Failed to duplicate library",
+      "ERR_DELETE_LIBRARY": "Failed to delete library"
     }
   },
   "SUPERADMIN_SETUP_WIZARD": {

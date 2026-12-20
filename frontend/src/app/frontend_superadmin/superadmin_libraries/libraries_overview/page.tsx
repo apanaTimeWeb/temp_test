@@ -10,7 +10,7 @@ export default async function LibrariesOverviewRoutePage({ searchParams }: { sea
   const id = firstValue(query.id);
   const view = firstValue(query.view);
   const tCopy = await getTranslations('SUPERADMIN_LIBRARIES');
-  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
+  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
 
   // Canonical workflow views dispatch
   if (view === 'facility_asset_maintenance' ||

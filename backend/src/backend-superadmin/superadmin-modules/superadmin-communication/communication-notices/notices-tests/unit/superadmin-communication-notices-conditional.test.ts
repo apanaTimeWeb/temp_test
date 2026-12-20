@@ -2,7 +2,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { validateNoticeMetadata as validate, validateNoticeDate } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
 import { SuperadminCommunicationNoticesCreateConditionalNotices1796477800001 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.js';
@@ -32,7 +33,12 @@ test('schema uses one actor relation, date-only expiry and no persisted derived 
 });
 test('entity and migration constraints and indexes agree by name',async()=>{
   const f=runner(true);await new Migration().up(f.q as never);
-  const entity=readFileSync(new URL('../../notices-repositories/superadmin-communication-notices-notice.entity.ts',import.meta.url),'utf8');
+  const relativeEntityUrl = new URL('../../notices-repositories/superadmin-communication-notices-notice.entity.ts', import.meta.url);
+  const directPath = fileURLToPath(relativeEntityUrl);
+  const entityPath = existsSync(directPath)
+    ? directPath
+    : directPath.replace(/[\\/]dist[\\/]/, `${directPath.includes('\\') ? '\\' : '/'}src${directPath.includes('\\') ? '\\' : '/'}`);
+  const entity=readFileSync(entityPath,'utf8');
   const names=[...entity.matchAll(/@Check\('([^']+)'/g),...entity.matchAll(/foreignKeyConstraintName:'([^']+)'/g),...entity.matchAll(/@Index\('([^']+)'/g)].map(m=>m[1]).sort();
   const ddl=[...f.calls.join('\n').matchAll(/(?:CONSTRAINT|CREATE INDEX) "((?:CHK|FK|IDX)_[^"]+)"/g)].map(m=>m[1]).sort();assert.equal(names.length,9);assert.deepEqual(names,ddl);
 });

@@ -89,7 +89,7 @@ export function useSuperadminSecurityActiveSessions() {
       const targetId = String(id);
       const target = sessions.find((s) => String(s.id) === targetId);
       const label = target ? `${target.user} (${target.ip})` : targetId;
-      void confirmAction(`Terminate active session for ${label}?`, { confirmLabel: 'Force Logout', destructive: true }).then(
+      void confirmAction(tCopy('COPY.SESSION_CONFIRM_REVOKE', { label }), { confirmLabel: tCopy('COPY.SESSION_CONFIRM_REVOKE_LABEL'), destructive: true }).then(
         async (confirmed) => {
           if (!confirmed) return;
           const intent = `revoke:${targetId}`;
@@ -97,10 +97,10 @@ export function useSuperadminSecurityActiveSessions() {
           try {
             await revokeActiveSession(targetId, getIntentKey(intent));
             intentKeysRef.current.delete(intent);
-            toast.success(`Session ${targetId} revoked.`, { id: `superadmin:security_active_sessions:revoke-success:${targetId}` });
+            toast.success(tCopy('COPY.SESSION_REVOKE_SUCCESS', { id: targetId }), { id: `superadmin:security_active_sessions:revoke-success:${targetId}` });
             await invalidateSessions();
           } catch (err) {
-            toast.error(tCopy('COPY.SESSION_TERMINATION_UNAVAILABLE', { id: targetId }), {
+            toast.error(tCopy('COPY.SESSION_REVOKE_ERROR', { id: targetId }), {
               id: `superadmin:security_active_sessions:revoke-error:${targetId}`,
             });
           } finally {
@@ -115,8 +115,8 @@ export function useSuperadminSecurityActiveSessions() {
   const handleRevokeAll = useCallback(() => {
     if (scopeCounts.all === 0) return;
     void confirmAction(
-      `Terminate all ${scopeCounts.all} active sessions across the platform? Every signed-in administrator and staff session will require re-authentication.`,
-      { confirmLabel: 'Terminate All Sessions', destructive: true },
+      tCopy('COPY.SESSION_CONFIRM_REVOKE_ALL', { count: scopeCounts.all }),
+      { confirmLabel: tCopy('COPY.SESSION_CONFIRM_REVOKE_ALL_LABEL'), destructive: true },
     ).then(async (confirmed) => {
       if (!confirmed) return;
       const intent = `revoke-all:${scopeCounts.all}`;
@@ -124,20 +124,20 @@ export function useSuperadminSecurityActiveSessions() {
       try {
         const result = await revokeAllActiveSessions(getIntentKey(intent));
         intentKeysRef.current.delete(intent);
-        toast.success(`Revoked ${result.revokedCount} active sessions.`, { id: 'superadmin:security_active_sessions:revoke-all-success' });
+        toast.success(tCopy('COPY.SESSION_REVOKE_ALL_SUCCESS', { count: result.revokedCount }), { id: 'superadmin:security_active_sessions:revoke-all-success' });
         setPage(1);
         await invalidateSessions();
       } catch (err) {
-        toast.error('Failed to terminate all active sessions.', {
+        toast.error(tCopy('COPY.SESSION_REVOKE_ALL_ERROR'), {
           id: 'superadmin:security_active_sessions:revoke-all-error',
         });
       } finally {
         setIsRevoking(false);
       }
     });
-  }, [confirmAction, invalidateSessions, scopeCounts.all]);
+  }, [confirmAction, invalidateSessions, scopeCounts.all, tCopy]);
 
-  const errorMessage = sessionsQuery.error instanceof Error ? sessionsQuery.error.message : sessionsQuery.error ? 'Failed to load active sessions' : null;
+  const errorMessage = sessionsQuery.error ? 'SESSION_LOAD_ERROR' : null;
 
   return {
     tCopy, sessions, loading: sessionsQuery.isLoading, isRefreshing: sessionsQuery.isFetching && !sessionsQuery.isLoading,

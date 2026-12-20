@@ -15,6 +15,7 @@ describe('settings_branding audit regressions', () => {
     const exports = read('config/superadmin_settings_branding.url_config.ts').match(/^export\s+const\s+\w+/gm) ?? [];
     expect(exports).toHaveLength(2);
     expect(read('api/superadmin_settings_branding.api.ts')).not.toContain('extractSuperadminObject');
+    expect(read('api/superadmin_settings_branding.api.ts')).not.toContain('message?: unknown');
     expect(read('api/superadmin_settings_branding.api.ts')).toContain('extractBrandingObject');
     expect(read('loading.tsx')).not.toContain('SuperadminPageLoader');
     expect(read('loading.tsx')).toContain('SuperadminSettingsBrandingListSkeleton');
@@ -31,7 +32,20 @@ describe('settings_branding audit regressions', () => {
     expect(normalizeBrandingHexColor(' #0ea5e9 ')).toBe('#0ea5e9');
     expect(normalizeBrandingHexColor('red')).toBeNull();
     expect(read('components/SuperadminSettingsBrandingPageClient.tsx')).toContain('SuperadminSettingsBrandingSectionBoundary');
-    expect(read('not-found.tsx')).not.toMatch(/(?<!text-)text-secondary/);
+    expect(read('components/SuperadminSettingsBrandingPageClient.tsx')).toContain("tCopy('COPY.BRANDING_LOAD_ERROR')");
+    expect(read('components/SuperadminSettingsBrandingPageClient.tsx')).not.toContain('{errorMessage}');
+    expect(read('not-found.tsx')).toContain('min-h-11');
+    for (const rel of [
+      'not-found.tsx',
+      'components/SuperadminSettingsBrandingErrorFallback.tsx',
+      'hooks/useSuperadminSettingsBrandingConfirm.ts',
+    ]) {
+      const src = read(rel);
+      expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
+      expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
+      expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
+    }
+    expect(read('hooks/useSuperadminSettingsBranding.ts')).not.toContain('brandingQuery.error');
     expect(read('hooks/useSuperadminSettingsBranding.ts')).toContain('scopedDetail');
   });
 });

@@ -5,7 +5,10 @@ import React from 'react';
 import { Search, X, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { SuperadminAnalyticsBillingReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
-import { BILLING_REPORTS_DATE_RANGES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
+import {
+  BILLING_PAYMENT_STATUSES,
+  BILLING_REPORTS_DATE_RANGES,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface Props {
@@ -36,7 +39,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
   const plans = filterOptions?.plans ?? [];
-  const paymentStatuses = filterOptions?.paymentStatuses ?? ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'];
+  const paymentStatuses = filterOptions?.paymentStatuses ?? [...BILLING_PAYMENT_STATUSES];
   const admins = filterOptions?.admins ?? [];
 
   return (
@@ -91,7 +94,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
           >
             {BILLING_REPORTS_DATE_RANGES.map((d) => (
               <option key={d.value} value={d.value} className="bg-popover text-text-primary">
-                {d.value.replace(/_/g, ' ').toUpperCase()}
+                {t(d.labelKey)}
               </option>
             ))}
           </select>
@@ -110,7 +113,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
             placeholder={t('FILTER_ALL_LIBRARIES')}
             searchPlaceholder={t('FILTER_SEARCH_LIBRARY')}
             clearable={false}
-            countLabel="libraries"
+            countLabel={t('FILTER_COUNT_LIBRARIES')}
           />
         </div>
 
@@ -127,7 +130,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
             placeholder={t('FILTER_ALL_BRANCHES')}
             searchPlaceholder={t('FILTER_SEARCH_BRANCH')}
             clearable={false}
-            countLabel="branches"
+            countLabel={t('FILTER_COUNT_BRANCHES')}
           />
         </div>
 
@@ -176,7 +179,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
             placeholder={t('FILTER_ALL_ADMINS')}
             searchPlaceholder={t('FILTER_SEARCH_ADMIN')}
             clearable={false}
-            countLabel="admins"
+            countLabel={t('FILTER_COUNT_ADMINS')}
           />
         </div>
 

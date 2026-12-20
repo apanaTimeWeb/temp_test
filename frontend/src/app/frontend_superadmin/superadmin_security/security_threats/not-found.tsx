@@ -20,7 +20,7 @@ export default function SuperadminModuleNotFound() {
         <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
         <div className="mt-6 flex justify-center">
           <Link
-            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
             href={SUPERADMIN_SECURITY_THREATS_ROUTES.SUPERADMIN_SECURITY_AUDIT_THREATS_URLS.DASHBOARD_OVERVIEW}
             data-testid="superadmin-security-threats-not-found-dashboard-link"
           >

@@ -47,5 +47,16 @@ describe('security_password_policy audit regressions', () => {
     expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
     expect(confirmHook).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
     expect(confirmHook).not.toMatch(/\btext-danger(?!-text)\b/);
+
+    const api = readFileSync(resolve(ROOT, 'api/superadmin_security_password_policy.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityPasswordPolicy.ts'), 'utf8');
+    const routePage = readFileSync(resolve(ROOT, 'page.tsx'), 'utf8');
+
+    expect(api).not.toContain('message?: unknown');
+    expect(hook).not.toContain('policyQuery.error.message');
+    expect(hook).toContain('COPY.PW_POLICY_SAVE_ERROR');
+    expect(pageClient).not.toContain('{errorMessage}');
+    expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    expect(notFound).toContain('min-h-11');
   });
 });

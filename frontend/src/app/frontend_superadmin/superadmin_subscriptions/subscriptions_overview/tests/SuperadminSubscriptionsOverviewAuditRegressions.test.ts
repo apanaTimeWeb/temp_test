@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Regression tests covering P0/P1 fixes applied during deep audit of subscriptions_overview.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as UrlConfig from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/config/superadmin_subscriptions_overview.url_config';
 import {
@@ -124,5 +126,41 @@ describe('subscriptions_overview audit regression contracts', () => {
       'detail',
       'sub-42',
     ]);
+  });
+
+  it('encodes URL IDs, strips raw error leaks, hardens exports, and enforces semantic tokens', () => {
+    const leafDir = resolve(__dirname, '..');
+    const read = (rel: string) => readFileSync(resolve(leafDir, rel), 'utf8');
+    expect(UrlConfig.SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.detail('a/b?c')).toContain('a%2Fb%3Fc');
+    expect(UrlConfig.SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.history('a/b')).toContain('a%2Fb');
+    expect(UrlConfig.SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.update('a b')).toContain('a%20b');
+    expect(read('hooks/useSuperadminSubscriptionsOverviewMutations.ts')).not.toContain('res.message');
+    expect(read('hooks/useSuperadminSubscriptionsOverviewMutations.ts')).not.toContain('err.message');
+    expect(read('components/SuperadminSubscriptionsOverviewHistoryModal.tsx')).not.toContain('res.message');
+    expect(read('utils/SuperadminSubscriptionsOverviewExportUtils.ts')).toContain('&#39;');
+    expect(read('utils/SuperadminSubscriptionsOverviewExportUtils.ts')).toContain('<th scope="col">Tenant</th>');
+    expect(read('utils/SuperadminSubscriptionsOverviewPrintUtils.ts')).toContain('&#39;');
+    expect(read('utils/SuperadminSubscriptionsOverviewPrintUtils.ts')).toContain('<th scope="col">Tenant</th>');
+    expect(read('not-found.tsx')).toContain('min-h-11');
+    expect(read('components/SuperadminSubscriptionsOverviewErrorFallback.tsx')).toContain('min-h-11');
+    for (const rel of [
+      'not-found.tsx',
+      'components/SuperadminSubscriptionsOverviewActionModal.tsx',
+      'components/SuperadminSubscriptionsOverviewColumns.tsx',
+      'components/SuperadminSubscriptionsOverviewErrorFallback.tsx',
+      'components/SuperadminSubscriptionsOverviewFilterBar.tsx',
+      'components/SuperadminSubscriptionsOverviewHistoryModal.tsx',
+      'components/SuperadminSubscriptionsOverviewNewModal.tsx',
+      'components/SuperadminSubscriptionsOverviewPageClient.tsx',
+      'components/SuperadminSubscriptionsOverviewQuickControls.tsx',
+      'components/SuperadminSubscriptionsOverviewSectionBoundary.tsx',
+      'hooks/useSuperadminSubscriptionsOverviewConfirm.ts',
+    ]) {
+      const src = read(rel);
+      expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
+      expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
+      expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
+      expect(src, `${rel} bare border-danger`).not.toMatch(/\bborder-danger(?!-border)\b/);
+    }
   });
 });

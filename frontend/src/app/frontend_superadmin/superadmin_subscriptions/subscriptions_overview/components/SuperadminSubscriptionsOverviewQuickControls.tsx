@@ -41,7 +41,7 @@ export default function SuperadminSubscriptionsOverviewQuickControls({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex min-h-10 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <XCircle size={12} aria-hidden="true" /> {t('COPY.QUICK_CANCEL')}
         </button>

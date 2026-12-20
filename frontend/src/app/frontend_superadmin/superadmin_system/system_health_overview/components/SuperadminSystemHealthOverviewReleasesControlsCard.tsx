@@ -95,9 +95,8 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard({
       toast.success(`Rollback succeeded: Cluster active build switched to ${record.version} (${record.commitSha})`, {
         id: `superadmin:system_health:rollback:${record.commitSha}`,
       });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Rollback request failed';
-      toast.error(msg, { id: `superadmin:system_health:rollback-err:${record.commitSha}` });
+    } catch {
+      toast.error('Rollback request failed. Please retry.', { id: `superadmin:system_health:rollback-err:${record.commitSha}` });
     } finally {
       setRollingBackSha(null);
     }

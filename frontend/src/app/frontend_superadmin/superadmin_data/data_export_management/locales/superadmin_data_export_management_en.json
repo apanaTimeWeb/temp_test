@@ -36,6 +36,13 @@
     "branch_count_label": "branches",
     "branch_inventory_count": "Branch Inventory Count:",
     "branch_isolation_note": "Scoped branch-level isolation filter applied.",
-    "branch_export_btn": "Export Branch Data"
+    "branch_export_btn": "Export Branch Data",
+    "not_found_title": "Export Package or Job Not Found",
+    "not_found_desc": "The requested export archive has expired (7-day TTL) or does not exist.",
+    "not_found_back": "Return to Export Center",
+    "toast_export_queued": "Export job {exportNumber} queued successfully",
+    "toast_export_err": "Failed to trigger export job",
+    "toast_cancel_ok": "Export job cancelled",
+    "toast_cancel_err": "Failed to cancel export job"
   }
 }

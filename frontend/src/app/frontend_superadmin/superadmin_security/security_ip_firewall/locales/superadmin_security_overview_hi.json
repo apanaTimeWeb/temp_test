@@ -145,7 +145,17 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "IP_FIREWALL_LOAD_ERROR": "IP फ़ायरवॉल नियम लोड करने में विफल। कृपया पुनः प्रयास करें।",
+      "IP_FIREWALL_SAVE_SUCCESS": "IP नियम \"{cidr}\" ({action}) सहेजा गया।",
+      "IP_FIREWALL_SAVE_ERROR": "IP फ़ायरवॉल नियम सहेजने में विफल।",
+      "IP_FIREWALL_REMOVE_CONFIRM": "क्या IP फ़ायरवॉल नियम {label} हटाएँ?",
+      "IP_FIREWALL_REMOVE_LABEL": "नियम हटाएँ",
+      "IP_FIREWALL_REMOVE_SUCCESS": "IP फ़ायरवॉल नियम हटा दिया गया।",
+      "IP_FIREWALL_REMOVE_ERROR": "IP नियम हटाने में विफल।",
+      "IP_FIREWALL_EXPORT_EMPTY": "निर्यात के लिए कोई IP फ़ायरवॉल नियम उपलब्ध नहीं है।",
+      "IP_FIREWALL_EXPORT_SUCCESS": "{count} IP फ़ायरवॉल नियम निर्यात किए गए।",
+      "IP_FIREWALL_EXPORT_ERROR": "IP फ़ायरवॉल नियम निर्यात करने में विफल।"
     }
   }
 }

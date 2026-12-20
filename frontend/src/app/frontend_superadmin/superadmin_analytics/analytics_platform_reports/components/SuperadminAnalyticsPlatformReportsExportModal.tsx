@@ -3,7 +3,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { X, FileSpreadsheet, FileText, Printer, Download } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import type {
   PlatformReportTableRecord,
@@ -14,8 +14,8 @@ import {
   exportPlatformRecordsAsCsv,
   exportPlatformRecordsAsExcel,
   downloadPlatformReportJson,
-  printPlatformReportsRoster,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsFormatters';
+import { printPlatformReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsPrintUtils';
 
 interface Props {
   isOpen: boolean;
@@ -33,6 +33,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
   onExportReport,
 }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_PLATFORM_REPORTS');
+  const locale = useLocale();
   const [isExporting, setIsExporting] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -93,7 +94,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
       const exported = await syncBackendExport('print');
       const targetRecords = exported?.items ?? records;
       toast.info(t('TOAST_PRINT_INFO'), { id: 'print-platform' });
-      printPlatformReportsRoster(targetRecords);
+      printPlatformReportsRoster(targetRecords, undefined, locale);
       onClose();
     } catch {
       toast.error(t('TOAST_PRINT_ERR'), { id: 'print-platform' });
@@ -105,7 +106,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
       const exported = await syncBackendExport('pdf');
       const targetRecords = exported?.items ?? records;
       toast.info(t('TOAST_PDF_INFO'), { id: 'pdf-platform' });
-      printPlatformReportsRoster(targetRecords);
+      printPlatformReportsRoster(targetRecords, undefined, locale);
       onClose();
     } catch {
       toast.error(t('TOAST_PDF_ERR'), { id: 'pdf-platform' });
@@ -137,7 +138,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
       aria-modal="true"
       aria-labelledby="export-platform-title"
       data-testid="platform-reports-export-modal"
-      onClick={onClose}
+      onClick={() => { if (!isExporting) onClose(); }}
     >
       <div
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95"
@@ -155,8 +156,9 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           <button
             ref={closeButtonRef}
             type="button"
+            disabled={isExporting}
             onClick={onClose}
-            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
             aria-label={t('EXPORT_CLOSE_ARIA')}
           >
             <X size={18} aria-hidden="true" />
@@ -247,8 +249,9 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           </button>
           <button
             type="button"
+            disabled={isExporting}
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-input hover:bg-surface-hover text-text-primary border border-border cursor-pointer motion-safe:transition-all"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-input hover:bg-surface-hover text-text-primary border border-border cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all"
           >
             {t('EXPORT_CANCEL')}
           </button>

@@ -48,7 +48,7 @@ export function useSuperadminUserAccountsSecurity(initialAccounts: UserSecurityA
       placeholderData: keepPreviousData,
       queryFn: async () => {
         const res = await fetchSecurityAccountUsers(queryFilters);
-        if (!res.success) throw new Error(res.message || 'Failed to load user security accounts');
+        if (!res.success) throw new Error('Failed to load user security accounts');
         return extractUsersPage(res);
       },
     },

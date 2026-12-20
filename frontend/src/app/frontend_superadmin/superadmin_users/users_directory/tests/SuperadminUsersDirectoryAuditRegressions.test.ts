@@ -63,15 +63,35 @@ describe('users_directory audit regressions', () => {
       { page: 1 },
     ]);
     expect(unwrapDirectoryEnvelope({ success: true, data: [{ id: '1' }] })).toEqual([{ id: '1' }]);
-    expect(() => unwrapDirectoryEnvelope({ success: false, message: 'Boom' })).toThrow('Boom');
+    expect(() => unwrapDirectoryEnvelope({ success: false, message: 'Boom' })).toThrow('Users directory request failed');
     expect(buildDirectorySummary([]).totalUsers).toBe(0);
 
+    const envSrc = read('utils/SuperadminUsersDirectoryEnvelope.ts');
     const dataSrc = read('hooks/useSuperadminUsersDirectoryData.ts');
     const pageClientSrc = read('components/SuperadminUsersDirectoryPageClient.tsx');
+    const exportSrc = read('utils/SuperadminUsersDirectoryExportUtils.ts');
+    const printSrc = read('utils/SuperadminUsersDirectoryPrintUtils.ts');
+    const contentSrc = read('components/SuperadminUsersDirectoryContent.tsx');
+    const pagSrc = read('components/SuperadminUsersDirectoryPagination.tsx');
+    const boundarySrc = read('components/SuperadminUsersDirectorySectionBoundary.tsx');
+    const notFoundSrc = read('not-found.tsx');
+
+    expect(envSrc).not.toContain('obj.message');
+    expect(dataSrc).not.toContain('directoryQuery.error.message');
+    expect(dataSrc).toContain('USERS_DIRECTORY_LOAD_ERROR');
     expect(dataSrc).toContain('300');
     expect(dataSrc).toContain('scopedList');
     expect(pageClientSrc).toContain('downloadSuperadminUsersCsv');
     expect(pageClientSrc).toContain('SuperadminUsersDirectorySectionBoundary');
+    expect(pageClientSrc).toContain('min-h-11');
     expect(pageClientSrc).not.toContain('Password reset link dispatched');
+    expect(exportSrc).toContain('escapeExcelHtml');
+    expect(exportSrc).toContain('<th scope="col">');
+    expect(printSrc).toContain('&#39;');
+    expect((printSrc.match(/<th scope="col"/g) ?? []).length).toBe(9);
+    expect((contentSrc.match(/<th scope="col"/g) ?? []).length).toBe(4);
+    expect(pagSrc).toContain('min-h-11');
+    expect(boundarySrc).toContain('min-h-11');
+    expect(notFoundSrc).toContain('min-h-11');
   });
 });

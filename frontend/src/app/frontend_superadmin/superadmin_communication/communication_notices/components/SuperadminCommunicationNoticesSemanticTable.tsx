@@ -76,6 +76,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
                 <th
                   key={field}
                   scope="col"
+                  aria-sort={canSort ? (isSorted ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                   className={`border-b border-border px-4 py-3 font-semibold text-xs uppercase tracking-wider text-text-secondary ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (

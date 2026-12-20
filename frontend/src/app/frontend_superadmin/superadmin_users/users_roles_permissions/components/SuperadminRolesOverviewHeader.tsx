@@ -31,11 +31,11 @@ export default function SuperadminRolesOverviewHeader({
         <div className="space-y-2.5">
           {/* Badge Chips */}
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary-border shadow-xs">
               <ShieldCheck size={13} />
               Granular Action-Level RBAC
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success-border shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               {totalRolesCount} System & Branch Roles
             </span>

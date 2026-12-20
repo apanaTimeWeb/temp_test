@@ -26,7 +26,7 @@ export function useSuperadminSecurityGovernance() {
     queryFn: async (): Promise<SecurityGovernanceAdminOption[]> => {
       const res = await fetchSecurityOverviewAdmins();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load admin accounts');
+        throw new Error('Failed to load admin accounts');
       }
       const rawItems = extractSecurityOverviewArray(res) ?? [];
       return rawItems
@@ -47,7 +47,7 @@ export function useSuperadminSecurityGovernance() {
     staleTime: 60 * 1000,
   });
 
-  const admins = adminsQuery.data ?? [];
+  const admins = useMemo(() => adminsQuery.data ?? [], [adminsQuery.data]);
 
   useEffect(() => {
     if (admins.length > 0 && !impersonateTarget) {
@@ -68,7 +68,7 @@ export function useSuperadminSecurityGovernance() {
       }
       const res = await startSecurityImpersonation(params, idempotencyIntentRef.current.key);
       if (!res.success || !res.data) {
-        throw new Error(res.message || 'Failed to start audited impersonation session');
+        throw new Error('Failed to start audited impersonation session');
       }
       return res.data;
     },
@@ -103,7 +103,7 @@ export function useSuperadminSecurityGovernance() {
   return {
     admins,
     isLoadingAdmins: adminsQuery.isPending,
-    adminsError: adminsQuery.error instanceof Error ? adminsQuery.error.message : null,
+    adminsError: adminsQuery.error ? 'Failed to load admin accounts' : null,
     impersonateTarget,
     setImpersonateTarget,
     startSession,

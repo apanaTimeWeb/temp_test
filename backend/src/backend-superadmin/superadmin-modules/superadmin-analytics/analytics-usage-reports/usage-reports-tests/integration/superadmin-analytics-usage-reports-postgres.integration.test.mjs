@@ -53,6 +53,8 @@ const WHERE_CLAUSE = `
     OR l.name ILIKE $7::text ESCAPE '\\'
     OR l.code ILIKE $7::text ESCAPE '\\'
     OR COALESCE(l.contact_email, '') ILIKE $7::text ESCAPE '\\'
+    OR COALESCE(l.owner_name, '') ILIKE $7::text ESCAPE '\\'
+    OR COALESCE(br.primary_branch_name, '') ILIKE $7::text ESCAPE '\\'
   )
   AND ($8::text IS NULL OR COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) = $8::text)
   AND ($9::text IS NULL OR COALESCE(NULLIF(BTRIM(l.city), ''), 'HQ') = $9::text OR COALESCE(br.matches_branch, false) = true)

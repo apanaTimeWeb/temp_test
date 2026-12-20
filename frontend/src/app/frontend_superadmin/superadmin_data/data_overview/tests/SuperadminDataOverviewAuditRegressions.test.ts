@@ -21,6 +21,8 @@ describe('superadmin_data/data_overview audit regressions', () => {
     const api = read('api/superadmin_data_overview.api.ts');
     expect(api).not.toContain('extractSuperadminArray');
     expect(api).toContain('extractDataOverviewArray');
+    expect(api).toContain('safeApiError');
+    expect(api).not.toContain('.message ||');
     expect(api).toContain('Malformed activity item received from server');
     expect(api).toContain('Malformed storage breakdown item received from server');
 
@@ -37,10 +39,28 @@ describe('superadmin_data/data_overview audit regressions', () => {
     expect(hook).toContain('scopedMetrics');
     expect(hook).toContain('quickBackupIntentRef');
     expect(hook).toContain('restoreDrillKeyRef');
+    expect(hook).toContain("useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY')");
+    expect(hook).not.toContain('error?.message');
+    expect(hook).not.toContain('res.message');
+    expect(hook).not.toContain('data.message');
     expect(hook.split(/\r?\n/).length).toBeLessThanOrEqual(150);
 
     const main = read('components/SuperadminDataOverviewMain.tsx');
     expect(main).toContain('SuperadminDataOverviewSectionBoundary');
+
+    const notFound = read('not-found.tsx');
+    expect(notFound).toContain("getTranslations('SUPERADMIN_DATA_OVERVIEW_COPY')");
+    expect(notFound).toContain('min-h-11');
+
+    const en = JSON.parse(read('locales/superadmin_data_overview_en.json')) as {
+      SUPERADMIN_DATA_OVERVIEW_COPY: Record<string, string>;
+    };
+    const hi = JSON.parse(read('locales/superadmin_data_overview_hi.json')) as {
+      SUPERADMIN_DATA_OVERVIEW_COPY: Record<string, string>;
+    };
+    expect(Object.keys(hi.SUPERADMIN_DATA_OVERVIEW_COPY).sort()).toEqual(
+      Object.keys(en.SUPERADMIN_DATA_OVERVIEW_COPY).sort(),
+    );
   });
 
   it('removes opacity modifiers, z-50 hazards, and bare semantic text tokens', () => {

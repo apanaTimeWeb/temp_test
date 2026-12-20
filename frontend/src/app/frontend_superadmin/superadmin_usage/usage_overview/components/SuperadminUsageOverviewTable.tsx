@@ -45,7 +45,7 @@ export function SuperadminUsageOverviewTable({
           <thead>
             <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-bold">
               {USAGE_TABLE_COLUMNS.map((col) => (
-                <th key={col.id} className="py-3.5 px-4 whitespace-nowrap">
+                <th key={col.id} scope="col" className="py-3.5 px-4 whitespace-nowrap">
                   {col.label}
                 </th>
               ))}
@@ -65,6 +65,13 @@ export function SuperadminUsageOverviewTable({
                 <tr
                   key={lib.id}
                   onClick={() => onSelectLibrary(lib.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectLibrary(lib.id);
+                    }
+                  }}
+                  tabIndex={0}
                   className="hover:bg-surface-hover motion-safe:transition-colors cursor-pointer group"
                 >
                   {/* 1. Library Name */}

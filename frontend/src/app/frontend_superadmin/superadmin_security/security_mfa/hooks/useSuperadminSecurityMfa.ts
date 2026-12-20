@@ -104,7 +104,7 @@ export function useSuperadminSecurityMfa() {
   const loading = policyQuery.isLoading || codesQuery.isLoading || enrollmentsQuery.isLoading;
   const isRefreshing = (policyQuery.isFetching || codesQuery.isFetching || enrollmentsQuery.isFetching) && !loading;
   const rawError = policyQuery.error ?? codesQuery.error ?? enrollmentsQuery.error;
-  const errorMessage = rawError instanceof Error ? rawError.message : rawError ? 'Failed to load MFA configuration' : null;
+  const errorMessage = rawError ? 'MFA_LOAD_ERROR' : null;
   const enrollmentAccounts = enrollmentsQuery.data?.items ?? [];
   const enrollmentTotal = enrollmentsQuery.data?.meta?.total ?? enrollmentsQuery.data?.total ?? enrollmentAccounts.length;
 

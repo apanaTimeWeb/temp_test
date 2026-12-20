@@ -4,6 +4,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X, ShieldAlert, ShieldCheck, Lock, Key, FileOutput, AlertTriangle, Globe, User, Building2, Terminal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import type { SecurityReportTableRecord, SecurityEventType, SecuritySeverity } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
 import { formatSecurityEventLabel } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/utils/SuperadminAnalyticsSecurityReportsFormatters';
 
@@ -68,7 +69,7 @@ export function SuperadminAnalyticsSecurityReportsDetailModal({ record, onClose 
 
   const maskedEmail = record.adminEmail
     ? record.adminEmail.replace(/^(.{2})(.*)(?=@)/, '$1***')
-    : '—';
+    : displayValue(null);
 
   return (
     <div
@@ -98,7 +99,7 @@ export function SuperadminAnalyticsSecurityReportsDetailModal({ record, onClose 
                 </span>
               </div>
               <p className="text-xs text-text-secondary font-mono mt-0.5">
-                {t('DETAIL_TIMESTAMP', { timestamp: record.timestamp || '—' })}
+                {t('DETAIL_TIMESTAMP', { timestamp: displayValue(record.timestamp) })}
               </p>
             </div>
           </div>
@@ -125,18 +126,18 @@ export function SuperadminAnalyticsSecurityReportsDetailModal({ record, onClose 
             <div className="space-y-1.5 pt-1">
               <div>
                 <span className="text-text-secondary block text-xs">{t('DETAIL_LIBRARY_UNIT')}</span>
-                <span className="font-bold text-text-primary text-xs">{record.libraryName || '—'}</span>
-                <span className="font-mono text-danger-text text-xs ml-1.5">({record.libraryCode || '—'})</span>
+                <span className="font-bold text-text-primary text-xs">{displayValue(record.libraryName)}</span>
+                <span className="font-mono text-danger-text text-xs ml-1.5">({displayValue(record.libraryCode)})</span>
               </div>
               <div>
                 <span className="text-text-secondary block text-xs">{t('DETAIL_BRANCH_CAMPUS')}</span>
-                <span className="text-text-primary font-medium">{record.branchName || '—'}</span>
+                <span className="text-text-primary font-medium">{displayValue(record.branchName)}</span>
               </div>
               <div>
                 <span className="text-text-secondary block text-xs">{t('DETAIL_PLAN_STATUS')}</span>
-                <span className="text-info-text font-medium">{record.plan || '—'}</span>
+                <span className="text-info-text font-medium">{displayValue(record.plan)}</span>
                 <span className="text-text-secondary mx-1">•</span>
-                <span className="text-success-text font-semibold">{record.status || '—'}</span>
+                <span className="text-success-text font-semibold">{displayValue(record.status)}</span>
               </div>
             </div>
           </div>
@@ -150,18 +151,18 @@ export function SuperadminAnalyticsSecurityReportsDetailModal({ record, onClose 
             <div className="space-y-1.5 pt-1">
               <div>
                 <span className="text-text-secondary block text-xs">{t('DETAIL_ACTOR')}</span>
-                <span className="font-bold text-text-primary text-xs">{record.adminName || '—'}</span>
+                <span className="font-bold text-text-primary text-xs">{displayValue(record.adminName)}</span>
                 <p className="text-xs font-mono text-text-secondary">{maskedEmail}</p>
               </div>
               <div>
                 <span className="text-text-secondary block text-xs">{t('DETAIL_ORIGIN_IP')}</span>
                 <span className="font-mono text-xs font-bold text-danger-text px-2 py-0.5 rounded bg-danger-bg border border-border inline-block mt-0.5">
-                  {record.ipAddress || '—'}
+                  {displayValue(record.ipAddress)}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 pt-0.5">
                 <Globe size={11} aria-hidden="true" className="text-text-secondary" />
-                <span className="text-text-primary text-xs font-medium">{record.location || '—'}</span>
+                <span className="text-text-primary text-xs font-medium">{displayValue(record.location)}</span>
               </div>
             </div>
           </div>
@@ -177,7 +178,7 @@ export function SuperadminAnalyticsSecurityReportsDetailModal({ record, onClose 
             <span className="font-mono text-xs text-text-secondary uppercase">{record.eventType}</span>
           </div>
           <p className="p-3 rounded-xl bg-card border border-border font-mono text-xs text-text-primary leading-relaxed break-words">
-            {record.details || '—'}
+            {displayValue(record.details)}
           </p>
         </div>
 

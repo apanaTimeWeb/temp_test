@@ -63,9 +63,7 @@ export function useSuperadminSupportTicketsOverview(filters?: UseSuperadminSuppo
   }, [ticketsQuery.data?.summary, total, tickets]);
 
   const mutations = useSuperadminSupportTicketsMutations(scope);
-  const error = ticketsQuery.error instanceof Error
-    ? ticketsQuery.error.message
-    : ticketsQuery.error ? 'Failed to load support tickets' : null;
+  const error = ticketsQuery.error ? 'SUPPORT_TICKETS_LOAD_ERROR' : null;
 
   return {
     tickets,

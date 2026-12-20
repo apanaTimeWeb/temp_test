@@ -19,9 +19,12 @@ export default function SuperadminPlansPromotionsPageClient() {
   const createPromoButtonRef = useRef<HTMLButtonElement>(null);
   const vm = useSuperadminPlansPromotions();
 
+  const { showModal, requestClosePromo } = vm;
+
   useEffect(() => {
-    if (!vm.showModal) return;
+    if (!showModal) return;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const returnFocusButton = createPromoButtonRef.current;
     const getFocusable = () =>
       Array.from<HTMLElement>(
         promoDialogRef.current?.querySelectorAll<HTMLElement>(SUPERADMIN_BILLING_OVERVIEW_PAGE_CLIENT_FOCUSABLE_SELECTOR) ?? [],
@@ -29,7 +32,7 @@ export default function SuperadminPlansPromotionsPageClient() {
     getFocusable()[0]?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); void vm.requestClosePromo(); return; }
+      if (event.key === 'Escape') { event.preventDefault(); void requestClosePromo(); return; }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
       if (focusable.length === 0) { event.preventDefault(); promoDialogRef.current?.focus(); return; }
@@ -42,9 +45,9 @@ export default function SuperadminPlansPromotionsPageClient() {
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
-      else createPromoButtonRef.current?.focus();
+      else returnFocusButton?.focus();
     };
-  }, [vm.showModal, vm.requestClosePromo]);
+  }, [showModal, requestClosePromo]);
 
   if (vm.isLoading) {
     return <SuperadminPlansPromotionsListSkeleton />;
@@ -56,7 +59,7 @@ export default function SuperadminPlansPromotionsPageClient() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           <div className="flex items-start gap-2 min-w-0">
             <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-            <span className="min-w-0 flex-1">{vm.errorMessage}</span>
+            <span className="min-w-0 flex-1">{vm.tCopy('COPY.PROMO_LOAD_ERROR')}</span>
           </div>
           <button
             type="button"

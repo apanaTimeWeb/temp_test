@@ -2,10 +2,9 @@
 // Formatters and client export utilities for Platform Reports
 
 import type { PlatformReportTableRecord, PlatformReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
-export { printPlatformReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsPrintUtils';
 
-export function formatPlatformReportNumber(val: number): string {
-  return new Intl.NumberFormat('en-IN').format(val);
+export function formatPlatformReportNumber(val: number, locale = 'en-IN'): string {
+  return new Intl.NumberFormat(locale).format(val);
 }
 
 export function formatPlatformReportPercent(val: number): string {
@@ -16,6 +15,17 @@ function escapeCsvCell(v: unknown): string {
   const s = String(v ?? '');
   const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function escapeExcelHtmlCell(v: unknown): string {
+  const raw = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return safe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 export function generatePlatformReportCsv(records: PlatformReportTableRecord[]): string {
@@ -69,8 +79,8 @@ export function exportPlatformRecordsAsExcel(records: PlatformReportTableRecord[
       <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: ${headerBg}; color: ${headerText}; font-weight: bold; padding: 8px; border: 1px solid ${borderCol}; text-align: left; } td { padding: 6px; border: 1px solid ${borderCol}; } tr:nth-child(even) { background-color: ${zebraBg}; }</style>
     </head>
     <body>
-      <table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <table><thead><tr>${headers.map((h) => `<th>${escapeExcelHtmlCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtmlCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </body>
     </html>
   `.trim();

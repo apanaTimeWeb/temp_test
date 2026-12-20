@@ -3,6 +3,7 @@
 // DATA FLOW: Onboarding Wizard state & retry-safe API persistence -> PageClient -> Step1..4 Forms.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/config/superadmin_libraries_onboarding_setup.url_config';
@@ -22,6 +23,9 @@ import {
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/utils/SuperadminLibrariesOnboardingSetupMappers';
 
 export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: string) {
+  const t = useTranslations('SUPERADMIN_SETUP_WIZARD');
+  const tRef = useRef(t);
+  tRef.current = t;
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [libraryId] = useState<string>(resolveInitialOnboardingLibraryId);
@@ -68,7 +72,7 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
           if (remote.seats) setSeats(remote.seats);
           if (remote.plans) setPlans(remote.plans);
         } else if (!res.success && res.statusCode && res.statusCode !== 404) {
-          toast.error('Failed to restore saved onboarding draft', { id: 'superadmin-onboarding-load-error' });
+          toast.error(tRef.current('COPY.TOAST_LOAD_ERROR'), { id: 'superadmin-onboarding-load-error' });
         }
       })
       .catch(() => undefined)
@@ -88,11 +92,11 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
         buildOnboardingStepPayload(libraryId, step, overrides?.branch ?? branch, overrides?.shifts ?? shifts, overrides?.seats ?? seats, overrides?.plans ?? plans),
         getStepKey(step),
       );
-      if (!res.success) throw new Error(res.message || 'Operation failed');
+      if (!res.success) throw new Error(tRef.current('COPY.TOAST_SAVE_ERROR'));
       clearStepKey(step);
       setStep((s) => Math.min(STEPS.length, s + 1));
-    } catch (err) {
-      toast.error('Operation failed', { id: 'superadmin-onboarding-save-step-error' });
+    } catch {
+      toast.error(tRef.current('COPY.TOAST_SAVE_ERROR'), { id: 'superadmin-onboarding-save-step-error' });
     } finally {
       setIsSavingStep(false);
     }
@@ -109,14 +113,14 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
         buildOnboardingStepPayload(libraryId, STEPS.length, branch, shifts, seats, plans),
         getStepKey(STEPS.length),
       );
-      if (!res.success) throw new Error(res.message || 'Operation failed');
+      if (!res.success) throw new Error(tRef.current('COPY.TOAST_LAUNCH_ERROR'));
       clearStepKey(STEPS.length);
-      toast.success(res.message || 'Library setup launched successfully', { id: 'superadmin-onboarding-launch' });
+      toast.success(tRef.current('COPY.TOAST_LAUNCH_OK'), { id: 'superadmin-onboarding-launch' });
       setHasUnsavedChanges(false);
       allowNavigationOnce();
       router.push(SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES.MODULE_URLS.DASHBOARD);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Operation failed';
+    } catch {
+      const msg = tRef.current('COPY.TOAST_LAUNCH_ERROR');
       setLaunchNotice(msg);
       toast.error(msg, { id: 'superadmin-onboarding-launch-error' });
     } finally {

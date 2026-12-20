@@ -79,8 +79,8 @@ export default function SuperadminBillingCreditNoteModal({
     try {
       await onCreditNoteIssued(cnId, values.amount, combinedReason);
       onClose();
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : tCopy('INVOICES.CREDIT_NOTE_ERROR'));
+    } catch {
+      setSubmitError(tCopy('INVOICES.CREDIT_NOTE_ERROR'));
     }
   };
 
@@ -90,7 +90,7 @@ export default function SuperadminBillingCreditNoteModal({
       aria-modal="true"
       aria-labelledby="credit-note-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
-      onClick={() => { void requestClose(); }}
+      onClick={() => { if (!isSubmitting) void requestClose(); }}
     >
       <div
         ref={dialogRef}
@@ -99,8 +99,9 @@ export default function SuperadminBillingCreditNoteModal({
       >
         <button
           type="button"
-          onClick={() => { void requestClose(); }}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
+          disabled={isSubmitting}
+          onClick={() => { if (!isSubmitting) void requestClose(); }}
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label={tCopy('INVOICES.CREDIT_NOTE_CLOSE_ARIA')}
         >
           <X size={18} />

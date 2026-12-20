@@ -31,7 +31,11 @@ describe('Superadmin Features Overview - Route Boundaries', () => {
   });
 
   it('renders not found boundary with return link', () => {
-    render(<SuperadminFeaturesOverviewNotFound />);
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminFeaturesOverviewNotFound />
+      </NextIntlClientProvider>
+    );
     expect(screen.getByText('Feature Route Not Found')).toBeDefined();
     expect(screen.getByText('Return to Feature Control')).toBeDefined();
   });

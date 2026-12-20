@@ -34,4 +34,25 @@ describe('usage_overview audit regressions', () => {
     expect(drawerSource).toContain('bg-overlay');
     expect(notFoundSource).not.toMatch(/(?<!text-)text-secondary\b/);
   });
+
+  it('strips raw API error leaks, enforces semantic tokens, min-h-11 touch targets, scope="col", and row keyboard access', () => {
+    const api = readFileSync(resolve(LEAF_DIR, 'api/superadmin_usage_overview.api.ts'), 'utf8');
+    const errBoundary = readFileSync(resolve(LEAF_DIR, 'error.tsx'), 'utf8');
+    const notFound = readFileSync(resolve(LEAF_DIR, 'not-found.tsx'), 'utf8');
+    const secBoundary = readFileSync(resolve(LEAF_DIR, 'components/SuperadminUsageOverviewSectionBoundary.tsx'), 'utf8');
+    const table = readFileSync(resolve(LEAF_DIR, 'components/SuperadminUsageOverviewTable.tsx'), 'utf8');
+
+    expect(api).not.toContain('obj.message');
+    expect(errBoundary).toContain('text-danger-text');
+    expect(errBoundary).toContain('border-danger-border');
+    expect(errBoundary).toContain('text-text-primary');
+    expect(errBoundary).toContain('text-text-secondary');
+    expect(errBoundary).toContain('min-h-11');
+    expect(notFound).toContain('border-primary-border');
+    expect(notFound).toContain('min-h-11');
+    expect(secBoundary).toContain('border-danger-border');
+    expect(secBoundary).toContain('min-h-11');
+    expect(table).toContain('scope="col"');
+    expect(table).toContain('tabIndex={0}');
+  });
 });

@@ -44,6 +44,15 @@
     "drill_zero_bleed": "Zero Bleed Verified",
     "drill_isolation_warn": "Isolation Attention Required",
     "drill_partition_ready": "Schema Partition Ready",
-    "drill_namespace_hint": "Isolated PostgreSQL tenant namespace"
+    "drill_namespace_hint": "Isolated PostgreSQL tenant namespace",
+    "not_found_title": "Snapshot or Restore Resource Not Found",
+    "not_found_desc": "The requested snapshot record or restore drill does not exist or has exceeded retention.",
+    "not_found_return": "Return to Snapshot Catalog",
+    "toast_restore_ok": "Restore operation queued for verification.",
+    "toast_restore_err": "Failed to execute restore operation.",
+    "toast_drill_ok": "Sandbox disaster recovery drill triggered.",
+    "toast_drill_err": "Failed to trigger sandbox drill.",
+    "toast_checksum_ok": "Snapshot SHA-256 checksum verified in PostgreSQL.",
+    "toast_checksum_err": "Failed to verify snapshot checksum."
   }
 }

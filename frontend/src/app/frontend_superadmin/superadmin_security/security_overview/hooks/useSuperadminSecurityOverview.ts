@@ -26,7 +26,7 @@ export interface SecurityOverviewPayload {
 async function fetchValidatedPosture(): Promise<SecurityOverviewPayload> {
   const res = await fetchSecurityOverview();
   if (res && typeof res === 'object' && 'success' in res && !res.success) {
-    throw new Error(res.message || 'Failed to load security overview');
+    throw new Error('SECURITY_OVERVIEW_LOAD_ERROR');
   }
   const parsed = SecurityOverviewPostureSchema.safeParse(extractSecurityOverviewObject(res));
   if (!parsed.success) {
@@ -73,7 +73,7 @@ export function useSuperadminSecurityOverview() {
   }, [overviewQuery]);
 
   const remoteOverview = overviewQuery.data ?? null;
-  const threatEvents: ThreatEvent[] = remoteOverview?.threatEvents ?? [];
+  const threatEvents: ThreatEvent[] = useMemo(() => remoteOverview?.threatEvents ?? [], [remoteOverview?.threatEvents]);
 
   const handleRunThreatScan = useCallback(async () => {
     setIsScanning(true);
@@ -113,12 +113,7 @@ export function useSuperadminSecurityOverview() {
     });
   }, [threatEvents]);
 
-  const errorMessage =
-    overviewQuery.error instanceof Error
-      ? overviewQuery.error.message
-      : overviewQuery.error
-        ? 'Failed to load security overview'
-        : null;
+  const errorMessage = overviewQuery.error ? 'SECURITY_OVERVIEW_LOAD_ERROR' : null;
 
   return {
     loading: overviewQuery.isLoading,

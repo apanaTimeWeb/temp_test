@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Regression tests covering Rule 11 exports, exact backend title-case enum parity, Envelope unwrap, scoped query keys, and 300ms debounce.
 // FLOW: Test runner -> SuperadminPlansPricingCatalogAuditRegressions.test.ts -> module units.
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as urlConfig from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/config/superadmin_plans_pricing_catalog.url_config';
 import { SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys';
@@ -104,5 +106,32 @@ describe('plans_pricing_catalog audit regressions', () => {
       ),
     ).toEqual(['superadmin', 'superadmin_plans', 'plans_pricing_catalog', 't-1', 'b-2', 'u-3', 'list', { page: 1 }]);
     expect(PLANS_PRICING_CATALOG_SEARCH_DEBOUNCE_MS).toBeGreaterThanOrEqual(300);
+  });
+
+  it('encodes dynamic id params, prevents raw error leaks, and uses semantic tokens + min-h-11', () => {
+    const rawId = 'plan/a b?x=1';
+    expect(urlConfig.SUPERADMIN_PLANS_PRICING_CATALOG_API.detail(rawId)).toBe(
+      `/api/v1/superadmin/plans/catalog/${encodeURIComponent(rawId)}`,
+    );
+    expect(urlConfig.SUPERADMIN_PLANS_PRICING_CATALOG_API.update(rawId)).toBe(
+      `/api/v1/superadmin/plans/catalog/${encodeURIComponent(rawId)}`,
+    );
+
+    const root = resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog');
+    const hookSrc = readFileSync(resolve(root, 'hooks/useSuperadminPlansPricingCatalog.ts'), 'utf8');
+    const pageSrc = readFileSync(resolve(root, 'components/SuperadminPlansPricingCatalogPageClient.tsx'), 'utf8');
+    const fallbackSrc = readFileSync(resolve(root, 'components/SuperadminPlansPricingCatalogErrorFallback.tsx'), 'utf8');
+    const confirmSrc = readFileSync(resolve(root, 'hooks/useSuperadminPlansPricingCatalogConfirm.ts'), 'utf8');
+    const notFoundSrc = readFileSync(resolve(root, 'not-found.tsx'), 'utf8');
+
+    expect(hookSrc).not.toContain('res.message');
+    expect(hookSrc).not.toContain('error.message');
+    expect(pageSrc).not.toContain('showToast(err instanceof Error');
+    expect(pageSrc).not.toContain('{errorMessage}');
+
+    for (const src of [fallbackSrc, confirmSrc, notFoundSrc]) {
+      expect(src).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    }
+    expect(notFoundSrc).toContain('min-h-11');
   });
 });

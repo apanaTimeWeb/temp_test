@@ -30,6 +30,13 @@
     "KPI_ZERO_BLEED_BADGE": "Zero-Bleed",
     "EMPTY_TITLE": "No Disaster Recovery Metrics Available",
     "EMPTY_BODY": "The platform has not yet registered an initial backup or restore verification drill. Trigger your first encrypted snapshot to initialize DR telemetry.",
-    "EMPTY_CTA": "Create Initial Platform Snapshot"
+    "EMPTY_CTA": "Create Initial Platform Snapshot",
+    "NOT_FOUND_TITLE": "Disaster Recovery Resource Not Found",
+    "NOT_FOUND_BODY": "The requested recovery snapshot or disaster recovery view does not exist.",
+    "NOT_FOUND_RETURN": "Return to DR Cockpit",
+    "TOAST_QUICK_BACKUP_OK": "Quick Backup Snapshot initiated successfully!",
+    "TOAST_QUICK_BACKUP_ERR": "Failed to initiate quick backup",
+    "TOAST_DRILL_OK": "Restore Drill Passed! Verified {tables} database relations in {ms}ms.",
+    "TOAST_DRILL_ERR": "Restore drill failed"
   }
 }

@@ -3,7 +3,7 @@
 /* @vitest-environment jsdom */
 import { cleanup, act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { createElement, type PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import enMessages from '@/app/frontend_superadmin/superadmin_security/security_mfa/locales/superadmin_security_overview_en.json';
 import hiMessages from '@/app/frontend_superadmin/superadmin_security/security_mfa/locales/superadmin_security_overview_hi.json';
@@ -13,7 +13,11 @@ afterEach(() => { cleanup(); document.body.innerHTML = ''; vi.restoreAllMocks();
 
 function renderConfirm(locale: 'en' | 'hi') {
   const messages = locale === 'hi' ? hiMessages : enMessages;
-  const wrapper = ({ children }: PropsWithChildren) => createElement(NextIntlClientProvider, { locale, messages }, children);
+  const wrapper = ({ children }: PropsWithChildren) => (
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      {children}
+    </NextIntlClientProvider>
+  );
   return renderHook(() => useSuperadminSecurityMfaConfirm(), { wrapper });
 }
 

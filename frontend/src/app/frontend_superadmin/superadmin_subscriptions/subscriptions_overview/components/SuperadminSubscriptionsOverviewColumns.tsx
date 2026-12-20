@@ -114,7 +114,7 @@ export function buildSubscriptionsOverviewColumns({
                 ? 'border-success bg-success-bg text-success-text'
                 : isWarning
                   ? 'border-warning bg-warning-bg text-warning-text'
-                  : 'border-danger bg-danger-bg text-danger-text'
+                  : 'border-danger-border bg-danger-bg text-danger-text'
             }`}
           >
             {isGood ? <CheckCircle size={12} aria-hidden="true" /> : isWarning ? <Clock size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}

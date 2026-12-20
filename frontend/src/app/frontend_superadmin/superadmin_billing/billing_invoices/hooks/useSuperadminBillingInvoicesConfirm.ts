@@ -98,7 +98,7 @@ export function useSuperadminBillingInvoicesConfirm() {
         dialog.setAttribute('role', 'dialog');
         dialog.setAttribute('tabindex', '-1');
         // Emulate the native modal overlay when showModal() is unavailable.
-        dialog.className = 'sa-confirm-dialog-fallback fixed inset-0 m-0 h-screen w-screen max-w-none max-h-none flex items-center justify-center bg-overlay text-text-primary p-0';
+        dialog.className = 'sa-confirm-dialog-fallback fixed inset-0 z-30 m-0 h-screen w-screen max-w-none max-h-none flex items-center justify-center bg-overlay text-text-primary p-0';
         for (const child of Array.from(document.body.children)) {
           if (child === dialog || !(child instanceof HTMLElement)) continue;
           restoreFallbackBackground.push({ element: child, inert: child.hasAttribute('inert'), ariaHidden: child.getAttribute('aria-hidden') });

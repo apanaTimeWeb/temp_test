@@ -150,7 +150,8 @@
       "OPEN_SECURITY_CONTROL": "सुरक्षा नियंत्रण खोलें",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "SECURITY_OVERVIEW_LOAD_ERROR": "सुरक्षा अवलोकन लोड करने में विफल। कृपया पुनः प्रयास करें।"
     }
   }
 }

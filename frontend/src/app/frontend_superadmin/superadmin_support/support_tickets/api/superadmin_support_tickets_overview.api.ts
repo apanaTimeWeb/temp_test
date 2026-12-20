@@ -32,10 +32,7 @@ function unwrapEnvelope(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
   const obj = raw as Record<string, unknown>;
   if ('success' in obj && obj.success === false) {
-    const message = typeof obj.message === 'string' && obj.message.trim()
-      ? obj.message
-      : 'Support tickets request failed';
-    throw new Error(message);
+    throw new Error('Support tickets request failed');
   }
   if ('data' in obj && obj.data && typeof obj.data === 'object') {
     return obj.data;

@@ -45,7 +45,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
     isDeleting,
     isBroadcasting,
   } = useSuperadminCommunicationNoticesMutations();
-  const notices = noticesQuery.data ?? [];
+  const notices = useMemo(() => noticesQuery.data ?? [], [noticesQuery.data]);
 
   const [showAdd, setShowAdd] = useState(false);
   const [editItem, setEditItem] = useState<Notice | null>(null);
@@ -89,35 +89,22 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
 
   const handleSave = async (values: SuperadminCommunicationNoticeFormValues) => {
     try {
+      const title = values.title.trim();
+      const message = values.message.trim();
       if (editItem) {
-        const res = await updateNotice(editItem.id, {
-          title: values.title.trim(),
-          message: values.message.trim(),
-          validTill: values.validTill,
-        });
-        if (!(res as { success?: boolean })?.success) {
-          throw new Error((res as { message?: string })?.message || 'Failed to update notice');
-        }
-        showToast(`Updated notice "${values.title.trim()}"`);
+        const res = await updateNotice(editItem.id, { title, message, validTill: values.validTill });
+        if (!(res as { success?: boolean })?.success) throw new Error('SAVE_FAILED');
+        showToast(tCopy('COPY.NOTICES_TOAST_UPDATED', { title }));
       } else {
-        const res = await createNotice({
-          title: values.title.trim(),
-          message: values.message.trim(),
-          validTill: values.validTill,
-          targetLibrariesCount: 1,
-        });
-        if (!(res as { success?: boolean })?.success) {
-          throw new Error((res as { message?: string })?.message || 'Failed to publish notice');
-        }
-        showToast(`Published notice "${values.title.trim()}"`);
+        const res = await createNotice({ title, message, validTill: values.validTill, targetLibrariesCount: 1 });
+        if (!(res as { success?: boolean })?.success) throw new Error('SAVE_FAILED');
+        showToast(tCopy('COPY.NOTICES_TOAST_PUBLISHED', { title }));
       }
       reset({ title: '', message: '', validTill: '' });
       setEditItem(null);
       setShowAdd(false);
     } catch {
-      toast.error('Failed to save notice', {
-        id: 'superadmin:communication_notices:save-error',
-      });
+      toast.error(tCopy('COPY.NOTICES_TOAST_SAVE_ERROR'), { id: 'superadmin:communication_notices:save-error' });
     }
   };
 
@@ -125,15 +112,11 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
     if (!deleteItem) return;
     try {
       const res = await deleteNotice(deleteItem.id);
-      if (!(res as { success?: boolean })?.success) {
-        throw new Error((res as { message?: string })?.message || 'Failed to delete notice');
-      }
-      showToast(`Deleted notice "${deleteItem.title}"`);
+      if (!(res as { success?: boolean })?.success) throw new Error('DELETE_FAILED');
+      showToast(tCopy('COPY.NOTICES_TOAST_DELETED', { title: deleteItem.title }));
       setDeleteItem(null);
     } catch {
-      toast.error('Failed to delete notice', {
-        id: 'superadmin:communication_notices:delete-error',
-      });
+      toast.error(tCopy('COPY.NOTICES_TOAST_DELETE_ERROR'), { id: 'superadmin:communication_notices:delete-error' });
     }
   };
 
@@ -141,15 +124,11 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
     if (!broadcastItem) return;
     try {
       const res = await broadcastNotice(broadcastItem.id);
-      if (!(res as { success?: boolean })?.success) {
-        throw new Error((res as { message?: string })?.message || 'Failed to broadcast notice');
-      }
-      showToast(`Broadcast dispatched for "${broadcastItem.title}"`);
+      if (!(res as { success?: boolean })?.success) throw new Error('BROADCAST_FAILED');
+      showToast(tCopy('COPY.NOTICES_TOAST_BROADCASTED', { title: broadcastItem.title }));
       setBroadcastItem(null);
     } catch {
-      toast.error('Failed to broadcast notice', {
-        id: 'superadmin:communication_notices:broadcast-error',
-      });
+      toast.error(tCopy('COPY.NOTICES_TOAST_BROADCAST_ERROR'), { id: 'superadmin:communication_notices:broadcast-error' });
     }
   };
 
@@ -170,12 +149,12 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
 
   const handleExportCsv = () => {
     downloadSuperadminNoticesCsv(filteredNotices);
-    showToast('Platform notices exported as CSV');
+    showToast(tCopy('COPY.NOTICES_TOAST_EXPORT_CSV'));
   };
 
   const handleExportExcel = () => {
     downloadSuperadminNoticesExcel(filteredNotices);
-    showToast('Platform notices exported as Excel (.xls)');
+    showToast(tCopy('COPY.NOTICES_TOAST_EXPORT_EXCEL'));
   };
 
   const handlePrint = () => {
@@ -228,7 +207,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       {/* Cost Protection Notice Banner */}
       <div className="flex items-start sm:items-center gap-2 rounded-xl border border-border bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text">
         <ShieldCheck className="h-4 w-4 text-info-text shrink-0 mt-0.5 sm:mt-0" />
-        <span><strong>Communication Cost Protection:</strong> Routine broadcasts utilize In-App Notifications and WhatsApp Web (Zero API Cost). Paid SMS/WhatsApp Cloud API transmissions are reserved for priority dispatches to preserve platform provider quota.</span>
+        <span><strong>{tCopy('COPY.NOTICES_COST_PROTECTION_LABEL')}</strong> {tCopy('COPY.NOTICES_COST_PROTECTION_BODY')}</span>
       </div>
 
       {/* Search & Filter Bar */}

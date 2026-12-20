@@ -13,7 +13,7 @@ import type { SuperadminLibrariesOverviewEmptyStateProps } from '@/app/frontend_
 export default function SuperadminLibrariesOverviewEmptyState({ filtered = false }: SuperadminLibrariesOverviewEmptyStateProps) {
   const tCopy = useTranslations('SUPERADMIN_LIBRARIES');
   return (
-    <span role="status" aria-live="polite" data-testid="superadmin_libraries_overview-empty-state" className="inline-flex items-center justify-center gap-2 text-sm text-secondary">
+    <span role="status" aria-live="polite" data-testid="superadmin_libraries_overview-empty-state" className="inline-flex items-center justify-center gap-2 text-sm text-text-secondary">
       <Inbox aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text" />
       <span>{tCopy(filtered ? 'COPY.TABLE_EMPTY_FILTERED' : 'COPY.TABLE_EMPTY')}</span>
     </span>

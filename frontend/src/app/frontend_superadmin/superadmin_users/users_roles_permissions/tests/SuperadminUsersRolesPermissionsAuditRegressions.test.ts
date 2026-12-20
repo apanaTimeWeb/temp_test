@@ -57,4 +57,30 @@ describe('users_roles_permissions audit regressions', () => {
     expect(read('hooks/useSuperadminRolesMutations.ts')).toContain('clearKey(intent)');
     expect(read('hooks/useSuperadminUserSecurityMutations.ts')).toContain('clearKey(intent)');
   });
+
+  it('strips raw .message leaks, enforces semantic tokens, and meets min-h-11 touch targets', () => {
+    const rolesHook = read('hooks/useSuperadminRolesPermissions.ts');
+    const secHook = read('hooks/useSuperadminUserAccountsSecurity.ts');
+    const pag = read('components/SuperadminUsersRolesPagination.tsx');
+    const boundary = read('components/SuperadminUsersRolesSectionBoundary.tsx');
+    const pageClient = read('components/SuperadminUsersRolesPermissionsPageClient.tsx');
+    const errFallback = read('components/SuperadminUsersRolesPermissionsErrorFallback.tsx');
+    const notFound = read('not-found.tsx');
+    const confirmHook = read('hooks/useSuperadminUsersRolesPermissionsConfirm.ts');
+
+    expect(rolesHook).not.toContain('res.message');
+    expect(rolesHook).not.toContain('rolesQuery.error.message');
+    expect(rolesHook).toContain('ROLES_PERMISSIONS_LOAD_ERROR');
+    expect(secHook).not.toContain('res.message');
+    expect(pag).toContain('min-h-11');
+    expect(boundary).toContain('min-h-11');
+    expect(boundary).toContain('border-danger-border');
+    expect(pageClient).toContain('min-h-11');
+    expect(errFallback).toContain('border-danger-border');
+    expect(errFallback).toContain('text-danger-text');
+    expect(notFound).toContain('min-h-11');
+    expect(notFound).toContain('border-primary-border');
+    expect(confirmHook).not.toContain('ring-primary');
+    expect(confirmHook).toContain('ring-focus-ring');
+  });
 });

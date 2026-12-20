@@ -2,20 +2,23 @@
 // RESPONSIBILITY: Render financial collection trends and plan-wise income breakdown.
 
 import React from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { BillingRevenueTrendPoint, PlanWiseIncomeItem } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
 
 interface Props {
   revenueTrend?: BillingRevenueTrendPoint[];
   planWiseIncome?: PlanWiseIncomeItem[];
+  currency?: string;
 }
 
 export function SuperadminAnalyticsBillingReportsCharts({
   revenueTrend = [],
   planWiseIncome = [],
+  currency = 'INR',
 }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
+  const locale = useLocale();
   const maxCollected = Math.max(...revenueTrend.map((p) => p.collectedMinor), 10000000);
   const topPlan = planWiseIncome.reduce<PlanWiseIncomeItem | null>(
     (best, cur) => (!best || cur.percentage > best.percentage ? cur : best),
@@ -54,11 +57,11 @@ export function SuperadminAnalyticsBillingReportsCharts({
                 <div className="w-full flex justify-center items-end gap-1.5 h-full">
                   <div
                     className={`sa-h-${Math.max(0, Math.min(100, Math.round((point.collectedMinor / maxCollected) * 100)))} w-3 sm:w-5 rounded-t-md bg-success group-hover:brightness-125 motion-safe:transition-all shadow-card`}
-                    title={`Collected: ${formatBillingCurrency(point.collectedMinor)}`}
+                    title={t('CHART_TOOLTIP_COLLECTED', { amount: formatBillingCurrency(point.collectedMinor, currency, locale) })}
                   />
                   <div
                     className={`sa-h-${Math.max(0, Math.min(100, Math.round((point.pendingMinor / maxCollected) * 100)))} w-3 sm:w-5 rounded-t-md bg-warning group-hover:brightness-125 motion-safe:transition-all shadow-card`}
-                    title={`Pending: ${formatBillingCurrency(point.pendingMinor)}`}
+                    title={t('CHART_TOOLTIP_PENDING', { amount: formatBillingCurrency(point.pendingMinor, currency, locale) })}
                   />
                 </div>
                 <span className="text-xs text-text-secondary truncate w-full text-center font-mono">
@@ -88,7 +91,7 @@ export function SuperadminAnalyticsBillingReportsCharts({
                 <div className="flex justify-between text-xs">
                   <span className="font-semibold text-text-primary">{tier.planName}</span>
                   <span className="text-success-text font-mono font-bold">
-                    {formatBillingCurrency(tier.revenueMinor)} ({tier.percentage}%)
+                    {formatBillingCurrency(tier.revenueMinor, currency, locale)} ({tier.percentage}%)
                   </span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-input border border-border overflow-hidden">

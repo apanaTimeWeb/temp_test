@@ -38,7 +38,7 @@ export default function SuperadminRolesKpiCards({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4" aria-label="Role and Security Metrics">
       {/* 1. Total Roles */}
-      <div className="group relative overflow-hidden rounded-2xl border border-primary bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
+      <div className="group relative overflow-hidden rounded-2xl border border-primary-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary-subtle blur-xl motion-safe:transition-all group-hover:bg-primary-subtle" />
         <div className="flex items-center justify-between text-text-primary gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-primary-text">Total Roles</span>
@@ -53,7 +53,7 @@ export default function SuperadminRolesKpiCards({
       </div>
 
       {/* 2. Platform Internal Roles */}
-      <div className="group relative overflow-hidden rounded-2xl border border-primary bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
+      <div className="group relative overflow-hidden rounded-2xl border border-primary-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary-subtle blur-xl motion-safe:transition-all group-hover:bg-primary-subtle" />
         <div className="flex items-center justify-between text-text-primary gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-primary-text">Platform Internal</span>
@@ -83,11 +83,11 @@ export default function SuperadminRolesKpiCards({
       </div>
 
       {/* 4. Active Staff Accounts */}
-      <div className="group relative overflow-hidden rounded-2xl border border-success bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
+      <div className="group relative overflow-hidden rounded-2xl border border-success-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-success-bg blur-xl motion-safe:transition-all group-hover:bg-success-bg" />
         <div className="flex items-center justify-between text-text-primary gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-success-text">Staff Accounts</span>
-          <div className="h-8 w-8 rounded-xl bg-success-bg border border-success text-success-text flex items-center justify-center shadow-inner shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-success-bg border border-success-border text-success-text flex items-center justify-center shadow-inner shrink-0">
             <Users size={16} />
           </div>
         </div>
@@ -98,11 +98,11 @@ export default function SuperadminRolesKpiCards({
       </div>
 
       {/* 5. Account Security Lockouts */}
-      <div className="group relative overflow-hidden rounded-2xl border border-danger bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-danger min-h-[136px] flex flex-col justify-between">
+      <div className="group relative overflow-hidden rounded-2xl border border-danger-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-danger-border min-h-[136px] flex flex-col justify-between">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-danger-bg blur-xl motion-safe:transition-all group-hover:bg-danger-bg" />
         <div className="flex items-center justify-between text-text-primary gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-danger-text">Security Locks</span>
-          <div className="h-8 w-8 rounded-xl bg-danger-bg border border-danger text-danger-text flex items-center justify-center shadow-inner shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-danger-bg border border-danger-border text-danger-text flex items-center justify-center shadow-inner shrink-0">
             <UserX size={16} />
           </div>
         </div>

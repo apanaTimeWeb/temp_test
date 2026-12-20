@@ -73,7 +73,9 @@
       "RUN_NOW": "Run Now",
       "PING_ALL_SERVICES": "Ping All Services",
       "RESTART_SERVICE": "Restart",
-      "INSPECT_SERVICE": "Inspect"
+      "INSPECT_SERVICE": "Inspect",
+      "HEALTH_LOAD_ERROR": "Unable to load system health overview right now. Please retry.",
+      "HEALTH_ACTION_ERROR": "Unable to complete the requested operational action. Please retry."
     }
   },
   "SUPERADMIN_AUDIT_LOGS": {

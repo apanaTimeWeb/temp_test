@@ -21,13 +21,14 @@ export function SuperadminAnalyticsBillingReportsMain() {
     searchInput,
     handleSearchChange,
     updateFilter,
+    handleSortChange,
     resetFilters,
     reportData,
+    currency,
     filteredRecords,
     isPending,
     isFetching,
     isError,
-    error,
     refetch,
     exportReport,
     selectedRecord,
@@ -85,7 +86,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
       {/* ── Error Banner ── */}
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex items-center justify-between" role="alert">
-          <span>{error ? t('LOAD_ERROR') : t('LOAD_ERROR')}</span>
+          <span>{t('LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => refetch()}
@@ -97,20 +98,21 @@ export function SuperadminAnalyticsBillingReportsMain() {
       )}
 
       {/* ── 1. KPI Metric Summary Grid ── */}
-      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_KPI_ERROR')}>
-        <SuperadminAnalyticsBillingReportsKpiGrid kpis={reportData?.kpis} />
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_KPI_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsBillingReportsKpiGrid kpis={reportData?.kpis} currency={currency} />
       </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 2. Revenue Trend & Plan-Wise Breakdown Charts ── */}
-      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')}>
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsBillingReportsCharts
           revenueTrend={reportData?.revenueTrend}
           planWiseIncome={reportData?.kpis?.planWiseIncome}
+          currency={currency}
         />
       </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 3. Filter Bar (Date Range, Library, Branch, Plan, Status, Admin, Payment Status) ── */}
-      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')}>
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsBillingReportsFilterBar
           filters={filters}
           searchInput={searchInput}
@@ -122,22 +124,28 @@ export function SuperadminAnalyticsBillingReportsMain() {
       </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 4. Detailed Financial Invoices Table ── */}
-      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_TABLE_ERROR')}>
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_TABLE_ERROR')} retryLabel={t('RETRY_SECTION')}>
         <SuperadminAnalyticsBillingReportsTable
           records={filteredRecords}
+          currency={currency}
           isLoading={isPending || isFetching}
           selectedRecord={selectedRecord}
           onSelectRecord={setSelectedRecord}
+          onResetFilters={resetFilters}
           totalCount={reportData?.totalCount ?? filteredRecords.length}
           currentPage={filters.page}
           pageSize={filters.limit}
           onPageChange={(page: number) => updateFilter('page', page)}
+          sortBy={filters.sortBy}
+          sortOrder={filters.sortOrder}
+          onSortChange={handleSortChange}
         />
       </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 5. Record Detail Modal (Full Transaction & Accounting Details) ── */}
       <SuperadminAnalyticsBillingReportsDetailModal
         record={selectedRecord}
+        currency={currency}
         onClose={() => setSelectedRecord(null)}
       />
 
@@ -146,6 +154,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
+        currency={currency}
         overviewData={reportData ?? undefined}
         onExportReport={exportReport}
       />

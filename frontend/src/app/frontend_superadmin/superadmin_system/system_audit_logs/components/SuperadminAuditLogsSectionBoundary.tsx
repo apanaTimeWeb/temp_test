@@ -45,7 +45,7 @@ export default class SuperadminAuditLogsSectionBoundary extends Component<
           <button
             type="button"
             onClick={this.handleReset}
-            className="rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="min-h-11 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             Retry section
           </button>

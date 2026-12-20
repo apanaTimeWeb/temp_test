@@ -91,8 +91,8 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
       toast.success('Deep system diagnostics complete', {
         id: 'superadmin:system_health:diagnostics-complete',
       });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Diagnostics execution failed';
+    } catch {
+      const message = 'Diagnostics execution failed. Please retry.';
       setLogs((prev) => [...prev, { id: 'err', text: `[ERROR] ${message}` }]);
       toast.error(message, { id: 'superadmin:system_health:diagnostics-error' });
     } finally {

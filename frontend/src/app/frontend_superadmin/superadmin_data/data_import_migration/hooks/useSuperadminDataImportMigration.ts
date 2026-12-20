@@ -1,6 +1,7 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_import_migration/hooks/useSuperadminDataImportMigration.ts
 import { useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { superadminDataImportMigrationKeys } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.query_keys';
@@ -21,6 +22,7 @@ const getIntentKey = (ref: React.MutableRefObject<IntentKey | null>, payload: un
 };
 
 export function useSuperadminDataImportMigration() {
+  const t = useTranslations('SUPERADMIN_DATA_IMPORT_MIGRATION');
   const queryClient = useQueryClient();
   const cacheScope = useMemo(() => readImportMigrationCacheScope(), []);
   const preflightIntentRef = useRef<IntentKey | null>(null);
@@ -54,10 +56,10 @@ export function useSuperadminDataImportMigration() {
       preflightIntentRef.current = null;
       setActivePreflightResult(data);
       invalidateBatches();
-      if (data.canProceed) toast.success(`Pre-flight validation passed (${data.validRows} valid rows)`, { id: 'import-preflight-ok' });
-      else toast.warning(`Pre-flight detected ${data.invalidRows} invalid & ${data.duplicateRows} duplicate rows`, { id: 'import-preflight-warn' });
+      if (data.canProceed) toast.success(t('toast_preflight_ok', { count: data.validRows }), { id: 'import-preflight-ok' });
+      else toast.warning(t('toast_preflight_warn', { invalid: data.invalidRows, duplicate: data.duplicateRows }), { id: 'import-preflight-warn' });
     },
-    onError: () => toast.error('Pre-flight validation failed', { id: 'import-preflight-err' }),
+    onError: () => toast.error(t('toast_preflight_err'), { id: 'import-preflight-err' }),
   });
 
   const commitMutation = useMutation({
@@ -66,9 +68,9 @@ export function useSuperadminDataImportMigration() {
       commitIntentRef.current = null;
       clearPreflight();
       invalidateBatches();
-      toast.success(`Batch ${batch.batchNumber} committed successfully`, { id: 'import-commit-ok' });
+      toast.success(t('toast_commit_ok', { batchNumber: batch.batchNumber }), { id: 'import-commit-ok' });
     },
-    onError: () => toast.error('Failed to commit migration batch', { id: 'import-commit-err' }),
+    onError: () => toast.error(t('toast_commit_err'), { id: 'import-commit-err' }),
   });
 
   const rollbackMutation = useMutation({
@@ -81,21 +83,21 @@ export function useSuperadminDataImportMigration() {
     },
     onSuccess: () => {
       invalidateBatches();
-      toast.success('Migration batch rolled back cleanly', { id: 'import-rollback-ok' });
+      toast.success(t('toast_rollback_ok'), { id: 'import-rollback-ok' });
     },
-    onError: () => toast.error('Failed to roll back migration batch', { id: 'import-rollback-err' }),
+    onError: () => toast.error(t('toast_rollback_err'), { id: 'import-rollback-err' }),
   });
 
   const downloadBatchCsvMutation = useMutation({
     mutationFn: ({ batchId, batchNumber }: { batchId: string; batchNumber?: string }) => downloadBatchErrorsCsv(batchId, batchNumber),
-    onSuccess: () => toast.success('Batch error CSV exported', { id: 'import-batch-csv-ok' }),
-    onError: () => toast.error('Failed to export batch errors CSV', { id: 'import-batch-csv-err' }),
+    onSuccess: () => toast.success(t('toast_batch_csv_ok'), { id: 'import-batch-csv-ok' }),
+    onError: () => toast.error(t('toast_batch_csv_err'), { id: 'import-batch-csv-err' }),
   });
 
   const downloadAllCsvMutation = useMutation({
     mutationFn: () => downloadAllImportErrorsCsv(),
-    onSuccess: () => toast.success('All validation errors CSV exported', { id: 'import-all-csv-ok' }),
-    onError: () => toast.error('Failed to export validation errors CSV', { id: 'import-all-csv-err' }),
+    onSuccess: () => toast.success(t('toast_all_csv_ok'), { id: 'import-all-csv-ok' }),
+    onError: () => toast.error(t('toast_all_csv_err'), { id: 'import-all-csv-err' }),
   });
 
   return {

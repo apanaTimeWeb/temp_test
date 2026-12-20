@@ -11,8 +11,8 @@ export const BILLING_INVOICE_ANALYTICS_FROM_JOINS = `
   LEFT JOIN public.libraries l ON l.id = i.library_id AND l.deleted_at IS NULL
   LEFT JOIN public.superadmin_saas_subscriptions s ON s.id = i.subscription_id AND s.deleted_at IS NULL
   LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
-  LEFT JOIN LATERAL (
-    SELECT provider_reference
+    LEFT JOIN LATERAL (
+    SELECT payment_method, provider_reference
     FROM public.superadmin_billing_payment_receipts r
     WHERE r.invoice_id = i.id
     ORDER BY r.occurred_at DESC
@@ -47,8 +47,8 @@ export function buildBillingInvoiceFilterPredicate(filter: BillingInvoiceTotalsF
   const whereClause = `
     i.deleted_at IS NULL
     AND ($1::uuid IS NULL OR i.library_id = $1::uuid)
-    AND ($2::timestamptz IS NULL OR i.created_at >= $2::timestamptz)
-    AND ($3::timestamptz IS NULL OR i.created_at <= $3::timestamptz)
+    AND ($2::timestamptz IS NULL OR COALESCE(i.issued_at, i.created_at) >= $2::timestamptz)
+    AND ($3::timestamptz IS NULL OR COALESCE(i.issued_at, i.created_at) <= $3::timestamptz)
     AND ($4::text IS NULL OR UPPER(COALESCE(i.payment_status, 'PENDING')) = UPPER($4::text))
     AND ($5::text IS NULL OR COALESCE(p.name, 'Custom / Direct') = $5::text)
     AND (
@@ -56,6 +56,7 @@ export function buildBillingInvoiceFilterPredicate(filter: BillingInvoiceTotalsF
       OR COALESCE(i.invoice_number, '') ILIKE $6::text ESCAPE '\\'
       OR COALESCE(l.name, i.billing_name, '') ILIKE $6::text ESCAPE '\\'
       OR COALESCE(pr.provider_reference, '') ILIKE $6::text ESCAPE '\\'
+      OR COALESCE(pr.payment_method, 'INVOICE') ILIKE $6::text ESCAPE '\\'
     )
     AND ($7::text IS NULL OR COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') = $7::text)
     AND ($8::text IS NULL OR UPPER(l.status) = UPPER($8::text))

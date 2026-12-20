@@ -110,7 +110,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success-border">
               <MessageSquare size={18} strokeWidth={2.2} />
             </div>
             <div>
@@ -147,7 +147,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                   onClick={() => setTemplate(t.text)}
                   className={`rounded-xl border p-2.5 text-left motion-safe:transition-all cursor-pointer ${
                     template === t.text
-                      ? 'border-success bg-success-bg text-success-text font-semibold shadow-sm'
+                      ? 'border-success-border bg-success-bg text-success-text font-semibold shadow-sm'
                       : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-border-focus'
                   }`}
                 >
@@ -172,7 +172,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
               rows={4}
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-success focus:outline-none focus:ring-1 focus:ring-success motion-safe:transition-colors"
+              className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-success-border focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-colors"
               placeholder="Type your WhatsApp notification message here..."
             />
           </div>
@@ -198,7 +198,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                 type="button"
                 onClick={handleOpenNextPending}
                 disabled={openedIds.size >= users.length}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-success-border bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
               >
                 <Send size={12} /> Open Next Pending
               </button>
@@ -223,7 +223,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                         isOpened
                           ? 'border border-border bg-surface text-text-secondary hover:text-text-primary'
-                          : 'border border-success bg-success-bg text-success-text hover:bg-surface-hover'
+                          : 'border border-success-border bg-success-bg text-success-text hover:bg-surface-hover'
                       }`}
                     >
                       {isOpened ? (
@@ -261,7 +261,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                     message: template.trim(),
                   })
                 }
-                className="rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:bg-surface-hover disabled:opacity-50 motion-safe:transition-colors cursor-pointer"
+                className="rounded-xl border border-success-border bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:bg-surface-hover disabled:opacity-50 motion-safe:transition-colors cursor-pointer"
               >
                 {isRecordingDispatch ? 'Recording...' : 'Record & Audit Broadcast'}
               </button>

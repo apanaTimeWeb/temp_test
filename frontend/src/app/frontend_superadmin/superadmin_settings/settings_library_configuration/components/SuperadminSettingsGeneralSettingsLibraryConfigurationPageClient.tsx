@@ -51,7 +51,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   };
 
   if (loading) return <SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton />;
-  const saveLabel = isSaving ? 'Saving...' : tCopy('COPY.SAVE_SETTINGS');
+  const saveLabel = isSaving ? tCopy('COPY.LIBCFG_SAVING_LABEL') : tCopy('COPY.SAVE_SETTINGS');
   const triggerSave = () => { void handleSave(); };
 
   return (
@@ -65,14 +65,14 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
         </div>
         <Button type="button" variant="ghost" disabled={isRefreshing} onClick={() => void refetch()} data-testid="superadmin_settings_library_configuration-refresh-btn">
           <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
-          <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+          <span>{isRefreshing ? tCopy('COPY.LIBCFG_REFRESHING_LABEL') : tCopy('COPY.LIBCFG_REFRESH_LABEL')}</span>
         </Button>
       </div>
 
       {errorMessage && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-3 text-sm text-danger-text">
-          <span className="flex items-center gap-2"><AlertTriangle size={16} aria-hidden="true" /><span>{errorMessage}</span></span>
-          <Button type="button" variant="ghost" onClick={() => void refetch()}>Retry</Button>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-3 text-sm text-danger-text">
+          <span className="flex items-center gap-2"><AlertTriangle size={16} aria-hidden="true" /><span>{tCopy('COPY.LIBCFG_LOAD_ERROR')}</span></span>
+          <Button type="button" variant="ghost" onClick={() => void refetch()}>{tCopy('COPY.LIBCFG_RETRY_LABEL')}</Button>
         </div>
       )}
       {saveNotice && <p className="rounded-lg border border-border bg-warning-bg p-3 text-sm text-warning-text" role="status">{saveNotice}</p>}

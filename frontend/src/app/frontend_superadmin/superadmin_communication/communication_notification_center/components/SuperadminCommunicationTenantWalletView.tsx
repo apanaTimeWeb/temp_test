@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Wallet, Plus, CheckCircle2, AlertTriangle, Search, RefreshCw, Loader2,
 } from 'lucide-react';
@@ -12,11 +13,20 @@ import type { TenantMessagingWallet } from '@/app/frontend_superadmin/superadmin
 import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationTenantWalletView() {
+  const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
   const { data: walletsData, isLoading, isError, refetch } = useSuperadminTenantWalletsQuery();
   const topUpMutation = useTopUpTenantWalletMutation();
   const [search, setSearch] = useState('');
   const [selectedWallet, setSelectedWallet] = useState<TenantMessagingWallet | null>(null);
   const [topUpAmount, setTopUpAmount] = useState<number>(1000);
+  const intentKeysRef = useRef<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    if (!selectedWallet) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedWallet(null); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedWallet]);
 
   const wallets = walletsData ?? [];
 
@@ -31,23 +41,23 @@ export function SuperadminCommunicationTenantWalletView() {
   const handleTopUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedWallet || topUpMutation.isPending) return;
+    const slot = `${selectedWallet.id}:${topUpAmount}`;
+    const key = intentKeysRef.current.get(slot) ?? createIdempotencyKey();
+    intentKeysRef.current.set(slot, key);
     try {
-      await topUpMutation.mutateAsync({
-        libraryId: selectedWallet.id,
-        amountInr: topUpAmount,
-        idempotencyKey: createIdempotencyKey(),
-      });
+      await topUpMutation.mutateAsync({ libraryId: selectedWallet.id, amountInr: topUpAmount, idempotencyKey: key });
+      intentKeysRef.current.delete(slot);
       setSelectedWallet(null);
     } catch {
-      // Error surfaced via mutation onError toast
+      // Error surfaced via mutation onError toast; preserve key for safe retry
     }
   };
 
   if (isLoading) {
     return (
       <div className="p-8 rounded-2xl bg-card border border-border flex items-center justify-center text-text-secondary text-sm shadow-card">
-        <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" />
-        <span>Loading tenant messaging wallets…</span>
+        <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" aria-hidden="true" />
+        <span>{t('WALLET_LOADING')}</span>
       </div>
     );
   }
@@ -55,13 +65,13 @@ export function SuperadminCommunicationTenantWalletView() {
   if (isError) {
     return (
       <div className="p-6 rounded-2xl bg-danger-bg border border-border text-center space-y-3" role="alert">
-        <p className="text-sm font-semibold text-danger-text">Failed to load tenant messaging wallets</p>
+        <p className="text-sm font-semibold text-danger-text">{t('WALLET_LOAD_ERROR')}</p>
         <button
           type="button"
           onClick={() => refetch()}
           className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
-          Retry Fetch
+          {t('LOGS_RETRY_FETCH')}
         </button>
       </div>
     );
@@ -120,21 +130,21 @@ export function SuperadminCommunicationTenantWalletView() {
           <table className="w-full text-left text-xs border-collapse">
             <thead className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-semibold text-xs whitespace-nowrap">
               <tr>
-                <th className="p-3.5">Tenant Library</th>
-                <th className="p-3.5">Plan Tier</th>
-                <th className="p-3.5 text-right">Wallet Balance</th>
-                <th className="p-3.5 text-right">WhatsApp Credits</th>
-                <th className="p-3.5 text-right">SMS Credits</th>
-                <th className="p-3.5 text-right">Monthly Burn</th>
-                <th className="p-3.5 text-center">Status</th>
-                <th className="p-3.5 text-right">Actions</th>
+                <th scope="col" className="p-3.5">{t('WALLET_COL_TENANT')}</th>
+                <th scope="col" className="p-3.5">{t('WALLET_COL_PLAN')}</th>
+                <th scope="col" className="p-3.5 text-right">{t('WALLET_COL_BALANCE')}</th>
+                <th scope="col" className="p-3.5 text-right">{t('WALLET_COL_WA')}</th>
+                <th scope="col" className="p-3.5 text-right">{t('WALLET_COL_SMS')}</th>
+                <th scope="col" className="p-3.5 text-right">{t('WALLET_COL_BURN')}</th>
+                <th scope="col" className="p-3.5 text-center">{t('WALLET_COL_STATUS')}</th>
+                <th scope="col" className="p-3.5 text-right">{t('WALLET_COL_ACTIONS')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-text-primary">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-6 text-center text-text-secondary">
-                    No tenant wallets found.
+                    {t('WALLET_EMPTY')}
                   </td>
                 </tr>
               ) : filtered.map((w) => (
@@ -187,12 +197,18 @@ export function SuperadminCommunicationTenantWalletView() {
 
       {/* Top-up Modal */}
       {selectedWallet && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wallet-topup-modal-title"
+          className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedWallet(null); }}
+        >
           <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
             <div className="flex items-center gap-2 mb-4 border-b border-border pb-3">
-              <Wallet className="text-success-text" size={20} />
+              <Wallet className="text-success-text" size={20} aria-hidden="true" />
               <div>
-                <h3 className="text-base font-bold text-text-primary">Top-Up WhatsApp & SMS Credits</h3>
+                <h3 id="wallet-topup-modal-title" className="text-base font-bold text-text-primary">{t('WALLET_TOPUP_TITLE')}</h3>
                 <p className="text-xs text-text-secondary">{selectedWallet.tenant}</p>
               </div>
             </div>
@@ -236,7 +252,7 @@ export function SuperadminCommunicationTenantWalletView() {
                   onClick={() => setSelectedWallet(null)}
                   className="px-4 py-2 rounded-xl border border-border text-text-secondary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
                 >
-                  Cancel
+                  {t('WALLET_CANCEL')}
                 </button>
                 <button
                   type="submit"

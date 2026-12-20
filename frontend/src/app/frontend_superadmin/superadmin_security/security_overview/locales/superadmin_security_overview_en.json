@@ -150,7 +150,8 @@
       "OPEN_SECURITY_CONTROL": "Open security control",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "SECURITY_OVERVIEW_LOAD_ERROR": "Failed to load security overview. Please try again."
     }
   }
 }

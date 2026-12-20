@@ -1,16 +1,21 @@
 // RESPONSIBILITY: Leaf-local route loading skeleton matching the analytics_usage_reports layout.
 // FLOW: App Router pending state -> loading.tsx -> SuperadminAnalyticsUsageReportsSkeleton
 
+'use client';
+
+import { useTranslations } from 'next-intl';
+
 export function SuperadminAnalyticsUsageReportsSkeleton() {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
   return (
     <div
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading usage reports"
+      aria-label={t('LOADING_LABEL')}
       className="space-y-6 w-full max-w-full min-w-0 motion-safe:animate-pulse"
     >
-      <span className="sr-only">Loading Usage Reports...</span>
+      <span className="sr-only">{t('LOADING_LABEL')}</span>
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-7 h-28" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
         {Array.from({ length: 6 }).map((_, idx) => (

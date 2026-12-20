@@ -20,9 +20,15 @@ import type {
   UpdateRetentionRulePayload,
 } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
 
+const UNSAFE_API_MSG_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnrefused|timeout\s+of/i;
+function safeApiError(res: unknown, fallback: string): string {
+  const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
+  return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
+}
+
 function assertNotExplicitFailure(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(String((res as { message?: unknown }).message || 'Request failed'));
+    throw new Error(safeApiError(res, 'Request failed'));
   }
 }
 

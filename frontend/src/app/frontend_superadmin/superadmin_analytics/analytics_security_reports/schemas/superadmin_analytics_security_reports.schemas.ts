@@ -30,6 +30,9 @@ export const securityReportTableRecordSchema = z.object({
 });
 
 export const securityReportsOverviewSchema = z.object({
+  blockedAttempts24h: z.number().optional(),
+  mfaAdoptionPercent: z.number().optional(),
+  generatedAt: z.string().optional(),
   kpis: z.object({
     totalLogins: z.number(),
     failedLogins: z.number(),

@@ -166,5 +166,28 @@ describe('billing_invoices audit regressions', () => {
     const policyHook = readModule('hooks/useSuperadminPaymentFailurePolicy.ts');
     expect(policyHook).toContain('idempKeyRef.current ?? createIdempotencyKey()');
     expect(policyHook).toContain('resetSaveIntent');
+    expect(policyHook).toContain("useTranslations('SUPERADMIN_BILLING')");
+
+    expect(page).not.toContain('error.message');
+    expect(readModule('components/SuperadminBillingCreditNoteModal.tsx')).not.toContain('err.message');
+    expect(readModule('hooks/useSuperadminBillingCreateInvoiceForm.ts')).not.toContain('err.message');
+    expect(readModule('api/superadmin_billing_invoices.api.ts')).toContain('Unexpected response envelope');
+    expect(readModule('utils/SuperadminBillingInvoicesExportUtils.ts')).toContain('escapeExcelCell');
+    expect(readModule('utils/SuperadminBillingInvoicesPrintUtils.ts')).toContain("replaceAll(\"'\", '&#39;')");
+    expect(readModule('utils/SuperadminBillingInvoicePrintHtml.ts')).toContain("replaceAll(\"'\", '&#39;')");
+    expect(readModule('hooks/useSuperadminBillingInvoicesConfirm.ts')).toContain('fixed inset-0 z-30');
+    expect(readModule('not-found.tsx')).toContain("getTranslations('SUPERADMIN_BILLING')");
+
+    const enJson = JSON.parse(readModule('locales/superadmin_billing_overview_en.json')) as {
+      SUPERADMIN_BILLING: Record<string, Record<string, string>>;
+    };
+    const hiJson = JSON.parse(readModule('locales/superadmin_billing_overview_hi.json')) as {
+      SUPERADMIN_BILLING: Record<string, Record<string, string>>;
+    };
+    for (const ns of ['VALIDATION', 'COPY', 'INVOICES']) {
+      expect(Object.keys(enJson.SUPERADMIN_BILLING[ns]).sort()).toEqual(
+        Object.keys(hiJson.SUPERADMIN_BILLING[ns]).sort(),
+      );
+    }
   });
 });

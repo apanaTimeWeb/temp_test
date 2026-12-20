@@ -115,6 +115,7 @@ test('filter predicate escapes ILIKE wildcards, guards sortBy prototype keys, an
   });
   assert.equal(params[6], '%50\\%\\_lib%');
   assert.ok(whereClause.includes("ESCAPE '\\'"));
+  assert.ok(whereClause.includes("COALESCE(l.owner_name, '') ILIKE $7::text ESCAPE '\\'"));
 
   assert.equal(resolvePlatformSortExpression('constructor'), 'l.created_at');
   assert.equal(resolvePlatformSortExpression('toString'), 'l.created_at');

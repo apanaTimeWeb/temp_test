@@ -16,7 +16,7 @@ export default function SuperadminNavigationShellCommandPalette() {
           <section className="sa-command-palette-dialog" role="dialog" aria-modal="true" aria-labelledby="superadmin-command-palette-title" aria-describedby="superadmin-command-palette-help" onKeyDown={trapDialogFocus} data-testid="superadmin-superadmin-navigation-shell-command-palette-section-line-12">
             <h2 id="superadmin-command-palette-title" className="sr-only">{t('COPY.GLOBAL_COMMAND_PALETTE')}</h2>
             <div className="sa-command-palette-search-row">
-              <Search size={19} aria-hidden="true" className="text-secondary shrink-0" />
+              <Search size={19} aria-hidden="true" className="text-text-secondary shrink-0" />
               <input maxLength={100}
                 ref={inputRef}
                 type="search"

@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { fetchSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api';
 import { SUPERADMIN_AUDIT_LOGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs.query_keys';
@@ -23,6 +24,7 @@ export interface UseSuperadminSystemAuditLogsFilters {
 }
 
 export function useSuperadminSystemAuditLogs(filters?: UseSuperadminSystemAuditLogsFilters) {
+  const t = useTranslations('SUPERADMIN_AUDIT_LOGS');
   const action = filters?.action ?? 'All Actions';
   const actorId = filters?.actorId?.trim() || undefined;
   const libraryId = filters?.libraryId?.trim() || undefined;
@@ -74,22 +76,15 @@ export function useSuperadminSystemAuditLogs(filters?: UseSuperadminSystemAuditL
   const refresh = useCallback(async () => {
     const result = await logsQuery.refetch();
     if (result.error) {
-      const message =
-        result.error instanceof Error ? result.error.message : 'Failed to refresh audit logs';
-      toast.error(message, { id: 'superadmin:audit:refresh-error' });
+      toast.error(t('COPY.AUDIT_LOGS_REFRESH_ERROR'), { id: 'superadmin:audit:refresh-error' });
       return;
     }
-    toast.success('System audit log stream re-synchronized', {
+    toast.success(t('COPY.AUDIT_LOGS_REFRESH_SUCCESS'), {
       id: 'superadmin:audit:refresh',
     });
-  }, [logsQuery]);
+  }, [logsQuery, t]);
 
-  const error =
-    logsQuery.error instanceof Error
-      ? logsQuery.error.message
-      : logsQuery.error
-        ? 'Failed to load system audit logs'
-        : null;
+  const error = logsQuery.error ? 'AUDIT_LOGS_LOAD_ERROR' : null;
 
   return {
     logs,

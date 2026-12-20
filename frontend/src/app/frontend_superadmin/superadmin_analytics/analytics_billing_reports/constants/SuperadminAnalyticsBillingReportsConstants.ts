@@ -3,6 +3,8 @@
 
 import type { SuperadminAnalyticsBillingReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 
+export const BILLING_PAYMENT_STATUSES = ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'] as const;
+
 export const BILLING_REPORTS_DATE_RANGES = [
   { value: 'today', labelKey: 'DATE_RANGE_TODAY' },
   { value: 'last_7_days', labelKey: 'DATE_RANGE_LAST_7_DAYS' },

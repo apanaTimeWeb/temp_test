@@ -100,6 +100,8 @@ test('service enforces RBAC, rejects single-bound NaN and inverted dates, escape
 
   const kpiQuery = captured.find((q) => q.sql.includes('active_branches'));
   assert.ok(kpiQuery?.sql.includes("ESCAPE '\\'"));
+  assert.ok(kpiQuery?.sql.includes('COALESCE(l.owner_name'));
+  assert.ok(kpiQuery?.sql.includes('COALESCE(br.primary_branch_name'));
   assert.equal(kpiQuery?.params?.[6], '%50\\%\\_lib\\\\name%');
   assert.ok(captured.some((q) => q.sql.includes('AS cnt FROM public.audit_logs') && q.sql.includes('library_id = $1::uuid')));
 

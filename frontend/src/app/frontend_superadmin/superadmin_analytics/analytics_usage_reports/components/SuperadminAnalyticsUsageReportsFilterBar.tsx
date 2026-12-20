@@ -7,6 +7,8 @@ import { Search, X, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { SuperadminAnalyticsUsageReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 import {
+  USAGE_FALLBACK_PAYMENT_STATUSES,
+  USAGE_FALLBACK_STATUSES,
   USAGE_REPORTS_DATE_RANGES,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -40,8 +42,8 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
   const plans = filterOptions?.plans ?? [];
-  const statuses = filterOptions?.statuses ?? ['ACTIVE', 'PROVISIONING', 'SUSPENDED', 'DORMANT'];
-  const paymentStatuses = filterOptions?.paymentStatuses ?? ['PAID', 'PENDING', 'OVERDUE'];
+  const statuses = filterOptions?.statuses ?? [...USAGE_FALLBACK_STATUSES];
+  const paymentStatuses = filterOptions?.paymentStatuses ?? [...USAGE_FALLBACK_PAYMENT_STATUSES];
   const admins = filterOptions?.admins ?? [];
 
   return (
@@ -58,6 +60,7 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('FILTER_SEARCH_PLACEHOLDER')}
+            aria-label={t('FILTER_SEARCH_ARIA')}
             data-testid="usage-search-input"
             className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus motion-safe:transition-all"
           />
@@ -90,14 +93,15 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
       <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-3 border-t border-border">
         {/* 1. Date Range */}
         <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_DATE_RANGE')}</label>
+          <label htmlFor="usage-filter-date-range" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_DATE_RANGE')}</label>
           <select
+            id="usage-filter-date-range"
             value={filters.dateRange}
             onChange={(e) => onFilterChange('dateRange', e.target.value)}
             className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
           >
             {USAGE_REPORTS_DATE_RANGES.map((d) => (
-              <option key={d.value} value={d.value} className="bg-popover text-text-primary">{d.label}</option>
+              <option key={d.value} value={d.value} className="bg-popover text-text-primary">{t(d.labelKey)}</option>
             ))}
           </select>
         </div>
@@ -115,7 +119,7 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
             placeholder={t('FILTER_ALL_LIBRARIES')}
             searchPlaceholder={t('FILTER_SEARCH_LIBRARY')}
             clearable={false}
-            countLabel="libraries"
+            countLabel={t('FILTER_COUNT_LIBRARIES')}
           />
         </div>
 
@@ -132,14 +136,15 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
             placeholder={t('FILTER_ALL_BRANCHES')}
             searchPlaceholder={t('FILTER_SEARCH_BRANCH')}
             clearable={false}
-            countLabel="branches"
+            countLabel={t('FILTER_COUNT_BRANCHES')}
           />
         </div>
 
         {/* 4. Plan */}
         <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_PLAN')}</label>
+          <label htmlFor="usage-filter-plan" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_PLAN')}</label>
           <select
+            id="usage-filter-plan"
             value={filters.plan}
             onChange={(e) => onFilterChange('plan', e.target.value)}
             className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
@@ -153,8 +158,9 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
 
         {/* 5. Status */}
         <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_STATUS')}</label>
+          <label htmlFor="usage-filter-status" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_STATUS')}</label>
           <select
+            id="usage-filter-status"
             value={filters.status}
             onChange={(e) => onFilterChange('status', e.target.value)}
             className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
@@ -179,14 +185,15 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
             placeholder={t('FILTER_ALL_ADMINS')}
             searchPlaceholder={t('FILTER_SEARCH_ADMIN')}
             clearable={false}
-            countLabel="admins"
+            countLabel={t('FILTER_COUNT_ADMINS')}
           />
         </div>
 
         {/* 7. Payment Status */}
         <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_PAYMENT')}</label>
+          <label htmlFor="usage-filter-payment" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('FILTER_PAYMENT')}</label>
           <select
+            id="usage-filter-payment"
             value={filters.paymentStatus}
             onChange={(e) => onFilterChange('paymentStatus', e.target.value)}
             className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"

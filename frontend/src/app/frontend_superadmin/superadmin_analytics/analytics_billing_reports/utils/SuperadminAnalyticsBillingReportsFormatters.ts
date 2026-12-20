@@ -2,15 +2,24 @@
 // Formatters and export tools for Superadmin Billing Reports (Rule 80 Minor Unit compliance)
 
 import type { BillingReportTableRecord, BillingReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
-export { printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsPrintUtils';
+
+const CURRENCY_SUBUNIT_MAP: Readonly<Record<string, number>> = {
+  JPY: 1, KRW: 1, VND: 1, CLP: 1,
+  KWD: 1000, BHD: 1000, OMR: 1000, JOD: 1000, TND: 1000, IQD: 1000, LYD: 1000,
+};
+
+function getCurrencyDivisor(currency: string): number {
+  return CURRENCY_SUBUNIT_MAP[currency.toUpperCase()] ?? 100;
+}
 
 export function formatBillingCurrency(amountMinor: number, currency = 'INR', locale = 'en-IN'): string {
-  const divisor = currency === 'JPY' ? 1 : 100;
+  const divisor = getCurrencyDivisor(currency);
+  const decimals = divisor === 1 ? 0 : divisor === 1000 ? 3 : 2;
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: decimals,
   }).format(amountMinor / divisor);
 }
 
@@ -20,11 +29,24 @@ function escapeCsvCell(v: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-export function generateBillingReportCsv(records: BillingReportTableRecord[]): string {
-  const headers = ['Invoice No', 'Library Name', 'Branch', 'Plan', 'Billing Cycle', 'Amount (INR)', 'Payment Status', 'Gateway/Method', 'Transaction ID', 'Invoice Date', 'Due Date'];
+function escapeExcelHtmlCell(v: unknown): string {
+  const raw = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return safe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+export function generateBillingReportCsv(records: BillingReportTableRecord[], currency = 'INR'): string {
+  const divisor = getCurrencyDivisor(currency);
+  const decimals = divisor === 1 ? 0 : divisor === 1000 ? 3 : 2;
+  const headers = ['Invoice No', 'Library Name', 'Branch', 'Plan', 'Billing Cycle', `Amount (${currency})`, 'Payment Status', 'Gateway/Method', 'Transaction ID', 'Invoice Date', 'Due Date'];
   const rows = records.map((r) => [
     r.invoiceNumber, r.libraryName, r.branchName, r.planName, r.billingCycle,
-    (r.amountMinor / 100).toFixed(2), r.paymentStatus, r.paymentMethod, r.transactionId, r.invoiceDate, r.dueDate,
+    (r.amountMinor / divisor).toFixed(decimals), r.paymentStatus, r.paymentMethod, r.transactionId, r.invoiceDate, r.dueDate,
   ].map(escapeCsvCell));
   return [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 }
@@ -41,8 +63,8 @@ export function triggerBrowserDownload(content: string, filename: string, mimeTy
   URL.revokeObjectURL(url);
 }
 
-export function exportBillingRecordsAsCsv(records: BillingReportTableRecord[], filename = 'billing_report.csv'): void {
-  const csv = generateBillingReportCsv(records);
+export function exportBillingRecordsAsCsv(records: BillingReportTableRecord[], filename = 'billing_report.csv', currency = 'INR'): void {
+  const csv = generateBillingReportCsv(records, currency);
   triggerBrowserDownload(csv, filename, 'text/csv;charset=utf-8;');
 }
 
@@ -52,11 +74,11 @@ function resolveThemeCssColor(varName: string, fallback: string): string {
   return val || fallback;
 }
 
-export function exportBillingRecordsAsExcel(records: BillingReportTableRecord[], filename = 'billing_report.xls'): void {
-  const headers = ['Invoice No', 'Library Name', 'Branch', 'Plan', 'Billing Cycle', 'Amount (INR)', 'Payment Status', 'Gateway/Method', 'Transaction ID', 'Invoice Date', 'Due Date'];
+export function exportBillingRecordsAsExcel(records: BillingReportTableRecord[], filename = 'billing_report.xls', currency = 'INR', locale = 'en-IN'): void {
+  const headers = ['Invoice No', 'Library Name', 'Branch', 'Plan', 'Billing Cycle', `Amount (${currency})`, 'Payment Status', 'Gateway/Method', 'Transaction ID', 'Invoice Date', 'Due Date'];
   const rows = records.map((r) => [
     r.invoiceNumber, r.libraryName, r.branchName, r.planName, r.billingCycle,
-    formatBillingCurrency(r.amountMinor), r.paymentStatus, r.paymentMethod, r.transactionId, r.invoiceDate, r.dueDate,
+    formatBillingCurrency(r.amountMinor, currency, locale), r.paymentStatus, r.paymentMethod, r.transactionId, r.invoiceDate, r.dueDate,
   ]);
 
   const headerBg = resolveThemeCssColor('--color-primary-hover', 'rgb(49, 46, 129)');
@@ -72,8 +94,8 @@ export function exportBillingRecordsAsExcel(records: BillingReportTableRecord[],
       <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: ${headerBg}; color: ${headerText}; font-weight: bold; padding: 8px; border: 1px solid ${borderCol}; text-align: left; } td { padding: 6px; border: 1px solid ${borderCol}; } tr:nth-child(even) { background-color: ${zebraBg}; }</style>
     </head>
     <body>
-      <table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <table><thead><tr>${headers.map((h) => `<th>${escapeExcelHtmlCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtmlCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </body>
     </html>
   `.trim();

@@ -2,7 +2,7 @@ import type { SuperadminUserData } from '@/app/frontend_superadmin/superadmin_us
 import { maskSensitiveData } from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryMaskSensitiveData';
 
 /** Prints user directory roster. */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function printSuperadminUsersRoster(users: readonly SuperadminUserData[], title = 'SuperAdmin User Access Control Roster'): void {
   if (typeof window === 'undefined') return;
@@ -74,15 +74,15 @@ export function printSuperadminUsersRoster(users: readonly SuperadminUserData[],
         <table>
           <thead>
             <tr>
-              <th style="width: 7%;">ID</th>
-              <th style="width: 16%;">Full Name</th>
-              <th style="width: 12%;">Username</th>
-              <th style="width: 18%;">Email</th>
-              <th style="width: 10%;">Role</th>
-              <th style="width: 14%;">Branch / Tenant</th>
-              <th style="width: 8%;">Status</th>
-              <th style="width: 5%;">2FA</th>
-              <th style="width: 10%;">Last Active</th>
+              <th scope="col" style="width: 7%;">ID</th>
+              <th scope="col" style="width: 16%;">Full Name</th>
+              <th scope="col" style="width: 12%;">Username</th>
+              <th scope="col" style="width: 18%;">Email</th>
+              <th scope="col" style="width: 10%;">Role</th>
+              <th scope="col" style="width: 14%;">Branch / Tenant</th>
+              <th scope="col" style="width: 8%;">Status</th>
+              <th scope="col" style="width: 5%;">2FA</th>
+              <th scope="col" style="width: 10%;">Last Active</th>
             </tr>
           </thead>
           <tbody>

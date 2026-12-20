@@ -43,7 +43,13 @@ export function SuperadminSettingsGeneralExportModal({
 
   if (!isOpen) return null;
 
-  const jsonString = JSON.stringify(currentValues, null, 2);
+  const sanitizedSnapshot = {
+    ...currentValues,
+    maintenance: currentValues.maintenance
+      ? { ...currentValues.maintenance, emergencyBypassKey: currentValues.maintenance.emergencyBypassKey ? '[REDACTED]' : '' }
+      : currentValues.maintenance,
+  };
+  const jsonString = JSON.stringify(sanitizedSnapshot, null, 2);
 
   const handleCopy = async () => {
     try {

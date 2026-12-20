@@ -129,20 +129,20 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
         onClick={() => handleToggle('Overdue')}
         aria-pressed={activeStatusFilter === 'Overdue'}
         className={`relative overflow-hidden rounded-2xl border p-5 text-left shadow-card bg-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'Overdue' ? 'border-danger' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'Overdue' ? 'border-danger-border' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-danger-text">
             {t('COPY.KPI_OVERDUE')}
           </span>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-danger-border bg-danger-bg text-danger-text">
             <AlertCircle className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{overdueCount}</div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger-text border border-danger">
+          <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger-text border border-danger-border">
             {t('COPY.KPI_PERCENT_OF_TOTAL', { percent: overduePercent })}
           </span>
           <span className="text-xs text-text-secondary">{t('COPY.KPI_ACTION_REQUIRED')}</span>

@@ -49,4 +49,25 @@ describe('system_audit_logs audit regressions', () => {
     expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
     expect(emptyState).not.toMatch(/(?<!text-)text-secondary\b/);
   });
+
+  it('withholds raw server/error messages, localizes refresh toasts, guards CSV tab/CR, and meets min-h-11 touch targets', () => {
+    const api = readFileSync(resolve(ROOT, 'api/superadmin_audit_logs_overview.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSystemAuditLogs.ts'), 'utf8');
+    const pageClient = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsOverviewPageClient.tsx'), 'utf8');
+    const boundary = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsSectionBoundary.tsx'), 'utf8');
+    const notFound = readFileSync(resolve(ROOT, 'not-found.tsx'), 'utf8');
+    const csvUtil = readFileSync(resolve(ROOT, 'utils/SuperadminAuditLogsOverviewExportUtilities.ts'), 'utf8');
+
+    expect(api).not.toContain('obj.message');
+    expect(hook).not.toContain('logsQuery.error.message');
+    expect(hook).not.toContain('result.error.message');
+    expect(hook).toContain('AUDIT_LOGS_LOAD_ERROR');
+    expect(hook).toContain("t('COPY.AUDIT_LOGS_REFRESH_ERROR')");
+    expect(hook).toContain("t('COPY.AUDIT_LOGS_REFRESH_SUCCESS')");
+    expect(pageClient).toContain("t('COPY.AUDIT_LOGS_LOAD_ERROR')");
+    expect(pageClient).toContain('min-h-11');
+    expect(boundary).toContain('min-h-11');
+    expect(notFound).toContain('min-h-11');
+    expect(csvUtil).toContain('[\\t\\r]');
+  });
 });

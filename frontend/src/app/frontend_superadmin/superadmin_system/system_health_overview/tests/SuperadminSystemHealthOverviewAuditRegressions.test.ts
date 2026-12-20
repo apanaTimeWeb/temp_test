@@ -32,4 +32,38 @@ describe('system_health_overview audit regressions', () => {
       expect(src).toContain('aria-modal="true"');
     }
   });
+
+  it('strips raw error leaks, enforces semantic tokens, min-h-11 touch targets, escapeHtml &#39;, and table scope="col"', () => {
+    const api = readFileSync(resolve(LEAF_DIR, 'api/superadmin_system_health_overview.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(LEAF_DIR, 'hooks/useSuperadminSystemHealthOverview.ts'), 'utf8');
+    const main = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewMain.tsx'), 'utf8');
+    const diag = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewDiagnosticsModal.tsx'), 'utf8');
+    const releases = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewReleasesControlsCard.tsx'), 'utf8');
+    const restart = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewRestartModal.tsx'), 'utf8');
+    const fallback = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewErrorFallback.tsx'), 'utf8');
+    const boundary = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewSectionBoundary.tsx'), 'utf8');
+    const constants = readFileSync(resolve(LEAF_DIR, 'constants/SuperadminSystemHealthOverviewConstants.ts'), 'utf8');
+    const table = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewServicesTable.tsx'), 'utf8');
+    const exp = readFileSync(resolve(LEAF_DIR, 'utils/SuperadminSystemHealthOverviewExportUtils.ts'), 'utf8');
+    const notFound = readFileSync(resolve(LEAF_DIR, 'not-found.tsx'), 'utf8');
+
+    expect(api).not.toContain('obj.message');
+    expect(hook).not.toContain('healthQuery.error.message');
+    expect(hook).not.toContain('err.message');
+    expect(hook).toContain('HEALTH_LOAD_ERROR');
+    expect(hook).toContain("t('COPY.HEALTH_ACTION_ERROR')");
+    expect(main).toContain("t('COPY.HEALTH_LOAD_ERROR')");
+    expect(main).toContain('min-h-11');
+    expect(diag).not.toContain('err.message');
+    expect(releases).not.toContain('err.message');
+    expect(restart).not.toContain('err.message');
+    expect(fallback).toContain('text-danger-text');
+    expect(boundary).toContain('border-danger-border');
+    expect(boundary).toContain('min-h-11');
+    expect(constants).toContain("errors: 'text-danger-text'");
+    expect(notFound).toContain('min-h-11');
+    expect((table.match(/<th scope="col"/g) ?? []).length).toBe(7);
+    expect(exp).toContain("&#39;");
+    expect((exp.match(/<th scope="col">/g) ?? []).length).toBe(9);
+  });
 });

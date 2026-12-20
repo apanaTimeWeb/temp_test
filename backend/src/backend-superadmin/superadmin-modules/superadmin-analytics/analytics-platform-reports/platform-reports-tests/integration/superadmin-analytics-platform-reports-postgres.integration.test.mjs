@@ -28,11 +28,16 @@ test('analytics-platform-reports read/analytics SQL executes cleanly against rea
       '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-repositories/superadmin-analytics-platform-reports-analytics.repository.js'
     );
 
+    let queryChain = Promise.resolve();
     const adapter = {
       isInitialized: true,
-      async query(sql, params) {
-        const result = await client.query(sql, params);
-        return result.rows;
+      query(sql, params) {
+        const next = queryChain.then(async () => {
+          const result = await client.query(sql, params);
+          return result.rows;
+        });
+        queryChain = next.catch(() => undefined);
+        return next;
       },
     };
 

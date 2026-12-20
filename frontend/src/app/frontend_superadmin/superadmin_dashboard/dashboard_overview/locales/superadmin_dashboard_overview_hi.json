@@ -100,7 +100,11 @@
       "BTN_ONBOARD_TENANT": "टेनेंट जोड़ें",
       "BTN_RETRY_TELEMETRY": "टेलीमेट्री पुनः प्रयास करें",
       "SECTION_ERROR_TITLE": "अनुभाग प्रदर्शित नहीं हो सका",
-      "SECTION_ERROR_MESSAGE": "इस टेलीमेट्री अनुभाग में अनपेक्षित रेंडर त्रुटि हुई। कृपया पुनः प्रयास करें।"
+      "SECTION_ERROR_MESSAGE": "इस टेलीमेट्री अनुभाग में अनपेक्षित रेंडर त्रुटि हुई। कृपया पुनः प्रयास करें।",
+      "TABLE_CLEAR_SEARCH": "खोज साफ़ करें",
+      "TABLE_SEARCH_PLACEHOLDER": "रिकॉर्ड खोजें...",
+      "ACTION_LABEL": "कार्रवाई",
+      "MANAGE_LABEL": "प्रबंधित करें"
     }
   }
 }

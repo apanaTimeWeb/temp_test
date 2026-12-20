@@ -1,5 +1,6 @@
 'use client';
 /** Responsibility: Superadmin Dashboard Kpi Card; renders interactive KPI metrics with rich jewel color themes, badges, icons, sparklines, and click-through navigation. */
+import { displayValue as formatDisplayValue } from '@/lib/display_value';
 import Link from 'next/link';
 import { TrendingUp, AlertTriangle, ChartColumn, ArrowUpRight } from 'lucide-react';
 import type { SuperadminDashboardOverviewKpiCard as SuperadminDashboardKpiCardData } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
@@ -155,7 +156,7 @@ export default function SuperadminDashboardOverviewKpiCard({
 
       <div className="relative z-10 mt-3 sm:mt-4">
         <p suppressHydrationWarning className="sa-kpi-value text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
-          {displayValue || '—'}
+          {formatDisplayValue(displayValue)}
         </p>
 
         <div className="mt-3 flex items-center gap-2 flex-wrap">

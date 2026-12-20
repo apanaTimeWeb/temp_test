@@ -2,6 +2,8 @@
 // FLOW: Test runner -> SuperadminSubscriptionsActiveSubscribersAuditRegressions.test.ts -> module units.
 /* @vitest-environment jsdom */
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import * as urlConfig from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/config/superadmin_subscriptions_active_subscribers.url_config';
 import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.query_keys';
@@ -108,6 +110,34 @@ describe('subscriptions_active_subscribers audit regressions', () => {
       URL.createObjectURL = origCreate;
       URL.revokeObjectURL = origRevoke;
       clickSpy.mockRestore();
+    }
+  });
+
+  it('prevents raw error leaks, enforces semantic tokens, and hardens print HTML escaping', () => {
+    const leafDir = resolve(__dirname, '..');
+    const read = (rel: string) => readFileSync(resolve(leafDir, rel), 'utf8');
+    expect(read('api/superadmin_subscriptions_active_subscribers.api.ts')).not.toContain('message?: unknown');
+    expect(read('hooks/useSuperadminSubscriptionsActiveSubscribers.ts')).not.toContain('.error.message');
+    expect(read('hooks/useSuperadminSubscriptionsActiveSubscribers.ts')).not.toContain('err.message');
+    expect(read('utils/SuperadminSubscriptionsActiveSubscribersPrintUtils.ts')).toContain("&#39;");
+    expect(read('not-found.tsx')).toContain('min-h-11');
+    expect(read('components/SuperadminSubscriptionsActiveSubscribersErrorFallback.tsx')).toContain('min-h-11');
+    for (const rel of [
+      'not-found.tsx',
+      'components/SuperadminSubscriptionsActiveSubscribersColumns.tsx',
+      'components/SuperadminSubscriptionsActiveSubscribersErrorFallback.tsx',
+      'components/SuperadminSubscriptionsActiveSubscribersFilterToolbar.tsx',
+      'components/SuperadminSubscriptionsActiveSubscribersKpis.tsx',
+      'components/SuperadminSubscriptionsActiveSubscribersPageClient.tsx',
+      'components/SuperadminSubscriptionsActiveSubscribersSectionBoundary.tsx',
+      'components/SuperadminSubscriptionsBulkWhatsAppQueue.tsx',
+      'hooks/useSuperadminSubscriptionsActiveSubscribersConfirm.ts',
+    ]) {
+      const src = read(rel);
+      expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
+      expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
+      expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
+      expect(src, `${rel} bare border-danger`).not.toMatch(/\bborder-danger(?!-border)\b/);
     }
   });
 });

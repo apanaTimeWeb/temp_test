@@ -35,8 +35,13 @@ export function unwrapFeaturesObject(res: unknown): unknown {
 
 export function readFeaturesFailureMessage(res: unknown, defaultMsg: string): string | null {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    const r = res as { message?: unknown; error?: unknown };
-    return String(r.message || r.error || defaultMsg);
+    const code = 'code' in res ? String((res as { code?: unknown }).code ?? '').toUpperCase() : '';
+    if (code === 'UNAUTHORIZED' || code === 'UNAUTHENTICATED') return 'Authentication required.';
+    if (code === 'FORBIDDEN') return 'You do not have permission to perform this action.';
+    if (code === 'NOT_FOUND') return 'Requested resource was not found.';
+    if (code === 'CONFLICT') return 'Request conflicts with current state. Please refresh and retry.';
+    if (code === 'VALIDATION_ERROR' || code === 'BAD_REQUEST') return 'Invalid request parameters.';
+    return defaultMsg;
   }
   return null;
 }

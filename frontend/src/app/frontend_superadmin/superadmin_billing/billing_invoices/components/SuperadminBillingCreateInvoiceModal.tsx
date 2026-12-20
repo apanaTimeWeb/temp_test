@@ -38,6 +38,7 @@ export default function SuperadminBillingCreateInvoiceModal({
   } = useSuperadminBillingCreateInvoiceForm({
     isOpen, mounted, nextInvoiceSequence,
     dirtyWarning: tCopy('COPY.UNSAVED_CHANGES_WARNING'),
+    createErrorFallback: tCopy('INVOICES.CREATE_ERROR'),
     onCreate, onClose,
   });
 
@@ -54,7 +55,7 @@ export default function SuperadminBillingCreateInvoiceModal({
   const modalContent = (
     <div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto"
-      onClick={() => { void requestClose(); }}
+      onClick={() => { if (!isSubmitting) void requestClose(); }}
     >
       <div
         ref={dialogRef}
@@ -76,9 +77,10 @@ export default function SuperadminBillingCreateInvoiceModal({
           </div>
           <button
             type="button"
-            onClick={() => { void requestClose(); }}
+            disabled={isSubmitting}
+            onClick={() => { if (!isSubmitting) void requestClose(); }}
             aria-label={tCopy('INVOICES.CREATE_CLOSE_ARIA')}
-            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <X size={18} />
           </button>
@@ -128,7 +130,7 @@ export default function SuperadminBillingCreateInvoiceModal({
                 placeholder={tCopy('INVOICES.TENANT_PLACEHOLDER')}
                 searchPlaceholder={tCopy('INVOICES.TENANT_SEARCH_PLACEHOLDER')}
                 clearable={false}
-                countLabel="libraries"
+                countLabel={tCopy('INVOICES.COUNT_LIBRARIES')}
                 data-testid="superadmin-billing-create-invoice-tenant-select"
               />
               {errors.tenant && selectedLibraryOption !== '__custom__' && (

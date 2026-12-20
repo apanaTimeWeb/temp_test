@@ -1,9 +1,19 @@
 import type { PlatformReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 
 /** Prints platform reports roster in 1 landscape page without overflow. */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) =>
+  String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 
-export function printPlatformReportsRoster(records: readonly PlatformReportTableRecord[], title = 'SuperAdmin Platform Tenants & Growth Report'): void {
+export function printPlatformReportsRoster(
+  records: readonly PlatformReportTableRecord[],
+  title = 'SuperAdmin Platform Tenants & Growth Report',
+  locale = 'en-IN',
+): void {
   if (typeof window === 'undefined') return;
   const printWindow = window.open('', '_blank', 'width=1000,height=700');
   if (!printWindow) {
@@ -11,7 +21,7 @@ export function printPlatformReportsRoster(records: readonly PlatformReportTable
     return;
   }
   printWindow.opener = null;
-  const dateStr = new Date().toLocaleDateString('en-IN', {
+  const dateStr = new Date().toLocaleDateString(locale, {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 

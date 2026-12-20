@@ -1,6 +1,7 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_archive_retention/hooks/useSuperadminDataArchiveRetention.ts
 import { useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { superadminDataArchiveRetentionKeys } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/api/superadmin_data_archive_retention.query_keys';
@@ -20,6 +21,7 @@ const getIntentKey = (ref: React.MutableRefObject<IntentKey | null>, payload: un
 };
 
 export function useSuperadminDataArchiveRetention() {
+  const t = useTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION');
   const queryClient = useQueryClient();
   const cacheScope = useMemo(() => readArchiveRetentionCacheScope(), []);
   const updateRuleIntentRef = useRef<IntentKey | null>(null);
@@ -46,12 +48,12 @@ export function useSuperadminDataArchiveRetention() {
     mutationFn: (payload: UpdateRetentionRulePayload) => updateRetentionRule(payload, getIntentKey(updateRuleIntentRef, payload)),
     onSuccess: () => {
       updateRuleIntentRef.current = null;
-      toast.success('Retention rule policy updated in PostgreSQL', { id: 'retention-rule-updated' });
+      toast.success(t('toast_rule_updated'), { id: 'retention-rule-updated' });
       closeRuleModal();
       void queryClient.invalidateQueries({ queryKey: rulesKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error('Failed to update retention rule', { id: 'retention-rule-error' }),
+    onError: () => toast.error(t('toast_rule_error'), { id: 'retention-rule-error' }),
   });
 
   const unarchiveMutation = useMutation({
@@ -63,11 +65,11 @@ export function useSuperadminDataArchiveRetention() {
       return res;
     },
     onSuccess: () => {
-      toast.success('Record queued for unarchive restoration', { id: 'record-unarchive-success' });
+      toast.success(t('toast_unarchive_success'), { id: 'record-unarchive-success' });
       void queryClient.invalidateQueries({ queryKey: recordsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error('Failed to unarchive record', { id: 'record-unarchive-error' }),
+    onError: () => toast.error(t('toast_unarchive_error'), { id: 'record-unarchive-error' }),
   });
 
   const legalHoldMutation = useMutation({
@@ -75,12 +77,12 @@ export function useSuperadminDataArchiveRetention() {
       toggleLegalHold(args.id, args.reason, args.legalHold, getIntentKey(legalHoldIntentRef, args)),
     onSuccess: (res) => {
       legalHoldIntentRef.current = null;
-      toast.success(res.isLegalHold ? 'Statutory legal hold applied' : 'Statutory legal hold released', { id: 'legal-hold-success' });
+      toast.success(res.isLegalHold ? t('toast_hold_applied') : t('toast_hold_released'), { id: 'legal-hold-success' });
       void queryClient.invalidateQueries({ queryKey: recordsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
       void queryClient.invalidateQueries({ queryKey: rulesKey });
     },
-    onError: () => toast.error('Failed to toggle legal hold', { id: 'legal-hold-error' }),
+    onError: () => toast.error(t('toast_hold_error'), { id: 'legal-hold-error' }),
   });
 
   return {

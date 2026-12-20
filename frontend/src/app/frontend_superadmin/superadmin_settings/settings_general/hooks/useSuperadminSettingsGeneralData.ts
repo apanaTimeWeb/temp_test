@@ -20,7 +20,7 @@ export function useSuperadminSettingsGeneralData() {
     queryFn: async () => {
       const response = await fetchSuperadminSettingsGeneral();
       if (response && typeof response === 'object' && 'success' in response && !response.success) {
-        throw new Error(response.message || 'Failed to load global settings');
+        throw new Error('Failed to load global settings');
       }
       const settingsObj = extractSettingsGeneralObject<Record<string, unknown>>(response);
       if (!settingsObj) throw new Error('Unexpected response from settings general API');

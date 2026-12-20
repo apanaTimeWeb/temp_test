@@ -3,8 +3,19 @@ import { maskSensitiveData } from '@/app/frontend_superadmin/superadmin_users/us
 
 function quoteCsvCell(value: unknown): string {
   const str = String(value ?? '');
-  const formulaSafe = /^[\u0000-\u0020]*[=+\-@]/.test(str) ? `'${str}` : str;
+  const formulaSafe = /^[\u0000-\u0020]*[=+\-@\t\r]|^[\t\r]/.test(str) ? `'${str}` : str;
   return `"${formulaSafe.replaceAll('"', '""')}"`;
+}
+
+function escapeExcelHtml(value: unknown): string {
+  const str = String(value ?? '');
+  const formulaSafe = /^[\u0000-\u0020]*[=+\-@\t\r]|^[\t\r]/.test(str) ? `'${str}` : str;
+  return formulaSafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 /** Builds client-side CSV for SuperAdmin users. */
@@ -74,10 +85,10 @@ export function buildSuperadminUsersExcel(users: readonly SuperadminUserData[]):
     <body>
       <table>
         <thead>
-          <tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr>
+          <tr>${headers.map((h) => `<th scope="col">${escapeExcelHtml(h)}</th>`).join('')}</tr>
         </thead>
         <tbody>
-          ${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}
+          ${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtml(cell)}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
     </body>

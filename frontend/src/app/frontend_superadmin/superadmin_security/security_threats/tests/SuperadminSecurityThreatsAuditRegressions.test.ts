@@ -24,6 +24,7 @@ describe('superadmin_security/security_threats audit regressions', () => {
     expect(api).toContain('extractSecurityThreatsObject');
     expect(api).toContain('extractSecurityThreatsArray');
     expect(api).toContain('Malformed security threats list payload');
+    expect(api).not.toContain('message?: unknown');
     expect(api).toContain('Malformed security threat record');
 
     const loading = read('loading.tsx');
@@ -37,6 +38,9 @@ describe('superadmin_security/security_threats audit regressions', () => {
     expect(hook).toContain('createIntentRef');
     expect(hook).toContain('mitigateKeysRef');
     expect(hook).toContain(', 300)');
+    expect(hook).not.toContain('threatsQuery.error');
+    expect(hook).not.toContain('error.message');
+    expect(hook).toContain("useTranslations('SUPERADMIN_SECURITY')");
     expect(hook.split(/\r?\n/).length).toBeLessThanOrEqual(150);
 
     const panels = read('components/SuperadminSecurityThreatsOperationsPanels.tsx');
@@ -49,11 +53,17 @@ describe('superadmin_security/security_threats audit regressions', () => {
     expect(pageClient).toContain('SuperadminSecurityThreatsSectionBoundary');
     expect(pageClient).not.toContain('SUPERADMIN_NAVIGATION_ROUTES');
     expect(pageClient).toContain('SUPERADMIN_SECURITY_THREATS_ROUTES.NAVIGATION');
+    expect(pageClient).toContain("tCopy('COPY.THREATS_LOAD_ERROR')");
+    expect(pageClient).not.toContain('{errorMessage}');
+    expect(read('utils/SuperadminSecurityThreatsCsv.ts')).toContain('/^[=+\\-@\\t\\r]/');
+    expect(read('not-found.tsx')).toContain('min-h-11');
   });
 
   it('uses safe motion classes and semantic text tokens across repaired surfaces', () => {
     const files = [
       'not-found.tsx',
+      'page.tsx',
+      'components/SuperadminSecurityThreatsEmptyState.tsx',
       'components/SuperadminSecurityThreatsErrorFallback.tsx',
       'components/SuperadminSecurityThreatsPageClient.tsx',
       'components/SuperadminSecurityThreatsOperationsPanels.tsx',
@@ -69,6 +79,7 @@ describe('superadmin_security/security_threats audit regressions', () => {
         /(?<!text-)\btext-(?:primary|secondary)(?!-)\b/,
       );
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
+      expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
     }
   });
 });

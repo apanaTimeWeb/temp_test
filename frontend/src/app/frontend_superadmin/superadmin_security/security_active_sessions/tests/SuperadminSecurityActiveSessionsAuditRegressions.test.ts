@@ -50,5 +50,20 @@ describe('security_active_sessions audit regressions', () => {
     expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
     expect(confirmHook).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
     expect(confirmHook).not.toMatch(/\btext-danger(?!-text)\b/);
+
+    const api = readFileSync(resolve(ROOT, 'api/superadmin_security_active_sessions.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityActiveSessions.ts'), 'utf8');
+    const emptyState = readFileSync(resolve(ROOT, 'components/SuperadminSecurityActiveSessionsEmptyState.tsx'), 'utf8');
+    const routePage = readFileSync(resolve(ROOT, 'page.tsx'), 'utf8');
+
+    expect(api).not.toContain('message?: unknown');
+    expect(hook).not.toContain('sessionsQuery.error.message');
+    expect(hook).not.toContain('SESSION_TERMINATION_UNAVAILABLE');
+    expect(hook).toContain('SESSION_REVOKE_ERROR');
+    expect(hook).toContain('SESSION_REVOKE_ALL_ERROR');
+    expect(pageClient).not.toContain('{errorMessage}');
+    expect(emptyState).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    expect(notFound).toContain('min-h-11');
   });
 });

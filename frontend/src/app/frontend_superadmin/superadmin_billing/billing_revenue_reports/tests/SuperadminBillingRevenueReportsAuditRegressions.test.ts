@@ -70,5 +70,25 @@ describe('billing_revenue_reports audit regressions', () => {
     expect(screenSrc).toContain('SuperadminBillingRevenueReportsSectionBoundary');
     expect(screenSrc).toContain('SuperadminBillingRevenueReportsEmptyState');
     expect(screenSrc).toContain('FormatCurrency');
+    expect(screenSrc).not.toContain('error.message');
+    expect(screenSrc).toContain('scope="col"');
+    expect(screenSrc).toContain("tCopy('STATUS_OVERDUE')");
+
+    expect(readMod('api/superadmin_billing_revenue_reports.api.ts')).toContain('Unexpected response envelope');
+    expect(readMod('hooks/useSuperadminBillingRevenueReportsData.ts')).toContain("useTranslations('SUPERADMIN_BILLING_REVENUE_REPORTS')");
+    expect(readMod('hooks/useSuperadminBillingRevenueReportsConfirm.ts')).toContain("aria-modal");
+    expect(readMod('hooks/useSuperadminBillingRevenueReportsConfirm.ts')).toContain('fixed inset-0 z-30');
+    expect(readMod('hooks/useSuperadminBillingRevenueReportsConfirm.ts')).toContain('min-h-11');
+    expect(readMod('not-found.tsx')).toContain("getTranslations('SUPERADMIN_BILLING_REVENUE_REPORTS')");
+
+    const enKeys = Object.keys(
+      (JSON.parse(readMod('locales/superadmin_billing_revenue_reports_en.json')) as { SUPERADMIN_BILLING_REVENUE_REPORTS: Record<string, string> })
+        .SUPERADMIN_BILLING_REVENUE_REPORTS,
+    ).sort();
+    const hiKeys = Object.keys(
+      (JSON.parse(readMod('locales/superadmin_billing_revenue_reports_hi.json')) as { SUPERADMIN_BILLING_REVENUE_REPORTS: Record<string, string> })
+        .SUPERADMIN_BILLING_REVENUE_REPORTS,
+    ).sort();
+    expect(enKeys).toEqual(hiKeys);
   });
 });

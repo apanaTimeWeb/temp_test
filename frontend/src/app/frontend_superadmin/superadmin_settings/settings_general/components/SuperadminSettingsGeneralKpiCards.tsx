@@ -25,7 +25,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
           <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
             Security Baseline
           </span>
-          <div className="p-2.5 rounded-xl border shrink-0 bg-danger-bg border-danger text-danger-text">
+          <div className="p-2.5 rounded-xl border shrink-0 bg-danger-bg border-danger-border text-danger-text">
             <ShieldCheck size={18} strokeWidth={2.2} />
           </div>
         </div>
@@ -37,7 +37,7 @@ export const SuperadminSettingsGeneralKpiCards: FC = () => {
             : 'MFA Standard'}
         </p>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-secondary">
-          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-danger-text bg-danger-bg border-danger">
+          <span className="inline-flex items-center gap-1 font-semibold rounded-full px-2 py-0.5 border text-danger-text bg-danger-bg border-danger-border">
             <Lock size={11} /> Zero-Trust Protocol Active
           </span>
         </div>

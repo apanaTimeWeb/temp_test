@@ -19,6 +19,7 @@ interface UseCreateInvoiceFormArgs {
   mounted: boolean;
   nextInvoiceSequence: number;
   dirtyWarning: string;
+  createErrorFallback: string;
   onCreate: (invoice: SuperadminBillingInvoiceSample) => Promise<void> | void;
   onClose: () => void;
 }
@@ -36,7 +37,7 @@ const makeDefaults = (invoiceId: string): SuperadminCreateInvoiceFormValues => (
 });
 
 export function useSuperadminBillingCreateInvoiceForm({
-  isOpen, mounted, nextInvoiceSequence, dirtyWarning, onCreate, onClose,
+  isOpen, mounted, nextInvoiceSequence, dirtyWarning, createErrorFallback, onCreate, onClose,
 }: UseCreateInvoiceFormArgs) {
   const confirm = useSuperadminBillingInvoicesConfirm();
   const [selectedLibraryOption, setSelectedLibraryOption] = useState('');
@@ -108,8 +109,8 @@ export function useSuperadminBillingCreateInvoiceForm({
       await onCreate(buildInvoiceFromFormValues(values, selectedLibraryId));
       reset(makeDefaults(defaultId));
       onClose();
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to create platform tax invoice.');
+    } catch {
+      setSubmitError(createErrorFallback);
     }
   };
 

@@ -537,7 +537,17 @@
       "BACK_TO_DASHBOARD": "Back to dashboard",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "LIBCFG_LOAD_ERROR": "Unable to load library configuration. Please try again.",
+      "LIBCFG_SAVED_DB": "Library configuration settings saved to database.",
+      "LIBCFG_SAVE_SUCCESS": "Library configuration saved.",
+      "LIBCFG_SAVE_ERROR": "Failed to save library configuration. Please try again.",
+      "LIBCFG_CONNECTION_OK": "Notification connection verified.",
+      "LIBCFG_CONNECTION_ERROR": "Connection check failed. Please try again.",
+      "LIBCFG_SAVING_LABEL": "Saving...",
+      "LIBCFG_REFRESH_LABEL": "Refresh",
+      "LIBCFG_REFRESHING_LABEL": "Refreshing...",
+      "LIBCFG_RETRY_LABEL": "Retry"
     }
   },
   "SUPERADMIN_SETTINGS": {

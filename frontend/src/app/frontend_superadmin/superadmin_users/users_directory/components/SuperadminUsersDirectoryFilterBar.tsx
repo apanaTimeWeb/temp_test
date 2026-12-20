@@ -140,7 +140,7 @@ export default function SuperadminUsersDirectoryFilterBar({
             <button
               type="button"
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-danger-border bg-danger-bg px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title="Reset all active search and filters"
             >
               <RotateCcw size={12} />

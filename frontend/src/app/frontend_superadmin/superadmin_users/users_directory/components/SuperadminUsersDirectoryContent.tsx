@@ -86,10 +86,10 @@ export default function SuperadminUsersDirectoryContent({
             <table className="w-full text-left text-sm">
               <thead className="bg-surface text-text-primary whitespace-nowrap">
                 <tr>
-                  <th className="py-3 px-4 font-semibold text-xs tracking-wider uppercase border-b border-border">{t("COPY.MODULE_FEATURE")}</th>
-                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-primary-text">{t("COPY.SUPERADMIN")}</th>
-                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-primary-text">{t("COPY.ADMIN_TENANT")}</th>
-                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-info-text">{t("COPY.MANAGER")}</th>
+                  <th scope="col" className="py-3 px-4 font-semibold text-xs tracking-wider uppercase border-b border-border">{t("COPY.MODULE_FEATURE")}</th>
+                  <th scope="col" className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-primary-text">{t("COPY.SUPERADMIN")}</th>
+                  <th scope="col" className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-primary-text">{t("COPY.ADMIN_TENANT")}</th>
+                  <th scope="col" className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-info-text">{t("COPY.MANAGER")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

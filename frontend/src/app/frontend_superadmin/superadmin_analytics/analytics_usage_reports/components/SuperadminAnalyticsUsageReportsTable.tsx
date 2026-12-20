@@ -2,8 +2,9 @@
 // RESPONSIBILITY: Render tabular resource usage records focusing on essential metrics with Cyber-Luxury styling.
 
 import React from 'react';
-import { Eye, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { Eye, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import type { UsageReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 import { formatUsageNumber, formatStorageSize } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/utils/SuperadminAnalyticsUsageReportsFormatters';
 import { SuperadminAnalyticsUsageReportsEmptyState } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsEmptyState';
@@ -17,6 +18,10 @@ interface Props {
   currentPage: number;
   pageSize: number;
   onPageChange: (page: number) => void;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  onSortChange?: (column: string) => void;
+  onResetFilters?: () => void;
 }
 
 export function SuperadminAnalyticsUsageReportsTable({
@@ -28,13 +33,24 @@ export function SuperadminAnalyticsUsageReportsTable({
   currentPage,
   pageSize,
   onPageChange,
+  sortBy,
+  sortOrder,
+  onSortChange,
+  onResetFilters,
 }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
+  const locale = useLocale();
   if (records.length === 0 && !isLoading) {
-    return <SuperadminAnalyticsUsageReportsEmptyState />;
+    return <SuperadminAnalyticsUsageReportsEmptyState onReset={onResetFilters} />;
   }
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const renderSortIcon = (col: string) => {
+    if (sortBy !== col) return <ArrowUpDown size={12} aria-hidden="true" className="opacity-50" />;
+    return sortOrder === 'asc' ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />;
+  };
+  const getAriaSort = (col: string): 'ascending' | 'descending' | 'none' =>
+    sortBy === col ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none';
 
   return (
     <div
@@ -62,11 +78,53 @@ export function SuperadminAnalyticsUsageReportsTable({
         <table className="w-full text-left text-xs" data-testid="usage-reports-table">
           <thead className="whitespace-nowrap">
             <tr className="bg-surface-zebra text-text-secondary uppercase text-xs tracking-wider border-b border-border font-bold">
-              <th scope="col" className="py-3.5 px-4">{t('COL_LIBRARY_BRANCH')}</th>
+              <th scope="col" className="py-3.5 px-4" aria-sort={getAriaSort('libraryName')}>
+                {onSortChange ? (
+                  <button
+                    type="button"
+                    onClick={() => onSortChange('libraryName')}
+                    aria-label={t('SORT_BY_ARIA', { column: t('COL_LIBRARY_BRANCH') })}
+                    className="inline-flex items-center gap-1 uppercase hover:text-text-primary cursor-pointer"
+                  >
+                    <span>{t('COL_LIBRARY_BRANCH')}</span>
+                    {renderSortIcon('libraryName')}
+                  </button>
+                ) : (
+                  t('COL_LIBRARY_BRANCH')
+                )}
+              </th>
               <th scope="col" className="py-3.5 px-4">{t('COL_PLAN')}</th>
               <th scope="col" className="py-3.5 px-4 text-center">{t('COL_STATUS')}</th>
-              <th scope="col" className="py-3.5 px-4 text-right">{t('COL_MEMBERS')}</th>
-              <th scope="col" className="py-3.5 px-4 text-right">{t('COL_STORAGE')}</th>
+              <th scope="col" className="py-3.5 px-4 text-right" aria-sort={getAriaSort('membersCount')}>
+                {onSortChange ? (
+                  <button
+                    type="button"
+                    onClick={() => onSortChange('membersCount')}
+                    aria-label={t('SORT_BY_ARIA', { column: t('COL_MEMBERS') })}
+                    className="inline-flex items-center gap-1 uppercase hover:text-text-primary cursor-pointer ml-auto"
+                  >
+                    <span>{t('COL_MEMBERS')}</span>
+                    {renderSortIcon('membersCount')}
+                  </button>
+                ) : (
+                  t('COL_MEMBERS')
+                )}
+              </th>
+              <th scope="col" className="py-3.5 px-4 text-right" aria-sort={getAriaSort('storageMb')}>
+                {onSortChange ? (
+                  <button
+                    type="button"
+                    onClick={() => onSortChange('storageMb')}
+                    aria-label={t('SORT_BY_ARIA', { column: t('COL_STORAGE') })}
+                    className="inline-flex items-center gap-1 uppercase hover:text-text-primary cursor-pointer ml-auto"
+                  >
+                    <span>{t('COL_STORAGE')}</span>
+                    {renderSortIcon('storageMb')}
+                  </button>
+                ) : (
+                  t('COL_STORAGE')
+                )}
+              </th>
               <th scope="col" className="py-3.5 px-4 text-right">{t('COL_ACTION')}</th>
             </tr>
           </thead>
@@ -93,18 +151,18 @@ export function SuperadminAnalyticsUsageReportsTable({
                   {/* Library & Branch */}
                   <td className="py-3.5 px-4">
                     <div>
-                      <p className="font-bold text-text-primary leading-tight">{r.libraryName || '—'}</p>
+                      <p className="font-bold text-text-primary leading-tight truncate max-w-44" title={displayValue(r.libraryName)}>{displayValue(r.libraryName)}</p>
                       <p className="text-xs text-text-secondary flex items-center gap-1.5 mt-0.5">
-                        <span className="font-mono text-success-text font-semibold">{r.libraryCode || '—'}</span>
+                        <span className="font-mono text-success-text font-semibold">{displayValue(r.libraryCode)}</span>
                         <span>•</span>
-                        <span>{r.branchName || '—'}</span>
+                        <span className="truncate max-w-36" title={displayValue(r.branchName)}>{displayValue(r.branchName)}</span>
                       </p>
                     </div>
                   </td>
 
                   {/* Plan */}
                   <td className="py-3.5 px-4">
-                    <span className="font-medium text-text-primary">{r.plan || '—'}</span>
+                    <span className="font-medium text-text-primary">{displayValue(r.plan)}</span>
                   </td>
 
                   {/* Operating Status */}
@@ -124,7 +182,7 @@ export function SuperadminAnalyticsUsageReportsTable({
 
                   {/* Members */}
                   <td className="py-3.5 px-4 text-right font-mono tabular-nums font-bold text-text-primary text-xs whitespace-nowrap">
-                    {formatUsageNumber(r.membersCount)}
+                    {formatUsageNumber(r.membersCount, locale)}
                   </td>
 
                   {/* Storage */}

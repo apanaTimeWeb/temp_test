@@ -22,14 +22,17 @@ export async function fetchBillingOutstandingReports(
     ? `${SUPERADMIN_BILLING_REVENUE_REPORTS_API.list}?${query}`
     : SUPERADMIN_BILLING_REVENUE_REPORTS_API.list;
   const res = await apiFetch<unknown>(url, { method: 'GET' });
-  if (res && typeof res === 'object' && 'success' in res && res.success && res.data !== undefined && res.data !== null) {
-    const parsed = billingOutstandingProjectionResponseSchema.safeParse(res.data);
-    if (!parsed.success) {
-      throw new Error(`Invalid outstanding revenue report contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+  if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
+    if (res.success && res.data !== undefined && res.data !== null) {
+      const parsed = billingOutstandingProjectionResponseSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid outstanding revenue report contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
     }
-    return { ...res, data: parsed.data };
+    return res;
   }
-  return res;
+  throw new Error('Unexpected response envelope from outstanding revenue endpoint');
 }
 
 export async function applyBillingLateFee(
@@ -42,12 +45,15 @@ export async function applyBillingLateFee(
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
-  if (res && typeof res === 'object' && 'success' in res && res.success && res.data !== undefined && res.data !== null) {
-    const parsed = billingLateFeeResponseSchema.safeParse(res.data);
-    if (!parsed.success) {
-      throw new Error(`Invalid late fee response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+  if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
+    if (res.success && res.data !== undefined && res.data !== null) {
+      const parsed = billingLateFeeResponseSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid late fee response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
     }
-    return { ...res, data: parsed.data };
+    return res;
   }
-  return res;
+  throw new Error('Unexpected response envelope from late fee endpoint');
 }

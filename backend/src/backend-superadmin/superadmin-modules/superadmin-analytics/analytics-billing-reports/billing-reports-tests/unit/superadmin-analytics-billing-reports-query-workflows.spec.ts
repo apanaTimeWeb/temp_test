@@ -114,6 +114,9 @@ test('filter predicate escapes ILIKE wildcards, avoids deleted library coercion,
   });
   assert.equal(params[5], '%50\\%\\_off%');
   assert.ok(whereClause.includes("ESCAPE '\\'"));
+  assert.ok(whereClause.includes('COALESCE(i.issued_at, i.created_at) >= $2::timestamptz'));
+  assert.ok(whereClause.includes('COALESCE(i.issued_at, i.created_at) <= $3::timestamptz'));
+  assert.ok(whereClause.includes("COALESCE(pr.payment_method, 'INVOICE') ILIKE $6::text ESCAPE '\\'"));
   assert.ok(whereClause.includes('UPPER(l.status) = UPPER($8::text)'));
   assert.ok(!whereClause.includes("COALESCE(l.status, 'ACTIVE')"));
 

@@ -19,7 +19,7 @@ export type SuperadminSystemHealthOverviewErrorFallbackProps = { error: Error & 
 export default function SuperadminSystemHealthOverviewErrorFallback({ reset }: SuperadminSystemHealthOverviewErrorFallbackProps) {
   const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-danger-bg p-6 text-danger" role="alert" data-testid="superadmin_system_health_overview-system_health_overview-error-fallback">
+    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-danger-bg p-6 text-danger-text" role="alert" data-testid="superadmin_system_health_overview-system_health_overview-error-fallback">
       <h2 className="text-lg font-semibold">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
       <p className="mt-2 text-sm">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       <button type="button" className="sa-btn-primary mt-4 min-h-11 min-w-28" onClick={reset} data-testid="superadmin_system_health_overview-system_health_overview-error-retry">{t('COPY.RETRY_MODULE_ROUTE')}</button>

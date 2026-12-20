@@ -26,7 +26,7 @@ export function useSuperadminSecurityIsolationProbe() {
     queryFn: async (): Promise<SecurityIsolationLibraryOption[]> => {
       const res = await fetchSecurityIsolationLibraries();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load library tenants');
+        throw new Error('Failed to load library tenants');
       }
       const rawItems = extractSecurityOverviewArray(res) ?? [];
       return rawItems
@@ -46,7 +46,7 @@ export function useSuperadminSecurityIsolationProbe() {
     staleTime: 60 * 1000,
   });
 
-  const libraries = librariesQuery.data ?? [];
+  const libraries = useMemo(() => librariesQuery.data ?? [], [librariesQuery.data]);
 
   useEffect(() => {
     if (libraries.length > 0 && !sourceTenant) {
@@ -63,7 +63,7 @@ export function useSuperadminSecurityIsolationProbe() {
       }
       const res = await runSecurityIsolationProbe(params, idempotencyIntentRef.current.key);
       if (!res.success || !res.data) {
-        throw new Error(res.message || 'Failed to run tenant isolation probe');
+        throw new Error('Failed to run tenant isolation probe');
       }
       return res.data;
     },
@@ -84,14 +84,14 @@ export function useSuperadminSecurityIsolationProbe() {
   return {
     libraries,
     isLoadingLibraries: librariesQuery.isPending,
-    librariesError: librariesQuery.error instanceof Error ? librariesQuery.error.message : null,
+    librariesError: librariesQuery.error ? 'Failed to load library tenants' : null,
     sourceTenant,
     setSourceTenant,
     targetTenant,
     setTargetTenant,
     runProbe,
     isProbing: probeMutation.isPending,
-    probeError: probeMutation.error instanceof Error ? probeMutation.error.message : null,
+    probeError: probeMutation.error ? 'Failed to run tenant isolation probe' : null,
     probeResult: probeMutation.data ?? null,
   };
 }

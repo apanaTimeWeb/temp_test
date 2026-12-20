@@ -29,6 +29,18 @@ describe('libraries_overview audit regressions', () => {
   it('removes cross-imports and enforces z-30 modal stacking and session-scoped query keys', () => {
     expect(readMod('loading.tsx')).not.toContain('SuperadminLoader');
     expect(readMod('hooks/useSuperadminLibrariesOverview.ts')).not.toContain('extractSuperadminArray');
+    expect(readMod('hooks/useSuperadminLibrariesOverview.ts')).not.toContain('res.message');
+    expect(readMod('hooks/useSuperadminLibrariesOverview.ts')).not.toContain('error.message');
+    expect(readMod('components/SuperadminLibrariesOverviewPageClient.tsx')).not.toContain('err.message');
+    expect(readMod('components/SuperadminLibrariesOverviewPageClient.tsx')).not.toContain('adminErr.message');
+    expect(readMod('components/SuperadminLibrariesOverviewErrorFallback.tsx')).not.toContain('response?.data?.message');
+    expect((readMod('config/superadmin_libraries_overview.url_config.ts').match(/encodeURIComponent\(/g) ?? []).length).toBe(7);
+    expect(readMod('utils/SuperadminLibrariesOverviewExportUtils.ts')).toContain('^[=+\\-@\\t\\r]');
+    expect((readMod('utils/SuperadminLibrariesOverviewExcelUtils.ts').match(/<th scope="col"/g) ?? []).length).toBe(11);
+    expect((readMod('utils/SuperadminLibrariesOverviewPrintUtils.ts').match(/<th scope="col"/g) ?? []).length).toBe(9);
+    expect(readMod('utils/SuperadminLibrariesOverviewPrintUtils.ts')).toContain('&#39;');
+    expect(readMod('not-found.tsx')).toContain('min-h-11');
+    expect(readMod('not-found.tsx')).toContain('text-text-secondary');
     const modals = [
       'components/SuperadminLibrariesBranchManagerModal.tsx',
       'components/SuperadminLibrariesCreateAccountModal.tsx',

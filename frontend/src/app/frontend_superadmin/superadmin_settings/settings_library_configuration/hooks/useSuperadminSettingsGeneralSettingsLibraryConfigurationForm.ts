@@ -64,12 +64,12 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
       queryClient.setQueryData(scopedKey, savedRecord);
       reset(toLibraryConfigFormValues(savedRecord));
       setSaved(true);
-      setSaveNotice('Library configuration settings saved to database.');
+      setSaveNotice(tCopy('COPY.LIBCFG_SAVED_DB'));
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SYSTEM_SETTINGS_QUERY_KEYS.scopedAll(scope) });
-      toast.success('Library configuration saved.', { id: 'superadmin:settings_library_configuration:save-success' });
+      toast.success(tCopy('COPY.LIBCFG_SAVE_SUCCESS'), { id: 'superadmin:settings_library_configuration:save-success' });
     },
-    onError: (err) => {
-      toast.error('Operation failed', { id: 'superadmin:settings_library_configuration:save-error' });
+    onError: () => {
+      toast.error(tCopy('COPY.LIBCFG_SAVE_ERROR'), { id: 'superadmin:settings_library_configuration:save-error' });
     },
   });
 
@@ -82,16 +82,16 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
     onSuccess: (res) => {
       testKeyRef.current = null;
       setLastConnectionResult(res.status);
-      toast.success(res.message || 'Notification connection verified', { id: 'settings-test-connection' });
+      toast.success(tCopy('COPY.LIBCFG_CONNECTION_OK'), { id: 'settings-test-connection' });
     },
-    onError: (err) => {
-      toast.error('Connection check failed', { id: 'settings-test-connection' });
+    onError: () => {
+      toast.error(tCopy('COPY.LIBCFG_CONNECTION_ERROR'), { id: 'settings-test-connection' });
     },
   });
 
   const handleSave = handleSubmit((data) => { saveMutation.mutate(data); });
   const handleTestConnection = () => { if (!testConnectionMutation.isPending) testConnectionMutation.mutate(); };
-  const errorMessage = settingsQuery.isError ? (settingsQuery.error instanceof Error ? settingsQuery.error.message : 'Failed to load library configuration') : null;
+  const errorMessage = settingsQuery.isError ? 'LIBCFG_LOAD_ERROR' : null;
 
   return {
     form, errors, loading: settingsQuery.isPending, isRefreshing: settingsQuery.isFetching,

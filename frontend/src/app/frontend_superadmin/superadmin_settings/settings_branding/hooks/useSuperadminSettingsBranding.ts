@@ -62,8 +62,8 @@ export function useSuperadminSettingsBranding() {
       accentColor: normalizeHexColor(readBrandingCssToken('--branding-accent-default')) ?? BRANDING_FALLBACK_ACCENT_HEX,
       logoUrl: null, logoFileName: null,
     }, { keepDefaultValues: true });
-    setValidationMessage('Default branding values restored in editor. Click Save Branding to persist.');
-  }, [reset]);
+    setValidationMessage(tCopy('COPY.BRANDING_RESET_NOTICE'));
+  }, [reset, tCopy]);
 
   const applyPreset = useCallback((p: string, a: string) => {
     setValue('primaryColor', p, { shouldValidate: true, shouldDirty: true });
@@ -85,15 +85,15 @@ export function useSuperadminSettingsBranding() {
       saveKeyRef.current = null;
       queryClient.setQueryData(scopedKey, saved);
       reset({ ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS, ...saved, logoUrl: saved.logoUrl ?? null, logoFileName: saved.logoFileName ?? null });
-      setValidationMessage('Branding settings saved to database.');
+      setValidationMessage(tCopy('COPY.BRANDING_SAVED_DB'));
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.scopedAll(scope) });
-      toast.success('Branding settings saved.', { id: 'superadmin:settings_branding:save-success' });
+      toast.success(tCopy('COPY.BRANDING_SAVE_SUCCESS'), { id: 'superadmin:settings_branding:save-success' });
     },
-    onError: (err) => { toast.error('Operation failed', { id: 'superadmin:settings_branding:save-error' }); },
+    onError: () => { toast.error(tCopy('COPY.BRANDING_SAVE_ERROR'), { id: 'superadmin:settings_branding:save-error' }); },
   });
 
   const handleSave = handleSubmit((data) => { saveMutation.mutate(data); });
-  const errorMessage = brandingQuery.isError ? (brandingQuery.error instanceof Error ? brandingQuery.error.message : 'Failed to load branding settings') : null;
+  const errorMessage = brandingQuery.isError ? 'BRANDING_LOAD_ERROR' : null;
 
   return {
     tCopy, containerRef, loading: brandingQuery.isPending, isSaving: saveMutation.isPending,

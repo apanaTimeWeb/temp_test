@@ -74,6 +74,12 @@ describe('libraries_profile_configuration audit regressions', () => {
     expect(hookSrc).toContain('getCurrentUser');
     expect(hookSrc).toContain('saveIntentRef');
     expect(hookSrc).toContain('passwordIntentRef');
+    expect(hookSrc).not.toContain('res.message');
+    expect(hookSrc).not.toContain('error.message');
+    expect(hookSrc.split(/\r?\n/).length).toBeLessThanOrEqual(150);
+    expect(securitySrc).not.toContain('err.message');
+    expect(read('hooks/useSuperadminLibrariesProfileConfigurationConfirm.ts')).not.toMatch(/\btext-danger(?!-text)\b/);
+    expect(notFoundSrc).toContain('min-h-11');
     expect(pageSrc).toContain('SuperadminLibrariesProfileSectionBoundary');
     expect(heroSrc).toContain('motion-safe:animate-spin');
     expect(heroSrc).toContain("tCopy('COPY.PROFILE_HERO_SUBTITLE')");

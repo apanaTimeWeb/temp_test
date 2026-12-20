@@ -64,5 +64,19 @@ describe('security_mfa audit regressions', () => {
     expect(fallback).not.toMatch(/\btext-danger(?!-text)\b/);
     expect(confirmHook).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
     expect(confirmHook).not.toMatch(/\btext-danger(?!-text)\b/);
+
+    const api = readFileSync(resolve(ROOT, 'api/superadmin_security_mfa.api.ts'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityMfa.ts'), 'utf8');
+    const mutHook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityMfaMutations.ts'), 'utf8');
+    const routePage = readFileSync(resolve(ROOT, 'page.tsx'), 'utf8');
+
+    expect(api).not.toContain('message?: unknown');
+    expect(hook).not.toContain('rawError.message');
+    expect(mutHook).toContain('COPY.MFA_UPDATE_ERROR');
+    expect(mutHook).toContain('COPY.MFA_REGEN_ERROR');
+    expect(mutHook).toContain('COPY.MFA_TEST_AUTH_ERROR');
+    expect(pageClient).not.toContain('{errorMessage}');
+    expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
+    expect(notFound).toContain('min-h-11');
   });
 });

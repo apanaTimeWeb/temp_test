@@ -54,7 +54,7 @@ export function useSuperadminRolesPermissions(initialData?: UseRolesPermissionsI
       placeholderData: keepPreviousData,
       queryFn: async () => {
         const res = await fetchRolesAndPermissions(queryFilters);
-        if (!res.success) throw new Error(res.message || 'Failed to load roles and permissions');
+        if (!res.success) throw new Error('Failed to load roles and permissions');
         return extractRolesPage(res);
       },
     },
@@ -96,7 +96,7 @@ export function useSuperadminRolesPermissions(initialData?: UseRolesPermissionsI
     isLoading: isInitialSeeded ? false : rolesQuery.isLoading,
     isFetching: rolesQuery.isFetching,
     isError: isInitialSeeded ? false : rolesQuery.isError,
-    errorMessage: rolesQuery.error instanceof Error ? rolesQuery.error.message : null,
+    errorMessage: rolesQuery.error ? 'ROLES_PERMISSIONS_LOAD_ERROR' : null,
     refetch, roleCategoryFilter, setRoleCategoryFilter, searchQuery, setSearchQuery,
     ...roleMutations, ...security,
   };

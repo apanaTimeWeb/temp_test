@@ -25,10 +25,10 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES = {
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
   list: '/api/v1/superadmin/subscriptions/overview',
   summary: '/api/v1/superadmin/subscriptions/overview/summary',
-  detail: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
-  history: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}/history`,
+  detail: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}`,
+  history: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}/history`,
   create: '/api/v1/superadmin/subscriptions/overview',
-  update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
+  update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}`,
   actions: '/api/v1/superadmin/subscriptions/overview/actions',
   plansCatalog: '/api/v1/superadmin/subscriptions/overview/plans',
   validatePromotion: (code: string, amount?: number) => {

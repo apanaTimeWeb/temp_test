@@ -44,15 +44,15 @@ export default function SuperadminFeaturesOverviewMatrixTable({
         <table className="w-full min-w-[1050px] text-left text-xs">
           <thead className="bg-surface border-b border-border text-text-secondary font-bold uppercase tracking-wider whitespace-nowrap">
             <tr>
-              <th className="py-3.5 px-4">Library Module</th>
-              <th className="py-3.5 px-3 text-center">Category</th>
-              <th className="py-3.5 px-3 text-center">SuperAdmin Control</th>
-              <th className="py-3.5 px-3 text-center">L1: Platform Default</th>
-              <th className="py-3.5 px-3 text-center">Starter</th>
-              <th className="py-3.5 px-3 text-center">Pro</th>
-              <th className="py-3.5 px-3 text-center">Enterprise</th>
-              <th className="py-3.5 px-4 text-center">Effective Access</th>
-              <th className="py-3.5 px-4 text-right">Actions</th>
+              <th scope="col" className="py-3.5 px-4">Library Module</th>
+              <th scope="col" className="py-3.5 px-3 text-center">Category</th>
+              <th scope="col" className="py-3.5 px-3 text-center">SuperAdmin Control</th>
+              <th scope="col" className="py-3.5 px-3 text-center">L1: Platform Default</th>
+              <th scope="col" className="py-3.5 px-3 text-center">Starter</th>
+              <th scope="col" className="py-3.5 px-3 text-center">Pro</th>
+              <th scope="col" className="py-3.5 px-3 text-center">Enterprise</th>
+              <th scope="col" className="py-3.5 px-4 text-center">Effective Access</th>
+              <th scope="col" className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

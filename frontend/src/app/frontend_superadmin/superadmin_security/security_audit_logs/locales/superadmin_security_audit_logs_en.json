@@ -28,6 +28,12 @@
     "next": "Next",
     "route_error_title": "Audit Logs Error",
     "route_error_desc": "An unexpected error occurred while loading audit logs. Please retry.",
-    "route_error_retry": "Try Again"
+    "route_error_retry": "Try Again",
+    "export_empty": "No security audit logs available to export.",
+    "export_success": "Exported {count} security audit log(s).",
+    "export_error": "Failed to export security audit logs.",
+    "not_found_title": "Audit Log View Not Found",
+    "not_found_desc": "The requested audit log route could not be found. Return to Security Overview.",
+    "not_found_back": "Back to Security Overview"
   }
 }

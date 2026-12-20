@@ -1,6 +1,7 @@
 // hooks/useSuperadminDataBackupOperations.ts
 import { useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_DATA_BACKUP_OPERATIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/api/superadmin_data_backup_operations.query_keys';
@@ -27,6 +28,7 @@ function getOrCreateIntentKey(ref: React.MutableRefObject<IntentKey | null>, pay
 }
 
 export function useSuperadminDataBackupOperations() {
+  const t = useTranslations('SUPERADMIN_DATA_BACKUP_OPERATIONS_COPY');
   const queryClient = useQueryClient();
   const cacheScope = useMemo(() => readBackupOperationsCacheScope(), []);
   const createIntentRef = useRef<IntentKey | null>(null);
@@ -43,7 +45,7 @@ export function useSuperadminDataBackupOperations() {
     queryKey: schedulesKey,
     queryFn: async () => {
       const res = await fetchSuperadminBackupSchedules();
-      if (!res.success) throw new Error(res.message);
+      if (!res.success) throw new Error('LOAD_FAILED');
       return res.data;
     },
     staleTime: 30000,
@@ -52,31 +54,31 @@ export function useSuperadminDataBackupOperations() {
   const createScheduleMutation = useMutation({
     mutationFn: async (values: SuperadminBackupScheduleFormValues) => {
       const res = await createSuperadminBackupSchedule(values, getOrCreateIntentKey(createIntentRef, values));
-      if (!res.success) throw new Error(res.message);
+      if (!res.success) throw new Error('CREATE_FAILED');
       return res;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       createIntentRef.current = null;
       void queryClient.invalidateQueries({ queryKey: schedulesKey });
-      toast.success(data.message || 'Backup policy schedule created successfully!', { id: 'create-schedule-ok' });
+      toast.success(t('toast_create_ok'), { id: 'create-schedule-ok' });
       closeCreateScheduleModal();
     },
-    onError: () => toast.error('Failed to create backup policy schedule', { id: 'create-schedule-err' }),
+    onError: () => toast.error(t('toast_create_err'), { id: 'create-schedule-err' }),
   });
 
   const updateScheduleMutation = useMutation({
     mutationFn: async ({ id, values }: { id: string; values: SuperadminBackupScheduleFormValues }) => {
       const res = await updateSuperadminBackupSchedule(id, values, getOrCreateIntentKey(updateIntentRef, { id, values }));
-      if (!res.success) throw new Error(res.message);
+      if (!res.success) throw new Error('UPDATE_FAILED');
       return res;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       updateIntentRef.current = null;
       void queryClient.invalidateQueries({ queryKey: schedulesKey });
-      toast.success(data.message || 'Backup policy schedule updated successfully!', { id: 'update-schedule-ok' });
+      toast.success(t('toast_update_ok'), { id: 'update-schedule-ok' });
       closeCreateScheduleModal();
     },
-    onError: () => toast.error('Failed to update backup policy schedule', { id: 'update-schedule-err' }),
+    onError: () => toast.error(t('toast_update_err'), { id: 'update-schedule-err' }),
   });
 
   const toggleStatusMutation = useMutation({
@@ -85,30 +87,30 @@ export function useSuperadminDataBackupOperations() {
       let key = toggleKeysRef.current.get(mapKey);
       if (!key) { key = createIdempotencyKey(); toggleKeysRef.current.set(mapKey, key); }
       const res = await toggleSuperadminBackupScheduleStatus(id, isActive, key);
-      if (!res.success) throw new Error(res.message);
+      if (!res.success) throw new Error('TOGGLE_FAILED');
       toggleKeysRef.current.delete(mapKey);
       return res;
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: schedulesKey });
-      toast.success('Backup schedule status updated!', { id: 'toggle-status-ok' });
+      toast.success(t('toast_toggle_ok'), { id: 'toggle-status-ok' });
     },
-    onError: () => toast.error('Failed to update schedule status', { id: 'toggle-status-err' }),
+    onError: () => toast.error(t('toast_toggle_err'), { id: 'toggle-status-err' }),
   });
 
   const fullBackupMutation = useMutation({
     mutationFn: async (values: SuperadminFullPlatformBackupFormValues) => {
       const res = await triggerSuperadminFullPlatformBackup(values, getOrCreateIntentKey(fullBackupIntentRef, values));
-      if (!res.success) throw new Error(res.message);
+      if (!res.success) throw new Error('BACKUP_FAILED');
       return res;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       fullBackupIntentRef.current = null;
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_BACKUP_OPERATIONS_QUERY_KEYS.scopedAll(cacheScope) });
-      toast.success(data.message || 'Full Platform Backup snapshot initiated!', { id: 'full-backup-ok' });
+      toast.success(t('toast_backup_ok'), { id: 'full-backup-ok' });
       closeFullBackupModal();
     },
-    onError: () => toast.error('Failed to trigger full platform backup', { id: 'full-backup-err' }),
+    onError: () => toast.error(t('toast_backup_err'), { id: 'full-backup-err' }),
   });
 
   const filteredSchedules = (schedulesQuery.data || []).filter(
@@ -117,7 +119,7 @@ export function useSuperadminDataBackupOperations() {
 
   return {
     schedules: filteredSchedules, isLoading: schedulesQuery.isPending, isFetching: schedulesQuery.isFetching,
-    isError: schedulesQuery.isError, errorMessage: schedulesQuery.error?.message,
+    isError: schedulesQuery.isError, errorMessage: schedulesQuery.isError ? t('error_title') : undefined,
     refetch: () => { void schedulesQuery.refetch(); },
     searchFilter, setSearchFilter, isCreateScheduleModalOpen, isFullBackupModalOpen, selectedScheduleForEdit,
     openCreateScheduleModal, closeCreateScheduleModal, openFullBackupModal, closeFullBackupModal,

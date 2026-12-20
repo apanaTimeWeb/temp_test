@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import {
@@ -27,6 +28,7 @@ import { readIpFirewallCacheScope } from '@/app/frontend_superadmin/superadmin_s
 export type SuperadminSecurityIpRuleRow = SuperadminSecurityIpRule;
 
 export function useSuperadminSecurityIpFirewall() {
+  const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const queryClient = useQueryClient();
   const confirmAction = useSuperadminSecurityIpFirewallConfirm();
   const cacheScope = useMemo(() => readIpFirewallCacheScope(), []);
@@ -51,8 +53,7 @@ export function useSuperadminSecurityIpFirewall() {
   }, [searchInput]);
 
   const setActionFilter = useCallback((next: IpFirewallActionFilter) => { setActionFilterState(next); setPage(1); }, []);
-  const setSearchQuery = useCallback((value: string) => { setSearchInput(value); setPage(1); }, []);
-  const setPageSize = useCallback((nextSize: number) => { setPageSizeState(nextSize); setPage(1); }, []);
+  const setSearchQuery = useCallback((value: string) => { setSearchInput(value); setPage(1); }, []); const setPageSize = useCallback((nextSize: number) => { setPageSizeState(nextSize); setPage(1); }, []);
 
   const queryFilters = useMemo(
     () => ({ page, limit: pageSize, action: actionFilter, search: debouncedSearch || undefined }),
@@ -92,19 +93,19 @@ export function useSuperadminSecurityIpFirewall() {
       .then(() => {
         createIntentRef.current = null;
         setNewIp(''); setNewReason('');
-        toast.success(`IP rule "${cidr}" (${newAction}) saved.`, { id: 'superadmin:security_ip_firewall:create-success' });
+        toast.success(tCopy('COPY.IP_FIREWALL_SAVE_SUCCESS', { cidr, action: newAction }), { id: 'superadmin:security_ip_firewall:create-success' });
         setPage(1);
         return invalidateRules();
       })
-      .catch(() => toast.error('Failed to save IP firewall rule', { id: 'superadmin:security_ip_firewall:create-error' }))
+      .catch(() => toast.error(tCopy('COPY.IP_FIREWALL_SAVE_ERROR'), { id: 'superadmin:security_ip_firewall:create-error' }))
       .finally(() => setIsCreating(false));
-  }, [invalidateRules, newAction, newIp, newReason]);
+  }, [invalidateRules, newAction, newIp, newReason, tCopy]);
 
   const handleDeleteIp = useCallback(
     (id: string | number) => {
       const target = ipRules.find((r) => String(r.id) === String(id));
       const label = target ? `${target.ip} (${target.type})` : String(id);
-      void confirmAction(`Remove IP firewall rule ${label}?`, { confirmLabel: 'Remove Rule', destructive: true }).then((confirmed) => {
+      void confirmAction(tCopy('COPY.IP_FIREWALL_REMOVE_CONFIRM', { label }), { confirmLabel: tCopy('COPY.IP_FIREWALL_REMOVE_LABEL'), destructive: true }).then((confirmed) => {
         if (!confirmed) return;
         const keyId = String(id);
         const key = deleteKeysRef.current.get(keyId) ?? createIdempotencyKey();
@@ -113,31 +114,31 @@ export function useSuperadminSecurityIpFirewall() {
         void deleteIpFirewallRule(id, key)
           .then(() => {
             deleteKeysRef.current.delete(keyId);
-            toast.success('IP firewall rule removed.', { id: 'superadmin:security_ip_firewall:delete-success' });
+            toast.success(tCopy('COPY.IP_FIREWALL_REMOVE_SUCCESS'), { id: 'superadmin:security_ip_firewall:delete-success' });
             return invalidateRules();
           })
-          .catch(() => toast.error('Failed to remove IP rule', { id: 'superadmin:security_ip_firewall:delete-error' }))
+          .catch(() => toast.error(tCopy('COPY.IP_FIREWALL_REMOVE_ERROR'), { id: 'superadmin:security_ip_firewall:delete-error' }))
           .finally(() => setDeletingIpId(null));
       });
     },
-    [confirmAction, invalidateRules, ipRules],
+    [confirmAction, invalidateRules, ipRules, tCopy],
   );
 
   const handleExportLogs = useCallback(() => {
     if (totalItems === 0 && ipRules.length === 0) {
-      toast.info('No IP firewall rules available to export.', { id: 'superadmin:security_ip_firewall:export-empty' });
+      toast.info(tCopy('COPY.IP_FIREWALL_EXPORT_EMPTY'), { id: 'superadmin:security_ip_firewall:export-empty' });
       return;
     }
     setIsExporting(true);
     void (totalItems <= ipRules.length
       ? Promise.resolve(ipRules)
       : fetchIpFirewallRules({ page: 1, limit: 100, action: actionFilter, search: debouncedSearch || undefined }).then((p) => normalizeIpFirewallRules(p.items)))
-      .then((rows) => { exportIpFirewallRulesCsv(rows); toast.success(`Exported ${rows.length} IP firewall rule(s).`, { id: 'superadmin:security_ip_firewall:export-success' }); })
-      .catch(() => toast.error('Failed to export IP firewall rules', { id: 'superadmin:security_ip_firewall:export-error' }))
+      .then((rows) => { exportIpFirewallRulesCsv(rows); toast.success(tCopy('COPY.IP_FIREWALL_EXPORT_SUCCESS', { count: rows.length }), { id: 'superadmin:security_ip_firewall:export-success' }); })
+      .catch(() => toast.error(tCopy('COPY.IP_FIREWALL_EXPORT_ERROR'), { id: 'superadmin:security_ip_firewall:export-error' }))
       .finally(() => setIsExporting(false));
-  }, [actionFilter, debouncedSearch, ipRules, totalItems]);
+  }, [actionFilter, debouncedSearch, ipRules, tCopy, totalItems]);
 
-  const errorMessage = rulesQuery.error instanceof Error ? rulesQuery.error.message : rulesQuery.error ? 'Failed to load IP firewall rules' : null;
+  const errorMessage = rulesQuery.error ? 'IP_FIREWALL_LOAD_ERROR' : null;
 
   return {
     ipRules, loading: rulesQuery.isLoading, isRefreshing: rulesQuery.isFetching && !rulesQuery.isLoading,

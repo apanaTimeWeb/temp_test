@@ -36,8 +36,7 @@ export interface FetchActiveSubscribersQuery {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 

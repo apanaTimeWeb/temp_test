@@ -21,6 +21,13 @@ export const billingReportTableRecordSchema = z.object({
 });
 
 export const billingReportsOverviewSchema = z.object({
+  mrrInr: z.number().optional(),
+  arrInr: z.number().optional(),
+  paidMinor: z.string().optional(),
+  totalMinor: z.string().optional(),
+  currency: z.string().min(3).max(3).optional(),
+  collectionEfficiencyPercent: z.number().optional(),
+  generatedAt: z.string().optional(),
   kpis: z.object({
     totalRevenueMinor: z.number(),
     mrrMinor: z.number(),

@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import type { SuperadminAnalyticsSecurityReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
 import {
   SECURITY_REPORTS_DATE_RANGES,
+  SECURITY_SEVERITIES,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -40,7 +41,7 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
   const plans = filterOptions?.plans ?? [];
-  const statuses = filterOptions?.statuses ?? ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+  const statuses = filterOptions?.statuses ?? [...SECURITY_SEVERITIES];
   const paymentStatuses = filterOptions?.paymentStatuses ?? [];
   const admins = filterOptions?.admins ?? [];
 
@@ -58,6 +59,7 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('FILTER_SEARCH_PLACEHOLDER')}
+            aria-label={t('FILTER_SEARCH_ARIA')}
             data-testid="security-search-input"
             className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus motion-safe:transition-all"
           />
@@ -97,7 +99,7 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
             className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
           >
             {SECURITY_REPORTS_DATE_RANGES.map((d) => (
-              <option key={d.value} value={d.value} className="bg-popover text-text-primary">{d.label}</option>
+              <option key={d.value} value={d.value} className="bg-popover text-text-primary">{t(d.labelKey)}</option>
             ))}
           </select>
         </div>
@@ -115,7 +117,7 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
             placeholder={t('FILTER_ALL_LIBRARIES')}
             searchPlaceholder={t('FILTER_SEARCH_LIBRARY')}
             clearable={false}
-            countLabel="libraries"
+            countLabel={t('FILTER_COUNT_LIBRARIES')}
           />
         </div>
 
@@ -132,7 +134,7 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
             placeholder={t('FILTER_ALL_BRANCHES')}
             searchPlaceholder={t('FILTER_SEARCH_BRANCH')}
             clearable={false}
-            countLabel="branches"
+            countLabel={t('FILTER_COUNT_BRANCHES')}
           />
         </div>
 
@@ -179,7 +181,7 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
             placeholder={t('FILTER_ALL_ADMINS')}
             searchPlaceholder={t('FILTER_SEARCH_ADMIN')}
             clearable={false}
-            countLabel="admins"
+            countLabel={t('FILTER_COUNT_ADMINS')}
           />
         </div>
 

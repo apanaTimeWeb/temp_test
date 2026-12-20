@@ -95,7 +95,7 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
                 onLogoChange?.(null, null);
               }}
               aria-label="Remove uploaded logo"
-              className="text-xs font-semibold text-danger-text flex items-center gap-1 cursor-pointer px-2.5 py-1.5 rounded-xl bg-danger-bg border border-danger motion-safe:transition-all"
+              className="text-xs font-semibold text-danger-text flex items-center gap-1 cursor-pointer px-2.5 py-1.5 rounded-xl bg-danger-bg border border-danger-border motion-safe:transition-all"
             >
               <Trash2 size={12} />
               <span>Remove</span>

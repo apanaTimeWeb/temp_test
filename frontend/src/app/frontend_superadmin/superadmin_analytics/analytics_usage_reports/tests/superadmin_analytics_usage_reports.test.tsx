@@ -135,6 +135,8 @@ describe('SuperadminAnalyticsUsageReports Component Tests', () => {
       expect((screen.getByTestId('usage-export-pdf-btn') as HTMLButtonElement).disabled).toBe(true);
       expect((screen.getByTestId('usage-export-print-btn') as HTMLButtonElement).disabled).toBe(true);
       expect((screen.getByTestId('usage-export-download-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByRole('button', { name: 'Close export modal' }) as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByRole('button', { name: 'Cancel' }) as HTMLButtonElement).disabled).toBe(true);
     });
 
     await act(async () => {

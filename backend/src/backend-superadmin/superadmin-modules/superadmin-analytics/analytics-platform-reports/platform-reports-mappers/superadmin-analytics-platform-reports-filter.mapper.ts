@@ -70,6 +70,7 @@ export function buildPlatformLibraryFilterPredicate(filter: PlatformLibraryLifec
       $7::text IS NULL
       OR l.name ILIKE $7::text ESCAPE '\\'
       OR l.code ILIKE $7::text ESCAPE '\\'
+      OR COALESCE(l.owner_name, '') ILIKE $7::text ESCAPE '\\'
       OR COALESCE(l.city, '') ILIKE $7::text ESCAPE '\\'
       OR COALESCE(l.contact_email, '') ILIKE $7::text ESCAPE '\\'
     )

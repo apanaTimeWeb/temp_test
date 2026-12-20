@@ -4,6 +4,7 @@
 
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import type { ApiResponse } from '@/lib/api';
 import {
   fetchIntegrationGateways,
@@ -22,25 +23,27 @@ import {
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.query_keys';
 import { readIntegrationsScope } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewEnvelope';
 
-async function assertSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
+async function assertSuccess<T>(promise: Promise<ApiResponse<T>>, fallback: string): Promise<ApiResponse<T>> {
   const res = await promise;
   if (res && typeof res === 'object' && 'success' in res) {
-    if (!res.success) throw new Error(res.message || 'Failed to load integration data');
+    if (!res.success) throw new Error(fallback);
     return res;
   }
   return { success: true, message: '', data: res as unknown as T, requestId: '' };
 }
 
 export function useSuperadminIntegrationsQueries() {
+  const t = useTranslations('SUPERADMIN_INTEGRATIONS.COPY');
   const scope = useMemo(() => readIntegrationsScope(), []);
-  const summaryQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedSummary(scope), queryFn: () => assertSuccess(fetchIntegrationSummary()), staleTime: 60000 });
-  const gatewaysQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedGateways(scope), queryFn: () => assertSuccess(fetchIntegrationGateways()), staleTime: 60000 });
-  const webhooksQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedWebhooks(scope), queryFn: () => assertSuccess(fetchWebhookEndpoints()), staleTime: 60000 });
-  const webhookRetriesQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedWebhookRetries(scope), queryFn: () => assertSuccess(fetchWebhookRetries()), staleTime: 30000 });
-  const apiKeysQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedApiKeys(scope), queryFn: () => assertSuccess(fetchApiKeys()), staleTime: 60000 });
-  const rateLimitsQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedRateLimits(scope), queryFn: () => assertSuccess(fetchRateLimits()), staleTime: 60000 });
-  const logsQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedLogs(scope), queryFn: () => assertSuccess(fetchIntegrationLogs()), staleTime: 30000 });
-  const entitlementsQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedEntitlements(scope), queryFn: () => assertSuccess(fetchPlanEntitlements()), staleTime: 60000 });
+  const errMsg = t('LOAD_ERROR');
+  const summaryQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedSummary(scope), queryFn: () => assertSuccess(fetchIntegrationSummary(), errMsg), staleTime: 60000 });
+  const gatewaysQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedGateways(scope), queryFn: () => assertSuccess(fetchIntegrationGateways(), errMsg), staleTime: 60000 });
+  const webhooksQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedWebhooks(scope), queryFn: () => assertSuccess(fetchWebhookEndpoints(), errMsg), staleTime: 60000 });
+  const webhookRetriesQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedWebhookRetries(scope), queryFn: () => assertSuccess(fetchWebhookRetries(), errMsg), staleTime: 30000 });
+  const apiKeysQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedApiKeys(scope), queryFn: () => assertSuccess(fetchApiKeys(), errMsg), staleTime: 60000 });
+  const rateLimitsQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedRateLimits(scope), queryFn: () => assertSuccess(fetchRateLimits(), errMsg), staleTime: 60000 });
+  const logsQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedLogs(scope), queryFn: () => assertSuccess(fetchIntegrationLogs(), errMsg), staleTime: 30000 });
+  const entitlementsQuery = useQuery({ queryKey: SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.scopedEntitlements(scope), queryFn: () => assertSuccess(fetchPlanEntitlements(), errMsg), staleTime: 60000 });
 
   return {
     summary: summaryQuery.data?.data,

@@ -5,7 +5,11 @@ import React from 'react';
 import { Search, X, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { SuperadminAnalyticsPlatformReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
-import { PLATFORM_REPORTS_DATE_RANGES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
+import {
+  PLATFORM_ACCOUNT_STATUSES,
+  PLATFORM_PAYMENT_STATUSES,
+  PLATFORM_REPORTS_DATE_RANGES,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface Props {
@@ -37,8 +41,8 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
   const plans = filterOptions?.plans ?? [];
-  const statuses = filterOptions?.statuses ?? ['ACTIVE', 'SUSPENDED', 'INACTIVE', 'CHURNED'];
-  const paymentStatuses = filterOptions?.paymentStatuses ?? ['PAID', 'PENDING', 'FAILED', 'OVERDUE'];
+  const statuses = filterOptions?.statuses ?? [...PLATFORM_ACCOUNT_STATUSES];
+  const paymentStatuses = filterOptions?.paymentStatuses ?? [...PLATFORM_PAYMENT_STATUSES];
   const admins = filterOptions?.admins ?? [];
 
   return (
@@ -93,7 +97,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
           >
             {PLATFORM_REPORTS_DATE_RANGES.map((d) => (
               <option key={d.value} value={d.value} className="bg-popover text-text-primary">
-                {d.value.replace(/_/g, ' ').toUpperCase()}
+                {t(d.labelKey)}
               </option>
             ))}
           </select>
@@ -112,7 +116,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
             placeholder={t('FILTER_ALL_LIBRARIES')}
             searchPlaceholder={t('FILTER_SEARCH_LIBRARY')}
             clearable={false}
-            countLabel="libraries"
+            countLabel={t('FILTER_COUNT_LIBRARIES')}
           />
         </div>
 
@@ -129,7 +133,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
             placeholder={t('FILTER_ALL_BRANCHES')}
             searchPlaceholder={t('FILTER_SEARCH_BRANCH')}
             clearable={false}
-            countLabel="branches"
+            countLabel={t('FILTER_COUNT_BRANCHES')}
           />
         </div>
 
@@ -180,7 +184,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
             placeholder={t('FILTER_ALL_ADMINS')}
             searchPlaceholder={t('FILTER_SEARCH_ADMIN')}
             clearable={false}
-            countLabel="admins"
+            countLabel={t('FILTER_COUNT_ADMINS')}
           />
         </div>
 

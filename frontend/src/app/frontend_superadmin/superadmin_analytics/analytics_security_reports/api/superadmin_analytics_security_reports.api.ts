@@ -39,19 +39,7 @@ export async function fetchSecurityReportsOverview(
     }
     return res;
   }
-  if (res && typeof res === 'object') {
-    const parsed = securityReportsOverviewSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid security reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return {
-      success: true,
-      message: 'OK',
-      data: parsed.data,
-      requestId: 'req-security-reports',
-    };
-  }
-  throw new Error('Unexpected response from analytics endpoint');
+  throw new Error('Unexpected response envelope from analytics endpoint');
 }
 
 export async function requestSecurityReportExport(params: {
@@ -83,17 +71,5 @@ export async function requestSecurityReportExport(params: {
     }
     return res;
   }
-  if (res && typeof res === 'object') {
-    const parsed = securityReportExportResponseSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid security report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return {
-      success: true,
-      message: 'OK',
-      data: parsed.data,
-      requestId: 'req-sec-exp-001',
-    };
-  }
-  throw new Error('Unexpected response from export endpoint');
+  throw new Error('Unexpected response envelope from export endpoint');
 }

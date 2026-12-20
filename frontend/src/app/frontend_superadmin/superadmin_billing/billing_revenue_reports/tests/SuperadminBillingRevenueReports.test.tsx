@@ -72,7 +72,8 @@ describe('SuperadminBillingOutstandingRevenueReports', () => {
       .mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'req-test-2', data: { items: mockItems } });
 
     renderReports();
-    expect(await screen.findByText(/Database connection lost/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Failed to load outstanding revenue report\. Please retry or check your connection\./i)).toBeInTheDocument();
+    expect(screen.queryByText(/Database connection lost/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Retry Query/i }));
     expect(await screen.findByText('Pinnacle Study Spaces')).toBeInTheDocument();
   });

@@ -5,7 +5,7 @@ import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/s
 /**
  * Opens a print dialog for invoice roster.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function printSuperadminInvoicesRoster(
   invoices: SuperadminBillingInvoiceSample[],

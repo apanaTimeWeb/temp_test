@@ -80,7 +80,12 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "GENERAL_LOAD_ERROR": "सहेजी गई प्लेटफ़ॉर्म सेटिंग्स लोड नहीं की जा सकीं। कृपया पुनः प्रयास करें।",
+      "GENERAL_SAVE_SUCCESS": "वैश्विक सेटिंग्स सफलतापूर्वक सहेजी गईं।",
+      "GENERAL_SAVE_ERROR": "वैश्विक सेटिंग्स सहेजी नहीं जा सकीं। कृपया पुनः प्रयास करें।",
+      "GENERAL_RESET_SUCCESS": "सेटिंग्स सिस्टम डिफ़ॉल्ट पर पुनर्स्थापित की गईं।",
+      "GENERAL_RESET_ERROR": "सेटिंग्स रीसेट नहीं की जा सकीं। कृपया पुनः प्रयास करें।"
     }
   },
   "SUPERADMIN_PROFILE": {

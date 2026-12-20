@@ -43,7 +43,7 @@ export function useSuperadminPlansPromotions() {
     queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.scopedList(scope, urlState.queryFilters),
     queryFn: async () => {
       const res = await fetchPromotions(urlState.queryFilters);
-      if (!res.success) throw new Error(res.message || tCopy('COPY.PROMO_LOAD_ERROR'));
+      if (!res.success) throw new Error('PROMO_LOAD_ERROR');
       return res;
     },
     placeholderData: keepPreviousData,
@@ -68,7 +68,7 @@ export function useSuperadminPlansPromotions() {
   const createPromoMutation = useMutation({
     mutationFn: async ({ payload, key }: { payload: SuperadminPlansPromotionsCreatePayload; key: string }) => {
       const res = await createPromotion(payload, key);
-      if (!res.success) throw new Error(res.message || tCopy('COPY.PROMO_TOAST_SAVE_ERROR'));
+      if (!res.success) throw new Error('PROMO_SAVE_ERROR');
       return res;
     },
     onSuccess: invalidateScope,
@@ -76,7 +76,7 @@ export function useSuperadminPlansPromotions() {
   const updatePromoMutation = useMutation({
     mutationFn: async ({ id, payload, key, ifMatchRevision }: { id: string; payload: SuperadminPlansPromotionsCreatePayload; key: string; ifMatchRevision: number }) => {
       const res = await updatePromotion(id, payload, key, ifMatchRevision);
-      if (!res.success) throw new Error(res.message || tCopy('COPY.PROMO_TOAST_TOGGLE_ERROR'));
+      if (!res.success) throw new Error('PROMO_TOGGLE_ERROR');
       return res;
     },
     onSuccess: invalidateScope,
@@ -120,7 +120,7 @@ export function useSuperadminPlansPromotions() {
     statusFilter: urlState.statusFilter, setStatusFilter: urlState.setStatusFilter,
     hasActiveFilters: urlState.hasActiveFilters, resetFilters: urlState.resetFilters,
     isLoading: isPending, isRefreshing: isFetching && !isPending,
-    refetchPromos: refetch, errorMessage: error instanceof Error ? error.message : null,
+    refetchPromos: refetch, errorMessage: error ? 'PROMO_LOAD_ERROR' : null,
     createPromoMutation, updatePromoMutation, handleTogglePromoActive,
     activeCount, totalUses, totalMaxUses, expiredCount,
     ...formState,

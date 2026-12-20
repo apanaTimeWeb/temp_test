@@ -7,7 +7,7 @@ import { SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_ROUTES } from '@/app/frontend
 export default function ModuleNotFound() {
   const t = useTranslations('SUPERADMIN_SYSTEM');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card p-6 text-primary" role="status">
+    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card p-6 text-text-primary" role="status">
       <h1 className="text-xl font-semibold">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
       <p className="mt-2 text-sm text-text-secondary">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       <Link className="sa-btn-primary mt-4 inline-flex min-h-11 min-w-28 items-center justify-center" href={SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_ROUTES.SUPERADMIN_LIBRARIES_SETTINGS_LIBRARY_CONFIGURATION_URLS.DASHBOARD_OVERVIEW} data-testid="superadmin_settings-settings_library_configuration-not-found-dashboard-link">

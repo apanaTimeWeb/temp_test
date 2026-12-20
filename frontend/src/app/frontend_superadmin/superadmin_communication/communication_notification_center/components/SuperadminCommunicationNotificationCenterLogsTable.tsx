@@ -5,6 +5,7 @@ import { SuperadminCommunicationNotificationCenterPagination } from '@/app/front
 // FLOW: SuperadminCommunicationNotificationCenterMain -> LogsTable -> Detail drawer / Retry mutation.
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   AlertTriangle,
   CheckCheck,
@@ -30,6 +31,7 @@ import type { NotificationRecord } from '@/app/frontend_superadmin/superadmin_co
 import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationNotificationCenterLogsTable() {
+  const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
   const { data: notifications, isLoading, isError, refetch } = useSuperadminNotificationsQuery();
   const { setSelectedNotification } = useSuperadminCommunicationNotificationCenterStore();
   const retryMutation = useRetryNotificationMutation();
@@ -76,8 +78,8 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
   if (isLoading) {
     return (
       <div className="p-8 rounded-2xl bg-card border border-border flex items-center justify-center text-text-secondary text-sm shadow-card">
-        <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" />
-        <span>Loading delivery audit logs…</span>
+        <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" aria-hidden="true" />
+        <span>{t('LOGS_LOADING')}</span>
       </div>
     );
   }
@@ -85,13 +87,13 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
   if (isError) {
     return (
       <div className="p-6 rounded-2xl bg-danger-bg border border-border text-center space-y-3" role="alert">
-        <p className="text-sm font-semibold text-danger-text">Failed to load delivery audit logs</p>
+        <p className="text-sm font-semibold text-danger-text">{t('LOGS_LOAD_ERROR')}</p>
         <button
           type="button"
           onClick={() => refetch()}
           className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
-          Retry Fetch
+          {t('LOGS_RETRY_FETCH')}
         </button>
       </div>
     );
@@ -147,13 +149,13 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
         <table className="w-full text-left text-xs sm:text-sm">
           <thead className="border-b border-border bg-surface text-xs uppercase tracking-wider text-text-secondary whitespace-nowrap">
             <tr>
-              <th className="px-4 py-3.5 font-bold">Recipient & Target</th>
-              <th className="px-4 py-3.5 font-bold">Category</th>
-              <th className="px-4 py-3.5 font-bold">Channels</th>
-              <th className="px-4 py-3.5 font-bold">Delivery Status</th>
-              <th className="px-4 py-3.5 font-bold">Diagnostics & Failure Reason</th>
-              <th className="px-4 py-3.5 font-bold">Timestamp</th>
-              <th className="px-4 py-3.5 text-right font-bold">Actions</th>
+              <th scope="col" className="px-4 py-3.5 font-bold">{t('LOGS_COL_RECIPIENT')}</th>
+              <th scope="col" className="px-4 py-3.5 font-bold">{t('LOGS_COL_CATEGORY')}</th>
+              <th scope="col" className="px-4 py-3.5 font-bold">{t('LOGS_COL_CHANNELS')}</th>
+              <th scope="col" className="px-4 py-3.5 font-bold">{t('LOGS_COL_STATUS')}</th>
+              <th scope="col" className="px-4 py-3.5 font-bold">{t('LOGS_COL_DIAGNOSTICS')}</th>
+              <th scope="col" className="px-4 py-3.5 font-bold">{t('LOGS_COL_TIMESTAMP')}</th>
+              <th scope="col" className="px-4 py-3.5 text-right font-bold">{t('LOGS_COL_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

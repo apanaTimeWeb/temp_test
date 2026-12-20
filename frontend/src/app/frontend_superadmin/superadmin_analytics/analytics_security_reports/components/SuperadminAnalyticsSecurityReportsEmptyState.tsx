@@ -2,10 +2,14 @@
 // RESPONSIBILITY: Display placeholder when security audit logs or events have 0 matches.
 
 import React from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export function SuperadminAnalyticsSecurityReportsEmptyState() {
+interface Props {
+  onReset?: () => void;
+}
+
+export function SuperadminAnalyticsSecurityReportsEmptyState({ onReset }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_SECURITY_REPORTS');
   return (
     <div
@@ -19,6 +23,16 @@ export function SuperadminAnalyticsSecurityReportsEmptyState() {
       <p className="text-xs text-text-secondary max-w-sm mx-auto">
         {t('EMPTY_BODY')}
       </p>
+      {onReset && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          <span>{t('EMPTY_RESET')}</span>
+        </button>
+      )}
     </div>
   );
 }

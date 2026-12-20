@@ -36,6 +36,13 @@
     "branch_count_label": "शाखाएं",
     "branch_inventory_count": "शाखा इन्वेंट्री संख्या:",
     "branch_isolation_note": "सीमित शाखा-स्तरीय आइसोलेशन फ़िल्टर लागू।",
-    "branch_export_btn": "शाखा डेटा निर्यात करें"
+    "branch_export_btn": "शाखा डेटा निर्यात करें",
+    "not_found_title": "निर्यात पैकेज या जॉब नहीं मिला",
+    "not_found_desc": "अनुरोधित निर्यात संग्रह समाप्त हो गया है (7-दिन TTL) या मौजूद नहीं है।",
+    "not_found_back": "निर्यात केंद्र पर वापस जाएं",
+    "toast_export_queued": "निर्यात जॉब {exportNumber} सफलतापूर्वक कतार में जोड़ा गया",
+    "toast_export_err": "निर्यात जॉब ट्रिगर करने में विफल",
+    "toast_cancel_ok": "निर्यात जॉब रद्द किया गया",
+    "toast_cancel_err": "निर्यात जॉब रद्द करने में विफल"
   }
 }

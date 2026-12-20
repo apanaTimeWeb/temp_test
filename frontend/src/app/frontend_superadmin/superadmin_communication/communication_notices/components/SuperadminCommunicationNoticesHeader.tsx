@@ -37,16 +37,16 @@ export function SuperadminCommunicationNoticesHeader({
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-info-bg border border-border text-info-text text-xs font-semibold mb-3 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-info motion-safe:animate-pulse" />
             <Radio className="w-3.5 h-3.5" />
-            <span>Broadcast Network Active</span>
+            <span>{tCopy('COPY.NOTICES_BADGE_ACTIVE')}</span>
           </div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-text-primary flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-info-bg border border-border text-info-text">
-              <Bell className="w-6 h-6" />
+              <Bell className="w-6 h-6" aria-hidden="true" />
             </div>
-            <span>Notices</span>
+            <span>{tCopy('COPY.NOTICES')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1 max-w-2xl leading-relaxed">
-            Publish and govern multi-tenant announcements, scheduled system maintenance, and operational alerts.
+            {tCopy('COPY.NOTICES_SUBTITLE')}
           </p>
         </div>
 
@@ -57,42 +57,42 @@ export function SuperadminCommunicationNoticesHeader({
               type="button"
               onClick={onRefresh}
               disabled={isFetching}
-              aria-label="Refresh notices"
+              aria-label={tCopy('COPY.NOTICES_REFRESH_ARIA')}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95 disabled:opacity-50"
-              title="Refresh notices"
+              title={tCopy('COPY.NOTICES_REFRESH_ARIA')}
             >
-              <RefreshCw className={`w-4 h-4 text-primary-text ${isFetching ? 'motion-safe:animate-spin' : ''}`} />
-              <span>{isFetching ? 'Refreshing…' : 'Refresh'}</span>
+              <RefreshCw className={`w-4 h-4 text-primary-text ${isFetching ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
+              <span>{isFetching ? tCopy('COPY.NOTICES_REFRESHING') : tCopy('COPY.NOTICES_REFRESH')}</span>
             </button>
           )}
           <button
             type="button"
             onClick={onExportCsv}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
-            title="Export notices to CSV"
+            title={tCopy('COPY.NOTICES_EXPORT_CSV_TITLE')}
           >
-            <Download className="w-4 h-4 text-info-text" />
-            <span>CSV</span>
+            <Download className="w-4 h-4 text-info-text" aria-hidden="true" />
+            <span>{tCopy('COPY.NOTICES_EXPORT_CSV')}</span>
           </button>
           {onExportExcel && (
             <button
               type="button"
               onClick={onExportExcel}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
-              title="Export notices to Excel"
+              title={tCopy('COPY.NOTICES_EXPORT_EXCEL_TITLE')}
             >
-              <FileSpreadsheet className="w-4 h-4 text-success-text" />
-              <span>Excel</span>
+              <FileSpreadsheet className="w-4 h-4 text-success-text" aria-hidden="true" />
+              <span>{tCopy('COPY.NOTICES_EXPORT_EXCEL')}</span>
             </button>
           )}
           <button
             type="button"
             onClick={onPrint ?? (() => window.print())}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-secondary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
-            title="Print notices roster"
+            title={tCopy('COPY.NOTICES_PRINT_TITLE')}
           >
-            <Printer className="w-4 h-4 text-text-secondary" />
-            <span>Print</span>
+            <Printer className="w-4 h-4 text-text-secondary" aria-hidden="true" />
+            <span>{tCopy('COPY.NOTICES_PRINT')}</span>
           </button>
           <button
             type="button"
@@ -112,17 +112,17 @@ export function SuperadminCommunicationNoticesHeader({
         <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
           <div className="relative flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-              Total Notices
+              {tCopy('COPY.NOTICES_KPI_TOTAL')}
             </span>
             <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 bg-primary-subtle border-border text-primary-text">
-              <Bell size={18} strokeWidth={2.3} />
+              <Bell size={18} strokeWidth={2.3} aria-hidden="true" />
             </div>
           </div>
           <p className="mt-3 text-3xl font-black tracking-tight text-primary-text">{stats.total}</p>
           <div className="mt-2.5 flex items-center gap-1.5 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-primary-text bg-primary-subtle border-border">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-              {matchedCount} matching filters
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+              {tCopy('COPY.NOTICES_KPI_MATCHING', { count: matchedCount })}
             </span>
           </div>
         </div>
@@ -131,17 +131,17 @@ export function SuperadminCommunicationNoticesHeader({
         <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
           <div className="relative flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-success-text">
-              Active Broadcasts
+              {tCopy('COPY.NOTICES_KPI_ACTIVE')}
             </span>
             <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 bg-success-bg border-border text-success-text">
-              <CheckCircle2 size={18} strokeWidth={2.3} />
+              <CheckCircle2 size={18} strokeWidth={2.3} aria-hidden="true" />
             </div>
           </div>
           <p className="mt-3 text-3xl font-black tracking-tight text-success-text">{stats.active}</p>
           <div className="mt-2.5 flex items-center gap-1.5 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-success-text bg-success-bg border-border">
-              <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-              Currently Live to Libraries
+              <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
+              {tCopy('COPY.NOTICES_KPI_ACTIVE_SUB')}
             </span>
           </div>
         </div>
@@ -150,17 +150,17 @@ export function SuperadminCommunicationNoticesHeader({
         <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
           <div className="relative flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-warning-text">
-              Expired Notices
+              {tCopy('COPY.NOTICES_KPI_EXPIRED')}
             </span>
             <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 bg-warning-bg border-border text-warning-text">
-              <Clock size={18} strokeWidth={2.3} />
+              <Clock size={18} strokeWidth={2.3} aria-hidden="true" />
             </div>
           </div>
           <p className="mt-3 text-3xl font-black tracking-tight text-warning-text">{stats.expired}</p>
           <div className="mt-2.5 flex items-center gap-1.5 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-warning-text bg-warning-bg border-border">
-              <span className="w-1.5 h-1.5 rounded-full bg-warning" />
-              Archived from Board
+              <span className="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true" />
+              {tCopy('COPY.NOTICES_KPI_EXPIRED_SUB')}
             </span>
           </div>
         </div>

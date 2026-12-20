@@ -4,7 +4,7 @@
 // FLOW: page.tsx -> SuperadminBillingInvoicesPageClient -> useSuperadminBillingInvoices -> modals/table/exports
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   Plus, ShieldAlert, Receipt, RefreshCw,
@@ -31,12 +31,12 @@ import { useSuperadminBillingInvoicesColumns } from '@/app/frontend_superadmin/s
 
 export default function SuperadminBillingInvoicesPageClient({ initialFilter }: { initialFilter?: string } = {}) {
   const tCopy = useTranslations('SUPERADMIN_BILLING');
+  const locale = useLocale();
   const {
     invoices,
     isLoading,
     isFetching,
     isError,
-    error,
     refetch,
     handleCreateInvoice,
     handleIssueCreditNote,
@@ -81,7 +81,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   }, [resetCreditNoteIntent]);
 
   const handleRunAutoInvoice = () => {
-    toast.info('Select a tenant and plan to generate a recurring billing invoice.', {
+    toast.info(tCopy('INVOICES.TOAST_AUTO_INVOICE'), {
       id: 'superadmin:billing_invoices:auto-invoice-prompt',
     });
     handleOpenCreate();
@@ -101,6 +101,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
     showToast,
     setCreditNoteInvoice: handleOpenCreditNote,
     tCopy,
+    locale,
   });
 
   const nextInvoiceSequence = useMemo(
@@ -141,7 +142,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
               onClick={() => void refetch()}
               disabled={isLoading || isFetching}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all"
-              title="Refresh billing invoices"
+              title={tCopy('INVOICES.REFRESH_TITLE')}
             >
               <RefreshCw size={13} className={isLoading || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} aria-hidden="true" />
               <span>{tCopy('INVOICES.BTN_REFRESH')}</span>
@@ -190,7 +191,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
       {/* Error Banner */}
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{tCopy('INVOICES.LOAD_ERROR_PREFIX', { message: error instanceof Error ? error.message : 'Server error' })}</span>
+          <span>{tCopy('INVOICES.LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => void refetch()}
@@ -233,11 +234,11 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
             }}
             onExportCsv={() => {
               downloadSuperadminInvoicesCsv(filteredInvoices);
-              showToast('Invoices statement exported as CSV');
+              showToast(tCopy('INVOICES.TOAST_EXPORT_CSV'));
             }}
             onExportExcel={() => {
               downloadSuperadminInvoicesExcel(filteredInvoices);
-              showToast('Invoices statement exported as Excel (.xls)');
+              showToast(tCopy('INVOICES.TOAST_EXPORT_EXCEL'));
             }}
             onPrint={() => printSuperadminInvoicesRoster(filteredInvoices)}
             filteredCount={filteredInvoices.length}

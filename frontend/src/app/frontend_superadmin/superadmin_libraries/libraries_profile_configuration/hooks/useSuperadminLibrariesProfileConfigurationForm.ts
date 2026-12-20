@@ -46,7 +46,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     queryKey: profileKey,
     queryFn: async () => {
       const res = await fetchLibraryProfile();
-      if (!res.success || !res.data) throw new Error(res.message || tCopy('COPY.PROFILE_LOAD_FAILED'));
+      if (!res.success || !res.data) throw new Error(tCopy('COPY.PROFILE_LOAD_FAILED'));
       return res.data;
     },
   });
@@ -56,8 +56,8 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
   }, [profileQuery.data, isDirty, reset]);
 
   useEffect(() => {
-    if (profileQuery.error instanceof Error) setProfileErrorMessage(profileQuery.error.message);
-  }, [profileQuery.error]);
+    if (profileQuery.isError) setProfileErrorMessage(tCopy('COPY.PROFILE_LOAD_FAILED'));
+  }, [profileQuery.isError, tCopy]);
 
   const profileTelemetry = profileQuery.data ?? null;
   const watchedFullName = watch('fullName');
@@ -72,8 +72,8 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     if (result.data) {
       reset(toProfileFormValues(result.data));
       setProfilePreviewMessage(tCopy('COPY.PROFILE_SYNCED'));
-    } else if (result.error instanceof Error) {
-      setProfileErrorMessage(result.error.message);
+    } else if (result.isError) {
+      setProfileErrorMessage(tCopy('COPY.PROFILE_LOAD_FAILED'));
     }
   }, [profileQuery, reset, tCopy]);
 
@@ -83,7 +83,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
       const sig = JSON.stringify(payload);
       if (!saveIntentRef.current || saveIntentRef.current.sig !== sig) saveIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await updateLibraryProfile(payload, saveIntentRef.current.key);
-      if (!res.success) throw new Error(res.message || tCopy('COPY.PROFILE_UPDATE_FAILED'));
+      if (!res.success) throw new Error(tCopy('COPY.PROFILE_UPDATE_FAILED'));
       saveIntentRef.current = null;
       return { res, payload };
     },
@@ -95,10 +95,10 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
         reset(payload);
         void queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });
       }
-      setProfilePreviewMessage(res.message && res.message !== 'OK' ? res.message : tCopy('COPY.PROFILE_UPDATED_SUCCESS', { name: payload.fullName }));
+      setProfilePreviewMessage(tCopy('COPY.PROFILE_UPDATED_SUCCESS', { name: payload.fullName }));
     },
-    onError: (error) => {
-      setProfileErrorMessage(error instanceof Error ? error.message : tCopy('COPY.PROFILE_UPDATE_FAILED'));
+    onError: () => {
+      setProfileErrorMessage(tCopy('COPY.PROFILE_UPDATE_FAILED'));
     },
   });
 
@@ -107,10 +107,10 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
       const sig = JSON.stringify([currentPassword, newPassword]);
       if (!passwordIntentRef.current || passwordIntentRef.current.sig !== sig) passwordIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await changeLibraryProfilePassword({ currentPassword, newPassword }, passwordIntentRef.current.key);
-      if (!res.success) throw new Error(res.message || tCopy('COPY.PROFILE_PWD_ERR_FAILED'));
+      if (!res.success) throw new Error(tCopy('COPY.PROFILE_PWD_ERR_FAILED'));
       passwordIntentRef.current = null;
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });
-      return res.message || tCopy('COPY.PROFILE_PWD_SUCCESS');
+      return tCopy('COPY.PROFILE_PWD_SUCCESS');
     },
   });
 

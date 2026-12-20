@@ -4,6 +4,7 @@
 
 import { useCallback, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
@@ -35,6 +36,8 @@ function readSessionScope(): BillingInvoicesQueryScope {
 
 export function useSuperadminBillingInvoices() {
   const queryClient = useQueryClient();
+  const tCopy = useTranslations('SUPERADMIN_BILLING');
+  const locale = useLocale();
   const scope = useMemo(() => readSessionScope(), []);
   const createKeyRef = useRef<string | null>(null);
   const creditNoteKeyRef = useRef<string | null>(null);
@@ -64,10 +67,10 @@ export function useSuperadminBillingInvoices() {
     onSuccess: ({ inv }) => {
       createKeyRef.current = null;
       invalidateScope();
-      toast.success(`Created Platform Tax Invoice ${inv.id} for ${inv.tenant}`, { id: 'superadmin:billing_invoices:create-success' });
+      toast.success(tCopy('INVOICES.TOAST_CREATE_OK', { id: inv.id, tenant: inv.tenant }), { id: 'superadmin:billing_invoices:create-success' });
     },
-    onError: (err) => {
-      toast.error('Failed to create billing invoice', { id: 'superadmin:billing_invoices:create-error' });
+    onError: () => {
+      toast.error(tCopy('INVOICES.TOAST_CREATE_ERR'), { id: 'superadmin:billing_invoices:create-error' });
     },
   });
 
@@ -90,11 +93,11 @@ export function useSuperadminBillingInvoices() {
     onSuccess: ({ cnId, amount, reason }) => {
       creditNoteKeyRef.current = null;
       invalidateScope();
-      const formatted = FormatCurrency(Math.round(amount * 100), 'INR', 'en-IN');
-      toast.success(`Issued Credit Note ${cnId} for ${formatted} (${reason})`, { id: 'superadmin:billing_invoices:credit-note-success' });
+      const formatted = FormatCurrency(Math.round(amount * 100), 'INR', locale);
+      toast.success(tCopy('INVOICES.TOAST_CREDIT_NOTE_OK', { id: cnId, amount: formatted, reason }), { id: 'superadmin:billing_invoices:credit-note-success' });
     },
-    onError: (err) => {
-      toast.error('Failed to issue credit note', { id: 'superadmin:billing_invoices:credit-note-error' });
+    onError: () => {
+      toast.error(tCopy('INVOICES.TOAST_CREDIT_NOTE_ERR'), { id: 'superadmin:billing_invoices:credit-note-error' });
     },
   });
 

@@ -60,7 +60,7 @@ export default function SuperadminSecurityThreatsPageClient() {
   if (errorMessage && securityRows.length === 0) {
     return (
       <SuperadminSecurityThreatsErrorFallback
-        error={new Error(errorMessage)}
+        error={new Error('THREATS_LOAD_ERROR')}
         reset={() => {
           void refetch();
         }}
@@ -162,9 +162,9 @@ export default function SuperadminSecurityThreatsPageClient() {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
+          className="rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
         >
-          {errorMessage}
+          {tCopy('COPY.THREATS_LOAD_ERROR')}
         </div>
       )}
 

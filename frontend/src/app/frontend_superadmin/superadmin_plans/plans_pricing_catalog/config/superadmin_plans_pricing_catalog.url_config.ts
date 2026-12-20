@@ -14,7 +14,7 @@ export const SUPERADMIN_PLANS_PRICING_CATALOG_ROUTES = {
 /** Verified backend API endpoints for `SuperadminPlansPricingCatalogQueryController` & `CommandController`. */
 export const SUPERADMIN_PLANS_PRICING_CATALOG_API = {
   list: '/api/v1/superadmin/plans/catalog',
-  detail: (id: string) => `/api/v1/superadmin/plans/catalog/${id}`,
+  detail: (id: string) => `/api/v1/superadmin/plans/catalog/${encodeURIComponent(id)}`,
   create: '/api/v1/superadmin/plans/catalog',
-  update: (id: string) => `/api/v1/superadmin/plans/catalog/${id}`,
+  update: (id: string) => `/api/v1/superadmin/plans/catalog/${encodeURIComponent(id)}`,
 } as const;

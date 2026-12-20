@@ -46,7 +46,7 @@ export function useSuperadminPlansPricingCatalog() {
     queryKey: SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.scopedList(scope, urlState.queryFilters),
     queryFn: async () => {
       const res = await fetchPricingPlans(urlState.queryFilters);
-      if (!res.success) throw new Error(res.message || 'Failed to load pricing catalog');
+      if (!res.success) throw new Error('PLANS_CATALOG_LOAD_ERROR');
       return res;
     },
     placeholderData: keepPreviousData,
@@ -73,7 +73,7 @@ export function useSuperadminPlansPricingCatalog() {
   const createMutation = useMutation({
     mutationFn: async ({ payload, key }: { payload: SuperadminPlansPricingCatalogCreatePayload; key: string }) => {
       const res = await createPricingPlan(payload, key);
-      if (!res.success) throw new Error(res.message || 'Failed to create pricing plan');
+      if (!res.success) throw new Error('PLANS_CATALOG_CREATE_ERROR');
       return res;
     },
     onSuccess: () => {
@@ -94,7 +94,7 @@ export function useSuperadminPlansPricingCatalog() {
       rev: number;
     }) => {
       const res = await updatePricingPlan(id, payload, key, rev);
-      if (!res.success) throw new Error(res.message || 'Failed to update pricing plan');
+      if (!res.success) throw new Error('PLANS_CATALOG_UPDATE_ERROR');
       return res;
     },
     onSuccess: () => {
@@ -135,7 +135,7 @@ export function useSuperadminPlansPricingCatalog() {
     isLoading: isPending,
     isRefreshing: isFetching && !isPending,
     refetchPlans: refetch,
-    errorMessage: error instanceof Error ? error.message : null,
+    errorMessage: error ? 'PLANS_CATALOG_LOAD_ERROR' : null,
     savePlan,
   };
 }

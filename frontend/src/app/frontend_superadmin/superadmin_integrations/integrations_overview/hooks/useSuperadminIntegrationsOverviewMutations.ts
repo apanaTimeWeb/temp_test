@@ -36,7 +36,7 @@ import type {
 
 async function assertMutationSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
   const res = await promise;
-  if (!res.success) throw new Error(res.message || 'Operation failed');
+  if (!res.success) throw new Error('Operation failed');
   return res;
 }
 
@@ -61,9 +61,9 @@ export function useSuperadminIntegrationsOverviewMutations() {
           return res;
         });
       },
-      onSuccess: (res) => {
+      onSuccess: () => {
         invalidateKeys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
-        toast.success(res.message, { id: `${toastId}-success` });
+        toast.success(t('COPY.MUTATION_SUCCESS'), { id: `${toastId}-success` });
       },
       onError: () => toast.error(t('COPY.MUTATION_ERROR'), { id: `${toastId}-error` }),
     });

@@ -3,6 +3,7 @@
 // DATA FLOW: API (fetchSuperadminBranchesApi/Libraries/AuditLogs) -> TanStack Query -> PageClient.
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { getCurrentUser } from '@/lib/auth';
 import {
@@ -35,6 +36,7 @@ function readSessionScope(): BranchesOverviewQueryScope {
 }
 
 export function useSuperadminBranchesOverview() {
+  const t = useTranslations('SUPERADMIN_BRANCHES.OVERVIEW');
   const queryClient = useQueryClient();
   const scope = useMemo(() => readSessionScope(), []);
   const listKey = useMemo(() => SUPERADMIN_BRANCHES_OVERVIEW_QUERY_KEYS.scopedList(scope, { limit: 100 }), [scope]);
@@ -49,7 +51,7 @@ export function useSuperadminBranchesOverview() {
     queryKey: listKey,
     queryFn: async () => {
       const res = await fetchSuperadminBranchesApi();
-      if (!res.success) throw new Error(res.message || 'Failed to load branches');
+      if (!res.success) throw new Error('LOAD_ERROR');
       return (extractBranchesArray(res) ?? []) as SuperadminBranchRecord[];
     },
   });
@@ -64,10 +66,10 @@ export function useSuperadminBranchesOverview() {
   });
 
   useEffect(() => {
-    if (branchesQuery.error instanceof Error) {
-      toast.error('Failed to load branches', { id: 'superadmin:branches_overview:load-error' });
+    if (branchesQuery.error) {
+      toast.error(t('LOAD_ERROR'), { id: 'superadmin:branches_overview:load-error' });
     }
-  }, [branchesQuery.error]);
+  }, [branchesQuery.error, t]);
 
   const branches = useMemo(() => branchesQuery.data ?? [], [branchesQuery.data]);
   const availableLibraries = useMemo(() => librariesQuery.data ?? [], [librariesQuery.data]);

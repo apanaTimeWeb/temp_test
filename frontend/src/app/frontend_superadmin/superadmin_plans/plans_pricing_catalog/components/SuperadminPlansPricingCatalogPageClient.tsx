@@ -83,7 +83,14 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         setShowModal(false);
         setEditPlan(null);
       } catch (err) {
-        showToast(err instanceof Error && err.message.trim() ? err.message : t('COPY.PLANS_TOAST_SAVE_ERROR'), true);
+        const code = err instanceof Error ? err.message : '';
+        const safeMsg =
+          code === 'PLANS_CATALOG_CREATE_ERROR'
+            ? t('COPY.PLANS_CREATE_ERROR')
+            : code === 'PLANS_CATALOG_UPDATE_ERROR'
+              ? t('COPY.PLANS_UPDATE_ERROR')
+              : t('COPY.PLANS_TOAST_SAVE_ERROR');
+        showToast(safeMsg, true);
       }
     },
     [editPlan, savePlan, showToast, t],
@@ -99,7 +106,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           <div className="flex items-start gap-2 min-w-0">
             <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-            <span className="min-w-0 flex-1">{errorMessage}</span>
+            <span className="min-w-0 flex-1">{t('COPY.PLANS_LOAD_ERROR')}</span>
           </div>
           <button
             type="button"

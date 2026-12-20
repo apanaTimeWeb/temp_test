@@ -42,7 +42,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
       const res = await fetchSubscriptionHistory(subscriptionId);
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
         setRemoteHistory([]);
-        setErrorMessage(res.message || t('COPY.HISTORY_LOAD_ERROR'));
+        setErrorMessage(t('COPY.HISTORY_LOAD_ERROR'));
         return;
       }
       const items = unwrapSubscriptionArray(res) ?? [];
@@ -126,7 +126,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
             </div>
           )}
           {errorMessage && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger-border bg-danger-bg p-3 text-xs text-danger-text">
               <span className="flex items-center gap-1.5 min-w-0">
                 <AlertTriangle size={14} aria-hidden="true" className="shrink-0" />
                 <span>{errorMessage}</span>
@@ -134,7 +134,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
               <button
                 type="button"
                 onClick={() => void loadHistory(subscription.id)}
-                className="min-h-10 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-h-11 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 {t('COPY.RETRY_MODULE_ROUTE')}
               </button>

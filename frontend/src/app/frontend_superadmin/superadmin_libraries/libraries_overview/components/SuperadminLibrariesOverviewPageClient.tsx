@@ -99,19 +99,16 @@ export default function SuperadminLibrariesOverviewPageClient() {
           });
           showToast(`Library "${newLib.name}" and Admin "${adminAccount.adminName.trim()}" provisioned successfully!`);
           return;
-        } catch (adminErr: unknown) {
-          showToast(
-            `Library "${newLib.name}" created, but Admin creation failed: ${adminErr instanceof Error ? adminErr.message : 'Unknown error'}`,
-            true,
-          );
+        } catch {
+          showToast(t('COPY.ERR_ADMIN_PROVISION', { name: newLib.name }), true);
           return;
         }
       }
       showToast(`Library "${newLib.name}" provisioned with Tenant ID "${res.tenantId}" and ${res.branchesCreatedCount} branch(es)!`);
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to create library', true);
+    } catch {
+      showToast(t('COPY.ERR_CREATE_LIBRARY'), true);
     }
-  }, [createLibrary, provisionMainAdmin, showToast]);
+  }, [createLibrary, provisionMainAdmin, showToast, t]);
 
   const handleSave = useCallback(async (updated: SuperadminLibrariesLibrary) => {
     try {
@@ -143,10 +140,10 @@ export default function SuperadminLibrariesOverviewPageClient() {
         city: lib.location?.trim() || '',
       });
       showToast(`Library cloned cleanly as ${lib.name} (Clone) (${cloneCode})`);
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to duplicate library', true);
+    } catch {
+      showToast(t('COPY.ERR_DUPLICATE_LIBRARY'), true);
     }
-  }, [createLibrary, showToast]);
+  }, [createLibrary, showToast, t]);
 
   const handleDeleteLibrary = useCallback(async (lib: SuperadminLibrariesLibrary) => {
     const confirmed = await confirmAction(
@@ -163,8 +160,8 @@ export default function SuperadminLibrariesOverviewPageClient() {
       await deleteLibrary(lib.id);
       setSelected((prev) => (prev?.id === lib.id ? null : prev));
       showToast(t('COPY.DELETE_LIBRARY_SUCCESS', { name: lib.name }));
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to delete library', true);
+    } catch {
+      showToast(t('COPY.ERR_DELETE_LIBRARY'), true);
     }
   }, [confirmAction, deleteLibrary, showToast, t]);
 

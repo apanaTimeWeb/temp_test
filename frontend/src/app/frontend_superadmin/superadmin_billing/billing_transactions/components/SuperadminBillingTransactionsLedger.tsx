@@ -47,7 +47,7 @@ export default function SuperadminBillingTransactionsLedger() {
     ...(gatewayFilter !== 'all' ? { gateway: gatewayFilter as BillingTransactionsFilterParams['gateway'] } : {}),
   }), [methodFilter, statusFilter, gatewayFilter]);
 
-  const { transactions, isLoading, isFetching, isError, error, refetch } = useSuperadminBillingTransactionsData(apiFilters);
+  const { transactions, isLoading, isFetching, isError, refetch } = useSuperadminBillingTransactionsData(apiFilters);
 
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
@@ -124,7 +124,7 @@ export default function SuperadminBillingTransactionsLedger() {
 
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{tCopy('LOAD_ERROR', { message: error instanceof Error ? error.message : 'Server error' })}</span>
+          <span>{tCopy('LOAD_ERROR')}</span>
           <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
             {tCopy('BTN_RETRY_QUERY')}
           </button>
@@ -139,9 +139,9 @@ export default function SuperadminBillingTransactionsLedger() {
         <select aria-label={tCopy('FILTER_METHOD_ARIA')} value={methodFilter} onChange={(e) => { setMethodFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">{tCopy('ALL_METHODS')}</option>
           <option value="upi" className="bg-popover text-text-primary">UPI</option>
-          <option value="card" className="bg-popover text-text-primary">Cards</option>
-          <option value="netbanking" className="bg-popover text-text-primary">Net Banking</option>
-          <option value="direct transfer" className="bg-popover text-text-primary">Direct Transfer</option>
+          <option value="card" className="bg-popover text-text-primary">{tCopy('METHOD_CARDS')}</option>
+          <option value="netbanking" className="bg-popover text-text-primary">{tCopy('METHOD_NETBANKING')}</option>
+          <option value="direct transfer" className="bg-popover text-text-primary">{tCopy('METHOD_DIRECT_TRANSFER')}</option>
         </select>
         <select aria-label={tCopy('FILTER_GATEWAY_ARIA')} value={gatewayFilter} onChange={(e) => { setGatewayFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">{tCopy('ALL_GATEWAYS')}</option>
@@ -152,10 +152,10 @@ export default function SuperadminBillingTransactionsLedger() {
         </select>
         <select aria-label={tCopy('FILTER_STATUS_ARIA')} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">{tCopy('ALL_STATUSES')}</option>
-          <option value="success" className="bg-popover text-text-primary">Success</option>
-          <option value="pending" className="bg-popover text-text-primary">Pending</option>
-          <option value="failed" className="bg-popover text-text-primary">Failed</option>
-          <option value="refunded" className="bg-popover text-text-primary">Refunded</option>
+          <option value="success" className="bg-popover text-text-primary">{tCopy('STATUS_SUCCESS')}</option>
+          <option value="pending" className="bg-popover text-text-primary">{tCopy('STATUS_PENDING')}</option>
+          <option value="failed" className="bg-popover text-text-primary">{tCopy('STATUS_FAILED')}</option>
+          <option value="refunded" className="bg-popover text-text-primary">{tCopy('STATUS_REFUNDED')}</option>
         </select>
         {hasFilters && (
           <button type="button" onClick={resetFilters} className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer" title={tCopy('RESET_FILTERS')} aria-label={tCopy('RESET_FILTERS')}>
@@ -170,16 +170,16 @@ export default function SuperadminBillingTransactionsLedger() {
             <table className="w-full text-left text-xs border-collapse">
               <thead className="border-b border-border bg-surface-zebra text-text-secondary uppercase tracking-wider font-semibold text-xs whitespace-nowrap">
                 <tr>
-                  <th className="p-3.5">{tCopy('COL_TXN_ID')}</th>
-                  <th className="p-3.5">{tCopy('COL_TENANT')}</th>
-                  <th className="p-3.5">{tCopy('COL_INVOICE_ID')}</th>
-                  <th className="p-3.5">{tCopy('COL_METHOD_GATEWAY')}</th>
-                  <th className="p-3.5">{tCopy('COL_UTR')}</th>
-                  <th className="p-3.5 text-right">{tCopy('COL_GROSS')}</th>
-                  <th className="p-3.5 text-right">{tCopy('COL_FEE')}</th>
-                  <th className="p-3.5 text-right">{tCopy('COL_NET')}</th>
-                  <th className="p-3.5 text-center">{tCopy('COL_STATUS')}</th>
-                  <th className="p-3.5 text-right">{tCopy('COL_ACTION')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_TXN_ID')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_TENANT')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_INVOICE_ID')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_METHOD_GATEWAY')}</th>
+                  <th scope="col" className="p-3.5">{tCopy('COL_UTR')}</th>
+                  <th scope="col" className="p-3.5 text-right">{tCopy('COL_GROSS')}</th>
+                  <th scope="col" className="p-3.5 text-right">{tCopy('COL_FEE')}</th>
+                  <th scope="col" className="p-3.5 text-right">{tCopy('COL_NET')}</th>
+                  <th scope="col" className="p-3.5 text-center">{tCopy('COL_STATUS')}</th>
+                  <th scope="col" className="p-3.5 text-right">{tCopy('COL_ACTION')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-text-primary">

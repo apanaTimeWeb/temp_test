@@ -116,7 +116,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onResetFilters}
-          className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full sm:w-auto justify-center"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full sm:w-auto justify-center"
         >
           <RotateCcw size={12} aria-hidden="true" />
           <span>{t('COPY.FILTER_RESET')}</span>

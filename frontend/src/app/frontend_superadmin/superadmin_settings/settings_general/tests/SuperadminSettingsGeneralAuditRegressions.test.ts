@@ -27,6 +27,30 @@ describe('settings_general audit regressions', () => {
     expect(read('components/SuperadminSettingsGeneralResetConfirmModal.tsx')).toContain('bg-overlay');
     expect(read('not-found.tsx')).not.toMatch(/(?<!text-)text-secondary/);
     expect(read('components/SuperadminSettingsGeneralPageClient.tsx')).toContain('SuperadminSettingsGeneralSectionBoundary');
+    expect(read('components/SuperadminSettingsGeneralPageClient.tsx')).toContain("tCopy('COPY.GENERAL_LOAD_ERROR')");
+    expect(read('components/SuperadminSettingsGeneralPageClient.tsx')).not.toContain('loadError.message');
+    expect(read('hooks/useSuperadminSettingsGeneralData.ts')).not.toContain('response.message');
+    expect(read('hooks/useSuperadminSettingsGeneralMutation.ts')).not.toContain('res.message');
+    expect(read('hooks/useSuperadminSettingsGeneralMutation.ts')).not.toContain('response.message');
+    expect(read('components/SuperadminSettingsGeneralExportModal.tsx')).toContain("'[REDACTED]'");
+    expect(read('components/SuperadminSettingsGeneralMaintenanceModeCard.tsx')).toContain('maxLength={500}');
+    expect(read('not-found.tsx')).toContain('min-h-11');
+    for (const rel of [
+      'not-found.tsx',
+      'components/SuperadminSettingsGeneralErrorFallback.tsx',
+      'components/SuperadminSettingsGeneralKpiCards.tsx',
+      'components/SuperadminSettingsGeneralMaintenanceModeCard.tsx',
+      'components/SuperadminSettingsGeneralPageClient.tsx',
+      'components/SuperadminSettingsGeneralResetConfirmModal.tsx',
+      'components/SuperadminSettingsGeneralSectionBoundary.tsx',
+      'hooks/useSuperadminSettingsGeneralConfirm.ts',
+    ]) {
+      const src = read(rel);
+      expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
+      expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
+      expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
+      expect(src, `${rel} bare border-danger`).not.toMatch(/\bborder-danger(?!-border)\b/);
+    }
   });
 
   it('scopes query keys and unwraps envelopes locally', () => {

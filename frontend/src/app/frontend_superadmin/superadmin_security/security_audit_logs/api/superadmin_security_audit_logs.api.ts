@@ -29,7 +29,7 @@ export async function fetchSecurityAuditLogs(
 
   const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (res && typeof res === 'object' && 'success' in res && !res.success) {
-    throw new Error(res.message || 'Failed to load security audit logs');
+    throw new Error('AUDIT_LOGS_LOAD_ERROR');
   }
 
   const obj = extractSecurityAuditLogsObject(res);

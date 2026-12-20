@@ -50,8 +50,8 @@ export function SuperadminUsageQuotaRequestsApproveModal({
       await approveRequest(data);
       reset();
       onClose();
-    } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Approval failed. Please retry.');
+    } catch {
+      setFormError('Approval failed. Please retry.');
     }
   };
 
@@ -62,11 +62,11 @@ export function SuperadminUsageQuotaRequestsApproveModal({
       aria-labelledby="approve-quota-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-success bg-overlay p-6 shadow-dialog space-y-5 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl border border-success-border bg-overlay p-6 shadow-dialog space-y-5 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success shadow-xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success-border shadow-xs">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
@@ -112,7 +112,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
 
         {/* Error Alert */}
         {formError && (
-          <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-danger-bg border border-danger text-danger-text text-xs">
+          <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-xs">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{formError}</span>
           </div>

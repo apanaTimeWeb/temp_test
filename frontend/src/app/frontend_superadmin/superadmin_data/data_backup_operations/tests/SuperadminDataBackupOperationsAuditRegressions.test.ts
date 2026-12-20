@@ -71,5 +71,23 @@ describe('superadmin_data/data_backup_operations audit regressions', () => {
       );
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
     }
+
+    const urlConfig = read('config/superadmin_data_backup_operations.url_config.ts');
+    expect((urlConfig.match(/encodeURIComponent\(id\)/g) ?? []).length).toBe(2);
+
+    const api = read('api/superadmin_data_backup_operations.api.ts');
+    expect(api).toContain('safeApiError');
+
+    const hook = read('hooks/useSuperadminDataBackupOperations.ts');
+    expect(hook).not.toContain('schedulesQuery.error?.message');
+    expect(hook).not.toContain('throw new Error(res.message)');
+
+    const notFound = read('not-found.tsx');
+    expect(notFound).toContain("getTranslations('SUPERADMIN_DATA_BACKUP_OPERATIONS_COPY')");
+    expect(notFound).toContain('min-h-11');
+
+    const en = JSON.parse(read('locales/superadmin_data_backup_operations_en.json')).SUPERADMIN_DATA_BACKUP_OPERATIONS_COPY;
+    const hi = JSON.parse(read('locales/superadmin_data_backup_operations_hi.json')).SUPERADMIN_DATA_BACKUP_OPERATIONS_COPY;
+    expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
   });
 });

@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { X, FileSpreadsheet, FileText, Printer, Download } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import type {
   BillingReportTableRecord,
@@ -14,13 +14,14 @@ import {
   exportBillingRecordsAsCsv,
   exportBillingRecordsAsExcel,
   downloadBillingReportJson,
-  printBillingReportsRoster,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
+import { printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsPrintUtils';
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   records: BillingReportTableRecord[];
+  currency?: string;
   overviewData?: BillingReportsOverviewData;
   onExportReport?: (format: ExportFormatType) => Promise<BillingReportsOverviewData | void>;
 }
@@ -29,10 +30,12 @@ export function SuperadminAnalyticsBillingReportsExportModal({
   isOpen,
   onClose,
   records,
+  currency = 'INR',
   overviewData,
   onExportReport,
 }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
+  const locale = useLocale();
   const [isExporting, setIsExporting] = useState(false);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   React.useEffect(() => {
@@ -60,7 +63,7 @@ export function SuperadminAnalyticsBillingReportsExportModal({
     try {
       const exported = await syncBackendExport('excel');
       const targetRecords = exported?.items ?? records;
-      exportBillingRecordsAsExcel(targetRecords, `billing_reports_${new Date().toISOString().slice(0, 10)}.xls`);
+      exportBillingRecordsAsExcel(targetRecords, `billing_reports_${new Date().toISOString().slice(0, 10)}.xls`, exported?.currency ?? currency, locale);
       toast.success(t('TOAST_EXCEL_OK'), { id: 'export-excel-billing' });
       onClose();
     } catch {
@@ -72,7 +75,7 @@ export function SuperadminAnalyticsBillingReportsExportModal({
     try {
       const exported = await syncBackendExport('csv');
       const targetRecords = exported?.items ?? records;
-      exportBillingRecordsAsCsv(targetRecords, `billing_reports_${new Date().toISOString().slice(0, 10)}.csv`);
+      exportBillingRecordsAsCsv(targetRecords, `billing_reports_${new Date().toISOString().slice(0, 10)}.csv`, exported?.currency ?? currency);
       toast.success(t('TOAST_CSV_OK'), { id: 'export-csv-billing' });
       onClose();
     } catch {
@@ -85,7 +88,7 @@ export function SuperadminAnalyticsBillingReportsExportModal({
       const exported = await syncBackendExport('print');
       const targetRecords = exported?.items ?? records;
       toast.info(t('TOAST_PRINT_INFO'), { id: 'print-billing' });
-      printBillingReportsRoster(targetRecords);
+      printBillingReportsRoster(targetRecords, undefined, exported?.currency ?? currency, locale);
       onClose();
     } catch {
       toast.error(t('TOAST_PRINT_ERR'), { id: 'print-billing' });
@@ -97,7 +100,7 @@ export function SuperadminAnalyticsBillingReportsExportModal({
       const exported = await syncBackendExport('pdf');
       const targetRecords = exported?.items ?? records;
       toast.info(t('TOAST_PDF_INFO'), { id: 'pdf-billing' });
-      printBillingReportsRoster(targetRecords);
+      printBillingReportsRoster(targetRecords, undefined, exported?.currency ?? currency, locale);
       onClose();
     } catch {
       toast.error(t('TOAST_PDF_ERR'), { id: 'pdf-billing' });
@@ -113,7 +116,7 @@ export function SuperadminAnalyticsBillingReportsExportModal({
         downloadBillingReportJson(targetOverview, `billing_summary_${new Date().toISOString().slice(0, 10)}.json`);
         toast.success(t('TOAST_JSON_OK'), { id: 'download-json-billing' });
       } else {
-        exportBillingRecordsAsCsv(targetRecords, `billing_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        exportBillingRecordsAsCsv(targetRecords, `billing_data_${new Date().toISOString().slice(0, 10)}.csv`, currency);
         toast.success(t('TOAST_CSV_DATA_OK'), { id: 'download-csv-billing' });
       }
       onClose();
@@ -143,8 +146,9 @@ export function SuperadminAnalyticsBillingReportsExportModal({
           </div>
           <button
             type="button"
+            disabled={isExporting}
             onClick={onClose}
-            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
             aria-label={t('EXPORT_CLOSE_ARIA')}
           >
             <X size={18} aria-hidden="true" />
@@ -235,8 +239,9 @@ export function SuperadminAnalyticsBillingReportsExportModal({
           </button>
           <button
             type="button"
+            disabled={isExporting}
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-input hover:bg-surface-hover text-text-primary border border-border cursor-pointer motion-safe:transition-all"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-input hover:bg-surface-hover text-text-primary border border-border cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all"
           >
             {t('EXPORT_CANCEL')}
           </button>

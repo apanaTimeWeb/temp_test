@@ -2,8 +2,9 @@
 // RESPONSIBILITY: Render tabular report records with pagination and detail inspection with Cyber-Luxury styling.
 
 import React, { useState } from 'react';
-import { Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import type { PlatformReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 import { PLATFORM_STATUS_COLORS, PLATFORM_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import { SuperadminAnalyticsPlatformReportsEmptyState } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsEmptyState';
@@ -17,6 +18,9 @@ interface Props {
   currentPage?: number;
   pageSize?: number;
   onPageChange?: (page: number) => void;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  onSortChange?: (field: string) => void;
 }
 
 export function SuperadminAnalyticsPlatformReportsTable({
@@ -28,9 +32,17 @@ export function SuperadminAnalyticsPlatformReportsTable({
   currentPage: controlledPage,
   pageSize: controlledPageSize,
   onPageChange,
+  sortBy,
+  sortOrder,
+  onSortChange,
 }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_PLATFORM_REPORTS');
   const [internalPage, setInternalPage] = useState(1);
+
+  const renderSortIcon = (field: string) => {
+    if (sortBy !== field) return <ArrowUpDown size={12} aria-hidden="true" />;
+    return sortOrder === 'asc' ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />;
+  };
   const pageSize = controlledPageSize ?? 10;
   const currentPage = controlledPage ?? internalPage;
   const count = totalCount ?? records.length;
@@ -64,15 +76,31 @@ export function SuperadminAnalyticsPlatformReportsTable({
         <table className="w-full text-left text-xs" role="table">
           <thead className="bg-surface-zebra text-text-secondary uppercase text-xs tracking-wider border-b border-border whitespace-nowrap">
             <tr>
-              <th scope="col" className="py-3 px-4 sticky start-0 z-10 bg-surface-zebra border-e border-border">{t('COL_CODE')}</th>
-              <th scope="col" className="py-3 px-4">{t('COL_LIBRARY')}</th>
+              <th scope="col" className="py-3 px-4 sticky start-0 z-10 bg-surface-zebra border-e border-border">
+                <button type="button" onClick={() => onSortChange?.('libraryCode')} aria-label={t('SORT_BY_ARIA', { column: t('COL_CODE') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_CODE')}</span>{onSortChange && renderSortIcon('libraryCode')}
+                </button>
+              </th>
+              <th scope="col" className="py-3 px-4">
+                <button type="button" onClick={() => onSortChange?.('libraryName')} aria-label={t('SORT_BY_ARIA', { column: t('COL_LIBRARY') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_LIBRARY')}</span>{onSortChange && renderSortIcon('libraryName')}
+                </button>
+              </th>
               <th scope="col" className="py-3 px-4 text-center">{t('COL_BRANCHES')}</th>
               <th scope="col" className="py-3 px-4">{t('COL_LOCATION')}</th>
               <th scope="col" className="py-3 px-4">{t('COL_ADMIN')}</th>
               <th scope="col" className="py-3 px-4">{t('COL_PLAN')}</th>
-              <th scope="col" className="py-3 px-4 text-center">{t('COL_STATUS')}</th>
+              <th scope="col" className="py-3 px-4 text-center">
+                <button type="button" onClick={() => onSortChange?.('status')} aria-label={t('SORT_BY_ARIA', { column: t('COL_STATUS') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_STATUS')}</span>{onSortChange && renderSortIcon('status')}
+                </button>
+              </th>
               <th scope="col" className="py-3 px-4 text-center">{t('COL_PAYMENT')}</th>
-              <th scope="col" className="py-3 px-4">{t('COL_ONBOARDED')}</th>
+              <th scope="col" className="py-3 px-4">
+                <button type="button" onClick={() => onSortChange?.('createdDate')} aria-label={t('SORT_BY_ARIA', { column: t('COL_ONBOARDED') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
+                  <span>{t('COL_ONBOARDED')}</span>{onSortChange && renderSortIcon('createdDate')}
+                </button>
+              </th>
               <th scope="col" className="py-3 px-4 text-right">{t('COL_ACTION')}</th>
             </tr>
           </thead>
@@ -89,19 +117,19 @@ export function SuperadminAnalyticsPlatformReportsTable({
               pagedRecords.map((r) => {
               const statusCfg = PLATFORM_STATUS_COLORS[r.status] ?? { bg: 'bg-input border-border', text: 'text-text-secondary' };
               const payCfg = PLATFORM_PAYMENT_STATUS_COLORS[r.paymentStatus] ?? { bg: 'bg-input border-border', text: 'text-text-secondary' };
-              const maskedEmail = r.adminEmail ? r.adminEmail.replace(/^(.{2})(.*)(?=@)/, '$1***') : '—';
+              const maskedEmail = r.adminEmail ? r.adminEmail.replace(/^(.{2})(.*)(?=@)/, '$1***') : displayValue(null);
 
               return (
                 <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
-                  <td className="py-3 px-4 font-mono text-xs text-primary-text font-semibold sticky start-0 z-10 bg-card border-e border-border">{r.libraryCode || '—'}</td>
-                  <td className="py-3 px-4 font-semibold text-text-primary">{r.libraryName || '—'}</td>
+                  <td className="py-3 px-4 font-mono text-xs text-primary-text font-semibold sticky start-0 z-10 bg-card border-e border-border">{displayValue(r.libraryCode)}</td>
+                  <td className="py-3 px-4 font-semibold text-text-primary">{displayValue(r.libraryName)}</td>
                   <td className="py-3 px-4 text-center font-bold text-text-primary tabular-nums">{r.branchCount}</td>
-                  <td className="py-3 px-4 text-text-secondary">{r.city || '—'}, {r.state || '—'}</td>
+                  <td className="py-3 px-4 text-text-secondary">{displayValue(r.city)}, {displayValue(r.state)}</td>
                   <td className="py-3 px-4">
-                    <p className="font-medium text-text-primary">{r.adminName || '—'}</p>
-                    <p className="text-xs text-text-secondary truncate max-w-[140px] font-mono">{maskedEmail}</p>
+                    <p className="font-medium text-text-primary">{displayValue(r.adminName)}</p>
+                    <p className="text-xs text-text-secondary truncate max-w-36 font-mono">{maskedEmail}</p>
                   </td>
-                  <td className="py-3 px-4 text-text-secondary">{r.plan || '—'}</td>
+                  <td className="py-3 px-4 text-text-secondary">{displayValue(r.plan)}</td>
                   <td className="py-3 px-4 text-center">
                     <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusCfg.bg} ${statusCfg.text}`}>
                       {r.status}
@@ -112,7 +140,7 @@ export function SuperadminAnalyticsPlatformReportsTable({
                       {r.paymentStatus}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-text-secondary whitespace-nowrap">{r.createdDate || '—'}</td>
+                  <td className="py-3 px-4 text-text-secondary whitespace-nowrap">{displayValue(r.createdDate)}</td>
                   <td className="py-3 px-4 text-right">
                     <button
                       type="button"

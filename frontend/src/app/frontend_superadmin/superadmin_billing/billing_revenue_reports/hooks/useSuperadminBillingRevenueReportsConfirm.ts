@@ -26,6 +26,7 @@ export function useSuperadminBillingRevenueReportsConfirm() {
       dialog.className =
         'rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog backdrop:bg-overlay-backdrop max-w-md w-full';
       dialog.setAttribute('aria-labelledby', 'revenue-confirm-title');
+      dialog.setAttribute('aria-modal', 'true');
 
       const heading = document.createElement('h2');
       heading.id = 'revenue-confirm-title';
@@ -42,20 +43,27 @@ export function useSuperadminBillingRevenueReportsConfirm() {
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
       cancelBtn.className =
-        'min-h-10 rounded-xl border border-border bg-input px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer';
+        'min-h-11 rounded-xl border border-border bg-input px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer';
       cancelBtn.textContent = cancelLabel;
 
       const confirmBtn = document.createElement('button');
       confirmBtn.type = 'button';
       confirmBtn.className = options.destructive
-        ? 'min-h-10 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 cursor-pointer'
-        : 'min-h-10 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover cursor-pointer';
+        ? 'min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 cursor-pointer'
+        : 'min-h-11 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover cursor-pointer';
       confirmBtn.textContent = confirmLabel;
 
+      const handleEscape = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finish(false);
+        }
+      };
       let settled = false;
       const finish = (result: boolean) => {
         if (settled) return;
         settled = true;
+        dialog.removeEventListener('keydown', handleEscape);
         if (typeof dialog.close === 'function' && dialog.open) dialog.close();
         dialog.remove();
         if (previousActive && document.contains(previousActive)) previousActive.focus();
@@ -65,13 +73,24 @@ export function useSuperadminBillingRevenueReportsConfirm() {
       cancelBtn.addEventListener('click', () => finish(false));
       confirmBtn.addEventListener('click', () => finish(true));
       dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(false); });
+      dialog.addEventListener('click', (event) => { if (event.target === dialog) finish(false); });
+      dialog.addEventListener('keydown', handleEscape);
       actions.append(cancelBtn, confirmBtn);
       dialog.append(heading, body, actions);
       document.body.appendChild(dialog);
+      let opened = false;
       try {
-        if (typeof dialog.showModal === 'function') dialog.showModal();
-        else dialog.setAttribute('open', '');
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+          opened = true;
+        }
       } catch {
+        opened = false;
+      }
+      if (!opened) {
+        dialog.className =
+          'fixed inset-0 z-30 m-auto h-fit rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog max-w-md w-full';
+        dialog.setAttribute('role', 'dialog');
         dialog.setAttribute('open', '');
       }
       cancelBtn.focus();

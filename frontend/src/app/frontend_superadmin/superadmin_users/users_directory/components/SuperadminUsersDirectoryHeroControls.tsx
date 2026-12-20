@@ -88,7 +88,7 @@ export default function SuperadminUsersDirectoryHeroControls({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">{t('COPY.USERS_ACCESS_CONTROL')}</h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success-border">
                 <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 <span>RBAC Active</span>
               </span>
@@ -124,7 +124,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             type="button"
             onClick={onOpenBulkWhatsApp}
             disabled={filteredUsers.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
             title="Broadcast WhatsApp message to users"
           >
             <MessageSquare size={14} />
@@ -163,10 +163,10 @@ export default function SuperadminUsersDirectoryHeroControls({
 
       {/* 3 KPI Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t('COPY.USERS_OVERVIEW_SUMMARY')}>
-        <div className="relative overflow-hidden rounded-2xl border border-primary bg-card p-5 shadow-sm motion-safe:transition-all hover:border-primary">
+        <div className="relative overflow-hidden rounded-2xl border border-primary-border bg-card p-5 shadow-sm motion-safe:transition-all hover:border-primary-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-primary uppercase tracking-wider">{t('COPY.TABLE_COLUMN_USER')}</span>
-            <div className="p-2.5 rounded-xl bg-primary-subtle border border-primary text-primary">
+            <span className="text-xs font-semibold text-primary-text uppercase tracking-wider">{t('COPY.TABLE_COLUMN_USER')}</span>
+            <div className="p-2.5 rounded-xl bg-primary-subtle border border-primary-border text-primary-text">
               <Users size={18} />
             </div>
           </div>
@@ -182,10 +182,10 @@ export default function SuperadminUsersDirectoryHeroControls({
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-success bg-card p-5 shadow-sm motion-safe:transition-all hover:border-success">
+        <div className="relative overflow-hidden rounded-2xl border border-success-border bg-card p-5 shadow-sm motion-safe:transition-all hover:border-success-border">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-success uppercase tracking-wider">{t('COPY.ACTIVE_USER_COUNT')}</span>
-            <div className="p-2.5 rounded-xl bg-success-bg border border-success text-success">
+            <div className="p-2.5 rounded-xl bg-success-bg border border-success-border text-success-text">
               <CheckCircle size={18} />
             </div>
           </div>

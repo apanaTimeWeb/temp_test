@@ -2,10 +2,14 @@
 // RESPONSIBILITY: Render empty state fallback when no usage records match active filters.
 
 import React from 'react';
-import { Gauge } from 'lucide-react';
+import { Gauge, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export function SuperadminAnalyticsUsageReportsEmptyState() {
+interface Props {
+  onReset?: () => void;
+}
+
+export function SuperadminAnalyticsUsageReportsEmptyState({ onReset }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
   return (
     <div
@@ -21,6 +25,17 @@ export function SuperadminAnalyticsUsageReportsEmptyState() {
           {t('EMPTY_BODY')}
         </p>
       </div>
+      {onReset && (
+        <button
+          type="button"
+          onClick={onReset}
+          data-testid="usage-reports-empty-reset-btn"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-border bg-input text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer shadow-card"
+        >
+          <RotateCcw size={13} aria-hidden="true" />
+          <span>{t('EMPTY_RESET')}</span>
+        </button>
+      )}
     </div>
   );
 }

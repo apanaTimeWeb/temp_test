@@ -57,7 +57,7 @@ export default function SuperadminUsersRolesPagination({
           onClick={() => onPageChange(Math.max(0, safePage - 1))}
           disabled={safePage <= 0}
           aria-label="Previous page"
-          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-surface px-2.5 text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface px-2.5 text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <ChevronLeft size={14} aria-hidden="true" />
         </button>
@@ -67,7 +67,7 @@ export default function SuperadminUsersRolesPagination({
           onClick={() => onPageChange(Math.min(totalPages - 1, safePage + 1))}
           disabled={safePage >= totalPages - 1}
           aria-label="Next page"
-          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-surface px-2.5 text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface px-2.5 text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <ChevronRight size={14} aria-hidden="true" />
         </button>

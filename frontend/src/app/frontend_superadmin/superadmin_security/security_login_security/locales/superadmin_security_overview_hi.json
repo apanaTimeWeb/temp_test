@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "LOGIN_SEC_LOAD_ERROR": "लॉगिन सुरक्षा सेटिंग्स लोड करने में विफल। कृपया पुनः प्रयास करें।",
+      "LOGIN_SEC_SAVE_SUCCESS": "लॉगिन सुरक्षा नीति PostgreSQL में सहेजी गई।",
+      "LOGIN_SEC_SAVE_ERROR": "लॉगिन सुरक्षा नीति सहेजने में विफल।",
+      "LOGIN_SEC_UNLOCK_CONFIRM": "क्या खाता {email} अनलॉक करें और असफल प्रयास लॉक हटाएँ?",
+      "LOGIN_SEC_UNLOCK_LABEL": "खाता अनलॉक करें",
+      "LOGIN_SEC_UNLOCK_SUCCESS": "खाता अनलॉक किया गया: {email}।",
+      "LOGIN_SEC_UNLOCK_ERROR": "{email} को अनलॉक करने में विफल।",
+      "LOGIN_SEC_RECOVERY_SUCCESS": "{email} के लिए रिकवरी लिंक डिस्पैच रिकॉर्ड किया गया ({mins}-मिनट समाप्ति)।",
+      "LOGIN_SEC_RECOVERY_ERROR": "{email} को रिकवरी लिंक भेजने में विफल।"
     }
   }
 }

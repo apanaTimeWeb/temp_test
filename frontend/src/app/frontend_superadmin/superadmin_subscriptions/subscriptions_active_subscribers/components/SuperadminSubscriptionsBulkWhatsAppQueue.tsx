@@ -76,7 +76,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppQueue({
                           ? 'bg-success-bg text-success-text border-success'
                           : sub.status === 'Due Soon'
                             ? 'bg-warning-bg text-warning-text border-warning'
-                            : 'bg-danger-bg text-danger-text border-danger'
+                            : 'bg-danger-bg text-danger-text border-danger-border'
                       }`}
                     >
                       {formatStatusLabel(sub.status)}

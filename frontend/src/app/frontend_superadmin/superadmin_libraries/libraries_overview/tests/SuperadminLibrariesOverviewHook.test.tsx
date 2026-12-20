@@ -66,7 +66,7 @@ describe('useSuperadminLibrariesOverview', () => {
     const { result } = renderHook(() => useSuperadminLibrariesOverview(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    await expect(result.current.createLibrary({ code: 'LIB99', name: 'Retry Lib', city: 'Delhi' })).rejects.toThrow(/Temporary error/);
+    await expect(result.current.createLibrary({ code: 'LIB99', name: 'Retry Lib', city: 'Delhi' })).rejects.toThrow(/Failed to create library/);
     await act(async () => { await result.current.createLibrary({ code: 'LIB99', name: 'Retry Lib', city: 'Delhi' }); });
     await act(async () => { await result.current.createLibrary({ code: 'LIB99', name: 'New Intent', city: 'Delhi' }); });
 

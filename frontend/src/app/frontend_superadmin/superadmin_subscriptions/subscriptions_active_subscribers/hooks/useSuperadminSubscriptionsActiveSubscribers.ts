@@ -50,13 +50,9 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
 
   useEffect(() => {
     if (subscribersQuery.isError) {
-      const msg =
-        subscribersQuery.error instanceof Error && subscribersQuery.error.message.trim()
-          ? subscribersQuery.error.message
-          : t('COPY.ERROR_LOAD_ACTIVE_SUBSCRIBERS');
-      toast.error(msg, { id: 'superadmin-active-subscribers-load-error' });
+      toast.error(t('COPY.ERROR_LOAD_ACTIVE_SUBSCRIBERS'), { id: 'superadmin-active-subscribers-load-error' });
     }
-  }, [subscribersQuery.isError, subscribersQuery.error, t]);
+  }, [subscribersQuery.isError, t]);
 
   const dispatchMutation = useMutation({
     mutationFn: async (payload: BulkWhatsappDispatchRequestDto) => {
@@ -74,9 +70,8 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
         { id: 'superadmin:active_subscribers:whatsapp-dispatch' },
       );
     },
-    onError: (err) => {
-      const msg = err instanceof Error && err.message.trim() ? err.message : t('COPY.ERROR_WA_BATCH_FAILED');
-      toast.error(msg, { id: 'superadmin:active_subscribers:whatsapp-dispatch-error' });
+    onError: () => {
+      toast.error(t('COPY.ERROR_WA_BATCH_FAILED'), { id: 'superadmin:active_subscribers:whatsapp-dispatch-error' });
     },
   });
 
@@ -88,11 +83,7 @@ export function useSuperadminSubscriptionsActiveSubscribers() {
     toast.message(msg, { id: 'superadmin:superadmin_subscriptions:ActiveSubscribers:feedback' });
   }, []);
 
-  const errorMessage = subscribersQuery.isError
-    ? subscribersQuery.error instanceof Error && subscribersQuery.error.message.trim()
-      ? subscribersQuery.error.message
-      : t('COPY.ERROR_LOAD_ACTIVE_SUBSCRIBERS')
-    : null;
+  const errorMessage = subscribersQuery.isError ? t('COPY.ERROR_LOAD_ACTIVE_SUBSCRIBERS') : null;
 
   const dispatchWhatsappBatch = useCallback(
     async (payload: BulkWhatsappDispatchRequestDto): Promise<BulkWhatsappDispatchResponseDto> =>

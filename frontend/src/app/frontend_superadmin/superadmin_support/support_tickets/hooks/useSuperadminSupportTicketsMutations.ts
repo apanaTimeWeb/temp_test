@@ -43,7 +43,7 @@ export function useSuperadminSupportTicketsMutations(scope: SupportTicketsQueryS
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.scopedLists(scope) });
     },
-    onError: (err) => {
+    onError: () => {
       toast.error('Failed to update support ticket', { id: 'superadmin:support_tickets:update-error' });
     },
   });
@@ -59,7 +59,7 @@ export function useSuperadminSupportTicketsMutations(scope: SupportTicketsQueryS
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.scopedLists(scope) });
     },
-    onError: (err) => {
+    onError: () => {
       toast.error('Failed to create support ticket', { id: 'superadmin:support_tickets:create-error' });
     },
   });

@@ -14,6 +14,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Settings, CheckCircle2, RotateCcw, FileDown, Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
@@ -39,6 +40,7 @@ import { SuperadminSettingsGeneralExportModal } from '@/app/frontend_superadmin/
 import SuperadminSettingsGeneralSectionBoundary from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralSectionBoundary';
 
 export default function SuperadminSettingsGeneralPageClient() {
+  const tCopy = useTranslations('SUPERADMIN_SETTINGS');
   const activeRouteName = 'General';
   const searchParams = useSearchParams();
   const { activeSection, setActiveSection } = useSuperadminSettingsGeneralStore();
@@ -56,7 +58,7 @@ export default function SuperadminSettingsGeneralPageClient() {
     data: serverSettings,
     isPending: isDataLoading,
     isError: isLoadError,
-    error: loadError,
+    error: _loadError,
     isFetching: isRefreshing,
     refetch,
   } = useSuperadminSettingsGeneralData();
@@ -161,7 +163,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   type="button"
                   onClick={() => setIsResetOpen(true)}
                   disabled={resetSettings.isPending}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger-border bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-reset-btn"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
@@ -188,20 +190,20 @@ export default function SuperadminSettingsGeneralPageClient() {
           {isLoadError && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
             >
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
                 <span>
-                  {loadError instanceof Error ? loadError.message : 'Failed to load persisted platform settings.'}
+                  {tCopy('COPY.GENERAL_LOAD_ERROR')}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="rounded-xl border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+                className="rounded-xl border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
               >
-                Retry
+                {tCopy('COPY.RETRY_MODULE_ROUTE')}
               </button>
             </div>
           )}

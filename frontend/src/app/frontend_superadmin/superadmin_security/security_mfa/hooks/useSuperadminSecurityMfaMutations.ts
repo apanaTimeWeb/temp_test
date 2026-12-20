@@ -5,6 +5,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import type { QueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import {
@@ -33,6 +34,7 @@ export function useSuperadminSecurityMfaMutations({
   twoFARef,
   setTwoFA,
 }: UseMfaMutationsArgs) {
+  const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const confirmAction = useSuperadminSecurityMfaConfirm();
   const [saving, setSaving] = useState(false);
   const [regeneratingCodes, setRegeneratingCodes] = useState(false);
@@ -56,14 +58,12 @@ export function useSuperadminSecurityMfaMutations({
       return true;
     } catch (err) {
       setTwoFA(rollback);
-      toast.error('Failed to update MFA policy', {
-        id: 'superadmin:security_mfa:update-error',
-      });
+      toast.error(tCopy('COPY.MFA_UPDATE_ERROR'), { id: 'superadmin:security_mfa:update-error' });
       return false;
     } finally {
       setSaving(false);
     }
-  }, [cacheScope, queryClient, setTwoFA]);
+  }, [cacheScope, queryClient, setTwoFA, tCopy]);
 
   const updateField = useCallback(
     (patch: Partial<MfaPolicyState>, msg: string, id: string, success = false) => {
@@ -80,10 +80,7 @@ export function useSuperadminSecurityMfaMutations({
   );
 
   const handleGenerateRecoveryCodes = useCallback(() => {
-    void confirmAction(
-      'Regenerate 10 emergency break-glass recovery codes? Any previously issued recovery codes will be invalidated immediately.',
-      { confirmLabel: 'Regenerate Codes', destructive: true },
-    ).then(async (confirmed) => {
+    void confirmAction(tCopy('COPY.MFA_REGEN_CONFIRM'), { confirmLabel: tCopy('COPY.MFA_REGEN_LABEL'), destructive: true }).then(async (confirmed) => {
       if (!confirmed) return;
       const key = regenKeyRef.current ?? createIdempotencyKey();
       regenKeyRef.current = key;
@@ -93,14 +90,14 @@ export function useSuperadminSecurityMfaMutations({
         regenKeyRef.current = null;
         setTwoFA((prev) => ({ ...prev, recoveryCodes: result.codes, recoveryCodesGenerated: result.codes.length > 0 }));
         queryClient.setQueryData(SUPERADMIN_SECURITY_MFA_QUERY_KEYS.scopedRecoveryCodes(cacheScope), result);
-        toast.success('10 Fresh emergency recovery codes generated and saved to PostgreSQL.', { id: 'mfa-gen-codes' });
-      } catch (err) {
-        toast.error('Failed to regenerate recovery codes', { id: 'mfa-gen-codes-error' });
+        toast.success(tCopy('COPY.MFA_REGEN_SUCCESS'), { id: 'mfa-gen-codes' });
+      } catch {
+        toast.error(tCopy('COPY.MFA_REGEN_ERROR'), { id: 'mfa-gen-codes-error' });
       } finally {
         setRegeneratingCodes(false);
       }
     });
-  }, [cacheScope, confirmAction, queryClient, setTwoFA]);
+  }, [cacheScope, confirmAction, queryClient, setTwoFA, tCopy]);
 
   const handleTestAuth = useCallback(async (id: string) => {
     const key = testKeysRef.current.get(id) ?? createIdempotencyKey();
@@ -109,19 +106,19 @@ export function useSuperadminSecurityMfaMutations({
     try {
       const result = await dispatchMfaTestAuth(id, key);
       testKeysRef.current.delete(id);
-      toast.success(`MFA verification challenge recorded for ${result.email}.`, { id: `mfa-test-${id}` });
+      toast.success(tCopy('COPY.MFA_TEST_AUTH_SUCCESS', { email: result.email }), { id: `mfa-test-${id}` });
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SECURITY_MFA_QUERY_KEYS.scopedEnrollmentsAll(cacheScope) });
-    } catch (err) {
-      toast.error('Failed to dispatch MFA test auth', { id: `mfa-test-error-${id}` });
+    } catch {
+      toast.error(tCopy('COPY.MFA_TEST_AUTH_ERROR'), { id: `mfa-test-error-${id}` });
     } finally {
       setTestingAccountId(null);
     }
-  }, [cacheScope, queryClient]);
+  }, [cacheScope, queryClient, tCopy]);
 
   const handleSave = useCallback(async () => {
     const ok = await syncMfaPolicy(twoFARef.current, twoFARef.current);
-    if (ok) toast.success('Multi-Factor Authentication policy rules saved to PostgreSQL.', { id: 'mfa-save-success' });
-  }, [syncMfaPolicy, twoFARef]);
+    if (ok) toast.success(tCopy('COPY.MFA_SAVE_SUCCESS'), { id: 'mfa-save-success' });
+  }, [syncMfaPolicy, tCopy, twoFARef]);
 
   return { saving, regeneratingCodes, testingAccountId, updateField, handleGenerateRecoveryCodes, handleTestAuth, handleSave };
 }

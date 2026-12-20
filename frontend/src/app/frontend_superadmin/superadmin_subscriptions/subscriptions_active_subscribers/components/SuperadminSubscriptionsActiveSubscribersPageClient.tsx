@@ -100,7 +100,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <div className="flex items-start gap-3 min-w-0">
@@ -110,7 +110,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="min-h-10 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {t('COPY.RETRY_MODULE_ROUTE')}
           </button>
