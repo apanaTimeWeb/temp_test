@@ -1,8 +1,8 @@
 // RESPONSIBILITY: HTTP boundary of accounting-financial-ledger: serves GET /api/v1/superadmin/accounting/financial-ledger/journals; verifies the actor via guards and delegates to SuperadminAccountingFinancialLedgerQueryService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminValidationPipe -> SuperadminAccountingFinancialLedgerQueryController -> SuperadminAccountingFinancialLedgerQueryService -> response envelope or RAG markdown
 
-import { Controller, Get, HttpStatus, Query, Req, Res, UseGuards, UsePipes } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpStatus, Query, Req, Res, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SuperadminAccountingFinancialLedgerRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/accounting-financial-ledger-mappers/superadmin-accounting-financial-ledger-rag.mapper.js';
@@ -36,6 +37,8 @@ interface HttpHeaderSetter {
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
+@ApiBearerAuth()
 @ApiTags('Superadmin - accounting-financial-ledger')
 @Controller([
   `api/v1/${SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ROUTE_PREFIX}`,

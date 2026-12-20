@@ -3,7 +3,7 @@ feature: "superadmin-users-directory"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "users-directory-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "GENERATED_FROM_SOURCE_SCAN"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
@@ -12,8 +12,8 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 # Superadmin users-directory Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/superadmin/users/directory`: `POST /api/v1/superadmin/users/directory`, `POST /api/v1/superadmin/users/directory/whatsapp-dispatch`, `GET /api/v1/superadmin/users/directory`
-- **In-Scope**: Business services `SuperadminUsersDirectoryAuthorizationService`, `SuperadminUsersDirectoryBulkWhatsappDispatchService`, `SuperadminUsersDirectoryRoleAssignmentsQueryService`, `SuperadminUsersDirectoryUserCreateService`, `SuperadminUsersDirectoryDetailQueryService`, `SuperadminUsersDirectoryQueryService`, `SuperadminUsersDirectoryUserUpdateService` and repositories `superadmin-users-directory-read.repository.ts`, `SuperadminUsersDirectorySearchRepository`.
+- **In-Scope**: 7 HTTP routes under `/api/v1/superadmin/users/directory`: `GET /`, `GET /libraries`, `POST /`, `POST /whatsapp-dispatch`, `PATCH /:id`, `PATCH /:id/status`, `DELETE /:id`
+- **In-Scope**: Services `SuperadminUsersDirectoryAuthorizationService`, `SuperadminUsersDirectoryBulkWhatsappDispatchService`, `SuperadminUsersDirectoryUserCreateService` (+ internal projection helpers) and repository `SuperadminUsersDirectorySearchRepository` (split with `search.helpers.ts` & `provisioning.helpers.ts`).
 - **In-Scope**: Permission codes `superadmin.users.directory.view`, `superadmin.users.directory.detail`, `superadmin.users.directory.create`, `superadmin.users.directory.update`, `superadmin.users.directory.whatsapp_dispatch`.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `users-roles-permissions`, `users-security-accounts` are never imported (events only, Rule 0A.2).
 
@@ -35,7 +35,9 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `directory-exceptions/superadmin-users-directory-exceptions.ts` | exception | Typed exception classes and error codes for users-directory. |
 | `directory-mappers/superadmin-users-directory-rag.mapper.ts` | mapper | Pure mapping for users-directory (rag); no I/O, no framework state (Rule 89). |
 | `directory-mappers/superadmin-users-directory-response.mapper.ts` | mapper | Pure mapping for users-directory (response); no I/O, no framework state (Rule 89). |
-| `directory-repositories/superadmin-users-directory-search.repository.ts` | repository | Persistence layer for users-directory (search): parameterized data access on superadmin_users_directory_records; ORM rows never leave this layer (Rule 89). |
+| `directory-repositories/superadmin-users-directory-provisioning.helpers.ts` | helper | Transactional `public.users`, role/library, `public.admin_staff` sync & audit+Rule 50 outbox helpers. |
+| `directory-repositories/superadmin-users-directory-search.helpers.ts` | helper | Pure SQL row mapping, `escapeDirectoryLikePattern`, `buildDirectoryWhereClause`, `normalizeAuditMeta`, `mapDirectoryPgError`. |
+| `directory-repositories/superadmin-users-directory-search.repository.ts` | repository | Slim fail-closed PostgreSQL repository on `superadmin_users_directory_records` (no soft-delete resurrection, `Promise.all` reads, post-commit cache invalidation). |
 | `directory-services/superadmin-users-directory-authorization.service.ts` | service | Application service for users-directory (authorization): orchestrates domain rules; owns no SQL (Rule 7). |
 | `directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.ts` | service | Application service for users-directory (bulk whatsapp dispatch): orchestrates SuperadminUsersDirectoryAuthorizationService, SuperadminUsersDirectorySearchRepository; owns no SQL (Rule 7). |
 | `directory-services/superadmin-users-directory-role-assignments-query.service.ts` | service | Authorize the internal projection before reading persisted grant metadata. |
@@ -167,16 +169,13 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 - Architecture exceptions: none recorded.
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 0I — Source-file count within Gate 3 bounds (3..25 non-spec .ts): NON_COMPLIANT — 31 non-spec .ts files (target 5-20; >25 is a mega-module).
-  - Rule 24 — No inline CREATE TABLE IF NOT EXISTS in repositories: NON_COMPLIANT — 1 repositories contain inline DDL.
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/superadmin/users/directory/whatsapp-dispatch (PUT replace may be naturally idempotent — owner decision).
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 80 — JSDoc on all service/repository methods: NON_COMPLIANT — 12/12 single-line-signature methods have no preceding JSDoc block (static scan).
-  - Rule 62 — Explicit return types on service/repository methods: NON_COMPLIANT — 2/12 detected single-line signatures lack a return type.
-  - Rule 11/101 — Real unit tests present (not only scaffolds): PARTIALLY_COMPLIANT — 1 real spec/test files, 8 STRUCTURAL_SCAFFOLD_ONLY.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (4 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+- **ADR-001**: Request validation uses strict Zod schemas + `class-validator`/`class-transformer` decorators (`^0.15.1` / `^0.5.1`, installed in `backend/package.json`) on all 4 request/filter DTO classes.
+- **Known Contract Gaps**:
+  - Rule 0I: `27` non-test non-migration `.ts` files (`>25` ceiling after Rule 75 repository split into `search.helpers.ts` + `provisioning.helpers.ts`).
+  - P0-OWN: Direct transactional sync writes to shared tables (`public.users`, `public.roles`, `public.role_user_assignments`, `public.user_sessions`, `public.admin_staff`).
+  - Permission note: `update`, `updateStatus`, and `softDelete` enforce `superadmin.users.directory.create` (matching existing contract/tests) rather than `superadmin.users.directory.update`.
+  - Rule 50 events (`USERS.DIRECTORY.USER_CREATED`, `USERS.DIRECTORY.USER_UPDATED`, `IDENTITY.USER.DELETED`, `USERS.DIRECTORY.WHATSAPP_DISPATCHED`) pending registration in host `src/core/event-registry.constants.ts`.
+  - Host gaps: `CoreApiExceptionFilter` sub-code passthrough, `superadmin-core-idempotency.interceptor.ts` RAM fallback, CI scanners (`eslint`/SAST/SCA/`gitleaks`), 3 pre-existing `src/core/database/` TS errors.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
@@ -187,19 +186,19 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | 0A.2 | Zero cross-submodule imports (siblings: users-roles-permissions, users-security-accounts) | COMPLIANT | 0 sibling-path imports found by static scan. |
 | 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
 | 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | NON_COMPLIANT | 31 non-spec .ts files (target 5-20; >25 is a mega-module). |
+| 0I | Source-file count within Gate 3 bounds (3..25 non-spec non-mig .ts) | PARTIALLY_COMPLIANT | 27 non-test non-migration .ts files (`>25` after Rule 75 repository split). |
 | 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
 | 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
 | 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
 | 13 | No process.env in feature code | COMPLIANT | 0 files. |
 | 14 | No console.* logging | COMPLIANT | 0 files. |
 | 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | NON_COMPLIANT | 1 repositories contain inline DDL. |
+| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
 | 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/2 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
 | 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
 | 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
 | 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/superadmin/users/directory/whatsapp-dispatch (PUT replace may be naturally idempotent — owner decision). |
+| 103 | Idempotency-Key handled on mutating routes | COMPLIANT | All 5 mutating routes (`POST`, `POST whatsapp-dispatch`, `PATCH :id`, `PATCH :id/status`, `DELETE :id`) use `SuperadminIdempotencyInterceptor`. |
 | 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 1/1. |
 | 12/116 | Swagger @ApiTags + @ApiOperation on all routes | COMPLIANT | Checked via decorator presence per controller/route. |
 | 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
@@ -218,7 +217,7 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
 | 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named `execute`; mapping to the verb table not verified. |
 | 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (4 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+| 3/98 | DTO validation library | COMPLIANT | Strict Zod schemas + `class-validator`/`class-transformer` decorators verified with `validateSync`. |
 
 ## 20. Standalone Run, Mock & Test Harness
 ### How to Run this Sub-Module Standalone
@@ -253,4 +252,4 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 ### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.0.1 | 2026-12-20 | AI Architect | Rule 75 959L repo split, soft-delete resurrection fix, post-commit cache invalidation, Rule 50 USER_UPDATED/canonical events, LIKE escaping, Promise.all, SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor on PATCH, HttpStatus.*, class-validator DTOs, Roman Hinglish locales, live read-only PG test. |

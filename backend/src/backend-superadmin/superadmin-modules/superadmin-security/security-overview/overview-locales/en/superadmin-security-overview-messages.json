@@ -1,1 +1,7 @@
-{}
+{
+  "messages.posture_retrieved": "Security overview posture retrieved successfully.",
+  "messages.libraries_listed": "Registered library tenants retrieved successfully.",
+  "messages.isolation_probe_completed": "Cross-tenant isolation probe verdict recorded.",
+  "messages.admins_listed": "Admin directory accounts retrieved successfully.",
+  "messages.impersonation_started": "Audited impersonation session started successfully."
+}

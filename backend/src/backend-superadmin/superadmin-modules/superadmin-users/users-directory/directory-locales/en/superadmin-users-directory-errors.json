@@ -1,1 +1,23 @@
-{}
+{
+  "USERS.DIRECTORY.FORBIDDEN": "Access to users directory is forbidden.",
+  "USERS.DIRECTORY.ACTOR_MISSING": "Authenticated actor context is missing.",
+  "USERS.DIRECTORY.ROLE_MISSING": "Authenticated actor role is missing.",
+  "USERS.DIRECTORY.ROLE_DENIED": "Superadmin role is required for this action.",
+  "USERS.DIRECTORY.PERMISSION_DENIED": "Required permission is missing for this users directory action.",
+  "USERS.DIRECTORY.NOT_FOUND": "Directory user was not found.",
+  "USERS.DIRECTORY.DUPLICATE_USER": "A user with this username, email, or identifier already exists.",
+  "USERS.DIRECTORY.VALIDATION_FAILED": "Users directory payload validation failed.",
+  "USERS.DIRECTORY.INVALID_STATUS": "Status must be Active or Suspended.",
+  "USERS.DIRECTORY.USER_ID_REQUIRED": "User identifier is required.",
+  "USERS.DIRECTORY.INVALID_INPUT_FORMAT": "Input format is invalid.",
+  "USERS.DIRECTORY.INVALID_REFERENCE": "Referenced record does not exist.",
+  "USERS.DIRECTORY.LIBRARY_UNAVAILABLE": "Selected library was not found or is suspended.",
+  "USERS.DIRECTORY.CONFLICT": "Users directory operation conflicts with current state.",
+  "USERS.DIRECTORY.DATASOURCE_UNAVAILABLE": "Database connection is unavailable.",
+  "USERS.DIRECTORY.QUERY_FAILED": "Failed to query users directory.",
+  "USERS.DIRECTORY.PERSIST_FAILED": "Failed to persist directory user changes.",
+  "USERS.DIRECTORY.DELETE_FAILED": "Failed to delete directory user.",
+  "USERS.DIRECTORY.WHATSAPP_AUDIT_FAILED": "Failed to record bulk WhatsApp dispatch audit.",
+  "USERS.DIRECTORY.LIBRARIES_QUERY_FAILED": "Failed to query library options.",
+  "USERS.DIRECTORY.INTERNAL_ERROR": "Unexpected internal error in users directory."
+}

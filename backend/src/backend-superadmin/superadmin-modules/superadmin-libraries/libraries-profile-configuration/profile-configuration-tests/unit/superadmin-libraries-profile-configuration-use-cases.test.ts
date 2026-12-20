@@ -4,9 +4,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import type { DataSource } from 'typeorm';
+
 import { SuperadminLibrariesProfileConfigurationAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-authorization.service.js';
 import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.js';
 import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-update.service.js';
+import { SuperadminLibrariesProfileConfigurationRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-repositories/superadmin-libraries-profile-configuration.repository.js';
+import { PROFILE_CONFIG_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-tests/fixtures/superadmin-libraries-profile-configuration-mock-scenarios.js';
 
 test('profile query & update services enforce DTO validation, auth, and RAG projection', async () => {
   const auth = new SuperadminLibrariesProfileConfigurationAuthorizationService();
@@ -66,4 +71,58 @@ test('profile query & update services enforce DTO validation, auth, and RAG proj
   assert.equal(pwRes.success, true);
   assert.equal(passwordCalls.length, 1);
   assert.equal(passwordCalls[0]?.actorId, 'a1');
+
+  // RAG email is masked (no raw email PII leak)
+  const ragText = await queryService.getProfileRag(actor);
+  assert.doesNotMatch(ragText, /lead@libraryos\.example/);
+  assert.match(ragText, /\*\*\*@libraryos\.example/);
+
+  // 8-state mock catalog complete
+  assert.equal(Object.keys(PROFILE_CONFIG_MOCK_SCENARIOS).length, 8);
+
+  // Missing/zero expiry fails closed with 403
+  assert.throws(
+    () => auth.assertAuthorized({ actorId: 'a1', sessionId: 's1', requestId: 'r1', expiresAtMs: 0 }),
+    /expired/i,
+  );
+});
+
+test('profile repository maps PG 23505->409, 22P02->400, and fails closed on empty password update returning', async () => {
+  const conflictRepo = new SuperadminLibrariesProfileConfigurationRepository({
+    isInitialized: true,
+    transaction: async () => {
+      throw { code: '23505' };
+    },
+  } as unknown as DataSource);
+  await assert.rejects(
+    () => conflictRepo.updateProfile('55555555-5555-4555-8555-555555555501', 'k1', { fullName: 'Lead', email: 'a@b.com', phone: '+91 9876543210' }),
+    ConflictException,
+  );
+
+  const badUuidRepo = new SuperadminLibrariesProfileConfigurationRepository({
+    isInitialized: true,
+    query: async () => {
+      throw { code: '22P02' };
+    },
+  } as unknown as DataSource);
+  await assert.rejects(() => badUuidRepo.findByActorId('bad'), BadRequestException);
+
+  const { scryptSync } = await import('node:crypto');
+  const salt = '0123456789abcdef';
+  const hash = `${salt}:${scryptSync('OldPassword!1', salt, 64).toString('hex')}`;
+  const emptyUpdateRepo = new SuperadminLibrariesProfileConfigurationRepository({
+    isInitialized: true,
+    transaction: async (fn: (tx: { query: (sql: string) => Promise<unknown[]> }) => Promise<unknown>) =>
+      fn({
+        query: async (sql: string) => {
+          if (sql.includes('SELECT password_hash')) return [{ password_hash: hash, revision: 1 }];
+          if (sql.includes('UPDATE public.users')) return [];
+          return [];
+        },
+      }),
+  } as unknown as DataSource);
+  await assert.rejects(
+    () => emptyUpdateRepo.changePassword('55555555-5555-4555-8555-555555555501', 'k2', 'OldPassword!1', 'NewPassword!2'),
+    NotFoundException,
+  );
 });

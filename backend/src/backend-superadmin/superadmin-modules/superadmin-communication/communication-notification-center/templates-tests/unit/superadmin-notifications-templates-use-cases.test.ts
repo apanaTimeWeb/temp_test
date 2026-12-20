@@ -33,7 +33,7 @@ function createFakeTemplatesDataSource() {
         active: params[10],
         updated_at: '2026-12-16T00:00:00.000Z',
       });
-      return [];
+      return [{ id: params[0] }];
     }
     if (sql.includes('FROM public.superadmin_notifications_templates_records') && sql.includes('id = $1')) {
       const hit = store.get(String(params[0]));

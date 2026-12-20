@@ -1,1 +1,4 @@
-{}
+{
+  "INTEGRATIONS.PROVIDERS.LISTED": "Integration providers retrieved successfully.",
+  "INTEGRATIONS.PROVIDERS.UPDATED": "Integration provider updated successfully."
+}

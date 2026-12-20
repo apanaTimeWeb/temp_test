@@ -1,3 +1,7 @@
 {
-  "structure_not_implemented": "यह सुविधा अभी लागू नहीं की गई है।"
+  "WEBHOOK.DELIVERIES.FORBIDDEN": "Webhook delivery retry access karne ki permission nahi hai.",
+  "WEBHOOK.DELIVERIES.NOT_FOUND": "Webhook delivery nahi mili.",
+  "WEBHOOK.DELIVERIES.VALIDATION_FAILED": "Webhook retry request invalid hai.",
+  "WEBHOOK.DELIVERIES.DUPLICATE_KEY": "Webhook delivery conflict aaya hai.",
+  "WEBHOOK.DELIVERIES.INTERNAL_ERROR": "Webhook delivery save karne mein error aaya."
 }

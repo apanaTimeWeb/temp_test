@@ -12,9 +12,10 @@
     "SuperadminResponseInterceptor"
   ],
   "emittedEvents": [
-    "LIBRARIES.PROFILE.UPDATED"
+    "LIBRARIES.PROFILE.UPDATED",
+    "LIBRARIES.PROFILE.PASSWORD_CHANGED"
   ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
+  "mockCatalogImplemented": true,
   "offlineTestable": true
 }

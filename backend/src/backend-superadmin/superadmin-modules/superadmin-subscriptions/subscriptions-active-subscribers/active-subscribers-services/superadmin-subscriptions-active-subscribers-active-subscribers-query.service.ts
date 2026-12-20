@@ -19,6 +19,19 @@ import type {
   SuperadminActiveSubscribersActorContext,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
+function formatSafeValidationCode(issues: ReadonlyArray<{ path: PropertyKey[] }>): string {
+  const fields = Array.from(
+    new Set(
+      issues
+        .map((issue) => issue.path.map((segment) => String(segment)).join('.'))
+        .filter((name) => /^[a-zA-Z0-9_.]+$/.test(name)),
+    ),
+  );
+  return fields.length > 0
+    ? `SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INVALID_FILTER:${fields.join(',')}`
+    : 'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INVALID_FILTER';
+}
+
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService {
   constructor(
@@ -42,7 +55,9 @@ export class SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryServi
 
     const parsed = SuperadminActiveSubscribersFilterSchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
-      throw new SuperadminActiveSubscribersValidationException(parsed.error.message);
+      throw new SuperadminActiveSubscribersValidationException(
+        formatSafeValidationCode(parsed.error.issues),
+      );
     }
 
     const pageResult = await this.repository.list({

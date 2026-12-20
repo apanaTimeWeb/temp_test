@@ -1,3 +1,16 @@
 {
-  "structure_not_implemented": "This capability is not implemented."
+  "FEATURES.TENANT_OVERRIDES.FORBIDDEN": "You do not have permission to access tenant feature overrides.",
+  "FEATURES.TENANT_OVERRIDES.NOT_FOUND": "The requested tenant feature override was not found.",
+  "FEATURES.TENANT_OVERRIDES.VALIDATION_FAILED": "The tenant feature override request payload is invalid.",
+  "FEATURES.TENANT_OVERRIDES.INVALID_FORMAT": "Unsupported format query parameter; expected json or rag.",
+  "FEATURES.TENANT_OVERRIDES.INVALID_INPUT_SYNTAX": "Invalid identifier or value syntax for tenant overrides query.",
+  "FEATURES.TENANT_OVERRIDES.CONFLICT": "A tenant feature override conflict occurred.",
+  "FEATURES.TENANT_OVERRIDES.DUPLICATE_KEY": "A tenant override with the same ID already exists.",
+  "FEATURES.TENANT_OVERRIDES.OVERRIDE_DELETED": "The tenant override is soft-deleted and cannot be overwritten.",
+  "FEATURES.TENANT_OVERRIDES.INTERNAL_ERROR": "An unexpected tenant overrides persistence error occurred.",
+  "FEATURES.TENANT_OVERRIDES.REPOSITORY_UNAVAILABLE": "Tenant overrides repository is not registered.",
+  "FEATURES.TENANT_OVERRIDES.DATASOURCE_UNAVAILABLE": "Authoritative PostgreSQL DataSource is not initialized for tenant overrides.",
+  "FEATURES.TENANT_OVERRIDES.QUERY_FAILED": "Failed to query tenant overrides from PostgreSQL.",
+  "FEATURES.TENANT_OVERRIDES.SAVE_FAILED": "Failed to persist tenant override to PostgreSQL.",
+  "FEATURES.TENANT_OVERRIDES.DELETE_FAILED": "Failed to delete tenant override in PostgreSQL."
 }

@@ -1,0 +1,117 @@
+// RESPONSIBILITY: Create/transition DTOs and Zod schemas for support-tickets commands.
+// FLOW: CommandController -> Service -> SuperadminSupportTicketCreate/Transition schemas & DTOs
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
+import { z } from 'zod';
+
+import {
+  SUPERADMIN_SUPPORT_TICKETS_LIMITS,
+  SUPERADMIN_SUPPORT_TICKET_PRIORITIES,
+  SUPERADMIN_SUPPORT_TICKET_STATUSES,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-constants/superadmin-support-tickets-constants.js';
+
+export const SuperadminSupportTicketCreateSchema = z.object({
+  libraryId: z.string().trim().min(1),
+  tenantName: z.string().trim().min(1),
+  category: z.string().trim().min(1).default('Technical issue'),
+  priority: z.enum(SUPERADMIN_SUPPORT_TICKET_PRIORITIES).default('Medium'),
+  subject: z
+    .string()
+    .trim()
+    .min(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MIN_SUBJECT_LENGTH)
+    .max(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SUBJECT_LENGTH),
+  desc: z.string().trim().optional(),
+  contact: z.string().trim().optional(),
+  phone: z.string().trim().optional(),
+  email: z.string().trim().optional(),
+  messages: z.array(z.record(z.string(), z.unknown())).optional(),
+});
+
+export const SuperadminSupportTicketTransitionSchema = z.object({
+  status: z.enum(SUPERADMIN_SUPPORT_TICKET_STATUSES),
+  priority: z.enum(SUPERADMIN_SUPPORT_TICKET_PRIORITIES).optional(),
+  assignedTo: z.string().trim().optional(),
+  escalatedTo: z.string().trim().optional(),
+  escalation: z.record(z.string(), z.unknown()).optional(),
+  resolutionNotes: z.string().trim().optional(),
+  resolution: z.record(z.string(), z.unknown()).optional(),
+  internalNotes: z.array(z.record(z.string(), z.unknown())).optional(),
+  attachmentsList: z.array(z.record(z.string(), z.unknown())).optional(),
+  timeLimitedAccess: z.record(z.string(), z.unknown()).optional(),
+  messages: z.array(z.record(z.string(), z.unknown())).optional(),
+  replies: z.number().int().min(0).optional(),
+  hasAttachment: z.boolean().optional(),
+});
+
+export class SuperadminSupportTicketCreateDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  declare libraryId: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  declare tenantName: string;
+
+  @ApiPropertyOptional({ default: 'Technical issue' })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  category?: string;
+
+  @ApiPropertyOptional({ enum: SUPERADMIN_SUPPORT_TICKET_PRIORITIES, default: 'Medium' })
+  @IsOptional()
+  @IsIn(SUPERADMIN_SUPPORT_TICKET_PRIORITIES)
+  priority?: (typeof SUPERADMIN_SUPPORT_TICKET_PRIORITIES)[number];
+
+  @ApiProperty({
+    minLength: SUPERADMIN_SUPPORT_TICKETS_LIMITS.MIN_SUBJECT_LENGTH,
+    maxLength: SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SUBJECT_LENGTH,
+  })
+  @IsString()
+  @MinLength(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MIN_SUBJECT_LENGTH)
+  @MaxLength(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SUBJECT_LENGTH)
+  declare subject: string;
+
+  @ApiPropertyOptional() @IsOptional() @IsString() desc?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() contact?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() phone?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() email?: string;
+  @ApiPropertyOptional({ type: [Object] }) @IsOptional() @IsArray() messages?: Array<Record<string, unknown>>;
+}
+
+export class SuperadminSupportTicketTransitionDto {
+  @ApiProperty({ enum: SUPERADMIN_SUPPORT_TICKET_STATUSES })
+  @IsIn(SUPERADMIN_SUPPORT_TICKET_STATUSES)
+  declare status: (typeof SUPERADMIN_SUPPORT_TICKET_STATUSES)[number];
+
+  @ApiPropertyOptional({ enum: SUPERADMIN_SUPPORT_TICKET_PRIORITIES })
+  @IsOptional()
+  @IsIn(SUPERADMIN_SUPPORT_TICKET_PRIORITIES)
+  priority?: (typeof SUPERADMIN_SUPPORT_TICKET_PRIORITIES)[number];
+
+  @ApiPropertyOptional() @IsOptional() @IsString() assignedTo?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() escalatedTo?: string;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() escalation?: Record<string, unknown>;
+  @ApiPropertyOptional() @IsOptional() @IsString() resolutionNotes?: string;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() resolution?: Record<string, unknown>;
+  @ApiPropertyOptional({ type: [Object] }) @IsOptional() @IsArray() internalNotes?: Array<Record<string, unknown>>;
+  @ApiPropertyOptional({ type: [Object] }) @IsOptional() @IsArray() attachmentsList?: Array<Record<string, unknown>>;
+  @ApiPropertyOptional({ type: Object }) @IsOptional() @IsObject() timeLimitedAccess?: Record<string, unknown>;
+  @ApiPropertyOptional({ type: [Object] }) @IsOptional() @IsArray() messages?: Array<Record<string, unknown>>;
+  @ApiPropertyOptional({ minimum: 0 }) @IsOptional() @IsInt() @Min(0) replies?: number;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() hasAttachment?: boolean;
+}

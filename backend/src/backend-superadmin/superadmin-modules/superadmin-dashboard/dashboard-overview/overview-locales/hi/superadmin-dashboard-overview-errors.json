@@ -1,1 +1,7 @@
-{}
+{
+  "errors": {
+    "forbidden": "Aapko dashboard overview dekhne ki anumati nahi hai.",
+    "validation_failed": "Dashboard overview query parameters galat hain.",
+    "internal_error": "Abhi dashboard overview metrics load nahi ho pa rahe hain."
+  }
+}

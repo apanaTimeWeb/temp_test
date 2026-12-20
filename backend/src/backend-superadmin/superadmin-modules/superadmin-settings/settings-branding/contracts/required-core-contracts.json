@@ -11,18 +11,10 @@
     "SuperadminValidationPipe",
     "SuperadminResponseInterceptor"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "SETTINGS.BRANDING.UPDATED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "settings-branding",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

@@ -1,1 +1,7 @@
-{}
+{
+  "WEBHOOKS.ENDPOINTS.FORBIDDEN": "Webhook endpoint access karne ki permission nahi hai.",
+  "WEBHOOKS.ENDPOINTS.NOT_FOUND": "Webhook endpoint nahi mila.",
+  "WEBHOOKS.ENDPOINTS.VALIDATION_FAILED": "Webhook endpoint request invalid hai.",
+  "WEBHOOKS.ENDPOINTS.DUPLICATE_KEY": "Webhook endpoint pehle se maujood hai.",
+  "WEBHOOKS.ENDPOINTS.INTERNAL_ERROR": "Webhook endpoint save karne mein error aaya."
+}

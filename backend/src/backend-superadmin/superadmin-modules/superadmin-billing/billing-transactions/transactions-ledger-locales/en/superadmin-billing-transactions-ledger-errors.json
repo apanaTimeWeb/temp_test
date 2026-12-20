@@ -1,3 +1,9 @@
 {
-  "structure_not_implemented": "This capability is not implemented."
+  "errors": {
+    "forbidden": "You do not have permission to view the transactions ledger.",
+    "validation_failed": "Invalid transactions ledger filter parameters.",
+    "internal_error": "Unable to load transactions ledger at this time.",
+    "datasource_unavailable": "Database connection is not ready for transactions ledger.",
+    "query_failed": "Failed to fetch transactions ledger records."
+  }
 }

@@ -1,1 +1,10 @@
-{}
+{
+  "messages.library_created": "Library draft safaltapoorvak ban gaya.",
+  "messages.library_updated": "Library safaltapoorvak update ho gayi.",
+  "messages.library_deleted": "Library safaltapoorvak soft-delete ho gayi.",
+  "messages.library_directory_loaded": "Library directory mil gayi.",
+  "messages.library_plans_loaded": "Library plans mil gaye.",
+  "messages.library_organization_loaded": "Library organization details mil gayi.",
+  "messages.library_admin_provisioned": "Main Library Admin account provision ho gaya.",
+  "messages.library_impersonation_logged": "Impersonation session audit log ho gaya."
+}

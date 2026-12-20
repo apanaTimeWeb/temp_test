@@ -1,1 +1,7 @@
-{}
+{
+  "INTEGRATIONS.PROVIDERS.FORBIDDEN": "Integration providers access karne ki permission nahi hai.",
+  "INTEGRATIONS.PROVIDERS.NOT_FOUND": "Integration provider nahi mila.",
+  "INTEGRATIONS.PROVIDERS.VALIDATION_FAILED": "Integration provider request invalid hai.",
+  "INTEGRATIONS.PROVIDERS.DUPLICATE_KEY": "Integration provider pehle se maujood hai.",
+  "INTEGRATIONS.PROVIDERS.INTERNAL_ERROR": "Integration provider save karne mein error aaya."
+}

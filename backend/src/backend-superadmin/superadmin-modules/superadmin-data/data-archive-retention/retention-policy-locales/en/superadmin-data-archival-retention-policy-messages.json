@@ -1,1 +1,13 @@
-{}
+{
+  "messages": {
+    "policyRetrieved": "Retention policy retrieved successfully.",
+    "policyUpdated": "Retention policy updated successfully.",
+    "overviewRetrieved": "Retention overview retrieved successfully.",
+    "rulesRetrieved": "Retention rules retrieved successfully.",
+    "ruleCreated": "Retention rule created successfully.",
+    "ruleUpdated": "Retention rule updated successfully.",
+    "recordsRetrieved": "Archived records retrieved successfully.",
+    "recordUnarchived": "Archive record queued for unarchive.",
+    "legalHoldUpdated": "Legal hold status updated on archive record."
+  }
+}

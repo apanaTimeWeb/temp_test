@@ -14,10 +14,12 @@ import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/supe
  */
 export class SuperadminPlansPromotionsException extends HttpException {
   readonly errorCode: string;
+  readonly messageKey: string | undefined;
 
-  constructor(errorCode: string, message: string, status: HttpStatus) {
-    super({ errorCode, message, statusCode: status }, status);
+  constructor(errorCode: string, message: string, status: HttpStatus, messageKey?: string) {
+    super({ errorCode, message, statusCode: status, ...(messageKey ? { messageKey } : {}) }, status);
     this.errorCode = errorCode;
+    this.messageKey = messageKey;
   }
 }
 
@@ -30,6 +32,7 @@ export class PromotionNotFoundException extends SuperadminPlansPromotionsExcepti
       SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.ERROR_CODES.NOT_FOUND,
       `Promotion ${promotionId} was not found.`,
       HttpStatus.NOT_FOUND,
+      'errors.notFound',
     );
   }
 }
@@ -43,6 +46,7 @@ export class PromotionVersionConflictException extends SuperadminPlansPromotions
       SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.ERROR_CODES.CONFLICT,
       `Promotion ${promotionId} was modified concurrently; refresh revision and retry.`,
       HttpStatus.CONFLICT,
+      'errors.conflict',
     );
   }
 }

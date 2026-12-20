@@ -42,7 +42,7 @@ function createFakeDispatchDataSource() {
         idempotency_key: params[19],
         is_read: params[20],
       });
-      return [];
+      return [{ id: params[0] }];
     }
     if (sql.includes('FROM public.libraries l') && sql.includes('INNER JOIN LATERAL')) {
       return [

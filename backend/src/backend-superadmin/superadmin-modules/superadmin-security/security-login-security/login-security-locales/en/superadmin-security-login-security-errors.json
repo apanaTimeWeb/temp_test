@@ -1,1 +1,13 @@
-{}
+{
+  "errors": {
+    "forbidden": "Insufficient login security policy permissions.",
+    "notFound": "Login security policy record was not found.",
+    "lockedAccountNotFound": "Locked account was not found.",
+    "validationFailed": "Invalid login security policy payload.",
+    "invalidQuery": "Invalid locked accounts pagination query parameters.",
+    "invalidAccountId": "Locked account id must be a non-empty string up to 128 characters.",
+    "invalidFormat": "Query parameter format must be either \"json\" or \"rag\".",
+    "conflict": "Login security record conflict detected.",
+    "queryFailed": "Login security policy persistence query failed."
+  }
+}

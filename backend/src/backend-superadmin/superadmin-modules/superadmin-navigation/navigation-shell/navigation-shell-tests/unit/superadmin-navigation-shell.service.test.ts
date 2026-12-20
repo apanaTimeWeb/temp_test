@@ -85,4 +85,45 @@ test('navigation shell service enforces DTO validation, pagination, idempotency,
   await service.markAllAlertsRead(ACTOR, 'key-3');
   await service.signOut(ACTOR, 'key-4');
   assert.deepEqual(calls, ['pref:compact', 'read:44444444-4444-4444-8444-444444444444', 'readAll', 'signOut']);
+
+  // Deep page > 10000 rejected
+  await assert.rejects(service.listAlerts(ACTOR, { page: '10001', limit: '10' }), /Invalid/);
+});
+
+test('navigation shell RAG masks email, 8-state mock catalog complete, and repository maps PG errors', async () => {
+  const { mapNavigationShellContextToRag, mapNavigationShellAlertsToRag } = await import(
+    '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-mappers/superadmin-navigation-shell-rag.mapper.js'
+  );
+  const { NAV_SHELL_MOCK_CONTEXT, NAV_SHELL_MOCK_SCENARIOS } = await import(
+    '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-tests/fixtures/superadmin-navigation-shell-mock-scenarios.js'
+  );
+  const { SuperadminNavigationShellRepository } = await import(
+    '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-repositories/superadmin-navigation-shell.repository.js'
+  );
+  const { BadRequestException, ConflictException } = await import('@nestjs/common');
+
+  const rag = mapNavigationShellContextToRag(NAV_SHELL_MOCK_CONTEXT);
+  assert.doesNotMatch(rag, /root@libraryos\.example/);
+  assert.match(rag, /\*\*\*@libraryos\.example/);
+  assert.match(mapNavigationShellAlertsToRag([], 0), /No active alerts/);
+  assert.equal(Object.keys(NAV_SHELL_MOCK_SCENARIOS).length, 8);
+
+  const conflictRepo = new SuperadminNavigationShellRepository({
+    isInitialized: true,
+    transaction: async () => {
+      throw { code: '23505' };
+    },
+  } as never);
+  await assert.rejects(
+    () => conflictRepo.updatePreferences(ACTOR.actorId, 'compact', { requestId: ACTOR.requestId, roleId: ACTOR.roleId, ipAddress: ACTOR.ipAddress }),
+    ConflictException,
+  );
+
+  const badUuidRepo = new SuperadminNavigationShellRepository({
+    isInitialized: true,
+    query: async () => {
+      throw { code: '22P02' };
+    },
+  } as never);
+  await assert.rejects(() => badUuidRepo.listAlerts(ACTOR.actorId, 1, 10), BadRequestException);
 });

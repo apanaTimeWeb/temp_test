@@ -1,1 +1,10 @@
-{}
+{
+  "errors.library_not_found": "Library was not found.",
+  "errors.library_code_conflict": "Library code already exists.",
+  "errors.library_admin_conflict": "Admin username or email already exists.",
+  "errors.library_admin_role_not_found": "Admin role is not configured.",
+  "errors.library_version_conflict": "Library record was modified concurrently.",
+  "errors.validation_dto_failed": "Library request payload or query failed validation.",
+  "errors.auth_token_invalid": "Superadmin actor context is missing.",
+  "errors.auth_role_forbidden": "Superadmin session has expired or lacks permission."
+}

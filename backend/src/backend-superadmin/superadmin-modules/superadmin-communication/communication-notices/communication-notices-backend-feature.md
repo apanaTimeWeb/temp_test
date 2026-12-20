@@ -1,18 +1,18 @@
 ---
 feature: "superadmin-communication-notices"
 owner_role: "superadmin"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "communication-notices-backend-contract.md"
-last_verified_date: "2026-12-13"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "COMPLETE"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+portability_score: "UNIT_AND_PG_READONLY_VERIFIED (host/shared gates marked ⚠️)"
 ---
 
 # Superadmin communication-notices Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 2 HTTP routes under `/api/v1/superadmin/communication/notices`: `POST /api/v1/superadmin/communication/notices`, `GET /api/v1/superadmin/communication/notices`
+- **In-Scope**: 5 HTTP routes under `/api/v1/superadmin/communication/notices`: `GET /`, `POST /`, `PATCH /:id`, `DELETE /:id`, `POST /:id/broadcast` (see `communication-notices-backend-contract.md`).
 - **In-Scope**: Business services `superadmin-communication-notices-authorization.service.ts`, `SuperadminCommunicationNoticesCommandService`, `superadmin-communication-notices-execution-authorization.service.ts`, `superadmin-communication-notices-notice-broadcast.service.ts`, `superadmin-communication-notices-notice-create.service.ts`, `superadmin-communication-notices-notice-delete.service.ts`, `superadmin-communication-notices-notice-detail-query.service.ts`, `superadmin-communication-notices-notice-list-query.service.ts`, `superadmin-communication-notices-notice-update.service.ts`, `SuperadminCommunicationNoticesQueryService`, `SuperadminCommunicationNoticesService` and repositories `SuperadminCommunicationNoticesOverviewRepository`, `SuperadminCommunicationNoticesReadRepository`, `superadmin-communication-notices-search.repository.ts`, `superadmin-communication-notices-transaction.repository.ts`, `SuperadminCommunicationNoticesWriteRepository`; owned tables `superadmin_communication_notice_audiences`, `superadmin_communication_notices`.
 - **In-Scope**: Permission codes none.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules none are never imported (events only, Rule 0A.2).
@@ -215,3 +215,4 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.1.0 | 2026-12-20 | Audit & Repair | Split 260L `overview.repository.ts` into `overview-helpers.ts` + `overview.repository.ts` (Rule 75); removed soft-delete resurrection (`deleted_at = NULL`) from `ON CONFLICT` and added `WHERE deleted_at IS NULL` guard returning `404`; added `deleted_at IS NULL` on `public.users` actor lookup and `ORDER BY updated_at DESC, id DESC LIMIT 200`; rejected empty update `{}` and concise validation issue messages; bound `SuperadminResponseInterceptor` on both controllers; added `errorCode`/`messageKey` on exceptions; populated EN/HI locales; updated `7/7` core contracts manifest (`DataSource` + 4 `COMMUNICATION.NOTICE.*` events); added live read-only PG integration test and refreshed docs. |

@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL repository for integration-entitlements-plan-access.
 // FLOW: SuperadminIntegrationEntitlementsPlanAccessService -> SuperadminIntegrationEntitlementsPlanAccessReadRepository -> PostgreSQL (superadmin_integration_entitlements_records)
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
 import {
   appendIntegrationsAuditAndOutbox,
+  extractPgCode,
   runInIntegrationsTransaction,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import { SuperadminIntegrationEntitlementsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-exceptions/superadmin-integration-entitlements-plan-access-exceptions.js';
@@ -81,9 +82,10 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
       )) as PlanEntitlementRow[];
       return rows.map((r) => mapEntitlementRow(r));
     } catch (error) {
-      if (error instanceof SuperadminIntegrationEntitlementsInternalException) {
-        throw error;
-      }
+      if (error instanceof SuperadminIntegrationEntitlementsInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'INTEGRATION_ENTITLEMENTS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'INTEGRATION_ENTITLEMENTS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminIntegrationEntitlementsInternalException(
         'INTEGRATION_ENTITLEMENTS.QUERY_FAILED',
         'Failed to query integration entitlements from PostgreSQL.',
@@ -109,15 +111,15 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
              plan_code = EXCLUDED.plan_code,
              provider_key = EXCLUDED.provider_key,
              allowed = EXCLUDED.allowed,
-             deleted_at = NULL,
-             updated_at = NOW()`,
+             updated_at = NOW()
+           WHERE public.superadmin_integration_entitlements_records.deleted_at IS NULL`,
           [key, record.planCode, record.providerKey, Boolean(record.allowed)],
         );
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
           operation: 'INTEGRATION_ENTITLEMENT_UPSERT',
-          eventType: 'superadmin.integration_entitlement.updated',
+          eventType: 'INTEGRATION.ENTITLEMENT.UPDATED',
           resourceType: 'integration_plan_entitlement',
           resourceId: key,
           newValue: {
@@ -129,9 +131,10 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
       });
       return record;
     } catch (error) {
-      if (error instanceof SuperadminIntegrationEntitlementsInternalException) {
-        throw error;
-      }
+      if (error instanceof SuperadminIntegrationEntitlementsInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'INTEGRATION_ENTITLEMENTS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'INTEGRATION_ENTITLEMENTS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminIntegrationEntitlementsInternalException(
         'INTEGRATION_ENTITLEMENTS.SAVE_FAILED',
         'Failed to persist integration entitlement to PostgreSQL.',

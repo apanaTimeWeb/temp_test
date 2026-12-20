@@ -1,1 +1,15 @@
-{}
+{
+  "FEATURES.OVERVIEW.FORBIDDEN": "Aapke paas features overview access karne ki permission nahi hai.",
+  "FEATURES.OVERVIEW.NOT_FOUND": "Requested feature module nahi mila.",
+  "FEATURES.OVERVIEW.VALIDATION_FAILED": "Features overview request payload invalid hai.",
+  "FEATURES.OVERVIEW.INVALID_INPUT_SYNTAX": "Features overview query ke liye identifier ya value syntax invalid hai.",
+  "FEATURES.OVERVIEW.CONFLICT": "Features overview record mein conflict aaya hai.",
+  "FEATURES.OVERVIEW.DUPLICATE_KEY": "Same ID wala platform feature module pehle se maujood hai.",
+  "FEATURES.OVERVIEW.MODULE_DELETED": "Target module soft-deleted hai aur overwrite nahi ho sakta.",
+  "FEATURES.OVERVIEW.INTERNAL_ERROR": "Features overview persistence mein unexpected error aaya.",
+  "FEATURES.OVERVIEW.DATASOURCE_UNAVAILABLE": "Features overview ke liye PostgreSQL DataSource initialized nahi hai.",
+  "FEATURES.OVERVIEW.CORRUPT_ENDPOINTS": "Platform feature module mein corrupt api_endpoints JSON mila.",
+  "FEATURES.OVERVIEW.QUERY_FAILED": "PostgreSQL se features overview records query karne mein error aaya.",
+  "FEATURES.OVERVIEW.SAVE_FAILED": "PostgreSQL mein features overview record save karne mein error aaya.",
+  "FEATURES.OVERVIEW.TENANTS_QUERY_FAILED": "PostgreSQL se platform libraries query karne mein error aaya."
+}

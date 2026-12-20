@@ -1,3 +1,7 @@
 {
-  "structure_not_implemented": "This capability is not implemented."
+  "WEBHOOK.DELIVERIES.FORBIDDEN": "Insufficient webhook delivery retry permissions.",
+  "WEBHOOK.DELIVERIES.NOT_FOUND": "Webhook delivery was not found.",
+  "WEBHOOK.DELIVERIES.VALIDATION_FAILED": "Invalid webhook retry request.",
+  "WEBHOOK.DELIVERIES.DUPLICATE_KEY": "Webhook delivery conflict occurred.",
+  "WEBHOOK.DELIVERIES.INTERNAL_ERROR": "Webhook delivery persistence failed."
 }

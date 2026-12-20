@@ -11,18 +11,12 @@
     "SuperadminValidationPipe",
     "SuperadminResponseInterceptor"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "SYSTEM.HEALTH.DIAGNOSTICS_EXECUTED",
+    "SYSTEM.HEALTH.ACTION_EXECUTED"
+  ],
   "consumedEvents": [],
+  "eventRegistryStatus": "PENDING_HOST_REGISTRATION",
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "system-health-overview",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

@@ -1,1 +1,15 @@
-{}
+{
+  "FEATURES.OVERVIEW.FORBIDDEN": "You do not have permission to access features overview.",
+  "FEATURES.OVERVIEW.NOT_FOUND": "The requested feature module was not found.",
+  "FEATURES.OVERVIEW.VALIDATION_FAILED": "The features overview request payload is invalid.",
+  "FEATURES.OVERVIEW.INVALID_INPUT_SYNTAX": "Invalid identifier or value syntax for features overview query.",
+  "FEATURES.OVERVIEW.CONFLICT": "A features overview record conflict occurred.",
+  "FEATURES.OVERVIEW.DUPLICATE_KEY": "A platform feature module with the same ID already exists.",
+  "FEATURES.OVERVIEW.MODULE_DELETED": "The target module is soft-deleted and cannot be overwritten.",
+  "FEATURES.OVERVIEW.INTERNAL_ERROR": "An unexpected features overview persistence error occurred.",
+  "FEATURES.OVERVIEW.DATASOURCE_UNAVAILABLE": "Authoritative PostgreSQL DataSource is not initialized for features overview.",
+  "FEATURES.OVERVIEW.CORRUPT_ENDPOINTS": "Corrupt api_endpoints JSON stored for platform feature module.",
+  "FEATURES.OVERVIEW.QUERY_FAILED": "Failed to query features overview records from PostgreSQL.",
+  "FEATURES.OVERVIEW.SAVE_FAILED": "Failed to persist features overview record to PostgreSQL.",
+  "FEATURES.OVERVIEW.TENANTS_QUERY_FAILED": "Failed to query platform libraries from PostgreSQL."
+}

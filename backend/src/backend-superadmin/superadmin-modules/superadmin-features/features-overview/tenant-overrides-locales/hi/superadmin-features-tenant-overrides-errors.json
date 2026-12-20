@@ -1,3 +1,16 @@
 {
-  "structure_not_implemented": "यह सुविधा अभी लागू नहीं की गई है।"
+  "FEATURES.TENANT_OVERRIDES.FORBIDDEN": "Aapke paas tenant feature overrides access karne ki permission nahi hai.",
+  "FEATURES.TENANT_OVERRIDES.NOT_FOUND": "Requested tenant feature override nahi mila.",
+  "FEATURES.TENANT_OVERRIDES.VALIDATION_FAILED": "Tenant feature override request payload invalid hai.",
+  "FEATURES.TENANT_OVERRIDES.INVALID_FORMAT": "Unsupported format query parameter; sirf json ya rag chalega.",
+  "FEATURES.TENANT_OVERRIDES.INVALID_INPUT_SYNTAX": "Tenant overrides query ke liye identifier ya value syntax invalid hai.",
+  "FEATURES.TENANT_OVERRIDES.CONFLICT": "Tenant feature override mein conflict aaya hai.",
+  "FEATURES.TENANT_OVERRIDES.DUPLICATE_KEY": "Same ID wala tenant override pehle se maujood hai.",
+  "FEATURES.TENANT_OVERRIDES.OVERRIDE_DELETED": "Tenant override soft-deleted hai aur overwrite nahi ho sakta.",
+  "FEATURES.TENANT_OVERRIDES.INTERNAL_ERROR": "Tenant overrides persistence mein unexpected error aaya.",
+  "FEATURES.TENANT_OVERRIDES.REPOSITORY_UNAVAILABLE": "Tenant overrides repository registered nahi hai.",
+  "FEATURES.TENANT_OVERRIDES.DATASOURCE_UNAVAILABLE": "Tenant overrides ke liye PostgreSQL DataSource initialized nahi hai.",
+  "FEATURES.TENANT_OVERRIDES.QUERY_FAILED": "PostgreSQL se tenant overrides query karne mein error aaya.",
+  "FEATURES.TENANT_OVERRIDES.SAVE_FAILED": "PostgreSQL mein tenant override save karne mein error aaya.",
+  "FEATURES.TENANT_OVERRIDES.DELETE_FAILED": "PostgreSQL mein tenant override delete karne mein error aaya."
 }

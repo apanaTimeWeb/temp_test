@@ -10,10 +10,13 @@ import { SUPERADMIN_LIBRARIES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/su
  */
 export class SuperadminLibrariesOverviewException extends HttpException {
   readonly errorCode: string;
+  readonly messageKey: string;
 
-  constructor(errorCode: string, message: string, status: HttpStatus) {
-    super({ errorCode, message, statusCode: status }, status);
+  constructor(errorCode: string, message: string, status: HttpStatus, messageKey?: string) {
+    const resolvedKey = messageKey ?? `errors.${errorCode.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+    super({ errorCode, messageKey: resolvedKey, message, statusCode: status }, status);
     this.errorCode = errorCode;
+    this.messageKey = resolvedKey;
   }
 }
 
@@ -26,6 +29,7 @@ export class LibraryNotFoundException extends SuperadminLibrariesOverviewExcepti
       SUPERADMIN_LIBRARIES_OVERVIEW_CONSTANTS.ERROR_CODES.NOT_FOUND,
       `Library ${libraryId} was not found.`,
       HttpStatus.NOT_FOUND,
+      'errors.library_not_found',
     );
   }
 }

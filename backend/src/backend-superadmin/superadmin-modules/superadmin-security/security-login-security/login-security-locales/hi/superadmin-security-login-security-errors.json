@@ -1,1 +1,13 @@
-{}
+{
+  "errors": {
+    "forbidden": "Login security policy ki anumati nahi hai.",
+    "notFound": "Login security policy record nahi mila.",
+    "lockedAccountNotFound": "Locked account nahi mila.",
+    "validationFailed": "Login security policy payload galat hai.",
+    "invalidQuery": "Locked accounts pagination query parameters galat hain.",
+    "invalidAccountId": "Locked account id khali nahi hona chahiye aur 128 characters se kam hona chahiye.",
+    "invalidFormat": "Query parameter format sirf \"json\" ya \"rag\" hona chahiye.",
+    "conflict": "Login security record conflict mila.",
+    "queryFailed": "Login security database query fail ho gayi."
+  }
+}

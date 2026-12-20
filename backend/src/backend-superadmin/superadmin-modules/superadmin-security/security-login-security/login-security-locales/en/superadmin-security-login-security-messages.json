@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "getPolicySuccess": "Login security policy retrieved successfully.",
+    "updatePolicySuccess": "Login security policy updated successfully.",
+    "listLockedSuccess": "Locked accounts retrieved successfully.",
+    "unlockSuccess": "Locked account unlocked successfully.",
+    "recoverySentSuccess": "Recovery link dispatch recorded successfully."
+  }
+}

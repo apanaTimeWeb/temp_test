@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "notice_created": "Communication notice safaltapoorvak publish ho gaya.",
+    "notice_updated": "Communication notice safaltapoorvak update ho gaya.",
+    "notice_deleted": "Communication notice safaltapoorvak delete ho gaya.",
+    "notice_broadcast": "Communication notice broadcast record ho gaya.",
+    "notices_listed": "Communication notices load ho gaye."
+  }
+}

@@ -1,1 +1,10 @@
-{}
+{
+  "IMPORT.MIGRATION.LISTED": "Import migration batches retrieved successfully.",
+  "IMPORT.MIGRATION.OVERVIEW_FETCHED": "Import migration overview metrics retrieved successfully.",
+  "IMPORT.MIGRATION.VALIDATED": "Import batch pre-flight validation completed and persisted.",
+  "IMPORT.MIGRATION.COMMITTED": "Import batch committed successfully.",
+  "IMPORT.MIGRATION.ROLLED_BACK": "Import batch rolled back successfully.",
+  "IMPORT.MIGRATION.ERRORS_CSV_EXPORTED": "Import validation errors CSV exported successfully.",
+  "IMPORT.MIGRATION.LIBRARIES_LISTED": "Platform libraries for import migration retrieved successfully.",
+  "IMPORT.MIGRATION.UNPARSED_PAYLOAD": "No parsed rows or rowCount supplied; server-side binary parser is not enabled."
+}

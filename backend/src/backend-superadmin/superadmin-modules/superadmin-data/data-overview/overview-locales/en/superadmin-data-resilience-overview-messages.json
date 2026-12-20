@@ -1,1 +1,9 @@
-{}
+{
+  "DATA_RESILIENCE.POSTURE_FETCHED": "Data resilience posture retrieved successfully.",
+  "DATA_RESILIENCE.METRICS_FETCHED": "Data overview metrics retrieved successfully.",
+  "DATA_RESILIENCE.RPO_RTO_FETCHED": "RPO/RTO status retrieved successfully.",
+  "DATA_RESILIENCE.ACTIVITY_FETCHED": "Recent data activity retrieved successfully.",
+  "DATA_RESILIENCE.STORAGE_FETCHED": "Storage breakdown retrieved successfully.",
+  "DATA_RESILIENCE.QUICK_BACKUP_QUEUED": "Quick backup snapshot queued successfully.",
+  "DATA_RESILIENCE.RESTORE_DRILL_COMPLETED": "Sandbox restore verification drill completed."
+}

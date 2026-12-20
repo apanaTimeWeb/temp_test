@@ -1,7 +1,7 @@
 {
-  "submodule": "notifications-overview-dispatch",
+  "submodule": "communication-notification-center",
   "role": "superadmin",
-  "domain": "superadmin-notifications",
+  "domain": "superadmin-communication",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [
     "SuperadminJwtAuthGuard",
@@ -9,9 +9,15 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "COMMUNICATION.WALLET.TOP_UP",
+    "COMMUNICATION.TEMPLATE.UPSERTED",
+    "COMMUNICATION.NOTIFICATION.DISPATCHED",
+    "COMMUNICATION.NOTIFICATION.RETRIED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": false,
   "offlineTestable": true

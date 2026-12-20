@@ -1,18 +1,26 @@
 // RESPONSIBILITY: Request/response contract for subscriptions-overview (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
-// FLOW: SuperadminSubscriptionsOverviewSubscriptionListQueryService -> SuperadminSubscriptionsOverviewFilterDto
+// FLOW: QueryController -> ListQueryService -> SuperadminSubscriptionsOverviewFilterSchema / DTO
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
-
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { z } from 'zod';
 
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 
+const CYCLE_FILTERS = ['Monthly', 'Yearly', 'MONTHLY', 'HALF_YEARLY', 'YEARLY', 'ALL'] as const;
+
 export const SuperadminSubscriptionsOverviewFilterSchema = z.object({
-  search: z.string().trim().max(120).optional(),
+  search: z.string().trim().max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_SEARCH_LENGTH).optional(),
   status: z.string().trim().max(40).optional(),
-  cycle: z.enum(['Monthly', 'Yearly', 'MONTHLY', 'HALF_YEARLY', 'YEARLY', 'ALL']).optional(),
-  plan: z.string().trim().max(80).optional(),
-  page: z.coerce.number().int().min(1).default(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_PAGE),
+  cycle: z.enum(CYCLE_FILTERS).optional(),
+  plan: z.string().trim().max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH).optional(),
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PAGE)
+    .default(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_PAGE),
   limit: z.coerce
     .number()
     .int()
@@ -27,23 +35,47 @@ export type SuperadminSubscriptionsOverviewFilterInput = z.infer<
 >;
 
 export class SuperadminSubscriptionsOverviewFilterDto {
-  /** Search term matching library name, plan name, or subscription id. */
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_SEARCH_LENGTH })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_SEARCH_LENGTH)
   search?: string;
-  /** Filter by lifecycle or display status. */
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ maxLength: 40 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
   status?: string;
-  /** Filter by billing cycle. */
-  @ApiPropertyOptional()
-  cycle?: 'Monthly' | 'Yearly' | 'MONTHLY' | 'HALF_YEARLY' | 'YEARLY' | 'ALL';
-  /** Filter by plan name or plan id. */
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ enum: CYCLE_FILTERS })
+  @IsOptional()
+  @IsIn(CYCLE_FILTERS)
+  cycle?: (typeof CYCLE_FILTERS)[number];
+
+  @ApiPropertyOptional({ maxLength: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH)
   plan?: string;
-  /** 1-based page number. */
-  page = SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_PAGE;
-  /** Page size (max 100). */
-  limit = SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_LIMIT;
-  /** Optional output format (`json` | `rag`). */
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ minimum: 1, maximum: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PAGE, default: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_PAGE })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PAGE)
+  page: number = SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_PAGE;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_LIMIT, default: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_LIMIT })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_LIMIT)
+  limit: number = SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_LIMIT;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
 }

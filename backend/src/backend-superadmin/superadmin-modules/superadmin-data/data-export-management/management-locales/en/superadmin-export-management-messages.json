@@ -1,1 +1,11 @@
-{}
+{
+  "messages": {
+    "jobsListed": "Export jobs retrieved successfully.",
+    "overviewRetrieved": "Export overview metrics retrieved successfully.",
+    "tenantsListed": "Tenant libraries retrieved successfully.",
+    "branchesListed": "Tenant branches retrieved successfully.",
+    "jobQueued": "Export job queued successfully.",
+    "jobCancelled": "Export job cancelled successfully.",
+    "artifactReady": "Verified export artifact metadata retrieved."
+  }
+}

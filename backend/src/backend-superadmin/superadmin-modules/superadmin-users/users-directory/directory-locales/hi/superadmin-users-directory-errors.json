@@ -1,1 +1,23 @@
-{}
+{
+  "USERS.DIRECTORY.FORBIDDEN": "Users directory tak access ki anumati nahi hai.",
+  "USERS.DIRECTORY.ACTOR_MISSING": "Authenticated actor context missing hai.",
+  "USERS.DIRECTORY.ROLE_MISSING": "Authenticated actor ka role missing hai.",
+  "USERS.DIRECTORY.ROLE_DENIED": "Is action ke liye superadmin role zaroori hai.",
+  "USERS.DIRECTORY.PERMISSION_DENIED": "Is users directory action ke liye zaroori permission nahi hai.",
+  "USERS.DIRECTORY.NOT_FOUND": "Directory user nahi mila.",
+  "USERS.DIRECTORY.DUPLICATE_USER": "Is username, email ya identifier wala user pehle se maujood hai.",
+  "USERS.DIRECTORY.VALIDATION_FAILED": "Users directory payload validation fail ho gaya.",
+  "USERS.DIRECTORY.INVALID_STATUS": "Status sirf Active ya Suspended hona chahiye.",
+  "USERS.DIRECTORY.USER_ID_REQUIRED": "User identifier zaroori hai.",
+  "USERS.DIRECTORY.INVALID_INPUT_FORMAT": "Input ka format sahi nahi hai.",
+  "USERS.DIRECTORY.INVALID_REFERENCE": "Reference kiya gaya record maujood nahi hai.",
+  "USERS.DIRECTORY.LIBRARY_UNAVAILABLE": "Chuni gayi library nahi mili ya suspended hai.",
+  "USERS.DIRECTORY.CONFLICT": "Users directory operation current state se conflict kar raha hai.",
+  "USERS.DIRECTORY.DATASOURCE_UNAVAILABLE": "Database connection abhi available nahi hai.",
+  "USERS.DIRECTORY.QUERY_FAILED": "Users directory query karne mein galti hui.",
+  "USERS.DIRECTORY.PERSIST_FAILED": "Directory user changes save karne mein galti hui.",
+  "USERS.DIRECTORY.DELETE_FAILED": "Directory user delete karne mein galti hui.",
+  "USERS.DIRECTORY.WHATSAPP_AUDIT_FAILED": "Bulk WhatsApp dispatch audit record karne mein galti hui.",
+  "USERS.DIRECTORY.LIBRARIES_QUERY_FAILED": "Library options query karne mein galti hui.",
+  "USERS.DIRECTORY.INTERNAL_ERROR": "Users directory mein unexpected internal error aaya."
+}

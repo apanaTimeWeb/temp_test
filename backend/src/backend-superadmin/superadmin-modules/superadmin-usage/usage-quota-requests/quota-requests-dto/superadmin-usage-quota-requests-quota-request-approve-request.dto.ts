@@ -2,7 +2,8 @@
 // FLOW: SuperadminUsageQuotaRequestsQuotaRequestApproveService -> SuperadminUsageQuotaRequestsQuotaRequestApproveRequestDto
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
+import { Type } from 'class-transformer';
+import { IsInt, IsNumber, IsOptional, IsPositive, IsString, MaxLength, Min, MinLength } from 'class-validator';
 import { z } from 'zod';
 
 export const SuperadminUsageQuotaRequestApproveSchema = z
@@ -16,10 +17,26 @@ export const SuperadminUsageQuotaRequestApproveSchema = z
 
 export class SuperadminUsageQuotaRequestsQuotaRequestApproveRequestDto {
   @ApiProperty()
+  @IsString()
+  @MinLength(1)
   declare requestId: string;
+
   @ApiProperty()
+  @Type(() => Number)
+  @IsInt()
+  @IsPositive()
   declare approvedLimit: number;
-  addonFeeMonthlyInr = 0;
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  addonFeeMonthlyInr: number = 0;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
   reviewNotes?: string;
 }

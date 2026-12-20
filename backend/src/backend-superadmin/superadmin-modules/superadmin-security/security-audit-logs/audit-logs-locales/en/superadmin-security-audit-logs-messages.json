@@ -1,0 +1,6 @@
+{
+  "messages": {
+    "listSuccess": "Security audit logs retrieved successfully.",
+    "emptyList": "No security audit logs matched the current filter."
+  }
+}

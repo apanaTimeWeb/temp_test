@@ -2,7 +2,8 @@
 // FLOW: HTTP request -> SuperadminIntegrationsProvidersQueryController -> SuperadminIntegrationsProvidersService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, HttpStatus, Param, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, Query, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -14,6 +15,7 @@ import { SuperadminIntegrationsProvidersRagMapper } from '@/backend-superadmin/s
 import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-services/superadmin-integrations-providers.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UseInterceptors(SuperadminResponseInterceptor)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiBearerAuth()

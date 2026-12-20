@@ -28,10 +28,17 @@ export class SuperadminPlansPromotionsHttpBoundary {
   const requestId=newRequestId();try{const context=await this.request.authenticate(headers.authorization,headers.peerIp,requestId,tier);return await work(context);}catch(error){const body=apiFailure(error,requestId);return Object.freeze({statusCode:body.statusCode,headers:Object.freeze({'Cache-Control':'no-store','X-Request-Id':requestId}),body});}
  }
  async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
-  const isRag=Boolean(query&&typeof query==='object'&&!Array.isArray(query)&&(query as Record<string,unknown>).format==='rag');
-  const {format:_format,...restQuery}=(isRag?(query as Record<string,unknown>):{});const pageInput=isRag?restQuery:query;
+  if(!query||typeof query!=='object'||Array.isArray(query)||![Object.prototype,null].includes(Object.getPrototypeOf(query)))throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+  const pageInput:Record<string,unknown>={};let format:'json'|'rag'='json';
+  for(const key of Reflect.ownKeys(query)){
+   const descriptor=Object.getOwnPropertyDescriptor(query,key);
+   if(!descriptor||!('value' in descriptor))throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+   if(key==='format'){if(descriptor.value!=='json'&&descriptor.value!=='rag')throw new InternalServerErrorException('VALIDATION.DTO.FAILED');format=descriptor.value;}
+   else if(key==='page'||key==='limit')pageInput[key]=descriptor.value;
+   else throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+  }
   const f=parseNumberedPage(pageInput),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
-  if(isRag){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};}
+  if(format==='rag'){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};}
   return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async detail(headers:Headers,id:unknown):Promise<HttpResult>{return this.handle(headers,'read',async context=>{

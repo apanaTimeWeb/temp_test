@@ -19,127 +19,54 @@ import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/b
 import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-update.service.js';
 
+const Auth = SuperadminSubscriptionsOverviewAuthorizationService;
+const Repo = SuperadminSubscriptionsOverviewSearchRepository;
+const ResMap = SuperadminSubscriptionsOverviewResponseMapper;
+const RagMap = SuperadminSubscriptionsOverviewRagMapper;
+
 @Module({
   imports: [SuperadminCoreModule],
-  controllers: [
-    SuperadminSubscriptionsOverviewQueryController,
-    SuperadminSubscriptionsOverviewCommandController,
-  ],
+  controllers: [SuperadminSubscriptionsOverviewQueryController, SuperadminSubscriptionsOverviewCommandController],
   providers: [
-    SuperadminSubscriptionsOverviewSearchRepository,
-    SuperadminSubscriptionsOverviewSubscriptionMapper,
-    SuperadminSubscriptionsOverviewResponseMapper,
-    SuperadminSubscriptionsOverviewRagMapper,
-    SuperadminSubscriptionsOverviewAuthorizationService,
+    Repo, SuperadminSubscriptionsOverviewSubscriptionMapper, ResMap, RagMap, Auth,
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionListQueryService,
-      useFactory: (
-        auth: SuperadminSubscriptionsOverviewAuthorizationService,
-        repo: SuperadminSubscriptionsOverviewSearchRepository,
-        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
-        ragMapper: SuperadminSubscriptionsOverviewRagMapper,
-      ) =>
-        new SuperadminSubscriptionsOverviewSubscriptionListQueryService(
-          auth,
-          repo,
-          responseMapper,
-          ragMapper,
-        ),
-      inject: [
-        SuperadminSubscriptionsOverviewAuthorizationService,
-        SuperadminSubscriptionsOverviewSearchRepository,
-        SuperadminSubscriptionsOverviewResponseMapper,
-        SuperadminSubscriptionsOverviewRagMapper,
-      ],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype, g: typeof RagMap.prototype) =>
+        new SuperadminSubscriptionsOverviewSubscriptionListQueryService(a, r, m, g),
+      inject: [Auth, Repo, ResMap, RagMap],
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService,
-      useFactory: (
-        auth: SuperadminSubscriptionsOverviewAuthorizationService,
-        repo: SuperadminSubscriptionsOverviewSearchRepository,
-        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
-      ) =>
-        new SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService(
-          auth,
-          repo,
-          responseMapper,
-        ),
-      inject: [
-        SuperadminSubscriptionsOverviewAuthorizationService,
-        SuperadminSubscriptionsOverviewSearchRepository,
-        SuperadminSubscriptionsOverviewResponseMapper,
-      ],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
+        new SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService(a, r, m),
+      inject: [Auth, Repo, ResMap],
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionHistoryService,
-      useFactory: (
-        auth: SuperadminSubscriptionsOverviewAuthorizationService,
-        repo: SuperadminSubscriptionsOverviewSearchRepository,
-      ) => new SuperadminSubscriptionsOverviewSubscriptionHistoryService(auth, repo),
-      inject: [
-        SuperadminSubscriptionsOverviewAuthorizationService,
-        SuperadminSubscriptionsOverviewSearchRepository,
-      ],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype) =>
+        new SuperadminSubscriptionsOverviewSubscriptionHistoryService(a, r),
+      inject: [Auth, Repo],
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionCreateService,
-      useFactory: (
-        auth: SuperadminSubscriptionsOverviewAuthorizationService,
-        repo: SuperadminSubscriptionsOverviewSearchRepository,
-        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
-      ) =>
-        new SuperadminSubscriptionsOverviewSubscriptionCreateService(
-          auth,
-          repo,
-          responseMapper,
-        ),
-      inject: [
-        SuperadminSubscriptionsOverviewAuthorizationService,
-        SuperadminSubscriptionsOverviewSearchRepository,
-        SuperadminSubscriptionsOverviewResponseMapper,
-      ],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
+        new SuperadminSubscriptionsOverviewSubscriptionCreateService(a, r, m),
+      inject: [Auth, Repo, ResMap],
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionUpdateService,
-      useFactory: (
-        auth: SuperadminSubscriptionsOverviewAuthorizationService,
-        repo: SuperadminSubscriptionsOverviewSearchRepository,
-        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
-      ) =>
-        new SuperadminSubscriptionsOverviewSubscriptionUpdateService(
-          auth,
-          repo,
-          responseMapper,
-        ),
-      inject: [
-        SuperadminSubscriptionsOverviewAuthorizationService,
-        SuperadminSubscriptionsOverviewSearchRepository,
-        SuperadminSubscriptionsOverviewResponseMapper,
-      ],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
+        new SuperadminSubscriptionsOverviewSubscriptionUpdateService(a, r, m),
+      inject: [Auth, Repo, ResMap],
     },
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionActionService,
-      useFactory: (
-        auth: SuperadminSubscriptionsOverviewAuthorizationService,
-        repo: SuperadminSubscriptionsOverviewSearchRepository,
-        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
-      ) =>
-        new SuperadminSubscriptionsOverviewSubscriptionActionService(
-          auth,
-          repo,
-          responseMapper,
-        ),
-      inject: [
-        SuperadminSubscriptionsOverviewAuthorizationService,
-        SuperadminSubscriptionsOverviewSearchRepository,
-        SuperadminSubscriptionsOverviewResponseMapper,
-      ],
+      useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
+        new SuperadminSubscriptionsOverviewSubscriptionActionService(a, r, m),
+      inject: [Auth, Repo, ResMap],
     },
     SuperadminSubscriptionsOverviewOrchestratorService,
   ],
-  exports: [
-    SuperadminSubscriptionsOverviewOrchestratorService,
-    SuperadminSubscriptionsOverviewSearchRepository,
-  ],
+  exports: [SuperadminSubscriptionsOverviewOrchestratorService, Repo],
 })
 export class SubscriptionsOverviewModule {}

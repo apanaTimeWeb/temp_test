@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "listSuccess": "Promotion campaigns retrieved successfully.",
+    "detailSuccess": "Promotion campaign retrieved successfully.",
+    "createSuccess": "Promotion campaign created successfully.",
+    "updateSuccess": "Promotion campaign updated successfully.",
+    "emptyCatalog": "No promotions matched the current filter."
+  }
+}

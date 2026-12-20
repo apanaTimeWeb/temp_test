@@ -1,72 +1,58 @@
 # Superadmin users-directory Frozen API & Event Contract
 
-Base path: `/api/v1/superadmin/users/directory` • Guards: `SuperadminJwtAuthGuard, SuperadminRolesGuard` • Roles: `UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN`
+Base path: `/api/v1/superadmin/users/directory` (also mounted at `/superadmin/users/directory`) • Guards: `SuperadminJwtAuthGuard, SuperadminRolesGuard` • Roles: `UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN` • Envelope: `SuperadminResponseInterceptor` (skipped for `?format=rag`; `GET /libraries` already returns `{ success: true, data, message }`)
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/superadmin/users/directory`
-- **Handler**: `SuperadminUsersDirectoryCommandController.create` → `SuperadminUsersDirectoryUserCreateService.create()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: `superadmin.users.directory.view`, `superadmin.users.directory.create`
-- **Validated input schemas**:
-  - `SuperadminUsersDirectoryFilterSchema` (superadmin-users-directory-filter.dto.ts): `search`, `role`, `status`, `page`, `limit`, `format`
-  - `SuperadminUsersDirectoryFilterDto` (superadmin-users-directory-filter.dto.ts): `search`, `role`, `status`, `format`
-  - `SuperadminUsersDirectoryUserCreateSchema` (superadmin-users-directory-user-create-request.dto.ts): `name`, `username`, `email`, `phone`, `role`, `branch`, `twoFactor`
-  - `SuperadminUsersDirectoryUserCreateRequestDto` (superadmin-users-directory-user-create-request.dto.ts): `phone`
-  - `SuperadminUsersDirectoryCommandResponseDto` (superadmin-users-directory-command-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 2. `POST /api/v1/superadmin/users/directory/whatsapp-dispatch`
-- **Handler**: `SuperadminUsersDirectoryCommandController.dispatchWhatsapp` → `SuperadminUsersDirectoryBulkWhatsappDispatchService.execute()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: `superadmin.users.directory.whatsapp_dispatch`
-- **Validated input schemas**:
-  - `SuperadminUsersDirectoryBulkWhatsappDispatchSchema` (superadmin-users-directory-bulk-whatsapp-dispatch-request.dto.ts): `userIds`, `message`
-  - `SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto` (superadmin-users-directory-bulk-whatsapp-dispatch-request.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 3. `GET /api/v1/superadmin/users/directory`
+## Public HTTP Endpoints (7 Routes)
+### 1. `GET /api/v1/superadmin/users/directory`
 - **Handler**: `SuperadminUsersDirectoryQueryController.list` → `SuperadminUsersDirectoryUserCreateService.list()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: `superadmin.users.directory.view`, `superadmin.users.directory.create`
-- **Validated input schemas**:
-  - `SuperadminUsersDirectoryFilterSchema` (superadmin-users-directory-filter.dto.ts): `search`, `role`, `status`, `page`, `limit`, `format`
-  - `SuperadminUsersDirectoryFilterDto` (superadmin-users-directory-filter.dto.ts): `search`, `role`, `status`, `format`
-  - `SuperadminUsersDirectoryUserCreateSchema` (superadmin-users-directory-user-create-request.dto.ts): `name`, `username`, `email`, `phone`, `role`, `branch`, `twoFactor`
-  - `SuperadminUsersDirectoryUserCreateRequestDto` (superadmin-users-directory-user-create-request.dto.ts): `phone`
-  - `SuperadminUsersDirectoryCommandResponseDto` (superadmin-users-directory-command-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+- **Permission**: `superadmin.users.directory.view`
+- **Query params**: `search`, `role`, `status`, `twoFactor` (`all|enabled|disabled`), `branch`, `page` (`1..10000`, default `1`), `limit` (`1..100`, default `20`), `format` (`json|rag`)
+- **Status codes**: `200`, `400`, `403`
+- **Query formats**: `?format=rag` returns PII-safe markdown projection (`sanitizeRagCell`).
 
-## Emitted Domain Events
-### `USERS.DIRECTORY.USER_CREATED`
-- Constant: `USER_CREATED`
-- Emitting service(s): `SuperadminUsersDirectoryUserCreateService`
-- Transport: via the outbox port declared in the module contracts.
+### 2. `GET /api/v1/superadmin/users/directory/libraries`
+- **Handler**: `SuperadminUsersDirectoryQueryController.listLibraries` → `SuperadminUsersDirectoryUserCreateService.listLibraries()`
+- **Permission**: `superadmin.users.directory.view`
+- **Query params**: `search` (LIKE-escaped with `ESCAPE '\\'`, capped at 100 rows, deterministic `ORDER BY name ASC, id ASC`)
+- **Status codes**: `200`, `403`
 
-### `USERS.DIRECTORY.USER_UPDATED`
-- Constant: `USER_UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 3. `POST /api/v1/superadmin/users/directory`
+- **Handler**: `SuperadminUsersDirectoryCommandController.create` → `SuperadminUsersDirectoryUserCreateService.create()`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid>` (via `SuperadminIdempotencyInterceptor`)
+- **Permission**: `superadmin.users.directory.create`
+- **Validated input**: `SuperadminUsersDirectoryUserCreateSchema` (strict Zod) & `SuperadminUsersDirectoryUserCreateRequestDto` (`class-validator`)
+- **Status codes**: `201`, `400`, `403`, `409` (duplicate username/email/deleted-email conflict)
 
-### `USERS.DIRECTORY.WHATSAPP_DISPATCHED`
-- Constant: `WHATSAPP_DISPATCHED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 4. `POST /api/v1/superadmin/users/directory/whatsapp-dispatch`
+- **Handler**: `SuperadminUsersDirectoryCommandController.dispatchWhatsapp` → `SuperadminUsersDirectoryBulkWhatsappDispatchService.execute()`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid>` (via `SuperadminIdempotencyInterceptor`)
+- **Permission**: `superadmin.users.directory.whatsapp_dispatch`
+- **Validated input**: `SuperadminUsersDirectoryBulkWhatsappDispatchSchema` (strict Zod) & `SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto` (`class-validator`); `userIds` deduplicated before lookup and `skippedCount` calculation.
+- **Status codes**: `201`, `400`, `403`
 
-## Consumed Events
-None declared.
+### 5. `PATCH /api/v1/superadmin/users/directory/:id`
+- **Handler**: `SuperadminUsersDirectoryCommandController.update` → `SuperadminUsersDirectoryUserCreateService.update()`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid>` (via `SuperadminIdempotencyInterceptor`)
+- **Permission**: `superadmin.users.directory.create` (legacy behavior preserved; see open note regarding `PERMISSIONS.UPDATE`)
+- **Status codes**: `200`, `400`, `403`, `404`
+
+### 6. `PATCH /api/v1/superadmin/users/directory/:id/status`
+- **Handler**: `SuperadminUsersDirectoryCommandController.updateStatus` → `SuperadminUsersDirectoryUserCreateService.updateStatus()`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid>` (via `SuperadminIdempotencyInterceptor`)
+- **Permission**: `superadmin.users.directory.create` (legacy behavior preserved; revokes active `public.user_sessions` on suspend)
+- **Status codes**: `200`, `400`, `403`, `404`
+
+### 7. `DELETE /api/v1/superadmin/users/directory/:id`
+- **Handler**: `SuperadminUsersDirectoryCommandController.remove` → `SuperadminUsersDirectoryUserCreateService.softDelete()`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid>` (via `SuperadminIdempotencyInterceptor`)
+- **Permission**: `superadmin.users.directory.create` (self-delete blocked)
+- **Status codes**: `200`, `400`, `403`, `404`
+
+## Emitted Domain Events (Rule 50)
+- `USERS.DIRECTORY.USER_CREATED` (`CREATE_DIRECTORY_USER` → `outbox_events` `$3::text` + audit port)
+- `USERS.DIRECTORY.USER_UPDATED` (`UPDATE_DIRECTORY_USER` / `UPDATE_DIRECTORY_USER_STATUS` → `outbox_events` `$3::text` + audit port)
+- `IDENTITY.USER.DELETED` (`DELETE_DIRECTORY_USER` → `outbox_events` `$3::text` + audit port)
+- `USERS.DIRECTORY.WHATSAPP_DISPATCHED` (`BULK_WHATSAPP_DISPATCH` → `outbox_events` `$3::text`)
+
+## Known Ownership Debt (P0-OWN)
+- Runtime writes currently touch shared tables `public.users`, `public.roles`, `public.role_user_assignments`, `public.user_sessions`, and `public.admin_staff` inside the same DB transaction to preserve live identity/staff sync. Long-term owner separation via contracts/events is documented as follow-up.

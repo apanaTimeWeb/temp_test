@@ -13,6 +13,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
 import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
+import { subtractAmountsExact } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
 import { SuperadminBillingInvoicesUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-update-request.dto.js';
 import {
   SuperadminBillingInvoicesConflictException,
@@ -59,7 +60,7 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
 
     const input = parsed.data;
     const payloadHash = createHash('sha256').update(JSON.stringify({ invoiceId, ...input })).digest('hex').slice(0, 16);
-    const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${invoiceId}:${randomUUID()}`;
+    const key = idempotencyKey?.trim() || `${invoiceId}:${randomUUID()}`;
     const runner: BillingInvoicesIdempotencyPort =
       this.idempotency ??
       (this.repository.hasInitializedDataSource()
@@ -86,7 +87,7 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
       }
 
       const paidAmount = existing.paidAmount;
-      const balanceDue = Math.max(0, Math.round((existing.amount - paidAmount) * 100) / 100);
+      const balanceDue = subtractAmountsExact(existing.amount, paidAmount);
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
 
@@ -103,15 +104,14 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         updatedAt: now,
       });
 
-      await this.repository.saveAsync(updated);
-
-      const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
+      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync({
+        record: updated,
+        expectedRevision: existing.revision,
         actorId: actor.actorId,
         actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
         entityType: 'billing_invoice',
-        resourceId: existing.id,
-        payload: { revision: nextRevision, status: updated.status },
+        payload: { revision: nextRevision, status: updated.status, libraryId: existing.libraryId },
       });
       if (!persistedDurably) {
         await (this.audit ?? this.stubs.audit).record({
@@ -133,6 +133,6 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         idempotencyKey: key,
         eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
       });
-    });
+    }, payloadHash);
   }
 }

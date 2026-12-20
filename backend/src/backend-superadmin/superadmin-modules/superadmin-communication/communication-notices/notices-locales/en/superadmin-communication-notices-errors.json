@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "forbidden": "You do not have permission to manage communication notices.",
+    "validation_failed": "Invalid communication notice payload or parameters.",
+    "not_found": "Communication notice was not found.",
+    "internal_error": "Unable to process communication notice operation at this time.",
+    "empty_update": "At least one updatable notice field is required."
+  }
+}

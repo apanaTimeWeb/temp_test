@@ -1,7 +1,7 @@
-// RESPONSIBILITY: HTTP boundary of import-migration: serves POST /superadmin/import/migration, POST /superadmin/import/migration/validate, POST /superadmin/import/migration/commit, POST /superadmin/import/migration/batches/:batchId/rollback; verifies the actor via guards and delegates to SuperadminImportMigrationService (no business logic or SQL).
+// RESPONSIBILITY: HTTP write boundary of import-migration: serves POST root, /validate, /commit, /batches/:batchId/rollback; delegates to SuperadminImportMigrationService (no SQL).
 // FLOW: HTTP request -> SuperadminImportMigrationCommandController -> SuperadminImportMigrationService -> response envelope
 
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpStatus, Param, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -9,11 +9,13 @@ import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/sup
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-services/superadmin-import-migration.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UseInterceptors(SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiBearerAuth()
@@ -22,45 +24,52 @@ import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmi
 export class SuperadminImportMigrationCommandController {
   constructor(private readonly service: SuperadminImportMigrationService) {}
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
   @ApiOperation({ summary: 'POST import-migration (root)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Import batch validated and persisted.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid import batch payload.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Target library not found.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate batch identifier conflict.' })
   @Post()
   submit(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.submit(this.extractActor(req), body);
   }
 
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
-    return resolveVerifiedSuperadminActor(req);
-  }
-
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST import-migration (validate)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Import batch validated and persisted.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid import batch payload.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Target library not found.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate batch identifier conflict.' })
   @Post('validate')
   validateImport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.validateImport(this.extractActor(req), body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST import-migration (commit)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Validated import batch committed.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid commit payload.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Import batch not found.' })
-  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Import batch cannot be committed in current state.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Import batch cannot be committed in current state or tenant mismatch.' })
   @Post('commit')
   commitImport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.commitImport(this.extractActor(req), body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST import-migration (batches/:batchId/rollback)' })
+  @ApiParam({ name: 'batchId', description: 'UUID of the import batch to roll back.' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Import batch rolled back.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid batchId parameter.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Import batch not found.' })
   @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Import batch cannot be rolled back in current state.' })
   @Post('batches/:batchId/rollback')

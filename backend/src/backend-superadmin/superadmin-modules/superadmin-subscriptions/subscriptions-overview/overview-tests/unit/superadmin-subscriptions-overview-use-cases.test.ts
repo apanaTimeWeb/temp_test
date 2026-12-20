@@ -1,12 +1,29 @@
 // RESPONSIBILITY: Behavioral unit tests for subscriptions-overview using explicit repository/port doubles and fail-closed DB checks.
 
+import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { validateSync } from 'class-validator';
 
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
+import { SuperadminSubscriptionsOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-controllers/superadmin-subscriptions-overview-query.controller.js';
+import { SuperadminSubscriptionsOverviewFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-filter.dto.js';
+import { SuperadminSubscriptionsOverviewSubscriptionCreateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-create-request.dto.js';
+import {
+  SuperadminSubscriptionsOverviewConflictException,
+  SuperadminSubscriptionsOverviewInternalException,
+  SuperadminSubscriptionsOverviewValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import { SuperadminSubscriptionsOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
+import {
+  buildOverviewFilterClause,
+  escapeLikePattern,
+  mapOverviewPgError,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.helpers.js';
 import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
+import { OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/fixtures/superadmin-subscriptions-overview-mock-scenarios.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
 import { SuperadminSubscriptionsOverviewOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-orchestrator.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.js';
@@ -85,6 +102,22 @@ function createOrchestratorDouble() {
     },
     async listHistory(subscriptionId, limit) {
       return (historyStore.get(subscriptionId) ?? []).slice(0, limit);
+    },
+    async validatePromotionAsync(code, basePriceMajor = 0) {
+      const discount = Math.round(basePriceMajor * 0.1 * 100) / 100;
+      return {
+        promotionId: 'promo-double-1',
+        code: code.trim().toUpperCase(),
+        description: 'Test 10% off',
+        discountKind: 'PERCENT',
+        discountAmountMinor: null,
+        discountPercent: 10,
+        computedDiscountRupees: discount,
+        effectiveDiscountPercent: 10,
+        finalAmountRupees: Math.round((basePriceMajor - discount) * 100) / 100,
+        currency: 'INR',
+        expiresAt: null,
+      };
     },
   };
 
@@ -300,4 +333,95 @@ test('subscriptions-overview validates live PERCENT and FIXED promotions and rej
 
   await assert.rejects(() => promoRepo.validatePromotionAsync('OLDCODE', 2500), /expired/);
   await assert.rejects(() => promoRepo.validatePromotionAsync('NOPE', 2500), /NOT_FOUND/);
+});
+
+test('subscriptions-overview enforces fail-closed promo port, CAS conflict, safe helpers, DTO validators, Rule 50 events, and RAG pass-through', async () => {
+  for (const evt of Object.values(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS)) {
+    assert.match(evt, /^[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}$/);
+  }
+  assert.equal(escapeLikePattern('50%_\\x'), '50\\%\\_\\\\x');
+  const clause = buildOverviewFilterClause({ search: '100%_a', status: 'Active', cycle: 'Yearly', plan: 'Pro' });
+  assert.match(clause.whereSql, /ESCAPE '\\'/);
+  assert.equal(clause.params[0], '%100\\%\\_a%');
+
+  assert.throws(() => mapOverviewPgError({ code: '22P02' }, 'FB'), SuperadminSubscriptionsOverviewValidationException);
+  assert.throws(() => mapOverviewPgError({ code: '23505' }, 'FB'), SuperadminSubscriptionsOverviewConflictException);
+  assert.throws(
+    () => mapOverviewPgError({ message: 'RAW SQL LEAK' }, 'FB'),
+    (e: unknown) => e instanceof SuperadminSubscriptionsOverviewInternalException && e.message === 'FB',
+  );
+
+  // Create without promo lookup port must fail closed instead of inventing 10% discount
+  const noPromoCreate = new SuperadminSubscriptionsOverviewSubscriptionCreateService(
+    new SuperadminSubscriptionsOverviewAuthorizationService(),
+    {
+      async save() {},
+      async appendHistory() {},
+      async allAsync() { return []; },
+      async list() { return { items: [], total: 0, page: 1, limit: 10 }; },
+      async findById() { return null; },
+      async listHistory() { return []; },
+    },
+    new SuperadminSubscriptionsOverviewResponseMapper(),
+  );
+  await assert.rejects(
+    () => noPromoCreate.execute(SUPERADMIN_ACTOR, {
+      tenant: 'Test Lib', email: 'a@b.com', plan: 'Pro', cycle: 'Monthly',
+      customPrice: 1000, branchesCount: 1, isTrial: false, couponCode: 'SAVE10',
+    }),
+    /PROMOTION_LOOKUP_UNAVAILABLE/,
+  );
+
+  // Conflict when DB create hits existing row (no soft-delete resurrection)
+  const conflictRepo = new SuperadminSubscriptionsOverviewSearchRepository({
+    isInitialized: true,
+    async query(sql: string) {
+      assert.match(sql, /ON CONFLICT \(id\) DO NOTHING RETURNING id/);
+      return [];
+    },
+  } as never);
+  await assert.rejects(() => conflictRepo.save(SEED_RECORDS[0]), SuperadminSubscriptionsOverviewConflictException);
+
+  // DTO class-validator bounds
+  const fDto = new SuperadminSubscriptionsOverviewFilterDto();
+  fDto.page = 10001;
+  assert.ok(validateSync(fDto).length > 0);
+  const cDto = new SuperadminSubscriptionsOverviewSubscriptionCreateRequestDto();
+  cDto.tenant = 'Nalanda Central';
+  cDto.email = 'billing@nalanda.edu';
+  cDto.plan = 'Pro';
+  cDto.cycle = 'Monthly';
+  cDto.customPrice = 1500;
+  cDto.branchesCount = 2;
+  cDto.isTrial = false;
+  assert.equal(validateSync(cDto).length, 0);
+
+  assert.equal(Object.keys(OVERVIEW_MOCK_SCENARIOS).length, 8);
+
+  // QueryController RAG direct pass-through + NaN amount rejection
+  const { orchestrator } = createOrchestratorDouble();
+  const repoDouble: OverviewQueryStoragePort = {
+    async save() {}, async appendHistory() {},
+    async allAsync() { return SEED_RECORDS; },
+    async list(f) { return { items: SEED_RECORDS.slice(0, f.limit), allSummaryItems: SEED_RECORDS, total: SEED_RECORDS.length, page: f.page, limit: f.limit }; },
+    async findById(id) { return SEED_RECORDS.find((r) => r.id === id) ?? null; },
+    async listHistory() { return []; },
+  };
+  const auth = new SuperadminSubscriptionsOverviewAuthorizationService();
+  const resMap = new SuperadminSubscriptionsOverviewResponseMapper();
+  const qCtrl = new SuperadminSubscriptionsOverviewQueryController(
+    new SuperadminSubscriptionsOverviewSubscriptionListQueryService(auth, repoDouble, resMap, new SuperadminSubscriptionsOverviewRagMapper()),
+    new SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService(auth, repoDouble, resMap),
+    new SuperadminSubscriptionsOverviewSubscriptionHistoryService(auth, repoDouble),
+  );
+  const req = {
+    user: { actorId: SUPERADMIN_ACTOR.actorId, sessionId: SUPERADMIN_ACTOR.sessionId, roleId: 'SUPERADMIN', permissions: [...SUPERADMIN_ACTOR.permissions] },
+    headers: { 'x-request-id': SUPERADMIN_ACTOR.requestId },
+    ip: '127.0.0.1',
+  };
+  const ragRes = await qCtrl.list(req, {}, 'rag');
+  assert.ok(ragRes && 'format' in ragRes && ragRes.format === 'rag');
+  assert.ok('document' in ragRes && !('data' in ragRes));
+  assert.throws(() => qCtrl.validatePromotion(req, 'SAVE10', 'not-a-number'), /INVALID_AMOUNT/);
+  assert.ok(orchestrator);
 });

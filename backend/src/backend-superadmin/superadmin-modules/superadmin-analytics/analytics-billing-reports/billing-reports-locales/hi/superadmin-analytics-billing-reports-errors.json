@@ -1,1 +1,14 @@
-{}
+{
+  "errors": {
+    "billing_reports": {
+      "forbidden": "Billing analytics reports dekhne ki permission nahi hai.",
+      "validationFailed": "Billing analytics report parameters galat hain.",
+      "invalidStartDate": "startDate ek valid ISO-8601 timestamp hona chahiye.",
+      "invalidEndDate": "endDate ek valid ISO-8601 timestamp hona chahiye.",
+      "invalidDateRange": "startDate, endDate ke baad ki date nahi ho sakti.",
+      "queryFailed": "Billing analytics overview load karne mein galti hui.",
+      "exportAuditFailed": "Billing report export audit record karne mein galti hui.",
+      "serviceUnavailable": "Billing analytics service dependencies abhi initialize nahi hui hain."
+    }
+  }
+}

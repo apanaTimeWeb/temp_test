@@ -1,7 +1,7 @@
-// RESPONSIBILITY: HTTP query boundary of backup-operations: serves GET /superadmin/backup/operations and GET /schedules with DTO validation and ?format=rag support.
-// FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminValidationPipe -> SuperadminBackupOperationsQueryController
+// RESPONSIBILITY: HTTP query boundary of backup-operations: serves GET / and GET /schedules with DTO validation, response envelope, and ?format=rag support.
+// FLOW: HTTP request -> Guards -> SuperadminResponseInterceptor -> SuperadminValidationPipe -> Controller -> Service
 
-import { Controller, Get, HttpStatus, Query, Req, Res, UseGuards, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query, Req, Res, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 
@@ -9,6 +9,7 @@ import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SUPERADMIN_BACKUP_OPERATIONS_ROUTE_PREFIXES } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-constants/superadmin-backup-operations-constants.js';
@@ -17,9 +18,12 @@ import { SuperadminBackupOperationsFilterDto } from '@/backend-superadmin/supera
 import { SuperadminBackupOperationsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-mappers/superadmin-backup-operations-rag.mapper.js';
 import { SuperadminBackupOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-services/superadmin-backup-operations.service.js';
 
+type SuperadminRequest = { user?: Record<string, unknown>; headers?: Record<string, string | undefined> };
+
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - backup-operations')
 @Controller([...SUPERADMIN_BACKUP_OPERATIONS_ROUTE_PREFIXES])
@@ -33,10 +37,12 @@ export class SuperadminBackupOperationsQueryController {
     type: SuperadminBackupOperationsBackupSchedulesResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authentication context.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Database query error.' })
   @Get()
   async list(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: SuperadminRequest,
     @Query() filter: SuperadminBackupOperationsFilterDto,
     @Res({ passthrough: true }) res?: Response,
   ): Promise<SuperadminBackupOperationsBackupSchedulesResponseDto | string> {
@@ -55,10 +61,12 @@ export class SuperadminBackupOperationsQueryController {
     type: SuperadminBackupOperationsBackupSchedulesResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authentication context.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Database query error.' })
   @Get('schedules')
   async listSchedules(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: SuperadminRequest,
     @Query() filter: SuperadminBackupOperationsFilterDto,
   ): Promise<SuperadminBackupOperationsBackupSchedulesResponseDto> {
     return this.service.listSchedules(resolveVerifiedSuperadminActor(req), filter);

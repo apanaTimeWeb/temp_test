@@ -1,1 +1,5 @@
-{}
+{
+  "WEBHOOKS.ENDPOINTS.LISTED": "Webhook endpoints successfully mil gaye.",
+  "WEBHOOKS.ENDPOINTS.SAVED": "Webhook endpoint successfully save ho gaya.",
+  "WEBHOOKS.ENDPOINTS.DELETED": "Webhook endpoint successfully delete ho gaya."
+}

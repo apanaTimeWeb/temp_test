@@ -65,15 +65,52 @@ export class SuperadminPlansPromotionsSearchRepository {
     q: PromotionSearchQueryRunner,
     criteria: Partial<PromotionFilterCriteria>,
   ): Promise<NumberedPage<PromotionSnapshot>> {
-    const f = parseNumberedPage({ page: criteria.page, limit: criteria.limit });
+    const error = 'VALIDATION.DTO.FAILED';
+    const allowed = ['page', 'limit', 'search', 'active', 'discountKind', 'sortBy', 'sortOrder'];
+    if (
+      !criteria ||
+      typeof criteria !== 'object' ||
+      Array.isArray(criteria) ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(criteria)) ||
+      Reflect.ownKeys(criteria).some((k) => typeof k !== 'string' || !allowed.includes(k))
+    ) {
+      throw new InternalServerErrorException(error);
+    }
+    const read = (key: string): unknown => (Object.hasOwn(criteria, key) ? own(criteria, key, error) : undefined);
+    const pageInput: Record<string, unknown> = {};
+    for (const key of ['page', 'limit']) {
+      if (Object.hasOwn(criteria, key)) pageInput[key] = read(key);
+    }
+    const f = parseNumberedPage(pageInput);
+    const search = read('search');
+    const enabled = read('active');
+    const kind = read('discountKind');
+    const sortBy = read('sortBy') ?? 'id';
+    const sortOrder = read('sortOrder') ?? 'ASC';
+
+    if (search !== undefined && (typeof search !== 'string' || search.trim().length > 100)) {
+      throw new InternalServerErrorException(error);
+    }
+    if (enabled !== undefined && typeof enabled !== 'boolean') {
+      throw new InternalServerErrorException(error);
+    }
+    if (kind !== undefined && kind !== 'FIXED' && kind !== 'PERCENT') {
+      throw new InternalServerErrorException(error);
+    }
+    if (
+      typeof sortBy !== 'string' ||
+      !Object.hasOwn(SORT_COLUMN_MAP, sortBy) ||
+      (sortOrder !== 'ASC' && sortOrder !== 'DESC')
+    ) {
+      throw new InternalServerErrorException(error);
+    }
+
+    const searchPattern = typeof search === 'string' && search.trim().length > 0 ? `%${search.trim()}%` : null;
+    const active = enabled ?? null;
+    const discountKind = kind ?? null;
+    const sortColumn = SORT_COLUMN_MAP[sortBy];
+    const sortDir = sortOrder;
     await this.verifyReadIsolation(q);
-
-    const searchPattern = criteria.search && criteria.search.trim().length > 0 ? `%${criteria.search.trim()}%` : null;
-    const active = typeof criteria.active === 'boolean' ? criteria.active : null;
-    const discountKind = criteria.discountKind ?? null;
-
-    const sortColumn = SORT_COLUMN_MAP[criteria.sortBy ?? 'id'] ?? 'id';
-    const sortDir = criteria.sortOrder === 'DESC' ? 'DESC' : 'ASC';
 
     const whereClause = `${GUARD}
       AND ($2::text IS NULL OR code ILIKE $2)
@@ -87,7 +124,14 @@ export class SuperadminPlansPromotionsSearchRepository {
     );
     if (!Array.isArray(countRows) || countRows.length !== 1) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
     const rawTotal = own(countRows[0], 'total');
-    if (typeof rawTotal !== 'string' || !/^(0|[1-9][0-9]*)$/.test(rawTotal)) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
+    if (
+      typeof rawTotal !== 'string' ||
+      !/^(0|[1-9][0-9]*)$/.test(rawTotal) ||
+      rawTotal.length > 16 ||
+      BigInt(rawTotal) > BigInt(Number.MAX_SAFE_INTEGER)
+    ) {
+      throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
+    }
 
     const total = Number(rawTotal);
     const meta = buildPaginationMeta(total, f.page, f.limit);
@@ -95,9 +139,20 @@ export class SuperadminPlansPromotionsSearchRepository {
       `SELECT ${COLUMNS} FROM public.superadmin_saas_promotions WHERE ${whereClause} ORDER BY ${sortColumn} ${sortDir}, id ASC LIMIT $5 OFFSET $6`,
       [...filterParams, f.limit, f.offset],
     );
-    if (!Array.isArray(rows)) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
+    if (!Array.isArray(rows) || rows.length !== Math.min(f.limit, Math.max(0, total - f.offset))) {
+      throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
+    }
 
-    const items = rows.map((row) => mapPromotion(row));
+    const items: PromotionSnapshot[] = [];
+    const ids = new Set<string>();
+    for (let i = 0; i < rows.length; i++) {
+      const descriptor = Object.getOwnPropertyDescriptor(rows, String(i));
+      if (!descriptor || !('value' in descriptor)) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
+      const item = mapPromotion(descriptor.value);
+      if (ids.has(item.id)) throw new InternalServerErrorException('PROMOTIONS.ROWS.INVALID');
+      ids.add(item.id);
+      items.push(item);
+    }
     return Object.freeze({ items: Object.freeze(items), meta });
   }
 }

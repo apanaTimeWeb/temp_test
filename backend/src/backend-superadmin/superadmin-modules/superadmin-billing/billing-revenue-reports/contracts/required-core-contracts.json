@@ -9,9 +9,12 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "BILLING.LATE_FEE.APPLIED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true

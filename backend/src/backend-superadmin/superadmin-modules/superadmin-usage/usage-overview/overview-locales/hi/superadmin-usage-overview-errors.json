@@ -1,1 +1,11 @@
-{}
+{
+  "USAGE.OVERVIEW.FORBIDDEN": "Usage overview dekhne ki permission nahi hai.",
+  "USAGE.OVERVIEW.NOT_FOUND": "Library usage record nahi mila.",
+  "USAGE.OVERVIEW.VALIDATION_FAILED": "Usage overview query sahi nahi hai.",
+  "USAGE.OVERVIEW.INVALID_FILTER": "Usage overview filter sahi nahi hain.",
+  "USAGE.OVERVIEW.ID_REQUIRED": "Library ID zaroori hai.",
+  "USAGE.OVERVIEW.INVALID_IDENTIFIER": "Identifier ka format galat hai.",
+  "USAGE.OVERVIEW.DATASOURCE_UNAVAILABLE": "PostgreSQL database connected nahi hai.",
+  "USAGE.OVERVIEW.QUERY_FAILED": "Usage overview data padhne mein dikkat aayi.",
+  "USAGE.OVERVIEW.INTERNAL_ERROR": "Achanak internal dikkat aa gayi."
+}

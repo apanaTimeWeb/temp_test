@@ -1,0 +1,8 @@
+{
+  "messages.context_loaded": "Navigation shell context loaded.",
+  "messages.alerts_loaded": "Navigation alerts loaded.",
+  "messages.preferences_updated": "Navigation shell preferences updated.",
+  "messages.alert_marked_read": "Alert marked as read.",
+  "messages.all_alerts_marked_read": "All notifications marked as read.",
+  "messages.signed_out": "Superadmin session signed out."
+}

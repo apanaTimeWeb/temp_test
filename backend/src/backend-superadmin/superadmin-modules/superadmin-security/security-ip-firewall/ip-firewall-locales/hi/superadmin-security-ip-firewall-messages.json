@@ -1,1 +1,8 @@
-{}
+{
+  "messages": {
+    "listSuccess": "IP firewall rules safaltapoorvak prapt hue.",
+    "createSuccess": "IP firewall rule safaltapoorvak ban gaya.",
+    "deleteSuccess": "IP firewall rule safaltapoorvak hataya gaya.",
+    "emptyList": "Current filter se koi IP firewall rule match nahi hua."
+  }
+}

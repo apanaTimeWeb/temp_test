@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Shared transactional helper recording public.audit_logs and public.outbox_events for integrations-overview mutations.
+// RESPONSIBILITY: Shared transactional helper recording public.audit_logs and public.outbox_events plus PG error code helper for integrations-overview mutations.
 // FLOW: Integrations repositories -> integrations-overview-audit.helper -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
@@ -19,10 +19,16 @@ export interface IntegrationsMutationAuditInput {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function toNullableUuid(value: string | undefined): string | null {
+export function toNullableUuid(value: string | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
   return UUID_REGEX.test(trimmed) ? trimmed : null;
+}
+
+export function extractPgCode(error: unknown): string | undefined {
+  const rec = error as { code?: unknown; driverError?: { code?: unknown } } | null;
+  const code = rec?.code ?? rec?.driverError?.code;
+  return typeof code === 'string' ? code : undefined;
 }
 
 export async function runInIntegrationsTransaction<T>(
@@ -41,30 +47,24 @@ export async function appendIntegrationsAuditAndOutbox(
   exec: (sql: string, params?: unknown[]) => Promise<unknown>,
   input: IntegrationsMutationAuditInput,
 ): Promise<void> {
-  const actorUuid = toNullableUuid(input.actorId);
-  const aggregateUuid = toNullableUuid(input.resourceId) ?? randomUUID();
-  const auditId = randomUUID();
   const outboxId = randomUUID();
-  const eventId = randomUUID();
-  const requestId = randomUUID();
-
   await exec(
     `INSERT INTO public.audit_logs (
        id, actor_id, actor_role, operation, occurred_at, outcome,
        resource_type, resource_id, request_id, reason, detail,
        old_value, new_value, created_at
-     ) VALUES ($1::uuid, $2::uuid, $3, $4, NOW(), $5, $6, $7, $8::uuid, $9, $10, $11::jsonb, $12::jsonb, NOW())`,
+     ) VALUES ($1::uuid, $2::uuid, $3, $4, NOW(), $5, $6, $7::text, $8::uuid, $9, $10, $11::jsonb, $12::jsonb, NOW())`,
     [
-      auditId,
-      actorUuid,
+      randomUUID(),
+      toNullableUuid(input.actorId),
       input.actorRole ?? 'SUPERADMIN',
       input.operation,
       'SUCCESS',
       input.resourceType,
       input.resourceId,
-      requestId,
+      randomUUID(),
       input.reason ?? `${input.operation} on ${input.resourceType}:${input.resourceId}`,
-      JSON.stringify({ resourceId: input.resourceId, actorId: input.actorId ?? 'superadmin' }),
+      JSON.stringify({ resourceId: input.resourceId, actorId: input.actorId ?? '' }),
       input.oldValue ? JSON.stringify(input.oldValue) : null,
       input.newValue ? JSON.stringify(input.newValue) : null,
     ],
@@ -76,9 +76,9 @@ export async function appendIntegrationsAuditAndOutbox(
      ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6, NOW(), $7, $8)`,
     [
       outboxId,
-      eventId,
+      randomUUID(),
       input.eventType,
-      aggregateUuid,
+      toNullableUuid(input.resourceId) ?? outboxId,
       JSON.stringify(input.payload ?? input.newValue ?? { resourceId: input.resourceId }),
       1,
       0,

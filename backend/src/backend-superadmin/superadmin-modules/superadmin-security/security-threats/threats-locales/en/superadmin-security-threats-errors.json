@@ -1,1 +1,11 @@
-{}
+{
+  "errors.forbidden": "Missing required Superadmin security threats permission.",
+  "errors.validation_failed": "Invalid security threat payload.",
+  "errors.invalid_query": "Invalid security threats query parameters.",
+  "errors.invalid_format": "Supported format values are json or rag.",
+  "errors.invalid_id": "Invalid security threat ID.",
+  "errors.not_found": "Security threat record was not found.",
+  "errors.conflict": "Security threat record already exists or conflicts with an existing entry.",
+  "errors.datasource_unavailable": "Authoritative PostgreSQL DataSource is not initialized for security threats.",
+  "errors.internal_error": "Security threats persistence query failed."
+}

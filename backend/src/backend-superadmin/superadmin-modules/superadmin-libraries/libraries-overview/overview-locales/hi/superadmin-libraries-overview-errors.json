@@ -1,1 +1,10 @@
-{}
+{
+  "errors.library_not_found": "Library nahi mili.",
+  "errors.library_code_conflict": "Library code pehle se maujood hai.",
+  "errors.library_admin_conflict": "Admin username ya email pehle se maujood hai.",
+  "errors.library_admin_role_not_found": "Admin role configured nahi hai.",
+  "errors.library_version_conflict": "Library record kisi doosre request se badal gaya hai.",
+  "errors.validation_dto_failed": "Library request payload ya query validation mein fail ho gaya.",
+  "errors.auth_token_invalid": "Superadmin actor context missing hai.",
+  "errors.auth_role_forbidden": "Superadmin session expire ho chuka hai ya permission nahi hai."
+}

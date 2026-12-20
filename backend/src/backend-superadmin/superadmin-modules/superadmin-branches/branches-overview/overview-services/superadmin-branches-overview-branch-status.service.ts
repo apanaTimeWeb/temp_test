@@ -3,8 +3,7 @@
 
 import { HttpStatus, Injectable } from '@nestjs/common';
 
-import { z } from 'zod';
-
+import { BranchStatusRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-status-request.dto.js';
 import { mapBranchCommandResponse } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-response.mapper.js';
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
@@ -16,11 +15,6 @@ import type {
   BranchOverviewDomainRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-command-response.dto.js';
-
-const BranchStatusUpdateSchema = z.object({
-  status: z.enum(['active', 'suspended', 'deactivated', 'closed']),
-  reason: z.string().trim().max(300).optional(),
-});
 
 export interface BranchStatusWritePort {
   updateBranchStatus(
@@ -54,7 +48,7 @@ export class SuperadminBranchesOverviewBranchStatusService {
         HttpStatus.BAD_REQUEST,
       );
     }
-    const parsed = BranchStatusUpdateSchema.safeParse(payload);
+    const parsed = BranchStatusRequestSchema.safeParse(payload);
     if (!parsed.success) {
       throw new SuperadminBranchesOverviewException(
         SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,

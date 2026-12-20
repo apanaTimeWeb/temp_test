@@ -23,6 +23,9 @@ export class SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService {
 
   async execute(actor: QuotaRequestsActorContext): Promise<QuotaRequestsKpiSummary> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.VIEW);
+    if (this.repository.getKpisAsync) {
+      return this.repository.getKpisAsync();
+    }
     return this.responseMapper.computeKpis(await this.repository.allAsync());
   }
 }

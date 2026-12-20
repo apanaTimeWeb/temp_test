@@ -1,18 +1,18 @@
 ---
 feature: "superadmin-branches-overview"
 owner_role: "superadmin"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "branches-overview-backend-contract.md"
-last_verified_date: "2026-12-13"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "COMPLETE"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+portability_score: "UNIT_AND_PG_READONLY_VERIFIED (Rule 0I split & host gates marked ⚠️)"
 ---
 
 # Superadmin branches-overview Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 4 HTTP routes under `/api/v1/superadmin/branches`: `POST /api/v1/superadmin/branches`, `POST /api/v1/superadmin/branches/close`, `POST /api/v1/superadmin/branches/transfer-manager`, `GET /api/v1/superadmin/branches`
+- **In-Scope**: 8 HTTP routes under `/api/v1/superadmin/branches`: `GET /`, `GET /libraries`, `GET /:id/audit-logs`, `POST /`, `POST /close`, `POST /transfer-manager`, `PATCH /:id`, `PATCH /:id/status` (see `branches-overview-backend-contract.md`).
 - **In-Scope**: Business services `superadmin-branches-overview-activity-report.service.ts`, `superadmin-branches-overview-admin-change.service.ts`, `SuperadminBranchesOverviewAuthorizationService`, `superadmin-branches-overview-branch-activate.service.ts`, `SuperadminBranchesOverviewBranchCloseService`, `SuperadminBranchesOverviewBranchCreateService`, `superadmin-branches-overview-branch-deactivate.service.ts`, `superadmin-branches-overview-branch-detail-query.service.ts`, `SuperadminBranchesOverviewBranchDirectoryQueryService`, `superadmin-branches-overview-branch-export.service.ts`, `superadmin-branches-overview-branch-report.service.ts`, `superadmin-branches-overview-branch-restore.service.ts` (+11 more) and repositories `SuperadminBranchesOverviewConditionalWriteRepository`, `SuperadminBranchesOverviewDirectoryReadRepository`, `superadmin-branches-overview-read.repository.ts`, `SuperadminBranchesOverviewRuntimeRepository`, `superadmin-branches-overview-search.repository.ts`; owned tables `branches`, `branch_manager_assignments`.
 - **In-Scope**: Permission codes none.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules none are never imported (events only, Rule 0A.2).
@@ -257,7 +257,7 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 1. Copy `branches-overview/` into `src/backend-superadmin/superadmin-modules/superadmin-branches/`.
 2. Import `BranchesOverviewModule` in `superadmin-branches.module.ts` (already wired in this repository).
 3. Run migrations: `1796475552645-SuperadminBranchesOverview-CreateBranches.ts`, `1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.ts`, `1796479600005-SuperadminBranchesOverview-AddFieldsAndIndexes.ts`.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (`SuperadminJwtAuthGuard`, `SuperadminRolesGuard`, `SuperadminIdempotencyInterceptor`, `SuperadminCurrentUserDecorator`, `SuperadminValidationPipe`, `SuperadminResponseInterceptor`).
+4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (`SuperadminJwtAuthGuard`, `SuperadminRolesGuard`, `SuperadminIdempotencyInterceptor`, `SuperadminCurrentUserDecorator`, `SuperadminValidationPipe`, `SuperadminResponseInterceptor`, `DataSource`).
 
 ## 22. Deliverables & Version History
 ### Sub-Module Self-Audit & ZIP Compliance Gate
@@ -278,3 +278,4 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.1.0 | 2026-12-20 | Audit & Repair | Split 511L `runtime.repository.ts` into `runtime.repository.ts` (facade/read) + `runtime-helpers.ts` + `runtime-write.repository.ts` (all `<= 200L` per Rule 75); fixed canonical `BRANCHES.*` outbox event names; added LIKE wildcard escaping (`ESCAPE '\\'`), allowlisted `sortBy`/`sortOrder`, accurate `total`, `23505` -> `409 Conflict`, already-closed `409`, DB error sanitization; fixed DTO calendar `openingDate` and `.min(0).max(0)` closure bounds; consolidated duplicate update/status Zod schemas; bound `SuperadminResponseInterceptor` on both controllers; populated EN/HI locales; updated `7/7` core contracts manifest; added live read-only PG integration test and refreshed contract/docs. |

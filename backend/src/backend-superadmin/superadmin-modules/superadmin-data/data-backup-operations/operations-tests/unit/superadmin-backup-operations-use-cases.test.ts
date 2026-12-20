@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Behavioral unit tests for backup-operations service, fail-closed repository, schedule lifecycle, and RAG mapper.
+// RESPONSIBILITY: Behavioral unit tests for backup-operations service, fail-closed repository, schedule lifecycle, soft-delete safety, and RAG mapper.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -6,7 +6,9 @@ import test from 'node:test';
 import type { DataSource } from 'typeorm';
 
 import {
+  SuperadminBackupOperationsConflictException,
   SuperadminBackupOperationsInternalException,
+  SuperadminBackupOperationsNotFoundException,
   SuperadminBackupOperationsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-exceptions/superadmin-backup-operations-exceptions.js';
 import { SuperadminBackupOperationsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-mappers/superadmin-backup-operations-rag.mapper.js';
@@ -15,6 +17,12 @@ import {
   SuperadminBackupOperationsStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store.repository.js';
 import { SuperadminBackupOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-services/superadmin-backup-operations.service.js';
+
+const ACTOR = {
+  actorId: '00000000-0000-4000-8000-000000000099',
+  roleId: 'SUPERADMIN',
+  permissions: ['superadmin.backup.view', 'superadmin.backup.trigger'],
+};
 
 function createInMemoryBackupRepoDouble(): SuperadminBackupOperationsStoreRepository {
   const store = new Map<string, BackupOperationRecord>();
@@ -35,15 +43,10 @@ function createInMemoryBackupRepoDouble(): SuperadminBackupOperationsStoreReposi
   } as unknown as SuperadminBackupOperationsStoreRepository;
 }
 
-test('backup-operations triggers QUEUED backups, manages schedules, and enforces validation & RBAC', async () => {
+test('backup-operations triggers QUEUED backups, validates cron/PATCH/kind, supports idempotent toggle, and enforces RBAC', async () => {
   const service = new SuperadminBackupOperationsService(createInMemoryBackupRepoDouble());
-  const actor = {
-    actorId: 'superadmin-1',
-    roleId: 'SUPERADMIN',
-    permissions: ['superadmin.backup.view', 'superadmin.backup.trigger'],
-  };
 
-  const backup = await service.trigger(actor, {
+  const backup = await service.trigger(ACTOR, {
     scope: 'FULL_PLATFORM',
     snapshotLabel: 'release-precheck',
     dualCloudSync: true,
@@ -52,14 +55,17 @@ test('backup-operations triggers QUEUED backups, manages schedules, and enforces
   });
   assert.equal(backup.status, 'QUEUED');
   assert.equal(backup.snapshotLabel, 'release-precheck');
-  assert.equal((await service.list(actor)).total, 1);
+  assert.equal((await service.list(ACTOR)).total, 1);
 
+  await assert.rejects(() => service.trigger(ACTOR, { scope: 'TENANT_SNAPSHOT' }), SuperadminBackupOperationsValidationException);
   await assert.rejects(
-    () => service.trigger(actor, { scope: 'TENANT_SNAPSHOT' }),
+    () => service.createSchedule(ACTOR, { name: 'Bad Cron', cronExpression: 'abcde', scope: 'FULL_PLATFORM' }),
     SuperadminBackupOperationsValidationException,
   );
+  await assert.rejects(() => service.updateSchedule(ACTOR, backup.id, { name: 'Hijack' }), SuperadminBackupOperationsNotFoundException);
+  await assert.rejects(() => service.toggleSchedule(ACTOR, backup.id), SuperadminBackupOperationsNotFoundException);
 
-  const schedule = await service.createSchedule(actor, {
+  const schedule = await service.createSchedule(ACTOR, {
     name: 'Nightly Backup',
     frequency: 'DAILY',
     cronExpression: '0 2 * * *',
@@ -72,15 +78,22 @@ test('backup-operations triggers QUEUED backups, manages schedules, and enforces
   assert.equal(schedule.status, 'ACTIVE');
   assert.equal(schedule.retentionDays, 30);
 
-  const updated = await service.updateSchedule(actor, schedule.id, { name: 'Hourly Backup', retentionDays: 60 });
+  await assert.rejects(() => service.updateSchedule(ACTOR, schedule.id, {}), SuperadminBackupOperationsValidationException);
+
+  const updated = await service.updateSchedule(ACTOR, schedule.id, { name: 'Hourly Backup', retentionDays: 60 });
   assert.equal(updated.name, 'Hourly Backup');
   assert.equal(updated.retentionDays, 60);
 
-  const toggled = await service.toggleSchedule(actor, schedule.id);
-  assert.equal(toggled.enabled, false);
-  assert.equal(toggled.status, 'PAUSED');
+  const pausedOnce = await service.toggleSchedule(ACTOR, schedule.id, { isActive: false });
+  assert.equal(pausedOnce.enabled, false);
+  const pausedTwice = await service.toggleSchedule(ACTOR, schedule.id, { isActive: false });
+  assert.equal(pausedTwice.enabled, false);
+  assert.equal(pausedTwice.status, 'PAUSED');
 
-  assert.equal((await service.listSchedules(actor)).total, 1);
+  const flipped = await service.toggleSchedule(ACTOR, schedule.id);
+  assert.equal(flipped.enabled, true);
+  assert.equal(flipped.status, 'ACTIVE');
+  assert.equal((await service.listSchedules(ACTOR)).total, 1);
 
   await assert.rejects(
     () => service.list({ actorId: 'viewer-1', roleId: 'VIEWER', permissions: [] }),
@@ -88,37 +101,62 @@ test('backup-operations triggers QUEUED backups, manages schedules, and enforces
   );
 });
 
-test('backup-operations store repository queries parameterized SQL and fails closed when DataSource unavailable', async () => {
+test('store repository uses deterministic bounded SQL, refuses soft-delete resurrection, maps PG errors, and writes text audit resource_id', async () => {
   const uninitRepo = new SuperadminBackupOperationsStoreRepository({ isInitialized: false } as DataSource);
   await assert.rejects(() => uninitRepo.listAsync(), SuperadminBackupOperationsInternalException);
 
   const captured: Array<{ sql: string; params?: unknown[] }> = [];
-  const repo = new SuperadminBackupOperationsStoreRepository({
+  const listRepo = new SuperadminBackupOperationsStoreRepository({
+    isInitialized: true,
+    query: async (sql: string, params?: unknown[]) => { captured.push({ sql, params }); return []; },
+  } as unknown as DataSource);
+  assert.deepEqual(await listRepo.listAsync({ kind: 'SCHEDULE', scope: 'PLATFORM_FULL' }), []);
+  assert.match(captured[0].sql, /deleted_at IS NULL/);
+  assert.match(captured[0].sql, /ORDER BY updated_at DESC, id DESC LIMIT 200/);
+
+  const upsertCalls: Array<{ sql: string; params?: unknown[] }> = [];
+  const deletedConflictRepo = new SuperadminBackupOperationsStoreRepository({
+    isInitialized: true,
+    query: async (sql: string, params?: unknown[]) => { upsertCalls.push({ sql, params }); return []; },
+  } as unknown as DataSource);
+  await assert.rejects(
+    () => deletedConflictRepo.saveAsync({ id: 'sched-1', scope: 'FULL_PLATFORM', status: 'ACTIVE', createdAt: '2026-12-20T00:00:00.000Z' }),
+    SuperadminBackupOperationsNotFoundException,
+  );
+  assert.ok(!upsertCalls[0].sql.includes('deleted_at = NULL'));
+  assert.ok(upsertCalls[0].sql.includes('deleted_at IS NULL'));
+
+  const conflictRepo = new SuperadminBackupOperationsStoreRepository({
+    isInitialized: true,
+    query: async () => { throw { code: '23505' }; },
+  } as unknown as DataSource);
+  await assert.rejects(
+    () => conflictRepo.saveAsync({ id: 'sched-2', scope: 'FULL_PLATFORM', status: 'ACTIVE', createdAt: '2026-12-20T00:00:00.000Z' }),
+    SuperadminBackupOperationsConflictException,
+  );
+
+  const auditCalls: Array<{ sql: string; params?: unknown[] }> = [];
+  const okRepo = new SuperadminBackupOperationsStoreRepository({
     isInitialized: true,
     query: async (sql: string, params?: unknown[]) => {
-      captured.push({ sql, params });
-      return [];
+      auditCalls.push({ sql, params });
+      return sql.includes('RETURNING')
+        ? [{ id: 'op-text-1', kind: 'EXECUTION', scope: 'FULL_PLATFORM', status: 'QUEUED', created_at: '2026-12-20T00:00:00.000Z', updated_at: '2026-12-20T00:00:00.000Z' }]
+        : [];
     },
   } as unknown as DataSource);
-
-  const rows = await repo.listAsync({ kind: 'SCHEDULE', scope: 'PLATFORM_FULL' });
-  assert.deepEqual(rows, []);
-  assert.match(captured[0].sql, /deleted_at IS NULL/);
-  assert.match(captured[0].sql, /kind = \$1/);
-  assert.match(captured[0].sql, /scope = \$2/);
+  await okRepo.saveAsync(
+    { id: 'op-text-1', kind: 'EXECUTION', scope: 'FULL_PLATFORM', status: 'QUEUED', createdAt: '2026-12-20T00:00:00.000Z' },
+    { actorId: ACTOR.actorId, operation: 'BACKUP.OPERATION.QUEUED', detail: 'Test backup' },
+  );
+  assert.equal(auditCalls[1].params?.[4], 'op-text-1');
+  assert.ok(auditCalls[1].sql.includes('$5::text'));
 });
 
 test('backup-operations RAG mapper formats compact markdown', () => {
   const md = SuperadminBackupOperationsRagMapper.toRagDocument({
     total: 1,
-    items: [
-      {
-        id: '550e8400-e29b-41d4-a716-446655440000',
-        scope: 'PLATFORM_FULL',
-        status: 'QUEUED',
-        createdAt: '2026-12-13T10:00:00.000Z',
-      },
-    ],
+    items: [{ id: '550e8400-e29b-41d4-a716-446655440000', scope: 'PLATFORM_FULL', status: 'QUEUED', createdAt: '2026-12-13T10:00:00.000Z' }],
   });
   assert.match(md, /^# Superadmin Backup Operations/);
   assert.match(md, /PLATFORM_FULL/);

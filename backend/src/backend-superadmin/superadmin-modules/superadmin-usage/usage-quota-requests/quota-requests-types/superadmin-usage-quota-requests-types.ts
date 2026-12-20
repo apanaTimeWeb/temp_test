@@ -61,6 +61,7 @@ export interface QuotaRequestsRepositoryPort {
   allAsync(): Promise<readonly QuotaRequestRecord[]>;
   findByIdAsync(id: string): Promise<QuotaRequestRecord | null>;
   listAsync(status?: string): Promise<readonly QuotaRequestRecord[]>;
+  getKpisAsync?(): Promise<QuotaRequestsKpiSummary>;
   findPageAsync(filter: {
     status?: string;
     resourceType?: string;

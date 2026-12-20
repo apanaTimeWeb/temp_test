@@ -1,1 +1,20 @@
-{}
+{
+  "DATA_RESILIENCE.FORBIDDEN": "You do not have permission to access data overview operations.",
+  "DATA_RESILIENCE.VALIDATION_FAILED": "The data overview request payload is invalid.",
+  "DATA_RESILIENCE.INVALID_QUICK_BACKUP": "The quick backup request payload failed validation.",
+  "DATA_RESILIENCE.INVALID_FORMAT": "Unsupported format query parameter; expected json or rag.",
+  "DATA_RESILIENCE.INVALID_INPUT_SYNTAX": "Invalid identifier or value syntax for data overview query.",
+  "DATA_RESILIENCE.CONFLICT": "A data overview record conflict occurred.",
+  "DATA_RESILIENCE.DUPLICATE_KEY": "A record with the same unique identifier already exists.",
+  "DATA_RESILIENCE.BACKUP_DELETED": "Cannot overwrite a soft-deleted quick backup record.",
+  "DATA_RESILIENCE.INTERNAL_ERROR": "An unexpected data overview persistence error occurred.",
+  "DATA_RESILIENCE.REPOSITORY_UNAVAILABLE": "Data resilience repository is not available.",
+  "DATA_RESILIENCE.DATASOURCE_UNAVAILABLE": "PostgreSQL DataSource is not initialized for data resilience posture.",
+  "DATA_RESILIENCE.POSTURE_QUERY_FAILED": "Failed to query data resilience posture from PostgreSQL.",
+  "DATA_RESILIENCE.METRICS_QUERY_FAILED": "Failed to query data overview metrics from PostgreSQL.",
+  "DATA_RESILIENCE.RPO_RTO_QUERY_FAILED": "Failed to query RPO/RTO posture from PostgreSQL.",
+  "DATA_RESILIENCE.ACTIVITY_QUERY_FAILED": "Failed to query recent data activity from PostgreSQL.",
+  "DATA_RESILIENCE.STORAGE_QUERY_FAILED": "Failed to query PostgreSQL storage breakdown.",
+  "DATA_RESILIENCE.QUICK_BACKUP_FAILED": "Failed to persist quick-backup record in PostgreSQL.",
+  "DATA_RESILIENCE.RESTORE_DRILL_FAILED": "Failed to execute restore drill in PostgreSQL."
+}

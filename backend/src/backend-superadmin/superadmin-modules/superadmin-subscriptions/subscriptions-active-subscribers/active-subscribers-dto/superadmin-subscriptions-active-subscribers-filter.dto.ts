@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Request/response contract for subscriptions-active-subscribers (filter); validated at the HTTP/service boundary and local to this sub-module (WET).
-// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService -> SuperadminSubscriptionsActiveSubscribersFilterDto
+// FLOW: QueryController -> QueryService -> SuperadminActiveSubscribersFilterSchema / DTO
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
-
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { z } from 'zod';
 
 import {
@@ -11,11 +12,16 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
 
 export const SuperadminActiveSubscribersFilterSchema = z.object({
-  search: z.string().trim().max(120).optional(),
+  search: z.string().trim().max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_SEARCH_LENGTH).optional(),
   status: z.enum([...SUPERADMIN_ACTIVE_SUBSCRIBER_PAYMENT_STATUSES, 'ALL']).optional(),
-  plan: z.string().trim().max(80).optional(),
+  plan: z.string().trim().max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_PLAN_LENGTH).optional(),
   cycle: z.enum(['Monthly', 'Yearly', 'ALL']).optional(),
-  page: z.coerce.number().int().min(1).default(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_PAGE),
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_PAGE)
+    .default(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_PAGE),
   limit: z.coerce
     .number()
     .int()
@@ -30,16 +36,54 @@ export type SuperadminActiveSubscribersFilterInput = z.infer<
 >;
 
 export class SuperadminSubscriptionsActiveSubscribersFilterDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_SEARCH_LENGTH })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_SEARCH_LENGTH)
   search?: string;
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ enum: [...SUPERADMIN_ACTIVE_SUBSCRIBER_PAYMENT_STATUSES, 'ALL'] })
+  @IsOptional()
+  @IsIn([...SUPERADMIN_ACTIVE_SUBSCRIBER_PAYMENT_STATUSES, 'ALL'])
   status?: 'Paid' | 'Due Soon' | 'Overdue' | 'ALL';
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ maxLength: SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_PLAN_LENGTH })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_PLAN_LENGTH)
   plan?: string;
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ enum: ['Monthly', 'Yearly', 'ALL'] })
+  @IsOptional()
+  @IsIn(['Monthly', 'Yearly', 'ALL'])
   cycle?: 'Monthly' | 'Yearly' | 'ALL';
-  page = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_PAGE;
-  limit = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_LIMIT;
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_PAGE,
+    default: SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_PAGE,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_PAGE)
+  page: number = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_PAGE;
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_LIMIT,
+    default: SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_LIMIT,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_LIMIT)
+  limit: number = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_LIMIT;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
 }

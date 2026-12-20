@@ -1,1 +1,6 @@
-{}
+{
+  "INTEGRATION_ENTITLEMENTS.FORBIDDEN": "Integration entitlements access karne ki permission nahi hai.",
+  "INTEGRATION_ENTITLEMENTS.VALIDATION_FAILED": "Integration entitlement request invalid hai.",
+  "INTEGRATION_ENTITLEMENTS.DUPLICATE_KEY": "Integration entitlement pehle se maujood hai.",
+  "INTEGRATION_ENTITLEMENTS.INTERNAL_ERROR": "Integration entitlements save karne mein error aaya."
+}

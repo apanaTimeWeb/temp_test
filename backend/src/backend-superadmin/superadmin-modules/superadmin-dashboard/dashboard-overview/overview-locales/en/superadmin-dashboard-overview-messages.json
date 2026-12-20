@@ -1,1 +1,6 @@
-{}
+{
+  "messages": {
+    "overview_loaded": "Dashboard overview loaded successfully.",
+    "rag_generated": "Dashboard executive summary generated."
+  }
+}

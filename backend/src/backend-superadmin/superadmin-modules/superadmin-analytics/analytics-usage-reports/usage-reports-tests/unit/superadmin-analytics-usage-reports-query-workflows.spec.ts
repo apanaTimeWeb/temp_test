@@ -1,88 +1,144 @@
-// RESPONSIBILITY: Behavioral unit tests for analytics-usage-reports repository, service, and RAG mapper.
-// FLOW: node --test -> ReadRepository / Service / RagMapper assertions
+// RESPONSIBILITY: Unit tests for analytics-usage-reports query flows, RBAC, single-bound NaN validation, LIKE escaping, sort allowlist, null timestamp safety, and PII-free RAG mapper (Rule 11, Rule 101).
+// FLOW: node --test -> superadmin-analytics-usage-reports-query-workflows.spec.ts
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type { DataSource } from 'typeorm';
-
-import { SuperadminAnalyticsUsageReportsInternalException, SuperadminAnalyticsUsageReportsValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-exceptions/superadmin-analytics-usage-reports-exceptions.js';
+import {
+  escapeLikePattern,
+  normalizeAuditIpAddress,
+  resolveDateBounds,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-domain/superadmin-analytics-usage-reports-calculations.domain.js';
+import {
+  SuperadminAnalyticsUsageReportsInternalException,
+  SuperadminAnalyticsUsageReportsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-exceptions/superadmin-analytics-usage-reports-exceptions.js';
+import { resolveUsageSortClause } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-mappers/superadmin-analytics-usage-reports-filter.mapper.js';
 import { SuperadminAnalyticsUsageReportsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-mappers/superadmin-analytics-usage-reports-rag.mapper.js';
-import { SuperadminAnalyticsUsageReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-repositories/superadmin-analytics-usage-reports-read.repository.js';
-import { SuperadminAnalyticsUsageReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-services/superadmin-analytics-usage-reports.service.js';
+import {
+  ACTIVE_USAGE_REPORT_FIXTURE,
+  SUPERADMIN_ANALYTICS_USAGE_REPORTS_MOCK_SCENARIOS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-tests/fixtures/superadmin-analytics-usage-reports-mock-scenarios.js';
+import { createAnalyticsUsageReportsHarness } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-tests/harness/analytics-usage-reports.harness.js';
+import {
+  createSeededUsageRows,
+  USAGE_REPORTS_SEED_ACTOR,
+  USAGE_REPORTS_SEED_LIBRARY_ID,
+  USAGE_REPORTS_UNAUTHORIZED_ACTOR,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-tests/harness/analytics-usage-reports.seed.js';
 
-test('analytics-usage-reports read repository queries parameterized audit_logs and never swallows DB errors', async () => {
-  const captured: Array<{ sql: string; params?: unknown[] }> = [];
-  const mockDataSource = {
+function createDefaultMockDs(executed: Array<{ sql: string; params?: readonly unknown[] }>) {
+  const seeded = createSeededUsageRows();
+  return {
     isInitialized: true,
-    query: async (sql: string, params?: unknown[]) => {
-      captured.push({ sql, params });
-      if (sql.includes('audit_logs')) return [{ cnt: 120 }];
-      return [{ bytes: '2147483648' }];
+    async query(sql: string, params?: readonly unknown[]) {
+      executed.push({ sql, params });
+      if (sql.includes('AS cnt FROM public.audit_logs')) return [{ cnt: 120 }];
+      if (sql.includes('pg_database_size')) return [{ bytes: '2147483648' }];
+      if (sql.includes('active_branches')) return [seeded.kpis];
+      if (sql.includes('DATE_TRUNC')) return [{ period: '2026-12-19', api_calls: 12, messaging_count: 1 }];
+      if (sql.includes('AS total_count')) return [{ total_count: 1 }];
+      if (sql.includes('LIMIT $10::int OFFSET $11::int')) return [seeded.item];
+      if (sql.includes('FROM public.branches WHERE deleted_at IS NULL')) return [{ id: 'br-1', name: 'Main Branch' }];
+      if (sql.includes('FROM public.superadmin_saas_plans')) return [{ name: 'Pro Growth' }];
+      if (sql.includes('FROM public.libraries WHERE deleted_at IS NULL')) return [{ id: USAGE_REPORTS_SEED_LIBRARY_ID, name: 'Central Library' }];
+      return [];
     },
-  } as unknown as DataSource;
+    async transaction() {
+      return undefined;
+    },
+  };
+}
 
-  const repo = new SuperadminAnalyticsUsageReportsReadRepository(mockDataSource);
-  const metrics = await repo.getUsageMetrics({
+test('read repository queries parameterized audit_logs with optional libraryId and never swallows DB errors', async () => {
+  const captured: Array<{ sql: string; params?: readonly unknown[] }> = [];
+  const { readRepo } = createAnalyticsUsageReportsHarness(createDefaultMockDs(captured));
+
+  const metrics = await readRepo.getUsageMetrics({
     startDate: '2026-11-01T00:00:00.000Z',
     endDate: '2026-12-01T23:59:59.999Z',
   });
-
   assert.equal(metrics.totalApiCalls30d, 120);
   assert.equal(metrics.databaseBytes, 2147483648);
-  assert.match(captured[0].sql, /occurred_at >= \$1::timestamptz AND occurred_at <= \$2::timestamptz/);
   assert.deepEqual(captured[0].params, ['2026-11-01T00:00:00.000Z', '2026-12-01T23:59:59.999Z']);
 
-  const uninitRepo = new SuperadminAnalyticsUsageReportsReadRepository({ isInitialized: false } as DataSource);
-  await assert.rejects(() => uninitRepo.getUsageMetrics(), SuperadminAnalyticsUsageReportsInternalException);
+  await readRepo.getUsageMetrics({ libraryId: USAGE_REPORTS_SEED_LIBRARY_ID });
+  assert.match(captured[2].sql, /library_id = \$1::uuid/);
+  assert.deepEqual(captured[2].params, [USAGE_REPORTS_SEED_LIBRARY_ID]);
 
-  const failingRepo = new SuperadminAnalyticsUsageReportsReadRepository({
+  const uninit = createAnalyticsUsageReportsHarness({
+    isInitialized: false,
+    async query() { return []; },
+    async transaction() { return undefined; },
+  });
+  await assert.rejects(() => uninit.readRepo.getUsageMetrics(), SuperadminAnalyticsUsageReportsInternalException);
+
+  const failing = createAnalyticsUsageReportsHarness({
     isInitialized: true,
-    query: async () => {
-      throw new Error('pg connection lost');
-    },
-  } as unknown as DataSource);
-  await assert.rejects(() => failingRepo.getUsageMetrics(), SuperadminAnalyticsUsageReportsInternalException);
+    async query() { throw new Error('SECRET_PG_DRIVER_ERR'); },
+    async transaction() { return undefined; },
+  });
+  await assert.rejects(
+    () => failing.readRepo.getUsageMetrics(),
+    (err: unknown) =>
+      err instanceof SuperadminAnalyticsUsageReportsInternalException &&
+      !err.message.includes('SECRET_PG_DRIVER_ERR'),
+  );
 });
 
-test('analytics-usage-reports service computes storage GB, validates dates, enforces RBAC, and awaits exportReport', async () => {
-  const mockRepo = {
-    getUsageMetrics: async () => ({
-      totalApiCalls30d: 450,
-      databaseBytes: 1073741824, // 1 GiB
-    }),
-  } as unknown as SuperadminAnalyticsUsageReportsReadRepository;
+test('service enforces RBAC, rejects single-bound NaN and inverted dates, escapes LIKE wildcards, and aligns libraryId filter', async () => {
+  const captured: Array<{ sql: string; params?: readonly unknown[] }> = [];
+  const { service } = createAnalyticsUsageReportsHarness(createDefaultMockDs(captured));
 
-  const service = new SuperadminAnalyticsUsageReportsService(mockRepo);
-  const actor = { actorId: 'sa-1', roleId: 'SUPERADMIN', permissions: ['superadmin.analytics.view'] };
+  const report = await service.getReport(USAGE_REPORTS_SEED_ACTOR, {
+    libraryId: USAGE_REPORTS_SEED_LIBRARY_ID,
+    searchQuery: '50%_lib\\name',
+  });
+  assert.equal(report.totalApiCalls30d, 120);
+  assert.equal(report.totalStorageUsedGb, 2);
+  assert.equal(report.items[0]?.status, 'PROVISIONING');
 
-  const exported = await service.exportReport(actor, { exportFormat: 'JSON' });
-  assert.equal(exported.format, 'JSON');
-  assert.equal(exported.report.totalApiCalls30d, 450);
-  assert.equal(exported.report.totalStorageUsedGb, 1);
+  const kpiQuery = captured.find((q) => q.sql.includes('active_branches'));
+  assert.ok(kpiQuery?.sql.includes("ESCAPE '\\'"));
+  assert.equal(kpiQuery?.params?.[6], '%50\\%\\_lib\\\\name%');
+  assert.ok(captured.some((q) => q.sql.includes('AS cnt FROM public.audit_logs') && q.sql.includes('library_id = $1::uuid')));
 
   await assert.rejects(
-    () =>
-      service.getReport(actor, {
-        startDate: '2026-12-10T00:00:00.000Z',
-        endDate: '2026-12-01T00:00:00.000Z',
-      }),
+    () => service.getReport(USAGE_REPORTS_SEED_ACTOR, { startDate: '2026-12-10T00:00:00.000Z', endDate: '2026-12-01T00:00:00.000Z' }),
     SuperadminAnalyticsUsageReportsValidationException,
   );
-
+  assert.throws(() => resolveDateBounds({ startDate: 'invalid-iso' }), SuperadminAnalyticsUsageReportsValidationException);
+  assert.throws(() => resolveDateBounds({ endDate: 'invalid-iso' }), SuperadminAnalyticsUsageReportsValidationException);
   await assert.rejects(
-    () => service.getReport({ actorId: 'sa-2', roleId: 'VIEWER', permissions: [] }),
+    () => service.getReport(USAGE_REPORTS_UNAUTHORIZED_ACTOR),
     (err: unknown) => err instanceof Error && err.message.includes('ANALYTICS.USAGE_REPORTS.FORBIDDEN'),
   );
 });
 
-test('analytics-usage-reports RAG mapper formats compact markdown', () => {
-  const markdown = SuperadminAnalyticsUsageReportsRagMapper.toRagDocument({
-    totalApiCalls30d: 99,
-    totalStorageUsedGb: 2.5,
-    generatedAt: '2026-12-13T10:00:00.000Z',
+test('domain helpers guard prototype sort keys, validate IPs, preserve null timestamps, and RAG omits PII', async () => {
+  assert.deepEqual(resolveUsageSortClause('__proto__', 'asc'), { column: 'COALESCE(act.api_calls, 0)', direction: 'ASC' });
+  assert.deepEqual(resolveUsageSortClause('libraryName', 'desc'), { column: 'l.name', direction: 'DESC' });
+  assert.equal(escapeLikePattern('a%b_c\\d'), 'a\\%b\\_c\\\\d');
+  assert.equal(normalizeAuditIpAddress('10.1.2.3, 192.168.1.1'), '10.1.2.3');
+  assert.equal(normalizeAuditIpAddress('not-an-ip'), null);
+
+  const rag = SuperadminAnalyticsUsageReportsRagMapper.toRagDocument(ACTIVE_USAGE_REPORT_FIXTURE);
+  assert.equal(rag.format, 'rag');
+  assert.match(rag.document, /^# Superadmin Usage Analytics Report/);
+  assert.ok(!rag.document.includes('owner@library.test'));
+  assert.equal(Object.keys(SUPERADMIN_ANALYTICS_USAGE_REPORTS_MOCK_SCENARIOS).length, 8);
+
+  const { analyticsRepo } = createAnalyticsUsageReportsHarness({
+    isInitialized: true,
+    async query(sql: string) {
+      if (sql.includes('AS total_count')) return [{ total_count: 1 }];
+      if (sql.includes('LIMIT $10::int OFFSET $11::int')) {
+        return [{ id: 'lib-null-date', name: 'Null Date Lib', last_active_at: null }];
+      }
+      return [];
+    },
+    async transaction() { return undefined; },
   });
-  assert.match(markdown, /^# Superadmin Usage Analytics Report/);
-  assert.match(markdown, /\*\*Total API \/ Audit Calls \(Window\)\*\*: 99/);
-  assert.match(markdown, /\*\*Total Database Storage Used \(GB\)\*\*: 2\.5/);
+  const agg = await analyticsRepo.getUsageAnalyticsAggregate({}, { totalApiCalls30d: 0, databaseBytes: 0 });
+  assert.equal(agg.items[0]?.lastActiveDate, '');
 });

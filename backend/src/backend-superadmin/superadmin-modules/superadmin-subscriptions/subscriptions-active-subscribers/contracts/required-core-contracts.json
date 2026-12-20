@@ -11,18 +11,14 @@
     "SuperadminValidationPipe",
     "SuperadminResponseInterceptor"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "SUBSCRIPTIONS.ACTIVE_SUBSCRIBER.WHATSAPP_DISPATCHED"
+  ],
   "consumedEvents": [],
+  "eventRegistryStatus": "PENDING_HOST_REGISTRATION",
+  "tableOwnershipDebt": [
+    "Reads sibling table public.superadmin_subscriptions_overview_records directly (no sibling TS imports; preserved for live FE/DB parity pending owner view or API)."
+  ],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "subscriptions-active-subscribers",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

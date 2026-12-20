@@ -8,6 +8,7 @@ import { SuperadminFeaturesOverviewQueryController } from '@/backend-superadmin/
 import { SuperadminFeaturesOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-rag.mapper.js';
 import { SuperadminFeaturesOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-response.mapper.js';
 import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
+import { SuperadminFeaturesOverviewTenantsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-tenants-read.repository.js';
 import { SuperadminFeaturesOverviewApiGuardSimulationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-api-guard-simulation.service.js';
 import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-authorization.service.js';
 import { SuperadminFeaturesOverviewPlanEntitlementUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-plan-entitlement-update.service.js';
@@ -15,11 +16,9 @@ import { SuperadminFeaturesOverviewPlatformModuleStateQueryService } from '@/bac
 import { SuperadminFeaturesOverviewPlatformToggleService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-toggle.service.js';
 
 @Module({
-  controllers: [
-    SuperadminFeaturesOverviewQueryController,
-    SuperadminFeaturesOverviewCommandController,
-  ],
+  controllers: [SuperadminFeaturesOverviewQueryController, SuperadminFeaturesOverviewCommandController],
   providers: [
+    SuperadminFeaturesOverviewTenantsReadRepository,
     SuperadminFeaturesOverviewSearchRepository,
     SuperadminFeaturesOverviewResponseMapper,
     SuperadminFeaturesOverviewRagMapper,
@@ -29,9 +28,6 @@ import { SuperadminFeaturesOverviewPlatformToggleService } from '@/backend-super
     SuperadminFeaturesOverviewPlanEntitlementUpdateService,
     SuperadminFeaturesOverviewApiGuardSimulationService,
   ],
-  exports: [
-    SuperadminFeaturesOverviewPlatformModuleStateQueryService,
-    SuperadminFeaturesOverviewSearchRepository,
-  ],
+  exports: [SuperadminFeaturesOverviewPlatformModuleStateQueryService, SuperadminFeaturesOverviewSearchRepository],
 })
 export class FeaturesOverviewModule {}

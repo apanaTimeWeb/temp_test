@@ -1,38 +1,51 @@
-// RESPONSIBILITY: Behavioral unit tests for superadmin-security-mfa.
+// RESPONSIBILITY: Behavioral unit tests for superadmin-security-mfa (GET no auto-write, DoS bounds, RAG, PG error map, corrupt JSON safety, 8-state mock catalog).
+// FLOW: node --test -> SuperadminSecurityMfaService / helpers / RAG mapper / mock scenarios
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { SuperadminSecurityMfaNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-exceptions/superadmin-security-mfa-exceptions.js';
+import { SUPERADMIN_SECURITY_MFA_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-constants/superadmin-security-mfa-events.constants.js';
+import {
+  SuperadminSecurityMfaConflictException,
+  SuperadminSecurityMfaNotFoundException,
+  SuperadminSecurityMfaValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-exceptions/superadmin-security-mfa-exceptions.js';
+import { mapMfaPolicyToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-mappers/superadmin-security-mfa-rag.mapper.js';
+import {
+  appendMfaAuditAndOutbox,
+  mapMfaPgError,
+  parseStringArray,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-helpers.js';
+import { SuperadminSecurityMfaService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-services/superadmin-security-mfa.service.js';
+import {
+  MFA_MOCK_ACTOR,
+  MFA_MOCK_ENROLLMENT,
+  MFA_MOCK_POLICY,
+  MFA_MOCK_SCENARIOS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-tests/fixtures/superadmin-security-mfa-mock-scenarios.js';
 import type {
   MfaEnrollmentRecord,
   MfaRecoveryCodesRecord,
+  MfaRepositoryPort,
   SuperadminSecurityMfaPolicyRecord,
-} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-read.repository.js';
-import {
-  SuperadminSecurityMfaService,
-  type MfaRepositoryPort,
-} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-services/superadmin-security-mfa.service.js';
-
-const SUPERADMIN_ACTOR = {
-  actorId: 'superadmin-1',
-  roleId: 'SUPERADMIN',
-  permissions: ['superadmin.security.mfa.view', 'superadmin.security.mfa.update'],
-} as const;
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-types/superadmin-security-mfa-types.js';
 
 function createRepoDouble(
   initialPolicy: SuperadminSecurityMfaPolicyRecord | null = null,
   initialEnrollments: MfaEnrollmentRecord[] = [],
-): MfaRepositoryPort {
+  liveDb = false,
+): MfaRepositoryPort & { saveCalls: number } {
   let policy = initialPolicy;
   let recovery: MfaRecoveryCodesRecord | null = null;
   const enrollments = new Map<string, MfaEnrollmentRecord>(initialEnrollments.map((e) => [e.id, e]));
-  return {
-    hasLiveDatabase: () => false,
+  const double: MfaRepositoryPort & { saveCalls: number } = {
+    saveCalls: 0,
+    hasLiveDatabase: () => liveDb,
     async getPolicyAsync() {
       return policy;
     },
     async savePolicyAsync(next) {
+      double.saveCalls += 1;
       policy = next;
       return next;
     },
@@ -57,14 +70,7 @@ function createRepoDouble(
       const offset = (query.page - 1) * query.limit;
       return {
         items: filtered.slice(offset, offset + query.limit),
-        meta: {
-          total,
-          page: query.page,
-          limit: query.limit,
-          totalPages,
-          hasNextPage: query.page < totalPages,
-          hasPrevPage: query.page > 1,
-        },
+        meta: { total, page: query.page, limit: query.limit, totalPages, hasNextPage: query.page < totalPages, hasPrevPage: query.page > 1 },
       };
     },
     async recordTestAuthAsync(id) {
@@ -75,26 +81,13 @@ function createRepoDouble(
       return { challenged: true as const, id, lastVerified, email: existing.email };
     },
   };
+  return double;
 }
 
 test('security-mfa updates, retrieves policy, regenerates recovery codes, and manages enrollments', async () => {
-  const service = new SuperadminSecurityMfaService(
-    createRepoDouble(null, [
-      {
-        id: 'enr-1',
-        name: 'Root Admin',
-        email: 'root@libraryos.test',
-        role: 'SuperAdmin',
-        mfaEnabled: true,
-        method: 'TOTP',
-        enrolledAt: '2026-12-01',
-        lastVerified: '2026-12-15',
-        status: 'Enforced',
-      },
-    ]),
-  );
+  const service = new SuperadminSecurityMfaService(createRepoDouble(null, [MFA_MOCK_ENROLLMENT]));
 
-  const updated = await service.updatePolicy(SUPERADMIN_ACTOR, {
+  const updated = await service.updatePolicy(MFA_MOCK_ACTOR, {
     enabled: true,
     enforcedForSuperadmin: true,
     enforcedForLibraryAdmin: true,
@@ -105,49 +98,101 @@ test('security-mfa updates, retrieves policy, regenerates recovery codes, and ma
   assert.equal(updated.enforcedForLibraryAdmin, true);
   assert.equal(updated.stepUpAuth, false);
 
-  const fetched = await service.getPolicy(SUPERADMIN_ACTOR);
+  const fetched = await service.getPolicy(MFA_MOCK_ACTOR);
   assert.deepEqual(fetched.allowedMethods, ['TOTP', 'WEBAUTHN']);
 
-  const codes = await service.regenerateRecoveryCodes(SUPERADMIN_ACTOR);
+  const codes = await service.regenerateRecoveryCodes(MFA_MOCK_ACTOR);
   assert.equal(codes.codes.length, 10);
-  const storedCodes = await service.getRecoveryCodes(SUPERADMIN_ACTOR);
+  const storedCodes = await service.getRecoveryCodes(MFA_MOCK_ACTOR);
   assert.equal(storedCodes.codes.length, 10);
 
-  const enrollments = await service.listEnrollments(SUPERADMIN_ACTOR, { role: 'SuperAdmin' });
+  const enrollments = await service.listEnrollments(MFA_MOCK_ACTOR, { role: 'SuperAdmin' });
   assert.equal(enrollments.total, 1);
 
-  const challenge = await service.dispatchTestAuth(SUPERADMIN_ACTOR, 'enr-1');
+  const challenge = await service.dispatchTestAuth(MFA_MOCK_ACTOR, 'enr-1');
   assert.equal(challenge.challenged, true);
 
   await assert.rejects(
     () =>
-      service.updatePolicy(SUPERADMIN_ACTOR, {
+      service.updatePolicy(MFA_MOCK_ACTOR, {
         enforcedForSuperadmin: true,
         enforcedForLibraryAdmin: false,
         allowedMethods: [],
         graceLogins: 10,
       }),
-    /too_small|too_big|VALIDATION_FAILED/i,
+    (err: unknown) => err instanceof SuperadminSecurityMfaValidationException,
   );
 });
 
-test('security-mfa throws not-found when no policy exists and fails closed without DataSource', async () => {
-  const emptyService = new SuperadminSecurityMfaService(createRepoDouble(null));
-  await assert.rejects(() => emptyService.getPolicy(SUPERADMIN_ACTOR), /No MFA policy/i);
+test('security-mfa GET never auto-writes even with live DB and fails closed without DataSource', async () => {
+  const liveRepo = createRepoDouble(null, [], true);
+  const emptyLiveService = new SuperadminSecurityMfaService(liveRepo);
+  await assert.rejects(() => emptyLiveService.getPolicy(MFA_MOCK_ACTOR), /No MFA policy/i);
+  assert.equal(liveRepo.saveCalls, 0);
 
   const unseededService = new SuperadminSecurityMfaService();
-  await assert.rejects(() => unseededService.getPolicy(SUPERADMIN_ACTOR), /DataSource is not initialized/i);
+  await assert.rejects(() => unseededService.getPolicy(MFA_MOCK_ACTOR), /DataSource is not initialized/i);
 });
 
-test('security-mfa rejects unauthorized actor', async () => {
-  const service = new SuperadminSecurityMfaService(createRepoDouble(null));
+test('security-mfa rejects unauthorized actor and page > 10000 DoS query', async () => {
+  const service = new SuperadminSecurityMfaService(createRepoDouble(MFA_MOCK_POLICY));
   await assert.rejects(
-    () =>
-      service.getPolicy({
-        actorId: 'staff-1',
-        roleId: 'STAFF',
-        permissions: [],
-      }),
+    () => service.getPolicy({ actorId: 'staff-1', roleId: 'STAFF', permissions: [] }),
     /FORBIDDEN|permission|role|superadmin/i,
   );
+  await assert.rejects(
+    () => service.listEnrollments(MFA_MOCK_ACTOR, { page: 10001 }),
+    (err: unknown) => err instanceof SuperadminSecurityMfaValidationException,
+  );
+  await assert.rejects(
+    () => service.dispatchTestAuth(MFA_MOCK_ACTOR, '   '),
+    (err: unknown) => err instanceof SuperadminSecurityMfaValidationException,
+  );
+});
+
+test('security-mfa helpers harden corrupt JSON, map PG errors, emit Rule 50 events, and sanitize RAG markdown', async () => {
+  assert.deepEqual(parseStringArray('{not-json'), []);
+  assert.deepEqual(parseStringArray('["TOTP","WEBAUTHN"]'), ['TOTP', 'WEBAUTHN']);
+  assert.deepEqual(parseStringArray(null), []);
+
+  assert.throws(
+    () => mapMfaPgError({ code: '23505' }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSecurityMfaConflictException,
+  );
+  assert.throws(
+    () => mapMfaPgError({ code: '22P02' }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSecurityMfaValidationException,
+  );
+
+  const captured: Array<{ sql: string; params?: unknown[] }> = [];
+  await appendMfaAuditAndOutbox(
+    {
+      async query(sql, params) {
+        captured.push({ sql, params });
+        return [];
+      },
+    },
+    'MFA_POLICY_UPDATED',
+    'MFA_POLICY',
+    'default',
+    {
+      actorId: MFA_MOCK_ACTOR.actorId,
+      roleId: MFA_MOCK_ACTOR.roleId,
+      requestId: MFA_MOCK_ACTOR.requestId ?? '',
+      ipAddress: MFA_MOCK_ACTOR.ipAddress ?? '',
+    },
+    { enabled: true },
+  );
+  const auditInsert = captured.find((q) => q.sql.includes('public.audit_logs'));
+  const outboxInsert = captured.find((q) => q.sql.includes('public.outbox_events'));
+  assert.ok(auditInsert?.sql.includes('$6::text'));
+  assert.equal(outboxInsert?.params?.[2], SUPERADMIN_SECURITY_MFA_EVENTS.UPDATED);
+
+  const rag = mapMfaPolicyToRagMarkdown({
+    ...MFA_MOCK_POLICY,
+    updatedAt: '2026-12-20\n|injected',
+  });
+  assert.equal(rag.format, 'rag');
+  assert.ok(!rag.markdown.includes('|injected'));
+  assert.equal(Object.keys(MFA_MOCK_SCENARIOS).length, 8);
 });

@@ -1,14 +1,23 @@
 // RESPONSIBILITY: Unit tests for superadmin-system-health-overview telemetry, state persistence, RAG formatting, secret redaction, and authz.
 
+import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { validateSync } from 'class-validator';
 
 import type { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 
-import { SystemHealthOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-exceptions/superadmin-system-health-overview-exceptions.js';
+import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-constants/superadmin-system-health-overview-constants.js';
+import { SuperadminSystemHealthOverviewQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-dto/superadmin-system-health-overview-query.dto.js';
+import {
+  SystemHealthOverviewBadRequestException,
+  SystemHealthOverviewInternalException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-exceptions/superadmin-system-health-overview-exceptions.js';
+import { safeJsonParse } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-repositories/superadmin-system-health-overview-read.helpers.js';
 import { SuperadminSystemHealthOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-repositories/superadmin-system-health-overview-read.repository.js';
 import { SuperadminSystemHealthOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview.service.js';
+import { SYSTEM_HEALTH_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-tests/fixtures/superadmin-system-health-overview-mock-scenarios.js';
 
 const AUTHORIZED_ACTOR = {
   actorId: 'superadmin-1',
@@ -138,4 +147,29 @@ test('system-health-overview persists toggle_flag atomically with audit_logs and
   assert.ok(executedSql.some((sql) => sql.includes('superadmin_system_health_overview_records')));
   assert.ok(executedSql.some((sql) => sql.includes('public.audit_logs')));
   assert.ok(executedSql.some((sql) => sql.includes('public.outbox_events')));
+});
+
+test('system-health-overview blocks unknown/prototype toggle_flag keys, enforces Rule 50 events, safe JSON parse, DTO validation, and 8-state catalog', async () => {
+  for (const evt of Object.values(SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_EVENTS)) {
+    assert.match(evt, /^[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}$/);
+  }
+  assert.equal(safeJsonParse('{broken'), null);
+  assert.deepEqual(safeJsonParse('[{"v":1}]'), [{ v: 1 }]);
+
+  const ds = { isInitialized: true, query: async () => [{ lag: 0, failed: 0, connections: 1, size_mb: 10 }] } as unknown as DataSource;
+  const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(ds));
+
+  await assert.rejects(
+    () => service.executeAction(AUTHORIZED_ACTOR, { actionType: 'toggle_flag', targetId: '__proto__', enabled: true }),
+    SystemHealthOverviewBadRequestException,
+  );
+  await assert.rejects(
+    () => service.executeAction(AUTHORIZED_ACTOR, { actionType: 'toggle_flag', targetId: 'unknownFlag', enabled: true }),
+    SystemHealthOverviewBadRequestException,
+  );
+
+  const qDto = new SuperadminSystemHealthOverviewQueryDto();
+  qDto.format = 'json';
+  assert.equal(validateSync(qDto).length, 0);
+  assert.equal(Object.keys(SYSTEM_HEALTH_MOCK_SCENARIOS).length, 8);
 });

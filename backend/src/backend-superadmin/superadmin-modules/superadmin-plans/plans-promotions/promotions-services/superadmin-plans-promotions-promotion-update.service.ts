@@ -51,6 +51,7 @@ export class SuperadminPlansPromotionsPromotionUpdateService {
         SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
         'Promotion update payload failed DTO validation.',
         HttpStatus.BAD_REQUEST,
+        'errors.validationFailed',
       );
     }
     return this.commands.replace(context, promotionId, ifMatch, idempotencyKey, parsed.data);

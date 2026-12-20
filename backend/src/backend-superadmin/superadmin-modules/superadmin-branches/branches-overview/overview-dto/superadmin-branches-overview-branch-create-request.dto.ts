@@ -22,7 +22,15 @@ export const BranchCreateRequestSchema = z
     managerName: z.string().trim().min(2).max(120),
     managerPhone: z.string().trim().min(10).max(24),
     managerEmail: z.string().trim().email().max(254),
-    openingDate: z.string().trim().min(1).max(32),
+    openingDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'openingDate must be YYYY-MM-DD')
+      .refine((v) => {
+        if (v.startsWith('0000-')) return false;
+        const d = new Date(`${v}T00:00:00.000Z`);
+        return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v;
+      }, 'openingDate must be a valid calendar date'),
     workingHours: z.string().trim().min(1).max(80),
     weeklyHolidays: z.string().trim().max(80).optional(),
     status: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.STATUSES).default('active'),

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Pure mapping for subscriptions-active-subscribers (rag); no I/O, no framework state (Rule 89).
+// RESPONSIBILITY: Pure PII-safe mapping for subscriptions-active-subscribers (rag); no I/O, no framework state (Rule 89).
 // FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService -> SuperadminSubscriptionsActiveSubscribersRagMapper -> mapped output
 
 import { Injectable } from '@nestjs/common';
@@ -19,6 +19,21 @@ export interface SuperadminSubscriptionsActiveSubscribersRagDocument {
   };
 }
 
+function maskContactForRag(contact?: string): string {
+  const trimmed = contact?.trim() ?? '';
+  if (!trimmed) return 'N/A';
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex > 0) {
+    const domain = trimmed.slice(atIndex + 1);
+    return `${trimmed[0]}***@${domain}`;
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length >= 6) {
+    return `***${digits.slice(-4)}`;
+  }
+  return trimmed.length <= 2 ? '***' : `${trimmed.slice(0, 2)}***`;
+}
+
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersRagMapper {
   toRagDocument(
@@ -33,8 +48,9 @@ export class SuperadminSubscriptionsActiveSubscribersRagMapper {
     ];
 
     for (const item of response.items) {
+      const contactPresence = item.phone?.trim() ? 'phone:yes' : 'phone:no';
       lines.push(
-        `- [${item.id}] ${item.tenant} | Plan: ${item.plan} (${item.cycle}) | MRR: ${item.mrr} | Payment Status: ${item.status} | Contact: ${item.billingContact ?? 'N/A'}`,
+        `- [${item.id}] ${item.tenant} | Plan: ${item.plan} (${item.cycle}) | MRR: ${item.mrr} | Payment Status: ${item.status} | Contact: ${maskContactForRag(item.billingContact)} (${contactPresence})`,
       );
     }
 

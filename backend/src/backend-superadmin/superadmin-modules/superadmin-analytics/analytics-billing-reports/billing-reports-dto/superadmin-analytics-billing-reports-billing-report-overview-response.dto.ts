@@ -3,12 +3,19 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 
+import {
+  BillingReportFilterOptionsResponseDto,
+  BillingReportKpisResponseDto,
+  BillingReportTableRecordResponseDto,
+  BillingReportTrendPointResponseDto,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-dto/superadmin-analytics-billing-reports-overview-nested.dto.js';
+
 /**
  * Response DTO for platform billing analytics overview.
- * Intent: Expose minor-unit and INR billing metrics alongside ISO-4217 currency code.
- * Edge Cases: Minor-unit totals are serialized as BIGINT-safe strings.
+ * Intent: Expose complete frontend UI contract (kpis, revenueTrend, items, totalCount, filterOptions) plus BIGINT-safe minor-unit totals.
+ * Edge Cases: Minor-unit totals paidMinor/totalMinor are serialized as strings alongside ISO-4217 currency code.
  * Side Effects: None.
- * AI Notes: Preserves mrrInr, arrInr, collectionEfficiencyPercent, and generatedAt for existing consumers.
+ * AI Notes: Mirrors frontend billingReportsOverviewSchema 1:1 (Rule 82A).
  */
 export class SuperadminAnalyticsBillingReportsBillingReportOverviewResponseDto {
   @ApiProperty({ example: 5900 })
@@ -31,4 +38,19 @@ export class SuperadminAnalyticsBillingReportsBillingReportOverviewResponseDto {
 
   @ApiProperty({ format: 'date-time' })
   declare generatedAt: string;
+
+  @ApiProperty({ type: BillingReportKpisResponseDto })
+  declare kpis: BillingReportKpisResponseDto;
+
+  @ApiProperty({ type: [BillingReportTrendPointResponseDto] })
+  declare revenueTrend: BillingReportTrendPointResponseDto[];
+
+  @ApiProperty({ type: [BillingReportTableRecordResponseDto] })
+  declare items: BillingReportTableRecordResponseDto[];
+
+  @ApiProperty({ example: 25 })
+  declare totalCount: number;
+
+  @ApiProperty({ type: BillingReportFilterOptionsResponseDto })
+  declare filterOptions: BillingReportFilterOptionsResponseDto;
 }

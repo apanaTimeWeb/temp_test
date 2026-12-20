@@ -1,1 +1,5 @@
-{}
+{
+  "SYSTEM_HEALTH_OVERVIEW_LOADED": "System health overview safalta se load hua.",
+  "SYSTEM_HEALTH_DIAGNOSTICS_COMPLETED": "Diagnostics sweep poora hua.",
+  "SYSTEM_HEALTH_ACTION_COMPLETED": "Operational action poora aur audit ho gaya."
+}

@@ -35,12 +35,7 @@ import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend
         responseMapper: SuperadminUsageQuotaRequestsResponseMapper,
         ragMapper: SuperadminUsageQuotaRequestsRagMapper,
       ) => new SuperadminUsageQuotaRequestsQuotaRequestListQueryService(auth, repo, responseMapper, ragMapper),
-      inject: [
-        SuperadminUsageQuotaRequestsAuthorizationService,
-        SuperadminUsageQuotaRequestsSearchRepository,
-        SuperadminUsageQuotaRequestsResponseMapper,
-        SuperadminUsageQuotaRequestsRagMapper,
-      ],
+      inject: [SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository, SuperadminUsageQuotaRequestsResponseMapper, SuperadminUsageQuotaRequestsRagMapper],
     },
     {
       provide: SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService,
@@ -49,33 +44,19 @@ import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend
         repo: SuperadminUsageQuotaRequestsSearchRepository,
         responseMapper: SuperadminUsageQuotaRequestsResponseMapper,
       ) => new SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService(auth, repo, responseMapper),
-      inject: [
-        SuperadminUsageQuotaRequestsAuthorizationService,
-        SuperadminUsageQuotaRequestsSearchRepository,
-        SuperadminUsageQuotaRequestsResponseMapper,
-      ],
+      inject: [SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository, SuperadminUsageQuotaRequestsResponseMapper],
     },
     {
       provide: SuperadminUsageQuotaRequestsQuotaRequestApproveService,
-      useFactory: (
-        auth: SuperadminUsageQuotaRequestsAuthorizationService,
-        repo: SuperadminUsageQuotaRequestsSearchRepository,
-      ) => new SuperadminUsageQuotaRequestsQuotaRequestApproveService(auth, repo),
-      inject: [
-        SuperadminUsageQuotaRequestsAuthorizationService,
-        SuperadminUsageQuotaRequestsSearchRepository,
-      ],
+      useFactory: (auth: SuperadminUsageQuotaRequestsAuthorizationService, repo: SuperadminUsageQuotaRequestsSearchRepository) =>
+        new SuperadminUsageQuotaRequestsQuotaRequestApproveService(auth, repo),
+      inject: [SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository],
     },
     {
       provide: SuperadminUsageQuotaRequestsQuotaRequestRejectService,
-      useFactory: (
-        auth: SuperadminUsageQuotaRequestsAuthorizationService,
-        repo: SuperadminUsageQuotaRequestsSearchRepository,
-      ) => new SuperadminUsageQuotaRequestsQuotaRequestRejectService(auth, repo),
-      inject: [
-        SuperadminUsageQuotaRequestsAuthorizationService,
-        SuperadminUsageQuotaRequestsSearchRepository,
-      ],
+      useFactory: (auth: SuperadminUsageQuotaRequestsAuthorizationService, repo: SuperadminUsageQuotaRequestsSearchRepository) =>
+        new SuperadminUsageQuotaRequestsQuotaRequestRejectService(auth, repo),
+      inject: [SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository],
     },
     {
       provide: SuperadminUsageQuotaRequestsOrchestratorService,
@@ -85,17 +66,9 @@ import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend
         approveService: SuperadminUsageQuotaRequestsQuotaRequestApproveService,
         rejectService: SuperadminUsageQuotaRequestsQuotaRequestRejectService,
       ) => new SuperadminUsageQuotaRequestsOrchestratorService(listQuery, kpisQuery, approveService, rejectService),
-      inject: [
-        SuperadminUsageQuotaRequestsQuotaRequestListQueryService,
-        SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService,
-        SuperadminUsageQuotaRequestsQuotaRequestApproveService,
-        SuperadminUsageQuotaRequestsQuotaRequestRejectService,
-      ],
+      inject: [SuperadminUsageQuotaRequestsQuotaRequestListQueryService, SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService, SuperadminUsageQuotaRequestsQuotaRequestApproveService, SuperadminUsageQuotaRequestsQuotaRequestRejectService],
     },
   ],
-  exports: [
-    SuperadminUsageQuotaRequestsOrchestratorService,
-    SuperadminUsageQuotaRequestsSearchRepository,
-  ],
+  exports: [SuperadminUsageQuotaRequestsOrchestratorService, SuperadminUsageQuotaRequestsSearchRepository],
 })
 export class UsageQuotaRequestsModule {}

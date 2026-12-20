@@ -1,1 +1,11 @@
-{}
+{
+  "errors.onboarding_draft_not_found": "Onboarding draft was not found.",
+  "errors.onboarding_draft_conflict": "Onboarding draft conflicts with an existing or archived record.",
+  "errors.validation_dto_failed": "Onboarding setup payload failed validation.",
+  "errors.onboarding_library_id_invalid": "libraryId must be a valid UUID.",
+  "errors.onboarding_query_format_invalid": "Query parameter format must be either json or rag.",
+  "errors.onboarding_repository_unavailable": "PostgreSQL DataSource is required for onboarding setup persistence.",
+  "errors.onboarding_persistence_failed": "Unable to persist onboarding setup state in PostgreSQL.",
+  "errors.auth_token_invalid": "Superadmin actor context is missing.",
+  "errors.auth_role_forbidden": "Superadmin session has expired or lacks permission."
+}

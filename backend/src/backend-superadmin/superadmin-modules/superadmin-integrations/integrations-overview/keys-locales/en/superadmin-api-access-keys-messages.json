@@ -1,1 +1,5 @@
-{}
+{
+  "API_ACCESS.KEYS.LISTED": "API access keys retrieved successfully.",
+  "API_ACCESS.KEYS.CREATED": "API access key created successfully.",
+  "API_ACCESS.KEYS.REVOKED": "API access key revoked successfully."
+}

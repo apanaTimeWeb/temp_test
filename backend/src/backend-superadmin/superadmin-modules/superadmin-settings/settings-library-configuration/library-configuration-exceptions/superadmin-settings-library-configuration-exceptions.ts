@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Domain-typed HTTP exceptions for superadmin-settings-library-configuration.
-// FLOW: services/repositories -> superadmin-settings-library-configuration-exceptions.ts -> NestJS global exception filter
+// RESPONSIBILITY: Domain-typed HTTP exceptions with messageKey for superadmin-settings-library-configuration.
+// FLOW: services/repositories -> superadmin-settings-library-configuration-exceptions.ts -> CoreApiExceptionFilter
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
@@ -12,8 +13,9 @@ export class SuperadminSettingsLibraryConfigurationForbiddenException extends Fo
   constructor(
     errorCode = 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN',
     message = 'Insufficient library configuration settings permissions.',
+    messageKey = 'errors.forbidden',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -21,8 +23,9 @@ export class SuperadminSettingsLibraryConfigurationValidationException extends B
   constructor(
     errorCode = 'SETTINGS.LIBRARY_CONFIG.VALIDATION_FAILED',
     message = 'Invalid library configuration defaults payload.',
+    messageKey = 'errors.validation_failed',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -30,8 +33,19 @@ export class SuperadminSettingsLibraryConfigurationNotFoundException extends Not
   constructor(
     errorCode = 'SETTINGS.LIBRARY_CONFIG.NOT_FOUND',
     message = 'Library configuration defaults record was not found.',
+    messageKey = 'errors.not_found',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
+  }
+}
+
+export class SuperadminSettingsLibraryConfigurationConflictException extends ConflictException {
+  constructor(
+    errorCode = 'SETTINGS.LIBRARY_CONFIG.CONFLICT',
+    message = 'Library configuration record conflicts with an existing entry.',
+    messageKey = 'errors.conflict',
+  ) {
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -39,7 +53,8 @@ export class SuperadminSettingsLibraryConfigurationInternalException extends Int
   constructor(
     errorCode = 'SETTINGS.LIBRARY_CONFIG.INTERNAL_ERROR',
     message = 'Library configuration persistence query failed.',
+    messageKey = 'errors.internal_error',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }

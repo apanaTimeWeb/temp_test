@@ -1,3 +1,9 @@
 {
-  "structure_not_implemented": "यह सुविधा अभी लागू नहीं की गई है।"
+  "errors": {
+    "forbidden": "Aapko transactions ledger dekhne ki anumati nahi hai.",
+    "validation_failed": "Transactions ledger filter parameters galat hain.",
+    "internal_error": "Abhi transactions ledger load nahi ho pa raha hai.",
+    "datasource_unavailable": "Transactions ledger ke liye database connection tayyar nahi hai.",
+    "query_failed": "Transactions ledger records laane mein samasya aayi."
+  }
 }

@@ -9,9 +9,12 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "TypeOrmDataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "ANALYTICS.PLATFORM_REPORT.EXPORTED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true

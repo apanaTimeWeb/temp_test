@@ -1,1 +1,8 @@
-{}
+{
+  "messages.policy_retrieved": "MFA policy retrieved successfully.",
+  "messages.policy_updated": "MFA policy updated successfully.",
+  "messages.recovery_codes_retrieved": "Emergency recovery codes retrieved.",
+  "messages.recovery_codes_regenerated": "Emergency recovery codes regenerated successfully.",
+  "messages.enrollments_listed": "MFA enrollment records listed successfully.",
+  "messages.test_auth_dispatched": "MFA verification test-auth challenge recorded."
+}

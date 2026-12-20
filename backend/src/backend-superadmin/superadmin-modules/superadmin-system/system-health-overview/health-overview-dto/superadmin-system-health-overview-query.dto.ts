@@ -5,8 +5,8 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional } from 'class-validator';
 
 export class SuperadminSystemHealthOverviewQueryDto {
-  @ApiPropertyOptional({ enum: ['rag'], description: 'Optional response format.' })
+  @ApiPropertyOptional({ enum: ['json', 'rag'], description: 'Optional response format.' })
   @IsOptional()
-  @IsIn(['rag'])
-  format?: 'rag';
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

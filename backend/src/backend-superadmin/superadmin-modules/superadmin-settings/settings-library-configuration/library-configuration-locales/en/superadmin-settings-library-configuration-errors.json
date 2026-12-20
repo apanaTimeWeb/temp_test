@@ -1,1 +1,9 @@
-{}
+{
+  "errors.forbidden": "Insufficient library configuration settings permissions.",
+  "errors.validation_failed": "Invalid library configuration defaults payload.",
+  "errors.invalid_format": "Supported format values are json or rag.",
+  "errors.not_found": "No library configuration defaults have been configured yet.",
+  "errors.conflict": "Library configuration record conflicts with an existing entry.",
+  "errors.datasource_unavailable": "Authoritative PostgreSQL DataSource is not initialized for library configuration.",
+  "errors.internal_error": "Library configuration persistence query failed."
+}

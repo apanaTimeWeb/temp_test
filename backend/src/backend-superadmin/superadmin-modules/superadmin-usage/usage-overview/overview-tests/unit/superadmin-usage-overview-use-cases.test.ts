@@ -1,11 +1,22 @@
 // RESPONSIBILITY: Superadmin module artifact for superadmin-usage-overview-use-cases.test.ts.
 
+import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { validateSync } from 'class-validator';
 
 import type { DataSource } from 'typeorm';
 
-import { SuperadminUsageOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
+import { SuperadminUsageOverviewFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-filter.dto.js';
+import {
+  SuperadminUsageOverviewInternalException,
+  SuperadminUsageOverviewValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
+import {
+  buildUsageFilterClause,
+  escapeUsageLikePattern,
+  mapUsagePgError,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.helpers.js';
 import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
 import { createUsageOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/harness/usage-overview.harness.js';
 
@@ -52,6 +63,29 @@ test('usage-overview search repository fails closed when PostgreSQL query throws
   const repo = new SuperadminUsageOverviewSearchRepository(failingDs);
   await assert.rejects(
     () => repo.listAsync({ page: 1, limit: 10 }),
-    (err: unknown) => err instanceof SuperadminUsageOverviewInternalException,
+    (err: unknown) =>
+      err instanceof SuperadminUsageOverviewInternalException &&
+      !err.message.includes('relation missing'),
   );
+});
+
+test('usage-overview escapes LIKE wildcards, maps 22P02 to 400, and validates DTO bounds', () => {
+  assert.equal(escapeUsageLikePattern('50%_\\x'), '50\\%\\_\\\\x');
+  const clause = buildUsageFilterClause({ search: '100%_a', planTier: 'Pro%', page: 1, limit: 10 });
+  assert.match(clause.whereClause, /ESCAPE '\\'/);
+  assert.equal(clause.params[0], '%100\\%\\_a%');
+  assert.equal(clause.params[1], '%Pro\\%%');
+
+  assert.throws(() => mapUsagePgError({ code: '22P02' }), SuperadminUsageOverviewValidationException);
+  assert.throws(
+    () => mapUsagePgError({ message: 'SECRET SQL LEAK' }),
+    (err: unknown) => err instanceof SuperadminUsageOverviewInternalException && err.message === 'USAGE.OVERVIEW.QUERY_FAILED',
+  );
+
+  const dto = new SuperadminUsageOverviewFilterDto();
+  dto.page = 10001;
+  assert.ok(validateSync(dto).length > 0);
+  dto.page = 1;
+  dto.format = 'json';
+  assert.equal(validateSync(dto).length, 0);
 });

@@ -1,18 +1,15 @@
 // RESPONSIBILITY: Formats analytics-billing-reports overview snapshots into compact RAG markdown documents (Rule 117).
-// FLOW: SuperadminAnalyticsBillingReportsController -> SuperadminAnalyticsBillingReportsRagMapper -> markdown output
+// FLOW: SuperadminAnalyticsBillingReportsQueryController -> SuperadminAnalyticsBillingReportsRagMapper -> markdown output
 
-import type { BillingAnalyticsReportOverview } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-services/superadmin-analytics-billing-reports.service.js';
-
-export interface BillingReportsRagDocument {
-  readonly format: 'rag';
-  readonly module: 'superadmin-analytics-billing-reports';
-  readonly document: string;
-}
+import type {
+  BillingAnalyticsReportOverview,
+  BillingReportsRagDocument,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-types/superadmin-analytics-billing-reports.types.js';
 
 /**
  * Self-contained RAG markdown projection mapper for analytics-billing-reports.
- * Intent: Serialize billing analytics metrics into concise markdown for LLM/RAG consumers.
- * Edge Cases: Handles zero-revenue metrics cleanly.
+ * Intent: Serialize billing analytics KPIs, plan breakdown, and counts into concise markdown for LLM/RAG consumers.
+ * Edge Cases: Handles zero-revenue metrics cleanly; omits raw emails, phone numbers, and payment tokens.
  * Side Effects: None.
  * AI Notes: Zero external helper dependencies (Rule 117 Gate 13).
  */
@@ -23,19 +20,30 @@ export class SuperadminAnalyticsBillingReportsRagMapper {
    * @returns Structured RAG document wrapper containing markdown text.
    */
   static toRagDocument(report: BillingAnalyticsReportOverview): BillingReportsRagDocument {
-    const document = [
+    const lines = [
       '# Superadmin Billing Analytics Report',
       `- **MRR (INR):** ${report.mrrInr} (\`${report.paidMinor}\` minor units ${report.currency})`,
       `- **ARR (INR):** ${report.arrInr}`,
       `- **Total Billed Minor:** \`${report.totalMinor}\` ${report.currency}`,
       `- **Collection Efficiency:** ${report.collectionEfficiencyPercent}%`,
+      `- **Pending Invoices:** ${report.kpis.pendingInvoicesCount} (\`${report.kpis.pendingAmountMinor}\` minor units)`,
+      `- **Failed Payments:** ${report.kpis.failedPaymentsCount} (\`${report.kpis.failedAmountMinor}\` minor units)`,
+      `- **Refunds / Credit Notes:** ${report.kpis.refundsCount} (\`${report.kpis.refundAmountMinor}\` minor units)`,
+      `- **Matching Invoice Records:** ${report.totalCount} (showing ${report.items.length})`,
       `- **Generated At:** ${report.generatedAt}`,
-    ].join('\n');
+    ];
+
+    if (report.kpis.planWiseIncome.length > 0) {
+      lines.push('', '## Plan-Wise Income');
+      for (const item of report.kpis.planWiseIncome) {
+        lines.push(`- **${item.planName}:** \`${item.revenueMinor}\` minor (${item.subscriberCount} subscribers, ${item.percentage}%)`);
+      }
+    }
 
     return {
       format: 'rag',
       module: 'superadmin-analytics-billing-reports',
-      document,
+      document: lines.join('\n'),
     };
   }
 }

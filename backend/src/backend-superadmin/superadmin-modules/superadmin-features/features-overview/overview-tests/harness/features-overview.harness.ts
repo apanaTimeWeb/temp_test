@@ -59,7 +59,7 @@ function createFakeOverviewDataSource(initial: readonly PlatformModuleStateRecor
         updatedAt: new Date().toISOString(),
       };
       rows.set(moduleId, record);
-      return [];
+      return [{ module_id: moduleId }];
     }
     if (sql.includes('INSERT INTO public.audit_logs')) {
       pgAuditLogs.push({ id: params[0], operation: params[3] });

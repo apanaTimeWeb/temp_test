@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Application service for subscriptions-active-subscribers (bulk whatsapp dispatch): validates, filters eligible subscribers, and delegates transactional dispatch persistence.
+// RESPONSIBILITY: Application service for subscriptions-active-subscribers (bulk whatsapp dispatch): validates, deduplicates, filters eligible subscribers, and delegates transactional metadata dispatch persistence.
 // FLOW: CommandController -> SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService -> ActiveSubscribersWhatsAppDispatchPort -> PostgreSQL
 
 import { Injectable, Optional } from '@nestjs/common';
@@ -16,6 +16,19 @@ import type {
   ActiveSubscribersWhatsAppDispatchPort,
   SuperadminActiveSubscribersActorContext,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
+
+function formatSafeValidationCode(issues: ReadonlyArray<{ path: PropertyKey[] }>): string {
+  const fields = Array.from(
+    new Set(
+      issues
+        .map((issue) => issue.path.map((segment) => String(segment)).join('.'))
+        .filter((name) => /^[a-zA-Z0-9_.]+$/.test(name)),
+    ),
+  );
+  return fields.length > 0
+    ? `SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INVALID_DISPATCH:${fields.join(',')}`
+    : 'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INVALID_DISPATCH';
+}
 
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService {
@@ -41,7 +54,9 @@ export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService
 
     const parsed = SuperadminActiveSubscribersBulkWhatsappDispatchSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminActiveSubscribersValidationException(parsed.error.message);
+      throw new SuperadminActiveSubscribersValidationException(
+        formatSafeValidationCode(parsed.error.issues),
+      );
     }
 
     if (!this.whatsappPort) {
@@ -50,8 +65,12 @@ export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService
       );
     }
 
-    const candidates = await this.repository.findByIdsAsync(parsed.data.subscriberIds);
+    const uniqueSubscriberIds = Array.from(new Set(parsed.data.subscriberIds));
+    const candidates = await this.repository.findByIdsAsync(uniqueSubscriberIds);
+    const seen = new Set<string>();
     const eligible = candidates.filter((item) => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
       const hasPhone = typeof item.phone === 'string' && item.phone.trim().length > 0;
       if (!hasPhone) return false;
       if (parsed.data.includeOverdueOnly && item.status !== 'Overdue') return false;
@@ -63,7 +82,7 @@ export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService
       return {
         batchId: `noop-${actor.requestId}`,
         dispatchedCount: 0,
-        skippedCount: parsed.data.subscriberIds.length,
+        skippedCount: uniqueSubscriberIds.length,
         eligibleIds: [],
       };
     }
@@ -84,7 +103,7 @@ export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService
     return {
       batchId: result.batchId,
       dispatchedCount: result.dispatchedCount,
-      skippedCount: parsed.data.subscriberIds.length - eligibleIds.length,
+      skippedCount: uniqueSubscriberIds.length - eligibleIds.length,
       eligibleIds,
     };
   }

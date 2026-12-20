@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "forbidden": "IP firewall management ki anumati nahi hai.",
+    "validationFailed": "IP firewall rule payload galat hai.",
+    "invalidQuery": "IP firewall query parameters galat hain.",
+    "invalidRuleId": "Rule id khali nahi hona chahiye aur 128 characters se kam hona chahiye.",
+    "invalidFormat": "Query parameter format sirf \"json\" ya \"rag\" hona chahiye.",
+    "notFound": "IP firewall rule nahi mila.",
+    "conflict": "IP firewall rule pehle se maujood hai.",
+    "queryFailed": "IP firewall database query fail ho gayi."
+  }
+}

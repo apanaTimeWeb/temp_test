@@ -1,11 +1,21 @@
 // RESPONSIBILITY: Unit tests for superadmin-system-audit-logs query workflows, RAG mapping, and fail-closed repository behavior.
 
+import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validateSync } from 'class-validator';
 import type { DataSource } from 'typeorm';
 
-import { SystemAuditLogsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-exceptions/superadmin-system-audit-logs-exceptions.js';
-import { SuperadminSystemAuditLogsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-repositories/superadmin-system-audit-logs-store.repository.js';
+import { SuperadminSystemAuditLogsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-dto/superadmin-system-audit-logs-filter.dto.js';
+import {
+  SystemAuditLogsBadRequestException,
+  SystemAuditLogsInternalException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-exceptions/superadmin-system-audit-logs-exceptions.js';
+import {
+  escapeAuditLogLikePattern,
+  SuperadminSystemAuditLogsStoreRepository,
+} from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-repositories/superadmin-system-audit-logs-store.repository.js';
+import { SYSTEM_AUDIT_LOGS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-tests/fixtures/superadmin-system-audit-logs-mock-scenarios.js';
 import { SuperadminSystemAuditLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-services/superadmin-system-audit-logs.service.js';
 import type {
   SystemAuditLogRecord,
@@ -182,4 +192,44 @@ test('repository queries public.audit_logs with parameterized filters and count'
   assert.match(calls[0].sql, /FROM public\.audit_logs/);
   assert.deepEqual(calls[0].params, ['TENANT_SUSPENDED', 'lib-1']);
   assert.deepEqual(calls[1].params, ['TENANT_SUSPENDED', 'lib-1', 25, 25]);
+  assert.match(calls[1].sql, /ORDER BY occurred_at DESC, id DESC/);
+});
+
+test('repository escapes LIKE wildcards, strips raw SQL errors, maps 22P02 to 400, validates DTO bounds, and exposes 8-state catalog', async () => {
+  assert.equal(escapeAuditLogLikePattern('50%_\\x'), '50\\%\\_\\\\x');
+
+  const failingRaw = new SuperadminSystemAuditLogsStoreRepository({
+    isInitialized: true,
+    query: async () => {
+      throw new Error('SELECT secret_column FROM internal_table');
+    },
+  } as unknown as DataSource);
+  await assert.rejects(
+    () => failingRaw.listPaginated(),
+    (err: unknown) =>
+      err instanceof SystemAuditLogsInternalException &&
+      !err.message.includes('secret_column'),
+  );
+
+  const badIdDs = new SuperadminSystemAuditLogsStoreRepository({
+    isInitialized: true,
+    query: async () => {
+      const e = new Error('invalid input syntax for type uuid') as Error & { code: string };
+      e.code = '22P02';
+      throw e;
+    },
+  } as unknown as DataSource);
+  await assert.rejects(
+    () => badIdDs.listPaginated({ libraryId: 'bad' }),
+    SystemAuditLogsBadRequestException,
+  );
+
+  const dto = new SuperadminSystemAuditLogsFilterDto();
+  dto.page = 10001;
+  assert.ok(validateSync(dto).length > 0);
+  dto.page = 1;
+  dto.format = 'json';
+  assert.equal(validateSync(dto).length, 0);
+
+  assert.equal(Object.keys(SYSTEM_AUDIT_LOGS_MOCK_SCENARIOS).length, 8);
 });

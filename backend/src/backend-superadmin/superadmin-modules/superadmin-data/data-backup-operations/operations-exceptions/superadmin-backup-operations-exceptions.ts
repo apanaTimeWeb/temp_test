@@ -1,48 +1,48 @@
-// RESPONSIBILITY: Typed HTTP exceptions for backup-operations so DB or validation failures never silently degrade.
+// RESPONSIBILITY: Typed HTTP exceptions with structured errorCode/messageKey payloads for backup-operations.
 // FLOW: Service / Repository -> SuperadminBackupOperations*Exception -> NestJS global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 import { SUPERADMIN_BACKUP_OPERATIONS_ERRORS } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-constants/superadmin-backup-operations-constants.js';
 
-/**
- * Thrown when the caller lacks required superadmin backup permissions.
- */
+function errorBody(errorCode: string, messageKey: string, message: string) {
+  return { errorCode, messageKey, message };
+}
+
+/** Thrown when the caller lacks required superadmin backup permissions. */
 export class SuperadminBackupOperationsForbiddenException extends HttpException {
   constructor(message = 'Missing required permission for backup operations') {
-    super({ errorCode: SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN, message }, HttpStatus.FORBIDDEN);
+    super(errorBody(SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN, 'errors.forbidden', message), HttpStatus.FORBIDDEN);
   }
 }
 
-/**
- * Thrown when backup trigger or schedule parameters fail validation.
- */
+/** Thrown when backup trigger or schedule parameters fail validation. */
 export class SuperadminBackupOperationsValidationException extends HttpException {
   constructor(message = 'Invalid backup operation parameters') {
-    super({ errorCode: SUPERADMIN_BACKUP_OPERATIONS_ERRORS.VALIDATION, message }, HttpStatus.BAD_REQUEST);
+    super(errorBody(SUPERADMIN_BACKUP_OPERATIONS_ERRORS.VALIDATION, 'errors.validationFailed', message), HttpStatus.BAD_REQUEST);
   }
 }
 
-/**
- * Thrown when a requested backup schedule or operation record is not found.
- */
+/** Thrown when a requested backup schedule or operation record is not found. */
 export class SuperadminBackupOperationsNotFoundException extends HttpException {
   constructor(resourceId: string) {
     super(
-      {
-        errorCode: SUPERADMIN_BACKUP_OPERATIONS_ERRORS.NOT_FOUND,
-        message: `${SUPERADMIN_BACKUP_OPERATIONS_ERRORS.NOT_FOUND}:${resourceId}`,
-      },
+      errorBody(SUPERADMIN_BACKUP_OPERATIONS_ERRORS.NOT_FOUND, 'errors.notFound', `${SUPERADMIN_BACKUP_OPERATIONS_ERRORS.NOT_FOUND}:${resourceId}`),
       HttpStatus.NOT_FOUND,
     );
   }
 }
 
-/**
- * Thrown when PostgreSQL persistence is unavailable or fails.
- */
+/** Thrown when a backup operation or schedule write conflicts with existing state. */
+export class SuperadminBackupOperationsConflictException extends HttpException {
+  constructor(message = SUPERADMIN_BACKUP_OPERATIONS_ERRORS.CONFLICT) {
+    super(errorBody(SUPERADMIN_BACKUP_OPERATIONS_ERRORS.CONFLICT, 'errors.conflict', message), HttpStatus.CONFLICT);
+  }
+}
+
+/** Thrown when PostgreSQL persistence is unavailable or fails. */
 export class SuperadminBackupOperationsInternalException extends HttpException {
   constructor(message = 'Failed to persist or query backup operations in PostgreSQL') {
-    super({ errorCode: SUPERADMIN_BACKUP_OPERATIONS_ERRORS.INTERNAL, message }, HttpStatus.INTERNAL_SERVER_ERROR);
+    super(errorBody(SUPERADMIN_BACKUP_OPERATIONS_ERRORS.INTERNAL, 'errors.internalError', message), HttpStatus.INTERNAL_SERVER_ERROR);
   }
 }

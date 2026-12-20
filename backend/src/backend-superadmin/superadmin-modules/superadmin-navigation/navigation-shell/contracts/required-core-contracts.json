@@ -1,0 +1,23 @@
+{
+  "submodule": "navigation-shell",
+  "role": "superadmin",
+  "domain": "superadmin-navigation",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ],
+  "emittedEvents": [
+    "NAVIGATION.SHELL.PREFERENCES_UPDATED",
+    "NAVIGATION.SHELL.ALERT_READ",
+    "NAVIGATION.SHELL.ALERTS_READ_ALL",
+    "NAVIGATION.SHELL.SIGNED_OUT"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

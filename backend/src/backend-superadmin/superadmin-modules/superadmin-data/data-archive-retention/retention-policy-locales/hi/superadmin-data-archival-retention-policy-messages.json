@@ -1,1 +1,13 @@
-{}
+{
+  "messages": {
+    "policyRetrieved": "Retention policy safaltapoorvak fetch ho gayi.",
+    "policyUpdated": "Retention policy safaltapoorvak update ho gayi.",
+    "overviewRetrieved": "Retention overview safaltapoorvak fetch ho gaya.",
+    "rulesRetrieved": "Retention rules safaltapoorvak fetch ho gaye.",
+    "ruleCreated": "Retention rule safaltapoorvak ban gaya.",
+    "ruleUpdated": "Retention rule safaltapoorvak update ho gaya.",
+    "recordsRetrieved": "Archived records safaltapoorvak fetch ho gaye.",
+    "recordUnarchived": "Archive record unarchive ke liye queue ho gaya.",
+    "legalHoldUpdated": "Archive record par legal hold status update ho gaya."
+  }
+}

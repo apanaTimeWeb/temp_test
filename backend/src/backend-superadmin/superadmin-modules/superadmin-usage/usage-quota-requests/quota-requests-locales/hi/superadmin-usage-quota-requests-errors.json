@@ -1,1 +1,18 @@
-{}
+{
+  "USAGE.QUOTA_REQUESTS.FORBIDDEN": "Usage quota requests tak access ki anumati nahi hai.",
+  "USAGE.QUOTA_REQUESTS.ACTOR_MISSING": "Authenticated actor context missing hai.",
+  "USAGE.QUOTA_REQUESTS.ROLE_MISSING": "Authenticated actor ka role missing hai.",
+  "USAGE.QUOTA_REQUESTS.ROLE_DENIED": "Is action ke liye superadmin role zaroori hai.",
+  "USAGE.QUOTA_REQUESTS.PERMISSION_DENIED": "Is quota request action ke liye zaroori permission nahi hai.",
+  "USAGE.QUOTA_REQUESTS.NOT_FOUND": "Quota request nahi mili.",
+  "USAGE.QUOTA_REQUESTS.VALIDATION_FAILED": "Quota request payload validation fail ho gaya.",
+  "USAGE.QUOTA_REQUESTS.INVALID_FORMAT": "Response format galat hai. Sirf json ya rag allowed hai.",
+  "USAGE.QUOTA_REQUESTS.INVALID_INPUT_FORMAT": "Input ka format sahi nahi hai.",
+  "USAGE.QUOTA_REQUESTS.INVALID_REFERENCE": "Reference kiya gaya record maujood nahi hai.",
+  "USAGE.QUOTA_REQUESTS.ALREADY_REVIEWED": "Quota request pehle hi review ho chuki hai.",
+  "USAGE.QUOTA_REQUESTS.CONFLICT": "Quota request current state se conflict kar rahi hai.",
+  "USAGE.QUOTA_REQUESTS.DATASOURCE_UNAVAILABLE": "Database connection abhi available nahi hai.",
+  "USAGE.QUOTA_REQUESTS.QUERY_FAILED": "Usage quota requests query karne mein galti hui.",
+  "USAGE.QUOTA_REQUESTS.PERSIST_FAILED": "Quota request ka decision save karne mein galti hui.",
+  "USAGE.QUOTA_REQUESTS.INTERNAL_ERROR": "Usage quota requests mein unexpected internal error aaya."
+}

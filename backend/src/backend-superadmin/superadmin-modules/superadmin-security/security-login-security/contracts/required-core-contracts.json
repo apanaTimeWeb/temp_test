@@ -11,18 +11,12 @@
     "SuperadminValidationPipe",
     "SuperadminResponseInterceptor"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "SECURITY.LOGIN_SECURITY.UPDATED",
+    "SECURITY.LOGIN_SECURITY.ACCOUNT_UNLOCKED",
+    "SECURITY.LOGIN_SECURITY.RECOVERY_DISPATCHED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "security-login-security",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

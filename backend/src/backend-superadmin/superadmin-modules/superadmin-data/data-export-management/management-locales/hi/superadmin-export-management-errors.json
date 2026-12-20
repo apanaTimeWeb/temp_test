@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "forbidden": "Aapko export jobs dekhne, banane, ya cancel karne ki permission nahi hai.",
+    "validationFailed": "Diya gaya export request, filter, ya identifier valid nahi hai.",
+    "notFound": "Maanga gaya export job ya branch nahi mila.",
+    "conflict": "Export job apni maujooda state mein yeh action nahi kar sakta.",
+    "internalError": "Export management data process karte samay internal error aa gaya."
+  }
+}

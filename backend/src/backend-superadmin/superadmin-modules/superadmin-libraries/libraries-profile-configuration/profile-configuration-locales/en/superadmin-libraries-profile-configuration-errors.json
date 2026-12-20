@@ -1,1 +1,9 @@
-{}
+{
+  "errors.profile_configuration_not_found": "Profile configuration was not found.",
+  "errors.profile_email_conflict": "Email address is already in use by another account.",
+  "errors.profile_query_format_invalid": "Query parameter format must be either json or rag.",
+  "errors.profile_configuration_internal_error": "Unable to process profile configuration request.",
+  "errors.validation_dto_failed": "Profile update payload failed validation.",
+  "errors.auth_token_invalid": "Superadmin actor context is missing.",
+  "errors.auth_role_forbidden": "Superadmin session has expired or lacks permission."
+}

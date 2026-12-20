@@ -6,17 +6,24 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsISO8601, IsOptional, IsString, Matches, MaxLength, ValidateNested } from 'class-validator';
 
-import { SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_EXPORT_FORMATS } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-constants/superadmin-analytics-platform-reports-constants.js';
+import {
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_EXPORT_FORMATS,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_FRONTEND_EXPORT_FORMATS,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-constants/superadmin-analytics-platform-reports-constants.js';
 import { SuperadminAnalyticsPlatformReportsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-dto/superadmin-analytics-platform-reports-filter.dto.js';
+
+import type {
+  PlatformExportFormat,
+  PlatformFrontendExportFormat,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-types/superadmin-analytics-platform-reports.types.js';
 
 const UUID_OR_ALL_REGEX = /^(ALL|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
 
 /**
  * Request DTO for exporting platform analytics reports.
- * Intent: Validate export format and optional tenant/date filters (supports both direct and UI-nested filter shapes).
- * Edge Cases: Defaults exportFormat to CSV when omitted.
- * Side Effects: None.
- * AI Notes: Local WET DTO for analytics-platform-reports.
+ * Edge Cases: Deliberately omits property default on exportFormat so frontend `format: 'download' | 'json'` is never masked.
+ * AI Notes: Keeps optional idempotencyKey for frontend payload parity; header remains authoritative (Rule 103).
  */
 export class SuperadminAnalyticsPlatformReportsPlatformReportExportRequestDto {
   @ApiPropertyOptional({ description: 'Optional UUIDv4 library tenant filter or ALL' })
@@ -36,21 +43,20 @@ export class SuperadminAnalyticsPlatformReportsPlatformReportExportRequestDto {
   endDate?: string;
 
   @ApiPropertyOptional({
-    description: 'Export output format',
+    description: 'Canonical export format (defaults to CSV in service when neither exportFormat nor format is set)',
     enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_EXPORT_FORMATS,
-    default: 'CSV',
   })
   @IsOptional()
   @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_EXPORT_FORMATS)
-  exportFormat?: (typeof SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_EXPORT_FORMATS)[number] = 'CSV';
+  exportFormat?: PlatformExportFormat;
 
   @ApiPropertyOptional({
     description: 'Frontend export format alias',
-    enum: ['excel', 'pdf', 'csv', 'print', 'download', 'json'],
+    enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_FRONTEND_EXPORT_FORMATS,
   })
   @IsOptional()
-  @IsIn(['excel', 'pdf', 'csv', 'print', 'download', 'json'])
-  format?: 'excel' | 'pdf' | 'csv' | 'print' | 'download' | 'json';
+  @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_FRONTEND_EXPORT_FORMATS)
+  format?: PlatformFrontendExportFormat;
 
   @ApiPropertyOptional({ description: 'Optional nested filter payload from UI', type: SuperadminAnalyticsPlatformReportsFilterDto })
   @IsOptional()
@@ -58,9 +64,9 @@ export class SuperadminAnalyticsPlatformReportsPlatformReportExportRequestDto {
   @Type(() => SuperadminAnalyticsPlatformReportsFilterDto)
   filters?: SuperadminAnalyticsPlatformReportsFilterDto;
 
-  @ApiPropertyOptional({ description: 'Optional idempotency key echoed in body' })
+  @ApiPropertyOptional({ description: 'Optional idempotency key echoed by frontend payload (header remains authoritative)' })
   @IsOptional()
   @IsString()
-  @MaxLength(128)
+  @MaxLength(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.MAX_IDEMPOTENCY_KEY_LENGTH)
   idempotencyKey?: string;
 }

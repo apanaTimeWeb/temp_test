@@ -1,14 +1,20 @@
-// RESPONSIBILITY: Domain application service for support-tickets CRUD, state transitions, validation, and RAG formatting.
+// RESPONSIBILITY: Domain application service for support-tickets CRUD, state transitions, safe validation, and PII-safe RAG formatting.
 // FLOW: Controllers -> SuperadminSupportTicketsService -> SupportTicketsRepositoryPort (PostgreSQL)
 
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { z } from 'zod';
 
+import {
+  SuperadminSupportTicketCreateSchema,
+  SuperadminSupportTicketTransitionSchema,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-commands.dto.js';
+import { SuperadminSupportTicketListQuerySchema } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-query.dto.js';
 import {
   SuperadminSupportTicketsNotFoundException,
   SuperadminSupportTicketsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
+import { buildSupportTicketsRagContext } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-mappers/superadmin-support-tickets-rag.mapper.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.helpers.js';
 import type {
   SupportTicketPriority,
   SupportTicketRecord,
@@ -19,43 +25,7 @@ import type {
   SupportTicketsSummary,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-types/superadmin-support-tickets-record.types.js';
 
-export const SuperadminSupportTicketCreateSchema = z.object({
-  libraryId: z.string().trim().min(1),
-  tenantName: z.string().trim().min(1),
-  category: z.string().trim().min(1).default('Technical issue'),
-  priority: z.enum(['Low', 'Medium', 'High', 'Urgent']).default('Medium'),
-  subject: z.string().trim().min(3),
-  desc: z.string().trim().optional(),
-  contact: z.string().trim().optional(),
-  phone: z.string().trim().optional(),
-  email: z.string().trim().optional(),
-  messages: z.array(z.record(z.string(), z.unknown())).optional(),
-});
-
-export const SuperadminSupportTicketTransitionSchema = z.object({
-  status: z.enum(['Open', 'In-Progress', 'Escalated', 'Resolved', 'Closed', 'Reopened']),
-  priority: z.enum(['Low', 'Medium', 'High', 'Urgent']).optional(),
-  assignedTo: z.string().trim().optional(),
-  escalatedTo: z.string().trim().optional(),
-  escalation: z.record(z.string(), z.unknown()).optional(),
-  resolutionNotes: z.string().trim().optional(),
-  resolution: z.record(z.string(), z.unknown()).optional(),
-  internalNotes: z.array(z.record(z.string(), z.unknown())).optional(),
-  attachmentsList: z.array(z.record(z.string(), z.unknown())).optional(),
-  timeLimitedAccess: z.record(z.string(), z.unknown()).optional(),
-  messages: z.array(z.record(z.string(), z.unknown())).optional(),
-  replies: z.number().int().min(0).optional(),
-  hasAttachment: z.boolean().optional(),
-});
-
-const SuperadminSupportTicketListQuerySchema = z.object({
-  status: z.string().trim().optional(),
-  priority: z.string().trim().optional(),
-  category: z.string().trim().optional(),
-  search: z.string().trim().max(120).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(10),
-});
+export { SuperadminSupportTicketCreateSchema, SuperadminSupportTicketTransitionSchema };
 
 @Injectable()
 export class SuperadminSupportTicketsService {
@@ -75,8 +45,8 @@ export class SuperadminSupportTicketsService {
     const parsedQuery = SuperadminSupportTicketListQuerySchema.safeParse(query);
     if (!parsedQuery.success) {
       throw new SuperadminSupportTicketsValidationException(
-        'SUPPORT.TICKETS.INVALID_QUERY',
-        parsedQuery.error.issues[0]?.message ?? 'Invalid support ticket query parameters.',
+        formatSafeValidationCode('SUPPORT.TICKETS.INVALID_QUERY', parsedQuery.error.issues),
+        'Invalid support ticket query parameters.',
       );
     }
 
@@ -90,17 +60,13 @@ export class SuperadminSupportTicketsService {
     });
 
     if (format === 'rag') {
-      const lines = result.items.map(
-        (t) => `[${t.id}] (${t.status}/${t.priority}) ${t.tenantName}: ${t.subject} -> ${t.assignedTo}`,
-      );
-      const text = `Support Tickets (${result.items.length}/${result.total}):\n` + lines.join('\n');
       return {
         total: result.total,
         page: result.page,
         limit: result.limit,
         summary: result.summary,
         items: result.items,
-        ragContext: { text, tokens: Math.ceil(text.length / 4) },
+        ragContext: buildSupportTicketsRagContext(result.items, result.total),
       };
     }
 
@@ -120,8 +86,8 @@ export class SuperadminSupportTicketsService {
     const parsed = SuperadminSupportTicketCreateSchema.safeParse(payload);
     if (!parsed.success) {
       throw new SuperadminSupportTicketsValidationException(
-        'SUPPORT.TICKETS.INVALID_CREATE',
-        parsed.error.issues[0]?.message ?? 'Invalid ticket payload.',
+        formatSafeValidationCode('SUPPORT.TICKETS.INVALID_CREATE', parsed.error.issues),
+        'Invalid ticket payload.',
       );
     }
 
@@ -148,10 +114,7 @@ export class SuperadminSupportTicketsService {
     };
 
     const saved = await this.repository.saveAsync(record, 'create', auditMeta);
-    return {
-      ticket: saved,
-      auditAction: 'CREATE_TICKET',
-    };
+    return { ticket: saved, auditAction: 'CREATE_TICKET' };
   }
 
   async transition(
@@ -159,19 +122,23 @@ export class SuperadminSupportTicketsService {
     payload: unknown,
     auditMeta: SupportTicketsAuditMeta,
   ): Promise<{ ticket: SupportTicketRecord; auditAction: string }> {
-    const existing = await this.repository.findByIdAsync(ticketId);
+    const cleanId = ticketId.trim();
+    if (!cleanId) {
+      throw new SuperadminSupportTicketsValidationException('SUPPORT.TICKETS.ID_REQUIRED', 'Ticket ID is required.');
+    }
+    const existing = await this.repository.findByIdAsync(cleanId);
     if (!existing) {
       throw new SuperadminSupportTicketsNotFoundException(
         'SUPPORT.TICKETS.NOT_FOUND',
-        `Support ticket ${ticketId} not found.`,
+        `Support ticket ${cleanId} not found.`,
       );
     }
 
     const parsed = SuperadminSupportTicketTransitionSchema.safeParse(payload);
     if (!parsed.success) {
       throw new SuperadminSupportTicketsValidationException(
-        'SUPPORT.TICKETS.INVALID_TRANSITION',
-        parsed.error.issues[0]?.message ?? 'Invalid transition payload.',
+        formatSafeValidationCode('SUPPORT.TICKETS.INVALID_TRANSITION', parsed.error.issues),
+        'Invalid transition payload.',
       );
     }
 
@@ -196,9 +163,6 @@ export class SuperadminSupportTicketsService {
     };
 
     const saved = await this.repository.saveAsync(updated, 'transition', auditMeta);
-    return {
-      ticket: saved,
-      auditAction: 'TRANSITION_TICKET',
-    };
+    return { ticket: saved, auditAction: 'TRANSITION_TICKET' };
   }
 }

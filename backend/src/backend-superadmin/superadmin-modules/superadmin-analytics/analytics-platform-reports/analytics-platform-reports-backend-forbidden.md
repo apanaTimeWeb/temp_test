@@ -2,26 +2,38 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (analytics-billing-reports, analytics-security-reports, analytics-usage-reports) from analytics-platform-reports.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: analytics-platform-reports can no longer be compiled/repaired in isolation and a change in a sibling silently alters analytics-platform-reports behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, or `@Module` from sibling sub-modules (`analytics-billing-reports`, `analytics-security-reports`, `analytics-usage-reports`).**
+   Consequence: Breaks the Backend Sub-Module ZIP Guarantee and couples independent analytics repair units.
+   Rule: 0A.2 items 4 & 7, Gate 3.
 
-2. **Never create `superadmin-analytics/common/`, `superadmin-analytics/shared/` or loose business files at the superadmin-analytics root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never create `superadmin-analytics/common/`, `superadmin-analytics/shared/`, or loose business files at the domain root.**
+   Consequence: Violates domain quarantine and introduces hidden shared coupling.
+   Rule: 0A.2 item 3, Critical Structure Gate.
 
-3. **Never call superadmin-analytics-platform-reports-analytics.repository.ts from controllers such as SuperadminAnalyticsPlatformReportsCommandController; only services of analytics-platform-reports may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never call `ReadRepository`, `AnalyticsRepository`, or `WriteRepository` directly from controllers.**
+   Consequence: Bypasses service-layer RBAC (`superadmin.analytics.view`), date validation, and honest truncation messages.
+   Rule: 7, 8, 89.
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside analytics-platform-reports's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never place SQL, ORM query builders, or in-memory `Map` business state inside services or controllers.**
+   Consequence: Bypasses parameterization, `ESCAPE '\\'`, and soft-delete review.
+   Rule: 7, 29, 89.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (SuperadminJwtAuthGuard, SuperadminRolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never swallow PostgreSQL errors or return fake zeros/100% retention when `DataSource` or repositories are missing or failing.**
+   Consequence: Masks DB outages as healthy platform metrics.
+   Rule: 36, Gate 1 (03).
 
-6. **Never drop the Idempotency-Key handling on POST /api/v1/superadmin/analytics/platform-reports.**
-   Consequence: Client/network retries will create duplicate invoices/records/side effects.
-   Rule: 103
+6. **Never interpolate raw `err.message`, SQL text, or stack traces into `SuperadminAnalyticsPlatformReportsInternalException`.**
+   Consequence: Leaks schema details and internal infrastructure errors to API clients.
+   Rule: 28, 35, Gate 3 (11).
+
+7. **Never expose `contact_email` / `adminEmail` PII inside RAG markdown projections.**
+   Consequence: Leaks tenant contact PII into LLM/RAG prompts.
+   Rule: 35, 117.
+
+8. **Never use `SORT_COLUMN_MAP[sortBy]` without `Object.hasOwn()` or skip `ESCAPE '\\'` on `ILIKE` search patterns.**
+   Consequence: Prototype-chain lookup bugs in `ORDER BY` and wildcard abuse in search.
+   Rule: 92.
+
+9. **Never add a default value to `exportFormat` on `SuperadminAnalyticsPlatformReportsPlatformReportExportRequestDto`.**
+   Consequence: `class-transformer` masks frontend `{ format: 'download' | 'json' }` requests and forces `'CSV'`.
+   Rule: 67, 82A.

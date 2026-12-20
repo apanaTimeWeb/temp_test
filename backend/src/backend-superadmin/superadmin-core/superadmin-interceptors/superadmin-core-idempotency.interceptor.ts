@@ -4,14 +4,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 
 import {
-  BadRequestException,
-  ConflictException,
-  HttpStatus,
-  Injectable,
-  Optional,
-  type CallHandler,
-  type ExecutionContext,
-  type NestInterceptor,
+  BadRequestException, ConflictException, ForbiddenException, HttpStatus, Injectable, Optional,
+  ServiceUnavailableException, type CallHandler, type ExecutionContext, type NestInterceptor,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -63,19 +57,27 @@ export class SuperadminIdempotencyInterceptor implements NestInterceptor {
     }
 
     const trimmedKey = key.trim();
-    const actorId = request?.user?.actorId ?? 'superadmin';
+    const rawActorId = request?.user?.actorId?.trim();
     const endpointKey = `${method}:${request.url ?? ''}`;
     const payloadHash = createHash('sha256')
       .update(JSON.stringify(request?.body ?? null))
       .digest('hex');
 
     if (this.dataSource?.isInitialized) {
+      if (!rawActorId) {
+        throw new ForbiddenException('IDEMPOTENCY.ACTOR_REQUIRED');
+      }
       return from(
-        this.executeDurableIdempotency(actorId, endpointKey, trimmedKey, payloadHash, next),
+        this.executeDurableIdempotency(rawActorId, endpointKey, trimmedKey, payloadHash, next),
       );
     }
 
-    // Unit-test harness mode when DataSource is absent.
+    if (process.env.NODE_ENV === 'production') {
+      throw new ServiceUnavailableException('IDEMPOTENCY.DATABASE_UNAVAILABLE');
+    }
+
+    // Unit-test harness mode when DataSource is absent outside production.
+    const actorId = rawActorId ?? 'superadmin';
     const cacheKey = `${actorId}:${endpointKey}:${trimmedKey}`;
     const now = Date.now();
     const cached = this.testFallbackCache.get(cacheKey);
@@ -135,7 +137,7 @@ export class SuperadminIdempotencyInterceptor implements NestInterceptor {
 
     const durableActorId = actorRows[0]?.id ?? null;
     if (!durableActorId) {
-      return lastValueFrom(next.handle());
+      throw new ForbiddenException('IDEMPOTENCY.ACTOR_NOT_FOUND');
     }
 
     return ds.transaction('READ COMMITTED', async (manager) => {
@@ -165,7 +167,7 @@ export class SuperadminIdempotencyInterceptor implements NestInterceptor {
 
       const existing = lockedRows[0];
       if (!existing) {
-        return lastValueFrom(next.handle());
+        throw new ConflictException('IDEMPOTENCY.RESERVATION_MISSING');
       }
 
       if (existing.request_fingerprint !== payloadHash) {

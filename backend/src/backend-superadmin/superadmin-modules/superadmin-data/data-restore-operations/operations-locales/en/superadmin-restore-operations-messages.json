@@ -1,1 +1,9 @@
-{}
+{
+  "RESTORE.OPERATIONS.LISTED": "Restore operations retrieved successfully.",
+  "RESTORE.OPERATIONS.OVERVIEW_FETCHED": "Restore operations overview retrieved successfully.",
+  "RESTORE.OPERATIONS.SNAPSHOTS_LISTED": "Backup snapshots retrieved successfully.",
+  "RESTORE.OPERATIONS.DRILLS_LISTED": "Sandbox restore drills retrieved successfully.",
+  "RESTORE.OPERATIONS.QUEUED": "Restore operation queued for verification.",
+  "RESTORE.OPERATIONS.DRILL_QUEUED": "Sandbox disaster recovery drill queued.",
+  "RESTORE.OPERATIONS.CHECKSUM_VERIFIED": "Snapshot checksum verification recorded successfully."
+}

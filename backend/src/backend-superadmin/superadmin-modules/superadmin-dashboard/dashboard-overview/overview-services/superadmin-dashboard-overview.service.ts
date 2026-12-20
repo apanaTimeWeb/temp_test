@@ -6,6 +6,11 @@ import { Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import { SuperadminDashboardOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-exceptions/superadmin-dashboard-overview-exceptions.js';
+import {
+  minorUnitsToMajorWhole,
+  toIsoDateOnly,
+  toIsoTimestamp,
+} from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-mappers/superadmin-dashboard-overview.mapper.js';
 import { SuperadminDashboardOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-read.repository.js';
 
 /**
@@ -98,7 +103,7 @@ export class SuperadminDashboardOverviewService {
         students: Number(r.total_seats ?? 0),
         status: (normStatus === 'active' ? 'active' : normStatus === 'draft' ? 'setup' : 'inactive') as 'active' | 'setup' | 'inactive',
         plan: r.plan_name || 'Unassigned',
-        joinedAt: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : '—',
+        joinedAt: toIsoDateOnly(r.created_at) || '—',
       };
     });
 
@@ -110,7 +115,7 @@ export class SuperadminDashboardOverviewService {
       seats: Number(b.capacity ?? 0),
       manager: b.manager_name || 'Unassigned',
       status: (b.status?.toLowerCase() === 'active' ? 'active' : 'setup') as 'active' | 'setup' | 'maintenance',
-      createdAt: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '—',
+      createdAt: toIsoDateOnly(b.created_at) || '—',
     }));
 
     const adminLogins = loginRows.map((l) => {
@@ -123,7 +128,7 @@ export class SuperadminDashboardOverviewService {
         ipAddress: l.ip_address || '—',
         location: '—',
         device: deviceParts.length > 0 ? deviceParts.join(' / ') : 'Web',
-        timestamp: l.created_at ? new Date(l.created_at).toISOString() : '—',
+        timestamp: toIsoTimestamp(l.created_at),
         status: (l.status?.toUpperCase() === 'SUCCESS' ? 'success' : 'failed') as 'success' | 'mfa_verified' | 'failed',
       };
     });
@@ -134,8 +139,8 @@ export class SuperadminDashboardOverviewService {
       action: a.operation,
       target: a.outcome,
       module: a.operation.split('.')[0] || 'Platform',
-      timestamp: a.occurred_at ? new Date(a.occurred_at).toISOString() : '—',
-      ipAddress: a.ip_address || '127.0.0.1',
+      timestamp: toIsoTimestamp(a.occurred_at),
+      ipAddress: a.ip_address || '',
     }));
 
     const recentActivities = auditRows.map((a) => ({
@@ -143,18 +148,18 @@ export class SuperadminDashboardOverviewService {
       dotCls: a.outcome === 'SUCCESS' ? 'bg-success' : 'bg-warning',
       title: a.operation,
       description: `${a.actor_role || 'Actor'} — ${a.outcome}`,
-      timeLabel: a.occurred_at ? new Date(a.occurred_at).toISOString() : '—',
+      timeLabel: toIsoTimestamp(a.occurred_at),
       href: '/superadmin/superadmin_system/system_audit_logs',
     }));
 
     const pendingBranches = pendingBranchRows.map((b) => ({
       id: b.id,
       libraryName: b.library_name || '—',
-      libraryId: b.id,
+      libraryId: b.library_id || b.id,
       branchName: b.name,
       city: b.city || '—',
       seats: Number(b.capacity ?? 0),
-      requestedAt: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '—',
+      requestedAt: toIsoDateOnly(b.created_at) || '—',
       status: 'pending' as const,
     }));
 
@@ -172,7 +177,7 @@ export class SuperadminDashboardOverviewService {
         priority,
         status,
         slaMinutesRemaining,
-        createdAt: t.created_at ? new Date(t.created_at).toISOString() : new Date().toISOString(),
+        createdAt: toIsoTimestamp(t.created_at),
       };
     });
 
@@ -185,19 +190,19 @@ export class SuperadminDashboardOverviewService {
         currentPlan: t.current_plan || 'Standard',
         requestedPlan: t.subject || 'Plan Upgrade',
         billingCycle: 'monthly',
-        requestedAt: t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN') : '—',
+        requestedAt: toIsoDateOnly(t.created_at) || '—',
       }));
 
     const alerts = [
       ...failedInvoiceRows.map((inv) => {
-        const amountMajor = Math.round(Number(inv.amount_minor ?? 0) / 100);
+        const amountMajor = minorUnitsToMajorWhole(inv.amount_minor);
         return {
           id: `inv-${inv.id}`,
           type: 'payment_failure' as const,
           severity: 'critical' as const,
           title: `Payment ${inv.payment_status || 'FAILED'}: ${inv.library_name || 'Library'}`,
           description: `Invoice ${inv.id.slice(0, 8)} requires billing collection follow-up.`,
-          timestamp: inv.updated_at ? new Date(inv.updated_at).toISOString() : new Date().toISOString(),
+          timestamp: toIsoTimestamp(inv.updated_at),
           entityName: inv.library_name || 'Library',
           amount: amountMajor > 0 ? `₹${amountMajor.toLocaleString('en-IN')}` : undefined,
           actionLabel: 'Review Billing',
@@ -209,8 +214,8 @@ export class SuperadminDashboardOverviewService {
         type: 'subscription_expiring' as const,
         severity: 'high' as const,
         title: `Subscription Expiring: ${sub.library_name || 'Library'}`,
-        description: `${sub.plan_name || 'Subscription'} expires on ${new Date(sub.expires_at).toLocaleDateString('en-IN')}.`,
-        timestamp: sub.expires_at ? new Date(sub.expires_at).toISOString() : new Date().toISOString(),
+        description: `${sub.plan_name || 'Subscription'} expires on ${toIsoDateOnly(sub.expires_at)}.`,
+        timestamp: toIsoTimestamp(sub.expires_at),
         entityName: sub.library_name || 'Library',
         actionLabel: 'View Subscription',
         actionHref: '/superadmin/superadmin_subscriptions/subscriptions_overview',
@@ -223,7 +228,7 @@ export class SuperadminDashboardOverviewService {
           severity: 'warning' as const,
           title: `Failed login attempt: ${l.email || 'Unknown user'}`,
           description: `Authentication status ${l.status || 'FAILED'} recorded from ${l.ip_address || 'unknown IP'}.`,
-          timestamp: l.created_at ? new Date(l.created_at).toISOString() : new Date().toISOString(),
+          timestamp: toIsoTimestamp(l.created_at),
           entityName: l.display_name || l.email || 'User',
           actionLabel: 'View Security',
           actionHref: '/superadmin/superadmin_security/security_overview',

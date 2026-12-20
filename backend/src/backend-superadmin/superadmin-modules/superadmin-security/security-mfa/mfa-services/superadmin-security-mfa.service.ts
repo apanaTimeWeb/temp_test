@@ -3,84 +3,45 @@
 
 import { randomBytes } from 'node:crypto';
 import { Injectable, Optional } from '@nestjs/common';
-import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SUPERADMIN_SECURITY_MFA_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-constants/superadmin-security-mfa-constants.js';
+import {
+  EnrollmentsQuerySchema,
+  SuperadminSecurityMfaPolicySchema,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-dto/superadmin-security-mfa.dto.js';
 import {
   SuperadminSecurityMfaNotFoundException,
   SuperadminSecurityMfaValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-exceptions/superadmin-security-mfa-exceptions.js';
-import {
-  SuperadminSecurityMfaReadRepository,
-  type MfaAuditMeta,
-  type MfaEnrollmentRecord,
-  type MfaEnrollmentsPaginationMeta,
-  type MfaMethodCode,
-  type MfaRecoveryCodesRecord,
-  type SuperadminSecurityMfaPolicyRecord,
-} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-read.repository.js';
+import { SuperadminSecurityMfaReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-read.repository.js';
+import type {
+  MfaActorContext,
+  MfaAuditMeta,
+  MfaEnrollmentRecord,
+  MfaEnrollmentsListResult,
+  MfaEnrollmentsPaginationMeta,
+  MfaMethodCode,
+  MfaRecoveryCodesRecord,
+  MfaRepositoryPort,
+  MfaTestAuthResult,
+  SuperadminSecurityMfaPolicy,
+  SuperadminSecurityMfaPolicyRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-types/superadmin-security-mfa-types.js';
 
-export type SuperadminSecurityMfaPolicy = SuperadminSecurityMfaPolicyRecord;
-export type { MfaEnrollmentRecord, MfaEnrollmentsPaginationMeta, MfaRecoveryCodesRecord };
-
-export interface MfaActorContext {
-  readonly actorId: string;
-  readonly roleId: string;
-  readonly permissions: readonly string[];
-  readonly requestId?: string;
-  readonly ipAddress?: string;
-}
-
-export interface MfaRepositoryPort {
-  hasLiveDatabase(): boolean;
-  getPolicyAsync(): Promise<Partial<SuperadminSecurityMfaPolicyRecord> | null>;
-  savePolicyAsync(
-    policy: SuperadminSecurityMfaPolicyRecord,
-    auditMeta?: MfaAuditMeta,
-  ): Promise<SuperadminSecurityMfaPolicyRecord>;
-  getRecoveryCodesAsync(): Promise<MfaRecoveryCodesRecord | null>;
-  saveRecoveryCodesAsync(
-    record: MfaRecoveryCodesRecord,
-    auditMeta: MfaAuditMeta,
-  ): Promise<MfaRecoveryCodesRecord>;
-  findEnrollmentsAsync(query: {
-    page: number;
-    limit: number;
-    role: 'All' | 'SuperAdmin' | 'Admin';
-    search?: string;
-  }): Promise<{ items: MfaEnrollmentRecord[]; meta: MfaEnrollmentsPaginationMeta }>;
-  recordTestAuthAsync(
-    id: string,
-    auditMeta: MfaAuditMeta,
-  ): Promise<{ challenged: true; id: string; lastVerified: string; email: string }>;
-}
-
-const DEFAULT_MFA_VALUES: Omit<SuperadminSecurityMfaPolicyRecord, 'updatedAt'> = {
-  enabled: true,
-  enforcedForSuperadmin: true,
-  enforcedForLibraryAdmin: false,
-  stepUpAuth: true,
-  allowedMethods: ['TOTP', 'EMAIL_OTP'],
-  graceLogins: 2,
+export type {
+  MfaActorContext,
+  MfaEnrollmentRecord,
+  MfaEnrollmentsListResult,
+  MfaEnrollmentsPaginationMeta,
+  MfaRecoveryCodesRecord,
+  MfaRepositoryPort,
+  MfaTestAuthResult,
+  SuperadminSecurityMfaPolicy,
 };
+export { SuperadminSecurityMfaPolicySchema };
 
-export const SuperadminSecurityMfaPolicySchema = z
-  .object({
-    enabled: z.boolean().optional(),
-    enforcedForSuperadmin: z.boolean(),
-    enforcedForLibraryAdmin: z.boolean(),
-    stepUpAuth: z.boolean().default(true),
-    allowedMethods: z.array(z.enum(['TOTP', 'SMS_OTP', 'EMAIL_OTP', 'WEBAUTHN'])).min(1),
-    graceLogins: z.coerce.number().int().min(0).max(5),
-  })
-  .strict();
-
-const EnrollmentsQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(10),
-  role: z.enum(['All', 'SuperAdmin', 'Admin']).default('All'),
-  search: z.string().trim().max(100).optional(),
-});
+const { DEFAULT_VALUES, PERMISSIONS, VALIDATION } = SUPERADMIN_SECURITY_MFA_CONSTANTS;
 
 function normalizePolicyRecord(
   raw: Partial<SuperadminSecurityMfaPolicyRecord>,
@@ -88,29 +49,28 @@ function normalizePolicyRecord(
   const enforcedForSuperadmin =
     typeof raw.enforcedForSuperadmin === 'boolean'
       ? raw.enforcedForSuperadmin
-      : DEFAULT_MFA_VALUES.enforcedForSuperadmin;
-  const methods: MfaMethodCode[] =
+      : DEFAULT_VALUES.enforcedForSuperadmin;
+  const methods: readonly MfaMethodCode[] =
     Array.isArray(raw.allowedMethods) && raw.allowedMethods.length > 0
-      ? (raw.allowedMethods as MfaMethodCode[])
-      : [...DEFAULT_MFA_VALUES.allowedMethods];
+      ? raw.allowedMethods
+      : [...DEFAULT_VALUES.allowedMethods];
   return {
     enabled: typeof raw.enabled === 'boolean' ? raw.enabled : enforcedForSuperadmin,
     enforcedForSuperadmin,
     enforcedForLibraryAdmin:
       typeof raw.enforcedForLibraryAdmin === 'boolean'
         ? raw.enforcedForLibraryAdmin
-        : DEFAULT_MFA_VALUES.enforcedForLibraryAdmin,
-    stepUpAuth: typeof raw.stepUpAuth === 'boolean' ? raw.stepUpAuth : DEFAULT_MFA_VALUES.stepUpAuth,
+        : DEFAULT_VALUES.enforcedForLibraryAdmin,
+    stepUpAuth: typeof raw.stepUpAuth === 'boolean' ? raw.stepUpAuth : DEFAULT_VALUES.stepUpAuth,
     allowedMethods: methods,
-    graceLogins:
-      typeof raw.graceLogins === 'number' ? raw.graceLogins : DEFAULT_MFA_VALUES.graceLogins,
+    graceLogins: typeof raw.graceLogins === 'number' ? raw.graceLogins : DEFAULT_VALUES.graceLogins,
     updatedAt: typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : new Date().toISOString(),
   };
 }
 
-function generateCryptoRecoveryCodes(count = 10): string[] {
+function generateCryptoRecoveryCodes(count: number = VALIDATION.RECOVERY_CODE_COUNT): string[] {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const seg = () => {
+  const seg = (): string => {
     const bytes = randomBytes(4);
     return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
   };
@@ -134,24 +94,16 @@ export class SuperadminSecurityMfaService {
   }
 
   /**
-   * @description Retrieves the persisted MFA policy.
+   * @description Retrieves the persisted MFA policy (strict read; never auto-writes on GET).
    */
   async getPolicy(actor: MfaActorContext): Promise<SuperadminSecurityMfaPolicy> {
-    assertSuperadminActor(actor, 'superadmin.security.mfa.view', 'SECURITY.MFA.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.MFA.FORBIDDEN');
     const policy = await this.repo.getPolicyAsync();
     if (!policy) {
-      if (this.repo.hasLiveDatabase()) {
-        return this.repo.savePolicyAsync(
-          {
-            ...DEFAULT_MFA_VALUES,
-            updatedAt: new Date().toISOString(),
-          },
-          this.toAuditMeta(actor),
-        );
-      }
       throw new SuperadminSecurityMfaNotFoundException(
         'SECURITY.MFA.NOT_FOUND',
         'No MFA policy has been configured yet.',
+        'errors.not_found',
       );
     }
     return normalizePolicyRecord(policy);
@@ -161,12 +113,13 @@ export class SuperadminSecurityMfaService {
    * @description Validates and persists the MFA policy.
    */
   async updatePolicy(actor: MfaActorContext, rawInput: unknown): Promise<SuperadminSecurityMfaPolicy> {
-    assertSuperadminActor(actor, 'superadmin.security.mfa.update', 'SECURITY.MFA.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.UPDATE, 'SECURITY.MFA.FORBIDDEN');
     const parsed = SuperadminSecurityMfaPolicySchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminSecurityMfaValidationException(
         'SECURITY.MFA.VALIDATION_FAILED',
-        parsed.error.message,
+        parsed.error.issues[0]?.message ?? 'Invalid MFA policy payload.',
+        'errors.validation_failed',
       );
     }
     const nextPolicy: SuperadminSecurityMfaPolicy = {
@@ -185,7 +138,7 @@ export class SuperadminSecurityMfaService {
    * @description Retrieves persisted emergency recovery codes metadata/tokens.
    */
   async getRecoveryCodes(actor: MfaActorContext): Promise<MfaRecoveryCodesRecord> {
-    assertSuperadminActor(actor, 'superadmin.security.mfa.view', 'SECURITY.MFA.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.MFA.FORBIDDEN');
     const existing = await this.repo.getRecoveryCodesAsync();
     return existing ?? { codes: [], generatedAt: '' };
   }
@@ -194,9 +147,9 @@ export class SuperadminSecurityMfaService {
    * @description Generates and persists 10 fresh cryptographically random recovery codes in PostgreSQL.
    */
   async regenerateRecoveryCodes(actor: MfaActorContext): Promise<MfaRecoveryCodesRecord> {
-    assertSuperadminActor(actor, 'superadmin.security.mfa.update', 'SECURITY.MFA.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.UPDATE, 'SECURITY.MFA.FORBIDDEN');
     const record: MfaRecoveryCodesRecord = {
-      codes: generateCryptoRecoveryCodes(10),
+      codes: generateCryptoRecoveryCodes(VALIDATION.RECOVERY_CODE_COUNT),
       generatedAt: new Date().toISOString(),
     };
     return this.repo.saveRecoveryCodesAsync(record, this.toAuditMeta(actor));
@@ -205,13 +158,17 @@ export class SuperadminSecurityMfaService {
   /**
    * @description Lists paginated administrator MFA enrollment records from PostgreSQL.
    */
-  async listEnrollments(actor: MfaActorContext, rawQuery: Record<string, unknown> = {}) {
-    assertSuperadminActor(actor, 'superadmin.security.mfa.view', 'SECURITY.MFA.FORBIDDEN');
+  async listEnrollments(
+    actor: MfaActorContext,
+    rawQuery: Record<string, unknown> = {},
+  ): Promise<MfaEnrollmentsListResult> {
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.MFA.FORBIDDEN');
     const parsed = EnrollmentsQuerySchema.safeParse(rawQuery);
     if (!parsed.success) {
       throw new SuperadminSecurityMfaValidationException(
         'SECURITY.MFA.INVALID_QUERY',
-        'Invalid MFA enrollments query parameters.',
+        parsed.error.issues[0]?.message ?? 'Invalid MFA enrollments query parameters.',
+        'errors.invalid_query',
       );
     }
     const result = await this.repo.findEnrollmentsAsync(parsed.data);
@@ -225,13 +182,14 @@ export class SuperadminSecurityMfaService {
   /**
    * @description Records an MFA verification challenge dispatch for an enrolled administrator.
    */
-  async dispatchTestAuth(actor: MfaActorContext, id: string) {
-    assertSuperadminActor(actor, 'superadmin.security.mfa.update', 'SECURITY.MFA.FORBIDDEN');
+  async dispatchTestAuth(actor: MfaActorContext, id: string): Promise<MfaTestAuthResult> {
+    assertSuperadminActor(actor, PERMISSIONS.UPDATE, 'SECURITY.MFA.FORBIDDEN');
     const cleanId = typeof id === 'string' ? id.trim() : '';
-    if (!cleanId || cleanId.length > 128) {
+    if (!cleanId || cleanId.length > VALIDATION.MAX_ENROLLMENT_ID_LENGTH) {
       throw new SuperadminSecurityMfaValidationException(
         'SECURITY.MFA.INVALID_ENROLLMENT_ID',
-        'Enrollment id must be a non-empty string up to 128 characters.',
+        `Enrollment id must be a non-empty string up to ${VALIDATION.MAX_ENROLLMENT_ID_LENGTH} characters.`,
+        'errors.invalid_enrollment_id',
       );
     }
     return this.repo.recordTestAuthAsync(cleanId, this.toAuditMeta(actor));

@@ -1,1 +1,14 @@
-{}
+{
+  "errors": {
+    "platform_reports": {
+      "forbidden": "Insufficient permissions for platform analytics reports.",
+      "validationFailed": "Invalid platform analytics report parameters.",
+      "invalidStartDate": "startDate must be a valid ISO-8601 timestamp.",
+      "invalidEndDate": "endDate must be a valid ISO-8601 timestamp.",
+      "invalidDateRange": "startDate must not be later than endDate.",
+      "queryFailed": "Failed to load platform analytics overview.",
+      "exportAuditFailed": "Failed to record platform report export audit.",
+      "serviceUnavailable": "Platform analytics service dependencies are not initialized."
+    }
+  }
+}

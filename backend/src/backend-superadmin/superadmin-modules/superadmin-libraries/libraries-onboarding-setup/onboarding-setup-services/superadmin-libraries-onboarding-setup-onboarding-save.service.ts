@@ -16,7 +16,7 @@ import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmi
 import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-command-response.dto.js';
 
 export interface OnboardingStateWritePort {
-  saveStep(actorId: string, idempotencyKey: string, payload: unknown): Promise<OnboardingSetupDomainRecord>;
+  saveStep(actorId: string, idempotencyKey: string, payload: unknown, requestId?: string): Promise<OnboardingSetupDomainRecord>;
 }
 
 /**
@@ -41,9 +41,10 @@ export class SuperadminLibrariesOnboardingSetupOnboardingSaveService {
         SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
         'Onboarding setup payload failed DTO validation.',
         HttpStatus.BAD_REQUEST,
+        'errors.validation_dto_failed',
       );
     }
-    const saved = await this.writer.saveStep(context.actorId, idempotencyKey, parsed.data);
+    const saved = await this.writer.saveStep(context.actorId, idempotencyKey, parsed.data, context.requestId);
     return mapOnboardingStateToResponseDto(saved, context.requestId, HttpStatus.OK);
   }
 }

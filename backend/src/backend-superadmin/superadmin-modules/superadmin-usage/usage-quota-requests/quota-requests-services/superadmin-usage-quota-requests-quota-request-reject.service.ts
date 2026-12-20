@@ -18,6 +18,11 @@ import type {
   QuotaRequestsRepositoryPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
+function formatZodIssueFields(issues: readonly { readonly path: readonly PropertyKey[] }[]): string {
+  const fields = issues.map((i) => (i.path.length > 0 ? i.path.join('.') : 'payload'));
+  return Array.from(new Set(fields)).join(',') || 'payload';
+}
+
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestRejectService {
   constructor(
@@ -29,7 +34,9 @@ export class SuperadminUsageQuotaRequestsQuotaRequestRejectService {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.REJECT);
     const parsed = SuperadminUsageQuotaRequestRejectSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsageQuotaRequestsValidationException(parsed.error.message);
+      throw new SuperadminUsageQuotaRequestsValidationException(
+        `USAGE.QUOTA_REQUESTS.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
 
     const existing = await this.repository.findByIdAsync(parsed.data.requestId);

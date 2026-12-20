@@ -9,10 +9,11 @@
  * AI Notes: Aggregated into core `event-registry.constants.ts` at host wiring time.
  */
 export const SUPERADMIN_PLANS_PRICING_CATALOG_EVENTS = Object.freeze({
-  PLAN_CREATED: 'PLANS.PLAN.CREATED',
-  PLAN_UPDATED: 'PLANS.PLAN.UPDATED',
-  PLAN_ARCHIVED: 'PLANS.PLAN.ARCHIVED',
-  PLAN_ACTIVATED: 'PLANS.PLAN.ACTIVATED',
+  PLAN_CREATED: 'PLANS.PRICING_PLAN.CREATED',
+  PLAN_UPDATED: 'PLANS.PRICING_PLAN.UPDATED',
+  // Reserved future lifecycle events (not currently emitted or registered in core event-registry.constants.ts).
+  PLAN_ARCHIVED: 'PLANS.PRICING_PLAN.ARCHIVED',
+  PLAN_ACTIVATED: 'PLANS.PRICING_PLAN.ACTIVATED',
 } as const);
 
 export type SuperadminPlansPricingCatalogEventName =

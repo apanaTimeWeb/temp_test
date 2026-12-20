@@ -1,1 +1,14 @@
-{}
+{
+  "errors": {
+    "billing_reports": {
+      "forbidden": "Insufficient permissions for billing analytics reports.",
+      "validationFailed": "Invalid billing analytics report parameters.",
+      "invalidStartDate": "startDate must be a valid ISO-8601 timestamp.",
+      "invalidEndDate": "endDate must be a valid ISO-8601 timestamp.",
+      "invalidDateRange": "startDate must not be later than endDate.",
+      "queryFailed": "Failed to load billing analytics overview.",
+      "exportAuditFailed": "Failed to record billing report export audit.",
+      "serviceUnavailable": "Billing analytics service dependencies are not initialized."
+    }
+  }
+}

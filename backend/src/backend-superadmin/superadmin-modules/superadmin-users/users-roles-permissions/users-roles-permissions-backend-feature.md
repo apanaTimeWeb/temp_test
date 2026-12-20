@@ -3,7 +3,7 @@ feature: "superadmin-users-roles-permissions"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "users-roles-permissions-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "GENERATED_FROM_SOURCE_SCAN"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
@@ -216,3 +216,4 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.0.1 | 2026-12-20 | AI Architect | Rule 75 split for both 702L/478L repos, soft-delete resurrection fix, post-commit cache invalidation (3 places), Rule 50 canonical events, LIKE escaping, Promise.all, SuperadminResponseInterceptor, HttpStatus.*, class-validator DTOs, Roman Hinglish EN/HI locales, live read-only PG test. |

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Request DTO and Zod schema for updating a branch (Rule 3 & Rule 116).
-// FLOW: controllers/services -> SuperadminBranchesOverviewBranchUpdateRequestDto
+// RESPONSIBILITY: Request DTO and canonical Zod schema for updating a branch (Rule 3 & Rule 116).
+// FLOW: SuperadminBranchesOverviewBranchUpdateService -> SuperadminBranchesOverviewBranchUpdateRequestDto
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -9,16 +9,23 @@ import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/sup
 
 export const BranchUpdateRequestSchema = z
   .object({
-    name: z.string().trim().min(3).max(100).optional(),
-    city: z.string().trim().min(2).max(80).optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+    city: z.string().trim().min(1).max(80).optional(),
     state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
-    address: z.string().trim().min(5).max(300).optional(),
-    capacity: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_CAPACITY_SEATS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS).optional(),
+    address: z.string().trim().max(300).optional(),
+    pinCode: z.string().trim().max(20).optional(),
+    postalCode: z.string().trim().max(20).optional(),
+    phone: z.string().trim().max(24).optional(),
+    email: z.string().trim().email().max(254).optional(),
+    capacity: z.number().int().min(1).max(10000).optional(),
     shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS).optional(),
-    workingHours: z.string().trim().min(1).max(80).optional(),
-    weeklyHolidays: z.string().trim().max(80).optional(),
+    workingHours: z.string().trim().max(120).optional(),
+    weeklyHolidays: z.string().trim().max(120).optional(),
+    allowedModules: z.union([z.record(z.string(), z.boolean()), z.array(z.string().trim().min(1))]).optional(),
   })
   .strict();
+
+export type BranchUpdateRequestPayload = z.infer<typeof BranchUpdateRequestSchema>;
 
 export class SuperadminBranchesOverviewBranchUpdateRequestDto {
   @ApiPropertyOptional()
@@ -30,6 +37,14 @@ export class SuperadminBranchesOverviewBranchUpdateRequestDto {
   @ApiPropertyOptional()
   declare address?: string;
   @ApiPropertyOptional()
+  declare pinCode?: string;
+  @ApiPropertyOptional()
+  declare postalCode?: string;
+  @ApiPropertyOptional()
+  declare phone?: string;
+  @ApiPropertyOptional()
+  declare email?: string;
+  @ApiPropertyOptional()
   declare capacity?: number;
   @ApiPropertyOptional()
   declare shifts?: number;
@@ -37,4 +52,6 @@ export class SuperadminBranchesOverviewBranchUpdateRequestDto {
   declare workingHours?: string;
   @ApiPropertyOptional()
   declare weeklyHolidays?: string;
+  @ApiPropertyOptional()
+  declare allowedModules?: Record<string, boolean> | string[];
 }

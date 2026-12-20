@@ -1,1 +1,10 @@
-{}
+{
+  "errors": {
+    "forbidden": "Aapko notification dispatches manage karne ki anumati nahi hai.",
+    "validation_failed": "Notification dispatch data ya parameters galat hain.",
+    "not_found": "Notification dispatch nahi mila.",
+    "datasource_unavailable": "Notification dispatches ke liye database connection tayyar nahi hai.",
+    "query_failed": "Notification dispatches laane mein samasya aayi.",
+    "save_failed": "Notification dispatch save nahi ho saka."
+  }
+}

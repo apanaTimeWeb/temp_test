@@ -3,8 +3,10 @@
 
 import { HttpStatus, Injectable } from '@nestjs/common';
 
-import { z } from 'zod';
-
+import {
+  BranchUpdateRequestSchema,
+  type BranchUpdateRequestPayload,
+} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-update-request.dto.js';
 import { mapBranchCommandResponse } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-response.mapper.js';
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
@@ -14,26 +16,11 @@ import type { StandalonePlatformActorContext } from '@/backend-superadmin/supera
 import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-command-response.dto.js';
 
-const BranchUpdateSchema = z.object({
-  name: z.string().trim().min(1).max(120).optional(),
-  city: z.string().trim().min(1).max(80).optional(),
-  state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
-  address: z.string().trim().max(300).optional(),
-  pinCode: z.string().trim().max(20).optional(),
-  postalCode: z.string().trim().max(20).optional(),
-  phone: z.string().trim().max(24).optional(),
-  email: z.string().trim().email().max(254).optional(),
-  capacity: z.number().int().min(1).max(10000).optional(),
-  workingHours: z.string().trim().max(120).optional(),
-  weeklyHolidays: z.string().trim().max(120).optional(),
-  allowedModules: z.union([z.record(z.string(), z.boolean()), z.array(z.string())]).optional(),
-});
-
 export interface BranchUpdateWritePort {
   updateBranch(
     actorId: string,
     branchId: string,
-    payload: z.infer<typeof BranchUpdateSchema>,
+    payload: BranchUpdateRequestPayload,
   ): Promise<BranchOverviewDomainRecord>;
 }
 
@@ -60,7 +47,7 @@ export class SuperadminBranchesOverviewBranchUpdateService {
         HttpStatus.BAD_REQUEST,
       );
     }
-    const parsed = BranchUpdateSchema.safeParse(payload);
+    const parsed = BranchUpdateRequestSchema.safeParse(payload);
     if (!parsed.success) {
       throw new SuperadminBranchesOverviewException(
         SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,

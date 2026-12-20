@@ -29,6 +29,7 @@ export const OnboardingSaveRequestSchema = z
           .strict(),
       )
       .min(1)
+      .max(100)
       .optional(),
     seats: z
       .object({
@@ -48,6 +49,7 @@ export const OnboardingSaveRequestSchema = z
           .strict(),
       )
       .min(1)
+      .max(100)
       .optional(),
   })
   .strict();

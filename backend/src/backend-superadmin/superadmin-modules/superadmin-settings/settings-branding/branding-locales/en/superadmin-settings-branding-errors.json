@@ -1,1 +1,9 @@
-{}
+{
+  "errors.forbidden": "Insufficient branding settings permissions.",
+  "errors.validation_failed": "Invalid branding settings payload.",
+  "errors.invalid_format": "Supported format values are json or rag.",
+  "errors.not_found": "No branding settings have been configured yet.",
+  "errors.conflict": "Branding settings record conflicts with an existing entry.",
+  "errors.datasource_unavailable": "Authoritative PostgreSQL DataSource is not initialized for branding settings.",
+  "errors.internal_error": "Branding settings persistence query failed."
+}

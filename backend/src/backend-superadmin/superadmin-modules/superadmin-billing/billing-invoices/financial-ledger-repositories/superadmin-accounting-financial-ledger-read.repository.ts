@@ -130,7 +130,9 @@ export class SuperadminAccountingFinancialLedgerReadRepository {
           totalCreditMinor: String(row.total_credit_minor),
           currency: row.currency,
           postedAt:
-            row.posted_at instanceof Date ? row.posted_at.toISOString() : new Date(row.posted_at).toISOString(),
+            row.posted_at instanceof Date
+              ? Number.isNaN(row.posted_at.getTime()) ? '' : row.posted_at.toISOString()
+              : row.posted_at ? String(row.posted_at) : '',
         }));
 
         return { items, total };
@@ -146,7 +148,10 @@ export class SuperadminAccountingFinancialLedgerReadRepository {
     }
 
     if (!this.seeded) {
-      return { items: [], total: 0 };
+      throw new SuperadminAccountingFinancialLedgerInternalException(
+        SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ERRORS.QUERY_FAILED,
+        'PostgreSQL DataSource is not initialized for financial ledger queries.',
+      );
     }
 
     const filtered = this.listJournals(filter.libraryId);

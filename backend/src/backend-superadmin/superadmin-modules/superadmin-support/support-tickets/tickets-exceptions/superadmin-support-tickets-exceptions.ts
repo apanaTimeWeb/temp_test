@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Domain-typed HTTP exceptions for superadmin-support-tickets.
-// FLOW: services/repositories -> superadmin-support-tickets-exceptions.ts -> NestJS global exception filter
+// FLOW: services/repositories -> superadmin-support-tickets-exceptions.ts -> CoreApiExceptionFilter
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
@@ -30,6 +31,15 @@ export class SuperadminSupportTicketsNotFoundException extends NotFoundException
   constructor(
     errorCode = 'SUPPORT.TICKETS.NOT_FOUND',
     message = 'Support ticket was not found.',
+  ) {
+    super({ errorCode, message });
+  }
+}
+
+export class SuperadminSupportTicketsConflictException extends ConflictException {
+  constructor(
+    errorCode = 'SUPPORT.TICKETS.CONFLICT',
+    message = 'Support ticket record conflict.',
   ) {
     super({ errorCode, message });
   }

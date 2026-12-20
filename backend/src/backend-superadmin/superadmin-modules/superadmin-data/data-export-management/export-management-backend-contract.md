@@ -1,120 +1,57 @@
-# Superadmin export-management Frozen API & Event Contract
+# Superadmin data-export-management Frozen API & Event Contract
 
-Base path: `/api/v1/superadmin/export/management` • Guards: `SuperadminJwtAuthGuard, SuperadminRolesGuard` • Roles: `UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN`
+Base paths: `/api/v1/superadmin/export/management`, `/superadmin/export/management`, `/api/v1/superadmin/data/exports`, `/superadmin/data/exports`
+Guards: `SuperadminJwtAuthGuard, SuperadminRolesGuard` • Roles: `UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN`
+Interceptors: `SuperadminResponseInterceptor` (both controllers), `SuperadminIdempotencyInterceptor` (class-level on all 3 command routes)
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/superadmin/export/management`
-- **Handler**: `SuperadminExportManagementCommandController.requestExport` → `SuperadminExportManagementService.requestExport()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (9 routes)
+### 1. `POST /api/v1/superadmin/data/exports` (root)
+- **Handler**: `SuperadminExportManagementCommandController.requestExport` -> `service.requestExport()`
+- **Permission**: `superadmin.export.create`
+- **Behavior**: Verifies `branchId` belongs to `libraryId` when `scope === 'BRANCH'`; persists `QUEUED` job + `audit_logs` + `outbox_events` (`EXPORT.JOB.QUEUED`). Never stores `encryptionPassword`.
 
-### 2. `POST /api/v1/superadmin/export/management/trigger`
-- **Handler**: `SuperadminExportManagementCommandController.triggerExport`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 2. `POST /api/v1/superadmin/data/exports/trigger`
+- **Handler**: `SuperadminExportManagementCommandController.triggerExport` -> `requestExport()`
+- **Permission**: `superadmin.export.create`
 
-### 3. `POST /api/v1/superadmin/export/management/jobs/:id/cancel`
-- **Handler**: `SuperadminExportManagementCommandController.cancelExport`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 3. `POST /api/v1/superadmin/data/exports/jobs/:id/cancel`
+- **Handler**: `SuperadminExportManagementCommandController.cancelExport` -> `service.cancelExport()`
+- **Permission**: `superadmin.export.cancel`
+- **Behavior**: Cancels `QUEUED` / `PROCESSING` job (`409` otherwise), writes `audit_logs` + `outbox_events` (`EXPORT.JOB.CANCELLED`).
 
-### 4. `GET /api/v1/superadmin/export/management`
-- **Handler**: `SuperadminExportManagementQueryController.list` → `SuperadminExportManagementService.list()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+### 4. `GET /api/v1/superadmin/data/exports` (root)
+- **Handler**: `SuperadminExportManagementQueryController.list` -> `service.list()`
+- **Permission**: `superadmin.export.view`
+- **Query**: `format=json|rag` (validated), `dataset`, `status`, `libraryId`, `page`, `limit`.
 
-### 5. `GET /api/v1/superadmin/export/management/overview`
-- **Handler**: `SuperadminExportManagementQueryController.getOverview`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 5. `GET /api/v1/superadmin/data/exports/overview`
+- **Handler**: `SuperadminExportManagementQueryController.getOverview` -> `service.getOverview()`
+- **Permission**: `superadmin.export.view`
+- **Behavior**: Real UTC-today `completedTodayCount`, `activeJobsCount`, `totalStorageUsedBytes`, `totalExportsGenerated`.
 
-### 6. `GET /api/v1/superadmin/export/management/jobs`
-- **Handler**: `SuperadminExportManagementQueryController.getJobs`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 6. `GET /api/v1/superadmin/data/exports/jobs`
+- **Handler**: `SuperadminExportManagementQueryController.getJobs` -> `service.listJobs()`
+- **Permission**: `superadmin.export.view`
+- **Response**: `{ total, items }` (`ORDER BY j.created_at DESC, j.id DESC`).
 
-### 7. `GET /api/v1/superadmin/export/management/tenants`
-- **Handler**: `SuperadminExportManagementQueryController.getTenants`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 7. `GET /api/v1/superadmin/data/exports/tenants`
+- **Handler**: `SuperadminExportManagementQueryController.getTenants` -> `service.listTenants()`
+- **Permission**: `superadmin.export.view` (`ORDER BY l.name ASC, l.id ASC LIMIT 200`).
 
-### 8. `GET /api/v1/superadmin/export/management/branches`
-- **Handler**: `SuperadminExportManagementQueryController.getBranches`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 8. `GET /api/v1/superadmin/data/exports/branches`
+- **Handler**: `SuperadminExportManagementQueryController.getBranches` -> `service.listBranches()`
+- **Permission**: `superadmin.export.view` (`ORDER BY b.name ASC, b.id ASC LIMIT 200`).
 
-### 9. `GET /api/v1/superadmin/export/management/jobs/:id/download`
-- **Handler**: `SuperadminExportManagementQueryController.downloadJob`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 9. `GET /api/v1/superadmin/data/exports/jobs/:id/download`
+- **Handler**: `SuperadminExportManagementQueryController.downloadJob` -> `service.downloadJob()`
+- **Permission**: `superadmin.export.view`
+- **Behavior**: Returns artifact metadata only when `status === 'READY'` and `artifactRef` present (`409` otherwise).
 
-## Emitted Domain Events
-None.
+## Emitted Outbox Events (Transactional, `public.outbox_events`)
+- `EXPORT.JOB.QUEUED`
+- `EXPORT.JOB.CANCELLED`
+
+> Note: Registration of these 2 events in host `src/core/event-registry.constants.ts` is pending outside this unit's writable scope.
 
 ## Consumed Events
 None declared.

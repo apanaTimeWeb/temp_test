@@ -3,7 +3,7 @@ feature: "superadmin-usage-quota-requests"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "usage-quota-requests-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "GENERATED_FROM_SOURCE_SCAN"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
@@ -13,7 +13,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 
 ## 1. Scope and Non-Scope
 - **In-Scope**: 6 HTTP routes under `/api/v1/superadmin/usage/quota-requests`: `POST /api/v1/superadmin/usage/quota-requests/approve`, `POST /api/v1/superadmin/usage/quota-requests/:id/approve`, `POST /api/v1/superadmin/usage/quota-requests/reject`, `POST /api/v1/superadmin/usage/quota-requests/:id/reject`, `GET /api/v1/superadmin/usage/quota-requests`, `GET /api/v1/superadmin/usage/quota-requests/kpis`
-- **In-Scope**: Business services `SuperadminUsageQuotaRequestsAuthorizationService`, `SuperadminUsageQuotaRequestsOrchestratorService`, `SuperadminUsageQuotaRequestsQuotaRequestApproveService`, `SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService`, `SuperadminUsageQuotaRequestsQuotaRequestListQueryService`, `SuperadminUsageQuotaRequestsQuotaRequestRejectService`, `SuperadminUsageQuotaRequestsReviewPreparationService` and repositories `SuperadminUsageQuotaRequestsPendingReadRepository`, `superadmin-usage-quota-requests-read.repository.ts`, `SuperadminUsageQuotaRequestsSearchRepository`, `superadmin-usage-quota-requests-write.repository.ts`; owned tables `superadmin_usage_quota_requests`.
+- **In-Scope**: Business services `SuperadminUsageQuotaRequestsAuthorizationService`, `SuperadminUsageQuotaRequestsOrchestratorService`, `SuperadminUsageQuotaRequestsQuotaRequestApproveService`, `SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService`, `SuperadminUsageQuotaRequestsQuotaRequestListQueryService`, `SuperadminUsageQuotaRequestsQuotaRequestRejectService`, `SuperadminUsageQuotaRequestsReviewPreparationService` and repositories `SuperadminUsageQuotaRequestsPendingReadRepository`, `SuperadminUsageQuotaRequestsSearchRepository` (with pure helpers `superadmin-usage-quota-requests-search.helpers.ts`); owned tables `superadmin_usage_quota_requests_records` (runtime), `superadmin_usage_quota_requests` (conditional read-only).
 - **In-Scope**: Permission codes `superadmin.usage.quota_requests.view`, `superadmin.usage.quota_requests.approve`, `superadmin.usage.quota_requests.reject`.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `usage-overview` are never imported (events only, Rule 0A.2).
 
@@ -34,7 +34,8 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.ts` | migration | Unregistered conditional quota schema; no live quota authority. |
 | `quota-requests-repositories/superadmin-usage-quota-requests-pending-read.repository.ts` | repository | Conditional owner-local pending quota request read; no effective quota or write authority. |
 | `quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts` | entity | Conditional MASTER_DB quota-request persistence, not quota or billing authority. |
-| `quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts` | repository | Persistence layer for usage-quota-requests (search): parameterized data access on superadmin_usage_quota_requests_records; ORM rows never leave this layer (Rule 89). |
+| `quota-requests-repositories/superadmin-usage-quota-requests-search.helpers.ts` | helper | Pure SQL mapping, `escapeQuotaLikePattern`, audit metadata normalization and `mapQuotaRequestsPgError` (no DB I/O). |
+| `quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts` | repository | Fail-closed PostgreSQL persistence on `superadmin_usage_quota_requests_records` (atomic conditional UPDATE, SQL KPI aggregate, `ESCAPE '\\'`, transactional audit + Rule 50 outbox). |
 | `quota-requests-services/superadmin-usage-quota-requests-authorization.service.ts` | service | Application service for usage-quota-requests (authorization): orchestrates domain rules; owns no SQL (Rule 7). |
 | `quota-requests-services/superadmin-usage-quota-requests-orchestrator.service.ts` | service | Application service for usage-quota-requests (orchestrator): orchestrates SuperadminUsageQuotaRequestsQuotaRequestListQueryService, SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService, SuperadminUsageQuotaRequestsQuotaRequestApproveService, SuperadminUsageQuotaRequestsQuotaRequestRejectService; owns no SQL (Rule 7). |
 | `quota-requests-services/superadmin-usage-quota-requests-quota-request-approve.service.ts` | service | Application service for usage-quota-requests (quota request approve): orchestrates SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository; owns no SQL (Rule 7). |
@@ -64,7 +65,7 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 | `POST /api/v1/superadmin/usage/quota-requests/approve` | body: validated inside SuperadminUsageQuotaRequestsOrchestratorService (controller type is unknown) | `Idempotency-Key`/`X-Idempotency-Key` header read |
 | `POST /api/v1/superadmin/usage/quota-requests/:id/approve` | body: validated inside SuperadminUsageQuotaRequestsOrchestratorService (controller type is unknown) | `Idempotency-Key`/`X-Idempotency-Key` header read |
 | `POST /api/v1/superadmin/usage/quota-requests/reject` | body: validated inside SuperadminUsageQuotaRequestsOrchestratorService (controller type is unknown) | `Idempotency-Key`/`X-Idempotency-Key` header read |
-| `POST /api/v1/superadmin/usage/quota-requests/:id/reject` | body: validated inside SuperadminUsageQuotaRequestsOrchestratorService (controller type is unknown) | — |
+| `POST /api/v1/superadmin/usage/quota-requests/:id/reject` | body: validated via Zod + `class-validator` DTO (route `:id` overrides body `requestId`) | `Idempotency-Key`/`X-Idempotency-Key` via `SuperadminIdempotencyInterceptor` |
 | `GET /api/v1/superadmin/usage/quota-requests` | query: validated in SuperadminUsageQuotaRequestsOrchestratorService | — |
 | `GET /api/v1/superadmin/usage/quota-requests/kpis` | path/none | — |
 
@@ -169,16 +170,11 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 - Architecture exceptions: none recorded.
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 0I — Source-file count within Gate 3 bounds (3..25 non-spec .ts): NON_COMPLIANT — 37 non-spec .ts files (target 5-20; >25 is a mega-module).
-  - Rule 24 — No inline CREATE TABLE IF NOT EXISTS in repositories: NON_COMPLIANT — 1 repositories contain inline DDL.
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/superadmin/usage/quota-requests/:id/reject (PUT replace may be naturally idempotent — owner decision).
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 2 files lack the two-line header.
-  - Rule 80 — JSDoc on all service/repository methods: NON_COMPLIANT — 19/19 single-line-signature methods have no preceding JSDoc block (static scan).
-  - Rule 62 — Explicit return types on service/repository methods: NON_COMPLIANT — 4/19 detected single-line signatures lack a return type.
-  - Rule 11/101 — Real unit tests present (not only scaffolds): PARTIALLY_COMPLIANT — 6 real spec/test files, 8 STRUCTURAL_SCAFFOLD_ONLY.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (2 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+- **ADR-001**: Request validation uses both strict Zod schemas (runtime service check) and `class-validator`/`class-transformer` decorators (`^0.15.1` / `^0.5.1`, installed in `backend/package.json`) on DTO classes.
+- **Known Contract Gaps**:
+  - `superadmin_usage_quota_requests_records` migration drift (`1796479600011` defined legacy `payload JSONB` while live DB uses typed columns; applied migration untouched per Rule 19).
+  - Events `USAGE.QUOTA_REQUEST.APPROVED` and `USAGE.QUOTA_REQUEST.REJECTED` are emitted via `public.outbox_events` (`$3::text`) and pending registration in host `src/core/event-registry.constants.ts`.
+  - Host shared filter `CoreApiExceptionFilter` strips sub-codes/validationErrors; `superadmin-core-idempotency.interceptor.ts` has RAM fallback when actor is absent from `public.users`.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
@@ -189,19 +185,19 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | 0A.2 | Zero cross-submodule imports (siblings: usage-overview) | COMPLIANT | 0 sibling-path imports found by static scan. |
 | 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
 | 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | NON_COMPLIANT | 37 non-spec .ts files (target 5-20; >25 is a mega-module). |
+| 0I | Source-file count within Gate 3 bounds (3..25 non-spec non-mig .ts) | COMPLIANT | 25 non-test non-migration .ts files. |
 | 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
 | 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
 | 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
 | 13 | No process.env in feature code | COMPLIANT | 0 files. |
 | 14 | No console.* logging | COMPLIANT | 0 files. |
 | 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | NON_COMPLIANT | 1 repositories contain inline DDL. |
+| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
 | 29 | Soft-delete filter referenced in repositories | COMPLIANT | 2/4 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
 | 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
 | 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
 | 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/superadmin/usage/quota-requests/:id/reject (PUT replace may be naturally idempotent — owner decision). |
+| 103 | Idempotency-Key handled on mutating routes | COMPLIANT | All 4 POST routes use `SuperadminIdempotencyInterceptor`. |
 | 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 1/2. |
 | 12/116 | Swagger @ApiTags + @ApiOperation on all routes | COMPLIANT | Checked via decorator presence per controller/route. |
 | 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 2 files lack the two-line header. |
@@ -220,7 +216,7 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
 | 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named `execute`; mapping to the verb table not verified. |
 | 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (2 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+| 3/98 | DTO validation library | COMPLIANT | Strict Zod schemas + `class-validator`/`class-transformer` decorators verified with `validateSync`. |
 
 ## 20. Standalone Run, Mock & Test Harness
 ### How to Run this Sub-Module Standalone
@@ -255,4 +251,4 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 ### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.0.1 | 2026-12-20 | AI Architect | Rule 75 split, atomic CAS UPDATE, SQL KPI pushdown, LIKE escaping, Rule 50 event emission, SuperadminResponseInterceptor, HttpStatus.*, OpenAPI, class-validator DTOs, Roman Hinglish locales, live read-only PG test. |

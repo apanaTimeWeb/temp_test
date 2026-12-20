@@ -1,0 +1,7 @@
+{
+  "messages": {
+    "projection_fetched": "Transactions ledger projection loaded successfully.",
+    "rag_generated": "Transactions ledger summary generated.",
+    "empty_ledger": "No transactions matched the selected filters."
+  }
+}

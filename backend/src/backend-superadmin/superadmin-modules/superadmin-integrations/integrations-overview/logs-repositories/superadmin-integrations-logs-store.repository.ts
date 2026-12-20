@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL repository for superadmin-integrations-logs (Rule 7).
 // FLOW: SuperadminIntegrationsLogsService -> SuperadminIntegrationsLogsStoreRepository -> PostgreSQL
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+import { extractPgCode } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 
 import { SuperadminIntegrationsLogsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/logs-exceptions/superadmin-integrations-logs-exceptions.js';
 
@@ -129,9 +130,10 @@ export class SuperadminIntegrationsLogsStoreRepository {
 
       return { items: rows.map((row) => this.mapRow(row)), total };
     } catch (error) {
-      if (error instanceof SuperadminIntegrationsLogsInternalException) {
-        throw error;
-      }
+      if (error instanceof SuperadminIntegrationsLogsInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'INTEGRATIONS.LOGS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'INTEGRATIONS.LOGS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminIntegrationsLogsInternalException(
         'INTEGRATIONS.LOGS.QUERY_FAILED',
         'Failed to query integration diagnostic logs from PostgreSQL.',
@@ -153,9 +155,10 @@ export class SuperadminIntegrationsLogsStoreRepository {
       const row = rows[0];
       return row ? this.mapRow(row) : null;
     } catch (error) {
-      if (error instanceof SuperadminIntegrationsLogsInternalException) {
-        throw error;
-      }
+      if (error instanceof SuperadminIntegrationsLogsInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'INTEGRATIONS.LOGS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'INTEGRATIONS.LOGS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminIntegrationsLogsInternalException(
         'INTEGRATIONS.LOGS.QUERY_FAILED',
         'Failed to load integration diagnostic log from PostgreSQL.',

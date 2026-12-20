@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "notice_created": "Communication notice published successfully.",
+    "notice_updated": "Communication notice updated successfully.",
+    "notice_deleted": "Communication notice deleted successfully.",
+    "notice_broadcast": "Communication notice broadcast recorded successfully.",
+    "notices_listed": "Communication notices loaded successfully."
+  }
+}

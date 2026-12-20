@@ -20,16 +20,10 @@
     "SUBSCRIPTIONS.SUBSCRIPTION.CANCELLED"
   ],
   "consumedEvents": [],
+  "eventRegistryStatus": "PARTIAL_CREATED_UPDATED_REGISTERED_OTHERS_PENDING",
+  "tableOwnershipDebt": [
+    "Authorized same-DB read-only lookups against public.superadmin_saas_plans, public.superadmin_saas_promotions, and public.superadmin_plans_promotion_redemptions (zero sibling TS imports)."
+  ],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "subscriptions-overview",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

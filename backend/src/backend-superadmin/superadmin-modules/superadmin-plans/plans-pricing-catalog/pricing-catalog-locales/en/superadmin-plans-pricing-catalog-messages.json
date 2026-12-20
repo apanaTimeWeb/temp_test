@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "listSuccess": "Pricing catalog plans retrieved successfully.",
+    "detailSuccess": "Pricing catalog plan retrieved successfully.",
+    "createSuccess": "Pricing catalog plan created successfully.",
+    "updateSuccess": "Pricing catalog plan updated successfully.",
+    "emptyCatalog": "No pricing plans matched the current query."
+  }
+}

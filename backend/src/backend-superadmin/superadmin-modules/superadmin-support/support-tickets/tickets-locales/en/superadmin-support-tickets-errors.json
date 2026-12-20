@@ -1,1 +1,16 @@
-{}
+{
+  "SUPPORT.TICKETS.FORBIDDEN": "Support tickets access karne ki permission nahi hai.",
+  "SUPPORT.TICKETS.VALIDATION_FAILED": "Support ticket request data invalid hai.",
+  "SUPPORT.TICKETS.INVALID_QUERY": "Support tickets query parameters invalid hain.",
+  "SUPPORT.TICKETS.INVALID_CREATE": "Support ticket create payload invalid hai.",
+  "SUPPORT.TICKETS.INVALID_TRANSITION": "Support ticket transition payload invalid hai.",
+  "SUPPORT.TICKETS.ID_REQUIRED": "Ticket ID dena zaroori hai.",
+  "SUPPORT.TICKETS.INVALID_IDENTIFIER": "Diya gaya identifier format valid nahi hai.",
+  "SUPPORT.TICKETS.REFERENCE_INVALID": "Reference record valid nahi hai.",
+  "SUPPORT.TICKETS.NOT_FOUND": "Support ticket nahi mila.",
+  "SUPPORT.TICKETS.CONFLICT": "Support ticket ID pehle se maujood hai.",
+  "SUPPORT.TICKETS.DATASOURCE_UNAVAILABLE": "PostgreSQL datasource available nahi hai.",
+  "SUPPORT.TICKETS.QUERY_FAILED": "Support tickets load karne mein database error aaya.",
+  "SUPPORT.TICKETS.PERSIST_FAILED": "Support ticket save karne mein database error aaya.",
+  "SUPPORT.TICKETS.INTERNAL_ERROR": "Unexpected internal error aaya."
+}

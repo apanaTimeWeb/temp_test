@@ -2,62 +2,29 @@
 // FLOW: SuperadminSettingsBrandingCommandController | SuperadminSettingsBrandingQueryController -> SuperadminSettingsBrandingService -> BrandingRepositoryPort -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
-import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SUPERADMIN_SETTINGS_BRANDING_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-constants/superadmin-settings-branding-constants.js';
+import { SuperadminSettingsBrandingSchema } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-dto/superadmin-settings-branding.dto.js';
 import {
   SuperadminSettingsBrandingNotFoundException,
   SuperadminSettingsBrandingValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-exceptions/superadmin-settings-branding-exceptions.js';
 import type {
+  BrandingActorContext,
   BrandingAuditMeta,
-  SuperadminSettingsBrandingRecord,
-} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-read.repository.js';
+  BrandingRepositoryPort,
+  SuperadminSettingsBrandingState,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-types/superadmin-settings-branding-types.js';
 
-export type SuperadminSettingsBrandingState = SuperadminSettingsBrandingRecord;
+export type {
+  BrandingActorContext,
+  BrandingRepositoryPort,
+  SuperadminSettingsBrandingState,
+};
+export { SuperadminSettingsBrandingSchema };
 
-export interface BrandingActorContext {
-  readonly actorId: string;
-  readonly roleId: string;
-  readonly permissions: readonly string[];
-  readonly requestId?: string;
-  readonly ipAddress?: string;
-}
-
-export interface BrandingRepositoryPort {
-  hasLiveDatabase(): boolean;
-  getBrandingAsync(): Promise<SuperadminSettingsBrandingRecord | null>;
-  saveBrandingAsync(
-    state: SuperadminSettingsBrandingRecord,
-    auditMeta?: BrandingAuditMeta,
-  ): Promise<SuperadminSettingsBrandingRecord>;
-}
-
-const sixDigitHex = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/);
-
-const safeLogoUrlSchema = z
-  .string()
-  .trim()
-  .max(400_000, 'Logo payload exceeds maximum allowed size.')
-  .refine(
-    (value) =>
-      value.startsWith('https://') ||
-      /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(value),
-    {
-      message: 'logoUrl must be a valid HTTPS URL or base64 PNG/JPG/WEBP/SVG image data URL.',
-    },
-  );
-
-export const SuperadminSettingsBrandingSchema = z
-  .object({
-    libraryName: z.string().trim().min(2).max(80),
-    tagline: z.string().trim().max(120),
-    primaryColor: sixDigitHex,
-    accentColor: sixDigitHex,
-    logoUrl: safeLogoUrlSchema.nullable().optional(),
-    logoFileName: z.string().trim().max(160).nullable().optional(),
-  })
-  .strict();
+const { PERMISSIONS } = SUPERADMIN_SETTINGS_BRANDING_CONSTANTS;
 
 @Injectable()
 export class SuperadminSettingsBrandingService {
@@ -73,29 +40,16 @@ export class SuperadminSettingsBrandingService {
   }
 
   /**
-   * @description Retrieves the persisted branding settings from PostgreSQL.
+   * @description Retrieves the persisted branding settings from PostgreSQL (strict read; never auto-writes on GET).
    */
   async getBranding(actor: BrandingActorContext): Promise<SuperadminSettingsBrandingState> {
-    assertSuperadminActor(actor, 'superadmin.settings.branding.view', 'SETTINGS.BRANDING.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SETTINGS.BRANDING.FORBIDDEN');
     const state = await this.repo.getBrandingAsync();
     if (!state) {
-      if (this.repo.hasLiveDatabase()) {
-        return this.repo.saveBrandingAsync(
-          {
-            libraryName: 'Library OS',
-            tagline: 'Multi-Branch Study Library Management System',
-            primaryColor: '#4f46e5',
-            accentColor: '#0ea5e9',
-            logoUrl: null,
-            logoFileName: null,
-            updatedAt: new Date().toISOString(),
-          },
-          this.toAuditMeta(actor),
-        );
-      }
       throw new SuperadminSettingsBrandingNotFoundException(
         'SETTINGS.BRANDING.NOT_FOUND',
         'No branding settings have been configured yet.',
+        'errors.not_found',
       );
     }
     return state;
@@ -108,12 +62,13 @@ export class SuperadminSettingsBrandingService {
     actor: BrandingActorContext,
     rawInput: unknown,
   ): Promise<SuperadminSettingsBrandingState> {
-    assertSuperadminActor(actor, 'superadmin.settings.branding.update', 'SETTINGS.BRANDING.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.UPDATE, 'SETTINGS.BRANDING.FORBIDDEN');
     const parsed = SuperadminSettingsBrandingSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminSettingsBrandingValidationException(
         'SETTINGS.BRANDING.VALIDATION_FAILED',
-        parsed.error.issues[0]?.message ?? parsed.error.message,
+        parsed.error.issues[0]?.message ?? 'Invalid branding settings payload.',
+        'errors.validation_failed',
       );
     }
     const nextState: SuperadminSettingsBrandingState = {

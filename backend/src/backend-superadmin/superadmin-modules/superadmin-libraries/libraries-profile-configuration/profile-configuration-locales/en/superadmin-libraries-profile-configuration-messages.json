@@ -1,1 +1,6 @@
-{}
+{
+  "messages.profile_loaded": "Library profile retrieved successfully.",
+  "messages.profile_updated": "Library profile updated successfully.",
+  "messages.profile_password_updated": "Master security credentials updated successfully.",
+  "messages.profile_rag_empty": "No profile configuration found."
+}

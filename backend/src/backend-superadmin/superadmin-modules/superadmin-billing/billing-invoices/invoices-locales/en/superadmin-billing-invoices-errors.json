@@ -1,1 +1,7 @@
-{}
+{
+  "billingInvoices.errors.forbidden": "Insufficient permissions for billing invoices.",
+  "billingInvoices.errors.notFound": "Requested billing invoice was not found.",
+  "billingInvoices.errors.validationFailed": "Invalid billing invoice request parameters.",
+  "billingInvoices.errors.conflict": "Billing invoice conflict or revision mismatch.",
+  "billingInvoices.errors.internalError": "Unable to process billing invoice request at this time."
+}

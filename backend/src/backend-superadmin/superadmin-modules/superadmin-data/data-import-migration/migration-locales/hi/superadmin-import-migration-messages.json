@@ -1,1 +1,10 @@
-{}
+{
+  "IMPORT.MIGRATION.LISTED": "Import migration batches successfully mil gaye.",
+  "IMPORT.MIGRATION.OVERVIEW_FETCHED": "Import migration overview metrics successfully mil gaye.",
+  "IMPORT.MIGRATION.VALIDATED": "Import batch pre-flight validation complete aur save ho gaya.",
+  "IMPORT.MIGRATION.COMMITTED": "Import batch successfully commit ho gaya.",
+  "IMPORT.MIGRATION.ROLLED_BACK": "Import batch successfully roll back ho gaya.",
+  "IMPORT.MIGRATION.ERRORS_CSV_EXPORTED": "Import validation errors CSV successfully export ho gaya.",
+  "IMPORT.MIGRATION.LIBRARIES_LISTED": "Import migration ke liye platform libraries successfully mil gayin.",
+  "IMPORT.MIGRATION.UNPARSED_PAYLOAD": "Koi parsed rows ya rowCount nahi diya gaya; server-side binary parser enabled nahi hai."
+}

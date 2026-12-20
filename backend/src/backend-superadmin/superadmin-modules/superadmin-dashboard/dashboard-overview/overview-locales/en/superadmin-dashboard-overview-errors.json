@@ -1,1 +1,7 @@
-{}
+{
+  "errors": {
+    "forbidden": "You do not have permission to view the dashboard overview.",
+    "validation_failed": "Invalid dashboard overview query parameters.",
+    "internal_error": "Unable to load dashboard overview metrics at this time."
+  }
+}

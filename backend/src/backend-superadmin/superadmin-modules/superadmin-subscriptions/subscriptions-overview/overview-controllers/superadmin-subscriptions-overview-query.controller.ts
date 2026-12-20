@@ -1,24 +1,60 @@
 // RESPONSIBILITY: HTTP query controller for subscriptions-overview.
 // FLOW: HTTP GET -> SuperadminSubscriptionsOverviewQueryController -> List/Summary/History Services -> PostgreSQL
 
-import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, Param, Query, Req, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  HttpStatus,
+  Param,
+  Query,
+  Req,
+  UseFilters,
+  UseGuards,
+  UseInterceptors,
+  UsePipes,
+} from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-history.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-list-query.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
 
+type OverviewReq = {
+  user?: Record<string, unknown>;
+  headers?: Record<string, string | undefined>;
+  ip?: string;
+};
+
+function parseOptionalAmount(raw?: string): number | undefined {
+  if (raw === undefined || raw.trim() === '') return undefined;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    throw new SuperadminSubscriptionsOverviewValidationException('SUBSCRIPTIONS.OVERVIEW.INVALID_AMOUNT');
+  }
+  return parsed;
+}
+
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
 @UseFilters(CoreApiExceptionFilter)
 @ApiBearerAuth()
 @ApiTags('Superadmin - subscriptions-overview')
@@ -33,88 +69,77 @@ export class SuperadminSubscriptionsOverviewQueryController {
     private readonly historyService: SuperadminSubscriptionsOverviewSubscriptionHistoryService,
   ) {}
 
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string }) {
+  private extractActor(req: OverviewReq) {
     return resolveVerifiedSuperadminActor(req);
   }
 
-  @ApiOperation({ summary: 'GET subscriptions-overview (root)' })
+  @ApiOperation({ summary: 'List subscriptions with KPI summary or direct RAG document' })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'cycle', required: false, type: String })
+  @ApiQuery({ name: 'plan', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
-  @ApiResponse({ status: 200, description: 'Subscriptions listed.' })
-  @ApiResponse({ status: 401, description: 'Unauthorized.' })
-  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Subscriptions listed.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
   @Get()
-  list(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
-    @Query() query: Record<string, unknown>,
-    @Query('format') format?: string,
-  ) {
-    if (format === 'rag') {
-      return this.listQueryService
-        .execute(this.extractActor(req), { ...query, format: 'rag' })
-        .then((res) => ({ format: 'rag', data: res }));
-    }
-    return this.listQueryService.execute(this.extractActor(req), query);
-  }
-
-  @ApiOperation({ summary: 'GET subscriptions-overview (summary)' })
-  @ApiResponse({ status: 200, description: 'Subscription summary retrieved.' })
-  @Get('summary')
-  summary(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
-  ) {
-    return this.summaryQueryService.execute(this.extractActor(req));
-  }
-
-  @ApiOperation({ summary: 'GET subscriptions-overview (plans)' })
-  @ApiResponse({ status: 200, description: 'Available SaaS plans for subscription creation.' })
-  @ApiResponse({ status: 403, description: 'Forbidden.' })
-  @Get('plans')
-  plans(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
-  ) {
-    return this.listQueryService.listPlans(this.extractActor(req));
-  }
-
-  @ApiOperation({ summary: 'GET subscriptions-overview (promotions/validate)' })
-  @ApiResponse({ status: 200, description: 'SaaS promotion code validated.' })
-  @ApiResponse({ status: 400, description: 'Promo code inactive, expired, or exhausted.' })
-  @ApiResponse({ status: 404, description: 'Promo code not found.' })
-  @Get('promotions/validate')
-  validatePromotion(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
-    @Query('code') code?: string,
-    @Query('amount') amount?: string,
-  ) {
-    return this.listQueryService.validatePromotion(
+  list(@Req() req: OverviewReq, @Query() query: Record<string, unknown>, @Query('format') format?: string) {
+    return this.listQueryService.execute(
       this.extractActor(req),
-      code ?? '',
-      amount !== undefined ? Number(amount) : undefined,
+      format === 'rag' ? { ...query, format: 'rag' } : query,
     );
   }
 
-  @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId)' })
-  @ApiResponse({ status: 200, description: 'Subscription detail retrieved.' })
-  @ApiResponse({ status: 404, description: 'Subscription not found.' })
+  @ApiOperation({ summary: 'Get subscription KPI summary' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Subscription summary retrieved.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @Get('summary')
+  summary(@Req() req: OverviewReq) {
+    return this.summaryQueryService.execute(this.extractActor(req));
+  }
+
+  @ApiOperation({ summary: 'List active SaaS plans for subscription creation' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Available SaaS plans retrieved.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @Get('plans')
+  plans(@Req() req: OverviewReq) {
+    return this.listQueryService.listPlans(this.extractActor(req));
+  }
+
+  @ApiOperation({ summary: 'Validate a SaaS promotion code and compute discount quote' })
+  @ApiQuery({ name: 'code', required: true, type: String })
+  @ApiQuery({ name: 'amount', required: false, type: Number })
+  @ApiResponse({ status: HttpStatus.OK, description: 'SaaS promotion code validated.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Promo code inactive, expired, exhausted, or invalid amount.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Promo code not found.' })
+  @Get('promotions/validate')
+  validatePromotion(@Req() req: OverviewReq, @Query('code') code?: string, @Query('amount') amount?: string) {
+    return this.listQueryService.validatePromotion(this.extractActor(req), code ?? '', parseOptionalAmount(amount));
+  }
+
+  @ApiOperation({ summary: 'Get subscription detail by ID' })
+  @ApiParam({ name: 'subscriptionId', type: String })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Subscription detail retrieved.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Subscription not found.' })
   @Get(':subscriptionId')
-  detail(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
-    @Param('subscriptionId') subscriptionId: string,
-  ) {
+  detail(@Req() req: OverviewReq, @Param('subscriptionId') subscriptionId: string) {
     return this.listQueryService.findDetail(this.extractActor(req), subscriptionId);
   }
 
-  @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId/history)' })
-  @ApiResponse({ status: 200, description: 'Subscription history retrieved.' })
-  @ApiResponse({ status: 404, description: 'Subscription not found.' })
+  @ApiOperation({ summary: 'Get subscription lifecycle history' })
+  @ApiParam({ name: 'subscriptionId', type: String })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Subscription history retrieved.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid limit query.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Subscription not found.' })
   @Get(':subscriptionId/history')
-  history(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
-    @Param('subscriptionId') subscriptionId: string,
-    @Query('limit') limit?: string,
-  ) {
-    return this.historyService.execute(this.extractActor(req), {
-      subscriptionId,
-      limit: limit ? Number(limit) : 25,
-    });
+  history(@Req() req: OverviewReq, @Param('subscriptionId') subscriptionId: string, @Query('limit') limit?: string) {
+    const parsedLimit = limit !== undefined && limit.trim() !== '' ? Number(limit) : 25;
+    return this.historyService.execute(this.extractActor(req), { subscriptionId, limit: parsedLimit });
   }
 }

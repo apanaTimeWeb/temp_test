@@ -1,1 +1,7 @@
-{}
+{
+  "FEATURES.OVERVIEW.LISTED": "Platform module states successfully mil gaye.",
+  "FEATURES.OVERVIEW.LIBRARIES_LISTED": "Platform libraries aur branches successfully mil gayin.",
+  "FEATURES.OVERVIEW.TOGGLED": "Platform module toggle successfully update ho gaya.",
+  "FEATURES.OVERVIEW.ENTITLEMENTS_UPDATED": "Plan entitlements successfully update ho gaye.",
+  "FEATURES.OVERVIEW.SIMULATED": "API guard simulation successfully complete ho gaya."
+}

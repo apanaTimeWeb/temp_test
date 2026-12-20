@@ -1,1 +1,5 @@
-{}
+{
+  "usageReports.errors.forbidden": "Missing required permission for usage analytics reports.",
+  "usageReports.errors.validationFailed": "Invalid usage report filter parameters.",
+  "usageReports.errors.internalError": "Unable to load usage analytics report at this time."
+}

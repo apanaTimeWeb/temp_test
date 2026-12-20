@@ -1,1 +1,5 @@
-{}
+{
+  "messages.defaults_retrieved": "Library configuration defaults mil gaye.",
+  "messages.defaults_updated": "Library configuration defaults update ho gaye.",
+  "messages.connection_checked": "Notification channel readiness verify ho gayi."
+}

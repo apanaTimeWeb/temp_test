@@ -53,7 +53,12 @@ export const SuperadminCommunicationNoticeUpdateSchema = z
   })
   .strict();
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatValidationIssues(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+  const fields = issues.map((i) => i.path.join('.') || 'payload');
+  return `Invalid communication notice fields: ${Array.from(new Set(fields)).join(', ')}`;
+}
 
 export interface SuperadminCommunicationNoticesActor {
   actorId: string;
@@ -131,7 +136,7 @@ export class SuperadminCommunicationNoticesService {
     this.assertAuth(actor, 'superadmin.communication.notices.create');
     const parsed = SuperadminCommunicationNoticeCreateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminCommunicationNoticesValidationException(parsed.error.message);
+      throw new SuperadminCommunicationNoticesValidationException(formatValidationIssues(parsed.error.issues));
     }
     const notice: CommunicationNoticeRecord = {
       id: randomUUID(),
@@ -162,7 +167,10 @@ export class SuperadminCommunicationNoticesService {
     this.assertValidNoticeId(id);
     const parsed = SuperadminCommunicationNoticeUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminCommunicationNoticesValidationException(parsed.error.message);
+      throw new SuperadminCommunicationNoticesValidationException(formatValidationIssues(parsed.error.issues));
+    }
+    if (Object.keys(parsed.data).length === 0) {
+      throw new SuperadminCommunicationNoticesValidationException('At least one updatable field is required');
     }
     const repo = this.assertRepository();
     const existing = await repo.findByIdAsync(id);

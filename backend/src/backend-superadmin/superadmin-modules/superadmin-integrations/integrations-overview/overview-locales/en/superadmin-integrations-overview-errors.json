@@ -1,1 +1,8 @@
-{}
+{
+  "INTEGRATIONS.OVERVIEW.FORBIDDEN": "Insufficient integrations overview permissions.",
+  "INTEGRATIONS.OVERVIEW.VALIDATION_FAILED": "Invalid integrations overview request.",
+  "INTEGRATIONS.OVERVIEW.DATASOURCE_UNAVAILABLE": "PostgreSQL DataSource is not initialized for integrations overview.",
+  "INTEGRATIONS.OVERVIEW.QUERY_FAILED": "Failed to load integrations overview summary.",
+  "INTEGRATIONS.OVERVIEW.LIBRARIES_QUERY_FAILED": "Failed to load platform libraries.",
+  "INTEGRATIONS.OVERVIEW.PROBE_FAILED": "Failed to evaluate API guard probe."
+}

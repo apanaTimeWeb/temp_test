@@ -15,6 +15,7 @@ import { SuperadminSubscriptionsOverviewCreateRequestSchema } from '@/backend-su
 import { SuperadminSubscriptionsOverviewValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.helpers.js';
 
 import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-command-response.dto.js';
 import type {
@@ -46,7 +47,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
     this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.CREATE);
     const parsed = SuperadminSubscriptionsOverviewCreateRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminSubscriptionsOverviewValidationException(parsed.error.message);
+      throw new SuperadminSubscriptionsOverviewValidationException(
+        formatSafeValidationCode('SUBSCRIPTIONS.OVERVIEW.INVALID_CREATE', parsed.error.issues),
+      );
     }
 
     const input = parsed.data;
@@ -69,9 +72,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
           discountPercent = quote.effectiveDiscountPercent > 0 ? quote.effectiveDiscountPercent : null;
           appliedCouponNote = `Coupon applied: ${quote.code} (-${quote.effectiveDiscountPercent}%)`;
         } else {
-          // Test double fallback when PostgreSQL promotion validation port is omitted
-          discountPercent = 10;
-          appliedCouponNote = `Coupon applied: ${cleanCoupon}`;
+          throw new SuperadminSubscriptionsOverviewValidationException(
+            'SUBSCRIPTIONS.OVERVIEW.PROMOTION_LOOKUP_UNAVAILABLE',
+          );
         }
       }
 

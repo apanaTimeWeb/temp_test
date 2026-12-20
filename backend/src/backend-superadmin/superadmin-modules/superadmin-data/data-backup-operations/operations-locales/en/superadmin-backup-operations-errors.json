@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "forbidden": "You do not have permission to view or trigger backup operations.",
+    "validationFailed": "The provided backup trigger, filter, or schedule payload is invalid.",
+    "notFound": "The requested backup schedule or operation record was not found.",
+    "conflict": "The backup operation or schedule update conflicts with existing state.",
+    "internalError": "An internal error occurred while processing backup operations."
+  }
+}

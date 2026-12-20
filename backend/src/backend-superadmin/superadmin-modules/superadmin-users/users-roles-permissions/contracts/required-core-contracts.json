@@ -11,18 +11,19 @@
     "SuperadminValidationPipe",
     "SuperadminResponseInterceptor"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "USERS.ROLE.CREATED",
+    "USERS.ROLE.PERMISSIONS_UPDATED",
+    "USERS.ROLE.DELETED",
+    "USERS.SECURITY_ACCOUNT.LOCKED",
+    "USERS.SECURITY_ACCOUNT.UNLOCKED",
+    "USERS.SECURITY_ACCOUNT.ELEVATION_GRANTED",
+    "USERS.SECURITY_ACCOUNT.PASSWORD_RESET",
+    "USERS.SECURITY_ACCOUNT.MFA_RESET",
+    "USERS.SECURITY_ACCOUNT.SESSION_REVOKED",
+    "USERS.SECURITY_ACCOUNT.ALL_SESSIONS_REVOKED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "users-roles-permissions",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

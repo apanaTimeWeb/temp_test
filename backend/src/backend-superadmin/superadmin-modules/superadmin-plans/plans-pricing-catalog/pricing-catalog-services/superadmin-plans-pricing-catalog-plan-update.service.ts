@@ -24,7 +24,7 @@ export interface PlanUpdateExecutor {
  * Use-case command service for `PUT /api/v1/superadmin/plans/catalog/:id`.
  * Intent: Authorize actor, validate strict DTO schema, and enforce optimistic revision check (`If-Match`).
  * Edge Cases: Fails closed on invalid payload or missing `If-Match` header.
- * Side Effects: Updates plan row, increments revision, and emits `PLANS.PLAN.UPDATED` outbox event.
+ * Side Effects: Updates plan row, increments revision, and emits `PLANS.PRICING_PLAN.UPDATED` outbox event.
  * AI Notes: Never mutates TypeORM entities directly in service (Rule 99).
  */
 @Injectable()
@@ -51,6 +51,7 @@ export class SuperadminPlansPricingCatalogPlanUpdateService {
         SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
         'Plan update payload failed DTO validation.',
         HttpStatus.BAD_REQUEST,
+        'errors.validationFailed',
       );
     }
     return this.commands.replace(context, planId, ifMatch, idempotencyKey, parsed.data);

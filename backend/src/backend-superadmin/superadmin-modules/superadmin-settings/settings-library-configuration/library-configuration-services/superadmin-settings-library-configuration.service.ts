@@ -3,83 +3,31 @@
 
 import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import { SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-constants/superadmin-settings-library-configuration-constants.js';
+import { SuperadminLibraryConfigurationDefaultsSchema } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-dto/superadmin-settings-library-configuration.dto.js';
 import {
   SuperadminSettingsLibraryConfigurationNotFoundException,
   SuperadminSettingsLibraryConfigurationValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-exceptions/superadmin-settings-library-configuration-exceptions.js';
 import type {
+  LibraryConfigurationActorContext,
   LibraryConfigurationAuditMeta,
-  SuperadminLibraryConfigurationDefaultsRecord,
-} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-read.repository.js';
+  LibraryConfigurationRepositoryPort,
+  NotificationConnectionTestResponse,
+  SuperadminLibraryConfigurationDefaults,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-types/superadmin-settings-library-configuration-types.js';
 
-export type SuperadminLibraryConfigurationDefaults = SuperadminLibraryConfigurationDefaultsRecord;
+export type {
+  LibraryConfigurationActorContext,
+  LibraryConfigurationRepositoryPort,
+  NotificationConnectionTestResponse,
+  SuperadminLibraryConfigurationDefaults,
+};
+export { SuperadminLibraryConfigurationDefaultsSchema };
 
-export interface LibraryConfigurationActorContext {
-  readonly actorId: string;
-  readonly roleId: string;
-  readonly permissions: readonly string[];
-  readonly requestId?: string;
-  readonly ipAddress?: string;
-}
-
-export interface LibraryConfigurationRepositoryPort {
-  hasLiveDatabase(): boolean;
-  getDefaultsAsync(): Promise<SuperadminLibraryConfigurationDefaultsRecord | null>;
-  saveDefaultsAsync(
-    defaults: SuperadminLibraryConfigurationDefaultsRecord,
-    auditMeta?: LibraryConfigurationAuditMeta,
-  ): Promise<SuperadminLibraryConfigurationDefaultsRecord>;
-  checkNotificationReadinessAsync(): Promise<{
-    readonly connected: boolean;
-    readonly activeProvidersCount: number;
-    readonly channel: string;
-  }>;
-}
-
-const safeImageDataUrlSchema = z
-  .string()
-  .trim()
-  .max(400_000, 'Image payload exceeds maximum allowed size.')
-  .refine(
-    (value) =>
-      value.startsWith('https://') ||
-      /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(value),
-    {
-      message: 'Image URL must be a valid HTTPS URL or base64 PNG/JPG/WEBP/SVG image data URL.',
-    },
-  );
-
-export const SuperadminLibraryConfigurationDefaultsSchema = z
-  .object({
-    appName: z.string().trim().min(2).max(80),
-    primaryColor: z.string().trim().min(1),
-    secondaryColor: z.string().trim().min(1),
-    logoUrl: safeImageDataUrlSchema.nullable().optional(),
-    logoFileName: z.string().trim().max(160).nullable().optional(),
-    gracePeriod: z.coerce.number().int().min(0).max(365),
-    penaltyPerDay: z.coerce.number().min(0).max(1000000),
-    enableLateFees: z.boolean(),
-    daysBefore: z.coerce.number().int().min(0).max(365),
-    enableAutoSuspend: z.boolean(),
-    enableAutoRestore: z.boolean(),
-    upiId: z.string().trim().max(128),
-    upiQrUrl: safeImageDataUrlSchema.nullable().optional(),
-    upiQrFileName: z.string().trim().max(160).nullable().optional(),
-    acceptCash: z.boolean(),
-    acceptUpi: z.boolean(),
-    acceptCard: z.boolean(),
-    acceptBank: z.boolean(),
-    notificationsEnabled: z.boolean().optional(),
-    notificationChannel: z.enum(['EMAIL', 'SMS', 'WHATSAPP']).optional(),
-    notificationSenderId: z.string().trim().max(120).nullable().optional(),
-    libraryName: z.string().trim().min(2).max(120),
-    libraryTimezone: z.string().trim().min(1).max(80),
-    libraryCurrency: z.string().trim().min(1).max(40),
-  })
-  .strict();
+const { PERMISSIONS } = SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_CONSTANTS;
 
 @Injectable()
 export class SuperadminSettingsLibraryConfigurationService {
@@ -95,49 +43,18 @@ export class SuperadminSettingsLibraryConfigurationService {
   }
 
   /**
-   * @description Retrieves persisted library configuration defaults from PostgreSQL.
+   * @description Retrieves persisted library configuration defaults from PostgreSQL (strict read; never auto-writes on GET).
    */
   async getDefaults(
     actor: LibraryConfigurationActorContext,
   ): Promise<SuperadminLibraryConfigurationDefaults> {
-    assertSuperadminActor(actor, 'superadmin.settings.library_config.view', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     const defaults = await this.repo.getDefaultsAsync();
     if (!defaults) {
-      if (this.repo.hasLiveDatabase()) {
-        return this.repo.saveDefaultsAsync(
-          {
-            appName: 'Library OS',
-            primaryColor: '#4f46e5',
-            secondaryColor: '#0ea5e9',
-            logoUrl: null,
-            logoFileName: null,
-            gracePeriod: 3,
-            penaltyPerDay: 20,
-            enableLateFees: true,
-            daysBefore: 7,
-            enableAutoSuspend: true,
-            enableAutoRestore: true,
-            upiId: 'libraryos@upi',
-            upiQrUrl: null,
-            upiQrFileName: null,
-            acceptCash: true,
-            acceptUpi: true,
-            acceptCard: true,
-            acceptBank: true,
-            notificationsEnabled: true,
-            notificationChannel: 'EMAIL',
-            notificationSenderId: 'LibraryOS Alerts',
-            libraryName: 'Library OS',
-            libraryTimezone: 'Asia/Kolkata',
-            libraryCurrency: 'INR (₹)',
-            updatedAt: new Date().toISOString(),
-          },
-          this.toAuditMeta(actor),
-        );
-      }
       throw new SuperadminSettingsLibraryConfigurationNotFoundException(
         'SETTINGS.LIBRARY_CONFIG.NOT_FOUND',
         'No library configuration defaults have been configured yet.',
+        'errors.not_found',
       );
     }
     return defaults;
@@ -150,12 +67,13 @@ export class SuperadminSettingsLibraryConfigurationService {
     actor: LibraryConfigurationActorContext,
     rawInput: unknown,
   ): Promise<SuperadminLibraryConfigurationDefaults> {
-    assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.UPDATE, 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     const parsed = SuperadminLibraryConfigurationDefaultsSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminSettingsLibraryConfigurationValidationException(
         'SETTINGS.LIBRARY_CONFIG.VALIDATION_FAILED',
-        parsed.error.issues[0]?.message ?? parsed.error.message,
+        parsed.error.issues[0]?.message ?? 'Invalid library configuration defaults payload.',
+        'errors.validation_failed',
       );
     }
     const nextDefaults: SuperadminLibraryConfigurationDefaults = {
@@ -175,11 +93,13 @@ export class SuperadminSettingsLibraryConfigurationService {
   /**
    * @description Verifies notification channel configuration readiness from authoritative PostgreSQL state.
    */
-  async testNotificationConnection(actor: LibraryConfigurationActorContext) {
-    assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
+  async testNotificationConnection(
+    actor: LibraryConfigurationActorContext,
+  ): Promise<NotificationConnectionTestResponse> {
+    assertSuperadminActor(actor, PERMISSIONS.UPDATE, 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     const readiness = await this.repo.checkNotificationReadinessAsync();
     return {
-      success: true as const,
+      success: true,
       message: readiness.connected
         ? `Notification channel (${readiness.channel}) configuration verified`
         : 'Notifications are disabled or not configured yet',

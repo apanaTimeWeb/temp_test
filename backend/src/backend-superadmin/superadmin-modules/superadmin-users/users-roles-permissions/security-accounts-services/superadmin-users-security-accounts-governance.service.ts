@@ -26,6 +26,11 @@ import {
 
 export { SuperadminAccountLockSchema, SuperadminAccountTempElevationSchema };
 
+function formatZodIssueFields(issues: readonly { readonly path: readonly PropertyKey[] }[]): string {
+  const fields = issues.map((i) => (i.path.length > 0 ? i.path.join('.') : 'payload'));
+  return Array.from(new Set(fields)).join(',') || 'payload';
+}
+
 @Injectable()
 export class SuperadminUsersSecurityAccountsGovernanceService {
   constructor(
@@ -37,14 +42,13 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
     assertSuperadminActor(actor, perm, 'USERS.SECURITY_ACCOUNTS.FORBIDDEN');
   }
 
-  /**
-   * @description Locks or unlocks a target user account with self-lock prevention and session revocation.
-   */
   async lockAccount(actor: SecurityActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
     const parsed = SuperadminAccountLockSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+      throw new SuperadminUsersSecurityAccountsValidationException(
+        `USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     if (parsed.data.userId === actor.actorId) {
       throw new SuperadminUsersSecurityAccountsValidationException('USERS.SECURITY_ACCOUNTS.CANNOT_SELF_LOCK');
@@ -53,22 +57,19 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
     const entry: LockedAccountEntry = {
       userId: parsed.data.userId,
       locked,
-      reason:
-        parsed.data.reason?.trim() ||
-        (locked ? 'Security precaution by SuperAdmin' : 'Account unlocked by SuperAdmin'),
+      reason: parsed.data.reason?.trim() || (locked ? 'Security precaution by SuperAdmin' : 'Account unlocked by SuperAdmin'),
       lockedAt: new Date().toISOString(),
     };
     return this.repo.saveLockAsync(entry, actor);
   }
 
-  /**
-   * @description Grants temporary privilege elevation to a target user with self-elevation prevention.
-   */
   async grantTempElevation(actor: SecurityActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.ELEVATE);
     const parsed = SuperadminAccountTempElevationSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+      throw new SuperadminUsersSecurityAccountsValidationException(
+        `USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     if (parsed.data.userId === actor.actorId) {
       throw new SuperadminUsersSecurityAccountsForbiddenException('USERS.SECURITY_ACCOUNTS.CANNOT_SELF_ELEVATE');
@@ -83,50 +84,46 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
     return this.repo.saveElevationAsync(entry, actor);
   }
 
-  /**
-   * @description Marks account for temporary password reset and emits durable audit + outbox dispatch event.
-   */
   async triggerPasswordReset(actor: SecurityActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
     const parsed = SuperadminAccountUserActionSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+      throw new SuperadminUsersSecurityAccountsValidationException(
+        `USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     return this.repo.triggerPasswordResetAsync(parsed.data.userId, actor);
   }
 
-  /**
-   * @description Resets MFA enrollment for a target user so they must re-enroll on next login.
-   */
   async resetMfa(actor: SecurityActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
     const parsed = SuperadminAccountUserActionSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+      throw new SuperadminUsersSecurityAccountsValidationException(
+        `USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     return this.repo.resetMfaAsync(parsed.data.userId, actor);
   }
 
-  /**
-   * @description Revokes a single active session for a target user in PostgreSQL.
-   */
   async revokeSession(actor: SecurityActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
     const parsed = SuperadminAccountSessionRevokeSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+      throw new SuperadminUsersSecurityAccountsValidationException(
+        `USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     return this.repo.revokeSessionAsync(parsed.data.userId, parsed.data.sessionId, actor);
   }
 
-  /**
-   * @description Revokes all active sessions for a target user in PostgreSQL.
-   */
   async revokeAllSessions(actor: SecurityActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
     const parsed = SuperadminAccountUserActionSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+      throw new SuperadminUsersSecurityAccountsValidationException(
+        `USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     return this.repo.revokeAllSessionsAsync(parsed.data.userId, actor);
   }

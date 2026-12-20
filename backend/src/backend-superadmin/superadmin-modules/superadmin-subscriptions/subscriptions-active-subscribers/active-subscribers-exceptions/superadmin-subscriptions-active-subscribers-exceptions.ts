@@ -1,7 +1,12 @@
-// RESPONSIBILITY: Typed exception classes and error codes for subscriptions-active-subscribers.
-// FLOW: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService | SuperadminSubscriptionsActiveSubscribersAuthorizationService | SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService -> SuperadminActiveSubscribersForbiddenException -> HTTP error mapping
+// RESPONSIBILITY: Typed exception classes and safe error codes for subscriptions-active-subscribers.
+// FLOW: Services | Repositories -> typed NestJS HttpExceptions -> CoreApiExceptionFilter
 
-import { BadRequestException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 
 export class SuperadminActiveSubscribersForbiddenException extends ForbiddenException {
   constructor(message = 'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.FORBIDDEN') {
@@ -11,6 +16,12 @@ export class SuperadminActiveSubscribersForbiddenException extends ForbiddenExce
 
 export class SuperadminActiveSubscribersValidationException extends BadRequestException {
   constructor(message = 'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.VALIDATION_FAILED') {
+    super(message);
+  }
+}
+
+export class SuperadminActiveSubscribersConflictException extends ConflictException {
+  constructor(message = 'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.CONFLICT') {
     super(message);
   }
 }

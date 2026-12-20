@@ -1,1 +1,5 @@
-{}
+{
+  "messages.general_retrieved": "General settings retrieved successfully.",
+  "messages.general_updated": "General settings updated successfully.",
+  "messages.general_reset": "General settings reset to baseline defaults."
+}

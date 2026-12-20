@@ -1,8 +1,12 @@
-// RESPONSIBILITY: Behavioral unit tests for superadmin-export-management.
+// RESPONSIBILITY: Behavioral unit tests for data-export-management (branch ownership, outbox events, UTC metrics, RBAC, RAG mapper).
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import {
+  SuperadminExportManagementConflictException,
+  SuperadminExportManagementValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-exceptions/superadmin-export-management-exceptions.js';
 import { SuperadminExportManagementRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-mappers/superadmin-export-management-rag.mapper.js';
 import { SuperadminExportManagementStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-store.repository.js';
 import { SuperadminExportManagementService } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-services/superadmin-export-management.service.js';
@@ -12,137 +16,111 @@ const fullActor = {
   roleId: 'SUPERADMIN',
   permissions: ['superadmin.export.view', 'superadmin.export.create', 'superadmin.export.cancel'],
 };
+const LIB_1 = '00000000-0000-4000-8000-000000000001';
+const BRANCH_1 = '00000000-0000-4000-8000-000000000002';
+const BRANCH_WRONG = '00000000-0000-4000-8000-000000000099';
 
 function createFakeDataSource() {
   const jobs = new Map<string, Record<string, unknown>>();
+  const calls: Array<{ sql: string; params: unknown[] }> = [];
   return {
     isInitialized: true,
-    calls: [] as string[],
+    calls,
     async query(sql: string, params: unknown[] = []) {
-      this.calls.push(sql);
+      calls.push({ sql, params });
       if (sql.includes('INSERT INTO public.superadmin_export_management_jobs')) {
         const row = {
-          id: params[0],
-          dataset: params[1],
-          scope: params[2],
-          format: params[3],
-          status: params[4],
-          library_id: params[5],
-          branch_id: params[6],
+          id: params[0], dataset: params[1], scope: params[2], format: params[3], status: params[4],
+          library_id: params[5], branch_id: params[6],
           metadata: typeof params[7] === 'string' ? JSON.parse(params[7]) : params[7],
-          requested_by: params[8],
-          reason: params[9],
-          artifact_ref: null,
-          sha256_checksum: null,
-          size_bytes: null,
-          created_at: '2026-12-13T10:00:00.000Z',
-          updated_at: '2026-12-13T10:00:00.000Z',
+          requested_by: params[8], reason: params[9], artifact_ref: null, sha256_checksum: null, size_bytes: null,
+          created_at: '2026-12-13T10:00:00.000Z', updated_at: '2026-12-13T10:00:00.000Z',
         };
         jobs.set(String(params[0]), row);
         return [row];
       }
-      if (sql.includes('SELECT COUNT(*)::bigint AS total FROM public.superadmin_export_management_jobs')) {
-        return [{ total: jobs.size }];
-      }
-      if (sql.includes('FROM public.superadmin_export_management_jobs') && sql.includes('ORDER BY j.created_at DESC')) {
-        return Array.from(jobs.values());
-      }
+      if (sql.includes('SELECT COUNT(*)::bigint AS total FROM public.superadmin_export_management_jobs')) return [{ total: jobs.size }];
+      if (sql.includes('FROM public.superadmin_export_management_jobs') && sql.includes('ORDER BY j.created_at DESC')) return Array.from(jobs.values());
       if (sql.includes("SET status = 'CANCELLED'")) {
         const found = jobs.get(String(params[0]));
-        if (!found || (found.status !== 'QUEUED' && found.status !== 'PROCESSING')) {
-          return [];
-        }
+        if (!found || (found.status !== 'QUEUED' && found.status !== 'PROCESSING')) return [];
         const updated = { ...found, status: 'CANCELLED', updated_at: '2026-12-13T10:01:00.000Z' };
         jobs.set(String(params[0]), updated);
         return [updated];
       }
-      if (sql.includes('WHERE j.id = $1') || sql.includes('WHERE id = $1')) {
+      if (sql.includes('WHERE j.id = $1')) {
         const found = jobs.get(String(params[0]));
         return found ? [found] : [];
       }
       if (sql.includes('COUNT(*) FILTER')) {
-        return [{ total_jobs: 1, queued_jobs: 1, processing_jobs: 0, ready_jobs: 0, cancelled_jobs: 0, failed_jobs: 0 }];
+        return [{ total_jobs: 2, queued_jobs: 1, processing_jobs: 0, ready_jobs: 1, completed_today_jobs: 0, cancelled_jobs: 0, failed_jobs: 0, total_bytes: 512 }];
       }
-      if (sql.includes('FROM public.libraries')) {
-        return [{ library_id: '00000000-0000-4000-8000-000000000001', name: 'Central Library', status: 'ACTIVE' }];
+      if (sql.includes('FROM public.libraries')) return [{ library_id: LIB_1, name: 'Central Library', status: 'ACTIVE' }];
+      if (sql.includes('SELECT b.id FROM public.branches b WHERE b.id = $1::uuid')) {
+        return params[0] === BRANCH_1 && params[1] === LIB_1 ? [{ id: BRANCH_1 }] : [];
       }
-      if (sql.includes('FROM public.branches')) {
-        return [
-          {
-            branch_id: '00000000-0000-4000-8000-000000000002',
-            library_id: '00000000-0000-4000-8000-000000000001',
-            name: 'Main Branch',
-            status: 'ACTIVE',
-          },
-        ];
-      }
+      if (sql.includes('FROM public.branches')) return [{ branch_id: BRANCH_1, library_id: LIB_1, name: 'Main Branch', status: 'ACTIVE' }];
       return [];
     },
   };
 }
 
-test('export-management requests export job (QUEUED), lists jobs, cancels, and enforces download readiness', async () => {
+test('export-management queues jobs, enforces branch ownership, emits outbox on cancel, and guards downloads', async () => {
   const ds = createFakeDataSource();
-  const repo = new SuperadminExportManagementStoreRepository(ds as never);
-  const service = new SuperadminExportManagementService(repo);
+  const service = new SuperadminExportManagementService(new SuperadminExportManagementStoreRepository(ds as never));
 
-  const job = await service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV' });
+  const job = await service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV', encryptionPassword: 'secret-never-stored' });
   assert.equal(job.status, 'QUEUED');
-  assert.equal(job.dataset, 'INVOICES');
+  assert.equal(ds.calls.some((c) => JSON.stringify(c.params).includes('secret-never-stored')), false);
 
   const listResult = await service.list(fullActor, {});
   assert.equal(listResult.total, 1);
-  assert.equal(listResult.items[0]?.id, job.id);
+  assert.match(ds.calls.find((c) => c.sql.includes('ORDER BY j.created_at DESC'))?.sql ?? '', /j\.created_at DESC, j\.id DESC/);
 
   await assert.rejects(() => service.downloadJob(fullActor, job.id), /ready for download/i);
 
   const cancelled = await service.cancelExport(fullActor, job.id);
   assert.equal(cancelled.status, 'CANCELLED');
+  assert.ok(ds.calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params[2] === 'EXPORT.JOB.CANCELLED'));
+  assert.ok(ds.calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.sql.includes('$4::text')));
+
+  await assert.rejects(
+    () => service.requestExport(fullActor, { scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_WRONG, format: 'ENCRYPTED_ZIP', entities: ['catalogs'] }),
+    SuperadminExportManagementValidationException,
+  );
 
   const branchJob = await service.requestExport(fullActor, {
-    scope: 'BRANCH',
-    tenantId: '00000000-0000-4000-8000-000000000001',
-    branchId: '00000000-0000-4000-8000-000000000002',
-    format: 'ENCRYPTED_ZIP',
-    entities: ['catalogs', 'patrons'],
-    reason: 'Branch compliance export',
+    scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_1, format: 'ENCRYPTED_ZIP', entities: ['catalogs', 'patrons'], reason: 'Branch compliance export',
   });
   assert.equal(branchJob.scope, 'BRANCH');
-  assert.equal(branchJob.format, 'ENCRYPTED_ZIP');
-  assert.deepEqual(branchJob.entities, ['catalogs', 'patrons']);
-
   await assert.rejects(() => service.cancelExport(fullActor, job.id), /cannot be cancelled/i);
 });
 
-test('export-management enforces RBAC, UUID validation, overview, and tenant/branch lookups', async () => {
+test('export-management enforces RBAC, format validation, UTC completedTodayCount, lookups, and PG error mapping', async () => {
   const ds = createFakeDataSource();
-  const repo = new SuperadminExportManagementStoreRepository(ds as never);
-  const service = new SuperadminExportManagementService(repo);
+  const service = new SuperadminExportManagementService(new SuperadminExportManagementStoreRepository(ds as never));
 
-  await assert.rejects(
-    () => service.requestExport({ actorId: 'a1', roleId: 'SUPERADMIN', permissions: [] }, { dataset: 'INVOICES', format: 'CSV' }),
-    /EXPORT\.MANAGEMENT\.FORBIDDEN|FORBIDDEN/,
-  );
-
+  assert.equal(service.validateResponseFormat('rag'), 'rag');
+  assert.throws(() => service.validateResponseFormat('xml'), SuperadminExportManagementValidationException);
+  await assert.rejects(() => service.requestExport({ actorId: 'a1', roleId: 'SUPERADMIN', permissions: [] }, { dataset: 'INVOICES', format: 'CSV' }), /FORBIDDEN/);
   await assert.rejects(() => service.cancelExport(fullActor, 'not-a-uuid'), /valid UUID/);
 
   const overview = await service.getOverview(fullActor);
-  assert.equal(overview.queuedJobs, 1);
+  assert.equal(overview.readyJobs, 1);
+  assert.equal(overview.completedTodayCount, 0);
+  assert.equal((await service.listTenants(fullActor)).total, 1);
+  assert.equal((await service.listBranches(fullActor, LIB_1)).total, 1);
 
-  const tenants = await service.listTenants(fullActor);
-  assert.equal(tenants.total, 1);
-
-  const branches = await service.listBranches(fullActor, '00000000-0000-4000-8000-000000000001');
-  assert.equal(branches.total, 1);
+  const conflictRepo = new SuperadminExportManagementStoreRepository({ isInitialized: true, query: async () => { throw { code: '23505' }; } } as never);
+  await assert.rejects(
+    () => conflictRepo.saveAsync({ id: '11111111-1111-4111-8111-111111111111', dataset: 'INVOICES', format: 'CSV', status: 'QUEUED' }),
+    SuperadminExportManagementConflictException,
+  );
 });
 
-test('export-management repository fails closed when DataSource is uninitialized and RAG mapper projects items', async () => {
-  const uninitializedRepo = new SuperadminExportManagementStoreRepository(undefined);
-  await assert.rejects(() => uninitializedRepo.listAsync({}), /DataSource is not initialized/);
-
-  const rag = SuperadminExportManagementRagMapper.toRagDocument([
-    { id: 'job-1', dataset: 'INVOICES', format: 'CSV', status: 'QUEUED', libraryId: null },
-  ]);
+test('export-management repository fails closed when uninitialized and RAG mapper projects items', async () => {
+  await assert.rejects(() => new SuperadminExportManagementStoreRepository(undefined).listAsync({}), /DataSource is not initialized/);
+  const rag = SuperadminExportManagementRagMapper.toRagDocument([{ id: 'job-1', dataset: 'INVOICES', format: 'CSV', status: 'QUEUED', libraryId: null }]);
   assert.equal(rag.format, 'rag');
   assert.equal(rag.totalRecords, 1);
 });

@@ -1,1 +1,6 @@
-{}
+{
+  "messages.profile_loaded": "Library profile safaltapoorvak mil gaya.",
+  "messages.profile_updated": "Library profile safaltapoorvak update ho gaya.",
+  "messages.profile_password_updated": "Master security credentials safaltapoorvak update ho gaye.",
+  "messages.profile_rag_empty": "Koi profile configuration nahi mila."
+}

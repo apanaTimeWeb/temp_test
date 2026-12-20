@@ -158,7 +158,9 @@ export async function runMasterMigrations(argv: readonly string[] = process.argv
       const origQuery = runner.query.bind(runner);
       runner.query = ((sql: string, parameters?: unknown[], useStructuredResult?: boolean) => {
         const safeSql = typeof sql === 'string' ? toIdempotentMigrationSql(sql) : sql;
-        return origQuery(safeSql, parameters, useStructuredResult);
+        return useStructuredResult === true
+          ? origQuery(safeSql, parameters, true)
+          : origQuery(safeSql, parameters);
       }) as typeof runner.query;
       return runner;
     };

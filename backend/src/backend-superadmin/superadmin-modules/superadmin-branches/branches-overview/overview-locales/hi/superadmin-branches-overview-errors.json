@@ -1,1 +1,14 @@
-{}
+{
+  "errors": {
+    "not_found": "Branch nahi mili.",
+    "code_duplicate": "Is library mein yeh branch code pehle se maujood hai.",
+    "already_closed": "Yeh branch pehle se band hai.",
+    "close_safety_failed": "Jab tak baki kitabein aur member dues zero na hon, branch band nahi ho sakti.",
+    "version_conflict": "Yeh branch record kisi aur request se badal gaya hai. Refresh karke dobara koshish karein.",
+    "validation_failed": "Branch request data ya query parameters galat hain.",
+    "unauthorized": "Authentication zaroori hai.",
+    "forbidden": "Aapko branches manage karne ki anumati nahi hai.",
+    "internal_error": "Abhi branch operation poora nahi ho pa raha hai.",
+    "repository_unavailable": "Branch database connection abhi uplabdh nahi hai."
+  }
+}

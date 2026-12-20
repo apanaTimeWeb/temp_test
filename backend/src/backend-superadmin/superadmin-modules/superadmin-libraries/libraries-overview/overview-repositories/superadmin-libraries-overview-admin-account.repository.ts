@@ -75,7 +75,7 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
       updatedAt: now,
     };
 
-    await manager.query(
+    const dirRows = (await manager.query(
       `INSERT INTO public.superadmin_users_directory_records (
          id, username, email, display_name, phone, role, library_id, branch,
          two_factor, status, is_temporary_password, updated_at, deleted_at
@@ -92,8 +92,9 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
            two_factor = EXCLUDED.two_factor,
            status = EXCLUDED.status,
            is_temporary_password = EXCLUDED.is_temporary_password,
-           updated_at = NOW(),
-           deleted_at = NULL`,
+           updated_at = NOW()
+       WHERE public.superadmin_users_directory_records.deleted_at IS NULL
+       RETURNING id::text AS id`,
       [
         adminId,
         normalizedUsername,
@@ -104,9 +105,21 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
         directoryRecord.branch,
         hasTempPassword,
       ],
-    );
+    )) as Array<{ id: string }>;
+
+    if (dirRows.length === 0) {
+      throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
+    }
 
     if (hasTempPassword && rawPassword) {
+      const existingUserRows = (await manager.query(
+        `SELECT id::text AS id FROM public.users WHERE lower(email) = $1 LIMIT 1`,
+        [normalizedEmail],
+      )) as Array<{ id: string }>;
+      if (existingUserRows.length > 0) {
+        throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
+      }
+
       const salt = randomBytes(16).toString('hex');
       const derived = scryptSync(rawPassword, salt, 64).toString('hex');
       const passwordHash = `${salt}:${derived}`;
@@ -114,20 +127,15 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
       const userRows = (await manager.query(
         `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
          VALUES ($1::uuid, $2, $3, $4, $5, 'ACTIVE', 0, $6, true)
-         ON CONFLICT (email) DO UPDATE
-         SET display_name = EXCLUDED.display_name,
-             username = EXCLUDED.username,
-             phone = COALESCE(EXCLUDED.phone, public.users.phone),
-             status = 'ACTIVE',
-             password_hash = EXCLUDED.password_hash,
-             is_temporary_password = true,
-             revision = public.users.revision + 1,
-             updated_at = CURRENT_TIMESTAMP
+         ON CONFLICT (email) DO NOTHING
          RETURNING id::text AS id`,
         [adminId, input.name.trim(), normalizedEmail, normalizedUsername, input.phone?.trim() ?? null, passwordHash],
       )) as Array<{ id: string }>;
 
-      const userId = userRows[0]?.id ?? adminId;
+      const userId = userRows[0]?.id;
+      if (!userId) {
+        throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
+      }
 
       let roleRows = (await manager.query(
         `SELECT id::text AS id FROM public.roles WHERE lower(name) = 'admin' AND deleted_at IS NULL LIMIT 1`,
@@ -170,7 +178,7 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
         await manager.query(
           `UPDATE public.role_user_assignments
            SET library_id = $1::uuid, updated_at = CURRENT_TIMESTAMP
-           WHERE id = $2::uuid`,
+           WHERE id = $2::uuid AND deleted_at IS NULL`,
           [library.id, existingAssign[0].id],
         );
       }

@@ -1,1 +1,9 @@
-{}
+{
+  "USERS.DIRECTORY.LIST_FETCHED": "Users directory retrieved successfully.",
+  "USERS.DIRECTORY.USER_CREATED": "Directory user created successfully.",
+  "USERS.DIRECTORY.USER_UPDATED": "Directory user updated successfully.",
+  "USERS.DIRECTORY.USER_STATUS_UPDATED": "Directory user status updated successfully.",
+  "USERS.DIRECTORY.USER_DELETED": "Directory user soft-deleted successfully.",
+  "USERS.DIRECTORY.WHATSAPP_DISPATCHED": "Bulk WhatsApp dispatch recorded successfully.",
+  "USERS.DIRECTORY.LIBRARIES_FETCHED": "Library options retrieved successfully."
+}

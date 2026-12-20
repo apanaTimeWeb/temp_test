@@ -3,7 +3,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { BadRequestException, ConflictException, type CallHandler, type ExecutionContext } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  ServiceUnavailableException,
+  type CallHandler,
+  type ExecutionContext,
+} from '@nestjs/common';
 import { lastValueFrom, of } from 'rxjs';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
@@ -148,4 +155,58 @@ test('SuperadminIdempotencyInterceptor persists and replays idempotency keys in 
     () => lastValueFrom(interceptor.intercept(conflictCtx, handler)),
     (err: unknown) => err instanceof ConflictException,
   );
+});
+
+test('SuperadminIdempotencyInterceptor fails closed when actor is absent in PostgreSQL or DataSource missing in production', async () => {
+  const actorUuid = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const keyUuid = '33333333-3333-4333-8333-333333333333';
+  let calls = 0;
+  const handler: CallHandler = {
+    handle: () => {
+      calls += 1;
+      return of({ ok: true });
+    },
+  };
+
+  const emptyUserDs = {
+    isInitialized: true,
+    async query() {
+      return [];
+    },
+    async transaction() {
+      throw new Error('transaction should not run for missing actor');
+    },
+  };
+
+  const dbInterceptor = new SuperadminIdempotencyInterceptor(emptyUserDs as never);
+  const ctx = {
+    switchToHttp: () => ({
+      getRequest: () => ({
+        method: 'POST',
+        url: '/api/v1/superadmin/test',
+        headers: { 'idempotency-key': keyUuid },
+        body: { a: 1 },
+        user: { actorId: actorUuid },
+      }),
+    }),
+  } as unknown as ExecutionContext;
+
+  await assert.rejects(
+    () => lastValueFrom(dbInterceptor.intercept(ctx, handler)),
+    (err: unknown) => err instanceof ForbiddenException,
+  );
+  assert.equal(calls, 0);
+
+  const prevEnv = process.env.NODE_ENV;
+  try {
+    process.env.NODE_ENV = 'production';
+    const noDbInterceptor = new SuperadminIdempotencyInterceptor();
+    assert.throws(
+      () => noDbInterceptor.intercept(ctx, handler),
+      (err: unknown) => err instanceof ServiceUnavailableException,
+    );
+  } finally {
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
+  }
 });

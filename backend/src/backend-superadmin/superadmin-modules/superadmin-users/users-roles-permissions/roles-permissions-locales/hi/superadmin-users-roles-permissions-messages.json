@@ -1,1 +1,6 @@
-{}
+{
+  "USERS.ROLES.LIST_FETCHED": "Roles aur permissions safaltapoorvak aa gaye.",
+  "USERS.ROLES.CREATED": "Custom role safaltapoorvak ban gaya.",
+  "USERS.ROLES.PERMISSIONS_UPDATED": "Role permissions matrix safaltapoorvak update ho gaya.",
+  "USERS.ROLES.DELETED": "Custom role safaltapoorvak soft-delete ho gaya."
+}

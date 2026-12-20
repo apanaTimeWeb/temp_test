@@ -1,7 +1,7 @@
 {
-  "submodule": "backup-operations",
+  "submodule": "data-backup-operations",
   "role": "superadmin",
-  "domain": "superadmin-backup",
+  "domain": "superadmin-data",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [
     "SuperadminJwtAuthGuard",
@@ -9,10 +9,16 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "BACKUP.OPERATION.QUEUED",
+    "BACKUP.SCHEDULE.CREATED",
+    "BACKUP.SCHEDULE.UPDATED",
+    "BACKUP.SCHEDULE.TOGGLED"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": true,
+  "mockCatalogImplemented": false,
   "offlineTestable": true
 }

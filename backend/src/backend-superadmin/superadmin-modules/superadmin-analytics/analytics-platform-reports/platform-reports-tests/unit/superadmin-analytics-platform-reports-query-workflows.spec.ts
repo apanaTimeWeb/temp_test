@@ -1,117 +1,146 @@
-// RESPONSIBILITY: Behavioral unit tests for analytics-platform-reports service, PostgreSQL read repository, export, and RAG mapper (Rule 11, Rule 101).
-// FLOW: node --test -> superadmin-analytics-platform-reports-query-workflows.spec.ts -> Service | ReadRepository | RagMapper
+// RESPONSIBILITY: Behavioral unit tests for analytics-platform-reports queries, analytics, filter safety, RAG PII masking, and 8-state catalog (Rule 11, Rule 101).
+// FLOW: node --test -> superadmin-analytics-platform-reports-query-workflows.spec.ts -> Service | ReadRepo | AnalyticsRepo | Mapper | RagMapper
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { SuperadminAnalyticsPlatformReportsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-exceptions/superadmin-analytics-platform-reports-exceptions.js';
+import {
+  computePlatformRetentionMetrics,
+  escapeLikePattern,
+  normalizeAuditIpAddress,
+  resolvePaginationBounds,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-domain/superadmin-analytics-platform-reports.domain.js';
+import {
+  SuperadminAnalyticsPlatformReportsInternalException,
+  SuperadminAnalyticsPlatformReportsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-exceptions/superadmin-analytics-platform-reports-exceptions.js';
+import {
+  buildPlatformLibraryFilterPredicate,
+  resolvePlatformSortExpression,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-mappers/superadmin-analytics-platform-reports-filter.mapper.js';
+import { mapPlatformLibraryItemRows } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-mappers/superadmin-analytics-platform-reports.mapper.js';
 import { SuperadminAnalyticsPlatformReportsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-mappers/superadmin-analytics-platform-reports-rag.mapper.js';
 import { SuperadminAnalyticsPlatformReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-repositories/superadmin-analytics-platform-reports-read.repository.js';
 import { SuperadminAnalyticsPlatformReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports.service.js';
+import { SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-tests/fixtures/superadmin-analytics-platform-reports-mock-scenarios.js';
+import { createAnalyticsPlatformReportsHarness } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-tests/harness/analytics-platform-reports.harness.js';
+import { ANALYTICS_PLATFORM_REPORTS_SEED_DATA } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-tests/harness/analytics-platform-reports.seed.js';
 
-const LIB_ID = '11111111-1111-4111-8111-111111111111';
 const ACTOR = {
-  actorId: 'superadmin-1',
+  actorId: ANALYTICS_PLATFORM_REPORTS_SEED_DATA.actorId,
   roleId: 'SUPERADMIN',
   permissions: ['superadmin.analytics.view'],
 } as const;
 
-test('analytics-platform-reports read repository executes parameterized SQL and never swallows DB errors', async () => {
+test('read repository runs parameterized lifecycle counts and sanitizes DB errors', async () => {
   const queries: Array<{ sql: string; params: unknown[] }> = [];
-  const mockDs = {
+  const repo = new SuperadminAnalyticsPlatformReportsReadRepository({
     isInitialized: true,
     async query(sql: string, params: unknown[]) {
       queries.push({ sql, params });
       return [{ active_cnt: 8, churned_cnt: 2, total_cnt: 10 }];
     },
-  };
+  } as never);
 
-  const repo = new SuperadminAnalyticsPlatformReportsReadRepository(mockDs as never);
   const counts = await repo.getLibraryLifecycleCounts({
-    libraryId: LIB_ID,
+    libraryId: ANALYTICS_PLATFORM_REPORTS_SEED_DATA.libraryId,
     startDate: '2026-01-01T00:00:00.000Z',
     endDate: '2026-12-31T23:59:59.000Z',
   });
   assert.equal(counts.activeCount, 8);
   assert.equal(counts.churnedCount, 2);
   assert.equal(counts.totalCount, 10);
-  assert.deepEqual(queries[0].params, [LIB_ID, '2026-01-01T00:00:00.000Z', '2026-12-31T23:59:59.000Z']);
+  assert.deepEqual(queries[0].params, [
+    ANALYTICS_PLATFORM_REPORTS_SEED_DATA.libraryId,
+    '2026-01-01T00:00:00.000Z',
+    '2026-12-31T23:59:59.000Z',
+  ]);
 
-  const failingRepo = new SuperadminAnalyticsPlatformReportsReadRepository({
-    isInitialized: true,
-    async query() {
-      throw new Error('PG_TIMEOUT');
-    },
-  } as never);
+  const failing = createAnalyticsPlatformReportsHarness({ mode: 'FAIL_QUERY' });
   await assert.rejects(
-    () => failingRepo.getLibraryLifecycleCounts(),
-    (err: unknown) => err instanceof SuperadminAnalyticsPlatformReportsInternalException,
+    () => failing.service.getReport(ACTOR),
+    (err: unknown) => {
+      assert.ok(err instanceof SuperadminAnalyticsPlatformReportsInternalException);
+      assert.ok(!err.message.includes('SECRET_PLATFORM_PG_ERROR_DO_NOT_LEAK'));
+      return true;
+    },
   );
 });
 
-test('analytics-platform-reports service computes churn/retention, rejects inverted dates, enforces RBAC, and awaits exportReport', async () => {
-  const repo = new SuperadminAnalyticsPlatformReportsReadRepository({
-    isInitialized: true,
-    async query() {
-      return [{ active_cnt: 8, churned_cnt: 2, total_cnt: 10 }];
-    },
-  } as never);
-  const service = new SuperadminAnalyticsPlatformReportsService(repo);
-
-  const report = await service.getReport(ACTOR);
+test('service computes consistent churn/retention/growth, fails fast without repos, and rejects invalid/inverted dates', async () => {
+  const active = createAnalyticsPlatformReportsHarness({ mode: 'ACTIVE' });
+  const report = await active.service.getReport(ACTOR);
   assert.equal(report.activeLibraries, 8);
   assert.equal(report.churnRatePercent, 20);
   assert.equal(report.netRetentionPercent, 80);
+  assert.equal(report.kpis.growthRate, 80);
 
-  const exported = await service.exportReport(ACTOR, { exportFormat: 'JSON' });
-  assert.equal(exported.format, 'JSON');
-  assert.equal(exported.report.activeLibraries, 8);
+  const empty = createAnalyticsPlatformReportsHarness({ mode: 'EMPTY' });
+  const emptyReport = await empty.service.getReport(ACTOR);
+  assert.equal(emptyReport.netRetentionPercent, 100);
+  assert.equal(emptyReport.kpis.growthRate, 0);
+  assert.equal(emptyReport.kpis.activeAccountsRate, 0);
+  assert.deepEqual(computePlatformRetentionMetrics(0, 0, 0), {
+    churnRatePercent: 0,
+    netRetentionPercent: 100,
+    activeAccountsRate: 0,
+    growthRate: 0,
+  });
 
+  const uninit = new SuperadminAnalyticsPlatformReportsService();
   await assert.rejects(
-    () =>
-      service.getReport(ACTOR, {
-        startDate: '2026-12-31T00:00:00.000Z',
-        endDate: '2026-01-01T00:00:00.000Z',
-      }),
-    /VALIDATION_FAILED/,
+    () => uninit.getReport(ACTOR),
+    (err: unknown) => err instanceof SuperadminAnalyticsPlatformReportsInternalException,
   );
 
   await assert.rejects(
-    () => service.getReport({ actorId: 'a', roleId: 'SUPERADMIN', permissions: [] }),
+    () => active.service.getReport(ACTOR, { startDate: '2026-12-31T00:00:00.000Z', endDate: '2026-01-01T00:00:00.000Z' }),
+    (err: unknown) => err instanceof SuperadminAnalyticsPlatformReportsValidationException,
+  );
+  await assert.rejects(
+    () => active.service.getReport(ACTOR, { startDate: 'bad-date' }),
+    (err: unknown) => err instanceof SuperadminAnalyticsPlatformReportsValidationException,
+  );
+  await assert.rejects(
+    () => active.service.getReport({ actorId: 'a', roleId: 'SUPERADMIN', permissions: [] }),
     /FORBIDDEN/,
   );
 });
 
-test('analytics-platform-reports RAG mapper formats compact markdown', () => {
-  const rag = SuperadminAnalyticsPlatformReportsRagMapper.toRagDocument({
-    activeLibraries: 8,
-    netRetentionPercent: 80,
-    churnRatePercent: 20,
-    generatedAt: '2026-06-01T00:00:00.000Z',
-    kpis: {
-      totalLibraries: 10,
-      totalBranches: 15,
-      activeAccounts: 8,
-      activeAccountsRate: 80,
-      growthRate: 12,
-      accountCreations: 3,
-      accountCancellations: 2,
-      churnRate: 20,
-    },
-    growthTimeline: [],
-    statusDistribution: [],
-    items: [],
-    totalCount: 0,
-    filterOptions: {
-      libraries: [],
-      branches: [],
-      plans: [],
-      statuses: [],
-      paymentStatuses: [],
-      admins: [],
-    },
+test('filter predicate escapes ILIKE wildcards, guards sortBy prototype keys, and avoids fake timestamps', () => {
+  assert.equal(escapeLikePattern('50%_lib\\x'), '50\\%\\_lib\\\\x');
+  const { whereClause, params } = buildPlatformLibraryFilterPredicate({
+    searchQuery: '50%_lib',
+    status: 'INACTIVE',
   });
+  assert.equal(params[6], '%50\\%\\_lib%');
+  assert.ok(whereClause.includes("ESCAPE '\\'"));
+
+  assert.equal(resolvePlatformSortExpression('constructor'), 'l.created_at');
+  assert.equal(resolvePlatformSortExpression('toString'), 'l.created_at');
+  assert.equal(resolvePlatformSortExpression('libraryName'), 'l.name');
+
+  const mapped = mapPlatformLibraryItemRows([
+    { id: '33333333-3333-4333-8333-333333333333', created_at: null, updated_at: null, branch_count: 0 },
+  ]);
+  assert.equal(mapped[0].createdDate, '');
+  assert.equal(mapped[0].lastActiveDate, '');
+  assert.equal(mapped[0].branchCount, 0);
+
+  assert.deepEqual(resolvePaginationBounds(Number.NaN, 999), { page: 1, limit: 100, offset: 0 });
+  assert.equal(normalizeAuditIpAddress('invalid'), null);
+});
+
+test('RAG mapper omits contact_email PII and 8-state mock catalog covers all canonical states', () => {
+  const activeOverview = SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_MOCK_SCENARIOS.ACTIVE.data;
+  assert.ok(activeOverview);
+  const rag = SuperadminAnalyticsPlatformReportsRagMapper.toRagDocument(activeOverview);
   assert.equal(rag.format, 'rag');
   assert.ok(rag.document.includes('# Superadmin Platform Analytics Report'));
   assert.ok(rag.document.includes('80%'));
+  assert.ok(!rag.document.includes('owner@example.com'));
+
+  for (const key of ['ACTIVE', 'EMPTY', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'VALIDATION_ERROR', 'SERVER_500', 'TIMEOUT'] as const) {
+    assert.ok(key in SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_MOCK_SCENARIOS, `Missing scenario ${key}`);
+  }
 });

@@ -26,6 +26,7 @@ import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-a
 import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
+import { SuperadminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.js';
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
 export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
@@ -41,8 +42,8 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         : null;
     redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
     let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
-    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
-    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await worker?.stop(); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
+    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
+    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await Promise.all([worker?.stop(), superadminWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
     try {
         await source.initialize();
         let activeRedis: Redis | null = null;
@@ -96,7 +97,22 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter()); app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
         const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;
         await app.listen(c.port, '127.0.0.1');
-        if (c.outbox.enabled) { worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); }); worker.start(); }
+        if (c.outbox.enabled) {
+            worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); });
+            worker.start();
+            superadminWorker = new CoreResourceChangeOutboxWorker(
+                new SuperadminDomainOutboxDispatchService(source, command, {
+                    masterDatabase: c.database.masterDatabase,
+                    streamKey: `${c.outbox.streamKey}:superadmin`,
+                    maxAttempts: c.outbox.maxAttempts,
+                    retryBaseMs: c.outbox.retryBaseMs,
+                    retryMaxMs: c.outbox.retryMaxMs,
+                }),
+                c.outbox,
+                signal => { if (signal !== 'PUBLISHED') logger.warn(`SUPERADMIN_OUTBOX.${signal}`); },
+            );
+            superadminWorker.start();
+        }
         logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
     } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
 }

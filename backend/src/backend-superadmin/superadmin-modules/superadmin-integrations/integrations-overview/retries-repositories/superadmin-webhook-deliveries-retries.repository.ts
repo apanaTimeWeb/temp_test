@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL repository for webhook-deliveries-retries on superadmin_webhook_deliveries_records.
 // FLOW: SuperadminWebhookDeliveriesRetriesService -> SuperadminWebhookDeliveriesRetriesRepository -> PostgreSQL (superadmin_webhook_deliveries_records)
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
 import {
   appendIntegrationsAuditAndOutbox,
+  extractPgCode,
   runInIntegrationsTransaction,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import { SuperadminWebhookDeliveriesRetriesInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/retries-exceptions/superadmin-webhook-deliveries-retries-exceptions.js';
@@ -70,6 +71,14 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     return this.dataSource;
   }
 
+  private handleError(error: unknown): never {
+    if (error instanceof SuperadminWebhookDeliveriesRetriesInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+    const pgCode = extractPgCode(error);
+    if (pgCode === '23505') throw new ConflictException({ errorCode: 'WEBHOOK.DELIVERIES.DUPLICATE_KEY', message: 'Duplicate webhook delivery conflict.' });
+    if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'WEBHOOK.DELIVERIES.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
+    throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.QUERY_FAILED');
+  }
+
   /**
    * @description Lists active webhook delivery records from PostgreSQL.
    */
@@ -77,13 +86,11 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT ${DELIVERY_SELECT_COLUMNS} FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+        `SELECT ${DELIVERY_SELECT_COLUMNS} FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC LIMIT 200`,
       )) as WebhookDeliveryRow[];
       return rows.map((r) => mapDeliveryRow(r));
     } catch (error) {
-      throw new SuperadminWebhookDeliveriesRetriesInternalException(
-        `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
-      );
+      this.handleError(error);
     }
   }
 
@@ -99,9 +106,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
       )) as WebhookDeliveryRow[];
       return rows[0] ? mapDeliveryRow(rows[0]) : undefined;
     } catch (error) {
-      throw new SuperadminWebhookDeliveriesRetriesInternalException(
-        `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
-      );
+      this.handleError(error);
     }
   }
 
@@ -132,8 +137,8 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
              error_message = EXCLUDED.error_message,
              max_attempts = EXCLUDED.max_attempts,
              payload_snippet = EXCLUDED.payload_snippet,
-             deleted_at = NULL,
-             updated_at = NOW()`,
+             updated_at = NOW()
+           WHERE public.superadmin_webhook_deliveries_records.deleted_at IS NULL`,
           [
             record.id,
             record.endpointId,
@@ -152,7 +157,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
           operation: 'WEBHOOK_DELIVERY_RETRY',
-          eventType: 'superadmin.webhook_delivery.retry_queued',
+          eventType: 'WEBHOOK.DELIVERY.RETRY_QUEUED',
           resourceType: 'webhook_delivery',
           resourceId: record.id,
           newValue: {
@@ -165,9 +170,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
       });
       return record;
     } catch (error) {
-      throw new SuperadminWebhookDeliveriesRetriesInternalException(
-        `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
-      );
+      this.handleError(error);
     }
   }
 }

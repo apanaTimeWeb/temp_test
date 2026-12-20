@@ -13,6 +13,10 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
 import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
+import {
+  subtractAmountsExact,
+  toMinorPaise,
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
 import { SuperadminBillingInvoicesCreditNoteIssueSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-credit-note-issue-request.dto.js';
 import {
   SuperadminBillingInvoicesNotFoundException,
@@ -57,7 +61,7 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
 
     const input = parsed.data;
     const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 16);
-    const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${input.invoiceId}:cn:${randomUUID()}`;
+    const key = idempotencyKey?.trim() || `${input.invoiceId}:cn:${randomUUID()}`;
     const runner: BillingInvoicesIdempotencyPort =
       this.idempotency ??
       (this.repository.hasInitializedDataSource()
@@ -69,17 +73,19 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
       if (!existing) {
         throw new SuperadminBillingInvoicesNotFoundException(input.invoiceId);
       }
-      if (input.creditAmount > existing.amount) {
+      if (toMinorPaise(input.creditAmount) > toMinorPaise(existing.amount)) {
         throw new SuperadminBillingInvoicesValidationException(
           'BILLING.INVOICES.CREDIT_EXCEEDS_INVOICE_AMOUNT',
         );
       }
+      if (toMinorPaise(input.creditAmount) > toMinorPaise(existing.balanceDue)) {
+        throw new SuperadminBillingInvoicesValidationException(
+          'BILLING.INVOICES.CREDIT_EXCEEDS_BALANCE_DUE',
+        );
+      }
 
       const creditNoteId = `CN-2026-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
-      const nextBalance = Math.max(
-        0,
-        Math.round((existing.balanceDue - input.creditAmount) * 100) / 100,
-      );
+      const nextBalance = subtractAmountsExact(existing.balanceDue, input.creditAmount);
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
 
@@ -92,15 +98,14 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         updatedAt: now,
       });
 
-      await this.repository.saveAsync(updated);
-
-      const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
+      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync({
+        record: updated,
+        expectedRevision: existing.revision,
         actorId: actor.actorId,
         actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
         entityType: 'billing_invoice',
-        resourceId: existing.id,
-        payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason },
+        payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason, libraryId: existing.libraryId },
       });
       if (!persistedDurably) {
         await (this.audit ?? this.stubs.audit).record({
@@ -122,6 +127,6 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         idempotencyKey: key,
         eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
       });
-    });
+    }, payloadHash);
   }
 }

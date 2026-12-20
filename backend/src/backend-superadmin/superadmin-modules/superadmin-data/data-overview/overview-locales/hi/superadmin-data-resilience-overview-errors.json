@@ -1,1 +1,20 @@
-{}
+{
+  "DATA_RESILIENCE.FORBIDDEN": "Aapke paas data overview operations access karne ki permission nahi hai.",
+  "DATA_RESILIENCE.VALIDATION_FAILED": "Data overview request payload invalid hai.",
+  "DATA_RESILIENCE.INVALID_QUICK_BACKUP": "Quick backup request payload validation pass nahi kar paya.",
+  "DATA_RESILIENCE.INVALID_FORMAT": "Unsupported format query parameter; sirf json ya rag chalega.",
+  "DATA_RESILIENCE.INVALID_INPUT_SYNTAX": "Data overview query ke liye identifier ya value syntax invalid hai.",
+  "DATA_RESILIENCE.CONFLICT": "Data overview record mein conflict aaya hai.",
+  "DATA_RESILIENCE.DUPLICATE_KEY": "Same unique identifier wala record pehle se maujood hai.",
+  "DATA_RESILIENCE.BACKUP_DELETED": "Soft-deleted quick backup record ko overwrite nahi kiya ja sakta.",
+  "DATA_RESILIENCE.INTERNAL_ERROR": "Data overview persistence mein unexpected error aaya.",
+  "DATA_RESILIENCE.REPOSITORY_UNAVAILABLE": "Data resilience repository available nahi hai.",
+  "DATA_RESILIENCE.DATASOURCE_UNAVAILABLE": "Data resilience posture ke liye PostgreSQL DataSource initialized nahi hai.",
+  "DATA_RESILIENCE.POSTURE_QUERY_FAILED": "PostgreSQL se data resilience posture query karne mein error aaya.",
+  "DATA_RESILIENCE.METRICS_QUERY_FAILED": "PostgreSQL se data overview metrics query karne mein error aaya.",
+  "DATA_RESILIENCE.RPO_RTO_QUERY_FAILED": "PostgreSQL se RPO/RTO posture query karne mein error aaya.",
+  "DATA_RESILIENCE.ACTIVITY_QUERY_FAILED": "PostgreSQL se recent data activity query karne mein error aaya.",
+  "DATA_RESILIENCE.STORAGE_QUERY_FAILED": "PostgreSQL storage breakdown query karne mein error aaya.",
+  "DATA_RESILIENCE.QUICK_BACKUP_FAILED": "PostgreSQL mein quick-backup record save karne mein error aaya.",
+  "DATA_RESILIENCE.RESTORE_DRILL_FAILED": "PostgreSQL mein restore drill execute karne mein error aaya."
+}

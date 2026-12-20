@@ -1,1 +1,8 @@
-{}
+{
+  "INTEGRATIONS.OVERVIEW.FORBIDDEN": "Integrations overview access karne ki permission nahi hai.",
+  "INTEGRATIONS.OVERVIEW.VALIDATION_FAILED": "Integrations overview request invalid hai.",
+  "INTEGRATIONS.OVERVIEW.DATASOURCE_UNAVAILABLE": "Integrations overview ke liye PostgreSQL DataSource initialized nahi hai.",
+  "INTEGRATIONS.OVERVIEW.QUERY_FAILED": "Integrations overview summary load karne mein error aaya.",
+  "INTEGRATIONS.OVERVIEW.LIBRARIES_QUERY_FAILED": "Platform libraries load karne mein error aaya.",
+  "INTEGRATIONS.OVERVIEW.PROBE_FAILED": "API guard probe evaluate karne mein error aaya."
+}

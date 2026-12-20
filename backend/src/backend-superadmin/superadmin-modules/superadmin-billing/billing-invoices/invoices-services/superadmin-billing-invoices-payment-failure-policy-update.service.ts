@@ -56,19 +56,19 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
       throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
     }
 
-    const updated = await this.repository.saveFailurePolicyAsync({
-      ...parsed.data,
-      updatedAt: new Date().toISOString(),
-    });
-
-    const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
-      actorId: actor.actorId,
-      actorRole: actor.roleId,
-      operation: SUPERADMIN_BILLING_INVOICES_EVENTS.PAYMENT_FAILURE_POLICY_UPDATED,
-      entityType: 'billing_failure_policy',
-      resourceId: 'platform-failure-policy',
-      payload: parsed.data,
-    });
+    const { policy: updated, persistedDurably } =
+      await this.repository.saveFailurePolicyWithAuditAndOutboxAsync({
+        policy: {
+          ...parsed.data,
+          updatedAt: new Date().toISOString(),
+        },
+        actorId: actor.actorId,
+        actorRole: actor.roleId,
+        operation: SUPERADMIN_BILLING_INVOICES_EVENTS.PAYMENT_FAILURE_POLICY_UPDATED,
+        entityType: 'billing_failure_policy',
+        resourceId: 'platform-failure-policy',
+        payload: parsed.data,
+      });
     if (!persistedDurably) {
       await (this.audit ?? this.stubs.audit).record({
         actor,

@@ -1,1 +1,10 @@
-{}
+{
+  "messages": {
+    "operationsListed": "Backup operations safaltapoorvak fetch ho gaye.",
+    "schedulesListed": "Backup schedules safaltapoorvak fetch ho gaye.",
+    "backupQueued": "Backup operation safaltapoorvak queue ho gaya.",
+    "scheduleCreated": "Backup schedule safaltapoorvak ban gaya.",
+    "scheduleUpdated": "Backup schedule safaltapoorvak update ho gaya.",
+    "scheduleToggled": "Backup schedule status safaltapoorvak update ho gaya."
+  }
+}

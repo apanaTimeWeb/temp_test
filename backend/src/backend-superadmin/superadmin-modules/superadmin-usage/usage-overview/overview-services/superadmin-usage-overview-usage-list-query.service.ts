@@ -12,6 +12,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
 import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';
 import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.helpers.js';
 
 import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
 import type {
@@ -37,7 +38,9 @@ export class SuperadminUsageOverviewUsageListQueryService {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS.VIEW);
     const parsed = SuperadminUsageOverviewFilterSchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
-      throw new SuperadminUsageOverviewValidationException(parsed.error.message);
+      throw new SuperadminUsageOverviewValidationException(
+        formatSafeValidationCode('USAGE.OVERVIEW.INVALID_FILTER', parsed.error.issues),
+      );
     }
 
     const [pageResult, allItemsForSummary] = await Promise.all([

@@ -20,5 +20,6 @@ export function mapLibraryProfileToResponseDto(
 
 export function mapLibraryProfileToRagMarkdown(record: LibraryProfileConfigurationDomainRecord | null): string {
   if (!record) return '# Library Profile Configuration\n\nNo profile configuration found.';
-  return `# Library Profile Configuration\n- Name: ${record.fullName}\n- Email: ${record.email}\n- Revision: ${record.revision}`;
+  const domainPart = record.email.includes('@') ? record.email.split('@')[1] : 'redacted';
+  return `# Library Profile Configuration\n- Name: ${record.fullName}\n- Email: ***@${domainPart}\n- Revision: ${record.revision}`;
 }

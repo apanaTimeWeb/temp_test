@@ -4,30 +4,19 @@
   "domain": "superadmin-plans",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "CorePlatformJwtGuard",
+    "CoreApiExceptionFilter",
+    "CorePlatformRequestService",
+    "CorePlatformCommandPolicyService",
+    "CoreIdempotencyCommandService",
+    "CoreResourceChangeOutboxRepository",
+    "CoreAuditAppendRepository"
   ],
   "emittedEvents": [
-    "PLANS.PLAN.CREATED",
-    "PLANS.PLAN.UPDATED",
-    "PLANS.PLAN.ARCHIVED",
-    "PLANS.PLAN.ACTIVATED"
+    "PLANS.PRICING_PLAN.CREATED",
+    "PLANS.PRICING_PLAN.UPDATED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "plans-pricing-catalog",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

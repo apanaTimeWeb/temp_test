@@ -9,6 +9,7 @@ import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/sup
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SuperadminMessagingWalletsCreditOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-mappers/superadmin-messaging-wallets-credit-overview-rag.mapper.js';
@@ -16,7 +17,9 @@ import { SuperadminMessagingWalletsCreditOverviewQueryService } from '@/backend-
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - messaging-wallets-credit-overview')
 @Controller(['superadmin/messaging-wallets/credit-overview', 'api/v1/superadmin/messaging-wallets/credit-overview'])
 export class SuperadminMessagingWalletsCreditOverviewController {
@@ -43,6 +46,7 @@ export class SuperadminMessagingWalletsCreditOverviewController {
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiBearerAuth()
 @ApiTags('Superadmin - communication-wallets')

@@ -1,7 +1,7 @@
 {
-  "submodule": "export-management",
+  "submodule": "data-export-management",
   "role": "superadmin",
-  "domain": "superadmin-export",
+  "domain": "superadmin-data",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [
     "SuperadminJwtAuthGuard",
@@ -9,9 +9,13 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "EXPORT.JOB.QUEUED",
+    "EXPORT.JOB.CANCELLED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": false,
   "offlineTestable": true

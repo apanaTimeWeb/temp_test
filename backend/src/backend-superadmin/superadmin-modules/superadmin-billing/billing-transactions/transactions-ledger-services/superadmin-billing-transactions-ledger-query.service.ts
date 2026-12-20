@@ -33,12 +33,19 @@ export class SuperadminBillingTransactionsLedgerQueryService {
     filter?: Pick<SuperadminBillingTransactionsLedgerFilterDto, 'status' | 'gateway' | 'method'>,
   ): Promise<SuperadminBillingTransactionsLedgerProjectionResponseDto> {
     assertSuperadminActor(actor, SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION, 'BILLING.TRANSACTIONS_LEDGER.FORBIDDEN');
-    const rawItems = await this.repository.listTransactions();
+    const normalizedFilter = filter
+      ? {
+          status: filter.status,
+          gateway: filter.gateway,
+          method: filter.method,
+        }
+      : undefined;
+    const rawItems = await this.repository.listTransactions(normalizedFilter);
     const filtered = rawItems.filter(
       (item) =>
-        (!filter?.status || item.status === filter.status) &&
-        (!filter?.gateway || item.gateway === filter.gateway) &&
-        (!filter?.method || item.method === filter.method),
+        (!normalizedFilter?.status || item.status === normalizedFilter.status) &&
+        (!normalizedFilter?.gateway || item.gateway === normalizedFilter.gateway) &&
+        (!normalizedFilter?.method || item.method === normalizedFilter.method),
     );
     return this.responseMapper.toProjectionResponse(filtered);
   }

@@ -17,6 +17,10 @@ export interface SuperadminUsageQuotaRequestsRagDocument {
   };
 }
 
+function sanitizeRagCell(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').replace(/\|/g, '/').trim();
+}
+
 @Injectable()
 export class SuperadminUsageQuotaRequestsRagMapper {
   toRagDocument(
@@ -31,7 +35,7 @@ export class SuperadminUsageQuotaRequestsRagMapper {
     ];
     for (const req of list.items) {
       lines.push(
-        `- [${req.id}] ${req.libraryName} | Resource: ${req.resourceType} | ${req.currentLimit} -> ${req.requestedLimit} | Status: ${req.status}`,
+        `- [${sanitizeRagCell(req.id)}] ${sanitizeRagCell(req.libraryName)} | Resource: ${sanitizeRagCell(req.resourceType)} | ${req.currentLimit} -> ${req.requestedLimit} | Status: ${sanitizeRagCell(req.status)}`,
       );
     }
     return {

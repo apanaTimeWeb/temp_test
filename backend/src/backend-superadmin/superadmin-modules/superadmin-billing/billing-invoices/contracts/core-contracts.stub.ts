@@ -1,10 +1,12 @@
-// RESPONSIBILITY: Ambient host-contract stubs for offline compilation/tests of billing-invoices (Rule 0A.2 item 7).
+// RESPONSIBILITY: Ambient host-contract stubs for offline compilation/tests of billing-invoices with idempotency payload-mismatch 409 check (Rule 0A.2 item 7, Rule 103).
 // FLOW: billing-invoices tests/harness -> core-contracts.stub.ts -> in-memory idempotency/audit/outbox ports
+
+import { ConflictException } from '@nestjs/common';
 
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 export interface BillingInvoicesIdempotencyPort {
-  execute<T>(key: string, scope: string, work: () => Promise<T>): Promise<T>;
+  execute<T>(key: string, scope: string, work: () => Promise<T>, fingerprint?: string): Promise<T>;
 }
 
 export interface BillingInvoicesAuditPort {
@@ -27,20 +29,24 @@ export function createBillingInvoicesCoreStubs(): {
   auditLog: Array<{ operation: string; resourceId: string }>;
   outboxEvents: Array<{ eventType: string; aggregateId: string }>;
 } {
-  const seen = new Map<string, unknown>();
+  const seen = new Map<string, { fingerprint?: string; result: unknown }>();
   const auditLog: Array<{ operation: string; resourceId: string }> = [];
   const outboxEvents: Array<{ eventType: string; aggregateId: string }> = [];
   return {
     auditLog,
     outboxEvents,
     idempotency: {
-      async execute<T>(key: string, scope: string, work: () => Promise<T>): Promise<T> {
+      async execute<T>(key: string, scope: string, work: () => Promise<T>, fingerprint?: string): Promise<T> {
         const cacheKey = `${scope}:${key}`;
-        if (seen.has(cacheKey)) {
-          return seen.get(cacheKey) as T;
+        const existing = seen.get(cacheKey);
+        if (existing) {
+          if (fingerprint && existing.fingerprint && existing.fingerprint !== fingerprint) {
+            throw new ConflictException('BILLING.INVOICES.IDEMPOTENCY_PAYLOAD_MISMATCH');
+          }
+          return existing.result as T;
         }
         const result = await work();
-        seen.set(cacheKey, result);
+        seen.set(cacheKey, { fingerprint, result });
         return result;
       },
     },

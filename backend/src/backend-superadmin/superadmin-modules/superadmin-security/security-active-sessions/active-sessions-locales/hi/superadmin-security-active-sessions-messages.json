@@ -1,1 +1,8 @@
-{}
+{
+  "messages": {
+    "listSuccess": "Active sessions safaltapoorvak prapt hue.",
+    "revokeSuccess": "Active session safaltapoorvak revoke ho gaya.",
+    "revokeAllSuccess": "Sabhi active sessions safaltapoorvak revoke ho gaye.",
+    "emptyList": "Current filter se koi active session match nahi hua."
+  }
+}

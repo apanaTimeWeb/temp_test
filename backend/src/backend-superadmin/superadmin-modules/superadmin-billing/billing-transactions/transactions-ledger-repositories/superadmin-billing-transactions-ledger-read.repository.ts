@@ -1,13 +1,133 @@
-// RESPONSIBILITY: Persistence layer for billing-transactions-ledger (read): parameterized PostgreSQL data access; ORM rows never leave this layer (Rule 89).
-// FLOW: SuperadminBillingTransactionsLedgerQueryService -> SuperadminBillingTransactionsLedgerReadRepository -> PostgreSQL (public.superadmin_billing_invoices_records)
+// RESPONSIBILITY: Persistence layer for billing-transactions-ledger (read): parameterized PostgreSQL projection with BigInt paise math; ORM rows never leave this layer (Rule 89).
+// FLOW: SuperadminBillingTransactionsLedgerQueryService -> SuperadminBillingTransactionsLedgerReadRepository -> PostgreSQL (public.superadmin_billing_invoices_records, same-DB read-only)
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
 import type { TransactionsLedgerReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions/contracts/core-contracts.stub.js';
+import {
+  computeGatewayFeePaise,
+  computeNetAmountPaise,
+  fromMinorPaise,
+  toMinorPaise,
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions/transactions-ledger-domain/superadmin-billing-transactions-ledger-read-model.domain.js';
 import { SuperadminTransactionsLedgerInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions/transactions-ledger-exceptions/superadmin-billing-transactions-ledger-exceptions.js';
-import type { SuperadminPaymentTransactionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions/transactions-ledger-types/superadmin-billing-transactions-ledger-types.js';
+import type {
+  PaymentTransactionGateway,
+  PaymentTransactionMethod,
+  PaymentTransactionStatus,
+  SuperadminPaymentTransactionRecord,
+  TransactionsLedgerQueryFilter,
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions/transactions-ledger-types/superadmin-billing-transactions-ledger-types.js';
+
+interface RawInvoiceProjectionRow {
+  id: string;
+  invoice_number?: string | null;
+  tenant?: string | null;
+  amount?: string | number | null;
+  method?: string | null;
+  gateway?: string | null;
+  status?: string | null;
+  utr?: string | null;
+  failure_reason?: string | null;
+  invoice_date?: string | null;
+  updated_at?: string | Date | null;
+}
+
+const SQL_BASE_SELECT = `SELECT id::text AS id, invoice_number, tenant,
+  COALESCE(amount, subtotal, 0)::numeric(18,2)::text AS amount,
+  method, gateway, status, utr, failure_reason, invoice_date, updated_at
+  FROM public.superadmin_billing_invoices_records`;
+
+function normalizeMethod(raw?: string | null): PaymentTransactionMethod {
+  const value = String(raw ?? '').trim().toLowerCase();
+  if (value === 'card') return 'Card';
+  if (value === 'netbanking' || value === 'net banking') return 'Netbanking';
+  if (value === 'direct transfer' || value === 'bank transfer') return 'Direct Transfer';
+  return 'UPI';
+}
+
+function normalizeGateway(raw?: string | null): PaymentTransactionGateway {
+  const value = String(raw ?? '').trim().toLowerCase();
+  if (value === 'stripe') return 'Stripe';
+  if (value === 'cashfree') return 'Cashfree';
+  if (value === 'dynamic upi qr') return 'Dynamic UPI QR';
+  return 'Razorpay';
+}
+
+function normalizeStatus(raw?: string | null): PaymentTransactionStatus {
+  const value = String(raw ?? '').trim().toLowerCase();
+  if (value === 'paid' || value === 'success') return 'Success';
+  if (value === 'failed' || value === 'overdue') return 'Failed';
+  if (value === 'refunded') return 'Refunded';
+  return 'Pending';
+}
+
+function normalizeIsoDate(invoiceDate?: string | null, updatedAt?: string | Date | null): string {
+  const trimmed = typeof invoiceDate === 'string' ? invoiceDate.trim() : '';
+  if (trimmed) return trimmed;
+  if (!updatedAt) return '';
+  const parsed = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
+  return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
+}
+
+function buildFilterClause(filter?: TransactionsLedgerQueryFilter): { where: string; params: string[] } {
+  const clauses: string[] = ['deleted_at IS NULL'];
+  const params: string[] = [];
+
+  if (filter?.status) {
+    if (filter.status === 'Success') clauses.push(`LOWER(TRIM(COALESCE(status, ''))) IN ('paid', 'success')`);
+    else if (filter.status === 'Failed') clauses.push(`LOWER(TRIM(COALESCE(status, ''))) IN ('failed', 'overdue')`);
+    else if (filter.status === 'Refunded') clauses.push(`LOWER(TRIM(COALESCE(status, ''))) = 'refunded'`);
+    else clauses.push(`LOWER(TRIM(COALESCE(status, ''))) NOT IN ('paid', 'success', 'failed', 'overdue', 'refunded')`);
+  }
+
+  if (filter?.gateway) {
+    const key = filter.gateway.toLowerCase();
+    if (key === 'razorpay') {
+      clauses.push(`LOWER(TRIM(COALESCE(gateway, ''))) NOT IN ('stripe', 'cashfree', 'dynamic upi qr')`);
+    } else {
+      params.push(key);
+      clauses.push(`LOWER(TRIM(COALESCE(gateway, ''))) = $${params.length}`);
+    }
+  }
+
+  if (filter?.method) {
+    if (filter.method === 'Card') clauses.push(`LOWER(TRIM(COALESCE(method, ''))) = 'card'`);
+    else if (filter.method === 'Netbanking') clauses.push(`LOWER(TRIM(COALESCE(method, ''))) IN ('netbanking', 'net banking')`);
+    else if (filter.method === 'Direct Transfer') clauses.push(`LOWER(TRIM(COALESCE(method, ''))) IN ('direct transfer', 'bank transfer')`);
+    else clauses.push(`LOWER(TRIM(COALESCE(method, ''))) NOT IN ('card', 'netbanking', 'net banking', 'direct transfer', 'bank transfer')`);
+  }
+
+  return { where: clauses.join(' AND '), params };
+}
+
+function mapRowToRecord(row: RawInvoiceProjectionRow): SuperadminPaymentTransactionRecord {
+  const amountPaise = toMinorPaise(row.amount ?? 0);
+  const feePaise = computeGatewayFeePaise(amountPaise);
+  const netPaise = computeNetAmountPaise(amountPaise, feePaise);
+  const invoiceRef = row.invoice_number && row.invoice_number.trim() ? row.invoice_number.trim() : row.id;
+  const tenant = row.tenant && row.tenant.trim() ? row.tenant.trim() : '';
+  const utr = row.utr && row.utr.trim() ? row.utr.trim() : '';
+  const failureReason = row.failure_reason && row.failure_reason.trim() ? row.failure_reason.trim() : undefined;
+
+  return {
+    id: `TXN-${invoiceRef.slice(-8).toUpperCase()}`,
+    invoiceId: invoiceRef,
+    tenant,
+    date: normalizeIsoDate(row.invoice_date, row.updated_at),
+    amount: fromMinorPaise(amountPaise),
+    fee: fromMinorPaise(feePaise),
+    netAmount: fromMinorPaise(netPaise),
+    method: normalizeMethod(row.method),
+    gateway: normalizeGateway(row.gateway),
+    utr,
+    status: normalizeStatus(row.status),
+    ...(failureReason ? { failureReason } : {}),
+  };
+}
 
 /**
  * Authoritative PostgreSQL read repository for payment transactions ledger projections.
@@ -31,12 +151,19 @@ export class SuperadminBillingTransactionsLedgerReadRepository
 
   /**
    * Lists payment transactions projected from durable PostgreSQL billing invoice records.
-   * Fails closed when DataSource is uninitialized or SQL queries fail.
+   * Applies parameterized allowlisted filters and fails closed when DataSource is uninitialized or queries fail.
    */
-  async listTransactions(): Promise<readonly SuperadminPaymentTransactionRecord[]> {
+  async listTransactions(
+    filter?: TransactionsLedgerQueryFilter,
+  ): Promise<readonly SuperadminPaymentTransactionRecord[]> {
     if (!this.dataSource) {
       if (this.seededForOfflineTest) {
-        return this.records;
+        return this.records.filter(
+          (item) =>
+            (!filter?.status || item.status === filter.status) &&
+            (!filter?.gateway || item.gateway === filter.gateway) &&
+            (!filter?.method || item.method === filter.method),
+        );
       }
       throw new SuperadminTransactionsLedgerInternalException(
         'PostgreSQL DataSource is required for transactions ledger',
@@ -49,69 +176,10 @@ export class SuperadminBillingTransactionsLedgerReadRepository
     }
 
     try {
-      const rows = (await this.dataSource.query(
-        `SELECT id::text AS id, invoice_number, tenant, amount, subtotal, method, gateway, status, utr, invoice_date, updated_at
-         FROM public.superadmin_billing_invoices_records
-         WHERE deleted_at IS NULL
-         ORDER BY updated_at DESC
-         LIMIT 200`,
-      )) as Array<{
-        id: string;
-        invoice_number?: string | null;
-        tenant?: string | null;
-        amount?: string | number | null;
-        subtotal?: string | number | null;
-        method?: string | null;
-        gateway?: string | null;
-        status?: string | null;
-        utr?: string | null;
-        invoice_date?: string | null;
-        updated_at: string;
-      }>;
-
-      return rows.map((r) => {
-        const amount = Number(r.amount ?? r.subtotal ?? 0);
-        const fee = Math.round(amount * 0.02);
-        const rawMethod = String(r.method ?? 'UPI').trim();
-        const methodLower = rawMethod.toLowerCase();
-        const method: SuperadminPaymentTransactionRecord['method'] =
-          methodLower === 'card'
-            ? 'Card'
-            : methodLower === 'netbanking' || methodLower === 'net banking'
-              ? 'Netbanking'
-              : methodLower === 'direct transfer' || methodLower === 'bank transfer'
-                ? 'Direct Transfer'
-                : 'UPI';
-        const rawGateway = String(r.gateway ?? 'Razorpay');
-        const gateway = (['Razorpay', 'Stripe', 'Cashfree', 'Dynamic UPI QR'].includes(rawGateway)
-          ? rawGateway
-          : 'Razorpay') as SuperadminPaymentTransactionRecord['gateway'];
-        const rawStatus = String(r.status ?? 'Pending');
-        const status: SuperadminPaymentTransactionRecord['status'] =
-          rawStatus === 'Paid' || rawStatus === 'Success'
-            ? 'Success'
-            : rawStatus === 'Failed' || rawStatus === 'Overdue'
-              ? 'Failed'
-              : rawStatus === 'Refunded'
-                ? 'Refunded'
-                : 'Pending';
-
-        const invoiceRef = String(r.invoice_number && r.invoice_number.trim() ? r.invoice_number : r.id);
-
-        return {
-          id: `TXN-${invoiceRef.slice(-8).toUpperCase()}`,
-          invoiceId: invoiceRef,
-          tenant: String(r.tenant && r.tenant.trim() ? r.tenant : 'Library Tenant'),
-          date: String(r.invoice_date || (r.updated_at ? new Date(r.updated_at).toLocaleDateString('en-IN') : '—')),
-          amount,
-          fee,
-          netAmount: Math.max(0, amount - fee),
-          method,
-          gateway,
-          utr: String(r.utr ?? `UTR${invoiceRef.replace(/[^A-Z0-9]/gi, '').slice(-8)}`),
-          status,
-        };
-      });
+      const { where, params } = buildFilterClause(filter);
+      const sql = `${SQL_BASE_SELECT} WHERE ${where} ORDER BY updated_at DESC, id DESC LIMIT 200`;
+      const rows = (await this.dataSource.query(sql, params)) as RawInvoiceProjectionRow[];
+      return rows.map(mapRowToRecord);
     } catch (error: unknown) {
       if (error instanceof SuperadminTransactionsLedgerInternalException) throw error;
       throw new SuperadminTransactionsLedgerInternalException(

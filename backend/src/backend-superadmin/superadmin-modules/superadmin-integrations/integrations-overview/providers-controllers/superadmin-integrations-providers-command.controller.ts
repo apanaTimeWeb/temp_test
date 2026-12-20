@@ -3,6 +3,7 @@
 
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpStatus, Param, Patch, Post, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -14,6 +15,7 @@ import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/s
 import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-services/superadmin-integrations-providers.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UseInterceptors(SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiTags('Superadmin - integrations-providers')
@@ -21,7 +23,6 @@ import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/sup
 export class SuperadminIntegrationsProvidersCommandController {
   constructor(private readonly service: SuperadminIntegrationsProvidersService) {}
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PUT integrations-providers (root)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Integration provider configured successfully.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid provider configuration payload.' })
@@ -35,7 +36,6 @@ export class SuperadminIntegrationsProvidersCommandController {
     return resolveVerifiedSuperadminActor(req);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PUT integrations-providers (:id)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Integration provider updated successfully.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid provider id or payload.' })
@@ -49,7 +49,6 @@ export class SuperadminIntegrationsProvidersCommandController {
     return this.service.configureById(this.extractActor(req), id, body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PATCH integrations-providers (:id)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Integration provider patched successfully.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid provider id or payload.' })
@@ -62,7 +61,6 @@ export class SuperadminIntegrationsProvidersCommandController {
     return this.service.configureById(this.extractActor(req), id, body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST integrations-providers (:id/test)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Configured integration provider state verified.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Integration provider is not configured.' })
@@ -71,7 +69,6 @@ export class SuperadminIntegrationsProvidersCommandController {
     return this.service.testGateway(this.extractActor(req), id);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'PATCH integrations-providers (:id/toggle)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Integration provider toggled successfully.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Integration provider is not configured.' })

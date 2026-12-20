@@ -18,6 +18,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.helpers.js';
 
 import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
 import type {
@@ -46,7 +47,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
     this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW);
     const parsed = SuperadminSubscriptionsOverviewFilterSchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
-      throw new SuperadminSubscriptionsOverviewValidationException(parsed.error.message);
+      throw new SuperadminSubscriptionsOverviewValidationException(
+        formatSafeValidationCode('SUBSCRIPTIONS.OVERVIEW.INVALID_FILTER', parsed.error.issues),
+      );
     }
     const filter: SuperadminSubscriptionsOverviewFilterInput = parsed.data;
     const pageResult = await this.repository.list({
