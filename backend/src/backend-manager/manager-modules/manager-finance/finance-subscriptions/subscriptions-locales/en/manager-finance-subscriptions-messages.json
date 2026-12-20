@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_finance_subscriptions": {}
+    "manager_finance_subscriptions": {
+      "MANAGER.SUBSCRIPTIONS.LISTED": "Subscriptions loaded successfully.",
+      "MANAGER.SUBSCRIPTIONS.EXPORTED": "Subscriptions CSV exported successfully.",
+      "MANAGER.SUBSCRIPTIONS.LOADED": "Subscription detail loaded successfully.",
+      "MANAGER.SUBSCRIPTIONS.CANCELLED": "Subscription cancelled successfully.",
+      "MANAGER.SUBSCRIPTIONS.RENEWED": "Subscription renewed successfully.",
+      "MANAGER.SUBSCRIPTIONS.UPGRADED": "Subscription upgraded successfully."
+    }
   }
 }

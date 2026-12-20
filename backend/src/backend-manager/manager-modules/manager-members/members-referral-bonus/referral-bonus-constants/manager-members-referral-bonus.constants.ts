@@ -1,35 +1,67 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager members referral bonus.
-// FLOW: ManagerMembersReferralBonusCommandController | ManagerMembersReferralBonusQueryController | ManagerMembersReferralBonusValidationException -> manager-members-referral-bonus.constants.ts
+// RESPONSIBILITY: Constants, limits, registered events, and dotted Rule 64 keys for referral bonus.
+// FLOW: controllers | services | repositories | exceptions -> manager-members-referral-bonus.constants.ts
 
-export const MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS = {
+export const MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS = Object.freeze({
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',
-} as const;
+});
 
-export const MANAGER_MEMBERS_REFERRAL_BONUS_EVENTS = {
-  CREATED: 'manager.members.referral_bonus.created',
-  APPROVED: 'manager.members.referral_bonus.approved',
-} as const;
+export const MANAGER_REFERRAL_BONUS_LIMITS = Object.freeze({
+  LIST_LIMIT_MAX: 100,
+  EXPORT_MAX_ROWS: 1000,
+  MEMBER_OPTIONS_MAX: 200,
+  NAME_MAX: 120,
+  METHOD_MAX: 32,
+  NOTES_MAX: 255,
+  AMOUNT_MAX: 1000000000,
+});
 
-export const MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS = {
+// Registered in src/core/event-registry.constants.ts (ADMIN_DOMAIN_EVENT_TYPES).
+export const MANAGER_MEMBERS_REFERRAL_BONUS_EVENTS = Object.freeze({
+  CREATED: 'FINANCE.REFERRAL.CREATED',
+  DELETED: 'FINANCE.REFERRAL.DELETED',
+  VOUCHER_ISSUED: 'FINANCE.REFERRAL.VOUCHER_ISSUED',
+  MEMBER_UPDATED: 'ADMIN.MEMBERS_DIRECTORY.UPDATED',
+});
+
+export const MANAGER_MEMBERS_REFERRAL_BONUS_MESSAGES = Object.freeze({
+  LISTED: 'MANAGER.REFERRAL_BONUS.LISTED',
+  EXPORTED: 'MANAGER.REFERRAL_BONUS.EXPORTED',
+  CREATED: 'MANAGER.REFERRAL_BONUS.CREATED',
+  APPROVED: 'MANAGER.REFERRAL_BONUS.APPROVED',
+  DELETED: 'MANAGER.REFERRAL_BONUS.DELETED',
+  MEMBER_OPTIONS: 'MANAGER.REFERRAL_BONUS.MEMBER_OPTIONS',
+});
+
+export const MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_REFERRAL_BONUS_VALIDATION_FAILED',
+    errorCode: 'MANAGER.REFERRAL_BONUS.VALIDATION_FAILED',
     messageKey: 'MANAGER.REFERRAL_BONUS.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.REFERRAL_BONUS.FORBIDDEN',
+    messageKey: 'MANAGER.REFERRAL_BONUS.FORBIDDEN',
+  },
+  CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'MANAGER.REFERRAL_BONUS.CONFLICT',
+    messageKey: 'MANAGER.REFERRAL_BONUS.CONFLICT',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_REFERRAL_BONUS_NOT_FOUND',
+    errorCode: 'MANAGER.REFERRAL_BONUS.NOT_FOUND',
     messageKey: 'MANAGER.REFERRAL_BONUS.NOT_FOUND',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_REFERRAL_BONUS_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.REFERRAL_BONUS.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.REFERRAL_BONUS.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_REFERRAL_BONUS_TX_FAILED',
+    errorCode: 'MANAGER.REFERRAL_BONUS.TRANSACTION_FAILED',
     messageKey: 'MANAGER.REFERRAL_BONUS.TRANSACTION_FAILED',
   },
-} as const;
+});

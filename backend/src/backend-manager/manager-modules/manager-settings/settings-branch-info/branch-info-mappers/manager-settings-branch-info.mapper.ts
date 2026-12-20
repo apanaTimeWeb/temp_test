@@ -1,19 +1,40 @@
-// RESPONSIBILITY: Pure domain-persistence mapper for manager-settings-branch-info (Rule 89).
-// FLOW: services -> ManagerSettingsBranchInfoMapper -> mapped output
+// RESPONSIBILITY: Pure row-to-domain mapper for manager-settings-branch-info (Rule 89).
+// FLOW: ManagerSettingsBranchInfoRepository -> ManagerSettingsBranchInfoMapper -> domain object
 
-export interface ManagerSettingsBranchInfoRecord {
-  readonly id?: string;
-  readonly libraryId?: string;
-  readonly library_id?: string;
-  readonly [key: string]: unknown;
-}
+import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
+import type { ManagerBranchInfoRow } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-types/manager-settings-branch-info.types.js';
 
 export class ManagerSettingsBranchInfoMapper {
-  static toDomain<T extends Record<string, unknown>>(entity: T): T {
-    return { ...entity };
-  }
-
-  static toEntity<T extends Record<string, unknown>>(domain: T): T {
-    return { ...domain };
+  static toDomain(row: ManagerBranchInfoRow): ManagerBranchInfoDomain {
+    return {
+      id: row.id,
+      branchId: row.branchId,
+      branchName: row.branchName,
+      branchCode: row.branchCode,
+      city: row.city,
+      address: row.address ?? null,
+      phone: row.phone ?? null,
+      email: row.email ?? null,
+      libraryLogo: row.libraryLogo ?? null,
+      managerName: row.managerName ?? '',
+      timingLabel: row.timingLabel ?? null,
+      workingHours: row.workingHours ?? null,
+      totalCapacity: Number(row.totalCapacity ?? 0),
+      totalFloors: Number(row.totalFloors ?? 0),
+      shiftsCount: row.shiftsCount ?? null,
+      establishmentDate: row.establishmentDate ?? null,
+      profileCreatedDate: row.profileCreatedDate ?? null,
+      lastUpdatedDate: row.lastUpdatedDate ?? null,
+      timezone: row.timezone ?? null,
+      libraryType: row.libraryType ?? null,
+      supportPhone: row.supportPhone ?? null,
+      supportEmail: row.supportEmail ?? null,
+      wifiSsid: row.wifiSsid ?? null,
+      wifiPassword: row.wifiPassword ?? null,
+      wifiSecurity: row.wifiSecurity ?? null,
+      wifiFrequency: row.wifiFrequency ?? null,
+      wifiInstructions: row.wifiInstructions ?? null,
+      status: row.status,
+    };
   }
 }

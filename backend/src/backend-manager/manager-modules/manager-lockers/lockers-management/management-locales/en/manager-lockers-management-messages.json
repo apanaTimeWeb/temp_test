@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_lockers_management": {}
+    "manager_lockers_management": {
+      "MANAGER.LOCKERS.LISTED": "Lockers loaded successfully.",
+      "MANAGER.LOCKERS.MEMBER_OPTIONS_LISTED": "Eligible member options loaded successfully.",
+      "MANAGER.LOCKERS.CREATED": "Locker created successfully.",
+      "MANAGER.LOCKERS.ALLOTTED": "Locker allotted successfully.",
+      "MANAGER.LOCKERS.RELEASED": "Locker released successfully.",
+      "MANAGER.LOCKERS.LOST_KEY_REPORTED": "Lost key reported successfully."
+    }
   }
 }

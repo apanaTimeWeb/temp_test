@@ -9,6 +9,7 @@ export interface ManagerSeatMatrixItemDomain {
   id: string;
   status: ManagerSeatMatrixStatus;
   student?: string;
+  studentName?: string;
   studentGender?: 'Male' | 'Female';
   smartId?: string;
   shift?: string;

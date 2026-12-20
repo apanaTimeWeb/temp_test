@@ -1,0 +1,41 @@
+// RESPONSIBILITY: Internal TypeScript contracts for manager communication complaints.
+// FLOW: controllers -> service -> repositories -> mapper
+
+import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
+import type { ManagerComplaintStatusInput } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+
+export interface ManagerComplaintActorContext {
+  readonly actorId?: string;
+  readonly branchId?: string;
+  readonly roles?: readonly string[];
+  readonly actorRole?: string;
+}
+
+export interface ManagerComplaintListFilters {
+  readonly branchId?: string;
+  readonly status?: ManagerComplaintStatusInput;
+  readonly page?: number;
+  readonly limit?: number;
+}
+
+export interface ManagerComplaintListResult {
+  readonly items: ManagerCommunicationComplaintDomain[];
+  readonly total: number;
+  readonly page: number;
+  readonly limit: number;
+}
+
+export interface ManagerComplaintMemberOption {
+  readonly id: string;
+  readonly memberCode: string;
+  readonly name: string;
+  readonly phone: string | null;
+  readonly seatCode: string | null;
+  readonly shiftName: string | null;
+  readonly status: string;
+}
+
+export interface ManagerComplaintResolveOutcome {
+  readonly complaint: ManagerCommunicationComplaintDomain;
+  readonly previousStatus: string;
+}

@@ -1,154 +1,136 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager member trust scores (manager_member_trust_scores).
-// FLOW: ManagerFinanceTrustScoresService -> ManagerFinanceTrustScoresRepository -> PostgreSQL (manager_member_trust_scores, admin_members)
+// RESPONSIBILITY: Parameterized read-only SQL repository for member trust scores with live PG badge enum & branch scope.
+// FLOW: ManagerFinanceTrustScoresService -> ManagerFinanceTrustScoresRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerFinanceTrustScoresNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-exceptions/manager-finance-trust-scores.exceptions.js';
+import { MANAGER_TRUST_SCORES_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-constants/manager-finance-trust-scores.constants.js';
+import {
+  ManagerFinanceTrustScoresForbiddenException,
+  ManagerFinanceTrustScoresNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-exceptions/manager-finance-trust-scores.exceptions.js';
+import { ManagerFinanceTrustScoresMapper } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-mappers/manager-finance-trust-scores.mapper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceTrustScoreDomain } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-domain/manager-finance-trust-scores.domain.js';
-import type { ManagerTrustScoresQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-dto/manager-finance-trust-scores.dto.js';
+import type {
+  ManagerTrustScoreActorContext,
+  ManagerTrustScoreListFilters,
+  ManagerTrustScoreSqlRow,
+} from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-types/manager-finance-trust-scores.types.js';
 
-/**
- * [Scope: TENANT_DB] manager-finance-trust-scores.repository implementation.
- */
+const TRUST_SELECT_SQL = `
+  t.id, t.branch_id AS "branchId", t.member_id AS "memberId",
+  m.member_code AS "smartId", m.name AS "studentName", COALESCE(m.phone, '') AS phone,
+  COALESCE(sh.name, 'Full Day') AS shift,
+  t.trust_score AS "trustScore", t.total_promises AS "totalPromises",
+  t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
+  t.badge::text AS badge
+`;
+
+const TRUST_JOINS_SQL = `
+  FROM public.manager_member_trust_scores t
+  JOIN public.admin_members m
+    ON m.id = t.member_id
+   AND m.library_id = t.library_id
+   AND m.branch_id = t.branch_id
+   AND m.deleted_at IS NULL
+  LEFT JOIN public.admin_shifts sh
+    ON sh.id = m.shift_id
+   AND sh.library_id = t.library_id
+   AND sh.branch_id = t.branch_id
+   AND sh.deleted_at IS NULL
+`;
+
 @Injectable()
 export class ManagerFinanceTrustScoresRepository {
-  private buildWhere(
-    libraryId: string,
-    query: ManagerTrustScoresQueryDto,
-  ): { where: string; params: unknown[] } {
-    const params: unknown[] = [libraryId];
-    let where = `t.library_id = $1::uuid AND t.deleted_at IS NULL`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND t.branch_id = $${params.length}::uuid`;
-    }
-    if (query.badge?.trim()) {
-      params.push(query.badge.trim().toUpperCase());
-      where += ` AND t.badge::text = $${params.length}`;
-    }
-    if (query.shift?.trim()) {
-      params.push(query.shift.trim());
-      where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
-    }
-    if (query.search?.trim()) {
-      params.push(`%${query.search.trim()}%`);
-      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) OR LOWER(m.member_code) LIKE LOWER($${params.length}))`;
-    }
-    return { where, params };
+  /** Verifies that a branch belongs to the tenant library and is active. */
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
   }
 
+  /** Resolves tenant business date in library timezone. */
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 10);
+  }
+
+  /** Lists trust scores with live PG badge enum cast, branch-scoped joins, COUNT(*), and tie-breaker. */
   async listTrustScores(
     manager: EntityManager,
     libraryId: string,
-    query: ManagerTrustScoresQueryDto,
+    filters: ManagerTrustScoreListFilters,
   ): Promise<{ items: ManagerFinanceTrustScoreDomain[]; total: number; page: number; limit: number }> {
-    const { where, params } = this.buildWhere(libraryId, query);
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
-    const offset = (page - 1) * limit;
+    const params: unknown[] = [libraryId];
+    let where = `t.library_id = $1::uuid AND t.deleted_at IS NULL`;
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND t.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.badge) {
+      params.push(filters.badge);
+      where += ` AND t.badge = $${params.length}::public.manager_member_trust_scores_badge_enum`;
+    }
+    if (filters.shift) {
+      params.push(filters.shift);
+      where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
+    }
+    if (filters.search) {
+      params.push(`%${filters.search}%`);
+      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) OR LOWER(m.member_code) LIKE LOWER($${params.length}))`;
+    }
+    const page = Math.max(1, filters.page ?? 1);
+    const limit = Math.min(MANAGER_TRUST_SCORES_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total
-         FROM public.manager_member_trust_scores t
-         JOIN public.admin_members m
-           ON m.id = t.member_id
-          AND m.library_id = t.library_id
-          AND m.deleted_at IS NULL
-         LEFT JOIN public.admin_shifts sh
-           ON sh.id = m.shift_id
-          AND sh.library_id = t.library_id
-          AND sh.deleted_at IS NULL
-        WHERE ${where}`,
+      `SELECT COUNT(*)::int AS total ${TRUST_JOINS_SQL} WHERE ${where}`,
       params,
-    )) as Array<{ total: number }>;
+    )) as Array<{ total: number | string }>;
 
+    const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
-      `SELECT
-        t.id, t.branch_id AS "branchId", t.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName", COALESCE(m.phone, '') AS phone,
-        COALESCE(sh.name, 'Full Day') AS shift,
-        t.trust_score AS "trustScore", t.total_promises AS "totalPromises",
-        t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
-        t.badge
-       FROM public.manager_member_trust_scores t
-       JOIN public.admin_members m
-         ON m.id = t.member_id
-        AND m.library_id = t.library_id
-        AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh
-         ON sh.id = m.shift_id
-        AND sh.library_id = t.library_id
-        AND sh.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY t.trust_score DESC, m.name ASC
-      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, limit, offset],
-    )) as ManagerFinanceTrustScoreDomain[];
+      `SELECT ${TRUST_SELECT_SQL} ${TRUST_JOINS_SQL}
+        WHERE ${where}
+        ORDER BY t.trust_score DESC, m.name ASC, t.id DESC
+        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      rowParams,
+    )) as ManagerTrustScoreSqlRow[];
 
-    return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
+    return {
+      items: rows.map((row) => ManagerFinanceTrustScoresMapper.toDomain(row)),
+      total: Number(countRows[0]?.total ?? 0),
+      page,
+      limit,
+    };
   }
 
-  async listTrustScoresForExport(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerTrustScoresQueryDto,
-  ): Promise<ManagerFinanceTrustScoreDomain[]> {
-    const { where, params } = this.buildWhere(libraryId, query);
-    return (await manager.query(
-      `SELECT
-        t.id, t.branch_id AS "branchId", t.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName", COALESCE(m.phone, '') AS phone,
-        COALESCE(sh.name, 'Full Day') AS shift,
-        t.trust_score AS "trustScore", t.total_promises AS "totalPromises",
-        t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
-        t.badge
-       FROM public.manager_member_trust_scores t
-       JOIN public.admin_members m
-         ON m.id = t.member_id
-        AND m.library_id = t.library_id
-        AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh
-         ON sh.id = m.shift_id
-        AND sh.library_id = t.library_id
-        AND sh.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY t.trust_score DESC, m.name ASC
-      LIMIT 5000`,
-      params,
-    )) as ManagerFinanceTrustScoreDomain[];
-  }
-
+  /** Fetches a single trust score by smartId or member UUID within tenant and branch scope. */
   async getBySmartIdOrMemberId(
     manager: EntityManager,
     libraryId: string,
     smartId: string,
+    actor: ManagerTrustScoreActorContext = {},
   ): Promise<ManagerFinanceTrustScoreDomain> {
     const rows = (await manager.query(
-      `SELECT
-        t.id, t.branch_id AS "branchId", t.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName", COALESCE(m.phone, '') AS phone,
-        COALESCE(sh.name, 'Full Day') AS shift,
-        t.trust_score AS "trustScore", t.total_promises AS "totalPromises",
-        t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
-        t.badge
-       FROM public.manager_member_trust_scores t
-       JOIN public.admin_members m
-         ON m.id = t.member_id
-        AND m.library_id = t.library_id
-        AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh
-         ON sh.id = m.shift_id
-        AND sh.library_id = t.library_id
-        AND sh.deleted_at IS NULL
-      WHERE t.library_id = $1::uuid AND t.deleted_at IS NULL
-        AND (LOWER(m.member_code) = LOWER($2) OR m.id::text = $2)
-      LIMIT 1`,
-      [libraryId, smartId.trim()],
-    )) as ManagerFinanceTrustScoreDomain[];
-
-    if (!rows[0]) throw new ManagerFinanceTrustScoresNotFoundException('Member trust score not found');
-    return rows[0];
+      `SELECT ${TRUST_SELECT_SQL} ${TRUST_JOINS_SQL}
+        WHERE t.library_id = $1::uuid AND t.deleted_at IS NULL
+          AND (LOWER(m.member_code) = LOWER($2) OR LOWER(m.id::text) = LOWER($2))
+        LIMIT 1`,
+      [libraryId, smartId],
+    )) as ManagerTrustScoreSqlRow[];
+    const row = rows[0];
+    if (!row) throw new ManagerFinanceTrustScoresNotFoundException('Member trust score not found');
+    if (actor.actorBranchId && row.branchId !== actor.actorBranchId) {
+      throw new ManagerFinanceTrustScoresForbiddenException('Cross-branch access denied');
+    }
+    return ManagerFinanceTrustScoresMapper.toDomain(row);
   }
 }

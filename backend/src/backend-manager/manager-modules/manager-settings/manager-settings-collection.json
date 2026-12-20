@@ -2,7 +2,7 @@
   "info": {
     "name": "Manager - manager-settings",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+    "description": "Synced from live controller and DTO source on 2026-12-21. Mutating requests include Idempotency-Key ({{$guid}}) header."
   },
   "variable": [
     {
@@ -11,6 +11,10 @@
     },
     {
       "key": "MANAGER_JWT",
+      "value": ""
+    },
+    {
+      "key": "LIBRARY_ID",
       "value": ""
     }
   ],
@@ -28,14 +32,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"timingLabel\": \"\",\n  \"supportPhone\": \"\",\n  \"supportEmail\": \"\",\n  \"wifiSsid\": \"\",\n  \"wifiPassword\": \"\",\n  \"wifiSecurity\": \"\",\n  \"wifiFrequency\": \"\",\n  \"wifiInstructions\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/settings/branch-info",
               "host": [
@@ -49,6 +57,10 @@
                 "branch-info"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"timingLabel\": \"\",\n  \"supportPhone\": \"\",\n  \"supportEmail\": \"\",\n  \"wifiSsid\": \"\",\n  \"wifiPassword\": \"\",\n  \"wifiSecurity\": \"\",\n  \"wifiFrequency\": \"\",\n  \"wifiInstructions\": \"\"\n}"
             }
           }
         },
@@ -60,6 +72,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -102,14 +118,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"priority\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/settings/help-support/tickets",
               "host": [
@@ -124,6 +144,10 @@
                 "tickets"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"priority\": \"\"\n}"
             }
           }
         },
@@ -135,6 +159,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -171,6 +199,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -199,6 +231,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -235,6 +271,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -269,14 +309,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"mfaRequired\": \"\",\n  \"sessionTimeoutMinutes\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/settings/security",
               "host": [
@@ -290,6 +334,133 @@
                 "security"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfaRequired\": \"\",\n  \"twoFactorEnabled\": \"\",\n  \"branchId\": \"\",\n  \"sessionTimeoutMinutes\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/manager/settings/security/password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/settings/security/password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "settings",
+                "security",
+                "password"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/manager/settings/security/sessions/:sessionId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/settings/security/sessions/:sessionId",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "settings",
+                "security",
+                "sessions",
+                ":sessionId"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/settings/security/sessions/revoke-others",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/settings/security/sessions/revoke-others",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "settings",
+                "security",
+                "sessions",
+                "revoke-others"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -301,6 +472,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {

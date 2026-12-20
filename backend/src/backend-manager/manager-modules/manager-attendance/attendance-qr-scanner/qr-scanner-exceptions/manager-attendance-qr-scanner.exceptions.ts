@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager QR attendance scanner.
-// FLOW: ManagerAttendanceQrScannerRepository | ManagerAttendanceQrScannerRepositoryBase | ManagerAttendanceQrScannerService -> ManagerAttendanceQrScannerValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions for manager QR attendance scanner (Rule 64).
+// FLOW: repositories | service -> ManagerAttendanceQrScanner*Exception -> HTTP error envelope
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -13,9 +13,24 @@ export class ManagerAttendanceQrScannerValidationException extends HttpException
       {
         error: MANAGER_QR_SCANNER_ERRORS.VALIDATION_FAILED.error,
         errorCode: MANAGER_QR_SCANNER_ERRORS.VALIDATION_FAILED.errorCode,
-        message: detail ?? MANAGER_QR_SCANNER_ERRORS.VALIDATION_FAILED.messageKey,
+        message: detail ?? MANAGER_QR_SCANNER_ERRORS.VALIDATION_FAILED.message,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerAttendanceQrScannerForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_QR_SCANNER_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_QR_SCANNER_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_QR_SCANNER_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_QR_SCANNER_ERRORS.FORBIDDEN.message,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }
@@ -28,7 +43,7 @@ export class ManagerAttendanceQrScannerConflictException extends HttpException {
       {
         error: MANAGER_QR_SCANNER_ERRORS.CONFLICT.error,
         errorCode: MANAGER_QR_SCANNER_ERRORS.CONFLICT.errorCode,
-        message: detail ?? MANAGER_QR_SCANNER_ERRORS.CONFLICT.messageKey,
+        message: detail ?? MANAGER_QR_SCANNER_ERRORS.CONFLICT.message,
       },
       HttpStatus.CONFLICT,
     );
@@ -43,7 +58,7 @@ export class ManagerAttendanceQrScannerNotFoundException extends HttpException {
       {
         error: MANAGER_QR_SCANNER_ERRORS.NOT_FOUND.error,
         errorCode: MANAGER_QR_SCANNER_ERRORS.NOT_FOUND.errorCode,
-        message: detail ?? MANAGER_QR_SCANNER_ERRORS.NOT_FOUND.messageKey,
+        message: detail ?? MANAGER_QR_SCANNER_ERRORS.NOT_FOUND.message,
       },
       HttpStatus.NOT_FOUND,
     );
@@ -58,7 +73,7 @@ export class ManagerAttendanceQrScannerDatabaseUnavailableException extends Http
       {
         error: MANAGER_QR_SCANNER_ERRORS.DATABASE_UNAVAILABLE.error,
         errorCode: MANAGER_QR_SCANNER_ERRORS.DATABASE_UNAVAILABLE.errorCode,
-        message: MANAGER_QR_SCANNER_ERRORS.DATABASE_UNAVAILABLE.messageKey,
+        message: MANAGER_QR_SCANNER_ERRORS.DATABASE_UNAVAILABLE.message,
       },
       HttpStatus.SERVICE_UNAVAILABLE,
     );
@@ -73,7 +88,7 @@ export class ManagerAttendanceQrScannerTransactionFailedException extends HttpEx
       {
         error: MANAGER_QR_SCANNER_ERRORS.TRANSACTION_FAILED.error,
         errorCode: MANAGER_QR_SCANNER_ERRORS.TRANSACTION_FAILED.errorCode,
-        message: MANAGER_QR_SCANNER_ERRORS.TRANSACTION_FAILED.messageKey,
+        message: MANAGER_QR_SCANNER_ERRORS.TRANSACTION_FAILED.message,
       },
       HttpStatus.INTERNAL_SERVER_ERROR,
     );

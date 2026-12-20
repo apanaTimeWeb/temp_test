@@ -1,21 +1,40 @@
-// RESPONSIBILITY: Query & Command controllers for manager fines and payments (Rule 48).
-// FLOW: HTTP request -> ManagerFinanceFinesPaymentsQueryController -> ManagerFinanceFinesPaymentsService -> response envelope
+// RESPONSIBILITY: Thin query controller for manager fines with verified actor scope, Swagger, and envelope RAG (Rule 48, 117).
+// FLOW: HTTP GET -> ManagerFinanceFinesPaymentsQueryController -> ManagerFinanceFinesPaymentsService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerFinanceFinesPaymentsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-mappers/manager-finance-fines-payments-rag.mapper.js';
 import { MANAGER_FINES_PAYMENTS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-constants/manager-finance-fines-payments.constants.js';
 import { ManagerFinesPaymentsQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-dto/manager-finance-fines-payments.dto.js';
+import { mapManagerFinanceFinesPaymentsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-mappers/manager-finance-fines-payments-rag.mapper.js';
 import { ManagerFinanceFinesPaymentsService } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-services/manager-finance-fines-payments.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
+import type { ManagerFinesActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-types/manager-finance-fines-payments.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerFinesActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Fines & Payments')
 @ApiBearerAuth()
@@ -29,13 +48,15 @@ export class ManagerFinanceFinesPaymentsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List member fines and payment statuses' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated fines list envelope (or RAG projection)' })
   async listFines(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinesPaymentsQueryDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceFineDomain[]> | unknown> {
-    const res = await this.service.listFines(libraryId, query);
+    const res = await this.service.listFines(libraryId, query, extractVerifiedActor(req));
     if (query.format === 'rag') {
-      return mapManagerFinanceFinesPaymentsListToRag(res.data);
+      return mapManagerFinanceFinesPaymentsListToRag(res);
     }
     return res;
   }
@@ -43,11 +64,13 @@ export class ManagerFinanceFinesPaymentsQueryController {
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'Export fines ledger as CSV' })
+  @ApiOperation({ summary: 'Export fines ledger as formula-safe CSV' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Formula-safe CSV export payload' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinesPaymentsQueryDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(libraryId, query);
+    return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
   }
 }

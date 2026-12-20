@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager group admission.
-// FLOW: ManagerMembersGroupAdmissionRepository | ManagerMembersGroupAdmissionRepositoryBase | ManagerMembersGroupAdmissionRepositoryMid | ManagerMembersGroupAdmissionService -> ManagerGroupAdmissionValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions with dotted Rule 64 error codes for group admission.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerGroupAdmissionValidationException extends HttpException {
         message: detail ?? MANAGER_GROUP_ADMISSION_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerGroupAdmissionForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_GROUP_ADMISSION_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_GROUP_ADMISSION_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_GROUP_ADMISSION_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_GROUP_ADMISSION_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

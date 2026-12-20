@@ -3,14 +3,30 @@
   "role": "manager",
   "domain": "manager-accounting",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "EventPublisher",
+    "AuditLogger"
+  ],
+  "contracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "EventPublisher",
+    "AuditLogger"
+  ],
   "emittedEvents": [
-    "manager.accounting.expenses.created",
-    "manager.accounting.expenses.deleted"
+    "ACCOUNTING.EXPENSE.CREATED",
+    "ACCOUNTING.EXPENSE.DELETED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

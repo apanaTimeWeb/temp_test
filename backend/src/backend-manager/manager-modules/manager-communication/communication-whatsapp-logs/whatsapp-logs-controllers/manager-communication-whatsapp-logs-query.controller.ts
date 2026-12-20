@@ -1,21 +1,43 @@
-// RESPONSIBILITY: Query & Command controllers for manager WhatsApp delivery logs (Rule 48).
-// FLOW: HTTP request -> ManagerCommunicationWhatsappLogsQueryController -> ManagerCommunicationWhatsappLogsService -> response envelope
+// RESPONSIBILITY: Thin query controller for WhatsApp delivery logs with verified actor context and RAG envelope projection (Rule 48, 117).
+// FLOW: HTTP GET -> ManagerCommunicationWhatsappLogsQueryController -> ManagerCommunicationWhatsappLogsService -> ApiResponse envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerCommunicationWhatsappLogsListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs-rag.mapper.js';
 import { MANAGER_WHATSAPP_LOGS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
+import { mapManagerCommunicationWhatsappLogsListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs-rag.mapper.js';
 import { ManagerCommunicationWhatsappLogsService } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-services/manager-communication-whatsapp-logs.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
+import type {
+  ManagerWhatsappLogsActorContext,
+  ManagerWhatsappLogsCsvResult,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractActor(req: AuthenticatedRequest): ManagerWhatsappLogsActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Communication - WhatsApp Logs')
 @ApiBearerAuth()
@@ -29,25 +51,27 @@ export class ManagerCommunicationWhatsappLogsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List WhatsApp delivery logs for branch' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated WhatsApp logs envelope' })
   async listLogs(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerWhatsappLogsQueryDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain[]> | unknown> {
-    const res = await this.service.listLogs(libraryId, query);
-    if (query.format === 'rag') {
-      return mapManagerCommunicationWhatsappLogsListToRag(res.data);
-    }
-    return res;
+    const res = await this.service.listLogs(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerCommunicationWhatsappLogsListToRag(res) : res;
   }
 
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'Export WhatsApp delivery logs as CSV' })
+  @ApiOperation({ summary: 'Export WhatsApp delivery logs as formula-safe CSV' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'CSV export payload envelope' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerWhatsappLogsQueryDto,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(libraryId, query);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerWhatsappLogsCsvResult>> {
+    return this.service.exportCsv(libraryId, query, extractActor(req));
   }
 }

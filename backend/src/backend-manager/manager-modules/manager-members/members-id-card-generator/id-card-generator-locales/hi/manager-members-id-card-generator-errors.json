@@ -1,5 +1,8 @@
 {
-  "errors": {
-    "manager_members_id_card_generator": {}
-  }
+  "MANAGER.ID_CARD.VALIDATION_FAILED": "ID card request data sahi nahi hai.",
+  "MANAGER.ID_CARD.FORBIDDEN": "Doosri branch ka ID card dekhne ya badalne ki anumati nahi hai.",
+  "MANAGER.ID_CARD.CONFLICT": "Yeh ID card number pehle se maujood hai.",
+  "MANAGER.ID_CARD.NOT_FOUND": "ID card, member ya branch nahi mili.",
+  "MANAGER.ID_CARD.DATABASE_UNAVAILABLE": "ID card database connection abhi uplabdh nahi hai.",
+  "MANAGER.ID_CARD.TRANSACTION_FAILED": "ID card operation poora nahi ho saka."
 }

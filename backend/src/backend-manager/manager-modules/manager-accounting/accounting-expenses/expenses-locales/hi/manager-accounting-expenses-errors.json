@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_accounting_expenses": {}
+    "manager_accounting_expenses": {
+      "validationFailed": "Branch expense request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch expense ko access karne ki permission nahi hai.",
+      "notFound": "Branch expense ya target branch nahi mili.",
+      "conflict": "Is branch expense ka conflicting record pehle se maujood hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Branch expense request abhi process nahi ho paayi."
+    }
   }
 }

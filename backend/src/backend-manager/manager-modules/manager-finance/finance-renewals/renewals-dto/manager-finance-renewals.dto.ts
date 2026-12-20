@@ -1,37 +1,61 @@
-// RESPONSIBILITY: Validated DTOs for manager membership renewals.
-// FLOW: ManagerFinanceRenewalsCommandController | ManagerFinanceRenewalsQueryController | ManagerFinanceRenewalsRepository | ManagerFinanceRenewalsService -> ManagerFinanceRenewalsListQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG payment modes and widths.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
+import {
+  MANAGER_RENEWALS_FILTERS,
+  MANAGER_RENEWALS_LIMITS,
+  MANAGER_RENEWALS_MODE_ALIASES,
+  MANAGER_RENEWALS_PAYMENT_MODES,
+  type ManagerRenewalsPaymentMode,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizeMode(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const key = value.trim().toUpperCase();
+  return MANAGER_RENEWALS_MODE_ALIASES[key] ?? key;
+}
+
 export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ default: 14, minimum: 1, maximum: 365 })
+  @ApiPropertyOptional({ default: 30, minimum: 1, maximum: MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_MAX })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(365)
+  @Max(MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_MAX)
   daysAhead?: number;
 
-  @ApiPropertyOptional({ maxLength: 32 })
+  @ApiPropertyOptional({ enum: MANAGER_RENEWALS_FILTERS })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @IsIn(MANAGER_RENEWALS_FILTERS)
   filter?: string;
 
-  @ApiPropertyOptional({ maxLength: 100 })
+  @ApiPropertyOptional({ maxLength: MANAGER_RENEWALS_LIMITS.SEARCH_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MANAGER_RENEWALS_LIMITS.SEARCH_MAX)
   search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -41,35 +65,35 @@ export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
 }
 
 export class RenewManagerMemberDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   planId?: string;
 
-  @ApiProperty({ minimum: 1, maximum: 1000000000 })
+  @ApiProperty({ minimum: 1, maximum: MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(1000000000)
+  @Max(MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR)
   amountPaidMinor!: number;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR)
   discountMinor?: number;
 
-  @ApiProperty({ maxLength: 32 })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(32)
-  paymentMode!: string;
+  @ApiProperty({ enum: [...MANAGER_RENEWALS_PAYMENT_MODES, 'BANK_TRANSFER'] })
+  @Transform(({ value }) => normalizeMode(value))
+  @IsIn(MANAGER_RENEWALS_PAYMENT_MODES)
+  paymentMode!: ManagerRenewalsPaymentMode;
 
-  @ApiPropertyOptional({ maxLength: 255 })
+  @ApiPropertyOptional({ maxLength: MANAGER_RENEWALS_LIMITS.REMARK_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(255)
+  @MaxLength(MANAGER_RENEWALS_LIMITS.REMARK_MAX)
   remark?: string;
 }

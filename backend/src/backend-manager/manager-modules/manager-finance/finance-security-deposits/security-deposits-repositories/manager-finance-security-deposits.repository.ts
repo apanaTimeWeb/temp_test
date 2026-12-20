@@ -1,265 +1,165 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager security deposits (admin_security_deposits).
-// FLOW: ManagerFinanceSecurityDepositsService -> ManagerFinanceSecurityDepositsRepository -> PostgreSQL (admin_security_deposits, admin_members, admin_refunds)
+// RESPONSIBILITY: Transactional SQL write repository for security deposit deductions and refunds.
+// FLOW: ManagerFinanceSecurityDepositsService -> ManagerFinanceSecurityDepositsRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { MANAGER_SECURITY_DEPOSITS_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
   ManagerFinanceSecurityDepositsConflictException,
+  ManagerFinanceSecurityDepositsForbiddenException,
   ManagerFinanceSecurityDepositsNotFoundException,
   ManagerFinanceSecurityDepositsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
+import {
+  depositMinorToSafeNumber,
+  parseSafeDepositMinor,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-mappers/manager-finance-security-deposits.mapper.js';
+import { recordDepositAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits-audit.helper.js';
+import { ManagerFinanceSecurityDepositsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import type {
-  DeductManagerSecurityDepositDto,
-  ManagerSecurityDepositsQueryDto,
-  RefundManagerSecurityDepositDto,
-} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
+  ManagerDepositActorContext,
+  ManagerDepositDeductInput,
+  ManagerDepositLockedRow,
+  ManagerDepositRefundInput,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
-/**
- * [Scope: TENANT_DB] manager-finance-security-deposits.repository implementation.
- */
 @Injectable()
 export class ManagerFinanceSecurityDepositsRepository {
-  private buildWhere(
-    libraryId: string,
-    query: ManagerSecurityDepositsQueryDto,
-  ): { where: string; params: unknown[] } {
-    const params: unknown[] = [libraryId];
-    let where = `d.library_id = $1::uuid AND d.deleted_at IS NULL`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND d.branch_id = $${params.length}::uuid`;
-    }
-    if (query.status?.trim()) {
-      const upperStatus = query.status.trim().toUpperCase();
-      if (upperStatus === 'HELD') {
-        where += ` AND d.status IN ('HELD', 'PARTIAL_DEDUCTED')`;
-      } else {
-        params.push(upperStatus);
-        where += ` AND d.status = $${params.length}`;
-      }
-    }
-    if (query.search?.trim()) {
-      params.push(`%${query.search.trim()}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(d.seat_code, '') ILIKE $${params.length})`;
-    }
-    return { where, params };
-  }
+  constructor(private readonly readRepo: ManagerFinanceSecurityDepositsReadRepository) {}
 
-  async listDeposits(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerSecurityDepositsQueryDto,
-  ): Promise<{ items: ManagerFinanceSecurityDepositDomain[]; total: number; page: number; limit: number }> {
-    const { where, params } = this.buildWhere(libraryId, query);
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
-    const offset = (page - 1) * limit;
-
-    const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total
-         FROM public.admin_security_deposits d
-         JOIN public.admin_members m
-           ON m.id = d.member_id
-          AND m.library_id = d.library_id
-          AND m.deleted_at IS NULL
-        WHERE ${where}`,
-      params,
-    )) as Array<{ total: number }>;
-
-    const rows = (await manager.query(
-      `SELECT
-        d.id, d.branch_id AS "branchId", d.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName",
-        d.deposit_amount_minor::int AS "depositAmountMinor",
-        d.deduction_amount_minor::int AS "deductionAmountMinor",
-        GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
-        d.currency, d.collected_by AS "collectedBy", d.deduction_reason AS "deductionReason",
-        d.collected_date::text AS "collectedDate",
-        d.refunded_date::text AS "refundedDate",
-        d.seat_code AS "seatCode", d.status
-       FROM public.admin_security_deposits d
-       JOIN public.admin_members m
-         ON m.id = d.member_id
-        AND m.library_id = d.library_id
-        AND m.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY d.created_at DESC
-      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, limit, offset],
-    )) as ManagerFinanceSecurityDepositDomain[];
-
-    return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
-  }
-
-  async listDepositsForExport(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerSecurityDepositsQueryDto,
-  ): Promise<ManagerFinanceSecurityDepositDomain[]> {
-    const { where, params } = this.buildWhere(libraryId, query);
-    return (await manager.query(
-      `SELECT
-        d.id, d.branch_id AS "branchId", d.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName",
-        d.deposit_amount_minor::int AS "depositAmountMinor",
-        d.deduction_amount_minor::int AS "deductionAmountMinor",
-        GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
-        d.currency, d.collected_by AS "collectedBy", d.deduction_reason AS "deductionReason",
-        d.collected_date::text AS "collectedDate",
-        d.refunded_date::text AS "refundedDate",
-        d.seat_code AS "seatCode", d.status
-       FROM public.admin_security_deposits d
-       JOIN public.admin_members m
-         ON m.id = d.member_id
-        AND m.library_id = d.library_id
-        AND m.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY d.created_at DESC
-      LIMIT 5000`,
-      params,
-    )) as ManagerFinanceSecurityDepositDomain[];
-  }
-
-  private async getById(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-  ): Promise<ManagerFinanceSecurityDepositDomain> {
-    const rows = (await manager.query(
-      `SELECT
-        d.id, d.branch_id AS "branchId", d.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName",
-        d.deposit_amount_minor::int AS "depositAmountMinor",
-        d.deduction_amount_minor::int AS "deductionAmountMinor",
-        GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
-        d.currency, d.collected_by AS "collectedBy", d.deduction_reason AS "deductionReason",
-        d.collected_date::text AS "collectedDate",
-        d.refunded_date::text AS "refundedDate",
-        d.seat_code AS "seatCode", d.status
-       FROM public.admin_security_deposits d
-       JOIN public.admin_members m
-         ON m.id = d.member_id
-        AND m.library_id = d.library_id
-        AND m.deleted_at IS NULL
-      WHERE d.library_id = $1::uuid
-        AND d.id = $2::uuid
-        AND d.deleted_at IS NULL
-      LIMIT 1`,
-      [libraryId, id],
-    )) as ManagerFinanceSecurityDepositDomain[];
-    if (!rows[0]) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
-    return rows[0];
-  }
-
+  /** Records a deposit deduction atomically with BigInt bounds, enum cast, revision bump, and audit/outbox. */
   async deductDeposit(
     manager: EntityManager,
     libraryId: string,
     id: string,
-    dto: DeductManagerSecurityDepositDto,
+    input: ManagerDepositDeductInput,
+    actor: ManagerDepositActorContext,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
-    const rows = (await manager.query(
-      `SELECT id, deposit_amount_minor::text, deduction_amount_minor::text, status
-         FROM public.admin_security_deposits
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, id],
-    )) as Array<{ id: string; deposit_amount_minor: string; deduction_amount_minor: string; status: string }>;
-
-    const dep = rows[0];
-    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
-    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') {
-      throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
-    }
-
-    const totalDeduction = Number(dep.deduction_amount_minor) + dto.deductionAmountMinor;
-    const depositAmount = Number(dep.deposit_amount_minor);
-    if (totalDeduction > depositAmount) {
+    const dep = await this.lockOpenDeposit(manager, libraryId, id, actor);
+    const depositBig = parseSafeDepositMinor(dep.deposit_amount_minor_text, 'deposit_amount_minor');
+    const prevDeductBig = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
+    const nextDeductBig = prevDeductBig + BigInt(input.deductionAmountMinor);
+    if (nextDeductBig > depositBig) {
       throw new ManagerFinanceSecurityDepositsValidationException('Deduction exceeds deposit amount');
     }
+    const nextStatus = nextDeductBig === depositBig ? 'FORFEITED' : 'HELD';
 
-    const nextStatus = totalDeduction === depositAmount ? 'FORFEITED' : 'HELD';
     await manager.query(
       `UPDATE public.admin_security_deposits
           SET deduction_amount_minor = $3::bigint,
               deduction_reason = $4,
-              status = $5,
+              status = $5::public.admin_security_deposits_status_enum,
+              revision = revision + 1,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, id, totalDeduction, dto.reason.trim(), nextStatus],
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
+      [libraryId, dep.branch_id, nextDeductBig.toString(), input.reason, nextStatus, id],
     );
 
-    return this.getById(manager, libraryId, id);
+    const newDeductionMinor = depositMinorToSafeNumber(nextDeductBig, 'deductionAmountMinor');
+    await recordDepositAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: id,
+      operation: 'FINANCE_DEPOSIT_DEDUCTED', detail: `Deposit deduction applied: ${input.reason}`,
+      oldValue: { deductionAmountMinor: depositMinorToSafeNumber(prevDeductBig, 'deductionAmountMinor'), status: dep.status },
+      newValue: { deductionAmountMinor: newDeductionMinor, status: nextStatus, reason: input.reason },
+      ...(nextStatus === 'FORFEITED'
+        ? { outboxEvents: [{ eventType: MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED, aggregateId: id, payload: { memberId: dep.member_id, branchId: dep.branch_id, outcome: 'FORFEITED', deductionAmountMinor: newDeductionMinor } }] }
+        : {}),
+    });
+
+    return this.readRepo.getById(manager, libraryId, id, actor);
   }
 
+  /** Refunds remaining deposit balance atomically with JWT processed_by, enum casts, revision bump, and registered events. */
   async refundDeposit(
     manager: EntityManager,
     libraryId: string,
     id: string,
-    dto: RefundManagerSecurityDepositDto,
+    input: ManagerDepositRefundInput,
+    actor: ManagerDepositActorContext,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
-    const rows = (await manager.query(
-      `SELECT id, branch_id, member_id, deposit_amount_minor::text, deduction_amount_minor::text, currency, status
-         FROM public.admin_security_deposits
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, id],
-    )) as Array<{
-      id: string;
-      branch_id: string;
-      member_id: string;
-      deposit_amount_minor: string;
-      deduction_amount_minor: string;
-      currency: string;
-      status: string;
-    }>;
-
-    const dep = rows[0];
-    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
-    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') {
-      throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
-    }
-
-    const today = new Date().toISOString().slice(0, 10);
-    const refundable = Math.max(0, Number(dep.deposit_amount_minor) - Number(dep.deduction_amount_minor));
+    const dep = await this.lockOpenDeposit(manager, libraryId, id, actor);
+    const depositBig = parseSafeDepositMinor(dep.deposit_amount_minor_text, 'deposit_amount_minor');
+    const deductBig = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
+    const refundableBig = depositBig > deductBig ? depositBig - deductBig : 0n;
+    const processedBy = actor.actorId?.trim() || 'Manager';
+    const currency = dep.currency || 'INR';
 
     await manager.query(
       `UPDATE public.admin_security_deposits
-          SET status = 'REFUNDED',
+          SET status = 'REFUNDED'::public.admin_security_deposits_status_enum,
               refunded_date = $3::date,
+              revision = revision + 1,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, id, today],
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
+      [libraryId, dep.branch_id, input.businessDate, id],
     );
 
-    if (refundable > 0) {
+    const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [
+      { eventType: MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED, aggregateId: id, payload: { memberId: dep.member_id, branchId: dep.branch_id, outcome: 'REFUNDED', refundableMinor: depositMinorToSafeNumber(refundableBig, 'refundableMinor') } },
+    ];
+
+    if (refundableBig > 0n) {
+      const refundId = randomUUID();
       await manager.query(
         `INSERT INTO public.admin_refunds (
           id, library_id, branch_id, member_id, security_deposit_id,
           deposit_held_minor, deduction_amount_minor, refund_amount_minor,
           currency, payment_method, processed_date, reason, processed_by, status
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::bigint, $7::bigint, $8::bigint, $9, $10, $11::date, $12, 'Manager', 'PROCESSED')`,
+        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::bigint, $7::bigint, $8::bigint,
+          $9, $10, $11::date, $12, $13, 'PROCESSED'::public.admin_refunds_status_enum)`,
         [
-          randomUUID(),
-          libraryId,
-          dep.branch_id,
-          dep.member_id,
-          dep.id,
-          Number(dep.deposit_amount_minor),
-          Number(dep.deduction_amount_minor),
-          refundable,
-          dep.currency || 'INR',
-          dto.mode?.trim() || 'CASH',
-          today,
-          dto.reason?.trim() || 'Security deposit refund',
+          refundId, libraryId, dep.branch_id, dep.member_id, dep.id,
+          depositBig.toString(), deductBig.toString(), refundableBig.toString(),
+          currency, input.mode, input.businessDate, input.reason, processedBy,
         ],
       );
+      outboxEvents.push({
+        eventType: MANAGER_SECURITY_DEPOSITS_EVENTS.REFUND_CREATED,
+        aggregateId: refundId,
+        payload: { memberId: dep.member_id, branchId: dep.branch_id, securityDepositId: id, refundAmountMinor: depositMinorToSafeNumber(refundableBig, 'refundAmountMinor'), mode: input.mode, currency },
+      });
     }
 
-    return this.getById(manager, libraryId, id);
+    await recordDepositAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: id,
+      operation: 'FINANCE_DEPOSIT_REFUNDED', detail: `Deposit refunded (${input.mode}): ${input.reason}`,
+      oldValue: { status: dep.status },
+      newValue: { status: 'REFUNDED', refundedDate: input.businessDate, refundableMinor: depositMinorToSafeNumber(refundableBig, 'refundableMinor'), mode: input.mode },
+      outboxEvents,
+    });
+
+    return this.readRepo.getById(manager, libraryId, id, actor);
+  }
+
+  private async lockOpenDeposit(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    actor: ManagerDepositActorContext,
+  ): Promise<ManagerDepositLockedRow> {
+    const rows = (await manager.query(
+      `SELECT id, branch_id, member_id,
+              COALESCE(deposit_amount_minor, 0)::bigint::text AS deposit_amount_minor_text,
+              COALESCE(deduction_amount_minor, 0)::bigint::text AS deduction_amount_minor_text,
+              currency, status::text AS status
+         FROM public.admin_security_deposits
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id],
+    )) as ManagerDepositLockedRow[];
+    const dep = rows[0];
+    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
+    if (actor.actorBranchId && dep.branch_id !== actor.actorBranchId) {
+      throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
+    }
+    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') {
+      throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
+    }
+    return dep;
   }
 }

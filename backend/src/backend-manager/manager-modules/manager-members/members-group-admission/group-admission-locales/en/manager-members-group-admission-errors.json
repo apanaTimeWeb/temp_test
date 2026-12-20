@@ -1,5 +1,8 @@
 {
-  "errors": {
-    "manager_members_group_admission": {}
-  }
+  "MANAGER.GROUP_ADMISSION.VALIDATION_FAILED": "Group admission request data is invalid.",
+  "MANAGER.GROUP_ADMISSION.FORBIDDEN": "Cross-branch group admission access is denied.",
+  "MANAGER.GROUP_ADMISSION.CONFLICT": "Duplicate or unavailable seat, locker, phone, or group admission record.",
+  "MANAGER.GROUP_ADMISSION.NOT_FOUND": "Group admission batch, branch, plan, shift, seat, or locker was not found.",
+  "MANAGER.GROUP_ADMISSION.DATABASE_UNAVAILABLE": "Group admission database connection is unavailable.",
+  "MANAGER.GROUP_ADMISSION.TRANSACTION_FAILED": "Could not complete the group admission operation."
 }

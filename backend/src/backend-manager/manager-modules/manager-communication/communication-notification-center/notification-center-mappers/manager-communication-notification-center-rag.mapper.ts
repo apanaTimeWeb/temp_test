@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-communication-notification-center (Rule 117).
-// FLOW: ManagerCommunicationNotificationCenterCommandController | ManagerCommunicationNotificationCenterQueryController -> manager-communication-notification-center-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII for manager-communication-notification-center (Rule 117).
+// FLOW: QueryController -> manager-communication-notification-center-rag.mapper.ts -> envelope-preserving RAG response
 
 export interface ManagerCommunicationNotificationCenterRagDocument {
   readonly id: string;
@@ -10,26 +10,53 @@ export interface ManagerCommunicationNotificationCenterRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'parentPhone',
+  'parent_phone',
+  'parentEmail',
+  'parent_email',
+  'recipient',
+  'title',
+  'name',
+  'memberCode',
+  'member_code',
+  'libraryId',
+  'library_id',
+  'password',
+  'passwordHash',
+  'password_hash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerCommunicationNotificationCenterToRag(item: unknown, index = 0): ManagerCommunicationNotificationCenterRagDocument {
+export function mapManagerCommunicationNotificationCenterToRag(
+  item: unknown,
+  index = 0,
+): ManagerCommunicationNotificationCenterRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-communication-notification-center-' + String(index);
-  const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-communication-notification-center-${String(index)}`;
+  const rawTitle =
+    (typeof rec.category === 'string' && rec.category.trim()) ||
+    (typeof rec.templateKey === 'string' && rec.templateKey.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-communication-notification-center',
-    title,
-    summary: 'manager-communication-notification-center record ' + title,
+    title: rawTitle,
+    summary: `manager-communication-notification-center record ${rawTitle}`,
     metadata,
   };
 }

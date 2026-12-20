@@ -1,18 +1,24 @@
 // RESPONSIBILITY: Domain contracts for manager notification center.
-// FLOW: ManagerCommunicationNotificationCenterCommandController | ManagerCommunicationNotificationCenterQueryController | ManagerCommunicationNotificationCenterRepository | ManagerCommunicationNotificationCenterService -> manager-communication-notification-center.domain.ts
+// FLOW: controllers | services | repositories | mappers -> manager-communication-notification-center.domain.ts
+
+import type {
+  ManagerNotificationChannel,
+  ManagerNotificationPriority,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 
 export interface ManagerNotificationDomain {
-  id: string;
-  branchId: string;
-  title: string;
-  message: string;
-  category: string;
-  priority: string;
-  icon: string | null;
-  actionLink: string | null;
-  isRead: boolean;
-  createdAt: string;
-  recipient?: string;
-  channel?: string;
-  status?: string;
+  readonly id: string;
+  readonly branchId: string;
+  readonly title: string;
+  readonly message: string;
+  readonly category: string;
+  readonly priority: ManagerNotificationPriority | string;
+  readonly icon: string | null;
+  readonly actionLink: string | null;
+  readonly isRead: boolean;
+  readonly revision: number;
+  readonly createdAt: string;
+  readonly recipient: string;
+  readonly channel: ManagerNotificationChannel;
+  readonly status: 'Delivered';
 }

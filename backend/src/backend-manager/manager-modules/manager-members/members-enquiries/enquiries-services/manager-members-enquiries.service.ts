@@ -1,17 +1,29 @@
-// RESPONSIBILITY: Service orchestrating manager CRM enquiries and follow-ups.
-// FLOW: ManagerMembersEnquiriesCommandController | ManagerMembersEnquiriesQueryController -> ManagerMembersEnquiriesService -> DataSource | ManagerMembersEnquiriesRepository
+// RESPONSIBILITY: Service orchestrating manager CRM enquiries with branch scope, guards, and envelopes.
+// FLOW: controllers -> ManagerMembersEnquiriesService -> guard helper -> ManagerMembersEnquiriesRepository
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerMembersEnquiriesDatabaseUnavailableException,
-  ManagerMembersEnquiriesTransactionFailedException,
+  MANAGER_MEMBERS_ENQUIRIES_LIMITS,
+  MANAGER_MEMBERS_ENQUIRIES_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
+import {
+  ManagerMembersEnquiriesNotFoundException,
   ManagerMembersEnquiriesValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
 import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries.repository.js';
+import {
+  assertEnqDb,
+  assertEnqUuid,
+  assertValidEnqDate,
+  normalizeEnqStatus,
+  resolveEnqRequestId,
+  resolveScopedEnqBranch,
+  runEnqOp,
+  sanitizeEnqText,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -22,202 +34,136 @@ import type {
   ManagerEnquiriesListQueryDto,
   UpdateManagerEnquiryStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
+import type { ManagerEnquiryActorContext } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-types/manager-members-enquiries.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-members-enquiries.service implementation.
- */
+/** manager-members-enquiries.service implementation. */
 @Injectable()
 export class ManagerMembersEnquiriesService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersEnquiriesRepository,
   ) {}
-
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerMembersEnquiriesValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerMembersEnquiriesDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
 
   async listEnquiries(
     libraryId: string | undefined,
     query: ManagerEnquiriesListQueryDto,
+    actor: ManagerEnquiryActorContext = {},
   ): Promise<ApiSuccess<ManagerEnquiryDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listEnquiries(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedEnqBranch(query.branchId, actor);
+    const status = normalizeEnqStatus(query.status);
+    const search = sanitizeEnqText(query.search, MANAGER_MEMBERS_ENQUIRIES_LIMITS.SEARCH_MAX);
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerMembersEnquiriesNotFoundException('Branch not found');
+      }
+      const { items, total, page, limit } = await this.repository.listEnquiries(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, status, search, page: query.page, limit: query.limit,
+      });
       return {
-        success: true,
-        message: 'MANAGER.ENQUIRIES_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.LISTED, data: items,
+        meta: buildPaginationMeta(total, page, limit), requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersEnquiriesTransactionFailedException();
-    }
+    });
   }
 
-  /**
-   * @description Executes getEnquiryById operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async getEnquiryById(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.getEnquiryById(ds.manager, validLibraryId, validId);
-      return {
-        success: true,
-        message: 'MANAGER.ENQUIRY_LOADED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersEnquiriesTransactionFailedException();
-    }
+  async getEnquiryById(libraryId: string | undefined, id: string, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<ManagerEnquiryDomain>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const validId = assertEnqUuid(id, 'id');
+    const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.LOADED,
+      data: await this.repository.getEnquiryById(ds.manager, validLibraryId, validId, scopedActor),
+      requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
-  async createEnquiry(
-    libraryId: string | undefined,
-    dto: CreateManagerEnquiryDto,
-  ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.createEnquiry(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.ENQUIRY_CREATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersEnquiriesTransactionFailedException();
+  async createEnquiry(libraryId: string | undefined, dto: CreateManagerEnquiryDto, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<ManagerEnquiryDomain>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedEnqBranch(dto.branchId, actor);
+    const name = sanitizeEnqText(dto.name, MANAGER_MEMBERS_ENQUIRIES_LIMITS.NAME_MAX);
+    const phone = dto.phone?.trim();
+    if (!name || !phone || !/^\d{10}$/.test(phone)) {
+      throw new ManagerMembersEnquiriesValidationException('Valid name and 10-digit phone are required');
     }
+    const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.createEnquiry(em, validLibraryId, {
+          branchId: scopedBranchId, name, phone, businessDate,
+          preferredShift: sanitizeEnqText(dto.preferredShift, MANAGER_MEMBERS_ENQUIRIES_LIMITS.SHIFT_MAX) ?? null,
+          source: sanitizeEnqText(dto.source, MANAGER_MEMBERS_ENQUIRIES_LIMITS.SOURCE_MAX) ?? 'Walk-In',
+          handledBy: sanitizeEnqText(dto.handledBy, MANAGER_MEMBERS_ENQUIRIES_LIMITS.STAFF_NAME_MAX) ?? actor.actorRole ?? 'Manager',
+          notes: sanitizeEnqText(dto.notes, MANAGER_MEMBERS_ENQUIRIES_LIMITS.NOTES_MAX) ?? null,
+        }, scopedActor);
+      });
+      return {
+        success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.CREATED,
+        data, requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.CREATED,
+      };
+    });
   }
 
-  async addFollowUp(
-    libraryId: string | undefined,
-    id: string,
-    dto: AddManagerEnquiryFollowUpDto,
-  ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.addFollowUp(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.ENQUIRY_FOLLOW_UP_ADDED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersEnquiriesTransactionFailedException();
-    }
+  async addFollowUp(libraryId: string | undefined, id: string, dto: AddManagerEnquiryFollowUpDto, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<ManagerEnquiryDomain>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const validId = assertEnqUuid(id, 'id');
+    const date = assertValidEnqDate(dto.date, 'date');
+    const remark = sanitizeEnqText(dto.remark, MANAGER_MEMBERS_ENQUIRIES_LIMITS.NOTES_MAX);
+    if (!remark) throw new ManagerMembersEnquiriesValidationException('Follow-up remark is required');
+    const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.FOLLOW_UP_ADDED,
+      data: await ds.transaction((em) => this.repository.addFollowUp(em, validLibraryId, validId, {
+        date, remark, byStaffName: sanitizeEnqText(dto.byStaffName, MANAGER_MEMBERS_ENQUIRIES_LIMITS.STAFF_NAME_MAX) ?? 'Manager',
+      }, scopedActor)),
+      requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.CREATED,
+    }));
   }
 
-  async updateStatus(
-    libraryId: string | undefined,
-    id: string,
-    dto: UpdateManagerEnquiryStatusDto,
-  ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.updateStatus(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.ENQUIRY_STATUS_UPDATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersEnquiriesTransactionFailedException();
-    }
+  async updateStatus(libraryId: string | undefined, id: string, dto: UpdateManagerEnquiryStatusDto, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<ManagerEnquiryDomain>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const validId = assertEnqUuid(id, 'id');
+    const status = normalizeEnqStatus(dto.status);
+    if (!status) throw new ManagerMembersEnquiriesValidationException('Valid enquiry status is required');
+    const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.STATUS_UPDATED,
+      data: await ds.transaction((em) => this.repository.updateStatus(em, validLibraryId, validId, {
+        status, reason: sanitizeEnqText(dto.reason, MANAGER_MEMBERS_ENQUIRIES_LIMITS.REASON_MAX) ?? null,
+      }, scopedActor)),
+      requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
-  async bulkDeleteEnquiries(
-    libraryId: string | undefined,
-    ids: string[],
-  ): Promise<ApiSuccess<{ deletedIds: string[]; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validIds = ids.map((id) => this.assertUuid(id, 'id'));
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.softDeleteEnquiries(em, validLibraryId, validIds));
-      return {
-        success: true,
-        message: 'MANAGER.ENQUIRIES_DELETED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersEnquiriesTransactionFailedException();
+  async bulkDeleteEnquiries(libraryId: string | undefined, ids: string[], actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<{ deletedIds: string[]; count: number }>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > MANAGER_MEMBERS_ENQUIRIES_LIMITS.BULK_DELETE_MAX) {
+      throw new ManagerMembersEnquiriesValidationException('Provide between 1 and 100 enquiry IDs');
     }
+    const validIds = Array.from(new Set(ids.map((item) => assertEnqUuid(item, 'id'))));
+    const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.DELETED,
+      data: await ds.transaction((em) => this.repository.softDeleteEnquiries(em, validLibraryId, validIds, scopedActor)),
+      requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
-  async getBranchContext(
-    libraryId: string | undefined,
-  ): Promise<ApiSuccess<{ branchId: string | null }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.getBranchContext(ds.manager, validLibraryId);
-      return {
-        success: true,
-        message: 'MANAGER.ENQUIRIES_BRANCH_CONTEXT',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersEnquiriesTransactionFailedException();
-    }
+  async getBranchContext(libraryId: string | undefined, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<{ branchId: string | null }>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.BRANCH_CONTEXT,
+      data: await this.repository.getBranchContext(ds.manager, validLibraryId, scopedActor),
+      requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 }

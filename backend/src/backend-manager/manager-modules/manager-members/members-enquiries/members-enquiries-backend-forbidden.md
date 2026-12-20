@@ -1,31 +1,12 @@
-# Manager members-enquiries Forbidden Invariants & Anti-Patterns
+# Manager members-enquiries Forbidden Practices
 
-## What is NEVER allowed in this sub-module
-
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (members-alumni, members-directory, members-group-admission, members-id-card-generator, members-new-admission, members-referral-bonus) from members-enquiries.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: members-enquiries can no longer be compiled/repaired in isolation and a change in a sibling silently alters members-enquiries behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `manager-members/common/`, `manager-members/shared/` or loose business files at the manager-members root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call ManagerMembersEnquiriesRepositoryBase (tables admin_enquiries, admin_enquiry_follow_ups) from controllers such as ManagerMembersEnquiriesCommandController; only services of members-enquiries may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside members-enquiries's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
-
-6. **Never drop the Idempotency-Key handling on POST /api/v1/manager/members/enquiries.**
-   Consequence: Client/network retries will create duplicate invoices/records/side effects.
-   Rule: 103
-
-7. **Never emit event names as inline strings; use the constants (`manager.members.enquiries.created`, `manager.members.enquiries.follow_up_added`, `manager.members.enquiries.status_updated`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+1. Never import sibling sub-modules (`members-alumni`, `members-directory`, `members-group-admission`, `members-id-card-generator`, `members-new-admission`, `members-referral-bonus`) or their services/DTOs/repositories (Rule 0A.2).
+2. Never use relative imports, barrel `index.ts` files, `any`, `@ts-ignore`, `require()`, `console.*`, `process.env`, or raw numeric HTTP status codes.
+3. Never trust client-supplied `libraryId` / `x-library-id` or let a branch-scoped JWT read/modify/delete enquiries or follow-ups from another branch (`403` required).
+4. Never use server UTC clock directly for `enquiry_date`; always resolve tenant `businessDate` via `public.libraries.timezone`.
+5. Never skip `FOR UPDATE`, `revision = revision + 1`, `deleted_at IS NULL`, `audit_logs`, or parameterized SQL (`$1..$N`).
+6. Never emit unregistered event names (only `MEMBER.ENQUIRY.CREATED`, `MEMBER.ENQUIRY.FOLLOW_UP_ADDED`, `MEMBER.ENQUIRY.STATUS_UPDATED`).
+7. Never expose PII (`name`, `phone`, `email`, `notes`, `libraryId`, secrets) in `?format=rag` responses or logs.
+8. Never run inline DDL (`CREATE TABLE IF NOT EXISTS`) or write to tables outside `admin_enquiries`, `admin_enquiry_follow_ups`, `audit_logs`, and `outbox_events`.
+9. Never use Devanagari script in locale JSONs (`hi/` uses simple Roman Hinglish) or leave empty locale files.
+10. Never exceed the 200-line ceiling on non-test `.ts` files or omit the 2-line `// RESPONSIBILITY:` / `// FLOW:` header.

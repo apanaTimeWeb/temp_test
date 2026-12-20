@@ -1,5 +1,7 @@
 {
-  "errors": {
-    "manager_members_enquiries": {}
-  }
+  "MANAGER.ENQUIRIES.VALIDATION_FAILED": "Enquiry request data sahi nahi hai.",
+  "MANAGER.ENQUIRIES.FORBIDDEN": "Doosri branch ki enquiry dekhne ya badalne ki anumati nahi hai.",
+  "MANAGER.ENQUIRIES.NOT_FOUND": "Enquiry ya branch nahi mili.",
+  "MANAGER.ENQUIRIES.DATABASE_UNAVAILABLE": "Enquiries database connection abhi uplabdh nahi hai.",
+  "MANAGER.ENQUIRIES.TRANSACTION_FAILED": "Enquiry operation poora nahi ho saka."
 }

@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_fines_payments": {}
+    "manager_finance_fines_payments": {
+      "MANAGER.FINES.VALIDATION_FAILED": "Fine request ka validation fail ho gaya.",
+      "MANAGER.FINES.FORBIDDEN": "Doosri branch ka data access karna mana hai.",
+      "MANAGER.FINES.CONFLICT": "Fine pehle hi settle ho chuka hai ya baki balance nahi hai.",
+      "MANAGER.FINES.NOT_FOUND": "Maanga gaya fine ya branch record nahi mila.",
+      "MANAGER.FINES.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.FINES.TRANSACTION_FAILED": "Fine operation poora nahi ho saka."
+    }
   }
 }

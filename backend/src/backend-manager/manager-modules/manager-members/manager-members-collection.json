@@ -2,7 +2,7 @@
   "info": {
     "name": "Manager - manager-members",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+    "description": "Synced from live controller and DTO source on 2026-12-21. Mutating requests include Idempotency-Key ({{$guid}}) header."
   },
   "variable": [
     {
@@ -11,6 +11,10 @@
     },
     {
       "key": "MANAGER_JWT",
+      "value": ""
+    },
+    {
+      "key": "LIBRARY_ID",
       "value": ""
     }
   ],
@@ -28,14 +32,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"designation\": \"\",\n  \"testimonial\": \"\",\n  \"depositSettlementStatus\": \"\",\n  \"depositAmountMinor\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/alumni",
               "host": [
@@ -49,6 +57,45 @@
                 "alumni"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"\",\n  \"testimonial\": \"\",\n  \"depositSettlementStatus\": \"\",\n  \"depositAmountMinor\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/manager/members/alumni/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/alumni/:id",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "alumni",
+                ":id"
+              ],
+              "query": []
             }
           }
         },
@@ -60,6 +107,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -73,6 +124,46 @@
                 "manager",
                 "members",
                 "alumni"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/members/alumni/active-members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/alumni/active-members?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "alumni",
+                "active-members"
               ],
               "query": [
                 {
@@ -102,18 +193,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"search\": \"\",\n  \"name\": \"\",\n  \"phone\": \"\",\n  \"email\": \"\",\n  \"address\": \"\",\n  \"department\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/directory/:id/status",
               "host": [
@@ -129,6 +220,54 @@
                 "status"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/members/directory/:id/graduate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/directory/:id/graduate",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "directory",
+                ":id",
+                "graduate"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -142,14 +281,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"search\": \"\",\n  \"name\": \"\",\n  \"phone\": \"\",\n  \"email\": \"\",\n  \"address\": \"\",\n  \"department\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/directory/:id",
               "host": [
@@ -164,6 +307,10 @@
                 ":id"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -175,6 +322,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -203,6 +354,46 @@
           }
         },
         {
+          "name": "GET /api/v1/manager/members/directory/edit-options",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/directory/edit-options?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "directory",
+                "edit-options"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /api/v1/manager/members/directory/export-csv",
           "request": {
             "method": "GET",
@@ -210,6 +401,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -246,6 +441,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -280,18 +479,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"preferredShift\": \"\",\n  \"source\": \"\",\n  \"handledBy\": \"\",\n  \"notes\": \"\",\n  \"reason\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/enquiries",
               "host": [
@@ -305,6 +504,10 @@
                 "enquiries"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -318,14 +521,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"preferredShift\": \"\",\n  \"source\": \"\",\n  \"handledBy\": \"\",\n  \"notes\": \"\",\n  \"reason\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/enquiries/:id/follow-ups",
               "host": [
@@ -341,6 +548,10 @@
                 "follow-ups"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -354,14 +565,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"preferredShift\": \"\",\n  \"source\": \"\",\n  \"handledBy\": \"\",\n  \"notes\": \"\",\n  \"reason\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/enquiries/:id/status",
               "host": [
@@ -377,6 +592,88 @@
                 "status"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/members/enquiries/bulk-delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/enquiries/bulk-delete",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "enquiries",
+                "bulk-delete"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/manager/members/enquiries/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/enquiries/:id",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "enquiries",
+                ":id"
+              ],
+              "query": []
             }
           }
         },
@@ -388,6 +685,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -416,6 +717,37 @@
           }
         },
         {
+          "name": "GET /api/v1/manager/members/enquiries/branch-context",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/enquiries/branch-context",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "enquiries",
+                "branch-context"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "GET /api/v1/manager/members/enquiries/:id",
           "request": {
             "method": "GET",
@@ -423,6 +755,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -457,14 +793,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"organizationName\": \"\",\n  \"discountMinor\": \"\",\n  \"branchId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/group-admission",
               "host": [
@@ -478,6 +818,10 @@
                 "group-admission"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organizationName\": \"\",\n  \"discountMinor\": \"\"\n}"
             }
           }
         },
@@ -489,6 +833,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -517,6 +865,77 @@
           }
         },
         {
+          "name": "GET /api/v1/manager/members/group-admission/branch-context",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/group-admission/branch-context",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "group-admission",
+                "branch-context"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/members/group-admission/options",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/group-admission/options?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "group-admission",
+                "options"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /api/v1/manager/members/group-admission/:id",
           "request": {
             "method": "GET",
@@ -524,6 +943,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -558,14 +981,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"memberId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/id-cards",
               "host": [
@@ -579,6 +1006,10 @@
                 "id-cards"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templateCode\": \"\"\n}"
             }
           }
         },
@@ -592,14 +1023,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"memberId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/id-cards/:id/print",
               "host": [
@@ -615,6 +1050,10 @@
                 "print"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -626,6 +1065,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -652,6 +1095,77 @@
               ]
             }
           }
+        },
+        {
+          "name": "GET /api/v1/manager/members/id-cards/candidates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/id-cards/candidates?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "id-cards",
+                "candidates"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/members/id-cards/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/id-cards/:id",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "id-cards",
+                ":id"
+              ],
+              "query": []
+            }
+          }
         }
       ]
     },
@@ -668,14 +1182,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/new-admission",
               "host": [
@@ -689,6 +1207,41 @@
                 "new-admission"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/members/new-admission/branch-context",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/new-admission/branch-context",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "new-admission",
+                "branch-context"
+              ],
+              "query": []
             }
           }
         },
@@ -700,6 +1253,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -714,6 +1271,47 @@
                 "members",
                 "new-admission",
                 "options"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/members/new-admission/coupons/validate",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/new-admission/coupons/validate?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "new-admission",
+                "coupons",
+                "validate"
               ],
               "query": [
                 {
@@ -743,14 +1341,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus",
               "host": [
@@ -764,6 +1366,10 @@
                 "referral-bonus"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -777,14 +1383,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus/:id/approve",
               "host": [
@@ -800,6 +1410,45 @@
                 "approve"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"redeemAmountMinor\": \"\",\n  \"method\": \"\",\n  \"notes\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/manager/members/referral-bonus/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus/:id",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "referral-bonus",
+                ":id"
+              ],
+              "query": []
             }
           }
         },
@@ -811,6 +1460,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -839,6 +1492,46 @@
           }
         },
         {
+          "name": "GET /api/v1/manager/members/referral-bonus/member-options",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/members/referral-bonus/member-options?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "members",
+                "referral-bonus",
+                "member-options"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /api/v1/manager/members/referral-bonus/export-csv",
           "request": {
             "method": "GET",
@@ -846,6 +1539,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {

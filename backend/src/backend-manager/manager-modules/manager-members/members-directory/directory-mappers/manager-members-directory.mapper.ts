@@ -1,19 +1,64 @@
-// RESPONSIBILITY: Pure domain-persistence mapper for manager-members-directory (Rule 89).
-// FLOW: services -> ManagerMembersDirectoryMapper -> mapped output
+// RESPONSIBILITY: Pure BigInt minor-unit helpers and domain mapper for members directory (Rule 89).
+// FLOW: repositories -> manager-members-directory.mapper.ts -> ManagerMembersDirectoryDomain
 
-export interface ManagerMembersDirectoryRecord {
-  readonly id?: string;
-  readonly libraryId?: string;
-  readonly library_id?: string;
-  readonly [key: string]: unknown;
+import { ManagerMembersDirectoryValidationException } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
+
+import type {
+  ManagerMembersDirectoryDomain,
+  ManagerMembersDirectoryUiStatus,
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
+import type { ManagerDirectorySqlRow } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-types/manager-members-directory.types.js';
+
+export function parseSafeDirectoryMinor(raw: string | number | null | undefined, field: string): number {
+  const str = String(raw ?? '0').trim();
+  if (!/^-?\d+$/.test(str)) {
+    throw new ManagerMembersDirectoryValidationException(`Invalid minor-unit integer for ${field}`);
+  }
+  const big = BigInt(str);
+  if (big < 0n) return 0;
+  if (big > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new ManagerMembersDirectoryValidationException(`${field} exceeds safe integer precision`);
+  }
+  return Number(big);
+}
+
+export function mapDirectoryUiStatus(raw: string): ManagerMembersDirectoryUiStatus {
+  switch (raw.toUpperCase()) {
+    case 'EXPIRED':
+      return 'Expired';
+    case 'SUSPENDED':
+      return 'Suspended';
+    case 'BLOCKED':
+      return 'Blocked';
+    default:
+      return 'Active';
+  }
 }
 
 export class ManagerMembersDirectoryMapper {
-  static toDomain<T extends Record<string, unknown>>(entity: T): T {
-    return { ...entity };
-  }
-
-  static toEntity<T extends Record<string, unknown>>(domain: T): T {
-    return { ...domain };
+  static toDomain(row: ManagerDirectorySqlRow): ManagerMembersDirectoryDomain {
+    return {
+      id: row.id,
+      smartId: row.member_code ?? '',
+      name: row.name,
+      phone: row.phone ?? '',
+      email: row.email ?? '',
+      type: row.plan_name ?? row.category ?? 'General',
+      status: mapDirectoryUiStatus(row.status),
+      joinDate: row.join_date ?? '',
+      expiryDate: row.expiry_date ?? '',
+      seat: row.seat_code ?? undefined,
+      shift: row.shift_name ?? undefined,
+      locker: row.locker_code ?? undefined,
+      address: row.address ?? undefined,
+      dob: row.dob ?? undefined,
+      gender: row.gender ?? undefined,
+      department: row.department ?? undefined,
+      emergencyContact: row.parent_phone ?? undefined,
+      guardian: row.parent_email ?? undefined,
+      referralPoints: Math.max(0, Math.trunc(Number(row.referral_points ?? 0))),
+      referredBy: row.referred_by_name ?? undefined,
+      documents: Array.isArray(row.documents) ? row.documents : [],
+    };
   }
 }

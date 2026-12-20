@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_subscriptions": {}
+    "manager_finance_subscriptions": {
+      "MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED": "Subscription request ka input sahi nahi hai.",
+      "MANAGER.SUBSCRIPTIONS.FORBIDDEN": "Doosri branch ke subscription ka access mana hai.",
+      "MANAGER.SUBSCRIPTIONS.CONFLICT": "Is subscription status par ye action nahi ho sakta.",
+      "MANAGER.SUBSCRIPTIONS.NOT_FOUND": "Subscription record nahi mila.",
+      "MANAGER.SUBSCRIPTIONS.DATABASE_UNAVAILABLE": "Subscriptions database abhi uplabdh nahi hai.",
+      "MANAGER.SUBSCRIPTIONS.TRANSACTION_FAILED": "Subscription action poora nahi ho saka."
+    }
   }
 }

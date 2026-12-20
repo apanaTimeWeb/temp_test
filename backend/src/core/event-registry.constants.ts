@@ -223,6 +223,7 @@ export const ADMIN_DOMAIN_EVENT_TYPES = Object.freeze([
   'FINANCE.PAYMENT.CREATED',
   'FINANCE.PAYMENT.REVERSED',
   'FINANCE.REFERRAL.CREATED',
+  'FINANCE.REFERRAL.DELETED',
   'FINANCE.REFERRAL.VOUCHER_ISSUED',
   'FINANCE.REFUND.CREATED',
   'FINANCE.REFUND.STATUS_UPDATED',
@@ -234,18 +235,36 @@ export const ADMIN_DOMAIN_EVENT_TYPES = Object.freeze([
   'MEMBER.ENQUIRY.CREATED',
   'MEMBER.ENQUIRY.FOLLOW_UP_ADDED',
   'MEMBER.ENQUIRY.STATUS_UPDATED',
+  'MEMBER.ID_CARD.GENERATED',
+  'MEMBER.ID_CARD.PRINTED',
+] as const);
+
+export const AUTH_DOMAIN_EVENT_TYPES = Object.freeze([
+  'AUTH.PASSWORD_RECOVERY.OTP_ISSUED',
+  'AUTH.SIGN_IN.LOGIN_FAILED',
+  'AUTH.SIGN_IN.SESSION_CREATED',
 ] as const);
 
 export type ResourceChangeEventType = typeof RESOURCE_CHANGE_EVENT_TYPES[number];
 export type SuperadminDomainEventType = typeof SUPERADMIN_DOMAIN_EVENT_TYPES[number];
 export type AdminDomainEventType = typeof ADMIN_DOMAIN_EVENT_TYPES[number];
-export type RegisteredEventType = ResourceChangeEventType | SuperadminDomainEventType | AdminDomainEventType;
+export type AuthDomainEventType = typeof AUTH_DOMAIN_EVENT_TYPES[number];
+export type RegisteredEventType =
+  | ResourceChangeEventType
+  | SuperadminDomainEventType
+  | AdminDomainEventType
+  | AuthDomainEventType;
 
 export const EVENT_REGISTRY: Readonly<Record<string, readonly number[]>> = Object.freeze(
   Object.assign(
     Object.create(null),
     Object.fromEntries(
-      [...RESOURCE_CHANGE_EVENT_TYPES, ...SUPERADMIN_DOMAIN_EVENT_TYPES, ...ADMIN_DOMAIN_EVENT_TYPES].map((name) => [name, Object.freeze([1])]),
+      [
+        ...RESOURCE_CHANGE_EVENT_TYPES,
+        ...SUPERADMIN_DOMAIN_EVENT_TYPES,
+        ...ADMIN_DOMAIN_EVENT_TYPES,
+        ...AUTH_DOMAIN_EVENT_TYPES,
+      ].map((name) => [name, Object.freeze([1])]),
     ),
   ),
 );

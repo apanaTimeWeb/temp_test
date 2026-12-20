@@ -1,65 +1,52 @@
-// RESPONSIBILITY: Parameterized SQL repository aggregating monthly attendance calendars and summaries.
-// FLOW: ManagerAttendanceMonthlyHistoryService -> ManagerAttendanceMonthlyHistoryRepository -> PostgreSQL (admin_members, admin_shifts, admin_seats, manager_member_attendances)
+// RESPONSIBILITY: Parameterized SQL repository aggregating monthly attendance calendars and summaries (Rules 0G, 29, 71, 95).
+// FLOW: ManagerAttendanceMonthlyHistoryService -> ManagerAttendanceMonthlyHistoryRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
+import { MANAGER_MONTHLY_HISTORY_DEFAULT_TIMEZONE } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-constants/manager-attendance-monthly-history.constants.js';
+import { buildMemberMonthlySummary } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history.mapper.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
-  ManagerAttendanceMonthlyDayDomain,
-  ManagerStudentMonthlyAttendanceDomain,
-} from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-domain/manager-attendance-monthly-history.domain.js';
-import type { ManagerAttendanceMonthlyHistoryQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-dto/manager-attendance-monthly-history.dto.js';
-
-interface MemberInfoRow {
-  id: string;
-  name: string;
-  member_code: string;
-  shift_name: string | null;
-  seat_code: string | null;
-}
-
-interface DayLogRow {
-  member_id: string;
-  attendance_date: string;
-  status: string;
-  in_time: string | null;
-  out_time: string | null;
-  check_in_method: string | null;
-}
+  ManagerMonthlyHistoryFilters,
+  ManagerMonthlyHistoryListResult,
+  ManagerMonthlyHistoryLogRow,
+  ManagerMonthlyHistoryMemberRow,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-types/manager-attendance-monthly-history.types.js';
 
 /**
- * [Scope: TENANT_DB] manager-attendance-monthly-history.repository implementation.
+ * [Scope: TENANT_DB] Read-only queries across admin_members, admin_shifts, admin_seats, manager_member_attendances, and libraries timezone.
  */
 @Injectable()
 export class ManagerAttendanceMonthlyHistoryRepository {
-  private mapDayStatus(raw: string): 'present' | 'absent' | 'late' | 'holiday' {
-    const norm = raw.toUpperCase();
-    if (norm === 'LATE') return 'late';
-    if (norm === 'ON_LEAVE') return 'holiday';
-    if (norm === 'ABSENT') return 'absent';
-    return 'present';
+  /**
+   * Resolves the current YYYY-MM month in the tenant IANA timezone (Rules 71, 124).
+   */
+  async resolveTenantBusinessMonth(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT TO_CHAR(NOW() AT TIME ZONE COALESCE(
+         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+         $2::text
+       ), 'YYYY-MM') AS "businessMonth"`,
+      [libraryId, MANAGER_MONTHLY_HISTORY_DEFAULT_TIMEZONE],
+    )) as Array<{ businessMonth?: string }>;
+    return rows[0]?.businessMonth ?? new Date().toISOString().slice(0, 7);
   }
 
-  private computeHours(inTime: string | null, outTime: string | null): number {
-    if (!inTime || !outTime) return 0;
-    const [ih, im] = inTime.split(':').map(Number);
-    const [oh, om] = outTime.split(':').map(Number);
-    if ([ih, im, oh, om].some((n) => Number.isNaN(n))) return 0;
-    const diff = (oh * 60 + om - (ih * 60 + im)) / 60;
-    return diff > 0 ? Math.round(diff * 10) / 10 : 0;
-  }
-
+  /**
+   * Fetches paginated member monthly attendance summaries strictly scoped by libraryId and optional/forced branchId.
+   */
   async getMonthlySummaries(
     manager: EntityManager,
     libraryId: string,
-    query: ManagerAttendanceMonthlyHistoryQueryDto,
-  ): Promise<ManagerStudentMonthlyAttendanceDomain[]> {
-    const targetMonth = query.month ?? new Date().toISOString().slice(0, 7);
-    const [yearNum, monthNum] = targetMonth.split('-').map(Number);
-    const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
-    const monthLabel = new Date(yearNum, monthNum - 1, 1).toLocaleString('en-US', {
+    query: ManagerMonthlyHistoryFilters,
+  ): Promise<ManagerMonthlyHistoryListResult> {
+    const [yearNum, monthNum] = query.month.split('-').map(Number);
+    const daysInMonth = new Date(Date.UTC(yearNum, monthNum, 0)).getUTCDate();
+    const monthLabel = new Date(Date.UTC(yearNum, monthNum - 1, 1)).toLocaleString('en-US', {
       month: 'long',
       year: 'numeric',
+      timeZone: 'UTC',
     });
 
     const params: unknown[] = [libraryId];
@@ -74,122 +61,62 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     }
     if (query.smartId?.trim()) {
       params.push(query.smartId.trim());
-      memberWhere += ` AND LOWER(m.member_code) = LOWER($${params.length})`;
+      memberWhere += ` AND LOWER(m.member_code) = LOWER($${params.length}::text)`;
     }
 
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
-    params.push(limit, offset);
 
-    const members = (await manager.query(
-      `SELECT m.id, m.name, m.member_code, sh.name AS shift_name, s.seat_code
-         FROM public.admin_members m
-         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-         LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
-        WHERE ${memberWhere}
-        ORDER BY m.name ASC
-        LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as MemberInfoRow[];
+    const [countRows, members] = await Promise.all([
+      manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${memberWhere}`, params) as Promise<Array<{ total: number }>>,
+      manager.query(
+        `SELECT m.id::text AS id, m.name, m.member_code, sh.name AS shift_name, s.seat_code
+           FROM public.admin_members m
+           LEFT JOIN public.admin_shifts sh
+             ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+           LEFT JOIN public.admin_seats s
+             ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
+          WHERE ${memberWhere}
+          ORDER BY m.name ASC, m.id ASC
+          LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
+        [...params, limit, offset],
+      ) as Promise<ManagerMonthlyHistoryMemberRow[]>,
+    ]);
 
-    if (members.length === 0) return [];
+    const total = Number(countRows[0]?.total ?? 0);
+    if (members.length === 0) return { items: [], total, page, limit };
 
     const memberIds = members.map((m) => m.id);
-    const monthStart = `${targetMonth}-01`;
-    const monthEnd = `${targetMonth}-${String(daysInMonth).padStart(2, '0')}`;
+    const monthStart = `${query.month}-01`;
+    const monthEnd = `${query.month}-${String(daysInMonth).padStart(2, '0')}`;
+
+    const logParams: unknown[] = [libraryId, memberIds, monthStart, monthEnd];
+    let logWhere = `library_id = $1::uuid AND member_id = ANY($2::uuid[]) AND attendance_date BETWEEN $3::date AND $4::date AND deleted_at IS NULL`;
+    if (query.branchId) {
+      logParams.push(query.branchId);
+      logWhere += ` AND branch_id = $${logParams.length}::uuid`;
+    }
 
     const logs = (await manager.query(
-      `SELECT member_id, attendance_date::text, status, in_time, out_time, check_in_method
+      `SELECT member_id::text AS member_id, attendance_date::text AS attendance_date,
+              status::text AS status, in_time, out_time, check_in_method::text AS check_in_method
          FROM public.manager_member_attendances
-        WHERE library_id = $1::uuid AND member_id = ANY($2::uuid[])
-          AND attendance_date BETWEEN $3::date AND $4::date
-          AND deleted_at IS NULL
-        ORDER BY attendance_date ASC`,
-      [libraryId, memberIds, monthStart, monthEnd],
-    )) as DayLogRow[];
+        WHERE ${logWhere}
+        ORDER BY attendance_date ASC, id ASC`,
+      logParams,
+    )) as ManagerMonthlyHistoryLogRow[];
 
-    const logMap = new Map<string, Map<string, DayLogRow>>();
+    const logMap = new Map<string, Map<string, ManagerMonthlyHistoryLogRow>>();
     for (const log of logs) {
-      const mMap = logMap.get(log.member_id) ?? new Map<string, DayLogRow>();
+      const mMap = logMap.get(log.member_id) ?? new Map<string, ManagerMonthlyHistoryLogRow>();
       mMap.set(log.attendance_date, log);
       logMap.set(log.member_id, mMap);
     }
 
-    return members.map((member) => {
-      const memberLogs = logMap.get(member.id) ?? new Map<string, DayLogRow>();
-      const dailyLogs: ManagerAttendanceMonthlyDayDomain[] = [];
-      let presentDays = 0;
-      let absentDays = 0;
-      let lateDays = 0;
-      let holidayDays = 0;
-      let totalStudyHours = 0;
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${targetMonth}-${String(day).padStart(2, '0')}`;
-        const dt = new Date(yearNum, monthNum - 1, day);
-        const dayOfWeek = dt.toLocaleString('en-US', { weekday: 'short' });
-        const isSunday = dt.getDay() === 0;
-        const row = memberLogs.get(dateStr);
-
-        if (row) {
-          const st = this.mapDayStatus(row.status);
-          const hours = this.computeHours(row.in_time, row.out_time);
-          if (st === 'present') presentDays++;
-          else if (st === 'late') lateDays++;
-          else if (st === 'holiday') holidayDays++;
-          else absentDays++;
-          totalStudyHours += hours;
-
-          dailyLogs.push({
-            dayNumber: day,
-            dateStr,
-            dayOfWeek,
-            isSunday,
-            status: st,
-            inTime: row.in_time ?? '-',
-            outTime: row.out_time ?? '-',
-            studyHours: hours,
-            verificationMethod: row.check_in_method ?? 'MANUAL',
-          });
-        } else if (isSunday) {
-          holidayDays++;
-          dailyLogs.push({
-            dayNumber: day,
-            dateStr,
-            dayOfWeek,
-            isSunday: true,
-            status: 'holiday',
-            inTime: '-',
-            outTime: '-',
-            studyHours: 0,
-            verificationMethod: '-',
-          });
-        }
-      }
-
-      const totalWorkingDays = Math.max(0, daysInMonth - holidayDays);
-      const attended = presentDays + lateDays;
-      const attendanceRate = totalWorkingDays > 0 ? Math.round((attended / totalWorkingDays) * 100) : 0;
-
-      return {
-        studentId: member.id,
-        studentName: member.name,
-        smartId: member.member_code,
-        shift: member.shift_name ?? 'Full Day',
-        seat: member.seat_code ?? 'Unassigned',
-        month: targetMonth,
-        monthLabel,
-        totalDays: daysInMonth,
-        totalWorkingDays,
-        presentDays,
-        absentDays,
-        lateDays,
-        holidayDays,
-        attendanceRate,
-        totalStudyHours: Math.round(totalStudyHours * 10) / 10,
-        dailyLogs,
-      };
-    });
+    const items = members.map((member) =>
+      buildMemberMonthlySummary(member, logMap.get(member.id) ?? new Map(), query.month, yearNum, monthNum, daysInMonth, monthLabel),
+    );
+    return { items, total, page, limit };
   }
 }

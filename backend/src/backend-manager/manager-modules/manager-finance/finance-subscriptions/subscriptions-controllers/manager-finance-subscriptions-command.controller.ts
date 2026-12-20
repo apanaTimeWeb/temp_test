@@ -1,15 +1,17 @@
-// RESPONSIBILITY: Command controller for manager member subscriptions (Rule 48).
-// FLOW: HTTP request -> ManagerFinanceSubscriptionsCommandController -> ManagerFinanceSubscriptionsService -> response envelope
+// RESPONSIBILITY: Thin command controller for subscriptions with verified actor scope and idempotency (Rule 48, 103).
+// FLOW: HTTP PATCH/POST -> ManagerFinanceSubscriptionsCommandController -> ManagerFinanceSubscriptionsService -> envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
+import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_SUBSCRIPTIONS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 import {
   CancelManagerSubscriptionDto,
@@ -20,6 +22,23 @@ import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-mo
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
+import type { ManagerSubscriptionActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerSubscriptionActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Subscriptions')
 @ApiBearerAuth()
@@ -35,12 +54,15 @@ export class ManagerFinanceSubscriptionsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Cancel an active member subscription' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Cancelled subscription envelope' })
   cancelSubscription(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() _dto: CancelManagerSubscriptionDto,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CancelManagerSubscriptionDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    return this.service.cancelSubscription(libraryId, id);
+    return this.service.cancelSubscription(libraryId, id, dto, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -49,12 +71,15 @@ export class ManagerFinanceSubscriptionsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Renew a member subscription and record payment receipt' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Renewed subscription envelope' })
   renewSubscription(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: RenewManagerSubscriptionDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    return this.service.renewSubscription(libraryId, id, dto);
+    return this.service.renewSubscription(libraryId, id, dto, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -63,11 +88,14 @@ export class ManagerFinanceSubscriptionsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Upgrade member subscription plan/shift with pro-rata billing' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Upgraded subscription envelope' })
   upgradeSubscription(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: UpgradeManagerSubscriptionDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    return this.service.upgradeSubscription(libraryId, id, dto);
+    return this.service.upgradeSubscription(libraryId, id, dto, extractVerifiedActor(req));
   }
 }

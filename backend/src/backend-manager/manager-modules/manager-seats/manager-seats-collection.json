@@ -2,7 +2,7 @@
   "info": {
     "name": "Manager - manager-seats",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+    "description": "Synced from live controller and DTO source on 2026-12-21. Mutating requests include Idempotency-Key ({{$guid}}) header."
   },
   "variable": [
     {
@@ -11,6 +11,10 @@
     },
     {
       "key": "MANAGER_JWT",
+      "value": ""
+    },
+    {
+      "key": "LIBRARY_ID",
       "value": ""
     }
   ],
@@ -26,6 +30,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -59,6 +67,48 @@
       "name": "seats-matrix",
       "item": [
         {
+          "name": "POST /api/v1/manager/seats/matrix",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/seats/matrix",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "seats",
+                "matrix"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"wing\": \"\",\n  \"status\": \"\"\n}"
+            }
+          }
+        },
+        {
           "name": "POST /api/v1/manager/seats/matrix/allocate",
           "request": {
             "method": "POST",
@@ -68,14 +118,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"shiftId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/seats/matrix/allocate",
               "host": [
@@ -90,6 +144,96 @@
                 "allocate"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"shiftId\": \"\",\n  \"shiftName\": \"\",\n  \"reason\": \"\",\n  \"durationDays\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/seats/matrix/swap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/seats/matrix/swap",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "seats",
+                "matrix",
+                "swap"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/manager/seats/matrix/:seatId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/seats/matrix/:seatId",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "seats",
+                "matrix",
+                ":seatId"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"\",\n  \"wing\": \"\",\n  \"maintenanceNote\": \"\"\n}"
             }
           }
         },
@@ -103,14 +247,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"shiftId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/seats/matrix/:seatId/release",
               "host": [
@@ -126,6 +274,10 @@
                 "release"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -137,6 +289,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -172,6 +328,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -186,6 +346,46 @@
                 "seats",
                 "matrix",
                 "allocations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/seats/matrix/candidates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/seats/matrix/candidates?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "seats",
+                "matrix",
+                "candidates"
               ],
               "query": [
                 {

@@ -1,198 +1,164 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager branch asset register (admin_assets).
-// FLOW: ManagerAssetsRegisterService -> ManagerAssetsRegisterRepository -> PostgreSQL (admin_assets)
+// RESPONSIBILITY: Concern-split transactional write repository for manager assets register (Rules 7, 0G, 41, 95).
+// FLOW: ManagerAssetsRegisterService -> ManagerAssetsRegisterRepository -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import {
+  MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY,
+  MANAGER_ASSETS_REGISTER_DEFAULT_LOCATION,
+  MANAGER_ASSETS_REGISTER_DEFAULT_VENDOR,
+  ManagerAssetRegisterStatus,
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
 import { ManagerAssetsRegisterNotFoundException } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-exceptions/manager-assets-register.exceptions.js';
+import { ManagerAssetsRegisterReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-domain/manager-assets-register.domain.js';
 import type {
   CreateManagerAssetDto,
-  ManagerAssetsRegisterQueryDto,
   UpdateManagerAssetDto,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-dto/manager-assets-register.dto.js';
+import type {
+  ManagerAssetRegisterDeleteOutcome,
+  ManagerAssetRegisterUpdateOutcome,
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-types/manager-assets-register.types.js';
+
+function extractReturning<T>(raw: unknown): T[] {
+  if (!Array.isArray(raw)) return [];
+  return (Array.isArray(raw[0]) ? raw[0] : raw) as T[];
+}
 
 /**
- * [Scope: TENANT_DB] manager-assets-register.repository implementation.
+ * [Scope: TENANT_DB] Transactional writes on public.admin_assets (owner: backend-admin/admin-assets).
  */
 @Injectable()
 export class ManagerAssetsRegisterRepository {
-  async listAssets(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerAssetsRegisterQueryDto,
-  ): Promise<ManagerAssetRegisterDomain[]> {
-    const params: unknown[] = [libraryId];
-    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND branch_id = $${params.length}::uuid`;
-    }
-    if (query.status?.trim()) {
-      params.push(query.status.trim().toUpperCase());
-      where += ` AND status = $${params.length}`;
-    }
+  constructor(private readonly readRepository: ManagerAssetsRegisterReadRepository) {}
 
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        id, branch_id AS "branchId", asset_code AS "assetCode", name, category,
-        location_within_branch AS "locationWithinBranch",
-        purchase_date::text AS "purchaseDate",
-        purchase_cost_minor::double precision AS "purchaseCostMinor",
-        current_book_value_minor::double precision AS "currentBookValueMinor",
-        currency, vendor_name AS "vendorName",
-        warranty_expiry_date::text AS "warrantyExpiryDate",
-        amc_status AS "amcStatus", status, serial_number AS "serialNumber", notes
-       FROM public.admin_assets
-      WHERE ${where}
-      ORDER BY created_at DESC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as ManagerAssetRegisterDomain[];
-
-    return rows;
-  }
-
-  private async findAssetById(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-  ): Promise<ManagerAssetRegisterDomain> {
-    const rows = (await manager.query(
-      `SELECT
-        id, branch_id AS "branchId", asset_code AS "assetCode", name, category,
-        location_within_branch AS "locationWithinBranch",
-        purchase_date::text AS "purchaseDate",
-        purchase_cost_minor::double precision AS "purchaseCostMinor",
-        current_book_value_minor::double precision AS "currentBookValueMinor",
-        currency, vendor_name AS "vendorName",
-        warranty_expiry_date::text AS "warrantyExpiryDate",
-        amc_status AS "amcStatus", status, serial_number AS "serialNumber", notes
-       FROM public.admin_assets
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, id],
-    )) as ManagerAssetRegisterDomain[];
-    const row = rows[0];
-    if (!row) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
-    return row;
-  }
-
+  /**
+   * Registers a new branch asset with canonical OPERATIONAL status enum and collision-resistant asset_code.
+   */
   async createAsset(
     manager: EntityManager,
     libraryId: string,
+    branchId: string,
+    purchaseDate: string,
     dto: CreateManagerAssetDto,
   ): Promise<ManagerAssetRegisterDomain> {
     const id = randomUUID();
-    const assetCode = `AST-${randomUUID().slice(0, 6).toUpperCase()}`;
-    const purchaseDate = dto.purchaseDate ? dto.purchaseDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const assetCode = `AST-${randomBytes(4).toString('hex').toUpperCase()}`;
+    const costStr = String(dto.purchaseCostMinor);
 
     await manager.query(
       `INSERT INTO public.admin_assets (
         id, library_id, branch_id, asset_code, name, category, location_within_branch,
         purchase_date, purchase_cost_minor, current_book_value_minor, currency,
-        vendor_name, amc_status, status, serial_number, notes
+        vendor_name, amc_status, status, serial_number, notes, revision
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
-        $8::date, $9::bigint, $9::bigint, 'INR',
-        $10, 'NONE', 'WORKING', $11, $12
+        $8::date, $9::bigint, $9::bigint, $10,
+        $11, 'NONE'::public.admin_assets_amc_status_enum, $12::public.admin_assets_status_enum, $13, $14, 0
       )`,
       [
         id,
         libraryId,
-        dto.branchId,
+        branchId,
         assetCode,
         dto.name.trim(),
         dto.category.trim(),
-        dto.locationWithinBranch?.trim() || 'Main Reading Hall',
+        dto.locationWithinBranch?.trim() || MANAGER_ASSETS_REGISTER_DEFAULT_LOCATION,
         purchaseDate,
-        dto.purchaseCostMinor,
-        dto.vendorName?.trim() || 'Direct Purchase',
-        dto.serialNumber?.trim() ?? null,
-        dto.notes?.trim() ?? null,
+        costStr,
+        MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY,
+        dto.vendorName?.trim() || MANAGER_ASSETS_REGISTER_DEFAULT_VENDOR,
+        ManagerAssetRegisterStatus.OPERATIONAL,
+        dto.serialNumber?.trim() || null,
+        dto.notes?.trim() || null,
       ],
     );
 
-    return this.findAssetById(manager, libraryId, id);
+    const saved = await this.readRepository.findById(manager, libraryId, id, branchId);
+    if (!saved) throw new ManagerAssetsRegisterNotFoundException('Created asset could not be reloaded.');
+    return saved;
   }
 
-  async resolveDefaultBranchId(
-    manager: EntityManager,
-    libraryId: string,
-  ): Promise<string | null> {
-    const settingsRows = (await manager.query(
-      `SELECT branch_id AS "branchId"
-         FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    if (settingsRows[0]?.branchId) {
-      return settingsRows[0].branchId;
-    }
-    const branchRows = (await manager.query(
-      `SELECT id AS "branchId"
-         FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    return branchRows[0]?.branchId ?? null;
-  }
-
+  /**
+   * Updates an asset inside tenant/branch scope using FOR UPDATE, explicit PG enum cast, and revision increment.
+   */
   async updateAsset(
     manager: EntityManager,
     libraryId: string,
     id: string,
     dto: UpdateManagerAssetDto,
-  ): Promise<ManagerAssetRegisterDomain> {
-    const updatedRaw = await manager.query(
+    nextStatus: ManagerAssetRegisterStatus | null,
+    branchId?: string,
+  ): Promise<ManagerAssetRegisterUpdateOutcome> {
+    const existingRows = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id, name, status::text AS status
+         FROM public.admin_assets
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; branch_id: string; name: string; status: string }>;
+
+    const existing = existingRows[0];
+    if (!existing) throw new ManagerAssetsRegisterNotFoundException('Asset not found in tenant/branch scope.');
+
+    await manager.query(
       `UPDATE public.admin_assets
           SET name = COALESCE($3, name),
               location_within_branch = COALESCE($4, location_within_branch),
-              status = COALESCE($5, status),
+              status = COALESCE($5::public.admin_assets_status_enum, status),
               notes = COALESCE($6, notes),
+              revision = revision + 1,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING branch_id`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $7::uuid AND deleted_at IS NULL`,
       [
         libraryId,
         id,
         dto.name?.trim() ?? null,
         dto.locationWithinBranch?.trim() ?? null,
-        dto.status?.trim().toUpperCase() ?? null,
+        nextStatus,
         dto.notes?.trim() ?? null,
+        existing.branch_id,
       ],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
 
-    if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
-    return this.findAssetById(manager, libraryId, id);
+    const updated = await this.readRepository.findById(manager, libraryId, id, existing.branch_id);
+    if (!updated) throw new ManagerAssetsRegisterNotFoundException('Updated asset could not be reloaded.');
+    return { asset: updated, previousStatus: existing.status, previousName: existing.name };
   }
 
+  /**
+   * Soft-deletes an asset strictly scoped by libraryId and optional/forced branchId, bumping revision.
+   */
   async softDeleteAsset(
     manager: EntityManager,
     libraryId: string,
     id: string,
-  ): Promise<{ id: string; deleted: boolean }> {
-    const updatedRaw = await manager.query(
-      `UPDATE public.admin_assets SET deleted_at = NOW(), updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
-      [libraryId, id],
+    branchId?: string,
+  ): Promise<ManagerAssetRegisterDeleteOutcome> {
+    const rows = extractReturning<{ id: string; branchId: string; assetCode: string; status: string }>(
+      await manager.query(
+        `UPDATE public.admin_assets
+            SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid
+            AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+            AND deleted_at IS NULL
+          RETURNING id::text AS id, branch_id::text AS "branchId", asset_code AS "assetCode", status::text AS status`,
+        [libraryId, id, branchId ?? null],
+      ),
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
-
-    if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
-    return { id, deleted: true };
+    if (!rows[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found in tenant/branch scope.');
+    return {
+      id: rows[0].id,
+      branchId: rows[0].branchId,
+      assetCode: rows[0].assetCode,
+      previousStatus: rows[0].status,
+    };
   }
 }

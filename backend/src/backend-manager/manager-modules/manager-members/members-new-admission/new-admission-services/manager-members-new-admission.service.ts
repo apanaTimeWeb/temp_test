@@ -1,17 +1,25 @@
-// RESPONSIBILITY: Service orchestrating manager new member admission and options lookup inside a DB transaction.
-// FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController -> ManagerMembersNewAdmissionService -> DataSource | ManagerMembersNewAdmissionRepository
+// RESPONSIBILITY: Service orchestrating new admissions with branch scope, date/mode guards, and tenant date.
+// FLOW: controllers -> ManagerMembersNewAdmissionService -> guard helper -> repository
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerNewAdmissionDatabaseUnavailableException,
-  ManagerNewAdmissionTransactionFailedException,
-  ManagerNewAdmissionValidationException,
-} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+  MANAGER_NEW_ADMISSION_LIMITS,
+  MANAGER_NEW_ADMISSION_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
+import { ManagerNewAdmissionValidationException } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
+import {
+  assertAdmDb,
+  assertAdmUuid,
+  assertValidAdmDate,
+  normalizeAdmPaymentMode,
+  resolveAdmRequestId,
+  resolveScopedAdmBranch,
+  runAdmOp,
+  sanitizeAdmText,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission-guard.helper.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -24,122 +32,105 @@ import type {
   CreateManagerNewAdmissionDto,
   ManagerNewAdmissionValidateCouponQueryDto,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
+import type { ManagerAdmissionActorContext } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-types/manager-members-new-admission.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-members-new-admission.service implementation.
- */
+/** manager-members-new-admission.service implementation. */
 @Injectable()
 export class ManagerMembersNewAdmissionService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersNewAdmissionRepository,
   ) {}
-
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerNewAdmissionValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerNewAdmissionDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
 
   async getOptions(
     libraryId?: string,
     branchId?: string,
+    actor: ManagerAdmissionActorContext = {},
   ): Promise<ApiSuccess<ManagerNewAdmissionOptionsDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = this.assertUuid(branchId, 'branchId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.getAdmissionOptions(ds.manager, validLibraryId, validBranchId);
-      return {
-        success: true,
-        message: 'MANAGER.NEW_ADMISSION_OPTIONS_LOADED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerNewAdmissionTransactionFailedException();
-    }
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAdmBranch(branchId, actor);
+    if (!scopedBranchId) throw new ManagerNewAdmissionValidationException('Valid branchId UUID is required');
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(async () => ({
+      success: true, message: MANAGER_NEW_ADMISSION_MESSAGES.OPTIONS_LOADED,
+      data: await this.repository.getAdmissionOptions(ds.manager, validLibraryId, scopedBranchId),
+      requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
   async validateCoupon(
     libraryId: string | undefined,
     query: ManagerNewAdmissionValidateCouponQueryDto,
+    actor: ManagerAdmissionActorContext = {},
   ): Promise<ApiSuccess<ManagerNewAdmissionCouponValidationDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (query.branchId) this.assertUuid(query.branchId, 'branchId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.validateCoupon(ds.manager, validLibraryId, query);
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAdmBranch(query.branchId, actor);
+    const code = sanitizeAdmText(query.code, MANAGER_NEW_ADMISSION_LIMITS.COUPON_CODE_MAX);
+    if (!code) throw new ManagerNewAdmissionValidationException('Coupon code is required');
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(async () => {
+      const businessDate = await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId);
       return {
-        success: true,
-        message: 'MANAGER.NEW_ADMISSION_COUPON_VALID',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_NEW_ADMISSION_MESSAGES.COUPON_VALID,
+        data: await this.repository.validateCoupon(ds.manager, validLibraryId, { ...query, code, branchId: scopedBranchId }, false, businessDate),
+        requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerNewAdmissionTransactionFailedException();
-    }
+    });
   }
 
   async admitMember(
     libraryId: string | undefined,
     dto: CreateManagerNewAdmissionDto,
+    actor: ManagerAdmissionActorContext = {},
   ): Promise<ApiSuccess<ManagerNewAdmissionMemberDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.admitMember(em, validLibraryId, dto));
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAdmBranch(dto.branchId, actor);
+    if (!scopedBranchId) throw new ManagerNewAdmissionValidationException('Valid branchId UUID is required');
+    const paymentMode = normalizeAdmPaymentMode(dto.paymentMode);
+    const dob = assertValidAdmDate(dto.dob, 'dob');
+    const promiseDueDate = assertValidAdmDate(dto.promiseDueDate, 'promiseDueDate');
+    const fullName = sanitizeAdmText(dto.fullName, MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX);
+    if (!fullName) throw new ManagerNewAdmissionValidationException('Valid fullName is required');
+    const sanitizedDto: CreateManagerNewAdmissionDto = {
+      ...dto,
+      branchId: scopedBranchId,
+      fullName,
+      paymentMode,
+      dob,
+      promiseDueDate,
+      address: sanitizeAdmText(dto.address, MANAGER_NEW_ADMISSION_LIMITS.ADDRESS_MAX),
+      department: sanitizeAdmText(dto.department, MANAGER_NEW_ADMISSION_LIMITS.DEPARTMENT_MAX),
+      gender: sanitizeAdmText(dto.gender, MANAGER_NEW_ADMISSION_LIMITS.GENDER_MAX),
+      category: sanitizeAdmText(dto.category, MANAGER_NEW_ADMISSION_LIMITS.CATEGORY_MAX),
+      promiseRemarks: sanitizeAdmText(dto.promiseRemarks, MANAGER_NEW_ADMISSION_LIMITS.REMARK_MAX),
+      referredBy: sanitizeAdmText(dto.referredBy, MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX),
+      couponCode: sanitizeAdmText(dto.couponCode, MANAGER_NEW_ADMISSION_LIMITS.COUPON_CODE_MAX),
+    };
+    const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.admitMember(em, validLibraryId, sanitizedDto, undefined, scopedActor, businessDate);
+      });
       return {
-        success: true,
-        message: 'MANAGER.MEMBER_ADMITTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
+        success: true, message: MANAGER_NEW_ADMISSION_MESSAGES.ADMITTED,
+        data, requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.CREATED,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerNewAdmissionTransactionFailedException();
-    }
+    });
   }
 
   async getBranchContext(
     libraryId?: string,
+    actor: ManagerAdmissionActorContext = {},
   ): Promise<ApiSuccess<{ branchId: string | null; branchName: string | null }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.getBranchContext(ds.manager, validLibraryId);
-      return {
-        success: true,
-        message: 'MANAGER.NEW_ADMISSION_BRANCH_CONTEXT',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerNewAdmissionTransactionFailedException();
-    }
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(async () => ({
+      success: true, message: MANAGER_NEW_ADMISSION_MESSAGES.BRANCH_CONTEXT,
+      data: await this.repository.getBranchContext(ds.manager, validLibraryId, scopedActor),
+      requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 }

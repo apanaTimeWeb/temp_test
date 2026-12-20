@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_communication_complaints": {}
+    "manager_communication_complaints": {
+      "validationFailed": "Invalid complaint request parameters.",
+      "forbidden": "You do not have permission to access this branch complaints.",
+      "notFound": "Complaint, branch, or member was not found in tenant/branch scope.",
+      "conflict": "A conflicting complaint record occurred.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process complaint request right now."
+    }
   }
 }

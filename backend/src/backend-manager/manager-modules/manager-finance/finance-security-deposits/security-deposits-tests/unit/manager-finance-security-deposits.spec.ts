@@ -1,101 +1,237 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-finance-security-deposits (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for manager-finance-security-deposits (live enums, BigInt, CSV, RAG, RBAC, tx, errors).
+// FLOW: npx tsx --test -> service / readRepo / writeRepo / mappers / guards / exceptions
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERFINANCESECURITYDEPOSITS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-tests/fixtures/manager-finance-security-deposits-8states.fixture.js';
-import { createManagerFinanceSecurityDepositsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-tests/harness/manager-finance-security-deposits.harness.js';
-import { mapManagerFinanceSecurityDepositsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-mappers/manager-finance-security-deposits-rag.mapper.js';
+import type { DataSource, EntityManager } from 'typeorm';
+
+import {
+  MANAGER_DEPOSIT_STATUSES,
+  MANAGER_SECURITY_DEPOSITS_EVENTS,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
   ManagerFinanceSecurityDepositsConflictException,
   ManagerFinanceSecurityDepositsDatabaseUnavailableException,
+  ManagerFinanceSecurityDepositsForbiddenException,
   ManagerFinanceSecurityDepositsNotFoundException,
   ManagerFinanceSecurityDepositsTransactionFailedException,
   ManagerFinanceSecurityDepositsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
+import { mapManagerFinanceSecurityDepositsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-mappers/manager-finance-security-deposits-rag.mapper.js';
+import {
+  depositMinorToSafeNumber,
+  ManagerFinanceSecurityDepositsMapper,
+  parseSafeDepositMinor,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-mappers/manager-finance-security-deposits.mapper.js';
+import { ManagerFinanceSecurityDepositsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits-read.repository.js';
+import { ManagerFinanceSecurityDepositsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits.repository.js';
+import {
+  escapeDepositsCsvCell,
+  normalizeDepositRefundMode,
+  normalizeDepositStatusFilter,
+  sanitizeDepositsText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits-guard.helper.js';
+import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits.service.js';
+import { MANAGERFINANCESECURITYDEPOSITS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-tests/fixtures/manager-finance-security-deposits-8states.fixture.js';
+import { createManagerFinanceSecurityDepositsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-tests/harness/manager-finance-security-deposits.harness.js';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BR_A = '22222222-2222-4222-8222-222222222222';
+const BR_B = '33333333-3333-4333-8333-333333333333';
+const DEP_ID = '44444444-4444-4444-8444-444444444444';
+const MEM_ID = '55555555-5555-4555-8555-555555555555';
+const ACTOR_ID = '66666666-6666-4666-8666-666666666666';
 
-describe('ManagerFinanceSecurityDeposits unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+function sampleSqlRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: DEP_ID, branchId: BR_A, memberId: MEM_ID, smartId: 'SM-001', studentName: 'Aarav',
+    depositAmountMinorText: '100000', deductionAmountMinorText: '20000', currency: 'INR',
+    collectedBy: 'Staff', deductionReason: null, collectedDate: '2026-12-01', refundedDate: null,
+    seatCode: 'A-10', status: 'HELD', ...overrides,
+  };
+}
+
+function makeDs(handler: (sql: string, params?: unknown[]) => unknown) {
+  const manager = { query: async (sql: string, params?: unknown[]) => handler(sql, params) } as unknown as EntityManager;
+  return {
+    isInitialized: true,
+    manager,
+    transaction: async <T>(fn: (em: EntityManager) => Promise<T>) => fn(manager),
+  } as unknown as DataSource;
+}
+
+describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
+  it('supports canonical 8 states, live PG enum allowlist, modes, and typed dotted error codes', () => {
     assert.equal(Object.keys(MANAGERFINANCESECURITYDEPOSITS_8_STATES).length, 8);
-    assert.equal(MANAGERFINANCESECURITYDEPOSITS_8_STATES.empty.total, 0);
+    assert.deepEqual([...MANAGER_DEPOSIT_STATUSES], ['HELD', 'REFUNDED', 'FORFEITED']);
+    assert.equal(normalizeDepositStatusFilter('held'), 'HELD');
+    assert.equal(normalizeDepositStatusFilter('ALL'), undefined);
+    assert.throws(() => normalizeDepositStatusFilter('PARTIAL_DEDUCTED'), ManagerFinanceSecurityDepositsValidationException);
+    assert.equal(normalizeDepositRefundMode('BANK_TRANSFER'), 'BANK');
+    assert.throws(() => normalizeDepositRefundMode('CHEQUE'), ManagerFinanceSecurityDepositsValidationException);
+    assert.equal(sanitizeDepositsText('<b>Hi\u0000</b>', 20), 'Hi');
+    assert.equal(escapeDepositsCsvCell('=CMD()'), `"'=CMD()"`);
+
+    assert.equal(new ManagerFinanceSecurityDepositsValidationException().errorCode, 'MANAGER.DEPOSITS.VALIDATION_FAILED');
+    assert.equal(new ManagerFinanceSecurityDepositsForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerFinanceSecurityDepositsConflictException().getStatus(), 409);
+    assert.equal(new ManagerFinanceSecurityDepositsNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerFinanceSecurityDepositsDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerFinanceSecurityDepositsTransactionFailedException().getStatus(), 500);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerFinanceSecurityDepositsHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+  it('uses BigInt minor-unit math, rejects overflow, and strips PII in envelope RAG projection', () => {
+    const domain = ManagerFinanceSecurityDepositsMapper.toDomain(sampleSqlRow());
+    assert.equal(domain.refundableMinor, 80000);
+    assert.throws(() => parseSafeDepositMinor('12.5', 'deposit'), ManagerFinanceSecurityDepositsValidationException);
+    assert.throws(() => depositMinorToSafeNumber(BigInt(Number.MAX_SAFE_INTEGER) + 1n, 'deposit'), ManagerFinanceSecurityDepositsValidationException);
+
+    const rag = mapManagerFinanceSecurityDepositsListToRag({
+      success: true,
+      data: [{ ...domain, email: 'a@b.com', phone: '9999999999', libraryId: LIB_ID, token: 'sec' }],
+      meta: createManagerFinanceSecurityDepositsHarness().buildMeta(1, 1, 25),
+    }) as { success: boolean; format: string; meta: { totalPages: number }; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(rag.success, true);
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.totalPages, 1);
+    for (const key of ['email', 'phone', 'name', 'studentName', 'smartId', 'libraryId', 'token']) {
+      assert.equal(key in rag.data[0].metadata, false);
+    }
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerFinanceSecurityDepositsListToRag(MANAGERFINANCESECURITYDEPOSITS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-finance-security-deposits');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
+  it('lists deposits with totalPages=0, tenant CSV date, formula escaping, and DB error propagation', async () => {
+    const dsEmpty = makeDs((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+      return [];
+    });
+    const svcEmpty = new ManagerFinanceSecurityDepositsService(
+      dsEmpty,
+      new ManagerFinanceSecurityDepositsReadRepository(),
+      new ManagerFinanceSecurityDepositsRepository(new ManagerFinanceSecurityDepositsReadRepository()),
+    );
+    const list = await svcEmpty.listDeposits(LIB_ID, { page: 1, limit: 25, branchId: BR_A }, { actorBranchId: BR_A });
+    assert.equal(list.meta?.totalPages, 0);
+    assert.deepEqual(list.data, []);
+    await assert.rejects(
+      () => svcEmpty.listDeposits(LIB_ID, { page: 1, limit: 25, branchId: BR_B }, { actorBranchId: BR_A }),
+      ManagerFinanceSecurityDepositsForbiddenException,
+    );
+
+    const dsCsv = makeDs((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+      return [sampleSqlRow({ studentName: '=SUM(1,1)' })];
+    });
+    const svcCsv = new ManagerFinanceSecurityDepositsService(
+      dsCsv,
+      new ManagerFinanceSecurityDepositsReadRepository(),
+      new ManagerFinanceSecurityDepositsRepository(new ManagerFinanceSecurityDepositsReadRepository()),
+    );
+    const csv = await svcCsv.exportCsv(LIB_ID, {}, {});
+    assert.equal(csv.data.filename, 'manager-security-deposits-2026-12-21.csv');
+    assert.match(csv.data.csv, /"'=SUM\(1,1\)"/);
+
+    const svcNoDb = new ManagerFinanceSecurityDepositsService(
+      undefined,
+      new ManagerFinanceSecurityDepositsReadRepository(),
+      new ManagerFinanceSecurityDepositsRepository(new ManagerFinanceSecurityDepositsReadRepository()),
+    );
+    await assert.rejects(() => svcNoDb.listDeposits(LIB_ID, {}, {}), ManagerFinanceSecurityDepositsDatabaseUnavailableException);
+
+    const svcBoom = new ManagerFinanceSecurityDepositsService(
+      makeDs(() => { throw new Error('pg down'); }),
+      new ManagerFinanceSecurityDepositsReadRepository(),
+      new ManagerFinanceSecurityDepositsRepository(new ManagerFinanceSecurityDepositsReadRepository()),
+    );
+    await assert.rejects(() => svcBoom.listDeposits(LIB_ID, {}, {}), ManagerFinanceSecurityDepositsTransactionFailedException);
   });
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerFinanceSecurityDepositsValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_DEPOSITS_VALIDATION_FAILED');
+  it('executes deductDeposit with HELD/FORFEITED transitions, overflow 400, closed 409, cross-branch 403, and audit', async () => {
+    const readRepo = new ManagerFinanceSecurityDepositsReadRepository();
+    const repo = new ManagerFinanceSecurityDepositsRepository(readRepo);
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
 
-    const conflictErr = new ManagerFinanceSecurityDepositsConflictException();
-    assert.equal(conflictErr.getStatus(), 409);
-    assert.equal(conflictErr.errorCode, 'MANAGER_DEPOSITS_CONFLICT');
+    const makeLocked = (status: string, deposit = '100000', deduct = '20000', branch = BR_A) => ({
+      id: DEP_ID, branch_id: branch, member_id: MEM_ID,
+      deposit_amount_minor_text: deposit, deduction_amount_minor_text: deduct, currency: 'INR', status,
+    });
 
-    const notFoundErr = new ManagerFinanceSecurityDepositsNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_DEPOSITS_NOT_FOUND');
+    const dsFull = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
+      if (sql.includes('LIMIT 1')) return [sampleSqlRow({ deductionAmountMinorText: '100000', status: 'FORFEITED' })];
+      return [];
+    });
+    const out = await repo.deductDeposit(dsFull.manager, LIB_ID, DEP_ID, { deductionAmountMinor: 80000, reason: 'Damage' }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    assert.equal(out.status, 'FORFEITED');
+    assert.ok(queries.some((q) => q.sql.includes('revision = revision + 1') && q.params?.[4] === 'FORFEITED'));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs')));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED));
 
-    const dbErr = new ManagerFinanceSecurityDepositsDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_DEPOSITS_DB_UNAVAILABLE');
+    const dsPartial = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
+      return [sampleSqlRow({ deductionAmountMinorText: '30000', status: 'HELD' })];
+    });
+    queries.length = 0;
+    const partial = await repo.deductDeposit(dsPartial.manager, LIB_ID, DEP_ID, { deductionAmountMinor: 10000, reason: 'Key lost' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    assert.equal(partial.status, 'HELD');
+    assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events')), false);
 
-    const txErr = new ManagerFinanceSecurityDepositsTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_DEPOSITS_TX_FAILED');
+    await assert.rejects(
+      () => repo.deductDeposit(makeDs(() => [makeLocked('HELD')]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 90000, reason: 'Too much' }, { actorBranchId: BR_A }),
+      ManagerFinanceSecurityDepositsValidationException,
+    );
+    await assert.rejects(
+      () => repo.deductDeposit(makeDs(() => [makeLocked('REFUNDED')]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 100, reason: 'Closed' }, { actorBranchId: BR_A }),
+      ManagerFinanceSecurityDepositsConflictException,
+    );
+    await assert.rejects(
+      () => repo.deductDeposit(makeDs(() => [makeLocked('HELD', '100000', '0', BR_B)]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 100, reason: 'Wrong' }, { actorBranchId: BR_A }),
+      ManagerFinanceSecurityDepositsForbiddenException,
+    );
   });
 
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'security-deposits-controllers/manager-finance-security-deposits-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'security-deposits-controllers/manager-finance-security-deposits-command.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'security-deposits-dto/manager-finance-security-deposits.dto.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'security-deposits-repositories/manager-finance-security-deposits.repository.ts'),
-      'utf8',
-    );
+  it('executes refundDeposit with JWT processed_by, admin_refunds, both registered events, and zero-refundable skip', async () => {
+    const readRepo = new ManagerFinanceSecurityDepositsReadRepository();
+    const repo = new ManagerFinanceSecurityDepositsRepository(readRepo);
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
 
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.doesNotMatch(queryCtrl, /x-library-id/);
+    const dsRefund = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FOR UPDATE')) {
+        return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '100000', deduction_amount_minor_text: '25000', currency: 'INR', status: 'HELD' }];
+      }
+      return [sampleSqlRow({ deductionAmountMinorText: '25000', status: 'REFUNDED', refundedDate: '2026-12-21' })];
+    });
+    const refunded = await repo.refundDeposit(
+      dsRefund.manager,
+      LIB_ID,
+      DEP_ID,
+      { mode: 'BANK', reason: 'Exit', businessDate: '2026-12-21' },
+      { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' },
+    );
+    assert.equal(refunded.status, 'REFUNDED');
+    const refundInsert = queries.find((q) => q.sql.includes('INSERT INTO public.admin_refunds'));
+    assert.ok(refundInsert);
+    assert.equal(refundInsert.params?.[7], '75000');
+    assert.equal(refundInsert.params?.[9], 'BANK');
+    assert.equal(refundInsert.params?.[12], ACTOR_ID);
+    const eventTypes = queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]);
+    assert.deepEqual(eventTypes, [MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED, MANAGER_SECURITY_DEPOSITS_EVENTS.REFUND_CREATED]);
 
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(cmdCtrl, /x-library-id/);
-
-    assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
-    assert.match(dtoSrc, /@Max\(1000000000\)/);
-    assert.match(dtoSrc, /@MaxLength\(255\)/);
-
-    assert.match(repoSrc, /AND m\.library_id = d\.library_id/);
-    assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
-    assert.match(repoSrc, /FOR UPDATE/);
-    assert.doesNotMatch(repoSrc, /Math\.random/);
+    queries.length = 0;
+    const dsZero = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FOR UPDATE')) {
+        return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '50000', deduction_amount_minor_text: '50000', currency: 'INR', status: 'HELD' }];
+      }
+      return [sampleSqlRow({ depositAmountMinorText: '50000', deductionAmountMinorText: '50000', status: 'REFUNDED', refundedDate: '2026-12-21' })];
+    });
+    await repo.refundDeposit(dsZero.manager, LIB_ID, DEP_ID, { mode: 'CASH', reason: 'Zero', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.admin_refunds')), false);
+    assert.equal(queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).length, 1);
   });
 });

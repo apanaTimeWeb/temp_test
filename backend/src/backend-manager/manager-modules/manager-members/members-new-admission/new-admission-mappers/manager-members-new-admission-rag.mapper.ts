@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-new-admission (Rule 117).
-// FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController -> manager-members-new-admission-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: Envelope-preserving AI/RAG mapper stripping member and referrer PII (Rule 117).
+// FLOW: QueryController -> manager-members-new-admission-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerMembersNewAdmissionRagDocument {
   readonly id: string;
@@ -10,26 +10,31 @@ export interface ManagerMembersNewAdmissionRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'name', 'studentName', 'smartId', 'parentPhone', 'parentEmail',
+  'referrers', 'libraryId', 'library_id', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
 
-export function mapManagerMembersNewAdmissionToRag(item: unknown, index = 0): ManagerMembersNewAdmissionRagDocument {
+export function mapManagerMembersNewAdmissionToRag(
+  item: unknown,
+  index = 0,
+): ManagerMembersNewAdmissionRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-members-new-admission-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-members-new-admission-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.code === 'string' && rec.code.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-members-new-admission',
     title,
-    summary: 'manager-members-new-admission record ' + title,
+    summary: `manager-members-new-admission record ${title}`,
     metadata,
   };
 }

@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_lockers_management": {}
+    "manager_lockers_management": {
+      "MANAGER.LOCKERS.LISTED": "Lockers safaltapoorvak load ho gaye.",
+      "MANAGER.LOCKERS.MEMBER_OPTIONS_LISTED": "Eligible members ki list load ho gayi.",
+      "MANAGER.LOCKERS.CREATED": "Locker safaltapoorvak ban gaya.",
+      "MANAGER.LOCKERS.ALLOTTED": "Locker safaltapoorvak allot ho gaya.",
+      "MANAGER.LOCKERS.RELEASED": "Locker safaltapoorvak free kar diya gaya.",
+      "MANAGER.LOCKERS.LOST_KEY_REPORTED": "Lost key report safaltapoorvak darj ho gayi."
+    }
   }
 }

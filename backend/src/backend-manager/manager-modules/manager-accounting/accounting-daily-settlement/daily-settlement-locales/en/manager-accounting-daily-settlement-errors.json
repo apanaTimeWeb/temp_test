@@ -1,5 +1,13 @@
 {
   "errors": {
-    "manager_accounting_daily_settlement": {}
+    "manager_accounting_daily_settlement": {
+      "validationFailed": "Invalid daily settlement request parameters.",
+      "forbidden": "You do not have permission to access this branch settlement.",
+      "notFound": "Daily settlement or target branch was not found.",
+      "alreadyApproved": "Approved daily settlement cannot be overwritten.",
+      "conflict": "A conflicting daily settlement already exists for this shift and date.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process daily settlement request right now."
+    }
   }
 }

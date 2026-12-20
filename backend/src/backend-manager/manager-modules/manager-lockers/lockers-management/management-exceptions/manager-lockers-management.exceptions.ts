@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager lockers management.
-// FLOW: ManagerLockersManagementRepository | ManagerLockersManagementRepositoryBase | ManagerLockersManagementService -> ManagerLockersManagementValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager lockers management.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerLockersManagementValidationException extends HttpException {
         message: detail ?? MANAGER_LOCKERS_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerLockersManagementForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_LOCKERS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_LOCKERS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_LOCKERS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_LOCKERS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

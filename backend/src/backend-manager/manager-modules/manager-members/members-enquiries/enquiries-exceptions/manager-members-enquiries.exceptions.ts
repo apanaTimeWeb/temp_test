@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager CRM enquiries.
-// FLOW: ManagerMembersEnquiriesRepository | ManagerMembersEnquiriesRepositoryBase | ManagerMembersEnquiriesService -> ManagerMembersEnquiriesValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager CRM enquiries.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerMembersEnquiriesValidationException extends HttpException {
         message: detail ?? MANAGER_MEMBERS_ENQUIRIES_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerMembersEnquiriesForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_MEMBERS_ENQUIRIES_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_MEMBERS_ENQUIRIES_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_MEMBERS_ENQUIRIES_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_MEMBERS_ENQUIRIES_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

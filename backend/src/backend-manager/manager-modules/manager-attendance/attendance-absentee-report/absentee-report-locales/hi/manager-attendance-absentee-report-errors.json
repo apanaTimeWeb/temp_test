@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_attendance_absentee_report": {}
+    "manager_attendance_absentee_report": {
+      "validationFailed": "Absentee report request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ke absentee report ko access karne ki permission nahi hai.",
+      "notFound": "Member tenant/branch scope mein nahi mila.",
+      "conflict": "Attendance record mein conflict aaya hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Absentee report request abhi process nahi ho paayi."
+    }
   }
 }

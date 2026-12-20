@@ -1,16 +1,32 @@
-// RESPONSIBILITY: Validated DTOs for manager notification center.
-// FLOW: ManagerCommunicationNotificationCenterCommandController | ManagerCommunicationNotificationCenterQueryController -> ManagerNotificationCenterQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs for manager notification center.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
+import {
+  MANAGER_NOTIFICATION_CHANNELS,
+  MANAGER_NOTIFICATION_CENTER_LIMITS,
+  MANAGER_NOTIFICATION_PRIORITIES,
+  type ManagerNotificationChannel,
+  type ManagerNotificationPriority,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizePlainText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+}
+
 export class ManagerNotificationCenterQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -21,37 +37,40 @@ export class ManagerNotificationCenterQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerNotificationDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_NOTIFICATION_CENTER_LIMITS.RECIPIENT_MAX })
+  @Transform(({ value }) => sanitizePlainText(value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(160)
+  @MaxLength(MANAGER_NOTIFICATION_CENTER_LIMITS.RECIPIENT_MAX)
   recipient!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_NOTIFICATION_CENTER_LIMITS.TYPE_MAX })
+  @Transform(({ value }) => sanitizePlainText(value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(64)
+  @MaxLength(MANAGER_NOTIFICATION_CENTER_LIMITS.TYPE_MAX)
   type!: string;
 
-  @ApiProperty({ enum: ['SMS', 'Email', 'WhatsApp'] })
+  @ApiProperty({ enum: MANAGER_NOTIFICATION_CHANNELS })
   @IsString()
-  @IsIn(['SMS', 'Email', 'WhatsApp'])
-  channel!: 'SMS' | 'Email' | 'WhatsApp';
+  @IsIn(MANAGER_NOTIFICATION_CHANNELS)
+  channel!: ManagerNotificationChannel;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX })
+  @Transform(({ value }) => sanitizePlainText(value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(2000)
+  @MaxLength(MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX)
   message!: string;
 
-  @ApiPropertyOptional({ enum: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] })
+  @ApiPropertyOptional({ enum: MANAGER_NOTIFICATION_PRIORITIES, default: 'MEDIUM' })
   @IsOptional()
   @IsString()
-  @IsIn(['LOW', 'MEDIUM', 'HIGH', 'URGENT'])
-  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  @IsIn(MANAGER_NOTIFICATION_PRIORITIES)
+  priority?: ManagerNotificationPriority;
 }

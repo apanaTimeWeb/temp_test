@@ -1,79 +1,32 @@
-# Manager finance-fines-payments Frozen API & Event Contract
+# Backend Contract: finance-fines-payments
 
-Base path: `/api/v1/manager/finance/fines-payments` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
+## Base Path
+`/api/v1/manager/finance/fines-payments`
 
-## Public HTTP Endpoints
-### 1. `PATCH /api/v1/manager/finance/fines-payments/:id/waive`
-- **Handler**: `ManagerFinanceFinesPaymentsCommandController.waiveFine` → `ManagerFinanceFinesPaymentsService.waiveFine()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinesPaymentsQueryDto` (manager-finance-fines-payments.dto.ts): `branchId`, `status`
-  - `WaiveManagerFineDto` (manager-finance-fines-payments.dto.ts): `waiveAmountMinor`
-  - `CollectManagerFineDto` (manager-finance-fines-payments.dto.ts): `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Authentication & Authorization
+- Guards: `JwtAuthGuard`, `RolesGuard`
+- Roles: `ManagerRole.MANAGER`, `ManagerRole.BRANCH_MANAGER`, `ManagerRole.ADMIN`
+- Tenant isolation: `@ManagerTenantId()` + verified `actorId`/`actorBranchId`/`actorRole` extracted from `req.tenantContext` / `req.user`.
 
-### 2. `POST /api/v1/manager/finance/fines-payments/:id/collect`
-- **Handler**: `ManagerFinanceFinesPaymentsCommandController.collectFine` → `ManagerFinanceFinesPaymentsService.collectFine()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinesPaymentsQueryDto` (manager-finance-fines-payments.dto.ts): `branchId`, `status`
-  - `WaiveManagerFineDto` (manager-finance-fines-payments.dto.ts): `waiveAmountMinor`
-  - `CollectManagerFineDto` (manager-finance-fines-payments.dto.ts): `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Endpoints (4/4)
+1. `GET /api/v1/manager/finance/fines-payments`
+   - Query: `branchId?` (UUID), `status?` (`PENDING | PAID | WAIVED | OVERDUE | ALL`), `search?` (`<=100`), `page?`, `limit?` (`<=100`), `format?` (`json | rag`)
+   - Response: `ApiSuccess<ManagerFinanceFineDomain[]>` with `meta: PaginationMeta` (or envelope-wrapped RAG projection with PII stripped when `format=rag`).
+2. `GET /api/v1/manager/finance/fines-payments/export-csv`
+   - Query: same filter params as list
+   - Response: `ApiSuccess<{ filename, csv, count }>` (bounded `1000` rows, formula-safe CSV, tenant business date filename).
+3. `PATCH /api/v1/manager/finance/fines-payments/:id/waive`
+   - Header: `Idempotency-Key`
+   - Body: `waiveAmountMinor?` (`0..1000000000`), `reason` (`1..255`)
+   - Response: `ApiSuccess<ManagerFinanceFineDomain>`
+4. `POST /api/v1/manager/finance/fines-payments/:id/collect`
+   - Header: `Idempotency-Key`
+   - Body: `mode` (`CASH | UPI | CARD | BANK | BANK_TRANSFER->BANK`), `amountPaidMinor?` (`1..1000000000`), `txnId?` (`<=120`), `receivedBy?` (`<=120`), `remark?` (`<=255`)
+   - Response: `ApiSuccess<ManagerFinanceFineDomain>`
 
-### 3. `GET /api/v1/manager/finance/fines-payments`
-- **Handler**: `ManagerFinanceFinesPaymentsQueryController.listFines` → `ManagerFinanceFinesPaymentsService.listFines()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinesPaymentsQueryDto` (manager-finance-fines-payments.dto.ts): `branchId`, `status`
-  - `WaiveManagerFineDto` (manager-finance-fines-payments.dto.ts): `waiveAmountMinor`
-  - `CollectManagerFineDto` (manager-finance-fines-payments.dto.ts): `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 4. `GET /api/v1/manager/finance/fines-payments/export-csv`
-- **Handler**: `ManagerFinanceFinesPaymentsQueryController.exportCsv` → `ManagerFinanceFinesPaymentsService.exportCsv()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinesPaymentsQueryDto` (manager-finance-fines-payments.dto.ts): `branchId`, `status`
-  - `WaiveManagerFineDto` (manager-finance-fines-payments.dto.ts): `waiveAmountMinor`
-  - `CollectManagerFineDto` (manager-finance-fines-payments.dto.ts): `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-## Emitted Domain Events
-### `manager.finance.fines.waived`
-- Constant: `WAIVED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `manager.finance.fines.collected`
-- Constant: `COLLECTED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Live PostgreSQL Enums & Events
+- `public.manager_fines_status_enum`: `PENDING`, `PAID`, `WAIVED`, `OVERDUE` (`PARTIAL` does NOT exist in live PG)
+- `public.manager_fines_fine_type_enum`: `LATE_FEE`, `LOST_KEY`, `DISCIPLINE`, `DAMAGE`
+- `public.admin_payments_mode_enum`: `CASH`, `UPI`, `CARD`, `BANK`
+- `public.admin_payments_status_enum`: `PAID`, `COMPLETED`, `PENDING`, `REVERSED`, `REFUNDED`, `VOIDED`
+- Emitted registered event: `FINANCE.PAYMENT.CREATED` (on `collectFine`). No registered `FINANCE.FINE.WAIVED` event exists yet (`audit_logs` only on waive).

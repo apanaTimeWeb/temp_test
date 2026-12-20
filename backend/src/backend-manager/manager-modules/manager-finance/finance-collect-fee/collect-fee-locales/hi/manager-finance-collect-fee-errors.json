@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_collect_fee": {}
+    "manager_finance_collect_fee": {
+      "MANAGER.COLLECT_FEE.VALIDATION_FAILED": "Fee collection request ka validation fail ho gaya.",
+      "MANAGER.COLLECT_FEE.FORBIDDEN": "Doosri branch ka data access karna mana hai.",
+      "MANAGER.COLLECT_FEE.NOT_FOUND": "Maanga gaya member, branch, ya coupon nahi mila.",
+      "MANAGER.COLLECT_FEE.CONFLICT": "Fee collection mein conflict aaya hai. Dobara koshish karein.",
+      "MANAGER.COLLECT_FEE.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.COLLECT_FEE.TRANSACTION_FAILED": "Fee collection transaction poora nahi ho saka."
+    }
   }
 }

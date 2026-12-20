@@ -1,80 +1,69 @@
-// RESPONSIBILITY: Service orchestrating manager seat allocation history reads.
-// FLOW: ManagerSeatsHistoryQueryController -> ManagerSeatsHistoryService -> DataSource | ManagerSeatsHistoryRepository
+// RESPONSIBILITY: Service orchestrating branch-scoped seat allocation history reads with pagination meta.
+// FLOW: ManagerSeatsHistoryQueryController -> ManagerSeatsHistoryService -> guard helper -> repository
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerSeatsHistoryDatabaseUnavailableException,
-  ManagerSeatsHistoryTransactionFailedException,
-  ManagerSeatsHistoryValidationException,
-} from '@/backend-manager/manager-modules/manager-seats/seats-history/history-exceptions/manager-seats-history.exceptions.js';
+  MANAGER_SEATS_HISTORY_LIMITS,
+  MANAGER_SEATS_HISTORY_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-seats/seats-history/history-constants/manager-seats-history.constants.js';
+import { ManagerSeatsHistoryNotFoundException } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-exceptions/manager-seats-history.exceptions.js';
 import { ManagerSeatsHistoryRepository } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-repositories/manager-seats-history.repository.js';
+import {
+  assertHistDb,
+  assertHistUuid,
+  normalizeHistStatus,
+  resolveHistRequestId,
+  resolveScopedHistBranch,
+  runHistOp,
+  sanitizeHistText,
+} from '@/backend-manager/manager-modules/manager-seats/seats-history/history-services/manager-seats-history-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerSeatsHistoryRowDomain } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-domain/manager-seats-history.domain.js';
 import type { ManagerSeatsHistoryQueryDto } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-dto/manager-seats-history.dto.js';
+import type { ManagerSeatsHistoryActorContext } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-types/manager-seats-history.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-seats-history.service implementation.
- */
+/** manager-seats-history.service implementation. */
 @Injectable()
 export class ManagerSeatsHistoryService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerSeatsHistoryRepository,
   ) {}
-
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerSeatsHistoryValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerSeatsHistoryDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
 
   async listHistory(
     libraryId: string | undefined,
     query: ManagerSeatsHistoryQueryDto,
+    actor: ManagerSeatsHistoryActorContext = {},
   ): Promise<ApiSuccess<ManagerSeatsHistoryRowDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
+    const validLibraryId = assertHistUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedHistBranch(query.branchId, actor);
+    const seatId = query.seatId?.trim() ? assertHistUuid(query.seatId, 'seatId') : undefined;
+    const memberId = query.memberId?.trim() ? assertHistUuid(query.memberId, 'memberId') : undefined;
+    const status = normalizeHistStatus(query.status);
+    const search = sanitizeHistText(query.search, MANAGER_SEATS_HISTORY_LIMITS.SEARCH_MAX);
+    const reason = sanitizeHistText(query.reason, MANAGER_SEATS_HISTORY_LIMITS.REASON_MAX);
+    const ds = assertHistDb(this.dataSource);
 
-    try {
-      const { items, total, page, limit } = await this.repository.listHistory(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    return runHistOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerSeatsHistoryNotFoundException('Branch not found');
+      }
+      const { items, total, page, limit } = await this.repository.listHistory(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, seatId, memberId, status, search, reason, page: query.page, limit: query.limit,
+      });
       return {
         success: true,
-        message: 'MANAGER.SEATS_HISTORY_LISTED',
+        message: MANAGER_SEATS_HISTORY_MESSAGES.LISTED,
         data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: resolveHistRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsHistoryTransactionFailedException();
-    }
+    });
   }
 }

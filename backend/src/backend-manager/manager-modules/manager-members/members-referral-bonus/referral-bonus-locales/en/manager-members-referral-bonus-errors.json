@@ -1,5 +1,8 @@
 {
-  "errors": {
-    "manager_members_referral_bonus": {}
-  }
+  "MANAGER.REFERRAL_BONUS.VALIDATION_FAILED": "Referral bonus request data is invalid.",
+  "MANAGER.REFERRAL_BONUS.FORBIDDEN": "Cross-branch referral bonus access is denied.",
+  "MANAGER.REFERRAL_BONUS.CONFLICT": "Duplicate referral bonus record already exists.",
+  "MANAGER.REFERRAL_BONUS.NOT_FOUND": "Referral record, member, or branch was not found.",
+  "MANAGER.REFERRAL_BONUS.DATABASE_UNAVAILABLE": "Referral bonus database connection is unavailable.",
+  "MANAGER.REFERRAL_BONUS.TRANSACTION_FAILED": "Could not complete the referral bonus operation."
 }

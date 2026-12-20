@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_finance_fines_payments": {}
+    "manager_finance_fines_payments": {
+      "MANAGER.FINES.LISTED": "Fines aur payment statuses mil gaye.",
+      "MANAGER.FINES.EXPORTED": "Fines CSV report successfully export ho gayi.",
+      "MANAGER.FINES.WAIVED": "Fine waiver successfully update ho gaya.",
+      "MANAGER.FINES.COLLECTED": "Fine payment collect ho gaya aur receipt link ho gayi."
+    }
   }
 }

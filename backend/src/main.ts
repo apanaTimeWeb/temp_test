@@ -23,7 +23,9 @@ import { createCoreWinstonLogger } from '@/core/observability/logger/core-winsto
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
 import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
-import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import { CoreIdempotencyRedisLeaseService, type RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
+import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-auth-domain-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
 import { SuperadminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.js';
@@ -42,8 +44,8 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         : null;
     redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
     let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
-    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
-    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await Promise.all([worker?.stop(), superadminWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
+    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, adminWorker: CoreResourceChangeOutboxWorker | undefined, authWorker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
+    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await Promise.all([worker?.stop(), superadminWorker?.stop(), adminWorker?.stop(), authWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
     try {
         await source.initialize();
         let activeRedis: Redis | null = null;
@@ -74,7 +76,19 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }
         const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
-        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache), { bodyParser: false, abortOnError: false, logger: winstonLogger });
+        const managerIdempotencyLease = activeRedis
+            ? new CoreIdempotencyRedisLeaseService(command, { namespace: `${c.ingress.namespace}:mgr`, ttlMs: 30000 })
+            : undefined;
+        const managerSystemStatusProbe = {
+            check: async () => {
+                let redisOk = false;
+                if (activeRedis && activeRedis.status === 'ready') {
+                    try { redisOk = (await activeRedis.ping()) === 'PONG'; } catch { redisOk = false; }
+                }
+                return { redis: redisOk, outboxWorkersActive: Boolean(c.outbox.enabled && worker && adminWorker && authWorker) };
+            },
+        };
+        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache, managerIdempotencyLease, managerSystemStatusProbe), { bodyParser: false, abortOnError: false, logger: winstonLogger });
         app.useLogger(winstonLogger);
         const httpLogger = new Logger('HTTP');
         app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
@@ -112,6 +126,30 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 signal => { if (signal !== 'PUBLISHED') logger.warn(`SUPERADMIN_OUTBOX.${signal}`); },
             );
             superadminWorker.start();
+            adminWorker = new CoreResourceChangeOutboxWorker(
+                new AdminDomainOutboxDispatchService(source, command, {
+                    masterDatabase: c.database.masterDatabase,
+                    streamKey: `${c.outbox.streamKey}:admin`,
+                    maxAttempts: c.outbox.maxAttempts,
+                    retryBaseMs: c.outbox.retryBaseMs,
+                    retryMaxMs: c.outbox.retryMaxMs,
+                }),
+                c.outbox,
+                signal => { if (signal !== 'PUBLISHED') logger.warn(`ADMIN_OUTBOX.${signal}`); },
+            );
+            adminWorker.start();
+            authWorker = new CoreResourceChangeOutboxWorker(
+                new AuthDomainOutboxDispatchService(source, command, {
+                    masterDatabase: c.database.masterDatabase,
+                    streamKey: `${c.outbox.streamKey}:auth`,
+                    maxAttempts: c.outbox.maxAttempts,
+                    retryBaseMs: c.outbox.retryBaseMs,
+                    retryMaxMs: c.outbox.retryMaxMs,
+                }),
+                c.outbox,
+                signal => { if (signal !== 'PUBLISHED') logger.warn(`AUTH_OUTBOX.${signal}`); },
+            );
+            authWorker.start();
         }
         logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
     } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }

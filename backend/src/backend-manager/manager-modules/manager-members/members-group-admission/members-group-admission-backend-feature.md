@@ -1,221 +1,107 @@
 ---
 feature: "manager-members-group-admission"
 owner_role: "manager"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "members-group-admission-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "VERIFIED_AGAINST_LIVE_LOCAL_PG_READONLY"
+portability_score: "NOT_CERTIFIED (host runtime E2E / CI scanners deferred)"
 ---
 
 # Manager members-group-admission Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/manager/members/group-admission`: `POST /api/v1/manager/members/group-admission`, `GET /api/v1/manager/members/group-admission`, `GET /api/v1/manager/members/group-admission/:id`
-- **In-Scope**: Business services `ManagerMembersGroupAdmissionService` and repositories `ManagerMembersGroupAdmissionRepositoryBase`, `ManagerMembersGroupAdmissionRepositoryMid`, `ManagerMembersGroupAdmissionRepository`; owned tables `manager_admission_groups`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/manager-core concerns; sibling sub-modules `members-alumni`, `members-directory`, `members-enquiries`, `members-id-card-generator`, `members-new-admission`, `members-referral-bonus` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 5 HTTP routes under `/api/v1/manager/members/group-admission` (`GET /`, `GET /branch-context`, `GET /options`, `GET /:id`, `POST /`).
+- **In-Scope**: Services, guard helper, audit/outbox helper, SQL constants/helpers, base/mid/write repositories, DTOs, mappers, exceptions, EN/HI Roman Hinglish locales, entity preserved (`ADR-001`), behavioral & live PG read-only tests.
+- **Non-Scope / Shared**: `JwtAuthGuard` (`alg`/`iss`/`aud`), `IdempotencyInterceptor` (inline DDL / RAM `Map`), `outbox_events` relay worker, and CI security scanners belong to host/`manager-core`.
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
+| File | Type | Responsibility |
 |---|---|---|
-| `group-admission-constants/manager-members-group-admission.constants.ts` | constants | Constants, events, and error codes for manager group member admission. |
-| `group-admission-controllers/manager-members-group-admission-command.controller.ts` | controller | Query & Command controllers for manager group admissions (Rule 48). |
-| `group-admission-controllers/manager-members-group-admission-query.controller.ts` | controller | Query & Command controllers for manager group admissions (Rule 48). |
-| `group-admission-domain/manager-members-group-admission.domain.ts` | domain | Domain contracts for manager group admission batches and enrolled members. |
-| `group-admission-dto/manager-members-group-admission.dto.ts` | dto | Validated DTOs for manager group admission. |
-| `group-admission-exceptions/manager-members-group-admission.exceptions.ts` | exception | Typed exceptions for manager group admission. |
-| `group-admission-mappers/manager-members-group-admission-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for manager-members-group-admission (Rule 117). |
-| `group-admission-mappers/manager-members-group-admission.mapper.ts` | mapper | Pure domain-persistence mapper for manager-members-group-admission (Rule 89). |
-| `group-admission-repositories/manager-members-group-admission-base.repository.ts` | repository | Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments). |
-| `group-admission-repositories/manager-members-group-admission-group.entity.ts` | entity | TENANT_DB entity for bulk/group student admissions (Rule 39A). |
-| `group-admission-repositories/manager-members-group-admission-mid.repository.ts` | repository | Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments). |
-| `group-admission-repositories/manager-members-group-admission-sql.constants.ts` | constants | Static SQL constants extracted for Rule 75 compliance. |
-| `group-admission-repositories/manager-members-group-admission-sql.helper.ts` | helper | Parameterized SQL builder helpers for Rule 75 compliance. |
-| `group-admission-repositories/manager-members-group-admission.repository.ts` | repository | Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments). |
-| `group-admission-services/manager-members-group-admission.service.ts` | service | Service orchestrating group admissions inside a database transaction. |
-| `members-group-admission.module.ts` | module | Autonomous sub-module NestJS registration for members-group-admission (Rule 0A.2). |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `members-group-admission.module.ts` | module | NestJS module registration |
+| `group-admission-constants/manager-members-group-admission.constants.ts` | constants | Payment modes, limits, registered events, dotted keys |
+| `group-admission-types/manager-members-group-admission.types.ts` | types | Actor, SQL row, options, member/create input interfaces |
+| `group-admission-domain/manager-members-group-admission.domain.ts` | domain | Domain interfaces |
+| `group-admission-dto/manager-members-group-admission.dto.ts` | dto | Sanitized `class-validator` DTOs with enum `paymentMode` |
+| `group-admission-exceptions/manager-members-group-admission.exceptions.ts` | exception | Typed `400`/`403`/`404`/`409`/`500`/`503` exceptions |
+| `group-admission-mappers/manager-members-group-admission.mapper.ts` | mapper | `parseSafeGroupMinor` + domain mapping |
+| `group-admission-mappers/manager-members-group-admission-rag.mapper.ts` | mapper | Envelope-preserving PII-stripped RAG projection |
+| `group-admission-services/manager-members-group-admission-guard.helper.ts` | helper | UUID/DB/branch/mode/text/UTC-date/`BigInt` split/PG error guards |
+| `group-admission-services/manager-members-group-admission.service.ts` | service | Orchestration, tenant `businessDate`, `buildPaginationMeta` |
+| `group-admission-repositories/manager-members-group-admission-audit.helper.ts` | helper | Atomic `audit_logs` & registered outbox writer |
+| `group-admission-repositories/manager-members-group-admission-sql.constants.ts` | sql | Parameterized SQL with explicit PG enum casts |
+| `group-admission-repositories/manager-members-group-admission-sql.helper.ts` | sql | Branch-scoped list query builder |
+| `group-admission-repositories/manager-members-group-admission-base.repository.ts` | repository | Branch checks, tenant date, `getBranchContext` |
+| `group-admission-repositories/manager-members-group-admission-mid.repository.ts` | repository | Read SQL (`listGroups`, `getGroupById`, `getGroupOptions`) |
+| `group-admission-repositories/manager-members-group-admission.repository.ts` | repository | Transactional `createGroupAdmission` |
+| `group-admission-repositories/manager-members-group-admission-group.entity.ts` | entity | Preserved entity (`ADR-001`) |
+| `group-admission-controllers/manager-members-group-admission-query.controller.ts` | controller | 4 GET routes with actor scope & Swagger |
+| `group-admission-controllers/manager-members-group-admission-command.controller.ts` | controller | 1 POST route with idempotency & Swagger |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `ManagerMembersGroupAdmissionCommandController.createGroupAdmission` | POST | `/api/v1/manager/members/group-admission` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerMembersGroupAdmissionQueryController.listGroups` | GET | `/api/v1/manager/members/group-admission` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerMembersGroupAdmissionQueryController.getGroupById` | GET | `/api/v1/manager/members/group-admission/:id` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
+5/5 routes (`GET /`, `GET /branch-context`, `GET /options`, `GET /:id`, `POST /`) under `/api/v1/manager/members/group-admission`.
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/manager/members/group-admission` | body: CreateManagerGroupAdmissionDto(organizationName, discountMinor); ManagerGroupAdmissionListQueryDto(branchId) | — |
-| `GET /api/v1/manager/members/group-admission` | query: CreateManagerGroupAdmissionDto(organizationName, discountMinor); ManagerGroupAdmissionListQueryDto(branchId) | — |
-| `GET /api/v1/manager/members/group-admission/:id` | path/none | — |
-
-### Response Shapes
-| Response DTO | File | Fields |
-|---|---|---|
-| `GroupAdmissionMemberItemDto` | `manager-members-group-admission.dto.ts` | lockerId |
+All 5/5 routes match frontend `url_config.ts` and `api.ts`; see `members-group-admission-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): `GroupAdmissionMemberItemDto` → lockerId.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/manager/members/group-admission` (accept @Query parameters validated in the service).
+Batch list (`id`, `groupName`, `createdAt`, `memberCount`, `shiftName`, `status`), options (`branchId`, `plans`, `shifts`, `availableSeats`, `seats`), and create response (`id`, `members`) align with `ManagerMembersGroupAdmissionApiSchema.ts`.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/manager/members/group-admission**
-1. ManagerMembersGroupAdmissionCommandController.createGroupAdmission runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerMembersGroupAdmissionService.createGroupAdmission().
-3. ManagerMembersGroupAdmissionRepository reads/writes `admin_membership_plans`, `admin_seats`, `manager_seat_allocation_history`.
-
-**GET /api/v1/manager/members/group-admission**
-1. ManagerMembersGroupAdmissionQueryController.listGroups runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerMembersGroupAdmissionService.listGroups().
-3. ManagerMembersGroupAdmissionRepository reads/writes `admin_membership_plans`, `admin_seats`, `manager_seat_allocation_history`.
-
-**GET /api/v1/manager/members/group-admission/:id**
-1. ManagerMembersGroupAdmissionQueryController.getGroupById runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerMembersGroupAdmissionService.getGroupById().
-3. ManagerMembersGroupAdmissionRepository reads/writes `admin_membership_plans`, `admin_seats`, `manager_seat_allocation_history`.
+`HTTP -> Guards -> Controller (extractVerifiedActor, ParseUUIDPipe) -> ValidationPipe/DTO -> Service (guard helper, businessDate, BigInt split) -> Repository (branch/plan/shift/seat/locker locks, explicit enum casts, revision+1, audit_logs + registered outbox_events) -> Mapper -> ApiSuccess envelope`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`.
-- Tenant scope: platform-scoped (manager) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+`JwtAuthGuard, RolesGuard` (`MANAGER`, `BRANCH_MANAGER`, `ADMIN`). Every query, join subquery, option lookup, and mutation enforces `library_id`, `branch_id`, and `deleted_at IS NULL`; cross-branch returns `403`.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `ManagerMembersGroupAdmissionGroupEntity` → `manager_admission_groups`.
-- **Tables referenced by repository SQL**: `admin_membership_plans`, `admin_seats`, `manager_seat_allocation_history`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/3 repositories reference `deleted_at` (Rule 29).
+- Live PG enum columns verified: `manager_admission_groups_status_enum`, `admin_members_status_enum`, `admin_members_fee_status_enum`, `admin_membership_plans_status_enum`, `admin_seats_status_enum`, `admin_lockers_status_enum`, `admin_payments_mode_enum`, `admin_payments_status_enum`, `manager_member_subscriptions_status_enum`, `manager_seat_allocation_history_status_enum`.
+- `revision: int4` exists on `admin_members`, `admin_seats`, `admin_shifts`, `admin_lockers`, `admin_membership_plans`, `admin_payments`; **absent** on `manager_admission_groups`, `manager_seat_allocation_history`, `manager_member_subscriptions`.
+- Applied migration `1796600000026` untouched (`ADR-001` drift noted).
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `ManagerMembersGroupAdmissionRepositoryBase` | none | none | no | no |
-| `ManagerMembersGroupAdmissionRepositoryMid` | none | `listGroups`, `getGroupById` | no | no |
-| `ManagerMembersGroupAdmissionRepository` | `admin_membership_plans`, `admin_seats`, `manager_seat_allocation_history` | `createGroupAdmission` | no | no |
+Base: `branchBelongsToLibrary`, `resolveTenantBusinessDate`, `getBranchContext`. Mid: `listGroups`, `getGroupById`, `getGroupOptions`. Write: `lockAndValidateResources`, `createGroupAdmission`.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+No Redis cache used in this submodule.
 
 ## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `CREATED` | `manager.members.group_admission.created` | none |
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- Emitted (registered): `ADMIN.MEMBERS_DIRECTORY.CREATED`, `ADMIN.SEATS_MATRIX.SEAT_ALLOCATED`, `ADMIN.LOCKERS_MATRIX.UPDATED`, `FINANCE.PAYMENT.CREATED`.
+- Consumed: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+No BullMQ queues or `@Cron` jobs (`NOT_APPLICABLE`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/manager/members/group-admission [no idem header read]`.
+- `FOR UPDATE` locks on selected `admin_seats` and `admin_lockers`; duplicate seat/locker/phone rejected with `409`; PG `23505 -> 409`, `22P02 -> 400`.
+- `POST /` wired with `IdempotencyInterceptor` + `Idempotency-Key` Swagger header.
 
 ## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+Dotted keys: `MANAGER.GROUP_ADMISSION.{VALIDATION_FAILED, FORBIDDEN, CONFLICT, NOT_FOUND, DATABASE_UNAVAILABLE, TRANSACTION_FAILED}`.
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+HTML/control-char sanitization, parameterized SQL (`$1..$N`), RAG PII stripping (including coordinator & nested `members`), redacted atomic `audit_logs`.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-manager/manager-core/manager-decorators/manager-roles.decorator`, `@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator`, `@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard`, `@/backend-manager/manager-core/manager-guards/manager-roles.guard`, `@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+Zero sibling imports. `7/7` declared contracts in `contracts/required-core-contracts.json` (`offlineTestable: true`).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+Every non-test `.ts` file starts with `// RESPONSIBILITY:` / `// FLOW:` and stays `<= 200` lines (`ARCHITECTURE-EXCEPTION` removed).
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/manager/members/group-admission (PUT replace may be naturally idempotent — owner decision).
-  - Rule 117 — RAG projection for query routes: PARTIALLY_COMPLIANT — rag mapper present: true; GET routes with rag/format handling: 0/2.
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+- **ADR-001 (Migration `1796600000026` & Registry Drift)**: Applied migration defines `manager_admission_groups.status` as `varchar(32)` + `revision integer`, whereas live PG uses `manager_admission_groups_status_enum` and has NO `revision` column. Tables are also absent from read-only `data-architecture-registry.json`. Applied migration NOT rewritten.
+- **ADR-002 (Shared `manager-core`)**: `IdempotencyInterceptor` and `JwtAuthGuard` hardening belong to `manager-core`.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-manager/manager-modules/manager-members/members-group-admission/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: members-alumni, members-directory, members-enquiries, members-id-card-generator, members-new-admission, members-referral-bonus) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 21 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/3 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/manager/members/group-admission (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | PARTIALLY_COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 0/2. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/2 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/2 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `manager-members-group-admission-8states.fixture.ts`, `manager-members-group-admission-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `manager-members-group-admission.harness.ts`, `members-group-admission.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | members-group-admission-backend-feature.md, members-group-admission-backend-forbidden.md, members-group-admission-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `manager_admission_groups`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+Verified via `tsc --noEmit`, behavioral unit tests, live read-only PG integration test, `npm run test:sql-parity`, and static hygiene scan (`BACKEND_MANAGER_RULE_CHECKLIST.md` Unit 28).
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `manager-members-group-admission.harness.ts`, `members-group-admission.seed.ts` in `group-admission-tests/harness/`.
-2. **Fixtures**: `manager-members-group-admission-8states.fixture.ts`, `manager-members-group-admission-mock-scenarios.ts` in `group-admission-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-manager/manager-modules/manager-members/members-group-admission/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+Harness, 8-state fixture, behavioral unit spec, and live PG read-only integration spec live under `group-admission-tests/`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `members-group-admission/` into `src/backend-manager/manager-modules/manager-members/`.
-2. Import `MembersGroupAdmissionModule` in `manager-members.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+Keep under `src/backend-manager/manager-modules/manager-members/members-group-admission/`; already registered in `manager-members.module.ts`. Relay `outbox_events` via host worker.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| Version | Date | Changes |
+|---|---|---|
+| 1.1.0 | 2026-12-21 | Enforced cross-branch `403`, live PG enum casts, locker validation & allocation, active shift/plan checks, `BigInt` split & safe price parse, tenant `businessDate`, `revision + 1` on seats/lockers, atomic `audit_logs` + 4 registered outbox events, PII-free envelope RAG, EN/HI Roman Hinglish locales, `5/5` contract docs, `<=200L` refactor, behavioral & live PG read-only tests. |

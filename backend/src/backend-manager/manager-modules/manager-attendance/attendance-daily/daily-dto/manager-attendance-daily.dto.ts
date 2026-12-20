@@ -1,9 +1,9 @@
-// RESPONSIBILITY: Validated DTOs for manager daily attendance queries and mark/bulk-mark commands.
-// FLOW: ManagerAttendanceDailyCommandController | ManagerAttendanceDailyQueryController | ManagerAttendanceDailyRepository | ManagerAttendanceDailyService -> ManagerAttendanceDailyQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live manager_member_attendances PG widths and enums (Rules 3, 37, 46, 95).
+// FLOW: HTTP payload/query -> DTOs -> Controller -> Service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -20,28 +20,49 @@ import {
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { MANAGER_ATTENDANCE_STATUSES } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
+import {
+  MANAGER_ATTENDANCE_CHECK_IN_METHODS,
+  MANAGER_ATTENDANCE_DAILY_LEAVE_REASON_MAX,
+  MANAGER_ATTENDANCE_QUERY_STATUSES,
+  MANAGER_ATTENDANCE_STATUSES,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
+
+import type {
+  ManagerAttendanceCheckInMethodInput,
+  ManagerAttendanceQueryStatusInput,
+  ManagerAttendanceStatusInput,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
+
+function sanitizeText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
+function normalizeUpper(value: unknown): unknown {
+  return typeof value === 'string' ? value.trim().toUpperCase().replace(/-/g, '_') : value;
+}
 
 export class ManagerAttendanceDailyQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Attendance date (YYYY-MM-DD or ISO-8601)' })
   @IsOptional()
   @IsDateString()
   date?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional shift UUID filter' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   shiftId?: string;
 
-  @ApiPropertyOptional({ enum: MANAGER_ATTENDANCE_STATUSES })
+  @ApiPropertyOptional({ enum: MANAGER_ATTENDANCE_QUERY_STATUSES })
   @IsOptional()
-  @IsIn(MANAGER_ATTENDANCE_STATUSES)
-  status?: string;
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(MANAGER_ATTENDANCE_QUERY_STATUSES)
+  status?: ManagerAttendanceQueryStatusInput;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
@@ -51,36 +72,39 @@ export class ManagerAttendanceDailyQueryDto extends PaginationQueryDto {
 }
 
 export class MarkManagerDailyAttendanceDto {
-  @ApiProperty()
-  @IsUUID('4')
+  @ApiProperty({ description: 'Target member UUID' })
+  @IsUUID()
   memberId!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Attendance date (YYYY-MM-DD or ISO-8601)' })
   @IsOptional()
   @IsDateString()
   date?: string;
 
   @ApiProperty({ enum: MANAGER_ATTENDANCE_STATUSES })
+  @Transform(({ value }) => normalizeUpper(value))
   @IsIn(MANAGER_ATTENDANCE_STATUSES)
-  status!: (typeof MANAGER_ATTENDANCE_STATUSES)[number];
+  status!: ManagerAttendanceStatusInput;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 16 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(16)
   inTime?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 16 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(16)
   outTime?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: MANAGER_ATTENDANCE_CHECK_IN_METHODS })
   @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  checkInMethod?: string;
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(MANAGER_ATTENDANCE_CHECK_IN_METHODS)
+  checkInMethod?: ManagerAttendanceCheckInMethodInput;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -92,10 +116,11 @@ export class MarkManagerDailyAttendanceDto {
   @IsBoolean()
   isOverstay?: boolean;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ATTENDANCE_DAILY_LEAVE_REASON_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(MANAGER_ATTENDANCE_DAILY_LEAVE_REASON_MAX)
   leaveReason?: string;
 }
 

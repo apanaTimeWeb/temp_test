@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-assets-maintenance (Rule 117).
-// FLOW: ManagerAssetsMaintenanceCommandController | ManagerAssetsMaintenanceQueryController -> manager-assets-maintenance-rag.mapper.ts -> mapped output
+// FLOW: ManagerAssetsMaintenanceQueryController -> manager-assets-maintenance-rag.mapper.ts -> sanitized RAG output
 
 export interface ManagerAssetsMaintenanceRagDocument {
   readonly id: string;
@@ -11,29 +11,37 @@ export interface ManagerAssetsMaintenanceRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryId', 'library_id',
 ]);
 
+/**
+ * Projects a single maintenance log or asset option into a token-lean, PII-stripped RAG document.
+ */
 export function mapManagerAssetsMaintenanceToRag(item: unknown, index = 0): ManagerAssetsMaintenanceRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-assets-maintenance-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `manager-assets-maintenance-${String(index)}`;
   const title =
+    (typeof rec.assetName === 'string' && rec.assetName) ||
     (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.assetCode === 'string' && rec.assetCode) ||
     id;
+  const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {
     id,
     source: 'manager-assets-maintenance',
     title,
-    summary: 'manager-assets-maintenance record ' + title,
+    summary: `asset maintenance ${title}${statusPart}`,
     metadata,
   };
 }
 
+/**
+ * Projects a list, single item, or ApiSuccess envelope into RAG projection format.
+ */
 export function mapManagerAssetsMaintenanceListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapManagerAssetsMaintenanceToRag(item, idx));

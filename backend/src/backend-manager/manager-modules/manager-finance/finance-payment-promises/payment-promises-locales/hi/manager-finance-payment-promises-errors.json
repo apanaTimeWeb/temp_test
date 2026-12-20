@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_payment_promises": {}
+    "manager_finance_payment_promises": {
+      "MANAGER.PTP.VALIDATION_FAILED": "Payment promise request ka validation fail ho gaya.",
+      "MANAGER.PTP.FORBIDDEN": "Doosri branch ka data access karna mana hai.",
+      "MANAGER.PTP.CONFLICT": "Payment promise pehle hi fulfill ya band ho chuka hai.",
+      "MANAGER.PTP.NOT_FOUND": "Maanga gaya payment promise, member, ya branch nahi mila.",
+      "MANAGER.PTP.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.PTP.TRANSACTION_FAILED": "Payment promise operation poora nahi ho saka."
+    }
   }
 }

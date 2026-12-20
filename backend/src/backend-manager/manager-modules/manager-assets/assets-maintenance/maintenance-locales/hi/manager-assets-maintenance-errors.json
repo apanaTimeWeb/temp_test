@@ -1,5 +1,14 @@
 {
   "errors": {
-    "manager_assets_maintenance": {}
+    "manager_assets_maintenance": {
+      "validationFailed": "Asset maintenance request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ke maintenance log ko access karne ki permission nahi hai.",
+      "notFound": "Asset ya maintenance log nahi mila.",
+      "alreadyCompleted": "Complete ho chuka maintenance log edit nahi ho sakta.",
+      "assetTerminal": "Retired ya disposed asset par maintenance ticket nahi ban sakta.",
+      "conflict": "Asset maintenance record mein conflict aaya hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Asset maintenance request abhi process nahi ho paayi."
+    }
   }
 }

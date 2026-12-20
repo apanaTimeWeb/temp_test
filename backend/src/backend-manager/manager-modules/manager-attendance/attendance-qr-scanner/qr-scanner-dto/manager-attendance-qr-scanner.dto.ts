@@ -1,16 +1,22 @@
-// RESPONSIBILITY: Validated DTOs for manager QR attendance scanner.
-// FLOW: ManagerAttendanceQrScannerCommandController | ManagerAttendanceQrScannerQueryController | ManagerAttendanceQrScannerRepository | ManagerAttendanceQrScannerRepositoryBase | +1 more -> ManagerQrScannerRecentQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs for manager QR attendance scanner (Rules 3, 37, 46).
+// FLOW: HTTP payload/query -> DTOs -> Controller -> Service
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
 export class ManagerQrScannerRecentQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -21,17 +27,18 @@ export class ManagerQrScannerRecentQueryDto extends PaginationQueryDto {
 }
 
 export class ScanManagerQrAttendanceDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Member UUID' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   memberId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64, description: 'Smart ID, member code, phone, name, or UUID token' })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(64)
@@ -42,7 +49,7 @@ export class ScanManagerQrAttendanceDto {
   @IsIn(['AUTO', 'CHECK_IN', 'CHECK_OUT'])
   action?: 'AUTO' | 'CHECK_IN' | 'CHECK_OUT';
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Override early shift check-in warning (audited)' })
   @IsOptional()
   @IsBoolean()
   overrideEarly?: boolean;

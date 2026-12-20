@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_finance_fines_payments": {}
+    "manager_finance_fines_payments": {
+      "MANAGER.FINES.LISTED": "Fines and payment statuses fetched.",
+      "MANAGER.FINES.EXPORTED": "Fines CSV report exported successfully.",
+      "MANAGER.FINES.WAIVED": "Fine waiver updated successfully.",
+      "MANAGER.FINES.COLLECTED": "Fine payment collected and receipt linked."
+    }
   }
 }

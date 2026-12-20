@@ -1,5 +1,10 @@
 {
   "errors": {
-    "manager_dashboard_overview": {}
+    "manager_dashboard_overview": {
+      "VALIDATION_FAILED": "Dashboard overview request ki jaanch fail hui.",
+      "FORBIDDEN": "Doosri branch ya bina ijazat dashboard access mana hai.",
+      "DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "TRANSACTION_FAILED": "Dashboard overview load nahi ho saka."
+    }
   }
 }

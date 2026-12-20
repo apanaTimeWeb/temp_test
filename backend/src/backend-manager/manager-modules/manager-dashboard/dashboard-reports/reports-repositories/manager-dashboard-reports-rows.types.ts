@@ -1,56 +1,56 @@
-// RESPONSIBILITY: SQL row interfaces extracted for Rule 75 compliance.
+// RESPONSIBILITY: SQL row interfaces for manager dashboard reports.
 // FLOW: ManagerDashboardReportsRepository -> manager-dashboard-reports-rows.types.ts
 
 export interface SummaryCountsRow {
-  total_students: number;
-  avg_attendance_pct: number;
-  new_admissions: number;
-  open_enquiries: number;
+  total_students: number | string;
+  avg_attendance_pct: number | string;
+  new_admissions: number | string;
+  open_enquiries: number | string;
 }
 
 export interface ShiftOccupancyRow {
   shift_name: string;
   start_time: string;
   end_time: string;
-  capacity: number;
+  capacity: number | string;
   monthly_price_minor: string;
-  students_count: number;
-  paid_students: number;
+  students_count: number | string;
+  paid_students: number | string;
 }
 
 export interface GrowthRow {
   period_label: string;
-  joined: number;
-  exited: number;
+  joined: number | string;
+  exited: number | string;
 }
 
 export interface AttendanceTrendRow {
   day_label: string;
-  avg_pct: number;
+  avg_pct: number | string;
 }
 
 export interface AbsenteeRow {
   name: string;
-  member_code: string;
+  member_code: string | null;
   shift_name: string | null;
-  consecutive_absent_days: number;
+  consecutive_absent_days: number | string;
   last_present: string | null;
 }
 
 export interface ComplaintCategoryRow {
   category: string;
-  total: number;
+  total: number | string;
 }
 
 export interface ConversionRow {
   month_label: string;
-  new_enq: number;
-  converted: number;
+  new_enq: number | string;
+  converted: number | string;
 }
 
 export interface LockerSummaryRow {
-  total: number;
-  occupied: number;
+  total: number | string;
+  occupied: number | string;
 }
 
 export interface MaintenanceRow {
@@ -59,4 +59,3 @@ export interface MaintenanceRow {
   reported_date: string;
   status: string;
 }
-

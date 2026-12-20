@@ -1,75 +1,30 @@
-# Manager finance-renewals Frozen API & Event Contract
+# Backend Contract: finance-renewals
 
-Base path: `/api/v1/manager/finance/renewals` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
+## Base Path
+`/api/v1/manager/finance/renewals`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/manager/finance/renewals/:id/renew`
-- **Handler**: `ManagerFinanceRenewalsCommandController.renewMember` → `ManagerFinanceRenewalsService.renewMember()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinanceRenewalsListQueryDto` (manager-finance-renewals.dto.ts): `branchId`, `daysAhead`
-  - `RenewManagerMemberDto` (manager-finance-renewals.dto.ts): `discountMinor`, `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Endpoints (6/6)
+1. `GET /api/v1/manager/finance/renewals`
+   - Query: `branchId?` (UUID), `daysAhead?` (`1..365`), `filter?` (`all | expired | expiring_7 | expiring_15`), `search?` (`<=100`), `page?`, `limit?` (`<=100`), `format?` (`json | rag`)
+   - Response: `ApiSuccess<ManagerFinanceRenewalRowDomain[]>` with `meta: PaginationMeta` (or envelope-wrapped PII-stripped RAG).
+2. `GET /api/v1/manager/finance/renewals/export-csv`
+   - Response: `ApiSuccess<{ filename, csv, count }>` (bounded `1000` rows, formula-safe CSV, tenant date filename).
+3. `POST /api/v1/manager/finance/renewals/:id/renew` (`Idempotency-Key`)
+   - Body: `planId?` (UUID), `amountPaidMinor` (`1..1000000000`), `discountMinor?` (`0..1000000000`), `paymentMode` (`CASH | UPI | CARD | BANK | BANK_TRANSFER->BANK`), `remark?` (`<=255`)
+   - Response: `ApiSuccess<ManagerFinanceRenewalResultDomain>`
+4. `POST /api/v1/manager/finance/renewals/release-seats/auto` (`Idempotency-Key`)
+   - Response: `ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>`
+5. `POST /api/v1/manager/finance/renewals/:id/release-seat` (`Idempotency-Key`)
+   - Response: `ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>`
+6. `POST /api/v1/manager/finance/renewals/:id/reminder` (`Idempotency-Key`)
+   - Response: `ApiSuccess<{ memberId, sent }>`
 
-### 2. `POST /api/v1/manager/finance/renewals/:id/reminder`
-- **Handler**: `ManagerFinanceRenewalsCommandController.sendReminder` → `ManagerFinanceRenewalsService.sendReminder()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinanceRenewalsListQueryDto` (manager-finance-renewals.dto.ts): `branchId`, `daysAhead`
-  - `RenewManagerMemberDto` (manager-finance-renewals.dto.ts): `discountMinor`, `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 3. `GET /api/v1/manager/finance/renewals`
-- **Handler**: `ManagerFinanceRenewalsQueryController.listRenewals` → `ManagerFinanceRenewalsService.listRenewals()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinanceRenewalsListQueryDto` (manager-finance-renewals.dto.ts): `branchId`, `daysAhead`
-  - `RenewManagerMemberDto` (manager-finance-renewals.dto.ts): `discountMinor`, `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 4. `GET /api/v1/manager/finance/renewals/export-csv`
-- **Handler**: `ManagerFinanceRenewalsQueryController.exportCsv` → `ManagerFinanceRenewalsService.exportCsv()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerFinanceRenewalsListQueryDto` (manager-finance-renewals.dto.ts): `branchId`, `daysAhead`
-  - `RenewManagerMemberDto` (manager-finance-renewals.dto.ts): `discountMinor`, `remark`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-## Emitted Domain Events
-### `manager.finance.renewals.renewed`
-- Constant: `RENEWED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `manager.finance.renewals.reminder_sent`
-- Constant: `REMINDER_SENT`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Live PostgreSQL Enums & Events
+- `public.admin_members_status_enum`: `ACTIVE`, `EXPIRED`, `SUSPENDED`, `BLOCKED`, `PENDING` (`'RELEASED'` does NOT exist)
+- `public.admin_members_fee_status_enum`: `PAID`, `DUE`
+- `public.admin_seats_status_enum`: `FREE`, `OCCUPIED`, `EXPIRING`, `MAINTENANCE`, `BROKEN`
+- `public.admin_payments_mode_enum`: `CASH`, `UPI`, `CARD`, `BANK`
+- `public.admin_payments_status_enum`: `PAID`, `COMPLETED`, `PENDING`, `REVERSED`, `REFUNDED`, `VOIDED`
+- `public.admin_notifications_priority_enum`: `LOW`, `MEDIUM`, `HIGH`, `URGENT`
+- `public.manager_member_subscriptions_status_enum`: `ACTIVE`, `EXPIRED`, `SUSPENDED`, `CANCELLED`
+- Registered emitted events: `SUBSCRIPTIONS.SUBSCRIPTION.RENEWED`, `FINANCE.PAYMENT.CREATED`, `COMMUNICATION.NOTIFICATION.CREATED`.

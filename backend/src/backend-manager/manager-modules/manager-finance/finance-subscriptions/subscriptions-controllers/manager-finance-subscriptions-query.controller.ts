@@ -1,21 +1,40 @@
-// RESPONSIBILITY: Query controller for manager member subscriptions (Rule 48).
-// FLOW: HTTP request -> ManagerFinanceSubscriptionsQueryController -> ManagerFinanceSubscriptionsService -> response envelope
+// RESPONSIBILITY: Thin query controller for member subscriptions with verified actor scope, Swagger, and envelope RAG.
+// FLOW: HTTP GET -> ManagerFinanceSubscriptionsQueryController -> ManagerFinanceSubscriptionsService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerFinanceSubscriptionsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions-rag.mapper.js';
 import { MANAGER_SUBSCRIPTIONS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 import { ManagerFinanceSubscriptionsQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
+import { mapManagerFinanceSubscriptionsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions-rag.mapper.js';
 import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
+import type { ManagerSubscriptionActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerSubscriptionActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Subscriptions')
 @ApiBearerAuth()
@@ -29,13 +48,15 @@ export class ManagerFinanceSubscriptionsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List member subscription records' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated subscriptions envelope (or RAG projection)' })
   async listSubscriptions(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinanceSubscriptionsQueryDto,
-  ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain[]>> {
-    const result = await this.service.listSubscriptions(libraryId, query);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain[]> | unknown> {
+    const result = await this.service.listSubscriptions(libraryId, query, extractVerifiedActor(req));
     if (query.format === 'rag') {
-      return mapManagerFinanceSubscriptionsListToRag(result) as ApiSuccess<ManagerFinanceSubscriptionDomain[]>;
+      return mapManagerFinanceSubscriptionsListToRag(result);
     }
     return result;
   }
@@ -43,22 +64,27 @@ export class ManagerFinanceSubscriptionsQueryController {
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'Export member subscriptions as CSV' })
+  @ApiOperation({ summary: 'Export member subscriptions as formula-safe CSV' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Formula-safe CSV export payload' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinanceSubscriptionsQueryDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(libraryId, query);
+    return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
   }
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get single member subscription detail' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Subscription detail envelope' })
   getSubscriptionById(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    return this.service.getSubscriptionById(libraryId, id);
+    return this.service.getSubscriptionById(libraryId, id, extractVerifiedActor(req));
   }
 }

@@ -1,66 +1,168 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, and module contract guards for manager-dashboard-reports (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests covering 8 states, BigInt minor-to-major math, calendar-date bounds, recursive absentee PII scrubbing, live PG enums, branch isolation, and DB error propagation.
 
-import fs from 'node:fs';
-import path from 'node:path';
+import 'reflect-metadata';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MANAGERDASHBOARDREPORTS_8_STATES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-tests/fixtures/manager-dashboard-reports-8states.fixture.js';
-import { createManagerDashboardReportsHarness } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-tests/harness/manager-dashboard-reports.harness.js';
-import { mapManagerDashboardReportsListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports-rag.mapper.js';
+import { ManagerDashboardReportsQueryController } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-controllers/manager-dashboard-reports.controller.js';
 import {
   ManagerDashboardReportsDatabaseUnavailableException,
+  ManagerDashboardReportsForbiddenException,
+  ManagerDashboardReportsTransactionFailedException,
   ManagerDashboardReportsValidationException,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-exceptions/manager-dashboard-reports.exceptions.js';
+import {
+  minorToMajorRounded,
+  resolveReportDateBounds,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports.mapper.js';
+import { mapManagerDashboardReportsListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports-rag.mapper.js';
+import { ManagerDashboardReportsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports.repository.js';
+import { ManagerDashboardReportsService } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-services/manager-dashboard-reports.service.js';
+import { MANAGERDASHBOARDREPORTS_8_STATES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-tests/fixtures/manager-dashboard-reports-8states.fixture.js';
+import { createManagerDashboardReportsHarness } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-tests/harness/manager-dashboard-reports.harness.js';
 
-const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
+import type { DataSource } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_A = '22222222-2222-4222-8222-222222222222';
+const BRANCH_B = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+
+interface RecordedQuery {
+  sql: string;
+  params: unknown[];
+}
+
+function makeService(queryFn: (sql: string, params: unknown[]) => Promise<unknown>) {
+  const queries: RecordedQuery[] = [];
+  const manager = {
+    query: async (sql: string, params: unknown[] = []) => {
+      queries.push({ sql, params });
+      return queryFn(sql, params);
+    },
+  };
+  const ds = { isInitialized: true, manager } as unknown as DataSource;
+  const service = new ManagerDashboardReportsService(ds, new ManagerDashboardReportsRepository());
+  return { service, queries };
+}
 
 describe('ManagerDashboardReports unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination metadata', () => {
     assert.equal(Object.keys(MANAGERDASHBOARDREPORTS_8_STATES).length, 8);
     assert.equal(MANAGERDASHBOARDREPORTS_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerDashboardReportsHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createManagerDashboardReportsHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerDashboardReportsListToRag(MANAGERDASHBOARDREPORTS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
+  it('validates calendar dates, UTC-safe report ranges, and BigInt minorToMajorRounded', () => {
+    assert.deepEqual(resolveReportDateBounds('2026-12-21', 'This Week'), {
+      startDate: '2026-12-15',
+      endDate: '2026-12-21',
+      businessDate: '2026-12-21',
+    });
+    assert.deepEqual(resolveReportDateBounds('2026-12-21', 'Last 30 Days'), {
+      startDate: '2026-11-22',
+      endDate: '2026-12-21',
+      businessDate: '2026-12-21',
+    });
+    assert.throws(
+      () => resolveReportDateBounds('2026-12-21', 'This Month', { startDate: '2026-02-31', endDate: '2026-03-01' }),
+      ManagerDashboardReportsValidationException,
+    );
+    assert.throws(
+      () => resolveReportDateBounds('2026-12-21', 'This Month', { startDate: '2026-12-22', endDate: '2026-12-20' }),
+      ManagerDashboardReportsValidationException,
+    );
+    assert.equal(minorToMajorRounded('125050'), 1251);
+    assert.equal(minorToMajorRounded('125049'), 1250);
+    assert.equal(minorToMajorRounded('-100'), 0);
+  });
+
+  it('uses live PG enums, branch-scoped asset join, BigInt math, and strips nested absentee PII in ?format=rag envelope', async () => {
+    const rag = mapManagerDashboardReportsListToRag(
+      MANAGERDASHBOARDREPORTS_8_STATES.populated.items,
+    ) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-dashboard-reports');
     assert.equal('email' in rag[0].metadata, false);
+
+    const { service, queries } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('AS total_students')) return [{ total_students: 10, avg_attendance_pct: 80, new_admissions: 2, open_enquiries: 3 }];
+      if (sql.includes('AS monthly_price_minor')) return [{ shift_name: 'Morning', start_time: '06:00', end_time: '12:00', capacity: 20, monthly_price_minor: '120050', students_count: 10, paid_students: 9 }];
+      if (sql.includes('AS period_label')) return [{ period_label: '21 Dec', joined: 2, exited: 0 }];
+      if (sql.includes('AS day_label')) return [{ day_label: 'Mon', avg_pct: 80 }];
+      if (sql.includes('AS last_present')) return [{ name: 'Aarav', member_code: null, shift_name: 'Morning', consecutive_absent_days: 4, last_present: '2026-12-16' }];
+      if (sql.includes('FROM public.admin_complaints')) return [{ category: 'AC', total: 2 }];
+      if (sql.includes('AS month_label')) return [{ month_label: 'Dec 2026', new_enq: 10, converted: 4 }];
+      if (sql.includes('FROM public.admin_lockers')) return [{ total: 10, occupied: 7 }];
+      if (sql.includes('FROM public.manager_asset_maintenance_logs')) return [{ item_name: 'Chair', location_name: 'Hall A', reported_date: '2026-12-20', status: 'PENDING' }];
+      return [];
+    });
+
+    const ctrl = new ManagerDashboardReportsQueryController(service);
+    const req = { tenantContext: { libraryId: LIB_ID, actorId: ACTOR_ID, branchId: BRANCH_A, roles: ['MANAGER'] }, requestId: ACTOR_ID };
+
+    const jsonRes = (await ctrl.getReports(LIB_ID, { branchId: BRANCH_A, range: 'This Month' }, req)) as {
+      success: boolean;
+      data: {
+        absenteeRows: Array<{ smartId: string }>;
+        shiftProfitabilityRows: Array<{ monthlyRate: number; grossRevenue: number; marginRating: string }>;
+        maintenanceRows: Array<{ priority: string }>;
+      };
+    };
+    assert.equal(jsonRes.success, true);
+    assert.equal(jsonRes.data.absenteeRows[0].smartId, 'PENDING');
+    assert.equal(jsonRes.data.shiftProfitabilityRows[0].monthlyRate, 1201);
+    assert.equal(jsonRes.data.shiftProfitabilityRows[0].grossRevenue, 12010);
+    assert.equal(jsonRes.data.shiftProfitabilityRows[0].marginRating, 'High');
+    assert.equal(jsonRes.data.maintenanceRows[0].priority, 'High');
+
+    const ragRes = (await ctrl.getReports(LIB_ID, { branchId: BRANCH_A, format: 'rag' }, req)) as {
+      success: boolean;
+      format: string;
+      data: {
+        metadata: {
+          absenteeRows: Array<Record<string, unknown>>;
+          absenteesChartData: Array<Record<string, unknown>>;
+          complaintsData: Array<Record<string, unknown>>;
+        };
+      };
+    };
+    assert.equal(ragRes.success, true);
+    assert.equal(ragRes.format, 'rag');
+    assert.equal('name' in ragRes.data.metadata.absenteeRows[0], false);
+    assert.equal('smartId' in ragRes.data.metadata.absenteeRows[0], false);
+    assert.equal('name' in ragRes.data.metadata.absenteesChartData[0], false);
+    assert.equal(ragRes.data.metadata.complaintsData[0].name, 'AC');
+
+    const allSql = queries.map((q) => q.sql).join('\n');
+    assert.equal(allSql.includes('CHECKED_IN'), false);
+    assert.equal(allSql.includes('ALLOTTED'), false);
+    assert.ok(allSql.includes('a.branch_id = l.branch_id'));
+    assert.ok(allSql.includes("status::text = 'OCCUPIED'"));
   });
 
-  it('exposes typed validation and database-unavailable exceptions', () => {
-    const valErr = new ManagerDashboardReportsValidationException('Invalid libraryId');
-    const dbErr = new ManagerDashboardReportsDatabaseUnavailableException();
-    assert.equal(valErr instanceof Error, true);
-    assert.equal(dbErr instanceof Error, true);
-  });
+  it('enforces cross-branch 403 and propagates DB errors without fake fallbacks', async () => {
+    const { service } = makeService(async () => []);
+    await assert.rejects(
+      () => service.getReports(LIB_ID, BRANCH_B, 'This Month', undefined, { actorBranchId: BRANCH_A }),
+      ManagerDashboardReportsForbiddenException,
+    );
+    await assert.rejects(
+      () => service.getReports(LIB_ID, BRANCH_A, 'This Month'),
+      ManagerDashboardReportsForbiddenException,
+    );
+    await assert.rejects(() => service.getReports('bad-uuid'), ManagerDashboardReportsValidationException);
 
-  it('enforces fail-closed tenant UUID guard, tenant joins, ?format=rag wiring, and bearer auth', () => {
-    const svcSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'reports-services/manager-dashboard-reports.service.ts'),
-      'utf8',
-    );
-    const sqlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'reports-repositories/manager-dashboard-reports-sql.helper.ts'),
-      'utf8',
-    );
-    const ctrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'reports-controllers/manager-dashboard-reports.controller.ts'),
-      'utf8',
-    );
+    const unavailable = new ManagerDashboardReportsService(undefined, new ManagerDashboardReportsRepository());
+    await assert.rejects(() => unavailable.getReports(LIB_ID), ManagerDashboardReportsDatabaseUnavailableException);
 
-    assert.match(svcSrc, /UUID_RE\.test\(trimmed\)/);
-    assert.match(svcSrc, /DatabaseUnavailableException/);
-    assert.match(sqlSrc, /a\.library_id\s*=\s*l\.library_id/);
-    assert.match(ctrlSrc, /format\s*===\s*'rag'/);
-    assert.match(ctrlSrc, /@ApiBearerAuth\(\)/);
+    const failing = makeService(async () => {
+      throw new Error('pg error');
+    });
+    await assert.rejects(() => failing.service.getReports(LIB_ID), ManagerDashboardReportsTransactionFailedException);
   });
 });

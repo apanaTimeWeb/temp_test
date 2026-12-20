@@ -5,12 +5,13 @@ import { Module } from '@nestjs/common';
 
 import { ManagerAccountingExpensesQueryController } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-controllers/manager-accounting-expenses-query.controller.js';
 import { ManagerAccountingExpensesCommandController } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-controllers/manager-accounting-expenses-command.controller.js';
+import { ManagerAccountingExpensesReadRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses-read.repository.js';
 import { ManagerAccountingExpensesRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses.repository.js';
 import { ManagerAccountingExpensesService } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-services/manager-accounting-expenses.service.js';
 
 @Module({
   controllers: [ManagerAccountingExpensesQueryController, ManagerAccountingExpensesCommandController],
-  providers: [ManagerAccountingExpensesRepository, ManagerAccountingExpensesService],
+  providers: [ManagerAccountingExpensesReadRepository, ManagerAccountingExpensesRepository, ManagerAccountingExpensesService],
   exports: [ManagerAccountingExpensesService],
 })
 export class AccountingExpensesModule {}

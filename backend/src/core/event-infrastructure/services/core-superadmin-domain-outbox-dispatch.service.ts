@@ -92,6 +92,7 @@ export class SuperadminDomainOutboxDispatchService {
             String(row.schemaVersion),
             'aggregate_id',
             row.aggregateId,
+            ...(row.legacyEventType ? ['legacy_event_type', row.legacyEventType] : []),
             'payload',
             JSON.stringify(row.payload),
           ]);

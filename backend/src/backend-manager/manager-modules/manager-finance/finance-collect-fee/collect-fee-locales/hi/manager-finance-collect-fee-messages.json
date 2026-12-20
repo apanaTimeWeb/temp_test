@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_finance_collect_fee": {}
+    "manager_finance_collect_fee": {
+      "MANAGER.COLLECT_FEE.STUDENTS_FOUND": "Fee collection ke liye students mil gaye.",
+      "MANAGER.COLLECT_FEE.STUDENT_PLAN_LOADED": "Student ka active plan aur baki due balance load ho gaya.",
+      "MANAGER.COLLECT_FEE.PAYMENT_MODES": "Supported payment modes load ho gaye.",
+      "MANAGER.COLLECT_FEE.COUPON_VALID": "Coupon successfully validate ho gaya.",
+      "MANAGER.COLLECT_FEE.FEE_COLLECTED": "Fee collect ho gayi aur receipt ban gayi."
+    }
   }
 }

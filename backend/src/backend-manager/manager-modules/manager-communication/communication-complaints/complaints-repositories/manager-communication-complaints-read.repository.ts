@@ -1,0 +1,155 @@
+// RESPONSIBILITY: Concern-split parameterized SQL read repository for manager complaints (Rules 7, 0G, 29, 71, 95).
+// FLOW: ManagerCommunicationComplaintsService -> ManagerCommunicationComplaintsReadRepository -> PostgreSQL
+
+import { Injectable } from '@nestjs/common';
+
+import { MANAGER_COMPLAINTS_DEFAULT_TIMEZONE } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+import { ManagerCommunicationComplaintsMapper } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-mappers/manager-communication-complaints.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
+import type {
+  ManagerComplaintListFilters,
+  ManagerComplaintListResult,
+  ManagerComplaintMemberOption,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-types/manager-communication-complaints.types.js';
+
+const COMPLAINT_SELECT_COLS = `
+  c.id::text AS id, c.branch_id::text AS "branchId",
+  CASE WHEN c.anonymous THEN NULL ELSE c.member_id::text END AS "memberId",
+  CASE WHEN c.anonymous THEN 'Anonymous' ELSE COALESCE(m.name, c.student_name) END AS "studentName",
+  CASE WHEN c.anonymous THEN NULL ELSE m.member_code END AS "smartId",
+  c.anonymous, c.subject, c.description, c.status::text AS status, c.priority::text AS priority,
+  c.category, c.is_escalated_to_hq AS "isEscalatedToHq", c.seat_number AS "seatNumber",
+  CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone",
+  c.resolved_by AS "resolvedBy", c.resolved_date::text AS "resolvedDate",
+  c.resolved_note AS "resolvedNote", c.created_at::text AS "createdAt"`;
+
+/**
+ * [Scope: TENANT_DB] Read-only queries across admin_complaints, admin_members, admin_seats, admin_shifts, branches, and libraries timezone.
+ */
+@Injectable()
+export class ManagerCommunicationComplaintsReadRepository {
+  /**
+   * Resolves the current YYYY-MM-DD business date in the tenant IANA timezone (Rules 71, 124).
+   */
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(
+         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+         $2::text
+       ))::date::text AS "businessDate"`,
+      [libraryId, MANAGER_COMPLAINTS_DEFAULT_TIMEZONE],
+    )) as Array<{ businessDate?: string }>;
+    return rows[0]?.businessDate ?? new Date().toISOString().slice(0, 10);
+  }
+
+  /**
+   * Checks whether a branch UUID belongs to the authenticated library tenant.
+   */
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS found FROM public.branches
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId],
+    )) as Array<{ found: number }>;
+    return rows.length > 0;
+  }
+
+  /**
+   * Lists paginated complaints scoped strictly by libraryId and optional/forced branchId, masking anonymous submitters.
+   */
+  async listComplaints(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerComplaintListFilters,
+  ): Promise<ManagerComplaintListResult> {
+    const params: unknown[] = [libraryId];
+    let where = `c.library_id = $1::uuid AND c.deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND c.branch_id = $${params.length}::uuid`;
+    }
+    if (query.status) {
+      if (query.status === 'ESCALATED') {
+        where += ` AND c.is_escalated_to_hq = true`;
+      } else {
+        params.push(query.status);
+        where += ` AND c.status::text = $${params.length}::text`;
+      }
+    }
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
+    const offset = (page - 1) * limit;
+
+    const [countRows, rows] = await Promise.all([
+      manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_complaints c WHERE ${where}`, params) as Promise<Array<{ total: number }>>,
+      manager.query(
+        `SELECT ${COMPLAINT_SELECT_COLS}
+           FROM public.admin_complaints c
+           LEFT JOIN public.admin_members m
+             ON m.id = c.member_id AND m.library_id = c.library_id AND m.branch_id = c.branch_id AND m.deleted_at IS NULL
+          WHERE ${where}
+          ORDER BY c.created_at DESC, c.id DESC
+          LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
+        [...params, limit, offset],
+      ) as Promise<ManagerCommunicationComplaintDomain[]>,
+    ]);
+
+    return {
+      items: rows.map((row) => ManagerCommunicationComplaintsMapper.toDomain(row)),
+      total: Number(countRows[0]?.total ?? 0),
+      page,
+      limit,
+    };
+  }
+
+  /**
+   * Loads a single complaint scoped strictly by libraryId and optional/forced branchId.
+   */
+  async findById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    branchId?: string,
+  ): Promise<ManagerCommunicationComplaintDomain | undefined> {
+    const rows = (await manager.query(
+      `SELECT ${COMPLAINT_SELECT_COLS}
+         FROM public.admin_complaints c
+         LEFT JOIN public.admin_members m
+           ON m.id = c.member_id AND m.library_id = c.library_id AND m.branch_id = c.branch_id AND m.deleted_at IS NULL
+        WHERE c.library_id = $1::uuid AND c.id = $2::uuid
+          AND ($3::uuid IS NULL OR c.branch_id = $3::uuid)
+          AND c.deleted_at IS NULL LIMIT 1`,
+      [libraryId, id, branchId ?? null],
+    )) as ManagerCommunicationComplaintDomain[];
+    return rows[0] ? ManagerCommunicationComplaintsMapper.toDomain(rows[0]) : undefined;
+  }
+
+  /**
+   * Lists branch-scoped member options for logging complaints.
+   */
+  async listMemberOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerComplaintMemberOption[]> {
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    return (await manager.query(
+      `SELECT m.id::text AS id, m.member_code AS "memberCode", m.name, m.phone,
+              s.seat_code AS "seatCode", sh.name AS "shiftName", m.status::text AS status
+         FROM public.admin_members m
+         LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+        WHERE ${where}
+        ORDER BY m.name ASC, m.id ASC
+        LIMIT 200`,
+      params,
+    )) as ManagerComplaintMemberOption[];
+  }
+}

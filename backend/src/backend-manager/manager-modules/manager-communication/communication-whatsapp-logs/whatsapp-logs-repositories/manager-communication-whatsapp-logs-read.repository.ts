@@ -1,0 +1,110 @@
+// RESPONSIBILITY: Read-only parameterized SQL queries for WhatsApp delivery logs and tenant business date.
+// FLOW: service -> ManagerCommunicationWhatsappLogsReadRepository -> PostgreSQL
+
+import { Injectable } from '@nestjs/common';
+
+import { MANAGER_WHATSAPP_LOGS_LIMITS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
+import { ManagerCommunicationWhatsappLogsMapper } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs.mapper.js';
+import { WHATSAPP_LOG_SELECT_COLUMNS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-audit.helper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
+import type {
+  ManagerWhatsappLogRow,
+  ManagerWhatsappLogsListFilters,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
+
+@Injectable()
+export class ManagerCommunicationWhatsappLogsReadRepository {
+  async branchBelongsToLibrary(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+  ): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok
+         FROM public.branches
+        WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL
+        LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
+  }
+
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries
+        WHERE id = $1::uuid AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  private buildWhere(libraryId: string, filters: ManagerWhatsappLogsListFilters): { where: string; params: unknown[] } {
+    const params: unknown[] = [libraryId];
+    let where = `w.library_id = $1::uuid AND w.deleted_at IS NULL`;
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND w.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.status) {
+      params.push(filters.status);
+      where += ` AND w.status = $${params.length}::public.admin_whatsapp_logs_status_enum`;
+    }
+    if (filters.search) {
+      params.push(`%${filters.search}%`);
+      where += ` AND (LOWER(COALESCE(m.name, '')) LIKE LOWER($${params.length}) OR w.recipient_phone LIKE $${params.length})`;
+    }
+    return { where, params };
+  }
+
+  async listLogs(
+    manager: EntityManager,
+    libraryId: string,
+    filters: ManagerWhatsappLogsListFilters,
+  ): Promise<{ items: ManagerWhatsappLogDomain[]; total: number; page: number; limit: number }> {
+    const { where, params } = this.buildWhere(libraryId, filters);
+    const page = Math.max(1, filters.page ?? 1);
+    const limit = Math.min(MANAGER_WHATSAPP_LOGS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? MANAGER_WHATSAPP_LOGS_LIMITS.LIST_LIMIT_MAX));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_whatsapp_logs w
+         LEFT JOIN public.admin_members m
+           ON m.id = w.member_id
+          AND m.library_id = w.library_id
+          AND m.branch_id = w.branch_id
+          AND m.deleted_at IS NULL
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number | string }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const rowParams = [...params, limit, offset];
+    const rows = (await manager.query(
+      `SELECT ${WHATSAPP_LOG_SELECT_COLUMNS}
+         FROM public.admin_whatsapp_logs w
+         LEFT JOIN public.admin_members m
+           ON m.id = w.member_id
+          AND m.library_id = w.library_id
+          AND m.branch_id = w.branch_id
+          AND m.deleted_at IS NULL
+        WHERE ${where}
+        ORDER BY w.created_at DESC, w.id DESC
+        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      rowParams,
+    )) as ManagerWhatsappLogRow[];
+
+    return {
+      items: rows.map((row) => ManagerCommunicationWhatsappLogsMapper.toDomain(row)),
+      total,
+      page,
+      limit,
+    };
+  }
+}

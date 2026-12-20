@@ -1,16 +1,30 @@
-// RESPONSIBILITY: Service orchestrating manager asset maintenance logs and CSV export.
-// FLOW: ManagerAssetsMaintenanceCommandController | ManagerAssetsMaintenanceQueryController -> ManagerAssetsMaintenanceService -> DataSource | ManagerAssetsMaintenanceRepository
+// RESPONSIBILITY: Service orchestrating manager asset maintenance logs, options, CSV export, audit logs, and outbox events.
+// FLOW: ManagerAssetsMaintenanceControllers -> ManagerAssetsMaintenanceService -> Read/Write Repos -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+
 import {
+  MANAGER_ASSETS_MAINTENANCE_EVENTS,
+  MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE,
+  MANAGER_ASSETS_MAINTENANCE_MAX_EXPORT_ROWS,
+  MANAGER_ASSETS_MAINTENANCE_MESSAGES,
+  MANAGER_ASSET_MAINTENANCE_STATUS_MAP,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
+import {
+  ManagerAssetsMaintenanceConflictException,
   ManagerAssetsMaintenanceDatabaseUnavailableException,
+  ManagerAssetsMaintenanceForbiddenException,
   ManagerAssetsMaintenanceTransactionFailedException,
   ManagerAssetsMaintenanceValidationException,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
+import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance.mapper.js';
+import { recordMaintenanceAuditAndOutbox } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-audit.helper.js';
+import { ManagerAssetsMaintenanceReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-read.repository.js';
 import { ManagerAssetsMaintenanceRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance.repository.js';
 
 import type { DataSource } from 'typeorm';
@@ -21,186 +35,229 @@ import type {
   ManagerAssetsMaintenanceQueryDto,
   UpdateManagerAssetMaintenanceStatusDto,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
+import type {
+  ManagerAssetMaintenanceActorContext,
+  ManagerAssetMaintenanceExportResult,
+  ManagerAssetOptionItem,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-types/manager-assets-maintenance.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+function extractPgCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
 
 /**
- * manager-assets-maintenance.service implementation.
+ * Orchestrates tenant/branch-scoped maintenance ticket lifecycle, auto-expense linkage, and bounded CSV exports.
  */
 @Injectable()
 export class ManagerAssetsMaintenanceService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: ManagerAssetsMaintenanceReadRepository,
     private readonly repository: ManagerAssetsMaintenanceRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerAssetsMaintenanceValidationException(`Valid ${field} UUID is required`);
-    }
+    if (!trimmed || !UUID_RE.test(trimmed)) throw new ManagerAssetsMaintenanceValidationException(`Valid ${field} UUID is required`);
     return trimmed;
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerAssetsMaintenanceDatabaseUnavailableException();
+  private assertValidDate(raw: string | undefined, field: string): string | null {
+    if (!raw?.trim()) return null;
+    const match = DATE_PREFIX_RE.exec(raw.trim());
+    if (!match) throw new ManagerAssetsMaintenanceValidationException(`Valid ${field} date is required`);
+    const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+      throw new ManagerAssetsMaintenanceValidationException(`Invalid calendar date for ${field}`);
     }
+    return `${match[1]}-${match[2]}-${match[3]}`;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new ManagerAssetsMaintenanceDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  async listLogs(
-    libraryId: string | undefined,
-    query: ManagerAssetsMaintenanceQueryDto,
-  ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
+  private resolveBranchId(requested: string | undefined, actor?: ManagerAssetMaintenanceActorContext): string | undefined {
+    const reqBranch = requested?.trim() ? this.assertUuid(requested, 'branchId') : undefined;
+    const jwtBranch = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    if (jwtBranch && reqBranch && jwtBranch !== reqBranch) {
+      throw new ManagerAssetsMaintenanceForbiddenException('Requested branchId is outside JWT branch scope.');
+    }
+    return jwtBranch ?? reqBranch;
+  }
 
+  private mapError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractPgCode(err);
+    if (code === '23505') throw new ManagerAssetsMaintenanceConflictException('CONFLICT', 'Duplicate maintenance record conflict.');
+    if (code === '22P02' || code === '22001' || code === '23503') {
+      throw new ManagerAssetsMaintenanceValidationException('Invalid input or reference format.');
+    }
+    throw new ManagerAssetsMaintenanceTransactionFailedException();
+  }
+
+  /**
+   * Lists paginated asset maintenance logs scoped to verified JWT libraryId and branch scope.
+   */
+  async listLogs(libraryId: string | undefined, query: ManagerAssetsMaintenanceQueryDto, actor?: ManagerAssetMaintenanceActorContext): Promise<ApiSuccess<ManagerAssetMaintenanceDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const mappedStatus = query.status ? MANAGER_ASSET_MAINTENANCE_STATUS_MAP[query.status] : undefined;
+    const ds = this.assertDb();
     try {
-      const data = await this.repository.listLogs(ds.manager, validLibraryId, query);
-      return {
-        success: true,
-        message: 'MANAGER.ASSET_MAINTENANCE_LISTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const result = await this.readRepository.listLogs(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page: query.page, limit: query.limit });
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.LISTED, data: result.items, meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAssetsMaintenanceTransactionFailedException();
+      this.mapError(err);
     }
   }
 
-  async exportCsv(
-    libraryId: string | undefined,
-    query: ManagerAssetsMaintenanceQueryDto,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+  /**
+   * Exports filtered asset maintenance logs as bounded, formula-safe RFC 4180 CSV.
+   */
+  async exportCsv(libraryId: string | undefined, query: ManagerAssetsMaintenanceQueryDto, actor?: ManagerAssetMaintenanceActorContext): Promise<ApiSuccess<ManagerAssetMaintenanceExportResult>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const mappedStatus = query.status ? MANAGER_ASSET_MAINTENANCE_STATUS_MAP[query.status] : undefined;
     const ds = this.assertDb();
-
     try {
-      const rows = await this.repository.listLogs(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const rows: ManagerAssetMaintenanceDomain[] = [];
+      let page = 1;
+      while (rows.length < MANAGER_ASSETS_MAINTENANCE_MAX_EXPORT_ROWS) {
+        const batch = await this.readRepository.listLogs(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page, limit: MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE });
+        rows.push(...batch.items);
+        if (batch.items.length < MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
+        page += 1;
+      }
+      const bounded = rows.slice(0, MANAGER_ASSETS_MAINTENANCE_MAX_EXPORT_ROWS);
       const header = ['Asset Code', 'Asset Name', 'Issue', 'Reported Date', 'Vendor', 'Cost', 'Status'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.assetCode),
-          escape(r.assetName),
-          escape(r.issue),
-          escape(r.reportedDate),
-          escape(r.vendorName ?? ''),
-          String(r.costMinor),
-          escape(r.status),
-        ].join(','),
-      );
-      return {
-        success: true,
-        message: 'MANAGER.ASSET_MAINTENANCE_EXPORTED',
-        data: {
-          filename: `manager-asset-maintenance-${new Date().toISOString().slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const lines = bounded.map((r) => [escapeCsvCell(r.assetCode), escapeCsvCell(r.assetName), escapeCsvCell(r.issue), escapeCsvCell(r.reportedDate), escapeCsvCell(r.vendorName ?? ''), String(r.costMinor), escapeCsvCell(r.status)].join(','));
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.EXPORTED, data: { filename: `manager-asset-maintenance-${new Date().toISOString().slice(0, 10)}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAssetsMaintenanceTransactionFailedException();
+      this.mapError(err);
     }
   }
 
-  async createLog(
-    libraryId: string | undefined,
-    dto: CreateManagerAssetMaintenanceDto,
-  ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
+  /**
+   * Atomically creates a maintenance ticket, moves asset to UNDER_REPAIR, and records audit + outbox event.
+   */
+  async createLog(libraryId: string | undefined, dto: CreateManagerAssetMaintenanceDto, actor?: ManagerAssetMaintenanceActorContext): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.assertUuid(actor?.actorId, 'actorId');
+    const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const scheduledDate = this.assertValidDate(dto.scheduledDate, 'scheduledDate');
+    const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    const requestId = randomUUID();
     const ds = this.assertDb();
-
     try {
-      const data = await ds.transaction((em) => this.repository.createLog(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.ASSET_MAINTENANCE_LOGGED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
+      const data = await ds.transaction(async (em) => {
+        const today = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
+        const created = await this.repository.createLog(em, validLibraryId, today, scheduledDate, dto, jwtBranchId);
+        await recordMaintenanceAuditAndOutbox(em, {
+          libraryId: validLibraryId, branchId: created.branchId, actorId: validActorId, actorRole, requestId,
+          operation: 'ASSET_MAINTENANCE_CREATED', eventType: MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED,
+          resourceType: 'manager_asset_maintenance_logs', resourceId: created.id, aggregateId: created.assetId,
+          oldValue: null, newValue: { assetId: created.assetId, status: created.status, costMinor: created.costMinor },
+          detail: `Asset maintenance ticket created (${created.id})`,
+        });
+        return created;
+      });
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.CREATED, data, requestId, statusCode: HttpStatus.CREATED };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAssetsMaintenanceTransactionFailedException();
+      this.mapError(err);
     }
   }
 
-  async updateStatus(
-    libraryId: string | undefined,
-    id: string,
-    dto: UpdateManagerAssetMaintenanceStatusDto,
-  ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
+  /**
+   * Atomically updates ticket status, optionally logs maintenance expense, restores asset to OPERATIONAL, and records audit + outbox events.
+   */
+  async updateStatus(libraryId: string | undefined, id: string, dto: UpdateManagerAssetMaintenanceStatusDto, actor?: ManagerAssetMaintenanceActorContext): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.assertUuid(actor?.actorId, 'actorId');
     const validId = this.assertUuid(id, 'id');
+    const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const nextStatus = MANAGER_ASSET_MAINTENANCE_STATUS_MAP[dto.status];
+    const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    const requestId = randomUUID();
     const ds = this.assertDb();
-
     try {
-      const data = await ds.transaction((em) => this.repository.updateStatus(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.ASSET_MAINTENANCE_UPDATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const data = await ds.transaction(async (em) => {
+        const today = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
+        const outcome = await this.repository.updateStatus(em, validLibraryId, validId, nextStatus, dto.costMinor, validActorId, today, jwtBranchId);
+        await recordMaintenanceAuditAndOutbox(em, {
+          libraryId: validLibraryId, branchId: outcome.log.branchId, actorId: validActorId, actorRole, requestId,
+          operation: 'ASSET_MAINTENANCE_STATUS_UPDATED', eventType: MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED,
+          resourceType: 'manager_asset_maintenance_logs', resourceId: outcome.log.id, aggregateId: outcome.log.assetId,
+          oldValue: { status: outcome.previousStatus }, newValue: { assetId: outcome.log.assetId, status: outcome.log.status, costMinor: outcome.log.costMinor },
+          detail: `Asset maintenance ticket updated to ${outcome.log.status}`,
+        });
+        if (outcome.createdExpenseId) {
+          await recordMaintenanceAuditAndOutbox(em, {
+            libraryId: validLibraryId, branchId: outcome.log.branchId, actorId: validActorId, actorRole, requestId,
+            operation: 'EXPENSE_CREATED', eventType: MANAGER_ASSETS_MAINTENANCE_EVENTS.EXPENSE_CREATED,
+            resourceType: 'admin_expenses', resourceId: outcome.createdExpenseId, aggregateId: outcome.createdExpenseId,
+            oldValue: null, newValue: { branchId: outcome.log.branchId, amountMinor: outcome.log.costMinor, categoryName: 'Maintenance', status: 'PENDING_APPROVAL' },
+            detail: `Auto-linked expense created for completed maintenance ticket ${outcome.log.id}`,
+          });
+        }
+        return outcome.log;
+      });
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.UPDATED, data, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAssetsMaintenanceTransactionFailedException();
+      this.mapError(err);
     }
   }
 
-  async listAssetOptions(
-    libraryId: string | undefined,
-    branchId?: string,
-  ): Promise<ApiSuccess<Array<{ id: string; name: string; category: string; locationWithinBranch: string | null; status: string }>>> {
+  /**
+   * Lists branch-scoped asset options for creating maintenance tickets.
+   */
+  async listAssetOptions(libraryId: string | undefined, branchId?: string, actor?: ManagerAssetMaintenanceActorContext): Promise<ApiSuccess<ManagerAssetOptionItem[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validBranchId = this.resolveBranchId(branchId, actor);
     const ds = this.assertDb();
-
     try {
-      const data = await this.repository.listAssetOptions(ds.manager, validLibraryId, validBranchId);
-      return {
-        success: true,
-        message: 'MANAGER.ASSET_OPTIONS_LISTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const data = await this.readRepository.listAssetOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.OPTIONS_LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAssetsMaintenanceTransactionFailedException();
+      this.mapError(err);
     }
   }
 
-  async deleteLog(
-    libraryId: string | undefined,
-    id: string,
-  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
+  /**
+   * Atomically soft-deletes a branch-scoped maintenance ticket and records audit + outbox event.
+   */
+  async deleteLog(libraryId: string | undefined, id: string, actor?: ManagerAssetMaintenanceActorContext): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.assertUuid(actor?.actorId, 'actorId');
     const validId = this.assertUuid(id, 'id');
+    const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    const requestId = randomUUID();
     const ds = this.assertDb();
-
     try {
-      const data = await ds.transaction((em) => this.repository.softDeleteLog(em, validLibraryId, validId));
-      return {
-        success: true,
-        message: 'MANAGER.ASSET_MAINTENANCE_DELETED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const outcome = await ds.transaction(async (em) => {
+        const deleted = await this.repository.softDeleteLog(em, validLibraryId, validId, jwtBranchId);
+        await recordMaintenanceAuditAndOutbox(em, {
+          libraryId: validLibraryId, branchId: deleted.branchId, actorId: validActorId, actorRole, requestId,
+          operation: 'ASSET_MAINTENANCE_DELETED', eventType: MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED,
+          resourceType: 'manager_asset_maintenance_logs', resourceId: deleted.id, aggregateId: deleted.assetId,
+          oldValue: { status: deleted.previousStatus }, newValue: { assetId: deleted.assetId, deleted: true },
+          detail: `Asset maintenance ticket soft-deleted (${deleted.id})`,
+        });
+        return { id: deleted.id, deleted: true };
+      });
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.DELETED, data: outcome, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAssetsMaintenanceTransactionFailedException();
+      this.mapError(err);
     }
   }
 }

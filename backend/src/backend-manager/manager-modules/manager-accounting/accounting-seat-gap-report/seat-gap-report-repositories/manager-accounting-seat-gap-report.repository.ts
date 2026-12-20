@@ -1,177 +1,109 @@
-// RESPONSIBILITY: Parameterized SQL repository computing shift-wise seat capacity vs occupancy revenue gap.
-// FLOW: ManagerAccountingSeatGapReportService -> ManagerAccountingSeatGapReportRepository -> PostgreSQL (admin_shifts, admin_members)
+// RESPONSIBILITY: Concern-split transactional write repository toggling branch-scoped shift/seat maintenance status (Rules 7, 0G, 41, 95).
+// FLOW: ManagerAccountingSeatGapReportService -> ManagerAccountingSeatGapReportRepository -> PostgreSQL (admin_shifts, admin_seats)
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerAccountingSeatGapNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-exceptions/manager-accounting-seat-gap-report.exceptions.js';
+import {
+  ManagerAccountingSeatGapConflictException,
+  ManagerAccountingSeatGapNotFoundException,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-exceptions/manager-accounting-seat-gap-report.exceptions.js';
+import { resolveSeatGapBusinessDate } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-repositories/manager-accounting-seat-gap-report-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
+import type { ManagerSeatGapStatusUpdateOutcome } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-types/manager-accounting-seat-gap-report.types.js';
 
-interface ShiftGapSqlRow {
-  shift_id: string;
-  shift_name: string;
-  branch_id: string;
-  timing: string;
-  total_capacity: number;
-  occupied_seats: number;
-  monthly_rate_minor: string;
-  currency: string;
-  is_active: boolean;
+function extractReturning<T>(raw: unknown): T[] {
+  if (!Array.isArray(raw)) return [];
+  return (Array.isArray(raw[0]) ? raw[0] : raw) as T[];
 }
 
 /**
- * [Scope: TENANT_DB] manager-accounting-seat-gap-report.repository implementation.
+ * [Scope: TENANT_DB] Transactional status toggle for admin_shifts or admin_seats (owners: admin-seats/admin-shifts).
  */
 @Injectable()
 export class ManagerAccountingSeatGapReportRepository {
-  async getSeatGapReport(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-    pagination?: { page?: number; limit?: number },
-  ): Promise<ManagerSeatGapReportRowDomain[]> {
-    const params: unknown[] = [libraryId];
-    let branchFilter = '';
-    if (branchId) {
-      params.push(branchId);
-      branchFilter = ` AND sh.branch_id = $${params.length}::uuid`;
-    }
-
-    const page = Math.max(1, pagination?.page ?? 1);
-    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 50));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        sh.id AS shift_id,
-        sh.name AS shift_name,
-        sh.branch_id,
-        (sh.start_time || ' - ' || sh.end_time) AS timing,
-        COALESCE(sh.capacity, 0)::int AS total_capacity,
-        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE')::int AS occupied_seats,
-        COALESCE(sh.monthly_price_minor, 0)::text AS monthly_rate_minor,
-        sh.currency,
-        COALESCE(sh.active, true) AS is_active
-       FROM public.admin_shifts sh
-       LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.library_id = sh.library_id
-      WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilter}
-      GROUP BY sh.id, sh.name, sh.branch_id, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor, sh.currency, sh.active
-      ORDER BY sh.start_time ASC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as ShiftGapSqlRow[];
-
-    return rows.map((row) => {
-      const vacantSeats = Math.max(0, row.total_capacity - row.occupied_seats);
-      const occupancyPct = row.total_capacity > 0 ? Math.min(100, Math.round((row.occupied_seats / row.total_capacity) * 100)) : 0;
-      const parsedRate = Number(row.monthly_rate_minor);
-      const rate = Number.isFinite(parsedRate) ? parsedRate : 0;
-      const actualRevenueMinor = row.occupied_seats * rate;
-      const potentialRevenueMinor = row.total_capacity * rate;
-      const revenueGapMinor = Math.max(0, potentialRevenueMinor - actualRevenueMinor);
-
-      return {
-        shiftId: row.shift_id,
-        shiftName: row.shift_name,
-        branchId: row.branch_id,
-        timing: row.timing,
-        totalCapacity: row.total_capacity,
-        occupiedSeats: row.occupied_seats,
-        vacantSeats,
-        occupancyPct,
-        monthlyRateMinor: rate,
-        actualRevenueMinor,
-        potentialRevenueMinor,
-        revenueGapMinor,
-        currency: row.currency || 'INR',
-        status: row.is_active === false ? 'maintenance' : 'vacant',
-      };
-    });
-  }
-
+  /**
+   * Toggles vacant/maintenance status scoped by libraryId + optional/forced branchId; blocks overriding OCCUPIED/EXPIRING seats (409).
+   */
   async updateStatus(
     manager: EntityManager,
     libraryId: string,
     id: string,
     status: 'vacant' | 'maintenance',
-  ): Promise<{ id: string; status: 'vacant' | 'maintenance' }> {
-    const shiftRaw = await manager.query(
-      `UPDATE public.admin_shifts
-          SET active = $3, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
-      [libraryId, id, status === 'vacant'],
-    );
-    const shiftRows = (Array.isArray(shiftRaw[0]) ? shiftRaw[0] : shiftRaw) as Array<{ id: string }>;
-    if (shiftRows[0]) {
-      return { id: shiftRows[0].id, status };
-    }
-
-    const seatStatus = status === 'maintenance' ? 'MAINTENANCE' : 'FREE';
-    const seatRaw = await manager.query(
-      `UPDATE public.admin_seats
-          SET status = $3,
-              last_maintenance_date = CASE WHEN $3 = 'MAINTENANCE' THEN CURRENT_DATE ELSE last_maintenance_date END,
-              updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
-      [libraryId, id, seatStatus],
-    );
-    const seatRows = (Array.isArray(seatRaw[0]) ? seatRaw[0] : seatRaw) as Array<{ id: string }>;
-    if (!seatRows[0]) {
-      throw new ManagerAccountingSeatGapNotFoundException('Shift or seat gap record not found');
-    }
-    return { id: seatRows[0].id, status };
-  }
-
-  async listMatchingLeads(
-    manager: EntityManager,
-    libraryId: string,
     branchId?: string,
-    pagination?: { page?: number; limit?: number },
-  ): Promise<Array<{
-    id: string;
-    name: string;
-    phone: string;
-    preferredShift: string;
-    status: string;
-    enquiryDate: string | null;
-    createdAt: string;
-  }>> {
-    const params: unknown[] = [libraryId];
-    let branchFilter = '';
-    if (branchId) {
-      params.push(branchId);
-      branchFilter = ` AND branch_id = $${params.length}::uuid`;
-    }
-    const page = Math.max(1, pagination?.page ?? 1);
-    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 50));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
+  ): Promise<ManagerSeatGapStatusUpdateOutcome> {
+    const existingShift = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS "branchId", COALESCE(active, true) AS active
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; branchId: string; active: boolean }>;
 
-    return (await manager.query(
-      `SELECT
-        id, name, phone,
-        COALESCE(preferred_shift, 'Morning') AS "preferredShift",
+    if (existingShift[0]) {
+      const prev = existingShift[0].active ? 'vacant' : 'maintenance';
+      await manager.query(
+        `UPDATE public.admin_shifts
+            SET active = $3, revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND deleted_at IS NULL`,
+        [libraryId, id, status === 'vacant', existingShift[0].branchId],
+      );
+      return {
+        id: existingShift[0].id,
+        branchId: existingShift[0].branchId,
+        resourceType: 'admin_shifts',
+        previousStatus: prev,
         status,
-        enquiry_date::text AS "enquiryDate",
-        created_at::text AS "createdAt"
-       FROM public.admin_enquiries
-      WHERE library_id = $1::uuid AND deleted_at IS NULL
-        AND status IN ('NEW', 'VISITED', 'FOLLOW_UP')${branchFilter}
-      ORDER BY created_at DESC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as Array<{
-      id: string;
-      name: string;
-      phone: string;
-      preferredShift: string;
-      status: string;
-      enquiryDate: string | null;
-      createdAt: string;
-    }>;
+      };
+    }
+
+    const existingSeat = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS "branchId", status::text AS status
+         FROM public.admin_seats
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; branchId: string; status: string }>;
+
+    if (!existingSeat[0]) {
+      throw new ManagerAccountingSeatGapNotFoundException('Shift or seat gap record not found.');
+    }
+    if (existingSeat[0].status === 'OCCUPIED' || existingSeat[0].status === 'EXPIRING') {
+      throw new ManagerAccountingSeatGapConflictException(
+        true,
+        'Occupied or expiring seat cannot be toggled via seat gap report.',
+      );
+    }
+
+    const nextSeatStatus = status === 'maintenance' ? 'MAINTENANCE' : 'FREE';
+    const businessDate = await resolveSeatGapBusinessDate(manager, libraryId);
+    const seatRows = extractReturning<{ id: string }>(
+      await manager.query(
+        `UPDATE public.admin_seats
+            SET status = $3::public.admin_seats_status_enum,
+                last_maintenance_date = CASE WHEN $3::text = 'MAINTENANCE' THEN $5::date ELSE last_maintenance_date END,
+                revision = revision + 1,
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid
+            AND status::text NOT IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL
+          RETURNING id::text AS id`,
+        [libraryId, id, nextSeatStatus, existingSeat[0].branchId, businessDate],
+      ),
+    );
+    if (!seatRows[0]) {
+      throw new ManagerAccountingSeatGapConflictException(true, 'Seat status changed concurrently.');
+    }
+
+    return {
+      id: seatRows[0].id,
+      branchId: existingSeat[0].branchId,
+      resourceType: 'admin_seats',
+      previousStatus: existingSeat[0].status,
+      status,
+    };
   }
 }

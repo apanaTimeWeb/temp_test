@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_attendance_qr_scanner": {}
+    "manager_attendance_qr_scanner": {
+      "validationFailed": "Invalid QR attendance scan request parameters.",
+      "forbidden": "You do not have permission to access this branch QR scanner.",
+      "conflict": "QR attendance scan conflict.",
+      "notFound": "Member was not found in tenant/branch scope.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process QR attendance scan right now."
+    }
   }
 }

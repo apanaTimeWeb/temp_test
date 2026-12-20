@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-seats-matrix (Rule 117).
-// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController -> manager-seats-matrix-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: PII-free AI/RAG structured projection mapper for manager-seats-matrix (Rule 117).
+// FLOW: ManagerSeatsMatrixQueryController -> manager-seats-matrix-rag.mapper.ts -> envelope-preserving output
 
 export interface ManagerSeatsMatrixRagDocument {
   readonly id: string;
@@ -9,27 +9,33 @@ export interface ManagerSeatsMatrixRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
+const REDACTED_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'student', 'studentName', 'student_name', 'smartId', 'smart_id', 'memberCode', 'member_code',
+  'libraryId', 'library_id', 'parentPhone', 'parentEmail',
 ]);
 
 export function mapManagerSeatsMatrixToRag(item: unknown, index = 0): ManagerSeatsMatrixRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!REDACTED_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-seats-matrix-' + String(index);
+  const id = typeof rec.uuid === 'string'
+    ? rec.uuid
+    : typeof rec.id === 'string'
+      ? rec.id
+      : `manager-seats-matrix-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
+    (typeof rec.seatNo === 'string' && rec.seatNo) ||
+    (typeof rec.id === 'string' && rec.id) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;
   return {
     id,
     source: 'manager-seats-matrix',
     title,
-    summary: 'manager-seats-matrix record ' + title,
+    summary: `manager-seats-matrix record ${title}`,
     metadata,
   };
 }

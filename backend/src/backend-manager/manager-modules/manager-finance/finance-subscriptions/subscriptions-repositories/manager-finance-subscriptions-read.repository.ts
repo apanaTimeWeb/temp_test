@@ -1,0 +1,116 @@
+// RESPONSIBILITY: Read-only parameterized SQL queries for subscriptions list, detail, and tenant business date.
+// FLOW: service | write repo -> ManagerFinanceSubscriptionsReadRepository -> PostgreSQL
+
+import { Injectable } from '@nestjs/common';
+
+import { MANAGER_SUBSCRIPTIONS_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
+import {
+  ManagerFinanceSubscriptionsForbiddenException,
+  ManagerFinanceSubscriptionsNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
+import { ManagerFinanceSubscriptionsMapper } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions.mapper.js';
+import {
+  SUB_JOINS_SQL,
+  SUB_SELECT_SQL,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-audit.helper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
+import type {
+  ManagerSubscriptionActorContext,
+  ManagerSubscriptionListFilters,
+  ManagerSubscriptionSqlRow,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
+
+@Injectable()
+export class ManagerFinanceSubscriptionsReadRepository {
+  /** Verifies that a branch belongs to the tenant library and is active. */
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
+  }
+
+  /** Resolves tenant business date in library timezone. */
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 10);
+  }
+
+  /** Lists subscriptions with live PG enum cast, BigInt text casts, COUNT(*), and deterministic tie-breaker. */
+  async listSubscriptions(
+    manager: EntityManager,
+    libraryId: string,
+    filters: ManagerSubscriptionListFilters,
+  ): Promise<{ items: ManagerFinanceSubscriptionDomain[]; total: number; page: number; limit: number }> {
+    const params: unknown[] = [libraryId];
+    let where = `sub.library_id = $1::uuid AND sub.deleted_at IS NULL`;
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND sub.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.memberId) {
+      params.push(filters.memberId);
+      where += ` AND sub.member_id = $${params.length}::uuid`;
+    }
+    if (filters.status) {
+      params.push(filters.status);
+      where += ` AND sub.status = $${params.length}::public.manager_member_subscriptions_status_enum`;
+    }
+    if (filters.search) {
+      params.push(`%${filters.search}%`);
+      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(p.name, '') ILIKE $${params.length})`;
+    }
+    const page = Math.max(1, filters.page ?? 1);
+    const limit = Math.min(MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total ${SUB_JOINS_SQL} WHERE ${where}`,
+      params,
+    )) as Array<{ total: number | string }>;
+
+    const rowParams = [...params, limit, (page - 1) * limit];
+    const rows = (await manager.query(
+      `SELECT ${SUB_SELECT_SQL} ${SUB_JOINS_SQL}
+        WHERE ${where}
+        ORDER BY sub.start_date DESC, sub.created_at DESC, sub.id DESC
+        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      rowParams,
+    )) as ManagerSubscriptionSqlRow[];
+
+    return {
+      items: rows.map((row) => ManagerFinanceSubscriptionsMapper.toDomain(row)),
+      total: Number(countRows[0]?.total ?? 0),
+      page,
+      limit,
+    };
+  }
+
+  /** Fetches a single subscription within tenant and branch scope. */
+  async getSubscriptionById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    actor: ManagerSubscriptionActorContext = {},
+  ): Promise<ManagerFinanceSubscriptionDomain> {
+    const rows = (await manager.query(
+      `SELECT ${SUB_SELECT_SQL} ${SUB_JOINS_SQL}
+        WHERE sub.library_id = $1::uuid AND sub.id = $2::uuid AND sub.deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, id],
+    )) as ManagerSubscriptionSqlRow[];
+    const row = rows[0];
+    if (!row) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
+    if (actor.actorBranchId && row.branchId !== actor.actorBranchId) {
+      throw new ManagerFinanceSubscriptionsForbiddenException('Cross-branch access denied');
+    }
+    return ManagerFinanceSubscriptionsMapper.toDomain(row);
+  }
+}

@@ -1,0 +1,128 @@
+// RESPONSIBILITY: Read-only parameterized SQL queries for student lookup, plan details, coupon checks, and tenant date.
+// FLOW: ManagerFinanceCollectFeeService | ManagerFinanceCollectFeeRepository -> ManagerFinanceCollectFeeReadRepository -> PostgreSQL
+
+import { Injectable } from '@nestjs/common';
+
+import { MANAGER_COLLECT_FEE_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
+import {
+  ManagerFinanceCollectFeeForbiddenException,
+  ManagerFinanceCollectFeeNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import { ManagerFinanceCollectFeeMapper } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee.mapper.js';
+import { validateCouponQuery } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-coupon.helper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  ManagerCollectFeeCouponValidationDomain,
+  ManagerCollectFeeLookupItemDomain,
+  ManagerCollectFeeStudentPlanDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-domain/manager-finance-collect-fee.domain.js';
+import type {
+  ManagerCollectFeeActorContext,
+  ManagerCollectFeeLookupFilters,
+  ManagerCollectFeeLookupRow,
+  ManagerCollectFeeStudentPlanRow,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-types/manager-finance-collect-fee.types.js';
+
+@Injectable()
+export class ManagerFinanceCollectFeeReadRepository {
+  /** Verifies that a branch belongs to the tenant library and is active. */
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
+  }
+
+  /** Resolves tenant business date using the library timezone instead of server clock. */
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 10);
+  }
+
+  /** Lists students eligible for fee collection with branch joins, BigInt text casts, COUNT(*), and tie-breaker. */
+  async lookupStudents(
+    manager: EntityManager,
+    libraryId: string,
+    filters: ManagerCollectFeeLookupFilters,
+  ): Promise<{ items: ManagerCollectFeeLookupItemDomain[]; total: number; page: number; limit: number }> {
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.q?.trim()) {
+      params.push(`%${filters.q.trim()}%`);
+      where += ` AND (m.name ILIKE $${params.length} OR m.phone ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+    }
+    const page = Math.max(1, filters.page ?? 1);
+    const limit = Math.min(MANAGER_COLLECT_FEE_LIMITS.LOOKUP_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`,
+      params,
+    )) as Array<{ total: number | string }>;
+    const rowParams = [...params, limit, (page - 1) * limit];
+    const rows = (await manager.query(
+      `SELECT m.id, m.member_code AS "smartId", m.name, m.phone, m.branch_id AS "branchId",
+              p.name AS "planName", COALESCE(s.name, 'General') AS "shiftName",
+              COALESCE(st.seat_code, 'Unassigned') AS "seatNumber", m.expiry_date::text AS "validUpto",
+              COALESCE(m.status::text, 'ACTIVE') AS status,
+              COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
+              COALESCE(m.total_paid_minor, 0)::bigint::text AS "totalPaidMinorText",
+              m.currency, m.fee_status::text AS "feeStatus"
+         FROM public.admin_members m
+         LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts s ON s.id = m.shift_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
+         LEFT JOIN public.admin_seats st ON st.id = m.seat_id AND st.library_id = m.library_id AND st.branch_id = m.branch_id AND st.deleted_at IS NULL
+        WHERE ${where}
+        ORDER BY m.due_fee_minor DESC, m.name ASC, m.id ASC
+        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      rowParams,
+    )) as ManagerCollectFeeLookupRow[];
+    return { items: rows.map((r) => ManagerFinanceCollectFeeMapper.toLookupDomain(r)), total: Number(countRows[0]?.total ?? 0), page, limit };
+  }
+
+  /** Loads active plan and pending due balance for a single student with cross-branch check. */
+  async getStudentPlan(
+    manager: EntityManager,
+    libraryId: string,
+    studentId: string,
+    actor: ManagerCollectFeeActorContext,
+  ): Promise<ManagerCollectFeeStudentPlanDomain> {
+    const rows = (await manager.query(
+      `SELECT m.id AS "studentId", m.member_code AS "smartId", m.name, m.branch_id AS "branchId",
+              m.plan_id AS "planId", p.name AS "planName",
+              COALESCE(p.price_minor, 0)::bigint::text AS "planPriceMinorText",
+              COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
+              m.currency, m.expiry_date::text AS "expiryDate"
+         FROM public.admin_members m
+         LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+        WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+      [libraryId, studentId],
+    )) as ManagerCollectFeeStudentPlanRow[];
+    const row = rows[0];
+    if (!row) throw new ManagerFinanceCollectFeeNotFoundException('Member not found');
+    if (actor.actorBranchId && row.branchId !== actor.actorBranchId) {
+      throw new ManagerFinanceCollectFeeForbiddenException('Cross-branch access denied');
+    }
+    return ManagerFinanceCollectFeeMapper.toStudentPlanDomain(row);
+  }
+
+  /** Delegates coupon validation to shared coupon helper. */
+  validateCoupon(
+    manager: EntityManager,
+    libraryId: string,
+    input: { code: string; memberId?: string; branchId?: string; amountMinor?: number; businessDate: string },
+    actor: ManagerCollectFeeActorContext,
+    forUpdate = false,
+  ): Promise<ManagerCollectFeeCouponValidationDomain> {
+    return validateCouponQuery(manager, libraryId, input, actor, forUpdate);
+  }
+}

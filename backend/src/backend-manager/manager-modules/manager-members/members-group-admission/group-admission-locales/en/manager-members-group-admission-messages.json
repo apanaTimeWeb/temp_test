@@ -1,5 +1,7 @@
 {
-  "messages": {
-    "manager_members_group_admission": {}
-  }
+  "MANAGER.GROUP_ADMISSION.LISTED": "Group admission batches listed successfully.",
+  "MANAGER.GROUP_ADMISSION.FETCHED": "Group admission batch loaded successfully.",
+  "MANAGER.GROUP_ADMISSION.CREATED": "Group admission batch created successfully.",
+  "MANAGER.GROUP_ADMISSION.BRANCH_CONTEXT": "Branch context loaded successfully.",
+  "MANAGER.GROUP_ADMISSION.OPTIONS_LOADED": "Group admission options loaded successfully."
 }

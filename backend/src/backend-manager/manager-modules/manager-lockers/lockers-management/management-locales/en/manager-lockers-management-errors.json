@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_lockers_management": {}
+    "manager_lockers_management": {
+      "MANAGER.LOCKERS.VALIDATION_FAILED": "Invalid locker request input.",
+      "MANAGER.LOCKERS.FORBIDDEN": "Cross-branch locker access is denied.",
+      "MANAGER.LOCKERS.CONFLICT": "Locker state does not allow this operation.",
+      "MANAGER.LOCKERS.NOT_FOUND": "Locker or member record not found.",
+      "MANAGER.LOCKERS.DATABASE_UNAVAILABLE": "Lockers database is temporarily unavailable.",
+      "MANAGER.LOCKERS.TRANSACTION_FAILED": "Locker operation could not be completed."
+    }
   }
 }

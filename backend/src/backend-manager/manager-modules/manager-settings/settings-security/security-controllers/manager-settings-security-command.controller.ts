@@ -1,15 +1,17 @@
-// RESPONSIBILITY: Query & Command controllers for manager security settings (Rule 48).
-// FLOW: HTTP request -> ManagerSettingsSecurityCommandController -> ManagerSettingsSecurityService -> response envelope
+// RESPONSIBILITY: Thin command controller for manager security settings with verified actor and idempotency (Rule 48).
+// FLOW: HTTP mutation -> ManagerSettingsSecurityCommandController -> ManagerSettingsSecurityService -> response envelope
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
+import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_SECURITY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-constants/manager-settings-security.constants.js';
 import {
   ChangeManagerPasswordDto,
@@ -19,6 +21,24 @@ import { ManagerSettingsSecurityService } from '@/backend-manager/manager-module
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerSettingsSecurityOverviewDomain } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
+import type { ManagerSecurityActorContext } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-types/manager-settings-security.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; sessionId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractActor(req: AuthenticatedRequest): ManagerSecurityActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    sessionId: req.user?.sessionId,
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Settings - Security')
 @ApiBearerAuth()
@@ -34,13 +54,13 @@ export class ManagerSettingsSecurityCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update manager security policy preferences (MFA, session timeout)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Updated security overview envelope' })
   updateSecurityPolicy(
     @ManagerTenantId() libraryId: string | undefined,
-    @Req() req: { user?: { actorId?: string; sub?: string; sessionId?: string } },
+    @Req() req: AuthenticatedRequest,
     @Body() dto: UpdateManagerSecurityPolicyDto,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
-    const userId = req.user?.actorId ?? req.user?.sub;
-    return this.service.updateSecurityPolicy(libraryId, dto, userId, req.user?.sessionId);
+    return this.service.updateSecurityPolicy(libraryId, dto, extractActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -49,12 +69,13 @@ export class ManagerSettingsSecurityCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Change authenticated Manager password and clear temporary password flag' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Password updated envelope' })
   changePassword(
-    @Req() req: { user?: { actorId?: string; sub?: string } },
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
     @Body() dto: ChangeManagerPasswordDto,
   ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
-    const userId = req.user?.actorId ?? req.user?.sub;
-    return this.service.changePassword(userId, dto);
+    return this.service.changePassword(libraryId, extractActor(req), dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -63,13 +84,13 @@ export class ManagerSettingsSecurityCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Revoke a specific active manager session in PostgreSQL' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Revoked session id envelope' })
   revokeSession(
     @ManagerTenantId() libraryId: string | undefined,
-    @Req() req: { user?: { actorId?: string; sub?: string } },
-    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+    @Req() req: AuthenticatedRequest,
+    @Param('sessionId', new ParseUUIDPipe()) sessionId: string,
   ): Promise<ApiSuccess<{ revokedSessionId: string }>> {
-    const userId = req.user?.actorId ?? req.user?.sub;
-    return this.service.revokeSession(libraryId, userId, sessionId);
+    return this.service.revokeSession(libraryId, extractActor(req), sessionId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -78,11 +99,11 @@ export class ManagerSettingsSecurityCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Terminate all active manager sessions except current session' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Revoked sessions count envelope' })
   revokeOtherSessions(
     @ManagerTenantId() libraryId: string | undefined,
-    @Req() req: { user?: { actorId?: string; sub?: string; sessionId?: string } },
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ revokedCount: number }>> {
-    const userId = req.user?.actorId ?? req.user?.sub;
-    return this.service.revokeOtherSessions(libraryId, userId, req.user?.sessionId);
+    return this.service.revokeOtherSessions(libraryId, extractActor(req));
   }
 }

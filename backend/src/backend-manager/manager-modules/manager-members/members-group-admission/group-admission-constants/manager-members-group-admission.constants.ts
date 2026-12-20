@@ -1,39 +1,76 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager group member admission.
-// FLOW: ManagerGroupAdmissionValidationException | ManagerMembersGroupAdmissionCommandController | ManagerMembersGroupAdmissionQueryController -> manager-members-group-admission.constants.ts
+// RESPONSIBILITY: Constants, payment modes, limits, registered events, and dotted Rule 64 keys.
+// FLOW: controllers | services | repositories | exceptions -> manager-members-group-admission.constants.ts
 
-export const MANAGER_GROUP_ADMISSION_RATE_TIERS = {
+export const MANAGER_GROUP_ADMISSION_RATE_TIERS = Object.freeze({
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',
-} as const;
+});
 
-export const MANAGER_GROUP_ADMISSION_EVENTS = {
-  CREATED: 'manager.members.group_admission.created',
-} as const;
+export const MANAGER_GROUP_ADMISSION_PAYMENT_MODES = [
+  'CASH',
+  'UPI',
+  'CARD',
+  'BANK',
+] as const;
+export type ManagerGroupPaymentMode = (typeof MANAGER_GROUP_ADMISSION_PAYMENT_MODES)[number];
 
-export const MANAGER_GROUP_ADMISSION_ERRORS = {
+export const MANAGER_GROUP_ADMISSION_LIMITS = Object.freeze({
+  LIST_LIMIT_MAX: 100,
+  MEMBERS_MAX: 100,
+  GROUP_NAME_MAX: 120,
+  ORG_NAME_MAX: 160,
+  NAME_MAX: 120,
+  EMAIL_MAX: 254,
+  REMARK_MAX: 255,
+  AMOUNT_MIN: 1,
+  AMOUNT_MAX: 1000000000,
+});
+
+// Registered in src/core/event-registry.constants.ts (lines 158, 161, 172, 223).
+export const MANAGER_GROUP_ADMISSION_EVENTS = Object.freeze({
+  MEMBER_CREATED: 'ADMIN.MEMBERS_DIRECTORY.CREATED',
+  SEAT_ALLOCATED: 'ADMIN.SEATS_MATRIX.SEAT_ALLOCATED',
+  LOCKER_UPDATED: 'ADMIN.LOCKERS_MATRIX.UPDATED',
+  PAYMENT_CREATED: 'FINANCE.PAYMENT.CREATED',
+});
+
+export const MANAGER_GROUP_ADMISSION_MESSAGES = Object.freeze({
+  LISTED: 'MANAGER.GROUP_ADMISSION.LISTED',
+  FETCHED: 'MANAGER.GROUP_ADMISSION.FETCHED',
+  CREATED: 'MANAGER.GROUP_ADMISSION.CREATED',
+  BRANCH_CONTEXT: 'MANAGER.GROUP_ADMISSION.BRANCH_CONTEXT',
+  OPTIONS_LOADED: 'MANAGER.GROUP_ADMISSION.OPTIONS_LOADED',
+});
+
+export const MANAGER_GROUP_ADMISSION_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_GROUP_ADMISSION_VALIDATION_FAILED',
+    errorCode: 'MANAGER.GROUP_ADMISSION.VALIDATION_FAILED',
     messageKey: 'MANAGER.GROUP_ADMISSION.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.GROUP_ADMISSION.FORBIDDEN',
+    messageKey: 'MANAGER.GROUP_ADMISSION.FORBIDDEN',
   },
   CONFLICT: {
     error: 'CONFLICT',
-    errorCode: 'MANAGER_GROUP_ADMISSION_CONFLICT',
+    errorCode: 'MANAGER.GROUP_ADMISSION.CONFLICT',
     messageKey: 'MANAGER.GROUP_ADMISSION.CONFLICT',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_GROUP_ADMISSION_NOT_FOUND',
+    errorCode: 'MANAGER.GROUP_ADMISSION.NOT_FOUND',
     messageKey: 'MANAGER.GROUP_ADMISSION.NOT_FOUND',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_GROUP_ADMISSION_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.GROUP_ADMISSION.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.GROUP_ADMISSION.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_GROUP_ADMISSION_TX_FAILED',
+    errorCode: 'MANAGER.GROUP_ADMISSION.TRANSACTION_FAILED',
     messageKey: 'MANAGER.GROUP_ADMISSION.TRANSACTION_FAILED',
   },
-} as const;
+});

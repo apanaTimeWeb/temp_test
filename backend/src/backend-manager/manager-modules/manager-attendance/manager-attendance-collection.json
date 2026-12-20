@@ -2,7 +2,7 @@
   "info": {
     "name": "Manager - manager-attendance",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+    "description": "Synced from live controller and DTO source on 2026-12-21. Mutating requests include Idempotency-Key ({{$guid}}) header."
   },
   "variable": [
     {
@@ -11,6 +11,10 @@
     },
     {
       "key": "MANAGER_JWT",
+      "value": ""
+    },
+    {
+      "key": "LIBRARY_ID",
       "value": ""
     }
   ],
@@ -28,20 +32,20 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"minDays\": \"\"\n}"
-            },
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report/send-alerts?page=1&limit=20",
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report/send-alerts",
               "host": [
                 "{{BASE_URL}}"
               ],
@@ -53,16 +57,11 @@
                 "absentee-report",
                 "send-alerts"
               ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "limit",
-                  "value": "20"
-                }
-              ]
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -76,14 +75,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"minDays\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report/:memberId/notify-parent",
               "host": [
@@ -99,6 +102,54 @@
                 "notify-parent"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/manager/attendance/absentee-report/:memberId/excused-leave",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/attendance/absentee-report/:memberId/excused-leave",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "attendance",
+                "absentee-report",
+                ":memberId",
+                "excused-leave"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveReason\": \"\",\n  \"leaveDuration\": \"\"\n}"
             }
           }
         },
@@ -110,6 +161,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -145,6 +200,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -188,18 +247,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"date\": \"\",\n  \"shiftId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/attendance/daily/mark",
               "host": [
@@ -214,6 +273,10 @@
                 "mark"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -227,14 +290,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"date\": \"\",\n  \"shiftId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/attendance/daily/bulk-mark",
               "host": [
@@ -249,6 +316,10 @@
                 "bulk-mark"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -260,6 +331,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -295,6 +370,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -336,6 +415,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -371,6 +454,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -414,18 +501,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/attendance/qr-scanner/scan",
               "host": [
@@ -440,6 +527,10 @@
                 "scan"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -453,14 +544,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/attendance/qr-scanner/verify",
               "host": [
@@ -475,6 +570,10 @@
                 "verify"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": \"\",\n  \"memberId\": \"\",\n  \"smartId\": \"\",\n  \"action\": \"\",\n  \"overrideEarly\": \"\"\n}"
             }
           }
         },
@@ -486,6 +585,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {

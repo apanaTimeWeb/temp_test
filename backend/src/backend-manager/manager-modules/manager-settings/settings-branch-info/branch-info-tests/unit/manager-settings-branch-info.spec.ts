@@ -1,98 +1,138 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-settings-branch-info (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for settings-branch-info isolation, revision+1, redacted audit/outbox, DTO widths, and RAG.
+// FLOW: node/tsx test runner -> manager-settings-branch-info.spec.ts
 
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { describe, it } from 'node:test';
 
-import { MANAGERSETTINGSBRANCHINFO_8_STATES } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-tests/fixtures/manager-settings-branch-info-8states.fixture.js';
-import { createManagerSettingsBranchInfoHarness } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-tests/harness/manager-settings-branch-info.harness.js';
-import { mapManagerSettingsBranchInfoListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-mappers/manager-settings-branch-info-rag.mapper.js';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
+import { MANAGER_BRANCH_INFO_EVENTS } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-constants/manager-settings-branch-info.constants.js';
+import { UpdateManagerBranchInfoDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
 import {
+  ManagerSettingsBranchInfoConflictException,
   ManagerSettingsBranchInfoDatabaseUnavailableException,
+  ManagerSettingsBranchInfoForbiddenException,
   ManagerSettingsBranchInfoNotFoundException,
   ManagerSettingsBranchInfoTransactionFailedException,
   ManagerSettingsBranchInfoValidationException,
 } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-exceptions/manager-settings-branch-info.exceptions.js';
+import { mapManagerSettingsBranchInfoListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-mappers/manager-settings-branch-info-rag.mapper.js';
+import { ManagerSettingsBranchInfoRepository } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-repositories/manager-settings-branch-info.repository.js';
+import { ManagerSettingsBranchInfoService } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info.service.js';
+import { MANAGERSETTINGSBRANCHINFO_8_STATES } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-tests/fixtures/manager-settings-branch-info-8states.fixture.js';
+import { createManagerSettingsBranchInfoHarness } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-tests/harness/manager-settings-branch-info.harness.js';
 
-const MODULE_ROOT = resolve(
-  process.cwd(),
-  'src/backend-manager/manager-modules/manager-settings/settings-branch-info',
-);
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BR_A = '22222222-2222-4222-8222-222222222222';
+const BR_B = '33333333-3333-4333-8333-333333333333';
+const ROW_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '55555555-5555-4555-8555-555555555555';
 
-describe('ManagerSettingsBranchInfo unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+const SAMPLE_ROW = {
+  id: ROW_ID,
+  branchId: BR_A,
+  branchName: 'Main Branch',
+  branchCode: 'MAIN',
+  city: 'Jaipur',
+  address: '123 Road',
+  phone: '9999999999',
+  email: 'info@lib.example',
+  managerName: 'Amit',
+  timingLabel: '6 AM - 10 PM',
+  totalCapacity: 100,
+  totalFloors: 2,
+  libraryType: 'Study Library',
+  supportPhone: '8888888888',
+  supportEmail: 'help@lib.example',
+  wifiSsid: 'LibWiFi',
+  wifiPassword: 'SuperSecretPassword!1',
+  wifiSecurity: 'WPA',
+  wifiFrequency: '5 GHz',
+  wifiInstructions: 'Ask desk',
+  status: 'ACTIVE',
+  timezone: 'Asia/Kolkata',
+};
+
+describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
+  it('provides 8-state fixture, dotted exceptions, and empty totalPages=0 pagination', () => {
     assert.equal(Object.keys(MANAGERSETTINGSBRANCHINFO_8_STATES).length, 8);
-    assert.equal(MANAGERSETTINGSBRANCHINFO_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
     const harness = createManagerSettingsBranchInfoHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+    assert.equal(harness.buildMeta(0, 1, 25).totalPages, 0);
+    assert.equal(new ManagerSettingsBranchInfoValidationException().errorCode, 'MANAGER.BRANCH_INFO.VALIDATION_FAILED');
+    assert.equal(new ManagerSettingsBranchInfoForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerSettingsBranchInfoConflictException().getStatus(), 409);
+    assert.equal(new ManagerSettingsBranchInfoNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerSettingsBranchInfoDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerSettingsBranchInfoTransactionFailedException().getStatus(), 500);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerSettingsBranchInfoListToRag([
-      {
-        ...MANAGERSETTINGSBRANCHINFO_8_STATES.populated.items[0],
-        supportEmail: 'help@branch.example',
-        supportPhone: '+919999999999',
-        wifiPassword: 'secret-wifi-password',
+  it('redacts Wi-Fi credentials, PII, address, managerName, and libraryId in RAG envelope', () => {
+    const rag = mapManagerSettingsBranchInfoListToRag({
+      success: true,
+      data: { ...SAMPLE_ROW, libraryId: LIB_ID },
+    }) as { format: string; data: { title: string; metadata: Record<string, unknown> } };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.data.title, 'Main Branch');
+    for (const key of ['wifiPassword', 'wifiSsid', 'wifiInstructions', 'supportEmail', 'supportPhone', 'email', 'phone', 'address', 'managerName', 'libraryId']) {
+      assert.equal(key in rag.data.metadata, false);
+    }
+    assert.equal(rag.data.metadata.city, 'Jaipur');
+  });
+
+  it('rejects cross-branch GET/PATCH with 403 and enforces wifiPassword <= 120 PG width', async () => {
+    const repo = new ManagerSettingsBranchInfoRepository();
+    const fakeDs = { isInitialized: true, manager: { query: async () => [] }, transaction: async (fn: (em: unknown) => unknown) => fn({ query: async () => [] }) };
+    const service = new ManagerSettingsBranchInfoService(fakeDs as never, repo);
+
+    await assert.rejects(
+      () => service.getBranchInfo(LIB_ID, BR_B, { actorBranchId: BR_A, actorId: ACTOR_ID }),
+      (err: unknown) => err instanceof ManagerSettingsBranchInfoForbiddenException,
+    );
+    await assert.rejects(
+      () => service.updateBranchInfo(LIB_ID, { branchId: BR_B, timingLabel: '7 AM - 9 PM' }, { actorBranchId: BR_A, actorId: ACTOR_ID }),
+      (err: unknown) => err instanceof ManagerSettingsBranchInfoForbiddenException,
+    );
+
+    const tooLongPwd = plainToInstance(UpdateManagerBranchInfoDto, { wifiPassword: 'p'.repeat(121) });
+    assert.ok((await validate(tooLongPwd)).length > 0);
+  });
+
+  it('increments revision, writes redacted audit_logs (no raw wifiPassword), and emits registered outbox event', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const repo = new ManagerSettingsBranchInfoRepository();
+    const fakeEm = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
+        if (sql.includes('FOR UPDATE')) return [{ id: ROW_ID, branch_id: BR_A, timing_label: '6 AM - 10 PM', wifi_security: 'WPA', wifi_frequency: '5 GHz', revision: 1 }];
+        if (sql.includes('UPDATE public.admin_branch_settings')) return [{ id: ROW_ID, revision: 2 }];
+        if (sql.includes('FROM public.admin_branch_settings bs')) return [SAMPLE_ROW];
+        return [];
       },
-    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-settings-branch-info');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('supportEmail' in rag[0].metadata, false);
-    assert.equal('supportPhone' in rag[0].metadata, false);
-    assert.equal('wifiPassword' in rag[0].metadata, false);
-  });
+    };
+    const fakeDs = { isInitialized: true, manager: fakeEm, transaction: async (fn: (em: typeof fakeEm) => Promise<unknown>) => fn(fakeEm) };
+    const service = new ManagerSettingsBranchInfoService(fakeDs as never, repo);
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerSettingsBranchInfoValidationException('Invalid');
-    const notFoundErr = new ManagerSettingsBranchInfoNotFoundException('Missing');
-    const dbErr = new ManagerSettingsBranchInfoDatabaseUnavailableException();
-    const txErr = new ManagerSettingsBranchInfoTransactionFailedException();
-
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_BRANCH_INFO_VALIDATION_FAILED');
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_BRANCH_INFO_NOT_FOUND');
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_BRANCH_INFO_DB_UNAVAILABLE');
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_BRANCH_INFO_TX_FAILED');
-  });
-
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'branch-info-controllers/manager-settings-branch-info-query.controller.ts'),
-      'utf8',
+    const res = await service.updateBranchInfo(
+      LIB_ID,
+      { branchId: BR_A, wifiPassword: 'NewRawSecretPassword!', timingLabel: '<b>6 AM - 11 PM</b>' },
+      { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' },
     );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'branch-info-controllers/manager-settings-branch-info-command.controller.ts'),
-      'utf8',
-    );
-    const dto = readFileSync(
-      resolve(MODULE_ROOT, 'branch-info-dto/manager-settings-branch-info.dto.ts'),
-      'utf8',
-    );
-    const repo = readFileSync(
-      resolve(MODULE_ROOT, 'branch-info-repositories/manager-settings-branch-info.repository.ts'),
-      'utf8',
-    );
-
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.equal(queryCtrl.includes("'x-library-id'"), false);
-    assert.equal(cmdCtrl.includes("'x-library-id'"), false);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.match(dto, /format\?: 'json' \| 'rag'/);
-    assert.match(dto, /@MaxLength\(/);
-    assert.match(repo, /b\.library_id = bs\.library_id/);
-    assert.match(repo, /FOR UPDATE/);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.message, 'MANAGER.BRANCH_INFO.UPDATED');
+    assert.equal(queries.some((q) => q.sql.includes('revision = revision + 1')), true);
+    const auditQ = queries.find((q) => q.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(auditQ);
+    assert.equal(JSON.stringify(auditQ.params).includes('NewRawSecretPassword!'), false);
+    const auditNewVal = JSON.parse(String(auditQ.params[7])) as { revision: number; changedFields: string[]; wifiPasswordChanged: boolean };
+    assert.equal(auditNewVal.wifiPasswordChanged, true);
+    assert.equal(auditNewVal.revision, 2);
+    const outboxQ = queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    assert.ok(outboxQ);
+    assert.equal(outboxQ.params.includes(MANAGER_BRANCH_INFO_EVENTS.UPDATED), true);
+    const outboxPayload = JSON.parse(String(outboxQ.params[4])) as { wifiPasswordChanged: boolean };
+    assert.equal(outboxPayload.wifiPasswordChanged, true);
+    assert.equal(JSON.stringify(outboxQ.params).includes('NewRawSecretPassword!'), false);
   });
 });

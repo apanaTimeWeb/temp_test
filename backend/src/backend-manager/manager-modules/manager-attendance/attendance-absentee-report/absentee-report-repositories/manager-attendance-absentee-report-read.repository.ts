@@ -1,0 +1,126 @@
+// RESPONSIBILITY: Concern-split parameterized SQL read repository for manager absentee report (Rules 7, 0G, 29, 71, 95).
+// FLOW: ManagerAttendanceAbsenteeReportService -> ManagerAttendanceAbsenteeReportReadRepository -> PostgreSQL
+
+import { Injectable } from '@nestjs/common';
+
+import { MANAGER_ABSENTEE_REPORT_DEFAULT_TIMEZONE } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-constants/manager-attendance-absentee-report.constants.js';
+import { ManagerAttendanceAbsenteeReportMapper } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-mappers/manager-attendance-absentee-report.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
+import type {
+  ManagerAbsenteeDbRow,
+  ManagerAbsenteeListFilters,
+  ManagerAbsenteeListResult,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-types/manager-attendance-absentee-report.types.js';
+
+const ABSENTEE_FROM_AND_SELECT = `
+  SELECT
+    m.id::text AS member_id,
+    m.branch_id::text AS branch_id,
+    m.name,
+    m.member_code,
+    sh.name AS shift_name,
+    COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
+    (SELECT MAX(ap.attendance_date)::text
+       FROM public.manager_member_attendances ap
+      WHERE ap.library_id = m.library_id AND ap.branch_id = m.branch_id AND ap.member_id = m.id
+        AND ap.deleted_at IS NULL AND ap.status::text IN ('PRESENT', 'LATE')) AS last_seen,
+    m.parent_phone,
+    m.email AS parent_email,
+    COALESCE(att.parent_notified, false) AS parent_notified,
+    COALESCE(att.excused, false) AS excused,
+    att.leave_reason,
+    att.leave_duration
+  FROM public.admin_members m
+  LEFT JOIN public.admin_shifts sh
+    ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+  LEFT JOIN LATERAL (
+    SELECT a.parent_notified, a.excused, a.leave_reason, a.leave_duration
+      FROM public.manager_member_attendances a
+     WHERE a.library_id = m.library_id AND a.branch_id = m.branch_id AND a.member_id = m.id
+       AND a.deleted_at IS NULL AND a.status::text IN ('ABSENT', 'EXCUSED')
+     ORDER BY a.attendance_date DESC, a.id DESC
+     LIMIT 1
+  ) att ON true`;
+
+/**
+ * [Scope: TENANT_DB] Read-only queries across admin_members, admin_shifts, manager_member_attendances, and libraries timezone.
+ */
+@Injectable()
+export class ManagerAttendanceAbsenteeReportReadRepository {
+  /**
+   * Resolves the current YYYY-MM-DD business date in the tenant IANA timezone (Rules 71, 124).
+   */
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(
+         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+         $2::text
+       ))::date::text AS "businessDate"`,
+      [libraryId, MANAGER_ABSENTEE_REPORT_DEFAULT_TIMEZONE],
+    )) as Array<{ businessDate?: string }>;
+    return rows[0]?.businessDate ?? new Date().toISOString().slice(0, 10);
+  }
+
+  /**
+   * Lists paginated consecutive absentees strictly scoped to libraryId and optional/forced branchId.
+   */
+  async listAbsentees(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerAbsenteeListFilters,
+  ): Promise<ManagerAbsenteeListResult> {
+    const minDays = Math.max(1, Number(query.minDays ?? 1));
+    const params: unknown[] = [libraryId, minDays];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND COALESCE(m.consecutive_absent_days, 0) >= $2::int`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
+    const offset = (page - 1) * limit;
+
+    const [countRows, rows] = await Promise.all([
+      manager.query(
+        `SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`,
+        params,
+      ) as Promise<Array<{ total: number }>>,
+      manager.query(
+        `${ABSENTEE_FROM_AND_SELECT}
+          WHERE ${where}
+          ORDER BY m.consecutive_absent_days DESC, m.name ASC, m.id ASC
+          LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
+        [...params, limit, offset],
+      ) as Promise<ManagerAbsenteeDbRow[]>,
+    ]);
+
+    return {
+      items: rows.map((row) => ManagerAttendanceAbsenteeReportMapper.toDomain(row)),
+      total: Number(countRows[0]?.total ?? 0),
+      page,
+      limit,
+    };
+  }
+
+  /**
+   * Loads a single member absentee report row strictly scoped by libraryId and optional/forced branchId.
+   */
+  async findMemberReportRow(
+    manager: EntityManager,
+    libraryId: string,
+    memberId: string,
+    branchId?: string,
+  ): Promise<ManagerAbsenteeReportRowDomain | undefined> {
+    const rows = (await manager.query(
+      `${ABSENTEE_FROM_AND_SELECT}
+        WHERE m.library_id = $1::uuid AND m.id = $2::uuid
+          AND ($3::uuid IS NULL OR m.branch_id = $3::uuid)
+          AND m.deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, memberId, branchId ?? null],
+    )) as ManagerAbsenteeDbRow[];
+    return rows[0] ? ManagerAttendanceAbsenteeReportMapper.toDomain(rows[0]) : undefined;
+  }
+}

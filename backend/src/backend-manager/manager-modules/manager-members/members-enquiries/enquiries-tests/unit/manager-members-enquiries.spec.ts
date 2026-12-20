@@ -1,99 +1,171 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-members-enquiries (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for members-enquiries (branch 403, date/status guards, SQL, audit, outbox, RAG, exceptions).
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MANAGERMEMBERSENQUIRIES_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-tests/fixtures/manager-members-enquiries-8states.fixture.js';
-import { createManagerMembersEnquiriesHarness } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-tests/harness/manager-members-enquiries.harness.js';
-import { mapManagerMembersEnquiriesListToRag } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-mappers/manager-members-enquiries-rag.mapper.js';
+import {
+  MANAGER_MEMBERS_ENQUIRIES_ERRORS,
+  MANAGER_MEMBERS_ENQUIRIES_EVENTS,
+  MANAGER_MEMBERS_ENQUIRIES_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import {
   ManagerMembersEnquiriesDatabaseUnavailableException,
+  ManagerMembersEnquiriesForbiddenException,
   ManagerMembersEnquiriesNotFoundException,
   ManagerMembersEnquiriesTransactionFailedException,
   ManagerMembersEnquiriesValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { mapManagerMembersEnquiriesListToRag } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-mappers/manager-members-enquiries-rag.mapper.js';
+import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries.repository.js';
+import {
+  assertValidEnqDate,
+  resolveScopedEnqBranch,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries-guard.helper.js';
+import { ManagerMembersEnquiriesService } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries.service.js';
+import { MANAGERMEMBERSENQUIRIES_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-tests/fixtures/manager-members-enquiries-8states.fixture.js';
+import { createManagerMembersEnquiriesHarness } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-tests/harness/manager-members-enquiries.harness.js';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const BRANCH_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const ENQ_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const ACTOR_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+
+interface QueryCall { sql: string; params: unknown[] }
+
+function makeMockDb(handler: (sql: string, params: unknown[]) => unknown) {
+  const calls: QueryCall[] = [];
+  const em = {
+    query: async (sql: string, params: unknown[] = []) => {
+      calls.push({ sql, params });
+      return handler(sql, params);
+    },
+  } as unknown as EntityManager;
+  const ds = {
+    isInitialized: true,
+    manager: em,
+    transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(em),
+  } as unknown as DataSource;
+  return { ds, em, calls };
+}
 
 describe('ManagerMembersEnquiries unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides 8 states, empty pagination totalPages=0, and dotted error/message keys', () => {
     assert.equal(Object.keys(MANAGERMEMBERSENQUIRIES_8_STATES).length, 8);
-    assert.equal(MANAGERMEMBERSENQUIRIES_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
     const harness = createManagerMembersEnquiriesHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+    const emptyMeta = harness.buildMeta(0, 1, 25);
+    assert.equal(emptyMeta.totalPages, 0);
+    assert.equal(emptyMeta.hasNextPage, false);
+    assert.equal(emptyMeta.hasPrevPage, false);
+
+    assert.equal(new ManagerMembersEnquiriesValidationException().errorCode, MANAGER_MEMBERS_ENQUIRIES_ERRORS.VALIDATION_FAILED.errorCode);
+    assert.equal(new ManagerMembersEnquiriesForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerMembersEnquiriesNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerMembersEnquiriesDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerMembersEnquiriesTransactionFailedException().getStatus(), 500);
+    assert.match(MANAGER_MEMBERS_ENQUIRIES_MESSAGES.LISTED, /^MANAGER\.ENQUIRIES\./);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerMembersEnquiriesListToRag(MANAGERMEMBERSENQUIRIES_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-members-enquiries');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
+  it('strips PII and preserves canonical envelope for ?format=rag', () => {
+    const envelope = {
+      success: true,
+      statusCode: 200,
+      message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.LISTED,
+      requestId: 'req-1',
+      data: [{
+        id: ENQ_ID, branchId: BRANCH_A, name: 'Asha', phone: '9876543210',
+        notes: 'Private note', libraryId: LIB_ID, status: 'NEW', source: 'Walk-In',
+      }],
+    };
+    const out = mapManagerMembersEnquiriesListToRag(envelope) as {
+      format: string;
+      success: boolean;
+      data: Array<{ source: string; metadata: Record<string, unknown> }>;
+    };
+    assert.equal(out.format, 'rag');
+    assert.equal(out.success, true);
+    assert.equal(out.data[0].source, 'manager-members-enquiries');
+    for (const key of ['name', 'phone', 'notes', 'libraryId', 'email']) {
+      assert.equal(key in out.data[0].metadata, false);
+    }
+    assert.equal(out.data[0].metadata.status, 'NEW');
   });
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerMembersEnquiriesValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_ENQUIRIES_VALIDATION_FAILED');
-
-    const notFoundErr = new ManagerMembersEnquiriesNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_ENQUIRIES_NOT_FOUND');
-
-    const dbErr = new ManagerMembersEnquiriesDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_ENQUIRIES_DB_UNAVAILABLE');
-
-    const txErr = new ManagerMembersEnquiriesTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_ENQUIRIES_TX_FAILED');
+  it('enforces cross-branch 403 isolation and strict calendar date validation', () => {
+    assert.throws(
+      () => resolveScopedEnqBranch(BRANCH_B, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesForbiddenException,
+    );
+    assert.equal(resolveScopedEnqBranch(undefined, { actorBranchId: BRANCH_A }), BRANCH_A);
+    assert.equal(assertValidEnqDate('2026-02-28', 'date'), '2026-02-28');
+    assert.throws(() => assertValidEnqDate('2026-02-30', 'date'), ManagerMembersEnquiriesValidationException);
   });
 
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'enquiries-controllers/manager-members-enquiries-query.controller.ts'),
-      'utf8',
+  it('creates enquiry with tenant businessDate, audit_logs, and registered outbox event', async () => {
+    const repo = new ManagerMembersEnquiriesRepository();
+    const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_enquiries') && sql.includes('LIMIT 1')) {
+        return [{
+          id: ENQ_ID, branch_id: BRANCH_A, name: 'Riya', phone: '9876543210',
+          preferred_shift: 'Morning', source: 'Walk-In', handled_by: 'Manager',
+          status: 'NEW', lost_reason: null, notes: null, enquiry_date: '2026-12-21',
+          converted_member_id: null, created_at: '2026-12-21T10:00:00Z',
+        }];
+      }
+      return [];
+    });
+    const service = new ManagerMembersEnquiriesService(ds, repo);
+    const res = await service.createEnquiry(
+      LIB_ID,
+      { name: '<b>Riya</b>', phone: '9876543210', preferredShift: 'Morning' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID },
     );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'enquiries-controllers/manager-members-enquiries-command.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'enquiries-dto/manager-members-enquiries.dto.ts'),
-      'utf8',
-    );
-    const baseRepoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'enquiries-repositories/manager-members-enquiries-base.repository.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'enquiries-repositories/manager-members-enquiries.repository.ts'),
-      'utf8',
-    );
+    assert.equal(res.statusCode, 201);
+    assert.equal(res.message, MANAGER_MEMBERS_ENQUIRIES_MESSAGES.CREATED);
+    const insertEnq = calls.find((c) => c.sql.includes('INSERT INTO public.admin_enquiries'));
+    assert.ok(insertEnq);
+    assert.equal(insertEnq.params[9], '2026-12-21');
+    assert.equal(insertEnq.params[3], 'Riya');
+    const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
+    assert.ok(outbox);
+    assert.equal(outbox.params[2], MANAGER_MEMBERS_ENQUIRIES_EVENTS.CREATED);
+    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
+  });
 
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.match(queryCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(queryCtrl, /x-library-id/);
+  it('locks FOR UPDATE, bumps revision, rejects cross-branch follow-up/delete with 403, and emits registered events', async () => {
+    const repo = new ManagerMembersEnquiriesRepository();
+    const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FOR UPDATE') && sql.includes('lost_reason')) {
+        return [{ id: ENQ_ID, branch_id: BRANCH_A, status: 'NEW', lost_reason: null }];
+      }
+      if (sql.includes('FOR UPDATE')) return [{ id: ENQ_ID, branch_id: BRANCH_A, status: 'NEW' }];
+      if (sql.includes('FROM public.admin_enquiries') && sql.includes('LIMIT 1')) {
+        return [{
+          id: ENQ_ID, branch_id: BRANCH_A, name: 'Riya', phone: '9876543210',
+          preferred_shift: null, source: 'Walk-In', handled_by: 'Manager',
+          status: 'FOLLOW_UP', lost_reason: null, notes: null, enquiry_date: '2026-12-21',
+          converted_member_id: null, created_at: '2026-12-21T10:00:00Z',
+        }];
+      }
+      if (sql.includes('RETURNING id')) return [{ id: ENQ_ID }];
+      return [];
+    });
+    const service = new ManagerMembersEnquiriesService(ds, repo);
+    await service.addFollowUp(
+      LIB_ID, ENQ_ID, { date: '2026-12-22', remark: 'Called candidate' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID },
+    );
+    const outboxTypes = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params[2]);
+    assert.deepEqual(outboxTypes, [MANAGER_MEMBERS_ENQUIRIES_EVENTS.FOLLOW_UP_ADDED, MANAGER_MEMBERS_ENQUIRIES_EVENTS.STATUS_UPDATED]);
+    assert.ok(calls.some((c) => c.sql.includes('revision = revision + 1')));
 
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(cmdCtrl, /x-library-id/);
-
-    assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
-    assert.match(dtoSrc, /@MaxLength\(500\)/);
-    assert.match(dtoSrc, /@MaxLength\(255\)/);
-
-    assert.match(baseRepoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
-    assert.match(repoSrc, /FOR UPDATE/);
+    await assert.rejects(
+      () => service.bulkDeleteEnquiries(LIB_ID, [ENQ_ID], { actorId: ACTOR_ID, actorBranchId: BRANCH_B }),
+      ManagerMembersEnquiriesForbiddenException,
+    );
   });
 });

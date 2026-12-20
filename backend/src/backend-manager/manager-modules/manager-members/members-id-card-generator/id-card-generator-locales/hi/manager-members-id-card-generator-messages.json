@@ -1,5 +1,7 @@
 {
-  "messages": {
-    "manager_members_id_card_generator": {}
-  }
+  "MANAGER.ID_CARD.LISTED": "Issued ID cards ki list safaltapoorvak aa gayi.",
+  "MANAGER.ID_CARD.CANDIDATES_LISTED": "ID card candidates ki list safaltapoorvak aa gayi.",
+  "MANAGER.ID_CARD.CANDIDATE_LOADED": "ID card candidate profile safaltapoorvak mil gayi.",
+  "MANAGER.ID_CARD.GENERATED": "Member ID card safaltapoorvak generate ho gaya.",
+  "MANAGER.ID_CARD.PRINTED": "ID card print count safaltapoorvak update ho gaya."
 }

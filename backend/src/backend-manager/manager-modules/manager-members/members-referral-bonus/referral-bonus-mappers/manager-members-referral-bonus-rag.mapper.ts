@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-referral-bonus (Rule 117).
-// FLOW: ManagerMembersReferralBonusCommandController | ManagerMembersReferralBonusQueryController -> manager-members-referral-bonus-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: Envelope-preserving AI/RAG mapper stripping referrer/referred PII (Rule 117).
+// FLOW: QueryController -> manager-members-referral-bonus-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerMembersReferralBonusRagDocument {
   readonly id: string;
@@ -10,26 +10,31 @@ export interface ManagerMembersReferralBonusRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'referrer', 'referred', 'name', 'studentName', 'smartId',
+  'libraryId', 'library_id', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
 
-export function mapManagerMembersReferralBonusToRag(item: unknown, index = 0): ManagerMembersReferralBonusRagDocument {
+export function mapManagerMembersReferralBonusToRag(
+  item: unknown,
+  index = 0,
+): ManagerMembersReferralBonusRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-members-referral-bonus-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-members-referral-bonus-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
+    (typeof rec.method === 'string' && rec.method.trim()) ||
     id;
   return {
     id,
     source: 'manager-members-referral-bonus',
     title,
-    summary: 'manager-members-referral-bonus record ' + title,
+    summary: `manager-members-referral-bonus record ${title}`,
     metadata,
   };
 }

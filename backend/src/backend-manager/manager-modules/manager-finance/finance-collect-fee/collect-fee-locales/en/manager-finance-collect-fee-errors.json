@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_collect_fee": {}
+    "manager_finance_collect_fee": {
+      "MANAGER.COLLECT_FEE.VALIDATION_FAILED": "Fee collection request validation failed.",
+      "MANAGER.COLLECT_FEE.FORBIDDEN": "Cross-branch access is not allowed.",
+      "MANAGER.COLLECT_FEE.NOT_FOUND": "Requested member, branch, or coupon was not found.",
+      "MANAGER.COLLECT_FEE.CONFLICT": "Fee collection conflict detected. Please retry.",
+      "MANAGER.COLLECT_FEE.DATABASE_UNAVAILABLE": "Database service is currently unavailable.",
+      "MANAGER.COLLECT_FEE.TRANSACTION_FAILED": "Unable to complete fee collection transaction."
+    }
   }
 }

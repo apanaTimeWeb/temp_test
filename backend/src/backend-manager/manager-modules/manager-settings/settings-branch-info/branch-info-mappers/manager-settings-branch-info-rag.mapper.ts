@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-settings-branch-info (Rule 117).
-// FLOW: ManagerSettingsBranchInfoCommandController | ManagerSettingsBranchInfoQueryController -> manager-settings-branch-info-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: PII- and secret-free AI/RAG projection mapper for manager-settings-branch-info (Rule 117).
+// FLOW: ManagerSettingsBranchInfoQueryController -> manager-settings-branch-info-rag.mapper.ts -> envelope-preserving output
 
 export interface ManagerSettingsBranchInfoRagDocument {
   readonly id: string;
@@ -9,27 +9,30 @@ export interface ManagerSettingsBranchInfoRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'supportEmail', 'phone', 'supportPhone', 'mobile', 'password', 'wifiPassword', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+const REDACTED_KEYS = new Set([
+  'email', 'supportEmail', 'phone', 'supportPhone', 'mobile',
+  'password', 'wifiPassword', 'wifi_password', 'wifiSsid', 'wifi_ssid',
+  'wifiInstructions', 'wifi_instructions', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'address', 'managerName', 'manager_name', 'libraryId', 'library_id',
 ]);
 
 export function mapManagerSettingsBranchInfoToRag(item: unknown, index = 0): ManagerSettingsBranchInfoRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!REDACTED_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-settings-branch-info-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `manager-settings-branch-info-${String(index)}`;
   const title =
+    (typeof rec.branchName === 'string' && rec.branchName) ||
+    (typeof rec.branchCode === 'string' && rec.branchCode) ||
     (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
   return {
     id,
     source: 'manager-settings-branch-info',
     title,
-    summary: 'manager-settings-branch-info record ' + title,
+    summary: `manager-settings-branch-info record ${title}`,
     metadata,
   };
 }

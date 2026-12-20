@@ -1,5 +1,14 @@
 {
   "errors": {
-    "manager_assets_maintenance": {}
+    "manager_assets_maintenance": {
+      "validationFailed": "Invalid asset maintenance request parameters.",
+      "forbidden": "You do not have permission to access this branch maintenance log.",
+      "notFound": "Asset or maintenance log was not found.",
+      "alreadyCompleted": "Completed maintenance log cannot be modified.",
+      "assetTerminal": "Cannot log maintenance on a retired or disposed asset.",
+      "conflict": "A conflicting asset maintenance record occurred.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process asset maintenance request right now."
+    }
   }
 }

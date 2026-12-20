@@ -1,5 +1,10 @@
 {
   "errors": {
-    "manager_dashboard_reports": {}
+    "manager_dashboard_reports": {
+      "VALIDATION_FAILED": "Dashboard reports request ki jaanch fail hui.",
+      "FORBIDDEN": "Doosri branch ya bina ijazat reports access mana hai.",
+      "DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "TRANSACTION_FAILED": "Dashboard reports generate nahi ho sake."
+    }
   }
 }

@@ -2,26 +2,26 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (seats-history) from seats-matrix.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: seats-matrix can no longer be compiled/repaired in isolation and a change in a sibling silently alters seats-matrix behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs or `@Module` from sibling sub-modules (e.g., `seats-history`).**
+   Rule: `0A.2`, Gate 3.
 
-2. **Never create `manager-seats/common/`, `manager-seats/shared/` or loose business files at the manager-seats root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never create `manager-seats/common/`, `manager-seats/shared/` or loose business files at the `manager-seats` root.**
+   Rule: `0A.2`, Critical Structure Gate.
 
-3. **Never call ManagerSeatsMatrixRepositoryBase (tables admin_seats, admin_members, manager_seat_allocation_history) from controllers such as ManagerSeatsMatrixCommandController; only services of seats-matrix may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never write unregistered event names or ghost PG enum values like `'TRANSFERRED'` on `manager_seat_allocation_history.status`.**
+   Only live PG labels `ACTIVE`, `COMPLETED`, `RELEASED` (cast with `::public.manager_seat_allocation_history_status_enum`) and registered events from `src/core/event-registry.constants.ts` are permitted.
+   Rule: `ADR-001`, `18`, `50`.
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside seats-matrix's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never place SQL, ORM query builders or in-memory business state (`new Map()`) inside controllers or services.**
+   Rule: `7`, `29`, `89`.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never bypass cross-branch isolation or derive `libraryId`/`actorBranchId` from request body/query.**
+   All cross-branch reads, allocations, updates, releases, and swaps must throw `403 FORBIDDEN`.
+   Rule: `0G`, `83`.
 
-6. **Never emit event names as inline strings; use the constants (`manager.seats.matrix.allocated`, `manager.seats.matrix.released`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+6. **Never use PG server UTC `CURRENT_DATE` or Node `new Date().toISOString()` for tenant business dates.**
+   Always resolve tenant `businessDate` via `public.libraries.timezone` (`resolveTenantBusinessDate`).
+   Rule: `66`, `ADR-001`.
+
+7. **Never leak occupant PII (`student`, `studentName`, `smartId`, `phone`, `email`, `libraryId`) into `?format=rag` projections.**
+   Rule: `117`.

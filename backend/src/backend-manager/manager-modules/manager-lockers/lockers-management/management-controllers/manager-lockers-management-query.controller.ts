@@ -1,21 +1,43 @@
-// RESPONSIBILITY: Query controller for manager lockers management (Rule 48).
-// FLOW: HTTP request -> ManagerLockersManagementQueryController -> ManagerLockersManagementService -> response envelope
+// RESPONSIBILITY: Thin query controller for lockers matrix with verified actor scope, Swagger, and envelope RAG.
+// FLOW: HTTP GET -> ManagerLockersManagementQueryController -> ManagerLockersManagementService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerLockersManagementListToRag } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management-rag.mapper.js';
 import { MANAGER_LOCKERS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
 import { ManagerLockersListQueryDto } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
+import { mapManagerLockersManagementListToRag } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management-rag.mapper.js';
 import { ManagerLockersManagementService } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-services/manager-lockers-management.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerLockerItemDomain } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
+import type {
+  ManagerLockerActorContext,
+  ManagerLockerMemberOption,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-types/manager-lockers-management.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerLockerActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Lockers - Management')
 @ApiBearerAuth()
@@ -29,13 +51,15 @@ export class ManagerLockersManagementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List lockers matrix with occupant, key number, and lost-key status' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated lockers envelope (or RAG projection)' })
   async listLockers(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerLockersListQueryDto,
-  ): Promise<ApiSuccess<ManagerLockerItemDomain[]>> {
-    const result = await this.service.listLockers(libraryId, query);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerLockerItemDomain[]> | unknown> {
+    const result = await this.service.listLockers(libraryId, query, extractVerifiedActor(req));
     if (query.format === 'rag') {
-      return mapManagerLockersManagementListToRag(result) as ApiSuccess<ManagerLockerItemDomain[]>;
+      return mapManagerLockersManagementListToRag(result);
     }
     return result;
   }
@@ -44,10 +68,12 @@ export class ManagerLockersManagementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List branch members eligible for locker allotment' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Eligible branch member options envelope' })
   listMemberOptions(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerLockersListQueryDto,
-  ) {
-    return this.service.listMemberOptions(libraryId, query.branchId);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerLockerMemberOption[]>> {
+    return this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req));
   }
 }

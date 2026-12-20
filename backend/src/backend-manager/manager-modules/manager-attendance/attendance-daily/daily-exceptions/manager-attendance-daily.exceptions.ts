@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager daily attendance.
-// FLOW: ManagerAttendanceDailyRepository | ManagerAttendanceDailyService -> ManagerAttendanceDailyValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions for manager daily attendance (Rule 64).
+// FLOW: repositories | services -> ManagerAttendanceDaily*Exception -> HTTP error envelope
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -13,9 +13,24 @@ export class ManagerAttendanceDailyValidationException extends HttpException {
       {
         error: MANAGER_ATTENDANCE_DAILY_ERRORS.VALIDATION_FAILED.error,
         errorCode: MANAGER_ATTENDANCE_DAILY_ERRORS.VALIDATION_FAILED.errorCode,
-        message: detail ?? MANAGER_ATTENDANCE_DAILY_ERRORS.VALIDATION_FAILED.messageKey,
+        message: detail ?? MANAGER_ATTENDANCE_DAILY_ERRORS.VALIDATION_FAILED.message,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerAttendanceDailyForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_ATTENDANCE_DAILY_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_ATTENDANCE_DAILY_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_ATTENDANCE_DAILY_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_ATTENDANCE_DAILY_ERRORS.FORBIDDEN.message,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }
@@ -28,9 +43,24 @@ export class ManagerAttendanceDailyNotFoundException extends HttpException {
       {
         error: MANAGER_ATTENDANCE_DAILY_ERRORS.NOT_FOUND.error,
         errorCode: MANAGER_ATTENDANCE_DAILY_ERRORS.NOT_FOUND.errorCode,
-        message: detail ?? MANAGER_ATTENDANCE_DAILY_ERRORS.NOT_FOUND.messageKey,
+        message: detail ?? MANAGER_ATTENDANCE_DAILY_ERRORS.NOT_FOUND.message,
       },
       HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class ManagerAttendanceDailyConflictException extends HttpException {
+  readonly errorCode = MANAGER_ATTENDANCE_DAILY_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_ATTENDANCE_DAILY_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_ATTENDANCE_DAILY_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_ATTENDANCE_DAILY_ERRORS.CONFLICT.message,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }
@@ -43,7 +73,7 @@ export class ManagerAttendanceDailyDatabaseUnavailableException extends HttpExce
       {
         error: MANAGER_ATTENDANCE_DAILY_ERRORS.DATABASE_UNAVAILABLE.error,
         errorCode: MANAGER_ATTENDANCE_DAILY_ERRORS.DATABASE_UNAVAILABLE.errorCode,
-        message: MANAGER_ATTENDANCE_DAILY_ERRORS.DATABASE_UNAVAILABLE.messageKey,
+        message: MANAGER_ATTENDANCE_DAILY_ERRORS.DATABASE_UNAVAILABLE.message,
       },
       HttpStatus.SERVICE_UNAVAILABLE,
     );
@@ -58,7 +88,7 @@ export class ManagerAttendanceDailyTransactionFailedException extends HttpExcept
       {
         error: MANAGER_ATTENDANCE_DAILY_ERRORS.TRANSACTION_FAILED.error,
         errorCode: MANAGER_ATTENDANCE_DAILY_ERRORS.TRANSACTION_FAILED.errorCode,
-        message: MANAGER_ATTENDANCE_DAILY_ERRORS.TRANSACTION_FAILED.messageKey,
+        message: MANAGER_ATTENDANCE_DAILY_ERRORS.TRANSACTION_FAILED.message,
       },
       HttpStatus.INTERNAL_SERVER_ERROR,
     );

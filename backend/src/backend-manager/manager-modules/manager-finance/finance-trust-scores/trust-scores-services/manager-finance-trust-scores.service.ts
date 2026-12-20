@@ -1,147 +1,139 @@
-// RESPONSIBILITY: Service orchestrating manager member trust score reads and CSV export.
-// FLOW: ManagerFinanceTrustScoresQueryController -> ManagerFinanceTrustScoresService -> DataSource | ManagerFinanceTrustScoresRepository
+// RESPONSIBILITY: Service orchestrating trust score reads, bounded formula-safe CSV export, and detail lookup.
+// FLOW: ManagerFinanceTrustScoresQueryController -> ManagerFinanceTrustScoresService -> Repository -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerFinanceTrustScoresDatabaseUnavailableException,
-  ManagerFinanceTrustScoresTransactionFailedException,
+  MANAGER_TRUST_SCORES_LIMITS,
+  MANAGER_TRUST_SCORES_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-constants/manager-finance-trust-scores.constants.js';
+import {
+  ManagerFinanceTrustScoresNotFoundException,
   ManagerFinanceTrustScoresValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-exceptions/manager-finance-trust-scores.exceptions.js';
 import { ManagerFinanceTrustScoresRepository } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-repositories/manager-finance-trust-scores.repository.js';
+import {
+  assertTrustDb,
+  assertTrustUuid,
+  escapeTrustCsvCell,
+  normalizeTrustBadgeFilter,
+  resolveScopedTrustBranch,
+  resolveTrustRequestId,
+  runTrustOp,
+  sanitizeTrustText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceTrustScoreDomain } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-domain/manager-finance-trust-scores.domain.js';
 import type { ManagerTrustScoresQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-dto/manager-finance-trust-scores.dto.js';
+import type { ManagerTrustScoreActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-types/manager-finance-trust-scores.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-finance-trust-scores.service implementation.
- */
 @Injectable()
 export class ManagerFinanceTrustScoresService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerFinanceTrustScoresRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerFinanceTrustScoresValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerFinanceTrustScoresDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
+  /** Lists member trust scores within tenant and branch scope with canonical PaginationMeta. */
   async listTrustScores(
     libraryId: string | undefined,
     query: ManagerTrustScoresQueryDto,
+    actor: ManagerTrustScoreActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listTrustScores(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertTrustUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedTrustBranch(query.branchId, actor);
+    const badge = normalizeTrustBadgeFilter(query.badge);
+    const ds = assertTrustDb(this.dataSource);
+    return runTrustOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceTrustScoresNotFoundException('Branch not found');
+      }
+      const res = await this.repository.listTrustScores(ds.manager, validLibraryId, {
+        branchId: scopedBranchId,
+        badge,
+        shift: sanitizeTrustText(query.shift, MANAGER_TRUST_SCORES_LIMITS.SHIFT_MAX),
+        search: sanitizeTrustText(query.search, MANAGER_TRUST_SCORES_LIMITS.SEARCH_MAX),
+        page: query.page,
+        limit: query.limit,
+      });
       return {
         success: true,
-        message: 'MANAGER.TRUST_SCORES_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
+        message: MANAGER_TRUST_SCORES_MESSAGES.TRUST_SCORES_LISTED,
+        data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveTrustRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceTrustScoresTransactionFailedException();
-    }
+    });
   }
 
+  /** Exports bounded multi-page formula-safe CSV using tenant library business date. */
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerTrustScoresQueryDto,
+    actor: ManagerTrustScoreActorContext = {},
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const rows = await this.repository.listTrustScoresForExport(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const validLibraryId = assertTrustUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedTrustBranch(query.branchId, actor);
+    const badge = normalizeTrustBadgeFilter(query.badge);
+    const shift = sanitizeTrustText(query.shift, MANAGER_TRUST_SCORES_LIMITS.SHIFT_MAX);
+    const search = sanitizeTrustText(query.search, MANAGER_TRUST_SCORES_LIMITS.SEARCH_MAX);
+    const ds = assertTrustDb(this.dataSource);
+    return runTrustOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceTrustScoresNotFoundException('Branch not found');
+      }
+      const businessDate = await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const collected: ManagerFinanceTrustScoreDomain[] = [];
+      let page = 1;
+      while (collected.length < MANAGER_TRUST_SCORES_LIMITS.EXPORT_MAX_ROWS) {
+        const chunk = await this.repository.listTrustScores(ds.manager, validLibraryId, {
+          branchId: scopedBranchId, badge, shift, search, page, limit: MANAGER_TRUST_SCORES_LIMITS.LIST_LIMIT_MAX,
+        });
+        collected.push(...chunk.items);
+        if (chunk.items.length < MANAGER_TRUST_SCORES_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
+        page += 1;
+      }
+      const rows = collected.slice(0, MANAGER_TRUST_SCORES_LIMITS.EXPORT_MAX_ROWS);
       const header = ['Smart ID', 'Name', 'Phone', 'Shift', 'Trust Score', 'Total Promises', 'Times Changed', 'Fulfilled', 'Badge'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.smartId),
-          escape(r.studentName),
-          escape(r.phone ?? ''),
-          escape(r.shift ?? 'Full Day'),
-          String(r.trustScore),
-          String(r.totalPromises),
-          String(r.timesChanged),
-          String(r.fulfilledCount),
-          escape(r.badge),
-        ].join(','),
-      );
+      const lines = rows.map((r) => [
+        escapeTrustCsvCell(r.smartId), escapeTrustCsvCell(r.studentName), escapeTrustCsvCell(r.phone ?? ''),
+        escapeTrustCsvCell(r.shift ?? 'Full Day'), String(r.trustScore), String(r.totalPromises),
+        String(r.timesChanged), String(r.fulfilledCount), escapeTrustCsvCell(r.badge),
+      ].join(','));
       return {
         success: true,
-        message: 'MANAGER.TRUST_SCORES_EXPORTED',
-        data: {
-          filename: `manager-trust-scores-${new Date().toISOString().slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
+        message: MANAGER_TRUST_SCORES_MESSAGES.TRUST_SCORES_EXPORTED,
+        data: { filename: `manager-trust-scores-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+        requestId: resolveTrustRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceTrustScoresTransactionFailedException();
-    }
+    });
   }
 
+  /** Fetches a single member trust score by smartId or member UUID within tenant and branch scope. */
   async getBySmartId(
     libraryId: string | undefined,
     smartId: string,
+    actor: ManagerTrustScoreActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const trimmedSmartId = smartId?.trim();
-    if (!trimmedSmartId || trimmedSmartId.length > 64) {
+    const validLibraryId = assertTrustUuid(libraryId, 'libraryId');
+    const cleanSmartId = sanitizeTrustText(smartId, MANAGER_TRUST_SCORES_LIMITS.SMART_ID_MAX);
+    if (!cleanSmartId) {
       throw new ManagerFinanceTrustScoresValidationException('Valid smartId (1-64 chars) is required');
     }
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.getBySmartIdOrMemberId(ds.manager, validLibraryId, smartId);
-      return {
-        success: true,
-        message: 'MANAGER.TRUST_SCORE_LOADED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceTrustScoresTransactionFailedException();
-    }
+    const scopedActor: ManagerTrustScoreActorContext = { ...actor, actorBranchId: resolveScopedTrustBranch(undefined, actor) };
+    const ds = assertTrustDb(this.dataSource);
+    return runTrustOp(async () => ({
+      success: true,
+      message: MANAGER_TRUST_SCORES_MESSAGES.TRUST_SCORE_LOADED,
+      data: await this.repository.getBySmartIdOrMemberId(ds.manager, validLibraryId, cleanSmartId, scopedActor),
+      requestId: resolveTrustRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
   }
 }

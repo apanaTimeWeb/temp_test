@@ -1,49 +1,43 @@
-// RESPONSIBILITY: Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments).
+// RESPONSIBILITY: Branch-scoped read SQL repository for group admission batches, details, and options.
 // FLOW: ManagerMembersGroupAdmissionRepository -> ManagerMembersGroupAdmissionRepositoryMid -> PostgreSQL
 
-import { buildSqlQuery1 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.helper.js';
-import { SQL_QUERY_1, SQL_QUERY_2 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
-import { ManagerGroupAdmissionNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
+import { MANAGER_GROUP_ADMISSION_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-constants/manager-members-group-admission.constants.js';
+import {
+  ManagerGroupAdmissionForbiddenException,
+  ManagerGroupAdmissionNotFoundException,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
+import { parseSafeGroupMinor } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-mappers/manager-members-group-admission.mapper.js';
 import { ManagerMembersGroupAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-base.repository.js';
+import {
+  SQL_QUERY_1,
+  SQL_QUERY_2,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
+import { buildSqlQuery1 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerGroupAdmissionDomain,
   ManagerGroupAdmissionMemberSummary,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
-import type { ManagerGroupAdmissionListQueryDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
+import type {
+  ManagerGroupActorContext,
+  ManagerGroupOptionsPayload,
+  ManagerGroupSqlRow,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-types/manager-members-group-admission.types.js';
 
-interface GroupRow {
-  id: string;
-  branch_id: string;
-  group_name: string;
-  organization_name: string | null;
-  coordinator_name: string;
-  coordinator_phone: string;
-  plan_id: string;
-  member_count: number;
-  discount_minor: string;
-  total_fee_minor: string;
-  currency: string;
-  status: string;
-}
-
-/**
- * [Scope: TENANT_DB] manager-members-group-admission-mid.repository implementation.
- */
+/** [Scope: TENANT_DB] manager-members-group-admission-mid.repository implementation. */
 export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerMembersGroupAdmissionRepositoryBase {
-
   async listGroups(
     manager: EntityManager,
     libraryId: string,
-    query: ManagerGroupAdmissionListQueryDto,
+    query: { branchId?: string; page?: number; limit?: number },
   ): Promise<{ items: ManagerGroupAdmissionDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     const branchFilter = query.branchId ? ` AND branch_id = $2::uuid` : '';
     if (query.branchId) params.push(query.branchId);
 
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
+    const limit = Math.min(MANAGER_GROUP_ADMISSION_LIMITS.LIST_LIMIT_MAX, Math.max(1, Number(query.limit ?? 25)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
@@ -51,74 +45,73 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
          FROM public.manager_admission_groups
         WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
       params,
-    )) as Array<{ total: number }>;
+    )) as Array<{ total: number | string }>;
 
     const rows = (await manager.query(
       buildSqlQuery1(branchFilter, params.length + 1, params.length + 2),
       [...params, limit, offset],
-    )) as GroupRow[];
+    )) as ManagerGroupSqlRow[];
 
-    return { items: rows.map((r) => this.mapGroup(r)), total: countRows[0]?.total ?? 0, page, limit };
+    return { items: rows.map((r) => this.mapGroup(r)), total: Number(countRows[0]?.total ?? 0), page, limit };
   }
-
 
   async getGroupById(
     manager: EntityManager,
     libraryId: string,
     groupId: string,
+    actor: ManagerGroupActorContext = {},
   ): Promise<ManagerGroupAdmissionDomain> {
-    const rows = (await manager.query(
-      SQL_QUERY_1,
-      [libraryId, groupId],
-    )) as GroupRow[];
-
+    const rows = (await manager.query(SQL_QUERY_1, [libraryId, groupId])) as ManagerGroupSqlRow[];
     const group = rows[0];
     if (!group) throw new ManagerGroupAdmissionNotFoundException('Group admission batch not found');
-
+    if (actor.actorBranchId && group.branch_id !== actor.actorBranchId) {
+      throw new ManagerGroupAdmissionForbiddenException('Cross-branch access denied');
+    }
     const members = (await manager.query(
       SQL_QUERY_2,
-      [libraryId, groupId],
+      [libraryId, group.branch_id, groupId],
     )) as ManagerGroupAdmissionMemberSummary[];
-
     return this.mapGroup(group, members);
-  }
-
-  async getBranchContext(
-    manager: EntityManager,
-    libraryId: string,
-  ): Promise<{ branchId: string | null }> {
-    const settingsRows = (await manager.query(
-      `SELECT branch_id AS "branchId" FROM public.admin_branch_settings WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    if (settingsRows[0]?.branchId) return { branchId: settingsRows[0].branchId };
-    const branchRows = (await manager.query(
-      `SELECT id AS "branchId" FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    return { branchId: branchRows[0]?.branchId ?? null };
   }
 
   async getGroupOptions(
     manager: EntityManager,
     libraryId: string,
     requestedBranchId?: string,
-  ) {
-    const resolvedBranchId = requestedBranchId ?? (await this.getBranchContext(manager, libraryId)).branchId;
-    const branchFilterParams = resolvedBranchId ? [libraryId, resolvedBranchId] : [libraryId];
+    actor: ManagerGroupActorContext = {},
+  ): Promise<ManagerGroupOptionsPayload> {
+    const resolvedBranchId = requestedBranchId ?? (await this.getBranchContext(manager, libraryId, actor)).branchId;
+    if (resolvedBranchId && !(await this.branchBelongsToLibrary(manager, libraryId, resolvedBranchId))) {
+      throw new ManagerGroupAdmissionNotFoundException('Branch not found');
+    }
+    const branchParams = resolvedBranchId ? [libraryId, resolvedBranchId] : [libraryId];
     const branchClause = resolvedBranchId ? ' AND branch_id = $2::uuid' : '';
-    const plans = (await manager.query(
-      `SELECT id, name, price_minor::int AS "priceMinor" FROM public.admin_membership_plans WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY price_minor ASC LIMIT 100`,
+
+    const rawPlans = (await manager.query(
+      `SELECT id, name, price_minor::bigint::text AS "priceMinor"
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+          AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
+        ORDER BY price_minor ASC, id ASC LIMIT 100`,
       [libraryId],
-    )) as Array<{ id: string; name: string; priceMinor: number }>;
+    )) as Array<{ id: string; name: string; priceMinor: string }>;
+    const plans = rawPlans.map((p) => ({ id: p.id, name: p.name, priceMinor: parseSafeGroupMinor(p.priceMinor) }));
+
     const shifts = (await manager.query(
-      `SELECT id, name FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC LIMIT 100`,
-      branchFilterParams,
+      `SELECT id, name FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause}
+        ORDER BY start_time ASC, id ASC LIMIT 100`,
+      branchParams,
     )) as Array<{ id: string; name: string }>;
+
     const availableSeats = (await manager.query(
-      `SELECT id, seat_code AS "seatCode", status FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'${branchClause} ORDER BY seat_code ASC LIMIT 500`,
-      branchFilterParams,
+      `SELECT id, seat_code AS "seatCode", status::text AS status FROM public.admin_seats
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+          AND status = 'FREE'::public.admin_seats_status_enum${branchClause}
+        ORDER BY seat_code ASC, id ASC LIMIT 500`,
+      branchParams,
     )) as Array<{ id: string; seatCode: string; status: string }>;
+
     return { branchId: resolvedBranchId ?? undefined, plans, shifts, availableSeats, seats: availableSeats };
   }
 }

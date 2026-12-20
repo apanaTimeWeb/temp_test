@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_attendance_qr_scanner": {}
+    "manager_attendance_qr_scanner": {
+      "validationFailed": "QR attendance scan request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ke QR scanner ko access karne ki permission nahi hai.",
+      "conflict": "QR attendance scan mein conflict aaya hai.",
+      "notFound": "Member tenant/branch scope mein nahi mila.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "QR attendance scan abhi process nahi ho paayi."
+    }
   }
 }

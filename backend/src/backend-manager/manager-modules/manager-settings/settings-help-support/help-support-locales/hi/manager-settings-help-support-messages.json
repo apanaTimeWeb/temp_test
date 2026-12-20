@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_settings_help_support": {}
+    "manager_settings_help_support": {
+      "MANAGER.SUPPORT.TICKETS_LISTED": "Support tickets list safaltapoorvak load hui.",
+      "MANAGER.SUPPORT.TICKET_LOADED": "Support ticket details load hui.",
+      "MANAGER.SUPPORT.TICKET_CREATED": "Support ticket safaltapoorvak banaya gaya.",
+      "MANAGER.SUPPORT.ANNOUNCEMENTS_LISTED": "Active announcements list load hui.",
+      "MANAGER.SUPPORT.SYSTEM_STATUS_LOADED": "System status jaanch poori hui."
+    }
   }
 }

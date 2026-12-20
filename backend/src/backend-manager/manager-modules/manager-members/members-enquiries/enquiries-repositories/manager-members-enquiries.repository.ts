@@ -1,180 +1,187 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager CRM enquiries and follow-ups.
-// FLOW: ManagerMembersEnquiriesService -> ManagerMembersEnquiriesRepository -> PostgreSQL (admin_enquiries, admin_enquiry_follow_ups)
+// RESPONSIBILITY: Transactional write SQL repository with FOR UPDATE, revision bump, audit, and outbox.
+// FLOW: ManagerMembersEnquiriesService -> ManagerMembersEnquiriesRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { MANAGER_MEMBERS_ENQUIRIES_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
+import {
+  ManagerMembersEnquiriesForbiddenException,
+  ManagerMembersEnquiriesNotFoundException,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { recordEnquiryAuditAndOutbox } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-audit.helper.js';
 import { ManagerMembersEnquiriesRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerEnquiryDomain } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
 import type {
-  AddManagerEnquiryFollowUpDto,
-  CreateManagerEnquiryDto,
-  UpdateManagerEnquiryStatusDto,
-} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
+  ManagerEnquiryActorContext,
+  ManagerEnquiryCreateInput,
+  ManagerEnquiryFollowUpInput,
+  ManagerEnquiryStatusInput,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-types/manager-members-enquiries.types.js';
 
-/**
- * [Scope: TENANT_DB] manager-members-enquiries.repository implementation.
- */
+/** [Scope: TENANT_DB] manager-members-enquiries.repository implementation. */
 @Injectable()
 export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRepositoryBase {
-
   async createEnquiry(
     manager: EntityManager,
     libraryId: string,
-    dto: CreateManagerEnquiryDto,
+    input: ManagerEnquiryCreateInput,
+    actor: ManagerEnquiryActorContext = {},
   ): Promise<ManagerEnquiryDomain> {
-    const resolvedBranchId = dto.branchId?.trim() || (await this.getBranchContext(manager, libraryId)).branchId;
-    if (!resolvedBranchId) {
-      throw new ManagerMembersEnquiriesNotFoundException('No active branch found for enquiry');
+    const resolvedBranchId = input.branchId ?? (await this.getBranchContext(manager, libraryId, actor)).branchId;
+    if (!resolvedBranchId) throw new ManagerMembersEnquiriesNotFoundException('No active branch found for enquiry');
+    if (actor.actorBranchId && resolvedBranchId !== actor.actorBranchId) {
+      throw new ManagerMembersEnquiriesForbiddenException('Cross-branch access denied');
+    }
+    if (!(await this.branchBelongsToLibrary(manager, libraryId, resolvedBranchId))) {
+      throw new ManagerMembersEnquiriesNotFoundException('Branch not found');
     }
     const id = randomUUID();
-    const today = new Date().toISOString().slice(0, 10);
-
     await manager.query(
       `INSERT INTO public.admin_enquiries (
-        id, library_id, branch_id, name, phone, preferred_shift, source, handled_by, status, notes, enquiry_date
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'NEW', $9, $10::date)`,
+         id, library_id, branch_id, name, phone, preferred_shift,
+         source, handled_by, status, notes, enquiry_date
+       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'NEW', $9, $10::date)`,
       [
-        id,
-        libraryId,
-        resolvedBranchId,
-        dto.name.trim(),
-        dto.phone.trim(),
-        dto.preferredShift?.trim() ?? null,
-        dto.source?.trim() ?? 'Walk-In',
-        dto.handledBy?.trim() ?? 'Manager',
-        dto.notes?.trim() ?? null,
-        today,
+        id, libraryId, resolvedBranchId, input.name, input.phone, input.preferredShift,
+        input.source, input.handledBy, input.notes, input.businessDate,
       ],
     );
-
-    return this.getEnquiryById(manager, libraryId, id);
+    await recordEnquiryAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: id, operation: 'ENQUIRY_CREATED', detail: 'CRM enquiry created',
+      oldValue: {}, newValue: { branchId: resolvedBranchId, status: 'NEW', source: input.source, enquiryDate: input.businessDate },
+      outboxEvents: [{
+        eventType: MANAGER_MEMBERS_ENQUIRIES_EVENTS.CREATED, aggregateId: id,
+        payload: { enquiryId: id, branchId: resolvedBranchId, status: 'NEW', enquiryDate: input.businessDate },
+      }],
+    });
+    return this.getEnquiryById(manager, libraryId, id, actor);
   }
-
 
   async addFollowUp(
     manager: EntityManager,
     libraryId: string,
     enquiryId: string,
-    dto: AddManagerEnquiryFollowUpDto,
+    input: ManagerEnquiryFollowUpInput,
+    actor: ManagerEnquiryActorContext = {},
   ): Promise<ManagerEnquiryDomain> {
     const existing = (await manager.query(
       `SELECT id, branch_id, status FROM public.admin_enquiries
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, enquiryId],
     )) as Array<{ id: string; branch_id: string; status: string }>;
-
-    if (!existing[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
-
+    const row = existing[0];
+    if (!row) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
+    if (actor.actorBranchId && row.branch_id !== actor.actorBranchId) {
+      throw new ManagerMembersEnquiriesForbiddenException('Cross-branch access denied');
+    }
+    const followUpId = randomUUID();
     await manager.query(
       `INSERT INTO public.admin_enquiry_follow_ups (
-        id, library_id, branch_id, enquiry_id, follow_up_date, by_staff_name, remark
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7)`,
-      [
-        randomUUID(),
-        libraryId,
-        existing[0].branch_id,
-        enquiryId,
-        dto.date.slice(0, 10),
-        dto.byStaffName?.trim() || 'Manager',
-        dto.remark.trim(),
-      ],
+         id, library_id, branch_id, enquiry_id, follow_up_date, by_staff_name, remark
+       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7)`,
+      [followUpId, libraryId, row.branch_id, enquiryId, input.date, input.byStaffName, input.remark],
     );
-
-    if (existing[0].status === 'NEW') {
+    const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [{
+      eventType: MANAGER_MEMBERS_ENQUIRIES_EVENTS.FOLLOW_UP_ADDED, aggregateId: enquiryId,
+      payload: { enquiryId, followUpId, branchId: row.branch_id, followUpDate: input.date },
+    }];
+    let nextStatus = row.status;
+    if (row.status === 'NEW') {
+      nextStatus = 'FOLLOW_UP';
       await manager.query(
-        `UPDATE public.admin_enquiries SET status = 'FOLLOW_UP', updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, enquiryId],
+        `UPDATE public.admin_enquiries
+            SET status = 'FOLLOW_UP', revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, row.branch_id, enquiryId],
       );
+      outboxEvents.push({
+        eventType: MANAGER_MEMBERS_ENQUIRIES_EVENTS.STATUS_UPDATED, aggregateId: enquiryId,
+        payload: { enquiryId, branchId: row.branch_id, previousStatus: row.status, status: nextStatus },
+      });
     }
-
-    return this.getEnquiryById(manager, libraryId, enquiryId);
+    await recordEnquiryAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: enquiryId, operation: 'ENQUIRY_FOLLOW_UP_ADDED', detail: 'CRM enquiry follow-up added',
+      oldValue: { status: row.status }, newValue: { followUpId, followUpDate: input.date, status: nextStatus }, outboxEvents,
+    });
+    return this.getEnquiryById(manager, libraryId, enquiryId, actor);
   }
-
 
   async updateStatus(
     manager: EntityManager,
     libraryId: string,
     enquiryId: string,
-    dto: UpdateManagerEnquiryStatusDto,
+    input: ManagerEnquiryStatusInput,
+    actor: ManagerEnquiryActorContext = {},
   ): Promise<ManagerEnquiryDomain> {
     const existing = (await manager.query(
-      `SELECT id FROM public.admin_enquiries
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
+      `SELECT id, branch_id, status, lost_reason FROM public.admin_enquiries
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, enquiryId],
-    )) as Array<{ id: string }>;
-
-    if (!existing[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
-
+    )) as Array<{ id: string; branch_id: string; status: string; lost_reason: string | null }>;
+    const row = existing[0];
+    if (!row) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
+    if (actor.actorBranchId && row.branch_id !== actor.actorBranchId) {
+      throw new ManagerMembersEnquiriesForbiddenException('Cross-branch access denied');
+    }
     await manager.query(
       `UPDATE public.admin_enquiries
-          SET status = $3,
-              lost_reason = COALESCE($4, lost_reason),
-              updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, enquiryId, dto.status, dto.reason?.trim() ?? null],
+          SET status = $4, lost_reason = COALESCE($5, lost_reason), revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+      [libraryId, row.branch_id, enquiryId, input.status, input.reason],
     );
-
-    return this.getEnquiryById(manager, libraryId, enquiryId);
-  }
-
-  async getBranchContext(
-    manager: EntityManager,
-    libraryId: string,
-  ): Promise<{ branchId: string | null }> {
-    const settingsRows = (await manager.query(
-      `SELECT branch_id AS "branchId"
-         FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    if (settingsRows[0]?.branchId) {
-      return { branchId: settingsRows[0].branchId };
-    }
-    const branchRows = (await manager.query(
-      `SELECT id AS "branchId"
-         FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    return { branchId: branchRows[0]?.branchId ?? null };
+    await recordEnquiryAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: enquiryId, operation: 'ENQUIRY_STATUS_UPDATED', detail: 'CRM enquiry status updated',
+      oldValue: { status: row.status, lostReason: row.lost_reason },
+      newValue: { status: input.status, lostReason: input.reason ?? row.lost_reason },
+      outboxEvents: [{
+        eventType: MANAGER_MEMBERS_ENQUIRIES_EVENTS.STATUS_UPDATED, aggregateId: enquiryId,
+        payload: { enquiryId, branchId: row.branch_id, previousStatus: row.status, status: input.status },
+      }],
+    });
+    return this.getEnquiryById(manager, libraryId, enquiryId, actor);
   }
 
   async softDeleteEnquiries(
     manager: EntityManager,
     libraryId: string,
     ids: string[],
+    actor: ManagerEnquiryActorContext = {},
   ): Promise<{ deletedIds: string[]; count: number }> {
+    const existing = (await manager.query(
+      `SELECT id, branch_id FROM public.admin_enquiries
+        WHERE library_id = $1::uuid AND id = ANY($2::uuid[]) AND deleted_at IS NULL FOR UPDATE`,
+      [libraryId, ids],
+    )) as Array<{ id: string; branch_id: string }>;
+    if (actor.actorBranchId && existing.some((r) => r.branch_id !== actor.actorBranchId)) {
+      throw new ManagerMembersEnquiriesForbiddenException('Cross-branch access denied');
+    }
+    const params: unknown[] = actor.actorBranchId ? [libraryId, ids, actor.actorBranchId] : [libraryId, ids];
+    const branchFilter = actor.actorBranchId ? ' AND branch_id = $3::uuid' : '';
     const rows = (await manager.query(
       `UPDATE public.admin_enquiries
-          SET deleted_at = NOW(), updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = ANY($2::uuid[]) AND deleted_at IS NULL
+          SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = ANY($2::uuid[])${branchFilter} AND deleted_at IS NULL
         RETURNING id`,
-      [libraryId, ids],
+      params,
     )) as Array<{ id: string }>;
-
-    if (rows.length > 0) {
-      const deletedIds = rows.map((r) => r.id);
-      await manager.query(
-        `UPDATE public.admin_enquiry_follow_ups
-            SET deleted_at = NOW(), updated_at = NOW()
-          WHERE library_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL`,
-        [libraryId, deletedIds],
-      );
-      return { deletedIds, count: deletedIds.length };
-    }
-
-    return { deletedIds: [], count: 0 };
+    if (rows.length === 0) return { deletedIds: [], count: 0 };
+    const deletedIds = rows.map((r) => r.id);
+    const fuParams: unknown[] = actor.actorBranchId ? [libraryId, deletedIds, actor.actorBranchId] : [libraryId, deletedIds];
+    await manager.query(
+      `UPDATE public.admin_enquiry_follow_ups
+          SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND enquiry_id = ANY($2::uuid[])${branchFilter} AND deleted_at IS NULL`,
+      fuParams,
+    );
+    await recordEnquiryAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: deletedIds[0], operation: 'ENQUIRY_DELETED',
+      detail: `Soft-deleted ${String(deletedIds.length)} CRM enquiry record(s)`,
+      oldValue: { deletedIds }, newValue: { deletedCount: deletedIds.length }, outboxEvents: [],
+    });
+    return { deletedIds, count: deletedIds.length };
   }
 }

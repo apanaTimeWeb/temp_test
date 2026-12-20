@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Typed exceptions for manager WhatsApp templates.
-// FLOW: ManagerCommunicationWhatsappTemplatesRepository | ManagerCommunicationWhatsappTemplatesService -> ManagerCommunicationWhatsappTemplatesValidationException -> HTTP error mapping
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -20,6 +20,21 @@ export class ManagerCommunicationWhatsappTemplatesValidationException extends Ht
   }
 }
 
+export class ManagerCommunicationWhatsappTemplatesForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_WHATSAPP_TEMPLATES_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_WHATSAPP_TEMPLATES_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_WHATSAPP_TEMPLATES_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_WHATSAPP_TEMPLATES_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class ManagerCommunicationWhatsappTemplatesNotFoundException extends HttpException {
   readonly errorCode = MANAGER_WHATSAPP_TEMPLATES_ERRORS.NOT_FOUND.errorCode;
 
@@ -31,6 +46,21 @@ export class ManagerCommunicationWhatsappTemplatesNotFoundException extends Http
         message: detail ?? MANAGER_WHATSAPP_TEMPLATES_ERRORS.NOT_FOUND.messageKey,
       },
       HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class ManagerCommunicationWhatsappTemplatesConflictException extends HttpException {
+  readonly errorCode = MANAGER_WHATSAPP_TEMPLATES_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_WHATSAPP_TEMPLATES_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_WHATSAPP_TEMPLATES_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_WHATSAPP_TEMPLATES_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager branch info.
-// FLOW: ManagerSettingsBranchInfoRepository | ManagerSettingsBranchInfoService -> ManagerSettingsBranchInfoValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions with dotted errorCodes for manager branch info.
+// FLOW: repositories | services | guard helper -> typed HttpException -> HTTP response
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerSettingsBranchInfoValidationException extends HttpException 
         message: detail ?? MANAGER_BRANCH_INFO_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerSettingsBranchInfoForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_BRANCH_INFO_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_BRANCH_INFO_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_BRANCH_INFO_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_BRANCH_INFO_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerSettingsBranchInfoConflictException extends HttpException {
+  readonly errorCode = MANAGER_BRANCH_INFO_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_BRANCH_INFO_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_BRANCH_INFO_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_BRANCH_INFO_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

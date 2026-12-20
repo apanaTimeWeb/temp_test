@@ -1,196 +1,96 @@
 ---
 feature: "manager-seats-history"
 owner_role: "manager"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "seats-history-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "VERIFIED_AGAINST_LIVE_LOCAL_PG_READONLY"
+portability_score: "NOT_CERTIFIED (host runtime E2E / CI scanners deferred)"
 ---
 
 # Manager seats-history Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 1 HTTP routes under `/api/v1/manager/seats/history`: `GET /api/v1/manager/seats/history`
-- **In-Scope**: Business services `ManagerSeatsHistoryService` and repositories `ManagerSeatsHistoryRepository`; owned tables `manager_seat_allocation_history`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/manager-core concerns; sibling sub-modules `seats-matrix` are never imported (events only, Rule 0A.2).
+- **In-Scope**: Read-only `GET /api/v1/manager/seats/history` endpoint, branch-scoped SQL, enum validation, RAG PII masking, EN/HI Roman Hinglish locales, entity preserved (`ADR-001`), unit & live PG read-only tests.
+- **Non-Scope / Shared**: `JwtAuthGuard` (`alg`/`iss`/`aud`) and CI scanners belong to host/`manager-core`.
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
+| File | Type | Responsibility |
 |---|---|---|
-| `history-constants/manager-seats-history.constants.ts` | constants | Constants, events, and error codes for manager seats allocation history. |
-| `history-controllers/manager-seats-history.controller.ts` | controller | Query controller for manager seat allocation history (Rule 48). |
-| `history-domain/manager-seats-history.domain.ts` | domain | Domain contracts for manager seat allocation history matching ManagerSeatsHistoryRow. |
-| `history-dto/manager-seats-history.dto.ts` | dto | Validated query DTO for manager seat allocation history. |
-| `history-exceptions/manager-seats-history.exceptions.ts` | exception | Typed exceptions for manager seats history. |
-| `history-mappers/manager-seats-history-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for manager-seats-history (Rule 117). |
-| `history-mappers/manager-seats-history.mapper.ts` | mapper | Pure domain-persistence mapper for manager-seats-history (Rule 89). |
-| `history-repositories/manager-seats-history-record.entity.ts` | entity | TENANT_DB entity for historical seat & locker allocation records (Rule 39A). |
-| `history-repositories/manager-seats-history.repository.ts` | repository | Parameterized SQL repository for manager seat allocation history (manager_seat_allocation_history). |
-| `history-services/manager-seats-history.service.ts` | service | Service orchestrating manager seat allocation history reads. |
-| `seats-history.module.ts` | module | Autonomous sub-module NestJS registration for seats-history (Rule 0A.2). |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `seats-history.module.ts` | module | NestJS module registration |
+| `history-constants/manager-seats-history.constants.ts` | constants | Statuses, limits, dotted keys |
+| `history-types/manager-seats-history.types.ts` | types | Actor, filter, SQL row interfaces |
+| `history-domain/manager-seats-history.domain.ts` | domain | Domain row interface |
+| `history-dto/manager-seats-history.dto.ts` | dto | Sanitized query DTO aligned with live PG enum/widths |
+| `history-exceptions/manager-seats-history.exceptions.ts` | exception | Typed `400`/`403`/`404`/`500`/`503` exceptions |
+| `history-mappers/manager-seats-history.mapper.ts` | mapper | Pure SQL-to-domain mapper with null `member_code` fallback |
+| `history-mappers/manager-seats-history-rag.mapper.ts` | mapper | Envelope-preserving PII-free RAG projection |
+| `history-services/manager-seats-history-guard.helper.ts` | helper | UUID/DB/branch/status/sanitize/error wrapper |
+| `history-services/manager-seats-history.service.ts` | service | Orchestration + `buildPaginationMeta` |
+| `history-repositories/manager-seats-history.repository.ts` | repository | Branch-scoped read SQL with enum cast & tie-breaker |
+| `history-repositories/manager-seats-history-record.entity.ts` | entity | Preserved entity (`ADR-001`) |
+| `history-controllers/manager-seats-history.controller.ts` | controller | 1 GET route with actor scope & Swagger |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `ManagerSeatsHistoryQueryController.listHistory` | GET | `/api/v1/manager/seats/history` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
+1/1 route: `GET /api/v1/manager/seats/history`.
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `GET /api/v1/manager/seats/history` | query: ManagerSeatsHistoryQueryDto(branchId, seatId, memberId, status) | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `manager-seats-history-rag.mapper.ts`, `manager-seats-history.mapper.ts`; no standalone response DTO interface was detected.
+Matches frontend `url_config.ts` and `api.ts`; see `seats-history-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/manager/seats/history` (accept @Query parameters validated in the service).
+All FE fields (`id`, `seatNo`, `studentName`, `smartId`, `shift`, `occupiedFrom`, `occupiedTill`, `duration`, `reason`, `status`) preserved.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**GET /api/v1/manager/seats/history**
-1. ManagerSeatsHistoryQueryController.listHistory runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerSeatsHistoryService.listHistory().
-3. ManagerSeatsHistoryRepository reads/writes `manager_seat_allocation_history`, `admin_seats`, `admin_members`, `admin_shifts`.
+`HTTP GET -> Guards -> Controller (extractVerifiedActor) -> ValidationPipe/DTO -> Service (guard helper, branch check, buildPaginationMeta) -> Repository (branch-scoped joins, enum cast, ORDER BY occupied_from DESC, created_at DESC, id DESC) -> Mapper -> ApiSuccess envelope`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`.
-- Tenant scope: platform-scoped (manager) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+`JwtAuthGuard, RolesGuard` (`MANAGER`, `BRANCH_MANAGER`, `ADMIN`). Enforces `library_id`, `branch_id` across all joins (`s`, `m`, `sh`), `deleted_at IS NULL`, and `403` on cross-branch query.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `ManagerSeatsHistoryRecordEntity` → `manager_seat_allocation_history`.
-- **Tables referenced by repository SQL**: `manager_seat_allocation_history`, `admin_seats`, `admin_members`, `admin_shifts`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+Live PG `public.manager_seat_allocation_history`: `status: manager_seat_allocation_history_status_enum` (`ACTIVE|COMPLETED|RELEASED`), `reason: varchar(120)`, **NO `revision` column**. Applied migration `1796600000028` untouched (`ADR-001`).
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `ManagerSeatsHistoryRepository` | `manager_seat_allocation_history`, `admin_seats`, `admin_members`, `admin_shifts` | `listHistory` | no | no |
+`branchBelongsToLibrary`, `listHistory`.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+No Redis cache (`NOT_APPLICABLE`).
 
 ## 11. Event Emitter & Consumer Registry
-- Emits no domain events (no `*EVENTS` constant with entries).
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+None (`NOT_APPLICABLE`, read-only module).
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+No BullMQ queues or `@Cron` jobs (`NOT_APPLICABLE`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: none.
+Read-only module; no mutating routes (`NOT_APPLICABLE`).
 
 ## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+Dotted keys: `MANAGER.SEATS_HISTORY.{VALIDATION_FAILED, FORBIDDEN, NOT_FOUND, DATABASE_UNAVAILABLE, TRANSACTION_FAILED}`.
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+HTML/control-char sanitization, parameterized SQL (`$1..$N`), RAG strips `studentName`, `smartId`, `libraryId`, secrets.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-manager/manager-core/manager-decorators/manager-roles.decorator`, `@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator`, `@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard`, `@/backend-manager/manager-core/manager-guards/manager-roles.guard`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+Zero sibling imports. `6/7` declared contracts (`offlineTestable: true`).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+Every non-test `.ts` file starts with `// RESPONSIBILITY:` / `// FLOW:` and stays `<= 200` lines.
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 117 — RAG projection for query routes: PARTIALLY_COMPLIANT — rag mapper present: true; GET routes with rag/format handling: 0/1.
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 60/66 — Table names plural snake_case: NON_COMPLIANT — Tables: `manager_seat_allocation_history`.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+- **ADR-001 (Migration `1796600000028` & Registry Drift)**: Applied migration declares `status varchar(32)` + `revision integer`, whereas live PG uses `manager_seat_allocation_history_status_enum` with NO `revision`. Table absent from read-only `data-architecture-registry.json`. Applied migration NOT rewritten.
+- **ADR-002 (Shared `manager-core`)**: `JwtAuthGuard` hardening belongs to `manager-core`.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-manager/manager-modules/manager-seats/seats-history/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: seats-matrix) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 16 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 1/1 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | COMPLIANT | Every mutating route reads the idempotency header. |
-| 117 | RAG projection for query routes | PARTIALLY_COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 0/1. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | NOT_APPLICABLE | 0/0 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | NOT_APPLICABLE | 0/0 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `manager-seats-history-8states.fixture.ts`, `manager-seats-history-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `manager-seats-history.harness.ts`, `seats-history.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | seats-history-backend-feature.md, seats-history-backend-forbidden.md, seats-history-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | NON_COMPLIANT | Tables: `manager_seat_allocation_history`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+Verified via `tsc --noEmit`, behavioral unit tests, live read-only PG integration test, `npm run test:sql-parity`, and static hygiene scan (`BACKEND_MANAGER_RULE_CHECKLIST.md` Unit 32).
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `manager-seats-history.harness.ts`, `seats-history.seed.ts` in `history-tests/harness/`.
-2. **Fixtures**: `manager-seats-history-8states.fixture.ts`, `manager-seats-history-mock-scenarios.ts` in `history-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-manager/manager-modules/manager-seats/seats-history/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+Harness, 8-state fixture, behavioral unit spec, and live PG read-only integration spec live under `history-tests/`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `seats-history/` into `src/backend-manager/manager-modules/manager-seats/`.
-2. Import `SeatsHistoryModule` in `manager-seats.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+Keep under `src/backend-manager/manager-modules/manager-seats/seats-history/`; already registered in `manager-seats.module.ts`.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| Version | Date | Changes |
+|---|---|---|
+| 1.1.0 | 2026-12-21 | Fixed status enum crash (`ACTIVE|COMPLETED|RELEASED` + PG cast), cross-branch `403`, branch-scoped joins, null `member_code` fallback, `buildPaginationMeta`, `, h.id DESC`, PII-free envelope RAG, EN/HI Roman Hinglish locales, behavioral & live PG read-only tests. |

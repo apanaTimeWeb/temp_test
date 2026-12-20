@@ -1,28 +1,47 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager dashboard reports.
-// FLOW: ManagerDashboardReportsQueryController | ManagerDashboardReportsQueryDto | ManagerDashboardReportsService | ManagerDashboardReportsValidationException -> manager-dashboard-reports.constants.ts
+// RESPONSIBILITY: Constants, ranges, limits, and error/message keys for manager dashboard reports.
+// FLOW: controllers | services | repositories | exceptions -> manager-dashboard-reports.constants.ts
 
 export const MANAGER_DASHBOARD_REPORTS_RATE_TIER = 'MANAGER_DASHBOARD_READ' as const;
 
 export const MANAGER_DASHBOARD_REPORT_RANGES = ['This Week', 'This Month', 'Last 30 Days'] as const;
 
-export const MANAGER_DASHBOARD_REPORTS_EVENTS = {
-  GENERATED: 'manager.dashboard.reports.generated',
-} as const;
+export const MANAGER_DASHBOARD_REPORTS_LIMITS = Object.freeze({
+  SHIFTS_LIMIT: 50,
+  GROWTH_DAYS_LIMIT: 7,
+  ABSENTEES_LIMIT: 10,
+  ABSENTEES_CHART_LIMIT: 6,
+  COMPLAINTS_LIMIT: 50,
+  CONVERSIONS_MONTHS_LIMIT: 6,
+  MAINTENANCE_LIMIT: 25,
+});
 
-export const MANAGER_DASHBOARD_REPORTS_ERRORS = {
+export const MANAGER_DASHBOARD_REPORTS_EVENTS = Object.freeze({
+  GENERATED: 'DASHBOARD.REPORTS.GENERATED',
+});
+
+export const MANAGER_DASHBOARD_REPORTS_MESSAGES = Object.freeze({
+  GENERATED: 'MANAGER.DASH_REPORTS.GENERATED',
+});
+
+export const MANAGER_DASHBOARD_REPORTS_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_DASH_REPORTS_VALIDATION_FAILED',
+    errorCode: 'MANAGER.DASH_REPORTS.VALIDATION_FAILED',
     messageKey: 'MANAGER.DASH_REPORTS.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.DASH_REPORTS.FORBIDDEN',
+    messageKey: 'MANAGER.DASH_REPORTS.FORBIDDEN',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_DASH_REPORTS_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.DASH_REPORTS.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.DASH_REPORTS.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_DASH_REPORTS_TX_FAILED',
+    errorCode: 'MANAGER.DASH_REPORTS.TRANSACTION_FAILED',
     messageKey: 'MANAGER.DASH_REPORTS.TRANSACTION_FAILED',
   },
-} as const;
+});

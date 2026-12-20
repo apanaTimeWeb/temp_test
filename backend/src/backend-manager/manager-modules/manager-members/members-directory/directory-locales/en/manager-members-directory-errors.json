@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_members_directory": {}
+    "manager_members_directory": {
+      "MANAGER.MEMBERS_DIR.VALIDATION_FAILED": "Invalid member directory request input.",
+      "MANAGER.MEMBERS_DIR.FORBIDDEN": "Cross-branch member access is denied.",
+      "MANAGER.MEMBERS_DIR.CONFLICT": "Target resource conflicts with existing allocation.",
+      "MANAGER.MEMBERS_DIR.NOT_FOUND": "Member record not found.",
+      "MANAGER.MEMBERS_DIR.DATABASE_UNAVAILABLE": "Members directory database is temporarily unavailable.",
+      "MANAGER.MEMBERS_DIR.TRANSACTION_FAILED": "Member directory operation could not be completed."
+    }
   }
 }

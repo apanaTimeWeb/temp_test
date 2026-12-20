@@ -3,15 +3,31 @@
   "role": "manager",
   "domain": "manager-members",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "JwtAuthGuard",
+    "RolesGuard",
+    "ManagerTenantId",
+    "IdempotencyInterceptor",
+    "PaginationQueryDto",
+    "buildPaginationMeta",
+    "TypeORM DataSource"
+  ],
+  "contracts": [
+    { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
+    { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
+    { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
+    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
+    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
   "emittedEvents": [
-    "manager.members.enquiries.created",
-    "manager.members.enquiries.follow_up_added",
-    "manager.members.enquiries.status_updated"
+    "MEMBER.ENQUIRY.CREATED",
+    "MEMBER.ENQUIRY.FOLLOW_UP_ADDED",
+    "MEMBER.ENQUIRY.STATUS_UPDATED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

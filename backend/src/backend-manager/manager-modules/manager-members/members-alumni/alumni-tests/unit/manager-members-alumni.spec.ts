@@ -1,96 +1,145 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-members-alumni (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for manager-members-alumni (enums, BigInt, RBAC, 409 dup, audit, errors).
+// FLOW: npx tsx --test -> service / readRepo / writeRepo / mappers / guards / exceptions
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERMEMBERSALUMNI_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-tests/fixtures/manager-members-alumni-8states.fixture.js';
-import { createManagerMembersAlumniHarness } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-tests/harness/manager-members-alumni.harness.js';
-import { mapManagerMembersAlumniListToRag } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-mappers/manager-members-alumni-rag.mapper.js';
+import type { DataSource, EntityManager } from 'typeorm';
+
+import { MANAGER_MEMBERS_ALUMNI_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-constants/manager-members-alumni.constants.js';
 import {
+  ManagerMembersAlumniConflictException,
   ManagerMembersAlumniDatabaseUnavailableException,
+  ManagerMembersAlumniForbiddenException,
   ManagerMembersAlumniNotFoundException,
   ManagerMembersAlumniTransactionFailedException,
   ManagerMembersAlumniValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
+import { mapManagerMembersAlumniListToRag } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-mappers/manager-members-alumni-rag.mapper.js';
+import {
+  alumniMinorToSafeNumber,
+  ManagerMembersAlumniMapper,
+  minorToMajorRoundedBigInt,
+  parseSafeAlumniMinor,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-mappers/manager-members-alumni.mapper.js';
+import { ManagerMembersAlumniReadRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-read.repository.js';
+import { ManagerMembersAlumniRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni.repository.js';
+import {
+  assertValidAlumniDate,
+  normalizeAlumniCurrentStatus,
+  normalizeAlumniDepositStatus,
+  sanitizeAlumniText,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni-guard.helper.js';
+import { ManagerMembersAlumniService } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni.service.js';
+import { MANAGERMEMBERSALUMNI_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-tests/fixtures/manager-members-alumni-8states.fixture.js';
+import { createManagerMembersAlumniHarness } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-tests/harness/manager-members-alumni.harness.js';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BR_A = '22222222-2222-4222-8222-222222222222';
+const BR_B = '33333333-3333-4333-8333-333333333333';
+const ALUMNI_ID = '44444444-4444-4444-8444-444444444444';
+const MEM_ID = '55555555-5555-4555-8555-555555555555';
+const SEAT_ID = '66666666-6666-4666-8666-666666666666';
+const LOCKER_ID = '77777777-7777-4777-8777-777777777777';
+const DEP_ID = '88888888-8888-4888-8888-888888888888';
+const ACTOR_ID = '99999999-9999-4999-8999-999999999999';
 
-describe('ManagerMembersAlumni unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+function sampleRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: ALUMNI_ID, branch_id: BR_A, member_id: MEM_ID, name: 'Ananya', phone: '9876543210',
+    left_date: '2026-12-20', duration_label: '12 Months', exam_name: 'UPSC',
+    current_status: 'CLEARED_EXAM', designation: 'IAS', testimonial: 'Great',
+    deposit_settlement_status: 'REFUNDED', deposit_amount_minor_text: '50000', currency: 'INR', ...overrides,
+  };
+}
+
+function makeDs(handler: (sql: string, params?: unknown[]) => unknown) {
+  const manager = { query: async (sql: string, params?: unknown[]) => handler(sql, params) } as unknown as EntityManager;
+  return { isInitialized: true, manager, transaction: async <T>(fn: (em: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+}
+
+describe('ManagerMembersAlumni behavioral suite', () => {
+  it('supports 8 states, enum normalization, calendar dates, BigInt rounding, and dotted exceptions', () => {
     assert.equal(Object.keys(MANAGERMEMBERSALUMNI_8_STATES).length, 8);
-    assert.equal(MANAGERMEMBERSALUMNI_8_STATES.empty.total, 0);
+    assert.equal(normalizeAlumniCurrentStatus('cleared exam'), 'CLEARED_EXAM');
+    assert.equal(normalizeAlumniDepositStatus('settled'), 'SETTLED');
+    assert.throws(() => assertValidAlumniDate('2026-02-30', 'leftDate'), ManagerMembersAlumniValidationException);
+    assert.equal(sanitizeAlumniText('<b>OK\u0000</b>', 20), 'OK');
+    assert.equal(minorToMajorRoundedBigInt('50050'), 501);
+    assert.throws(() => parseSafeAlumniMinor('12.3', 'dep'), ManagerMembersAlumniValidationException);
+    assert.throws(() => alumniMinorToSafeNumber(BigInt(Number.MAX_SAFE_INTEGER) + 1n, 'dep'), ManagerMembersAlumniValidationException);
+
+    assert.equal(new ManagerMembersAlumniValidationException().errorCode, 'MANAGER.ALUMNI.VALIDATION_FAILED');
+    assert.equal(new ManagerMembersAlumniForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerMembersAlumniConflictException().getStatus(), 409);
+    assert.equal(new ManagerMembersAlumniNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerMembersAlumniDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerMembersAlumniTransactionFailedException().getStatus(), 500);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerMembersAlumniHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+  it('strips all PII in envelope RAG projection and propagates empty meta & 503/500 errors', async () => {
+    const rag = mapManagerMembersAlumniListToRag({
+      success: true,
+      data: [{ ...ManagerMembersAlumniMapper.toDomain(sampleRow()), email: 'a@b.com', libraryId: LIB_ID, token: 'sec' }],
+      meta: createManagerMembersAlumniHarness().buildMeta(1, 1, 25),
+    }) as { format: string; meta: { totalPages: number }; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.totalPages, 1);
+    for (const k of ['name', 'phone', 'email', 'libraryId', 'token']) assert.equal(k in rag.data[0].metadata, false);
+
+    const readRepo = new ManagerMembersAlumniReadRepository();
+    const repo = new ManagerMembersAlumniRepository(readRepo);
+    const svcEmpty = new ManagerMembersAlumniService(makeDs((sql) => (sql.includes('FROM public.branches') ? [{ ok: 1 }] : sql.includes('COUNT(*)') ? [{ total: 0 }] : [])), readRepo, repo);
+    assert.equal((await svcEmpty.listAlumni(LIB_ID, { page: 1, limit: 25, branchId: BR_A }, { actorBranchId: BR_A })).meta?.totalPages, 0);
+    await assert.rejects(() => svcEmpty.listAlumni(LIB_ID, { branchId: BR_B }, { actorBranchId: BR_A }), ManagerMembersAlumniForbiddenException);
+    await assert.rejects(() => new ManagerMembersAlumniService(undefined, readRepo, repo).listAlumni(LIB_ID, {}), ManagerMembersAlumniDatabaseUnavailableException);
+    await assert.rejects(() => new ManagerMembersAlumniService(makeDs(() => { throw new Error('pg'); }), readRepo, repo).listAlumni(LIB_ID, {}), ManagerMembersAlumniTransactionFailedException);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerMembersAlumniListToRag(MANAGERMEMBERSALUMNI_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-members-alumni');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
+  it('archives member atomically releasing seat, locker, deposit, member (revision+1) with registered events', async () => {
+    const readRepo = new ManagerMembersAlumniReadRepository();
+    const repo = new ManagerMembersAlumniRepository(readRepo);
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const ds = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+        return [{ id: MEM_ID, branch_id: BR_A, seat_id: SEAT_ID, locker_id: LOCKER_ID, currency: 'INR', status: 'ACTIVE' }];
+      }
+      if (sql.includes('SELECT id FROM public.manager_alumni_records')) return [];
+      if (sql.includes('UPDATE public.admin_security_deposits')) return [{ id: DEP_ID }];
+      return [sampleRow()];
+    });
+    const out = await repo.archiveMemberAsAlumni(ds.manager, LIB_ID, {
+      memberId: MEM_ID, leftDate: '2026-12-20', duration: '12 Months', exam: 'UPSC',
+      currentStatus: 'CLEARED_EXAM', designation: 'IAS', testimonial: 'Great',
+      depositSettlementStatus: 'REFUNDED', depositAmountMinor: 50000,
+    }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    assert.equal(out.currentStatus, 'CLEARED_EXAM');
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_seats') && q.sql.includes('revision = revision + 1')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('revision = revision + 1')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
+    assert.deepEqual(
+      queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]),
+      [MANAGER_MEMBERS_ALUMNI_EVENTS.MEMBER_UPDATED, MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, MANAGER_MEMBERS_ALUMNI_EVENTS.LOCKER_UPDATED],
+    );
   });
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerMembersAlumniValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_ALUMNI_VALIDATION_FAILED');
-
-    const notFoundErr = new ManagerMembersAlumniNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_ALUMNI_NOT_FOUND');
-
-    const dbErr = new ManagerMembersAlumniDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_ALUMNI_DB_UNAVAILABLE');
-
-    const txErr = new ManagerMembersAlumniTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_ALUMNI_TX_FAILED');
-  });
-
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'alumni-controllers/manager-members-alumni-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'alumni-controllers/manager-members-alumni-command.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'alumni-dto/manager-members-alumni.dto.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'alumni-repositories/manager-members-alumni.repository.ts'),
-      'utf8',
-    );
-
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.doesNotMatch(queryCtrl, /x-library-id/);
-
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrl, /@Delete\(':id'\)/);
-    assert.doesNotMatch(cmdCtrl, /x-library-id/);
-
-    assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
-    assert.match(dtoSrc, /@Max\(1000000000\)/);
-    assert.match(dtoSrc, /@MaxLength\(1000\)/);
-
-    assert.match(repoSrc, /m\.library_id = a\.library_id/);
-    assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
-    assert.match(repoSrc, /FOR UPDATE/);
-    assert.match(repoSrc, /deleteAlumniRecord/);
+  it('rejects duplicate alumni archival (409) and cross-branch archive/delete (403)', async () => {
+    const readRepo = new ManagerMembersAlumniReadRepository();
+    const repo = new ManagerMembersAlumniRepository(readRepo);
+    const input = {
+      memberId: MEM_ID, leftDate: '2026-12-20', duration: '6m', exam: 'SSC',
+      currentStatus: 'EMPLOYED' as const, designation: null, testimonial: null,
+      depositSettlementStatus: 'NONE' as const, depositAmountMinor: 0,
+    };
+    const dsDup = makeDs((sql) => {
+      if (sql.includes('FROM public.admin_members')) return [{ id: MEM_ID, branch_id: BR_A, seat_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }];
+      return [{ id: ALUMNI_ID }];
+    });
+    await assert.rejects(() => repo.archiveMemberAsAlumni(dsDup.manager, LIB_ID, input, { actorBranchId: BR_A }), ManagerMembersAlumniConflictException);
+    const dsCross = makeDs(() => [{ id: MEM_ID, branch_id: BR_B, seat_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }]);
+    await assert.rejects(() => repo.archiveMemberAsAlumni(dsCross.manager, LIB_ID, input, { actorBranchId: BR_A }), ManagerMembersAlumniForbiddenException);
+    const dsDelCross = makeDs(() => [{ id: ALUMNI_ID, branch_id: BR_B, member_id: MEM_ID }]);
+    await assert.rejects(() => repo.deleteAlumniRecord(dsDelCross.manager, LIB_ID, ALUMNI_ID, { actorBranchId: BR_A }), ManagerMembersAlumniForbiddenException);
   });
 });

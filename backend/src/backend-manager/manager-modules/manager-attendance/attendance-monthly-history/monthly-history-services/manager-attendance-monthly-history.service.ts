@@ -1,113 +1,171 @@
-// RESPONSIBILITY: Service orchestrating monthly attendance history summaries.
-// FLOW: ManagerAttendanceMonthlyHistoryQueryController -> ManagerAttendanceMonthlyHistoryService -> DataSource | ManagerAttendanceMonthlyHistoryRepository
+// RESPONSIBILITY: Service orchestrating tenant/branch-scoped monthly attendance history summaries and bounded CSV export.
+// FLOW: ManagerAttendanceMonthlyHistoryQueryController -> Service -> Repository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+
+import {
+  MANAGER_MONTHLY_HISTORY_EXPORT_PAGE_SIZE,
+  MANAGER_MONTHLY_HISTORY_MAX_EXPORT_ROWS,
+  MANAGER_MONTHLY_HISTORY_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-constants/manager-attendance-monthly-history.constants.js';
 import {
   ManagerAttendanceMonthlyHistoryDatabaseUnavailableException,
+  ManagerAttendanceMonthlyHistoryForbiddenException,
   ManagerAttendanceMonthlyHistoryTransactionFailedException,
   ManagerAttendanceMonthlyHistoryValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-exceptions/manager-attendance-monthly-history.exceptions.js';
+import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history.mapper.js';
 import { ManagerAttendanceMonthlyHistoryRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-repositories/manager-attendance-monthly-history.repository.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerStudentMonthlyAttendanceDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-domain/manager-attendance-monthly-history.domain.js';
 import type { ManagerAttendanceMonthlyHistoryQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-dto/manager-attendance-monthly-history.dto.js';
+import type {
+  ManagerMonthlyHistoryActorContext,
+  ManagerMonthlyHistoryExportResult,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-types/manager-attendance-monthly-history.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+function extractPgCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
 
 /**
- * manager-attendance-monthly-history.service implementation.
+ * Orchestrates read-only monthly attendance calendar summaries and bounded RFC 4180 CSV exports.
  */
 @Injectable()
 export class ManagerAttendanceMonthlyHistoryService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerAttendanceMonthlyHistoryRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerAttendanceMonthlyHistoryValidationException(`Valid ${field} UUID is required`);
-    }
+    if (!trimmed || !UUID_RE.test(trimmed)) throw new ManagerAttendanceMonthlyHistoryValidationException(`Valid ${field} UUID is required`);
+    return trimmed;
+  }
+
+  private assertMonth(raw: string | undefined): string | null {
+    if (!raw?.trim()) return null;
+    const trimmed = raw.trim();
+    if (!MONTH_RE.test(trimmed)) throw new ManagerAttendanceMonthlyHistoryValidationException('month must be in YYYY-MM format');
     return trimmed;
   }
 
   private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerAttendanceMonthlyHistoryDatabaseUnavailableException();
-    }
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new ManagerAttendanceMonthlyHistoryDatabaseUnavailableException();
     return this.dataSource;
   }
 
+  private resolveBranchId(requested: string | undefined, actor?: ManagerMonthlyHistoryActorContext): string | undefined {
+    const reqBranch = requested?.trim() ? this.assertUuid(requested, 'branchId') : undefined;
+    const jwtBranch = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    if (jwtBranch && reqBranch && jwtBranch !== reqBranch) {
+      throw new ManagerAttendanceMonthlyHistoryForbiddenException('Requested branchId is outside JWT branch scope.');
+    }
+    return jwtBranch ?? reqBranch;
+  }
+
+  private mapError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractPgCode(err);
+    if (code === '22P02' || code === '22001') {
+      throw new ManagerAttendanceMonthlyHistoryValidationException('Invalid input format.');
+    }
+    throw new ManagerAttendanceMonthlyHistoryTransactionFailedException();
+  }
+
+  /**
+   * Lists paginated monthly attendance summaries scoped to verified JWT libraryId and branch scope.
+   */
   async getMonthlySummaries(
     libraryId: string | undefined,
     query: ManagerAttendanceMonthlyHistoryQueryDto,
+    actor?: ManagerMonthlyHistoryActorContext,
   ): Promise<ApiSuccess<ManagerStudentMonthlyAttendanceDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const validMemberId = query.memberId?.trim() ? this.assertUuid(query.memberId, 'memberId') : undefined;
+    const explicitMonth = this.assertMonth(query.month);
     const ds = this.assertDb();
-
     try {
-      const data = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, query);
+      const month = explicitMonth ?? (await this.repository.resolveTenantBusinessMonth(ds.manager, validLibraryId));
+      const result = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, {
+        branchId: validBranchId,
+        memberId: validMemberId,
+        smartId: query.smartId,
+        month,
+        page: query.page,
+        limit: query.limit,
+      });
       return {
         success: true,
-        message: 'MANAGER.MONTHLY_ATTENDANCE_LOADED',
-        data,
+        message: MANAGER_MONTHLY_HISTORY_MESSAGES.LOADED,
+        data: result.items,
+        meta: buildPaginationMeta(result.total, result.page, result.limit),
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAttendanceMonthlyHistoryTransactionFailedException();
+      this.mapError(err);
     }
   }
 
+  /**
+   * Exports monthly attendance summaries as bounded, formula-safe RFC 4180 CSV.
+   */
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerAttendanceMonthlyHistoryQueryDto,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    actor?: ManagerMonthlyHistoryActorContext,
+  ): Promise<ApiSuccess<ManagerMonthlyHistoryExportResult>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const validMemberId = query.memberId?.trim() ? this.assertUuid(query.memberId, 'memberId') : undefined;
+    const explicitMonth = this.assertMonth(query.month);
     const ds = this.assertDb();
-
     try {
-      const rows = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const month = explicitMonth ?? (await this.repository.resolveTenantBusinessMonth(ds.manager, validLibraryId));
+      const rows: ManagerStudentMonthlyAttendanceDomain[] = [];
+      let page = 1;
+      while (rows.length < MANAGER_MONTHLY_HISTORY_MAX_EXPORT_ROWS) {
+        const batch = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, {
+          branchId: validBranchId,
+          memberId: validMemberId,
+          smartId: query.smartId,
+          month,
+          page,
+          limit: MANAGER_MONTHLY_HISTORY_EXPORT_PAGE_SIZE,
+        });
+        rows.push(...batch.items);
+        if (batch.items.length < MANAGER_MONTHLY_HISTORY_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
+        page += 1;
+      }
+      const bounded = rows.slice(0, MANAGER_MONTHLY_HISTORY_MAX_EXPORT_ROWS);
       const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Month', 'Present', 'Absent', 'Late', 'Rate %', 'Study Hours'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.smartId),
-          escape(r.studentName),
-          escape(r.shift),
-          escape(r.seat),
-          escape(r.month),
-          String(r.presentDays),
-          String(r.absentDays),
-          String(r.lateDays),
-          `${r.attendanceRate}%`,
-          String(r.totalStudyHours),
-        ].join(','),
-      );
+      const lines = bounded.map((r) => [escapeCsvCell(r.smartId), escapeCsvCell(r.studentName), escapeCsvCell(r.shift), escapeCsvCell(r.seat), escapeCsvCell(r.month), String(r.presentDays), String(r.absentDays), String(r.lateDays), `${r.attendanceRate}%`, String(r.totalStudyHours)].join(','));
       return {
         success: true,
-        message: 'MANAGER.MONTHLY_ATTENDANCE_EXPORTED',
-        data: {
-          filename: `manager-monthly-attendance-${query.month ?? new Date().toISOString().slice(0, 7)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
+        message: MANAGER_MONTHLY_HISTORY_MESSAGES.EXPORTED,
+        data: { filename: `manager-monthly-attendance-${month}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAttendanceMonthlyHistoryTransactionFailedException();
+      this.mapError(err);
     }
   }
 }

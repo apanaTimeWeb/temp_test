@@ -1,54 +1,78 @@
-// RESPONSIBILITY: Pure domain-persistence mapper for manager-dashboard-overview (Rule 89).
-// FLOW: services -> ManagerDashboardOverviewMapper -> mapped output
+// RESPONSIBILITY: Pure date-range, BigInt minor-unit, and domain status mapping helpers for dashboard overview (Rule 89).
+// FLOW: repositories | services -> manager-dashboard-overview.mapper.ts -> domain values
+
+import { ManagerDashboardOverviewValidationException } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-exceptions/manager-dashboard-overview.exceptions.js';
 
 import type {
   ManagerDashboardOverviewEnquiryStatus,
   ManagerDashboardOverviewSeatStatus,
   ManagerDashboardOverviewShiftLabel,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain.js';
+import type {
+  ManagerDashboardOverviewFilters,
+  OverviewDateRange,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-types/manager-dashboard-overview.types.js';
 
-export interface ManagerDashboardOverviewRecord {
-  readonly id?: string;
-  readonly libraryId?: string;
-  readonly library_id?: string;
-  readonly [key: string]: unknown;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function parseSafeMinorInt(raw: string | number | null | undefined, field: string): number {
+  const str = String(raw ?? '0').trim();
+  if (!/^-?\d+$/.test(str)) {
+    throw new ManagerDashboardOverviewValidationException(`Invalid minor-unit integer for ${field}`);
+  }
+  const big = BigInt(str);
+  if (big < 0n) return 0;
+  if (big > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new ManagerDashboardOverviewValidationException(`${field} exceeds safe integer precision`);
+  }
+  return Number(big);
 }
 
-export class ManagerDashboardOverviewMapper {
-  static toDomain<T extends Record<string, unknown>>(entity: T): T {
-    return { ...entity };
+export function assertValidCalendarDate(dateStr: string, field: string): string {
+  const trimmed = dateStr.trim();
+  if (!DATE_RE.test(trimmed)) {
+    throw new ManagerDashboardOverviewValidationException(`${field} must be YYYY-MM-DD`);
   }
-
-  static toEntity<T extends Record<string, unknown>>(domain: T): T {
-    return { ...domain };
+  const [y, m, d] = trimmed.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new ManagerDashboardOverviewValidationException(`${field} is not a valid calendar date`);
   }
+  return trimmed;
 }
 
-export function resolveOverviewDateRange(filters?: { timeRange?: string; startDate?: string; endDate?: string }): {
-  startDate: string;
-  endDate: string;
-} {
-  const now = new Date();
-  const todayIso = now.toISOString().slice(0, 10);
-  if (filters?.timeRange === 'custom' && filters.startDate && filters.endDate) {
-    return { startDate: filters.startDate, endDate: filters.endDate };
+export function resolveOverviewDateRange(
+  businessDate: string,
+  filters?: ManagerDashboardOverviewFilters,
+): OverviewDateRange {
+  const today = assertValidCalendarDate(businessDate, 'businessDate');
+  const range = filters?.timeRange?.trim().toLowerCase() ?? 'today';
+
+  if (range === 'custom' && filters?.startDate && filters?.endDate) {
+    const startDate = assertValidCalendarDate(filters.startDate, 'startDate');
+    const endDate = assertValidCalendarDate(filters.endDate, 'endDate');
+    if (startDate > endDate) {
+      throw new ManagerDashboardOverviewValidationException('startDate cannot be after endDate');
+    }
+    return { startDate, endDate, businessDate: today };
   }
-  if (filters?.timeRange === 'this_week' || filters?.timeRange === 'week') {
-    const d = new Date(now);
-    const day = d.getDay();
-    d.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
-    return { startDate: d.toISOString().slice(0, 10), endDate: todayIso };
+  if (range === 'this_week' || range === 'week') {
+    const [y, m, d] = today.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const day = dt.getUTCDay();
+    dt.setUTCDate(dt.getUTCDate() - (day === 0 ? 6 : day - 1));
+    return { startDate: dt.toISOString().slice(0, 10), endDate: today, businessDate: today };
   }
-  if (filters?.timeRange === 'this_month' || filters?.timeRange === 'month') {
-    return { startDate: `${todayIso.slice(0, 7)}-01`, endDate: todayIso };
+  if (range === 'this_month' || range === 'month') {
+    return { startDate: `${today.slice(0, 7)}-01`, endDate: today, businessDate: today };
   }
-  return { startDate: todayIso, endDate: todayIso };
+  return { startDate: today, endDate: today, businessDate: today };
 }
 
 export function mapOverviewSeatStatus(rawStatus: string, isExpiring: boolean): ManagerDashboardOverviewSeatStatus {
   if (isExpiring) return 'expiring';
   const norm = rawStatus.toUpperCase();
-  if (norm === 'OCCUPIED' || norm === 'ALLOCATED' || norm === 'RESERVED') return 'occupied';
+  if (norm === 'OCCUPIED' || norm === 'EXPIRING') return 'occupied';
   return 'available';
 }
 

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-payment-promises (Rule 117).
-// FLOW: ManagerFinancePaymentPromisesCommandController | ManagerFinancePaymentPromisesQueryController -> manager-finance-payment-promises-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII and preserving envelope (Rule 117).
+// FLOW: QueryController -> manager-finance-payment-promises-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerFinancePaymentPromisesRagDocument {
   readonly id: string;
@@ -10,26 +10,45 @@ export interface ManagerFinancePaymentPromisesRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'name',
+  'studentName',
+  'smartId',
+  'libraryId',
+  'library_id',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerFinancePaymentPromisesToRag(item: unknown, index = 0): ManagerFinancePaymentPromisesRagDocument {
+export function mapManagerFinancePaymentPromisesToRag(
+  item: unknown,
+  index = 0,
+): ManagerFinancePaymentPromisesRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-finance-payment-promises-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-finance-payment-promises-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
+    (typeof rec.expectedDate === 'string' && rec.expectedDate.trim()) ||
     id;
   return {
     id,
     source: 'manager-finance-payment-promises',
     title,
-    summary: 'manager-finance-payment-promises record ' + title,
+    summary: `manager-finance-payment-promises record ${title}`,
     metadata,
   };
 }

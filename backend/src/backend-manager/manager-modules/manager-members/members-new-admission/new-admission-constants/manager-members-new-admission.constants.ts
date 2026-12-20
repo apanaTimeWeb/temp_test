@@ -1,39 +1,79 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager new member admission.
-// FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController | ManagerNewAdmissionValidationException -> manager-members-new-admission.constants.ts
+// RESPONSIBILITY: Constants, payment modes, limits, registered events, and dotted Rule 64 keys.
+// FLOW: controllers | services | repositories | exceptions -> manager-members-new-admission.constants.ts
 
-export const MANAGER_NEW_ADMISSION_RATE_TIERS = {
+export const MANAGER_NEW_ADMISSION_RATE_TIERS = Object.freeze({
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',
-} as const;
+});
 
-export const MANAGER_NEW_ADMISSION_EVENTS = {
-  ADMITTED: 'manager.members.new_admission.created',
-} as const;
+export const MANAGER_NEW_ADMISSION_PAYMENT_MODES = [
+  'CASH',
+  'UPI',
+  'CARD',
+  'BANK',
+] as const;
+export type ManagerNewAdmissionPaymentMode = (typeof MANAGER_NEW_ADMISSION_PAYMENT_MODES)[number];
 
-export const MANAGER_NEW_ADMISSION_ERRORS = {
+export const MANAGER_NEW_ADMISSION_LIMITS = Object.freeze({
+  NAME_MAX: 120,
+  EMAIL_MAX: 160,
+  GENDER_MAX: 24,
+  ADDRESS_MAX: 255,
+  CATEGORY_MAX: 64,
+  DEPARTMENT_MAX: 80,
+  COUPON_CODE_MAX: 40,
+  REMARK_MAX: 255,
+  DOCS_MAX: 20,
+  AMOUNT_MAX: 1000000000,
+});
+
+// All registered in src/core/event-registry.constants.ts (lines 158, 161, 172, 223, 229, 233, 236).
+export const MANAGER_NEW_ADMISSION_EVENTS = Object.freeze({
+  MEMBER_CREATED: 'ADMIN.MEMBERS_DIRECTORY.CREATED',
+  SEAT_ALLOCATED: 'ADMIN.SEATS_MATRIX.SEAT_ALLOCATED',
+  LOCKER_UPDATED: 'ADMIN.LOCKERS_MATRIX.UPDATED',
+  PAYMENT_CREATED: 'FINANCE.PAYMENT.CREATED',
+  DEPOSIT_CREATED: 'FINANCE.SECURITY_DEPOSIT.CREATED',
+  COUPON_UPDATED: 'MEMBER.COUPON.UPDATED',
+  ENQUIRY_UPDATED: 'MEMBER.ENQUIRY.STATUS_UPDATED',
+});
+
+export const MANAGER_NEW_ADMISSION_MESSAGES = Object.freeze({
+  BRANCH_CONTEXT: 'MANAGER.NEW_ADMISSION.BRANCH_CONTEXT',
+  OPTIONS_LOADED: 'MANAGER.NEW_ADMISSION.OPTIONS_LOADED',
+  COUPON_VALID: 'MANAGER.NEW_ADMISSION.COUPON_VALID',
+  ADMITTED: 'MANAGER.NEW_ADMISSION.ADMITTED',
+});
+
+export const MANAGER_NEW_ADMISSION_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_NEW_ADMISSION_VALIDATION_FAILED',
+    errorCode: 'MANAGER.NEW_ADMISSION.VALIDATION_FAILED',
     messageKey: 'MANAGER.NEW_ADMISSION.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.NEW_ADMISSION.FORBIDDEN',
+    messageKey: 'MANAGER.NEW_ADMISSION.FORBIDDEN',
   },
   CONFLICT: {
     error: 'CONFLICT',
-    errorCode: 'MANAGER_NEW_ADMISSION_CONFLICT',
+    errorCode: 'MANAGER.NEW_ADMISSION.CONFLICT',
     messageKey: 'MANAGER.NEW_ADMISSION.CONFLICT',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_NEW_ADMISSION_NOT_FOUND',
+    errorCode: 'MANAGER.NEW_ADMISSION.NOT_FOUND',
     messageKey: 'MANAGER.NEW_ADMISSION.NOT_FOUND',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_NEW_ADMISSION_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.NEW_ADMISSION.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.NEW_ADMISSION.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_NEW_ADMISSION_TX_FAILED',
+    errorCode: 'MANAGER.NEW_ADMISSION.TRANSACTION_FAILED',
     messageKey: 'MANAGER.NEW_ADMISSION.TRANSACTION_FAILED',
   },
-} as const;
+});

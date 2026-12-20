@@ -1,5 +1,8 @@
 {
   "messages": {
-    "manager_settings_branch_info": {}
+    "manager_settings_branch_info": {
+      "MANAGER.BRANCH_INFO.LOADED": "Branch information safaltapoorvak load hui.",
+      "MANAGER.BRANCH_INFO.UPDATED": "Branch information safaltapoorvak update hui."
+    }
   }
 }

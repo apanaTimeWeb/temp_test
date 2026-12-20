@@ -1,17 +1,28 @@
-// RESPONSIBILITY: Service orchestrating manager membership renewals, CSV export, and reminders.
-// FLOW: ManagerFinanceRenewalsCommandController | ManagerFinanceRenewalsQueryController -> ManagerFinanceRenewalsService -> DataSource | ManagerFinanceRenewalsRepository
+// RESPONSIBILITY: Service orchestrating membership renewals, bounded formula-safe CSV export, reminders, and seat release.
+// FLOW: controllers -> ManagerFinanceRenewalsService -> read/write repositories -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerFinanceRenewalsDatabaseUnavailableException,
-  ManagerFinanceRenewalsTransactionFailedException,
-  ManagerFinanceRenewalsValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+  MANAGER_RENEWALS_LIMITS,
+  MANAGER_RENEWALS_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
+import { ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+import { ManagerFinanceRenewalsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-read.repository.js';
 import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals.repository.js';
+import {
+  assertRenewalsDb,
+  assertRenewalsUuid,
+  escapeRenewalsCsvCell,
+  normalizeRenewalFilter,
+  normalizeRenewalPaymentMode,
+  resolveRenewalsRequestId,
+  resolveScopedRenewalsBranch,
+  runRenewalsOp,
+  sanitizeRenewalsText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -24,196 +35,148 @@ import type {
   ManagerFinanceRenewalsListQueryDto,
   RenewManagerMemberDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
+import type { ManagerRenewalsActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-types/manager-finance-renewals.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-finance-renewals.service implementation.
- */
 @Injectable()
 export class ManagerFinanceRenewalsService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepo: ManagerFinanceRenewalsReadRepository,
     private readonly repository: ManagerFinanceRenewalsRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerFinanceRenewalsValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerFinanceRenewalsDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
+  /** Lists expiring and overdue memberships within tenant/branch scope with canonical PaginationMeta. */
   async listRenewals(
     libraryId: string | undefined,
     query: ManagerFinanceRenewalsListQueryDto,
+    actor: ManagerRenewalsActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceRenewalRowDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listRenewals(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedRenewalsBranch(query.branchId, actor);
+    const filter = normalizeRenewalFilter(query.filter);
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceRenewalsNotFoundException('Branch not found');
+      }
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const res = await this.readRepo.listRenewals(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, filter, daysAhead: query.daysAhead ?? MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_DEFAULT,
+        search: sanitizeRenewalsText(query.search, MANAGER_RENEWALS_LIMITS.SEARCH_MAX),
+        page: query.page, limit: query.limit, businessDate,
+      });
       return {
-        success: true,
-        message: 'MANAGER.RENEWALS_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_RENEWALS_MESSAGES.RENEWALS_LISTED, data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceRenewalsTransactionFailedException();
-    }
+    });
   }
 
+  /** Exports bounded multi-page formula-safe CSV using tenant library business date. */
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerFinanceRenewalsListQueryDto,
+    actor: ManagerRenewalsActorContext = {},
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const rows = await this.repository.listRenewalsForExport(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedRenewalsBranch(query.branchId, actor);
+    const filter = normalizeRenewalFilter(query.filter);
+    const search = sanitizeRenewalsText(query.search, MANAGER_RENEWALS_LIMITS.SEARCH_MAX);
+    const daysAhead = query.daysAhead ?? MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_DEFAULT;
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceRenewalsNotFoundException('Branch not found');
+      }
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const collected: ManagerFinanceRenewalRowDomain[] = [];
+      let page = 1;
+      while (collected.length < MANAGER_RENEWALS_LIMITS.EXPORT_MAX_ROWS) {
+        const chunk = await this.readRepo.listRenewals(ds.manager, validLibraryId, {
+          branchId: scopedBranchId, filter, search, daysAhead, page, limit: MANAGER_RENEWALS_LIMITS.LIST_LIMIT_MAX, businessDate,
+        });
+        collected.push(...chunk.items);
+        if (chunk.items.length < MANAGER_RENEWALS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
+        page += 1;
+      }
+      const rows = collected.slice(0, MANAGER_RENEWALS_LIMITS.EXPORT_MAX_ROWS);
       const header = ['Smart ID', 'Name', 'Phone', 'Plan', 'Shift', 'Seat', 'Expiry Date', 'Days Left', 'Status'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.smartId),
-          escape(r.name),
-          escape(r.phone),
-          escape(r.planName),
-          escape(r.shiftName),
-          escape(r.seatCode),
-          escape(r.expiryDate),
-          String(r.daysLeft),
-          escape(r.status),
-        ].join(','),
-      );
+      const lines = rows.map((r) => [
+        escapeRenewalsCsvCell(r.smartId), escapeRenewalsCsvCell(r.name), escapeRenewalsCsvCell(r.phone),
+        escapeRenewalsCsvCell(r.planName), escapeRenewalsCsvCell(r.shiftName), escapeRenewalsCsvCell(r.seatCode),
+        escapeRenewalsCsvCell(r.expiryDate), String(r.daysLeft), escapeRenewalsCsvCell(r.status),
+      ].join(','));
       return {
-        success: true,
-        message: 'MANAGER.RENEWALS_EXPORTED',
-        data: {
-          filename: `manager-renewals-${new Date().toISOString().slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_RENEWALS_MESSAGES.RENEWALS_EXPORTED,
+        data: { filename: `manager-renewals-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+        requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceRenewalsTransactionFailedException();
-    }
+    });
   }
 
+  /** Renews a member subscription inside a single PostgreSQL transaction. */
   async renewMember(
     libraryId: string | undefined,
     id: string,
     dto: RenewManagerMemberDto,
+    actor: ManagerRenewalsActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceRenewalResultDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.renewMember(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.MEMBER_RENEWED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceRenewalsTransactionFailedException();
-    }
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const validId = assertRenewalsUuid(id, 'id');
+    const validPlanId = dto.planId ? assertRenewalsUuid(dto.planId, 'planId') : undefined;
+    const paymentMode = normalizeRenewalPaymentMode(dto.paymentMode);
+    const scopedActor: ManagerRenewalsActorContext = { ...actor, actorBranchId: resolveScopedRenewalsBranch(undefined, actor) };
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.renewMember(em, validLibraryId, validId, {
+          planId: validPlanId, amountPaidMinor: dto.amountPaidMinor, discountMinor: dto.discountMinor ?? 0,
+          paymentMode, remark: sanitizeRenewalsText(dto.remark, MANAGER_RENEWALS_LIMITS.REMARK_MAX) ?? 'Membership renewal', businessDate,
+        }, scopedActor);
+      });
+      return { success: true, message: MANAGER_RENEWALS_MESSAGES.MEMBER_RENEWED, data, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
-  async sendReminder(
-    libraryId: string | undefined,
-    id: string,
-  ): Promise<ApiSuccess<{ memberId: string; sent: boolean }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.sendReminder(em, validLibraryId, validId));
-      return {
-        success: true,
-        message: 'MANAGER.RENEWAL_REMINDER_SENT',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceRenewalsTransactionFailedException();
-    }
+  /** Sends a branch-scoped renewal reminder notification. */
+  async sendReminder(libraryId: string | undefined, id: string, actor: ManagerRenewalsActorContext = {}): Promise<ApiSuccess<{ memberId: string; sent: boolean }>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const validId = assertRenewalsUuid(id, 'id');
+    const scopedActor: ManagerRenewalsActorContext = { ...actor, actorBranchId: resolveScopedRenewalsBranch(undefined, actor) };
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => ({
+      success: true, message: MANAGER_RENEWALS_MESSAGES.REMINDER_SENT,
+      data: await ds.transaction((em) => this.repository.sendReminder(em, validLibraryId, validId, scopedActor)),
+      requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
-  async releaseSeat(
-    libraryId: string | undefined,
-    id: string,
-  ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.releaseSeat(em, validLibraryId, validId));
-      return {
-        success: true,
-        message: 'MANAGER.RENEWAL_SEAT_RELEASED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceRenewalsTransactionFailedException();
-    }
+  /** Releases an overdue member's seat atomically. */
+  async releaseSeat(libraryId: string | undefined, id: string, actor: ManagerRenewalsActorContext = {}): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const validId = assertRenewalsUuid(id, 'id');
+    const scopedActor: ManagerRenewalsActorContext = { ...actor, actorBranchId: resolveScopedRenewalsBranch(undefined, actor) };
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => ({
+      success: true, message: MANAGER_RENEWALS_MESSAGES.SEAT_RELEASED,
+      data: await ds.transaction((em) => this.repository.releaseSeat(em, validLibraryId, validId, scopedActor)),
+      requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
-  async autoReleaseSeats(
-    libraryId: string | undefined,
-  ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.autoReleaseSeats(em, validLibraryId));
-      return {
-        success: true,
-        message: 'MANAGER.RENEWAL_SEATS_AUTO_RELEASED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceRenewalsTransactionFailedException();
-    }
+  /** Auto-releases seats overdue beyond the tenant-date grace window. */
+  async autoReleaseSeats(libraryId: string | undefined, actor: ManagerRenewalsActorContext = {}): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const scopedActor: ManagerRenewalsActorContext = { ...actor, actorBranchId: resolveScopedRenewalsBranch(undefined, actor) };
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.autoReleaseSeats(em, validLibraryId, businessDate, scopedActor);
+      });
+      return { success: true, message: MANAGER_RENEWALS_MESSAGES.SEATS_AUTO_RELEASED, data, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 }

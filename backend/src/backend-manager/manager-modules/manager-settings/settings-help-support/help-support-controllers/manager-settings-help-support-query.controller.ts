@@ -1,17 +1,19 @@
-// RESPONSIBILITY: Query & Command controllers for manager help and support (Rule 48).
-// FLOW: HTTP request -> ManagerSettingsHelpSupportQueryController -> ManagerSettingsHelpSupportService -> response envelope
+// RESPONSIBILITY: Thin query controller for manager help & support with verified actor and envelope RAG (Rule 48).
+// FLOW: HTTP GET -> ManagerSettingsHelpSupportQueryController -> ManagerSettingsHelpSupportService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerSettingsHelpSupportListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-mappers/manager-settings-help-support-rag.mapper.js';
 import { MANAGER_HELP_SUPPORT_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-constants/manager-settings-help-support.constants.js';
 import { ManagerHelpSupportQueryDto } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-dto/manager-settings-help-support.dto.js';
+import { mapManagerSettingsHelpSupportListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-mappers/manager-settings-help-support-rag.mapper.js';
 import { ManagerSettingsHelpSupportService } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-services/manager-settings-help-support.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -20,6 +22,23 @@ import type {
   ManagerSupportTicketDomain,
   ManagerSystemStatusDomain,
 } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-domain/manager-settings-help-support.domain.js';
+import type { ManagerHelpSupportActorContext } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-types/manager-settings-help-support.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractActor(req: AuthenticatedRequest): ManagerHelpSupportActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Settings - Help & Support')
 @ApiBearerAuth()
@@ -33,50 +52,52 @@ export class ManagerSettingsHelpSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List support tickets raised by branch manager' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated tickets envelope or PII-free RAG projection' })
   async listTickets(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerHelpSupportQueryDto,
-  ): Promise<ApiSuccess<ManagerSupportTicketDomain[] | unknown>> {
-    const result = await this.service.listTickets(libraryId, query);
-    if (query.format === 'rag') {
-      return mapManagerSettingsHelpSupportListToRag(result) as ApiSuccess<unknown>;
-    }
-    return result;
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain[]> | unknown> {
+    const result = await this.service.listTickets(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerSettingsHelpSupportListToRag(result) : result;
   }
 
   @Get('tickets/:id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get single support ticket detail' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Support ticket detail envelope' })
   getTicketById(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
-    return this.service.getTicketById(libraryId, id);
+    return this.service.getTicketById(libraryId, id, extractActor(req));
   }
 
   @Get('announcements')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List active platform and admin announcements' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated announcements envelope or PII-free RAG projection' })
   async listAnnouncements(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerHelpSupportQueryDto,
-  ): Promise<ApiSuccess<ManagerSupportAnnouncementDomain[] | unknown>> {
-    const result = await this.service.listAnnouncements(libraryId, query);
-    if (query.format === 'rag') {
-      return mapManagerSettingsHelpSupportListToRag(result) as ApiSuccess<unknown>;
-    }
-    return result;
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSupportAnnouncementDomain[]> | unknown> {
+    const result = await this.service.listAnnouncements(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerSettingsHelpSupportListToRag(result) : result;
   }
 
   @Get('system-status')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get operational system status for manager portal' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'DB-pinged system status envelope' })
   getSystemStatus(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerSystemStatusDomain>> {
-    return this.service.getSystemStatus(libraryId);
+    return this.service.getSystemStatus(libraryId, extractActor(req));
   }
 }

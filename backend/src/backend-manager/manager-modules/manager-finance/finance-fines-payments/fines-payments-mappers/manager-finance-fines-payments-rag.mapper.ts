@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-fines-payments (Rule 117).
-// FLOW: ManagerFinanceFinesPaymentsCommandController | ManagerFinanceFinesPaymentsQueryController -> manager-finance-fines-payments-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII and preserving envelope (Rule 117).
+// FLOW: QueryController -> manager-finance-fines-payments-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerFinanceFinesPaymentsRagDocument {
   readonly id: string;
@@ -10,26 +10,45 @@ export interface ManagerFinanceFinesPaymentsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'name',
+  'studentName',
+  'smartId',
+  'libraryId',
+  'library_id',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerFinanceFinesPaymentsToRag(item: unknown, index = 0): ManagerFinanceFinesPaymentsRagDocument {
+export function mapManagerFinanceFinesPaymentsToRag(
+  item: unknown,
+  index = 0,
+): ManagerFinanceFinesPaymentsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-finance-fines-payments-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-finance-fines-payments-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.fineType === 'string' && rec.fineType.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-finance-fines-payments',
     title,
-    summary: 'manager-finance-fines-payments record ' + title,
+    summary: `manager-finance-fines-payments record ${title}`,
     metadata,
   };
 }

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager membership renewals.
-// FLOW: ManagerFinanceRenewalsRepository | ManagerFinanceRenewalsService -> ManagerFinanceRenewalsValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager membership renewals.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerFinanceRenewalsValidationException extends HttpException {
         message: detail ?? MANAGER_RENEWALS_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerFinanceRenewalsForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_RENEWALS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_RENEWALS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_RENEWALS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_RENEWALS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerFinanceRenewalsConflictException extends HttpException {
+  readonly errorCode = MANAGER_RENEWALS_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_RENEWALS_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_RENEWALS_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_RENEWALS_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

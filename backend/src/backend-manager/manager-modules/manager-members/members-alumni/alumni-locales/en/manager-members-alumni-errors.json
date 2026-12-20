@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_members_alumni": {}
+    "manager_members_alumni": {
+      "MANAGER.ALUMNI.VALIDATION_FAILED": "Invalid alumni request input.",
+      "MANAGER.ALUMNI.FORBIDDEN": "Cross-branch alumni access is denied.",
+      "MANAGER.ALUMNI.CONFLICT": "Member is already archived in alumni records.",
+      "MANAGER.ALUMNI.NOT_FOUND": "Alumni or member record not found.",
+      "MANAGER.ALUMNI.DATABASE_UNAVAILABLE": "Alumni database is temporarily unavailable.",
+      "MANAGER.ALUMNI.TRANSACTION_FAILED": "Alumni operation could not be completed."
+    }
   }
 }

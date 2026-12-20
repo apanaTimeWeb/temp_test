@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_accounting_expenses": {}
+    "manager_accounting_expenses": {
+      "validationFailed": "Invalid branch expense request parameters.",
+      "forbidden": "You do not have permission to access this branch expense.",
+      "notFound": "Branch expense or target branch was not found.",
+      "conflict": "A conflicting branch expense record already exists.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process branch expense request right now."
+    }
   }
 }

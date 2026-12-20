@@ -1,0 +1,173 @@
+// RESPONSIBILITY: Read-only parameterized SQL queries for auto-suspend queue, rules summary, and tenant business date.
+// FLOW: service | write repo -> ManagerFinanceAutoSuspendReadRepository -> PostgreSQL
+
+import { Injectable } from '@nestjs/common';
+
+import { MANAGER_AUTO_SUSPEND_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
+import { ManagerFinanceAutoSuspendNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+import { ManagerFinanceAutoSuspendMapper } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend.mapper.js';
+import { buildAutoSuspendSelect } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-audit.helper.js';
+
+import type { EntityManager } from 'typeorm';
+import type {
+  ManagerFinanceAutoSuspendConfigDomain,
+  ManagerFinanceAutoSuspendItemDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
+import type {
+  ManagerAutoSuspendListFilters,
+  ManagerAutoSuspendRow,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-types/manager-finance-auto-suspend.types.js';
+
+const QUEUE_REASON_EXPR = `
+  CASE
+    WHEN m.status::text = 'SUSPENDED' THEN 'Suspended'
+    WHEN COALESCE(m.due_fee_minor, 0) > 0 THEN 'Overdue Fee'
+    WHEN COALESCE(m.consecutive_absent_days, 0) >= 3 THEN 'Consecutive Absences'
+    ELSE 'Membership Expired'
+  END
+`;
+
+@Injectable()
+export class ManagerFinanceAutoSuspendReadRepository {
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
+  }
+
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries
+        WHERE id = $1::uuid AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  async listQueue(
+    manager: EntityManager,
+    libraryId: string,
+    filters: ManagerAutoSuspendListFilters,
+  ): Promise<{ items: ManagerFinanceAutoSuspendItemDomain[]; total: number; page: number; limit: number }> {
+    const params: unknown[] = [libraryId, filters.businessDate];
+    const dateRef = '$2';
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.status) {
+      params.push(filters.status);
+      where += ` AND m.status = $${params.length}::public.admin_members_status_enum`;
+    } else {
+      where += ` AND (m.status::text = 'SUSPENDED' OR m.fee_status::text = 'DUE' OR COALESCE(m.consecutive_absent_days, 0) >= ${MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_ABSENT_THRESHOLD} OR (m.expiry_date IS NOT NULL AND m.expiry_date < ${dateRef}::date))`;
+    }
+    if (filters.search) {
+      params.push(`%${filters.search}%`);
+      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) OR LOWER(COALESCE(m.member_code, '')) LIKE LOWER($${params.length}) OR m.phone LIKE $${params.length})`;
+    }
+
+    const page = Math.max(1, filters.page ?? 1);
+    const limit = Math.min(MANAGER_AUTO_SUSPEND_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? MANAGER_AUTO_SUSPEND_LIMITS.LIST_LIMIT_MAX));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`,
+      params,
+    )) as Array<{ total: number | string }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const rowParams = [...params, limit, offset];
+    const rows = (await manager.query(
+      `SELECT ${buildAutoSuspendSelect(dateRef, QUEUE_REASON_EXPR)}
+         FROM public.admin_members m
+         LEFT JOIN public.admin_seats s
+           ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts sh
+           ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+        WHERE ${where}
+        ORDER BY m.due_fee_minor DESC, m.consecutive_absent_days DESC, m.id ASC
+        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      rowParams,
+    )) as ManagerAutoSuspendRow[];
+
+    return {
+      items: rows.map((row) => ManagerFinanceAutoSuspendMapper.toDomain(row)),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async getSummaryConfig(
+    manager: EntityManager,
+    libraryId: string,
+    businessDate: string,
+    branchId?: string,
+  ): Promise<ManagerFinanceAutoSuspendConfigDomain> {
+    const ruleParams: unknown[] = [libraryId];
+    const statParams: unknown[] = [libraryId, businessDate];
+    let ruleBranch = '';
+    let statBranch = '';
+    if (branchId) {
+      ruleParams.push(branchId);
+      ruleBranch = ` AND branch_id = $${ruleParams.length}::uuid`;
+      statParams.push(branchId);
+      statBranch = ` AND branch_id = $${statParams.length}::uuid`;
+    }
+    const [ruleRows, statRows] = await Promise.all([
+      manager.query(
+        `SELECT overdue_grace_days::int AS days_before_suspend
+           FROM public.admin_auto_suspend_rules
+          WHERE library_id = $1::uuid AND deleted_at IS NULL${ruleBranch}
+          ORDER BY enabled DESC, updated_at DESC, id DESC
+          LIMIT 1`,
+        ruleParams,
+      ) as Promise<Array<{ days_before_suspend: number }>>,
+      manager.query(
+        `SELECT
+          COUNT(*) FILTER (WHERE status::text = 'SUSPENDED')::int AS currently_suspended,
+          COUNT(*) FILTER (WHERE status::text = 'ACTIVE' AND updated_at >= date_trunc('month', $2::date))::int AS restored_month
+         FROM public.admin_members
+        WHERE library_id = $1::uuid AND deleted_at IS NULL${statBranch}`,
+        statParams,
+      ) as Promise<Array<{ currently_suspended: number; restored_month: number }>>,
+    ]);
+    const restored = Number(statRows[0]?.restored_month ?? 0);
+    return {
+      daysBeforeSuspend: Number(ruleRows[0]?.days_before_suspend ?? MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_GRACE_DAYS),
+      currentlySuspended: Number(statRows[0]?.currently_suspended ?? 0),
+      autoRestoredThisMonth: restored,
+      manualRestores: restored,
+    };
+  }
+
+  async getMemberItem(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    businessDate: string,
+  ): Promise<ManagerFinanceAutoSuspendItemDomain> {
+    const rows = (await manager.query(
+      `SELECT ${buildAutoSuspendSelect('$3', `CASE WHEN m.status::text = 'SUSPENDED' THEN 'Suspended' ELSE 'Active' END`)}
+         FROM public.admin_members m
+         LEFT JOIN public.admin_seats s
+           ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts sh
+           ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+        WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+      [libraryId, id, businessDate],
+    )) as ManagerAutoSuspendRow[];
+
+    if (!rows[0]) {
+      throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
+    }
+    return ManagerFinanceAutoSuspendMapper.toDomain(rows[0]);
+  }
+}

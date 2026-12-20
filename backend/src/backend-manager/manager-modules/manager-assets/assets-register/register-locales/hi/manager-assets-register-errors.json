@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_assets_register": {}
+    "manager_assets_register": {
+      "validationFailed": "Asset register request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ke asset register ko access karne ki permission nahi hai.",
+      "notFound": "Asset ya branch tenant scope mein nahi mila.",
+      "conflict": "Duplicate ya conflicting asset record pehle se maujood hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Asset register request abhi process nahi ho paayi."
+    }
   }
 }

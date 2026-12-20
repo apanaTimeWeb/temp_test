@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_settings_help_support": {}
+    "manager_settings_help_support": {
+      "MANAGER.SUPPORT.VALIDATION_FAILED": "Support ticket request data galat ya adhoora hai.",
+      "MANAGER.SUPPORT.FORBIDDEN": "Doosre branch ke support ticket ya announcements dekhna/banana mana hai.",
+      "MANAGER.SUPPORT.CONFLICT": "Support ticket operation mein conflict aaya hai.",
+      "MANAGER.SUPPORT.NOT_FOUND": "Maanga gaya support ticket ya branch nahi mila.",
+      "MANAGER.SUPPORT.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.SUPPORT.TRANSACTION_FAILED": "Support operation poora nahi ho saka."
+    }
   }
 }

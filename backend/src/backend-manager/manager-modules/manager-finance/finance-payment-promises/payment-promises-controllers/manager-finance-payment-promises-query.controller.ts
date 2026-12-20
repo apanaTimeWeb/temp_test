@@ -1,17 +1,19 @@
-// RESPONSIBILITY: Query controller for manager payment promises (Rule 48).
-// FLOW: HTTP request -> ManagerFinancePaymentPromisesQueryController -> ManagerFinancePaymentPromisesService -> response envelope
+// RESPONSIBILITY: Thin query controller for payment promises with verified actor scope, Swagger, and envelope RAG (Rule 48, 117).
+// FLOW: HTTP GET -> ManagerFinancePaymentPromisesQueryController -> ManagerFinancePaymentPromisesService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerFinancePaymentPromisesListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-mappers/manager-finance-payment-promises-rag.mapper.js';
 import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import { ManagerPaymentPromisesQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
+import { mapManagerFinancePaymentPromisesListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-mappers/manager-finance-payment-promises-rag.mapper.js';
 import { ManagerFinancePaymentPromisesService } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -19,6 +21,23 @@ import type {
   ManagerFinancePaymentPromiseCandidateDomain,
   ManagerFinancePaymentPromiseDomain,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
+import type { ManagerPtpActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-types/manager-finance-payment-promises.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerPtpActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Payment Promises')
 @ApiBearerAuth()
@@ -32,13 +51,15 @@ export class ManagerFinancePaymentPromisesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List member payment promises (PTPs)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated payment promises envelope (or RAG projection)' })
   async listPromises(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerPaymentPromisesQueryDto,
-  ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain[]>> {
-    const result = await this.service.listPromises(libraryId, query);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain[]> | unknown> {
+    const result = await this.service.listPromises(libraryId, query, extractVerifiedActor(req));
     if (query.format === 'rag') {
-      return mapManagerFinancePaymentPromisesListToRag(result) as ApiSuccess<ManagerFinancePaymentPromiseDomain[]>;
+      return mapManagerFinancePaymentPromisesListToRag(result);
     }
     return result;
   }
@@ -47,20 +68,24 @@ export class ManagerFinancePaymentPromisesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List library members available for payment commitment creation' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Branch-scoped member candidates list' })
   listMembers(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]>> {
-    return this.service.listMemberCandidates(libraryId);
+    return this.service.listMemberCandidates(libraryId, extractVerifiedActor(req));
   }
 
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'Export payment promises ledger as CSV' })
+  @ApiOperation({ summary: 'Export payment promises ledger as formula-safe CSV' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Formula-safe CSV export payload' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerPaymentPromisesQueryDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(libraryId, query);
+    return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
   }
 }

@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_communication_notification_center": {}
+    "manager_communication_notification_center": {
+      "VALIDATION_FAILED": "Notification request validation failed.",
+      "FORBIDDEN": "Cross-branch or unauthorized notification access denied.",
+      "NOT_FOUND": "Notification was not found.",
+      "CONFLICT": "Notification state conflict detected. Please retry.",
+      "DATABASE_UNAVAILABLE": "Database connection is currently unavailable.",
+      "TRANSACTION_FAILED": "Unable to complete notification operation."
+    }
   }
 }

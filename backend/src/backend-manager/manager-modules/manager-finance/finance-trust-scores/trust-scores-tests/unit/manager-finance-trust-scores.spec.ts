@@ -1,85 +1,110 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-finance-trust-scores (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for manager-finance-trust-scores (enums, RBAC, CSV, RAG, pagination, errors).
+// FLOW: npx tsx --test -> service / repository / mappers / guards / exceptions
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERFINANCETRUSTSCORES_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-tests/fixtures/manager-finance-trust-scores-8states.fixture.js';
-import { createManagerFinanceTrustScoresHarness } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-tests/harness/manager-finance-trust-scores.harness.js';
-import { mapManagerFinanceTrustScoresListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-mappers/manager-finance-trust-scores-rag.mapper.js';
+import type { DataSource, EntityManager } from 'typeorm';
+
+import { MANAGER_TRUST_BADGES } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-constants/manager-finance-trust-scores.constants.js';
 import {
   ManagerFinanceTrustScoresDatabaseUnavailableException,
+  ManagerFinanceTrustScoresForbiddenException,
   ManagerFinanceTrustScoresNotFoundException,
   ManagerFinanceTrustScoresTransactionFailedException,
   ManagerFinanceTrustScoresValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-exceptions/manager-finance-trust-scores.exceptions.js';
+import { mapManagerFinanceTrustScoresListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-mappers/manager-finance-trust-scores-rag.mapper.js';
+import { ManagerFinanceTrustScoresMapper } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-mappers/manager-finance-trust-scores.mapper.js';
+import { ManagerFinanceTrustScoresRepository } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-repositories/manager-finance-trust-scores.repository.js';
+import {
+  escapeTrustCsvCell,
+  normalizeTrustBadgeFilter,
+  sanitizeTrustText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores-guard.helper.js';
+import { ManagerFinanceTrustScoresService } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores.service.js';
+import { MANAGERFINANCETRUSTSCORES_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-tests/fixtures/manager-finance-trust-scores-8states.fixture.js';
+import { createManagerFinanceTrustScoresHarness } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-tests/harness/manager-finance-trust-scores.harness.js';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BR_A = '22222222-2222-4222-8222-222222222222';
+const BR_B = '33333333-3333-4333-8333-333333333333';
+const SCORE_ID = '44444444-4444-4444-8444-444444444444';
+const MEM_ID = '55555555-5555-4555-8555-555555555555';
 
-describe('ManagerFinanceTrustScores unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+function sampleRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: SCORE_ID, branchId: BR_A, memberId: MEM_ID, smartId: 'SM-77', studentName: 'Kiran',
+    phone: '9999999999', shift: 'Morning', trustScore: 88, totalPromises: 5,
+    timesChanged: 1, fulfilledCount: 4, badge: 'RELIABLE', ...overrides,
+  };
+}
+
+function makeDs(handler: (sql: string, params?: unknown[]) => unknown) {
+  const manager = { query: async (sql: string, params?: unknown[]) => handler(sql, params) } as unknown as EntityManager;
+  return { isInitialized: true, manager } as unknown as DataSource;
+}
+
+describe('ManagerFinanceTrustScores behavioral suite', () => {
+  it('supports 8 states, live badge allowlist, sanitize, formula CSV, and dotted exceptions', () => {
     assert.equal(Object.keys(MANAGERFINANCETRUSTSCORES_8_STATES).length, 8);
-    assert.equal(MANAGERFINANCETRUSTSCORES_8_STATES.empty.total, 0);
+    assert.deepEqual([...MANAGER_TRUST_BADGES], ['RELIABLE', 'MODERATE', 'LOW']);
+    assert.equal(normalizeTrustBadgeFilter('reliable'), 'RELIABLE');
+    assert.equal(normalizeTrustBadgeFilter('ALL'), undefined);
+    assert.throws(() => normalizeTrustBadgeFilter('HIGH'), ManagerFinanceTrustScoresValidationException);
+    assert.equal(sanitizeTrustText('<b>Ok\u0000</b>', 20), 'Ok');
+    assert.equal(escapeTrustCsvCell('=1+1'), `"'=1+1"`);
+    assert.equal(new ManagerFinanceTrustScoresValidationException().errorCode, 'MANAGER.TRUST_SCORES.VALIDATION_FAILED');
+    assert.equal(new ManagerFinanceTrustScoresForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerFinanceTrustScoresNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerFinanceTrustScoresDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerFinanceTrustScoresTransactionFailedException().getStatus(), 500);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerFinanceTrustScoresHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+  it('clamps trustScore metrics and strips all PII in envelope RAG projection', () => {
+    assert.equal(ManagerFinanceTrustScoresMapper.toDomain(sampleRow({ trustScore: 150 })).trustScore, 100);
+    assert.equal(ManagerFinanceTrustScoresMapper.toDomain(sampleRow({ trustScore: -5 })).trustScore, 0);
+
+    const rag = mapManagerFinanceTrustScoresListToRag({
+      success: true,
+      data: [{ ...sampleRow(), email: 'k@x.com', libraryId: LIB_ID, token: 'secret' }],
+      meta: createManagerFinanceTrustScoresHarness().buildMeta(1, 1, 25),
+    }) as { format: string; meta: { totalPages: number }; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.totalPages, 1);
+    for (const k of ['email', 'phone', 'name', 'studentName', 'smartId', 'libraryId', 'token']) {
+      assert.equal(k in rag.data[0].metadata, false);
+    }
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerFinanceTrustScoresListToRag(MANAGERFINANCETRUSTSCORES_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-finance-trust-scores');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
+  it('lists with totalPages=0, blocks cross-branch 403, exports tenant CSV, and propagates 503/500', async () => {
+    const repo = new ManagerFinanceTrustScoresRepository();
+    const dsEmpty = makeDs((sql) => (sql.includes('FROM public.branches') ? [{ ok: 1 }] : sql.includes('COUNT(*)') ? [{ total: 0 }] : []));
+    const svcEmpty = new ManagerFinanceTrustScoresService(dsEmpty, repo);
+    const list = await svcEmpty.listTrustScores(LIB_ID, { page: 1, limit: 25, branchId: BR_A }, { actorBranchId: BR_A });
+    assert.equal(list.meta?.totalPages, 0);
+    await assert.rejects(() => svcEmpty.listTrustScores(LIB_ID, { branchId: BR_B }, { actorBranchId: BR_A }), ManagerFinanceTrustScoresForbiddenException);
+
+    const dsCsv = makeDs((sql) => (sql.includes('FROM public.libraries') ? [{ businessDate: '2026-12-21' }] : sql.includes('COUNT(*)') ? [{ total: 1 }] : [sampleRow({ studentName: '=SUM(1,2)' })]));
+    const csv = await new ManagerFinanceTrustScoresService(dsCsv, repo).exportCsv(LIB_ID, {}, {});
+    assert.equal(csv.data.filename, 'manager-trust-scores-2026-12-21.csv');
+    assert.match(csv.data.csv, /"'=SUM\(1,2\)"/);
+
+    await assert.rejects(() => new ManagerFinanceTrustScoresService(undefined, repo).listTrustScores(LIB_ID, {}), ManagerFinanceTrustScoresDatabaseUnavailableException);
+    await assert.rejects(() => new ManagerFinanceTrustScoresService(makeDs(() => { throw new Error('pg err'); }), repo).listTrustScores(LIB_ID, {}), ManagerFinanceTrustScoresTransactionFailedException);
   });
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerFinanceTrustScoresValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_TRUST_SCORES_VALIDATION_FAILED');
+  it('enforces cross-branch 403 and 404 on getBySmartId with branch-scoped SQL joins', async () => {
+    const repo = new ManagerFinanceTrustScoresRepository();
+    const queries: string[] = [];
+    const dsOk = makeDs((sql) => { queries.push(sql); return [sampleRow({ branchId: BR_A })]; });
+    const svcOk = new ManagerFinanceTrustScoresService(dsOk, repo);
+    const detail = await svcOk.getBySmartId(LIB_ID, 'SM-77', { actorBranchId: BR_A });
+    assert.equal(detail.data.badge, 'RELIABLE');
+    assert.ok(queries[0].includes('m.branch_id = t.branch_id') && queries[0].includes('sh.branch_id = t.branch_id'));
 
-    const notFoundErr = new ManagerFinanceTrustScoresNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_TRUST_SCORES_NOT_FOUND');
-
-    const dbErr = new ManagerFinanceTrustScoresDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_TRUST_SCORES_DB_UNAVAILABLE');
-
-    const txErr = new ManagerFinanceTrustScoresTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_TRUST_SCORES_TX_FAILED');
-  });
-
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const ctrlSrc = readFileSync(
-      resolve(MODULE_ROOT, 'trust-scores-controllers/manager-finance-trust-scores.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'trust-scores-dto/manager-finance-trust-scores.dto.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'trust-scores-repositories/manager-finance-trust-scores.repository.ts'),
-      'utf8',
-    );
-
-    assert.match(ctrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(ctrlSrc, /query\.format === 'rag'/);
-    assert.doesNotMatch(ctrlSrc, /x-library-id/);
-
-    assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
-    assert.match(dtoSrc, /@MaxLength\(32\)/);
-
-    assert.match(repoSrc, /AND m\.library_id = t\.library_id/);
-    assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
+    await assert.rejects(() => svcOk.getBySmartId(LIB_ID, 'SM-77', { actorBranchId: BR_B }), ManagerFinanceTrustScoresForbiddenException);
+    await assert.rejects(() => new ManagerFinanceTrustScoresService(makeDs(() => []), repo).getBySmartId(LIB_ID, 'MISSING'), ManagerFinanceTrustScoresNotFoundException);
+    await assert.rejects(() => svcOk.getBySmartId(LIB_ID, '   '), ManagerFinanceTrustScoresValidationException);
   });
 });

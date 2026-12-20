@@ -1,5 +1,8 @@
 {
-  "errors": {
-    "manager_members_new_admission": {}
-  }
+  "MANAGER.NEW_ADMISSION.VALIDATION_FAILED": "New admission request data is invalid.",
+  "MANAGER.NEW_ADMISSION.FORBIDDEN": "Cross-branch admission access is denied.",
+  "MANAGER.NEW_ADMISSION.CONFLICT": "Selected seat, locker, or member record conflicts with an existing entry.",
+  "MANAGER.NEW_ADMISSION.NOT_FOUND": "Branch, plan, shift, seat, locker, coupon, referrer, or enquiry was not found.",
+  "MANAGER.NEW_ADMISSION.DATABASE_UNAVAILABLE": "Admission database connection is unavailable.",
+  "MANAGER.NEW_ADMISSION.TRANSACTION_FAILED": "Could not complete the new admission operation."
 }

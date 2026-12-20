@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager seats matrix.
-// FLOW: ManagerSeatsMatrixRepository | ManagerSeatsMatrixRepositoryBase | ManagerSeatsMatrixService -> ManagerSeatsMatrixValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions with dotted errorCodes for manager seats matrix.
+// FLOW: repositories | services | guard helper -> typed HttpException -> HTTP error response
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerSeatsMatrixValidationException extends HttpException {
         message: detail ?? MANAGER_SEATS_MATRIX_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerSeatsMatrixForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_SEATS_MATRIX_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SEATS_MATRIX_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_SEATS_MATRIX_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_SEATS_MATRIX_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

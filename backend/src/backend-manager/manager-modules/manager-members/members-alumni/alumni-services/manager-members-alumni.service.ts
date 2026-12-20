@@ -1,17 +1,31 @@
-// RESPONSIBILITY: Service orchestrating manager alumni directory and member exit archival.
-// FLOW: ManagerMembersAlumniCommandController | ManagerMembersAlumniQueryController -> ManagerMembersAlumniService -> DataSource | ManagerMembersAlumniRepository
+// RESPONSIBILITY: Service orchestrating alumni reads, active members lookup, archival, and soft delete.
+// FLOW: controllers -> ManagerMembersAlumniService -> read/write repositories -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerMembersAlumniDatabaseUnavailableException,
-  ManagerMembersAlumniTransactionFailedException,
+  MANAGER_MEMBERS_ALUMNI_LIMITS,
+  MANAGER_MEMBERS_ALUMNI_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-constants/manager-members-alumni.constants.js';
+import {
+  ManagerMembersAlumniNotFoundException,
   ManagerMembersAlumniValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
+import { ManagerMembersAlumniReadRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-read.repository.js';
 import { ManagerMembersAlumniRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni.repository.js';
+import {
+  assertAlumniDb,
+  assertAlumniUuid,
+  assertValidAlumniDate,
+  normalizeAlumniCurrentStatus,
+  normalizeAlumniDepositStatus,
+  resolveAlumniRequestId,
+  resolveScopedAlumniBranch,
+  runAlumniOp,
+  sanitizeAlumniText,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -20,153 +34,105 @@ import type {
   CreateManagerAlumniRecordDto,
   ManagerMembersAlumniListQueryDto,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
+import type {
+  ManagerAlumniActiveMemberItem,
+  ManagerAlumniActorContext,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-types/manager-members-alumni.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-members-alumni.service implementation.
- */
 @Injectable()
 export class ManagerMembersAlumniService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepo: ManagerMembersAlumniReadRepository,
     private readonly repository: ManagerMembersAlumniRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerMembersAlumniValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerMembersAlumniDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
-  /**
-   * @description Executes listAlumni operation.
-   * @returns Promise resolving to the operation result.
-   */
   async listAlumni(
     libraryId?: string,
     query: ManagerMembersAlumniListQueryDto = {},
+    actor: ManagerAlumniActorContext = {},
   ): Promise<ApiSuccess<ManagerMembersAlumniDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listAlumni(ds.manager, validLibraryId, {
-        ...query,
-        ...(validBranchId ? { branchId: validBranchId } : {}),
+    const validLibraryId = assertAlumniUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAlumniBranch(query.branchId, actor);
+    const ds = assertAlumniDb(this.dataSource);
+    return runAlumniOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerMembersAlumniNotFoundException('Branch not found');
+      }
+      const res = await this.readRepo.listAlumni(ds.manager, validLibraryId, {
+        branchId: scopedBranchId,
+        search: sanitizeAlumniText(query.search, MANAGER_MEMBERS_ALUMNI_LIMITS.SEARCH_MAX),
+        page: query.page,
+        limit: query.limit,
       });
-      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
-        success: true,
-        message: 'MANAGER.ALUMNI_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ALUMNI_LISTED, data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersAlumniTransactionFailedException();
-    }
-  }
-
-  async createAlumniRecord(
-    libraryId: string | undefined,
-    dto: CreateManagerAlumniRecordDto,
-  ): Promise<ApiSuccess<ManagerMembersAlumniDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.archiveMemberAsAlumni(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.ALUMNI_RECORDED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersAlumniTransactionFailedException();
-    }
+    });
   }
 
   async listActiveMembers(
     libraryId?: string,
     branchId?: string,
-  ): Promise<
-    ApiSuccess<
-      Array<{
-        id: string;
-        memberCode: string;
-        name: string;
-        phone: string;
-        department: string | null;
-        status: string;
-        seat: string | null;
-        securityDeposit: number;
-      }>
-    >
-  > {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.listActiveMembers(ds.manager, validLibraryId, validBranchId);
+    actor: ManagerAlumniActorContext = {},
+  ): Promise<ApiSuccess<ManagerAlumniActiveMemberItem[]>> {
+    const validLibraryId = assertAlumniUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAlumniBranch(branchId, actor);
+    const ds = assertAlumniDb(this.dataSource);
+    return runAlumniOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerMembersAlumniNotFoundException('Branch not found');
+      }
       return {
-        success: true,
-        message: 'MANAGER.ALUMNI_ACTIVE_MEMBERS_LISTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ACTIVE_MEMBERS_LISTED,
+        data: await this.readRepo.listActiveMembers(ds.manager, validLibraryId, scopedBranchId),
+        requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersAlumniTransactionFailedException();
-    }
+    });
+  }
+
+  async createAlumniRecord(
+    libraryId: string | undefined,
+    dto: CreateManagerAlumniRecordDto,
+    actor: ManagerAlumniActorContext = {},
+  ): Promise<ApiSuccess<ManagerMembersAlumniDomain>> {
+    const validLibraryId = assertAlumniUuid(libraryId, 'libraryId');
+    const memberId = assertAlumniUuid(dto.memberId, 'memberId');
+    const leftDate = assertValidAlumniDate(dto.leftDate, 'leftDate');
+    const duration = sanitizeAlumniText(dto.duration, MANAGER_MEMBERS_ALUMNI_LIMITS.DURATION_MAX);
+    const exam = sanitizeAlumniText(dto.exam, MANAGER_MEMBERS_ALUMNI_LIMITS.EXAM_MAX);
+    if (!duration || !exam) throw new ManagerMembersAlumniValidationException('Valid duration and exam are required');
+    const scopedActor: ManagerAlumniActorContext = { ...actor, actorBranchId: resolveScopedAlumniBranch(undefined, actor) };
+    const ds = assertAlumniDb(this.dataSource);
+    return runAlumniOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ALUMNI_RECORDED,
+      data: await ds.transaction((em) => this.repository.archiveMemberAsAlumni(em, validLibraryId, {
+        memberId, leftDate, duration, exam,
+        currentStatus: normalizeAlumniCurrentStatus(dto.currentStatus),
+        designation: sanitizeAlumniText(dto.designation, MANAGER_MEMBERS_ALUMNI_LIMITS.DESIGNATION_MAX) ?? null,
+        testimonial: sanitizeAlumniText(dto.testimonial, MANAGER_MEMBERS_ALUMNI_LIMITS.TESTIMONIAL_MAX) ?? null,
+        depositSettlementStatus: normalizeAlumniDepositStatus(dto.depositSettlementStatus),
+        depositAmountMinor: dto.depositAmountMinor ?? 0,
+      }, scopedActor)),
+      requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.CREATED,
+    }));
   }
 
   async deleteAlumniRecord(
     libraryId: string | undefined,
     id: string,
+    actor: ManagerAlumniActorContext = {},
   ): Promise<ApiSuccess<{ id: string }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.deleteAlumniRecord(em, validLibraryId, validId));
-      return {
-        success: true,
-        message: 'MANAGER.ALUMNI_DELETED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersAlumniTransactionFailedException();
-    }
+    const validLibraryId = assertAlumniUuid(libraryId, 'libraryId');
+    const validId = assertAlumniUuid(id, 'id');
+    const scopedActor: ManagerAlumniActorContext = { ...actor, actorBranchId: resolveScopedAlumniBranch(undefined, actor) };
+    const ds = assertAlumniDb(this.dataSource);
+    return runAlumniOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ALUMNI_DELETED,
+      data: await ds.transaction((em) => this.repository.deleteAlumniRecord(em, validLibraryId, validId, scopedActor)),
+      requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 }

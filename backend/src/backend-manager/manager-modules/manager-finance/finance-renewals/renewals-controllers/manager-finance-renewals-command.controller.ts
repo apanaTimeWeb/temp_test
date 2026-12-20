@@ -1,15 +1,17 @@
-// RESPONSIBILITY: Command controller for manager membership renewals (Rule 48).
-// FLOW: HTTP request -> ManagerFinanceRenewalsCommandController -> ManagerFinanceRenewalsService -> response envelope
+// RESPONSIBILITY: Thin command controller for renewals with verified actor context and idempotency (Rule 48, 103).
+// FLOW: HTTP POST -> ManagerFinanceRenewalsCommandController -> ManagerFinanceRenewalsService -> ApiSuccess envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
 import { MANAGER_RENEWALS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import { RenewManagerMemberDto } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
 import { ManagerFinanceRenewalsService } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals.service.js';
@@ -19,6 +21,23 @@ import type {
   ManagerFinanceRenewalReleaseSeatResultDomain,
   ManagerFinanceRenewalResultDomain,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
+import type { ManagerRenewalsActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-types/manager-finance-renewals.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerRenewalsActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Renewals')
 @ApiBearerAuth()
@@ -34,12 +53,15 @@ export class ManagerFinanceRenewalsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Renew a member subscription, extend expiry, and issue payment receipt' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Renewal receipt envelope' })
   renewMember(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: RenewManagerMemberDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceRenewalResultDomain>> {
-    return this.service.renewMember(libraryId, id, dto);
+    return this.service.renewMember(libraryId, id, dto, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -47,11 +69,13 @@ export class ManagerFinanceRenewalsCommandController {
   @Post('release-seats/auto')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Release seats for all members overdue beyond the 3-day grace period' })
+  @ApiOperation({ summary: 'Release seats for members overdue beyond the 3-day grace period' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Released seat count and member IDs' })
   autoReleaseSeats(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
-    return this.service.autoReleaseSeats(libraryId);
+    return this.service.autoReleaseSeats(libraryId, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -60,11 +84,14 @@ export class ManagerFinanceRenewalsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Release seat assigned to an overdue member' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Released seat confirmation envelope' })
   releaseSeat(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
-    return this.service.releaseSeat(libraryId, id);
+    return this.service.releaseSeat(libraryId, id, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -73,10 +100,13 @@ export class ManagerFinanceRenewalsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Trigger and log a renewal reminder for a member' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Reminder confirmation envelope' })
   sendReminder(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ memberId: string; sent: boolean }>> {
-    return this.service.sendReminder(libraryId, id);
+    return this.service.sendReminder(libraryId, id, extractVerifiedActor(req));
   }
 }

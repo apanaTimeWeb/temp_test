@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_communication_whatsapp_templates": {}
+    "manager_communication_whatsapp_templates": {
+      "LISTED": "WhatsApp templates safaltapoorvak load hue.",
+      "PREVIEWED": "WhatsApp template preview ban gaya.",
+      "UPDATED": "WhatsApp template safaltapoorvak update hua.",
+      "TEST_QUEUED": "Test WhatsApp message queue ho gaya."
+    }
   }
 }

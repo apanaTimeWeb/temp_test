@@ -2,26 +2,30 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (assets-register) from assets-maintenance.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: assets-maintenance can no longer be compiled/repaired in isolation and a change in a sibling silently alters assets-maintenance behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, or `@Module` from sibling sub-module `assets-register`.**
+   Consequence: Breaks autonomous sub-module isolation and ZIP portability.
+   Rule: `0A.2` items 4 & 7, Gate 3.
 
-2. **Never create `manager-assets/common/`, `manager-assets/shared/` or loose business files at the manager-assets root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never write invalid enum labels `'UNDER_MAINTENANCE'` or `'WORKING'` to `public.admin_assets.status`.**
+   Consequence: Guaranteed PostgreSQL 500 crash (`invalid input value for enum admin_assets_status_enum`). Use `'UNDER_REPAIR'` and `'OPERATIONAL'`.
+   Rule: `95`.
 
-3. **Never call ManagerAssetsMaintenanceRepository (tables manager_asset_maintenance_logs, admin_assets, admin_expenses) from controllers such as ManagerAssetsMaintenanceCommandController; only services of assets-maintenance may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never pass `'OPEN'` directly to `public.manager_asset_maintenance_logs.status` without mapping to `'PENDING'`.**
+   Consequence: Guaranteed PostgreSQL 500 crash (`invalid input value for enum manager_asset_maintenance_logs_status_enum`).
+   Rule: `95`.
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside assets-maintenance's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never cast `cost_minor` to `::double precision` or mutate `COMPLETED` tickets.**
+   Consequence: Floating-point corruption and duplicate expense creation.
+   Rule: `41`, `73`, `109`.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never file maintenance on `RETIRED` / `DISPOSED` assets or omit JWT `branch_id` predicates on reads/writes/deletes.**
+   Consequence: Reactivates decommissioned assets or exposes/modifies another branch's tickets.
+   Rule: `0G`, `41`.
 
-6. **Never return ORM entities (`ManagerAssetsMaintenanceLogEntity`) from services or controllers; map to domain/response objects first.**
-   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
-   Rule: 89
+6. **Never hardcode `paid_by = 'Manager'` / `requested_by = 'Manager'` or omit `audit_logs`/`outbox_events`.**
+   Consequence: Breaks audit traceability and event consistency.
+   Rule: `8A.1`, `30`, `50`.
+
+7. **Never rewrite applied migration `1796600000001-ManagerAssetsMaintenance-CreateTable.ts` or query non-existent `revision` on `manager_asset_maintenance_logs`.**
+   Consequence: Migration checksum drift and runtime SQL error (`column "revision" does not exist`).
+   Rule: `24`.

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager payment promises.
-// FLOW: ManagerFinancePaymentPromisesRepository | ManagerFinancePaymentPromisesService -> ManagerFinancePaymentPromisesValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager payment promises.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerFinancePaymentPromisesValidationException extends HttpExcept
         message: detail ?? MANAGER_PAYMENT_PROMISES_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerFinancePaymentPromisesForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_PAYMENT_PROMISES_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_PAYMENT_PROMISES_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_PAYMENT_PROMISES_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_PAYMENT_PROMISES_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerFinancePaymentPromisesConflictException extends HttpException {
+  readonly errorCode = MANAGER_PAYMENT_PROMISES_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_PAYMENT_PROMISES_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_PAYMENT_PROMISES_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_PAYMENT_PROMISES_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

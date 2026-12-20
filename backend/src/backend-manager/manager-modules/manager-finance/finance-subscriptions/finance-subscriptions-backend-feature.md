@@ -1,220 +1,131 @@
 ---
 feature: "manager-finance-subscriptions"
 owner_role: "manager"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "finance-subscriptions-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "VERIFIED_AGAINST_LIVE_PG_READONLY"
+portability_score: "NOT_CERTIFIED (Host runtime & CI gates pending)"
 ---
 
 # Manager finance-subscriptions Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 4 HTTP routes under `/api/v1/manager/finance/subscriptions`: `PATCH /api/v1/manager/finance/subscriptions/:id/cancel`, `GET /api/v1/manager/finance/subscriptions`, `GET /api/v1/manager/finance/subscriptions/export-csv`, `GET /api/v1/manager/finance/subscriptions/:id`
-- **In-Scope**: Business services `ManagerFinanceSubscriptionsService` and repositories `ManagerFinanceSubscriptionsRepository`; owned tables `manager_member_subscriptions`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/manager-core concerns; sibling sub-modules `finance-auto-suspend`, `finance-collect-fee`, `finance-fines-payments`, `finance-payment-promises`, `finance-renewals`, `finance-security-deposits`, `finance-trust-scores` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 6 HTTP routes under `/api/v1/manager/finance/subscriptions` (`GET /`, `GET /export-csv`, `GET /:id`, `PATCH /:id/cancel`, `POST /:id/renew`, `POST /:id/upgrade`).
+- **Non-Scope**: Frontend changes, `manager-core/` internals, sibling finance submodules, rewriting applied migration `1796600000023`.
 
 ## 2. Sub-Module Directory & Component Inventory
 | Directory / File | Type | Responsibility |
 |---|---|---|
-| `finance-subscriptions.module.ts` | module | Autonomous sub-module NestJS registration for finance-subscriptions (Rule 0A.2). |
-| `subscriptions-constants/manager-finance-subscriptions.constants.ts` | constants | Constants, events, and error codes for manager member subscriptions. |
-| `subscriptions-controllers/manager-finance-subscriptions-command.controller.ts` | controller | Query & Command controllers for manager member subscriptions (Rule 48). |
-| `subscriptions-controllers/manager-finance-subscriptions-query.controller.ts` | controller | Query & Command controllers for manager member subscriptions (Rule 48). |
-| `subscriptions-domain/manager-finance-subscriptions.domain.ts` | domain | Domain contracts for manager member subscriptions. |
-| `subscriptions-dto/manager-finance-subscriptions.dto.ts` | dto | Validated DTOs for manager member subscriptions. |
-| `subscriptions-exceptions/manager-finance-subscriptions.exceptions.ts` | exception | Typed exceptions for manager member subscriptions. |
-| `subscriptions-mappers/manager-finance-subscriptions-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for manager-finance-subscriptions (Rule 117). |
-| `subscriptions-mappers/manager-finance-subscriptions.mapper.ts` | mapper | Pure domain-persistence mapper for manager-finance-subscriptions (Rule 89). |
-| `subscriptions-repositories/manager-finance-subscriptions-subscription.entity.ts` | entity | TENANT_DB entity for member subscription billing cycles & renewals (Rule 39A). |
-| `subscriptions-repositories/manager-finance-subscriptions.repository.ts` | repository | Parameterized SQL repository for manager member subscriptions (manager_member_subscriptions). |
-| `subscriptions-services/manager-finance-subscriptions.service.ts` | service | Service orchestrating manager member subscriptions reads, CSV export, and cancellation. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `subscriptions-constants/manager-finance-subscriptions.constants.ts` | constants | Live PG enums, payment modes & aliases, limits, 4 registered events, dotted Rule 64 keys |
+| `subscriptions-controllers/manager-finance-subscriptions-query.controller.ts` | controller | 3 GET routes with verified actor scope, Swagger, `ParseUUIDPipe`, envelope RAG |
+| `subscriptions-controllers/manager-finance-subscriptions-command.controller.ts` | controller | 3 mutation routes with `IdempotencyInterceptor`, `ParseUUIDPipe`, Swagger |
+| `subscriptions-domain/manager-finance-subscriptions.domain.ts` | domain | Domain contract for member subscription record |
+| `subscriptions-dto/manager-finance-subscriptions.dto.ts` | dto | Sanitized DTOs aligned with live PG enums and column widths |
+| `subscriptions-exceptions/manager-finance-subscriptions.exceptions.ts` | exception | Typed NestJS `HttpException` subclasses incl. `FORBIDDEN` and `CONFLICT` |
+| `subscriptions-locales/{en,hi}/manager-finance-subscriptions-{errors,messages}.json` | locales | 1:1 EN/HI Roman Hinglish bundles (`6` error keys, `6` message keys) |
+| `subscriptions-mappers/manager-finance-subscriptions.mapper.ts` | mapper | Pure `BigInt` helpers, safe UTC calendar-month math, SQL row -> domain mapper |
+| `subscriptions-mappers/manager-finance-subscriptions-rag.mapper.ts` | mapper | Envelope-preserving RAG projection stripping PII keys |
+| `subscriptions-migrations/1796600000023-ManagerFinanceSubscriptions-CreateTable.ts` | migration | Applied TENANT_DB migration (do NOT rewrite; see `ADR-001`) |
+| `subscriptions-repositories/manager-finance-subscriptions-subscription.entity.ts` | entity | TypeORM entity for `public.manager_member_subscriptions` |
+| `subscriptions-repositories/manager-finance-subscriptions-audit.helper.ts` | helper | Shared SQL projection, branch-scoped joins, atomic `audit_logs`, registered outbox helper |
+| `subscriptions-repositories/manager-finance-subscriptions-read.repository.ts` | repository | Branch-scoped read SQL with `COUNT(*)`, `::bigint::text`, live enum cast, tie-breaker, tenant date |
+| `subscriptions-repositories/manager-finance-subscriptions.repository.ts` | repository | Transactional `cancelSubscription`, `renewSubscription`, `upgradeSubscription` with `FOR UPDATE` |
+| `subscriptions-services/manager-finance-subscriptions-guard.helper.ts` | helper | UUID/DB/branch/status/mode/text/formula-safe CSV guards and `runSubOp` |
+| `subscriptions-services/manager-finance-subscriptions.service.ts` | service | Orchestration with `buildPaginationMeta`, bounded CSV, tenant business date |
+| `subscriptions-types/manager-finance-subscriptions.types.ts` | types | Internal actor, filter, SQL row, locked row, and write input interfaces |
+| `finance-subscriptions.module.ts` | module | Autonomous NestJS module wiring |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `ManagerFinanceSubscriptionsCommandController.cancelSubscription` | PATCH | `/api/v1/manager/finance/subscriptions/:id/cancel` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerFinanceSubscriptionsQueryController.listSubscriptions` | GET | `/api/v1/manager/finance/subscriptions` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerFinanceSubscriptionsQueryController.exportCsv` | GET | `/api/v1/manager/finance/subscriptions/export-csv` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerFinanceSubscriptionsQueryController.getSubscriptionById` | GET | `/api/v1/manager/finance/subscriptions/:id` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
+| Controller | Method | Path | Auth | Roles |
+|---|---|---|---|---|
+| `ManagerFinanceSubscriptionsQueryController.listSubscriptions` | GET | `/api/v1/manager/finance/subscriptions` | `JwtAuthGuard`, `RolesGuard` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceSubscriptionsQueryController.exportCsv` | GET | `/api/v1/manager/finance/subscriptions/export-csv` | `JwtAuthGuard`, `RolesGuard` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceSubscriptionsQueryController.getSubscriptionById` | GET | `/api/v1/manager/finance/subscriptions/:id` | `JwtAuthGuard`, `RolesGuard` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceSubscriptionsCommandController.cancelSubscription` | PATCH | `/api/v1/manager/finance/subscriptions/:id/cancel` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceSubscriptionsCommandController.renewSubscription` | POST | `/api/v1/manager/finance/subscriptions/:id/renew` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceSubscriptionsCommandController.upgradeSubscription` | POST | `/api/v1/manager/finance/subscriptions/:id/upgrade` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `PATCH /api/v1/manager/finance/subscriptions/:id/cancel` | body: ManagerFinanceSubscriptionsQueryDto(branchId, memberId, status) | — |
-| `GET /api/v1/manager/finance/subscriptions` | query: ManagerFinanceSubscriptionsQueryDto(branchId, memberId, status) | — |
-| `GET /api/v1/manager/finance/subscriptions/export-csv` | query: ManagerFinanceSubscriptionsQueryDto(branchId, memberId, status) | — |
-| `GET /api/v1/manager/finance/subscriptions/:id` | path/none | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `manager-finance-subscriptions-rag.mapper.ts`, `manager-finance-subscriptions.mapper.ts`; no standalone response DTO interface was detected.
+See `finance-subscriptions-backend-contract.md` (updated from 4/6 to 6/6 endpoints).
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/manager/finance/subscriptions`, `GET /api/v1/manager/finance/subscriptions/export-csv` (accept @Query parameters validated in the service).
+- `ManagerFinanceSubscriptionsListSchema` accepts array in `data`; backend preserves array and adds canonical `meta: PaginationMeta`.
+- `baseAmountMinor`, `discountMinor`, `totalAmountMinor`, `paidAmountMinor`, `dueAmountMinor` returned safely via `BigInt`.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**PATCH /api/v1/manager/finance/subscriptions/:id/cancel**
-1. ManagerFinanceSubscriptionsCommandController.cancelSubscription runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceSubscriptionsService.cancelSubscription().
-3. ManagerFinanceSubscriptionsRepository reads/writes `manager_member_subscriptions`, `admin_members`, `admin_membership_plans`, `admin_shifts`.
-
-**GET /api/v1/manager/finance/subscriptions**
-1. ManagerFinanceSubscriptionsQueryController.listSubscriptions runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceSubscriptionsService.listSubscriptions().
-3. ManagerFinanceSubscriptionsRepository reads/writes `manager_member_subscriptions`, `admin_members`, `admin_membership_plans`, `admin_shifts`.
-
-**GET /api/v1/manager/finance/subscriptions/export-csv**
-1. ManagerFinanceSubscriptionsQueryController.exportCsv runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceSubscriptionsService.exportCsv().
-3. ManagerFinanceSubscriptionsRepository reads/writes `manager_member_subscriptions`, `admin_members`, `admin_membership_plans`, `admin_shifts`.
-
-**GET /api/v1/manager/finance/subscriptions/:id**
-1. ManagerFinanceSubscriptionsQueryController.getSubscriptionById runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceSubscriptionsService.getSubscriptionById().
-3. ManagerFinanceSubscriptionsRepository reads/writes `manager_member_subscriptions`, `admin_members`, `admin_membership_plans`, `admin_shifts`.
+- `GET /`: branch check -> `ReadRepository.listSubscriptions` (`COUNT(*)`, live enum cast, branch-scoped joins, `, sub.id DESC`) -> `buildPaginationMeta` -> `ApiSuccess` (or envelope RAG).
+- `GET /export-csv`: bounded multi-page loop (`<=1000`), formula-safe CSV cells, tenant business date filename.
+- `GET /:id`: tenant + branch scope (`403` cross-branch, `404` missing).
+- `PATCH /:id/cancel`: `FOR UPDATE` -> cross-branch `403` / already `CANCELLED` `409` -> update status (`CANCELLED`, enum cast) -> `audit_logs` (with `reason`) + `SUBSCRIPTIONS.SUBSCRIPTION.CANCELLED`.
+- `POST /:id/renew`: `FOR UPDATE` -> `409` if `CANCELLED` -> `addCalendarMonthsUtc` -> `BigInt` math -> update subscription + `admin_members` (`revision + 1`) -> insert `admin_payments` (JWT `received_by`, `randomBytes(3)` receipt suffix) -> `audit_logs` + `SUBSCRIPTIONS.SUBSCRIPTION.RENEWED` + `FINANCE.PAYMENT.CREATED`.
+- `POST /:id/upgrade`: `FOR UPDATE` -> `409` if `CANCELLED` -> branch-scoped shift & plan lookup -> update subscription + `admin_members` (`revision + 1`) -> optional `admin_payments` when `netPayableMinor > 0` -> `audit_logs` + `SUBSCRIPTIONS.SUBSCRIPTION.UPDATED` + optional `FINANCE.PAYMENT.CREATED`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`.
-- Tenant scope: platform-scoped (manager) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- `JwtAuthGuard`, `RolesGuard`, `@Roles(MANAGER, BRANCH_MANAGER, ADMIN)`.
+- Cross-branch access denied with `403 Forbidden` across all 6 routes; `m`, `sh`, and upgrade shift lookup all include `branch_id = sub.branch_id`.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `ManagerFinanceSubscriptionsSubscriptionEntity` → `manager_member_subscriptions`.
-- **Tables referenced by repository SQL**: `manager_member_subscriptions`, `admin_members`, `admin_membership_plans`, `admin_shifts`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+- Owned table: `public.manager_member_subscriptions`.
+- Cross-role write tables: `public.admin_members`, `public.admin_payments`.
+- Same-DB reads: `public.admin_membership_plans`, `public.admin_shifts`, `public.branches`, `public.libraries`.
+- Owned audit/events: `public.audit_logs`, `public.outbox_events`.
+- Host registry gap: `manager_member_subscriptions`, `admin_members`, `admin_membership_plans`, `admin_payments`, `admin_shifts` are `false` in `backend/database-architecture/data-architecture-registry.json` (`⚠️`).
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `ManagerFinanceSubscriptionsRepository` | `manager_member_subscriptions`, `admin_members`, `admin_membership_plans`, `admin_shifts` | `listSubscriptions`, `getSubscriptionById`, `cancelSubscription` | no | no |
+- `ReadRepository`: `branchBelongsToLibrary`, `resolveTenantBusinessDate`, `listSubscriptions`, `getSubscriptionById`.
+- `Repository`: `cancelSubscription`, `renewSubscription`, `upgradeSubscription`.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- Not applicable (no Redis cache).
 
 ## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `CANCELLED` | `manager.finance.subscriptions.cancelled` | none |
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- Emits only registered events (`src/core/event-registry.constants.ts` lines 14, 121, 122, 223): `SUBSCRIPTIONS.SUBSCRIPTION.CANCELLED`, `SUBSCRIPTIONS.SUBSCRIPTION.RENEWED`, `SUBSCRIPTIONS.SUBSCRIPTION.UPDATED`, `FINANCE.PAYMENT.CREATED`.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- Not applicable (no BullMQ worker or `@Cron`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `PATCH /api/v1/manager/finance/subscriptions/:id/cancel [no idem header read]`.
+- `IdempotencyInterceptor` enforced on all 3 mutation routes (`cancel`, `renew`, `upgrade`).
+- `FOR UPDATE` row lock on `manager_member_subscriptions`; `revision = revision + 1` on `admin_members`.
 
 ## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+- `MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED` (`400`), `MANAGER.SUBSCRIPTIONS.FORBIDDEN` (`403`), `MANAGER.SUBSCRIPTIONS.CONFLICT` (`409`), `MANAGER.SUBSCRIPTIONS.NOT_FOUND` (`404`), `MANAGER.SUBSCRIPTIONS.DATABASE_UNAVAILABLE` (`503`), `MANAGER.SUBSCRIPTIONS.TRANSACTION_FAILED` (`500`).
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- `?format=rag` strips `email`, `phone`, `mobile`, `name`, `studentName`, `smartId`, `libraryId`, `library_id`, and credential keys while preserving envelope.
+- CSV export escapes formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- HTML tags and control characters stripped from text inputs.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-manager/manager-core/manager-decorators/manager-roles.decorator`, `@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator`, `@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard`, `@/backend-manager/manager-core/manager-guards/manager-roles.guard`, `@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- 7/7 declared core contracts in `contracts/required-core-contracts.json` (`offlineTestable: true`).
+- Zero sibling submodule imports.
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- All non-test `.ts` files begin with `// RESPONSIBILITY:` and `// FLOW:` headers and stay `<=200` lines.
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: PATCH /api/v1/manager/finance/subscriptions/:id/cancel (PUT replace may be naturally idempotent — owner decision).
-  - Rule 117 — RAG projection for query routes: PARTIALLY_COMPLIANT — rag mapper present: true; GET routes with rag/format handling: 0/3.
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Known Contract Gaps
+- **ADR-001 (Migration `1796600000023` vs Live PG Schema Drift)**: Applied migration `1796600000023` declares `status varchar(32)` + `revision integer NOT NULL DEFAULT 0`, whereas live PG `public.manager_member_subscriptions` has `status manager_member_subscriptions_status_enum` (`ACTIVE|EXPIRED|SUSPENDED|CANCELLED`) and NO `revision` column (and `BaseBranchScopedEntity` does not define `revision`). Runtime SQL strictly follows live PG (`::public.manager_member_subscriptions_status_enum` cast, no `revision` update on `manager_member_subscriptions`, `revision + 1` on `admin_members`). Applied migration is NOT rewritten.
+- Host `data-architecture-registry.json` missing 5 business tables (`⚠️`).
+- Shared `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, outbox relay worker, and CI scanners pending (`⚠️`).
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-manager/manager-modules/manager-finance/finance-subscriptions/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: finance-auto-suspend, finance-collect-fee, finance-fines-payments, finance-payment-promises, finance-renewals, finance-security-deposits, finance-trust-scores) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 17 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: PATCH /api/v1/manager/finance/subscriptions/:id/cancel (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | PARTIALLY_COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 0/3. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | NOT_APPLICABLE | 0/0 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | NOT_APPLICABLE | 0/0 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `manager-finance-subscriptions-8states.fixture.ts`, `manager-finance-subscriptions-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `finance-subscriptions.seed.ts`, `manager-finance-subscriptions.harness.ts`. |
-| 19 | Documentation trio present | COMPLIANT | finance-subscriptions-backend-feature.md, finance-subscriptions-backend-forbidden.md, finance-subscriptions-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `manager_member_subscriptions`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+Verified via `tsc`, behavioral unit tests, live read-only PG check, SQL parity audit, and static hygiene scan (see `backend/BACKEND_MANAGER_RULE_CHECKLIST.md` for full 35-row table).
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `finance-subscriptions.seed.ts`, `manager-finance-subscriptions.harness.ts` in `subscriptions-tests/harness/`.
-2. **Fixtures**: `manager-finance-subscriptions-8states.fixture.ts`, `manager-finance-subscriptions-mock-scenarios.ts` in `subscriptions-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-manager/manager-modules/manager-finance/finance-subscriptions/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Harness: `subscriptions-tests/harness/manager-finance-subscriptions.harness.ts`
+- Fixtures: `subscriptions-tests/fixtures/manager-finance-subscriptions-8states.fixture.ts`
+- Unit spec: `subscriptions-tests/unit/manager-finance-subscriptions.spec.ts`
+- Live read-only PG test: `subscriptions-tests/unit/manager-finance-subscriptions-live-readonly.integration.test.mjs`
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `finance-subscriptions/` into `src/backend-manager/manager-modules/manager-finance/`.
-2. Import `FinanceSubscriptionsModule` in `manager-finance.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+1. Keep `finance-subscriptions/` under `src/backend-manager/manager-modules/manager-finance/`.
+2. Import `FinanceSubscriptionsModule` in `manager-finance.module.ts`.
+3. Provide TypeORM `DataSource` and 7 core contracts.
+4. Wire host outbox relay worker for the 4 registered events.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.1.0 | 2026-12-21 | AI Audit | Fixed cross-branch joins & shift lookup (`403`), enum casts matching live PG (avoided missing `revision` crash per `ADR-001`), aligned payment modes (`BANK_TRANSFER->BANK`, rejected `CHEQUE`), `addCalendarMonthsUtc` overflow fix, `BigInt` minor-unit math, tenant `businessDate`, `cancel` reason + `409` eligibility, `admin_members` `revision + 1`, JWT `received_by`, `randomBytes(3)` receipt suffix, `buildPaginationMeta`, bounded formula-safe CSV (`1000`), envelope RAG PII strip, atomic `audit_logs` + 4 registered outbox events, 1:1 EN/HI Roman Hinglish locales, 7/7 contracts, 6/6 contract docs, 22-section `feature.md`, behavioral tests, and live read-only PG check. |

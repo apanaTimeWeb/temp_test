@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_attendance_daily": {}
+    "manager_attendance_daily": {
+      "listed": "Daily attendance loaded successfully.",
+      "exported": "Daily attendance CSV exported successfully.",
+      "marked": "Daily attendance marked successfully.",
+      "bulkMarked": "Daily attendance records bulk-marked successfully."
+    }
   }
 }

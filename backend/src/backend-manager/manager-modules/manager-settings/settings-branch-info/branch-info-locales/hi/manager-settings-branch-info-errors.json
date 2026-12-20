@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_settings_branch_info": {}
+    "manager_settings_branch_info": {
+      "MANAGER.BRANCH_INFO.VALIDATION_FAILED": "Branch settings request data galat ya adhoora hai.",
+      "MANAGER.BRANCH_INFO.FORBIDDEN": "Doosre branch ki settings dekhna ya badalna mana hai.",
+      "MANAGER.BRANCH_INFO.CONFLICT": "Branch settings update mein conflict aaya hai.",
+      "MANAGER.BRANCH_INFO.NOT_FOUND": "Maangi gayi branch ya uski settings nahi mili.",
+      "MANAGER.BRANCH_INFO.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.BRANCH_INFO.TRANSACTION_FAILED": "Branch settings operation poora nahi ho saka."
+    }
   }
 }

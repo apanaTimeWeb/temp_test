@@ -1,5 +1,13 @@
 {
   "messages": {
-    "manager_members_directory": {}
+    "manager_members_directory": {
+      "MANAGER.MEMBERS_DIR.LISTED": "Members directory safaltapoorvak load ho gayi.",
+      "MANAGER.MEMBERS_DIR.EXPORTED": "Members directory CSV safaltapoorvak export ho gayi.",
+      "MANAGER.MEMBERS_DIR.DETAIL_LOADED": "Member profile load ho gayi.",
+      "MANAGER.MEMBERS_DIR.EDIT_OPTIONS_LOADED": "Member edit options load ho gaye.",
+      "MANAGER.MEMBERS_DIR.STATUS_UPDATED": "Member status safaltapoorvak update ho gaya.",
+      "MANAGER.MEMBERS_DIR.PROFILE_UPDATED": "Member profile safaltapoorvak update ho gayi.",
+      "MANAGER.MEMBERS_DIR.GRADUATED": "Member safaltapoorvak alumni mein graduate ho gaya."
+    }
   }
 }

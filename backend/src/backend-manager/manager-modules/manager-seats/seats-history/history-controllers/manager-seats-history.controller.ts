@@ -1,21 +1,40 @@
-// RESPONSIBILITY: Query controller for manager seat allocation history (Rule 48).
-// FLOW: HTTP request -> ManagerSeatsHistoryQueryController -> ManagerSeatsHistoryService -> response envelope
+// RESPONSIBILITY: Thin query controller for seat history with verified actor, Swagger, and envelope RAG.
+// FLOW: HTTP GET -> ManagerSeatsHistoryQueryController -> ManagerSeatsHistoryService
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerSeatsHistoryListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-mappers/manager-seats-history-rag.mapper.js';
 import { MANAGER_SEATS_HISTORY_RATE_TIER } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-constants/manager-seats-history.constants.js';
 import { ManagerSeatsHistoryQueryDto } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-dto/manager-seats-history.dto.js';
+import { mapManagerSeatsHistoryListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-mappers/manager-seats-history-rag.mapper.js';
 import { ManagerSeatsHistoryService } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-services/manager-seats-history.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerSeatsHistoryRowDomain } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-domain/manager-seats-history.domain.js';
+import type { ManagerSeatsHistoryActorContext } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-types/manager-seats-history.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerSeatsHistoryActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Seats - History')
 @ApiBearerAuth()
@@ -29,13 +48,15 @@ export class ManagerSeatsHistoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_HISTORY_RATE_TIER)
   @ApiOperation({ summary: 'List historical seat allocation, transfer, and release records' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated seat history envelope (or PII-free RAG projection)' })
   async listHistory(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsHistoryQueryDto,
-  ): Promise<ApiSuccess<ManagerSeatsHistoryRowDomain[]>> {
-    const result = await this.service.listHistory(libraryId, query);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSeatsHistoryRowDomain[]> | unknown> {
+    const result = await this.service.listHistory(libraryId, query, extractVerifiedActor(req));
     if (query.format === 'rag') {
-      return mapManagerSeatsHistoryListToRag(result) as ApiSuccess<ManagerSeatsHistoryRowDomain[]>;
+      return mapManagerSeatsHistoryListToRag(result);
     }
     return result;
   }

@@ -1,9 +1,11 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager daily cash settlements (admin_daily_settlements).
-// FLOW: ManagerAccountingDailySettlementRepository -> ManagerAccountingDailySettlementRepositoryBase -> PostgreSQL (admin_daily_settlements, admin_payments, admin_expenses)
+// RESPONSIBILITY: Concern-split parameterized SQL read repository for manager daily cash settlements (Rules 7, 0G, 29, 71, 95).
+// FLOW: ManagerAccountingDailySettlementRepository -> ManagerAccountingDailySettlementRepositoryBase -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
-
-import { Injectable } from '@nestjs/common';
+import {
+  MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE,
+  MANAGER_DAILY_SETTLEMENT_STATUS_ALIAS_MAP,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-constants/manager-accounting-daily-settlement.constants.js';
+import { ManagerAccountingDailySettlementMapper } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-mappers/manager-accounting-daily-settlement.mapper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -11,19 +13,70 @@ import type {
   ManagerDailySettlementKpisDomain,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
 import type {
-  ManagerDailySettlementQueryDto,
-  SettleManagerShiftDto,
-} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
+  ManagerDailySettlementKpiRow,
+  ManagerDailySettlementListFilters,
+  ManagerDailySettlementListResult,
+  ManagerDailySettlementRow,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-types/manager-accounting-daily-settlement.types.js';
+
+const SETTLEMENT_SELECT_COLS = `
+  id::text AS id, branch_id::text AS "branchId", settlement_date::text AS "settlementDate",
+  shift_name AS "shiftName", manager_id::text AS "managerId", manager_name AS "managerName",
+  opening_cash_minor::text AS "openingCashMinor", cash_collected_minor::text AS "cashCollectedMinor",
+  upi_collected_minor::text AS "upiCollectedMinor", expenses_paid_minor::text AS "expensesPaidMinor",
+  expected_closing_cash_minor::text AS "expectedClosingCashMinor",
+  actual_handover_cash_minor::text AS "actualHandoverCashMinor",
+  difference_minor::text AS "differenceMinor", currency, bank_deposit_slip_url AS "bankDepositSlipUrl",
+  bank_reference_number AS "bankReferenceNumber", manager_notes AS "managerNotes", status::text AS status`;
 
 /**
- * [Scope: TENANT_DB] manager-accounting-daily-settlement-base.repository implementation.
+ * [Scope: TENANT_DB] Read queries for admin_daily_settlements, admin_payments, admin_expenses, branches, and tenant timezone.
  */
 export abstract class ManagerAccountingDailySettlementRepositoryBase {
+  /**
+   * Verifies that the requested branch exists, is not soft-deleted, and belongs to the authenticated library.
+   */
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok?: number }>;
+    return rows.length > 0;
+  }
+
+  /**
+   * Resolves the earliest active branch for a library-scoped actor when branchId is omitted.
+   */
+  async resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | undefined> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
+      [libraryId],
+    )) as Array<{ id: string }>;
+    return rows[0]?.id;
+  }
+
+  /**
+   * Resolves the current YYYY-MM-DD business date in the tenant's IANA timezone (Rules 71, 124).
+   */
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT (NOW() AT TIME ZONE COALESCE(
+         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+         $2::text
+       ))::date::text AS "businessDate"`,
+      [libraryId, MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE],
+    )) as Array<{ businessDate?: string }>;
+    return rows[0]?.businessDate ?? new Date().toISOString().slice(0, 10);
+  }
+
+  /**
+   * Lists paginated daily settlements scoped by libraryId, optional branchId, date, and enum/alias status.
+   */
   async listSettlements(
     manager: EntityManager,
     libraryId: string,
-    query: ManagerDailySettlementQueryDto,
-  ): Promise<{ items: ManagerDailySettlementDomain[]; total: number; page: number; limit: number }> {
+    query: ManagerDailySettlementListFilters,
+  ): Promise<ManagerDailySettlementListResult> {
     const params: unknown[] = [libraryId];
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
@@ -34,136 +87,108 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
       params.push(query.date.slice(0, 10));
       where += ` AND settlement_date = $${params.length}::date`;
     }
-    if (query.status?.trim()) {
-      params.push(query.status.trim().toUpperCase());
-      where += ` AND status = $${params.length}`;
+    if (query.status) {
+      const mapped = MANAGER_DAILY_SETTLEMENT_STATUS_ALIAS_MAP[query.status];
+      params.push([...mapped]);
+      where += ` AND status::text = ANY($${params.length}::text[])`;
     }
 
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
     const offset = (page - 1) * limit;
 
-    const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_daily_settlements WHERE ${where}`,
-      params,
-    )) as Array<{ total: number }>;
+    const [countRows, rows] = await Promise.all([
+      manager.query(
+        `SELECT COUNT(*)::int AS total FROM public.admin_daily_settlements WHERE ${where}`,
+        params,
+      ) as Promise<Array<{ total: number }>>,
+      manager.query(
+        `SELECT ${SETTLEMENT_SELECT_COLS}
+           FROM public.admin_daily_settlements
+          WHERE ${where}
+          ORDER BY settlement_date DESC, created_at DESC, id DESC
+          LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
+        [...params, limit, offset],
+      ) as Promise<ManagerDailySettlementRow[]>,
+    ]);
 
-    const rows = (await manager.query(
-      `SELECT
-        id, branch_id AS "branchId", settlement_date::text AS "settlementDate",
-        shift_name AS "shiftName", manager_id AS "managerId", manager_name AS "managerName",
-        opening_cash_minor::int AS "openingCashMinor",
-        cash_collected_minor::int AS "cashCollectedMinor",
-        upi_collected_minor::int AS "upiCollectedMinor",
-        expenses_paid_minor::int AS "expensesPaidMinor",
-        expected_closing_cash_minor::int AS "expectedClosingCashMinor",
-        actual_handover_cash_minor::int AS "actualHandoverCashMinor",
-        difference_minor::int AS "differenceMinor",
-        currency, bank_deposit_slip_url AS "bankDepositSlipUrl",
-        bank_reference_number AS "bankReferenceNumber",
-        manager_notes AS "managerNotes", status
-       FROM public.admin_daily_settlements
-      WHERE ${where}
-      ORDER BY settlement_date DESC, created_at DESC
-      LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
-      [...params, limit, offset],
-    )) as ManagerDailySettlementDomain[];
-
-    return { items: rows, total: Number(countRows[0]?.total ?? 0), page, limit };
+    return {
+      items: rows.map((row) => ManagerAccountingDailySettlementMapper.toDomain(row)),
+      total: Number(countRows[0]?.total ?? 0),
+      page,
+      limit,
+    };
   }
 
+  /**
+   * Loads a single non-deleted settlement scoped by libraryId (and optional branchId).
+   */
   async getSettlementById(
     manager: EntityManager,
     libraryId: string,
     id: string,
+    branchId?: string,
   ): Promise<ManagerDailySettlementDomain | undefined> {
     const rows = (await manager.query(
-      `SELECT
-        id, branch_id AS "branchId", settlement_date::text AS "settlementDate",
-        shift_name AS "shiftName", manager_id AS "managerId", manager_name AS "managerName",
-        opening_cash_minor::int AS "openingCashMinor",
-        cash_collected_minor::int AS "cashCollectedMinor",
-        upi_collected_minor::int AS "upiCollectedMinor",
-        expenses_paid_minor::int AS "expensesPaidMinor",
-        expected_closing_cash_minor::int AS "expectedClosingCashMinor",
-        actual_handover_cash_minor::int AS "actualHandoverCashMinor",
-        difference_minor::int AS "differenceMinor",
-        currency, bank_deposit_slip_url AS "bankDepositSlipUrl",
-        bank_reference_number AS "bankReferenceNumber",
-        manager_notes AS "managerNotes", status
-       FROM public.admin_daily_settlements
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-      LIMIT 1`,
-      [libraryId, id],
-    )) as ManagerDailySettlementDomain[];
-
-    return rows[0];
+      `SELECT ${SETTLEMENT_SELECT_COLS}
+         FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, id, branchId ?? null],
+    )) as ManagerDailySettlementRow[];
+    return rows[0] ? ManagerAccountingDailySettlementMapper.toDomain(rows[0]) : undefined;
   }
 
-
+  /**
+   * Aggregates daily cash, UPI, cash expenses, and settlement status counts using BIGINT precision and real PG enums.
+   */
   async getKpis(
     manager: EntityManager,
     libraryId: string,
-    query: ManagerDailySettlementQueryDto,
+    query: ManagerDailySettlementListFilters,
   ): Promise<ManagerDailySettlementKpisDomain> {
-    const targetDate = query.date ? query.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const targetDate = query.date
+      ? query.date.slice(0, 10)
+      : await this.resolveTenantBusinessDate(manager, libraryId);
     const params: unknown[] = [libraryId, targetDate];
-    let branchFilter = '';
-    if (query.branchId) {
-      params.push(query.branchId);
-      branchFilter = ` AND branch_id = $${params.length}::uuid`;
-    }
+    const branchFilter = query.branchId ? ` AND branch_id = $3::uuid` : '';
+    if (query.branchId) params.push(query.branchId);
 
     const rows = (await manager.query(
       `SELECT
         COALESCE((
-          SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::int
+          SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text
             FROM public.admin_payments
            WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'CASH'
-             AND status::text IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
-        ), 0) AS "totalCashCollectedMinor",
+             AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}
+        ), '0') AS "totalCashCollectedMinor",
         COALESCE((
-          SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::int
+          SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text
             FROM public.admin_payments
            WHERE library_id = $1::uuid AND payment_date = $2::date AND mode <> 'CASH'
-             AND status::text IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
-        ), 0) AS "totalUpiCollectedMinor",
+             AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}
+        ), '0') AS "totalUpiCollectedMinor",
         COALESCE((
-          SELECT SUM(amount_minor)::int
+          SELECT SUM(amount_minor)::bigint::text
             FROM public.admin_expenses
            WHERE library_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH'
              AND status::text <> 'REJECTED' AND deleted_at IS NULL${branchFilter}
-        ), 0) AS "totalExpensesMinor",
+        ), '0') AS "totalExpensesMinor",
         COALESCE((
-          SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING', 'VARIANCE'))::int
+          SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'))::int
             FROM public.admin_daily_settlements
            WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
         ), 0) AS "pendingCount",
         COALESCE((
-          SELECT COUNT(*) FILTER (WHERE status::text IN ('SUBMITTED', 'APPROVED', 'SETTLED'))::int
+          SELECT COUNT(*) FILTER (WHERE status::text = 'APPROVED')::int
             FROM public.admin_daily_settlements
            WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
         ), 0) AS "settledCount"`,
       params,
-    )) as Array<{
-      totalCashCollectedMinor: number;
-      totalUpiCollectedMinor: number;
-      totalExpensesMinor: number;
-      pendingCount: number;
-      settledCount: number;
-    }>;
+    )) as ManagerDailySettlementKpiRow[];
 
-    const r = rows[0] ?? {
-      totalCashCollectedMinor: 0,
-      totalUpiCollectedMinor: 0,
-      totalExpensesMinor: 0,
-      pendingCount: 0,
-      settledCount: 0,
-    };
-
-    return {
-      ...r,
-      netExpectedCashMinor: r.totalCashCollectedMinor - r.totalExpensesMinor,
-    };
+    return ManagerAccountingDailySettlementMapper.toKpisDomain(rows[0]);
   }
 }

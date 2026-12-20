@@ -1,5 +1,8 @@
 {
-  "messages": {
-    "manager_members_referral_bonus": {}
-  }
+  "MANAGER.REFERRAL_BONUS.LISTED": "Referral bonuses ki list safaltapoorvak aa gayi.",
+  "MANAGER.REFERRAL_BONUS.EXPORTED": "Referral bonus CSV safaltapoorvak export ho gayi.",
+  "MANAGER.REFERRAL_BONUS.CREATED": "Referral bonus safaltapoorvak ban gaya.",
+  "MANAGER.REFERRAL_BONUS.APPROVED": "Referral payout voucher safaltapoorvak jari ho gaya.",
+  "MANAGER.REFERRAL_BONUS.DELETED": "Referral bonus safaltapoorvak delete ho gaya.",
+  "MANAGER.REFERRAL_BONUS.MEMBER_OPTIONS": "Eligible referral members ki list safaltapoorvak mil gayi."
 }

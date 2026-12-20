@@ -1,5 +1,11 @@
 {
   "errors": {
-    "manager_finance_trust_scores": {}
+    "manager_finance_trust_scores": {
+      "MANAGER.TRUST_SCORES.VALIDATION_FAILED": "Trust scores request ka input sahi nahi hai.",
+      "MANAGER.TRUST_SCORES.FORBIDDEN": "Doosri branch ke trust score ka access mana hai.",
+      "MANAGER.TRUST_SCORES.NOT_FOUND": "Member ka trust score nahi mila.",
+      "MANAGER.TRUST_SCORES.DATABASE_UNAVAILABLE": "Trust scores database abhi uplabdh nahi hai.",
+      "MANAGER.TRUST_SCORES.TRANSACTION_FAILED": "Trust scores request poori nahi ho saki."
+    }
   }
 }

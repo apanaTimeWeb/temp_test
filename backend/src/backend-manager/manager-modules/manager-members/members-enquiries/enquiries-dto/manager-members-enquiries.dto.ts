@@ -1,114 +1,70 @@
-// RESPONSIBILITY: Validated DTOs for manager CRM enquiries and follow-ups.
-// FLOW: ManagerMembersEnquiriesCommandController | ManagerMembersEnquiriesQueryController | ManagerMembersEnquiriesRepository | ManagerMembersEnquiriesRepositoryBase | +1 more -> ManagerEnquiriesListQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG admin_enquiries schemas.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
+import {
+  MANAGER_MEMBERS_ENQUIRIES_LIMITS,
+  MANAGER_MEMBERS_ENQUIRY_STATUSES,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { MANAGER_MEMBERS_ENQUIRY_STATUSES } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replaceAll(/<[^>]*>/g, '').trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizeUpper(value: unknown): unknown {
+  const clean = sanitizeOptional(value);
+  return typeof clean === 'string' ? clean.toUpperCase() : clean;
+}
 
 export class ManagerEnquiriesListQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID('4')
-  branchId?: string;
-
-  @ApiPropertyOptional({ enum: MANAGER_MEMBERS_ENQUIRY_STATUSES })
-  @IsOptional()
-  @IsIn(MANAGER_MEMBERS_ENQUIRY_STATUSES)
-  status?: string;
-
-  @ApiPropertyOptional({ maxLength: 120 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  search?: string;
-
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
-  @IsOptional()
-  @IsIn(['json', 'rag'])
-  format?: 'json' | 'rag';
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
+  @ApiPropertyOptional({ enum: [...MANAGER_MEMBERS_ENQUIRY_STATUSES, 'ALL'] })
+  @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsIn([...MANAGER_MEMBERS_ENQUIRY_STATUSES, 'ALL']) status?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.SEARCH_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.SEARCH_MAX) search?: string;
+  @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }
 
 export class CreateManagerEnquiryDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID('4')
-  branchId?: string;
-
-  @ApiProperty({ maxLength: 120 })
-  @IsString()
-  @MinLength(2)
-  @MaxLength(120)
-  name!: string;
-
-  @ApiProperty()
-  @IsString()
-  @Matches(/^\d{10}$/, { message: 'Enter a valid 10-digit mobile number' })
-  phone!: string;
-
-  @ApiPropertyOptional({ maxLength: 64 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(64)
-  preferredShift?: string;
-
-  @ApiPropertyOptional({ maxLength: 64 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(64)
-  source?: string;
-
-  @ApiPropertyOptional({ maxLength: 120 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  handledBy?: string;
-
-  @ApiPropertyOptional({ maxLength: 500 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  notes?: string;
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
+  @ApiProperty({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '') @IsString() @MinLength(2) @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.NAME_MAX) name!: string;
+  @ApiProperty() @IsString() @Matches(/^\d{10}$/, { message: 'Enter a valid 10-digit mobile number' }) phone!: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.SHIFT_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.SHIFT_MAX) preferredShift?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.SOURCE_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.SOURCE_MAX) source?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.STAFF_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.STAFF_NAME_MAX) handledBy?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.NOTES_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.NOTES_MAX) notes?: string;
 }
 
 export class AddManagerEnquiryFollowUpDto {
-  @ApiProperty()
-  @IsDateString()
-  date!: string;
-
-  @ApiProperty({ maxLength: 500 })
-  @IsString()
-  @MinLength(3)
-  @MaxLength(500)
-  remark!: string;
-
-  @ApiPropertyOptional({ maxLength: 120 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  byStaffName?: string;
+  @ApiProperty() @IsDateString() date!: string;
+  @ApiProperty({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.NOTES_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '') @IsString() @MinLength(3) @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.NOTES_MAX) remark!: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.STAFF_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.STAFF_NAME_MAX) byStaffName?: string;
 }
 
 export class UpdateManagerEnquiryStatusDto {
   @ApiProperty({ enum: MANAGER_MEMBERS_ENQUIRY_STATUSES })
-  @IsIn(MANAGER_MEMBERS_ENQUIRY_STATUSES)
+  @Transform(({ value }) => normalizeUpper(value)) @IsIn(MANAGER_MEMBERS_ENQUIRY_STATUSES)
   status!: (typeof MANAGER_MEMBERS_ENQUIRY_STATUSES)[number];
-
-  @ApiPropertyOptional({ maxLength: 255 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  reason?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.REASON_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.REASON_MAX) reason?: string;
 }
 
 export class BulkDeleteManagerEnquiriesDto {
   @ApiProperty({ type: [String] })
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(100)
-  @IsUUID('4', { each: true })
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(MANAGER_MEMBERS_ENQUIRIES_LIMITS.BULK_DELETE_MAX) @IsUUID(undefined, { each: true })
   ids!: string[];
 }

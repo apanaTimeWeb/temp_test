@@ -3,13 +3,36 @@
   "role": "manager",
   "domain": "manager-dashboard",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "emittedEvents": [
-    "manager.dashboard.reports.generated"
-  ],
-  "consumedEvents": [],
-  "mockCatalogImplemented": true,
-  "offlineTestable": false,
   "maxContracts": 7,
-  "contracts": []
+  "consumedHostContracts": [
+    "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js",
+    "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js",
+    "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js",
+    "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js",
+    "@/core/dto/pagination-query.dto.js"
+  ],
+  "contracts": [
+    { "id": "JwtAuthGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js" },
+    { "id": "RolesGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js" },
+    { "id": "Roles", "path": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js" },
+    { "id": "ManagerTenantId", "path": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js" },
+    { "id": "PaginationQueryDto", "path": "@/core/dto/pagination-query.dto.js" }
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "sameDbReadTables": [
+    "public.branches",
+    "public.libraries",
+    "public.admin_members",
+    "public.manager_member_attendances",
+    "public.admin_enquiries",
+    "public.admin_shifts",
+    "public.admin_complaints",
+    "public.admin_lockers",
+    "public.manager_asset_maintenance_logs",
+    "public.admin_assets"
+  ],
+  "ownedWriteTables": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
 }

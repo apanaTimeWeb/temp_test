@@ -1,5 +1,6 @@
 {
-  "messages": {
-    "manager_members_new_admission": {}
-  }
+  "MANAGER.NEW_ADMISSION.BRANCH_CONTEXT": "Branch context safaltapoorvak mil gaya.",
+  "MANAGER.NEW_ADMISSION.OPTIONS_LOADED": "Admission options safaltapoorvak mil gaye.",
+  "MANAGER.NEW_ADMISSION.COUPON_VALID": "Coupon safaltapoorvak verify ho gaya.",
+  "MANAGER.NEW_ADMISSION.ADMITTED": "Naya member safaltapoorvak admit ho gaya."
 }

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-communication-complaints (Rule 117).
-// FLOW: ManagerCommunicationComplaintsCommandController | ManagerCommunicationComplaintsQueryController -> manager-communication-complaints-rag.mapper.ts -> mapped output
+// FLOW: ManagerCommunicationComplaintsQueryController -> manager-communication-complaints-rag.mapper.ts -> PII-stripped RAG output
 
 export interface ManagerCommunicationComplaintsRagDocument {
   readonly id: string;
@@ -10,30 +10,38 @@ export interface ManagerCommunicationComplaintsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'studentPhone', 'student_phone',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'libraryId', 'library_id',
 ]);
 
+/**
+ * Projects a single complaint or member option into a token-lean, PII-stripped RAG document.
+ */
 export function mapManagerCommunicationComplaintsToRag(item: unknown, index = 0): ManagerCommunicationComplaintsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-communication-complaints-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `manager-communication-complaints-${String(index)}`;
   const title =
+    (typeof rec.subject === 'string' && rec.subject) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
+  const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {
     id,
     source: 'manager-communication-complaints',
     title,
-    summary: 'manager-communication-complaints record ' + title,
+    summary: `complaint ${title}${statusPart}`,
     metadata,
   };
 }
 
+/**
+ * Projects a list, single item, or ApiSuccess envelope into RAG projection format.
+ */
 export function mapManagerCommunicationComplaintsListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapManagerCommunicationComplaintsToRag(item, idx));

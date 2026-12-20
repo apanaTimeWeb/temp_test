@@ -1,46 +1,63 @@
 # Manager manager-members Dependency Graph (Rule 49)
 
+Synced from live source on `2026-12-21`.
+
 ## Cross-domain code dependencies
-None. Sub-modules in this domain import no sibling or other-domain business code (verified by static import scan in each sub-module feature doc, Section 19).
+None. Sub-modules in this domain import no sibling or other-domain business code.
 
 ## Runtime event dependencies
-### Published
+### Published (registered in `src/core/event-registry.constants.ts`)
 | Sub-module | Event | Constant |
 |---|---|---|
-| members-alumni | `manager.members.alumni.recorded` | `RECORDED` |
-| members-directory | `manager.members.directory.status_updated` | `STATUS_UPDATED` |
-| members-directory | `manager.members.directory.profile_updated` | `PROFILE_UPDATED` |
-| members-enquiries | `manager.members.enquiries.created` | `CREATED` |
-| members-enquiries | `manager.members.enquiries.follow_up_added` | `FOLLOW_UP_ADDED` |
-| members-enquiries | `manager.members.enquiries.status_updated` | `STATUS_UPDATED` |
-| members-group-admission | `manager.members.group_admission.created` | `CREATED` |
-| members-id-card-generator | `manager.members.id_card.generated` | `GENERATED` |
-| members-id-card-generator | `manager.members.id_card.printed` | `PRINTED` |
-| members-new-admission | `manager.members.new_admission.created` | `ADMITTED` |
-| members-referral-bonus | `manager.members.referral_bonus.created` | `CREATED` |
-| members-referral-bonus | `manager.members.referral_bonus.approved` | `APPROVED` |
+| members-alumni | `ADMIN.LOCKERS_MATRIX.UPDATED` | `LOCKER_UPDATED` |
+| members-alumni | `ADMIN.MEMBERS_DIRECTORY.UPDATED` | `MEMBER_UPDATED` |
+| members-alumni | `FINANCE.SECURITY_DEPOSIT.SETTLED` | `DEPOSIT_SETTLED` |
+| members-directory | `ADMIN.LOCKERS_MATRIX.UPDATED` | `LOCKER_UPDATED` |
+| members-directory | `ADMIN.MEMBERS_DIRECTORY.UPDATED` | `MEMBER_UPDATED` |
+| members-directory | `ADMIN.SEATS_MATRIX.STATUS_UPDATED` | `SEAT_STATUS_UPDATED` |
+| members-directory | `FINANCE.SECURITY_DEPOSIT.SETTLED` | `DEPOSIT_SETTLED` |
+| members-enquiries | `MEMBER.ENQUIRY.CREATED` | `CREATED` |
+| members-enquiries | `MEMBER.ENQUIRY.FOLLOW_UP_ADDED` | `FOLLOW_UP_ADDED` |
+| members-enquiries | `MEMBER.ENQUIRY.STATUS_UPDATED` | `STATUS_UPDATED` |
+| members-group-admission | `ADMIN.LOCKERS_MATRIX.UPDATED` | `LOCKER_UPDATED` |
+| members-group-admission | `ADMIN.MEMBERS_DIRECTORY.CREATED` | `MEMBER_CREATED` |
+| members-group-admission | `ADMIN.SEATS_MATRIX.SEAT_ALLOCATED` | `SEAT_ALLOCATED` |
+| members-group-admission | `FINANCE.PAYMENT.CREATED` | `PAYMENT_CREATED` |
+| members-id-card-generator | `MEMBER.ID_CARD.GENERATED` | `GENERATED` |
+| members-id-card-generator | `MEMBER.ID_CARD.PRINTED` | `PRINTED` |
+| members-new-admission | `ADMIN.LOCKERS_MATRIX.UPDATED` | `LOCKER_UPDATED` |
+| members-new-admission | `ADMIN.MEMBERS_DIRECTORY.CREATED` | `MEMBER_CREATED` |
+| members-new-admission | `ADMIN.SEATS_MATRIX.SEAT_ALLOCATED` | `SEAT_ALLOCATED` |
+| members-new-admission | `FINANCE.PAYMENT.CREATED` | `PAYMENT_CREATED` |
+| members-new-admission | `FINANCE.SECURITY_DEPOSIT.CREATED` | `DEPOSIT_CREATED` |
+| members-new-admission | `MEMBER.COUPON.UPDATED` | `COUPON_UPDATED` |
+| members-new-admission | `MEMBER.ENQUIRY.STATUS_UPDATED` | `ENQUIRY_UPDATED` |
+| members-referral-bonus | `ADMIN.MEMBERS_DIRECTORY.UPDATED` | `MEMBER_UPDATED` |
+| members-referral-bonus | `FINANCE.REFERRAL.CREATED` | `CREATED` |
+| members-referral-bonus | `FINANCE.REFERRAL.DELETED` | `DELETED` |
+| members-referral-bonus | `FINANCE.REFERRAL.VOUCHER_ISSUED` | `VOUCHER_ISSUED` |
 
 ### Consumed
 No event consumers are declared by any sub-module in this domain.
 
 ## Host/core contracts per sub-module
-| Sub-module | Declared host contracts |
+| Sub-module | Declared host contracts (`contracts/required-core-contracts.json`) |
 |---|---|
-| members-alumni | none |
-| members-directory | none |
-| members-enquiries | none |
-| members-group-admission | none |
-| members-id-card-generator | none |
-| members-new-admission | none |
-| members-referral-bonus | none |
+| members-alumni | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
+| members-directory | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
+| members-enquiries | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
+| members-group-admission | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
+| members-id-card-generator | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
+| members-new-admission | 6: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `TypeORM DataSource` |
+| members-referral-bonus | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
 
 ## External packages per sub-module
 | Sub-module | Packages |
 |---|---|
 | members-alumni | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |
-| members-directory | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-validator`, `node:crypto`, `typeorm` |
-| members-enquiries | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-validator`, `node:crypto`, `typeorm` |
+| members-directory | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |
+| members-enquiries | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |
 | members-group-admission | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |
-| members-id-card-generator | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-validator`, `node:crypto`, `typeorm` |
+| members-id-card-generator | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |
 | members-new-admission | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |
 | members-referral-bonus | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |

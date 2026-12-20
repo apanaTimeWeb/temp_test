@@ -1,75 +1,222 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, and module contract guards for manager-finance-auto-suspend (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests covering 8 states, BigInt dueFeeMinor, live PG enums ('FREE'/'RELEASED'), branch isolation, FOR UPDATE, audit_logs/outbox reason tracking, formula-safe CSV, RAG PII stripping, and DB error propagation.
 
-import fs from 'node:fs';
-import path from 'node:path';
+import 'reflect-metadata';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MANAGERFINANCEAUTOSUSPEND_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/fixtures/manager-finance-auto-suspend-8states.fixture.js';
-import { createManagerFinanceAutoSuspendHarness } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/harness/manager-finance-auto-suspend.harness.js';
-import { mapManagerFinanceAutoSuspendListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend-rag.mapper.js';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
+import { MANAGER_AUTO_SUSPEND_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
+import { ManagerFinanceAutoSuspendQueryController } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-controllers/manager-finance-auto-suspend-query.controller.js';
+import {
+  ManagerAutoSuspendActionDto,
+  ManagerAutoSuspendQueryDto,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 import {
   ManagerFinanceAutoSuspendDatabaseUnavailableException,
+  ManagerFinanceAutoSuspendForbiddenException,
+  ManagerFinanceAutoSuspendNotFoundException,
+  ManagerFinanceAutoSuspendTransactionFailedException,
   ManagerFinanceAutoSuspendValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+import { parseSafeDueMinor } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend.mapper.js';
+import { mapManagerFinanceAutoSuspendListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend-rag.mapper.js';
+import { ManagerFinanceAutoSuspendReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-read.repository.js';
+import { ManagerFinanceAutoSuspendRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend.repository.js';
+import { ManagerFinanceAutoSuspendService } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend.service.js';
+import { MANAGERFINANCEAUTOSUSPEND_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/fixtures/manager-finance-auto-suspend-8states.fixture.js';
+import { createManagerFinanceAutoSuspendHarness } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/harness/manager-finance-auto-suspend.harness.js';
 
-const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
+import type { DataSource } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_A = '22222222-2222-4222-8222-222222222222';
+const BRANCH_B = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+const MEMBER_ID = '55555555-5555-4555-8555-555555555555';
+const SEAT_ID = '66666666-6666-4666-8666-666666666666';
+
+interface RecordedQuery {
+  sql: string;
+  params: unknown[];
+}
+
+function makeMemberRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: MEMBER_ID,
+    branchId: BRANCH_A,
+    smartId: 'LIB-101',
+    studentName: 'Aarav Sharma',
+    phone: '9876543210',
+    seatCode: 'A-1',
+    shift: 'Morning',
+    lastPaymentDate: '2026-11-01',
+    daysOverdue: 12,
+    suspendedSince: '2026-12-09',
+    status: 'ACTIVE',
+    feeStatus: 'DUE',
+    dueFeeMinorText: '150000',
+    consecutiveAbsentDays: 4,
+    expiryDate: '2026-12-09',
+    reason: 'Overdue Fee',
+    ...overrides,
+  };
+}
+
+function makeService(queryFn: (sql: string, params: unknown[]) => Promise<unknown>) {
+  const queries: RecordedQuery[] = [];
+  const exec = async (sql: string, params: unknown[] = []) => {
+    queries.push({ sql, params });
+    return queryFn(sql, params);
+  };
+  const manager = { query: exec };
+  const ds = {
+    isInitialized: true,
+    manager,
+    transaction: async <T>(cb: (em: typeof manager) => Promise<T>) => cb(manager),
+  } as unknown as DataSource;
+  const readRepo = new ManagerFinanceAutoSuspendReadRepository();
+  const repo = new ManagerFinanceAutoSuspendRepository(readRepo);
+  const service = new ManagerFinanceAutoSuspendService(ds, repo, readRepo);
+  return { service, queries };
+}
 
 describe('ManagerFinanceAutoSuspend unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states, pagination meta, and BigInt dueFeeMinor guard', () => {
     assert.equal(Object.keys(MANAGERFINANCEAUTOSUSPEND_8_STATES).length, 8);
     assert.equal(MANAGERFINANCEAUTOSUSPEND_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerFinanceAutoSuspendHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createManagerFinanceAutoSuspendHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+    assert.equal(parseSafeDueMinor('150000'), 150000);
+    assert.equal(parseSafeDueMinor('-50'), 0);
+    assert.throws(() => parseSafeDueMinor('99999999999999999999'), ManagerFinanceAutoSuspendValidationException);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
+  it('sanitizes DTO inputs, rejects invalid status, and wraps/scrubs RAG envelope on GET /', async () => {
+    const q = plainToInstance(ManagerAutoSuspendQueryDto, { status: 'suspended', search: '  <b>Aarav</b>  ' });
+    assert.deepEqual(await validate(q), []);
+    assert.equal(q.status, 'SUSPENDED');
+    assert.equal(q.search, 'Aarav');
+
+    const bad = plainToInstance(ManagerAutoSuspendQueryDto, { status: 'GHOST' });
+    assert.ok((await validate(bad)).length > 0);
+
+    const act = plainToInstance(ManagerAutoSuspendActionDto, { reason: '  <script>x</script>Manual waive  ' });
+    assert.deepEqual(await validate(act), []);
+    assert.equal(act.reason, 'xManual waive');
+
     const rag = mapManagerFinanceAutoSuspendListToRag(MANAGERFINANCEAUTOSUSPEND_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'manager-finance-auto-suspend');
     assert.equal('email' in rag[0].metadata, false);
+
+    const { service, queries } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
+      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ days_before_suspend: 7 }];
+      if (sql.includes('AS currently_suspended')) return [{ currently_suspended: 1, restored_month: 2 }];
+      if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow()];
+      return [];
+    });
+
+    const ctrl = new ManagerFinanceAutoSuspendQueryController(service);
+    const req = { tenantContext: { libraryId: LIB_ID, actorId: ACTOR_ID, branchId: BRANCH_A, roles: ['MANAGER'] }, requestId: MEMBER_ID };
+    const ragRes = (await ctrl.listQueue(LIB_ID, { branchId: BRANCH_A, format: 'rag' }, req)) as {
+      success: boolean;
+      format: string;
+      meta: { total: number };
+      data: Array<{ metadata: Record<string, unknown> }>;
+    };
+    assert.equal(ragRes.success, true);
+    assert.equal(ragRes.format, 'rag');
+    assert.equal(ragRes.meta.total, 1);
+    assert.equal('studentName' in ragRes.data[0].metadata, false);
+    assert.equal('smartId' in ragRes.data[0].metadata, false);
+    assert.equal('phone' in ragRes.data[0].metadata, false);
+
+    const allSql = queries.map((x) => x.sql).join('\n');
+    assert.equal(allSql.includes('double precision'), false);
+    assert.equal(allSql.includes('CURRENT_DATE'), false);
+    assert.ok(allSql.includes('p.branch_id = m.branch_id'));
+    assert.ok(allSql.includes('s.branch_id = m.branch_id'));
   });
 
-  it('exposes typed validation and database-unavailable exceptions', () => {
-    const valErr = new ManagerFinanceAutoSuspendValidationException('Invalid libraryId');
-    const dbErr = new ManagerFinanceAutoSuspendDatabaseUnavailableException();
-    assert.equal(valErr instanceof Error, true);
-    assert.equal(dbErr instanceof Error, true);
+  it('suspends using FREE seat enum + RELEASED history enum, audits reason, emits registered events, and enforces cross-branch 403', async () => {
+    const cross = makeService(async (sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FOR UPDATE')) {
+        return [{ id: MEMBER_ID, branch_id: BRANCH_B, seat_id: SEAT_ID, status: 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '150000', consecutive_absent_days: 5, revision: 1 }];
+      }
+      return [];
+    });
+    await assert.rejects(
+      () => cross.service.suspendMember(LIB_ID, MEMBER_ID, { reason: 'Overdue' }, { actorBranchId: BRANCH_A }),
+      ManagerFinanceAutoSuspendForbiddenException,
+    );
+    await assert.rejects(
+      () => cross.service.reinstateMember(LIB_ID, MEMBER_ID, { reason: 'Paid' }, { actorBranchId: BRANCH_A }),
+      ManagerFinanceAutoSuspendForbiddenException,
+    );
+
+    const same = makeService(async (sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FOR UPDATE')) {
+        return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, status: 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '150000', consecutive_absent_days: 5, revision: 1 }];
+      }
+      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ release_seat_on_suspend: true }];
+      if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow({ status: 'SUSPENDED', seatCode: null })];
+      return [];
+    });
+
+    await same.service.suspendMember(LIB_ID, MEMBER_ID, { reason: 'Fee overdue 12d' }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER', requestId: MEMBER_ID });
+    await same.service.reinstateMember(LIB_ID, MEMBER_ID, { reason: 'Verified receipt' }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER', requestId: MEMBER_ID });
+
+    const sqls = same.queries.map((x) => x.sql).join('\n');
+    assert.equal(sqls.includes("'AVAILABLE'"), false);
+    assert.ok(sqls.includes("'FREE'::public.admin_seats_status_enum"));
+    assert.ok(sqls.includes("'RELEASED'::public.manager_seat_allocation_history_status_enum"));
+    assert.ok(sqls.includes('revision = revision + 1'));
+
+    const audits = same.queries.filter((x) => x.sql.includes('INSERT INTO public.audit_logs'));
+    assert.equal(audits.length, 2);
+    assert.ok(String(audits[0].params[8]).includes('Fee overdue 12d'));
+    assert.ok(String(audits[1].params[7]).includes('150000'));
+    assert.ok(String(audits[1].params[8]).includes('Verified receipt'));
+
+    const emitted = same.queries.filter((x) => x.sql.includes('INSERT INTO public.outbox_events')).map((x) => x.params[2]);
+    assert.deepEqual(emitted, [MANAGER_AUTO_SUSPEND_EVENTS.EXECUTED, MANAGER_AUTO_SUSPEND_EVENTS.MEMBER_RESTORED]);
   });
 
-  it('enforces fail-closed tenant UUID guard, DataSource transaction, tenant join, FOR UPDATE, SQL pagination, and ?format=rag wiring', () => {
-    const svcSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'auto-suspend-services/manager-finance-auto-suspend.service.ts'),
-      'utf8',
-    );
-    const repoSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'auto-suspend-repositories/manager-finance-auto-suspend.repository.ts'),
-      'utf8',
-    );
-    const queryCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'auto-suspend-controllers/manager-finance-auto-suspend-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'auto-suspend-controllers/manager-finance-auto-suspend-command.controller.ts'),
-      'utf8',
-    );
+  it('exports formula-safe CSV with tenant business date and propagates DB errors without fake fallbacks', async () => {
+    const { service } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
+      if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow({ studentName: '=SUM(1,2)' })];
+      return [];
+    });
 
-    assert.match(svcSrc, /UUID_RE\.test\(trimmed\)/);
-    assert.match(svcSrc, /DatabaseUnavailableException/);
-    assert.match(svcSrc, /ds\.transaction\(/);
-    assert.match(repoSrc, /s\.library_id\s*=\s*m\.library_id/);
-    assert.match(repoSrc, /FOR UPDATE/);
-    assert.match(repoSrc, /LIMIT\s+\$\$\{params\.length - 1\}::int\s+OFFSET\s+\$\$\{params\.length\}::int/);
-    assert.match(queryCtrlSrc, /format\s*===\s*'rag'/);
-    assert.match(queryCtrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrlSrc, /ParseUUIDPipe/);
+    const csvRes = await service.exportCsv(LIB_ID, { branchId: BRANCH_A }, { actorBranchId: BRANCH_A });
+    assert.equal(csvRes.data.filename, 'manager-auto-suspend-2026-12-21.csv');
+    assert.ok(csvRes.data.csv.includes(`"'=SUM(1,2)"`));
+
+    const missing = makeService(async (sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      return [];
+    });
+    await assert.rejects(() => missing.service.suspendMember(LIB_ID, MEMBER_ID), ManagerFinanceAutoSuspendNotFoundException);
+
+    const unavailable = new ManagerFinanceAutoSuspendService(
+      undefined,
+      new ManagerFinanceAutoSuspendRepository(new ManagerFinanceAutoSuspendReadRepository()),
+      new ManagerFinanceAutoSuspendReadRepository(),
+    );
+    await assert.rejects(() => unavailable.listQueue(LIB_ID, {}), ManagerFinanceAutoSuspendDatabaseUnavailableException);
+
+    const failing = makeService(async () => {
+      throw new Error('pg fail');
+    });
+    await assert.rejects(() => failing.service.listQueue(LIB_ID, {}), ManagerFinanceAutoSuspendTransactionFailedException);
   });
 });

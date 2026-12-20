@@ -1,24 +1,44 @@
-// RESPONSIBILITY: Validated DTOs for manager member complaints.
-// FLOW: ManagerCommunicationComplaintsCommandController | ManagerCommunicationComplaintsQueryController | ManagerCommunicationComplaintsRepository | ManagerCommunicationComplaintsService -> ManagerComplaintsQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live admin_complaints PG widths and enums (Rules 3, 37, 46, 95).
+// FLOW: HTTP payload/query -> DTOs -> Controller -> Service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { MANAGER_COMPLAINT_STATUSES } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+import {
+  MANAGER_COMPLAINTS_SUBJECT_MAX,
+  MANAGER_COMPLAINT_PRIORITIES,
+  MANAGER_COMPLAINT_STATUSES,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+
+import type {
+  ManagerComplaintPriorityInput,
+  ManagerComplaintStatusInput,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+
+function sanitizeText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
+function normalizeUpper(value: unknown): unknown {
+  return typeof value === 'string' ? value.trim().toUpperCase().replace(/-/g, '_') : value;
+}
 
 export class ManagerComplaintsQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ enum: MANAGER_COMPLAINT_STATUSES })
   @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
   @IsIn(MANAGER_COMPLAINT_STATUSES)
-  status?: string;
+  status?: ManagerComplaintStatusInput;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
@@ -28,14 +48,14 @@ export class ManagerComplaintsQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerComplaintDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID for library-scoped admin (JWT branch takes precedence)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional member UUID inside authenticated library/branch' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   memberId?: string;
 
   @ApiPropertyOptional()
@@ -43,37 +63,42 @@ export class CreateManagerComplaintDto {
   @IsBoolean()
   anonymous?: boolean;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_COMPLAINTS_SUBJECT_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(200)
+  @MaxLength(MANAGER_COMPLAINTS_SUBJECT_MAX)
   subject!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 2000 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
   description!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(64)
   category?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: MANAGER_COMPLAINT_PRIORITIES })
   @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  priority?: string;
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(MANAGER_COMPLAINT_PRIORITIES)
+  priority?: ManagerComplaintPriorityInput;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 40 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @MaxLength(40)
   seatNumber?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 32 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(32)
@@ -82,10 +107,12 @@ export class CreateManagerComplaintDto {
 
 export class ResolveManagerComplaintDto {
   @ApiProperty({ enum: MANAGER_COMPLAINT_STATUSES })
+  @Transform(({ value }) => normalizeUpper(value))
   @IsIn(MANAGER_COMPLAINT_STATUSES)
-  status!: (typeof MANAGER_COMPLAINT_STATUSES)[number];
+  status!: ManagerComplaintStatusInput;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 1000 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(1000)

@@ -1,13 +1,14 @@
-// RESPONSIBILITY: Validated DTOs for manager group admission.
-// FLOW: ManagerMembersGroupAdmissionCommandController | ManagerMembersGroupAdmissionQueryController | ManagerMembersGroupAdmissionRepository | ManagerMembersGroupAdmissionRepositoryBase | +2 more -> GroupAdmissionMemberItemDto
+// RESPONSIBILITY: Sanitized and live-PG-aligned DTOs for manager group admission.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsEmail,
   IsIn,
   IsInt,
   IsNotEmpty,
@@ -21,110 +22,86 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import {
+  MANAGER_GROUP_ADMISSION_LIMITS,
+  MANAGER_GROUP_ADMISSION_PAYMENT_MODES,
+  type ManagerGroupPaymentMode,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-constants/manager-members-group-admission.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replaceAll(/<[^>]*>/g, '').trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizeUpper(value: unknown): unknown {
+  const clean = sanitizeOptional(value);
+  return typeof clean === 'string' ? clean.toUpperCase() : clean;
+}
+
 export class GroupAdmissionMemberItemDto {
-  @ApiProperty({ maxLength: 120 })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(120)
+  @ApiProperty({ maxLength: MANAGER_GROUP_ADMISSION_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '') @IsString() @IsNotEmpty() @MaxLength(MANAGER_GROUP_ADMISSION_LIMITS.NAME_MAX)
   fullName!: string;
 
   @ApiProperty()
-  @IsString()
-  @Matches(/^[6-9]\d{9}$/, { message: 'Must be a valid 10-digit mobile number starting with 6-9' })
+  @IsString() @Matches(/^[6-9]\d{9}$/, { message: 'Must be a valid 10-digit mobile number starting with 6-9' })
   phone!: string;
 
-  @ApiPropertyOptional({ maxLength: 160 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(160)
+  @ApiPropertyOptional({ maxLength: MANAGER_GROUP_ADMISSION_LIMITS.EMAIL_MAX })
+  @Transform(({ value }) => {
+    const clean = sanitizeOptional(value);
+    return typeof clean === 'string' ? clean.toLowerCase() : undefined;
+  })
+  @IsOptional() @IsEmail() @MaxLength(MANAGER_GROUP_ADMISSION_LIMITS.EMAIL_MAX)
   email?: string;
 
-  @ApiProperty()
-  @IsUUID('4')
-  shiftId!: string;
-
-  @ApiProperty()
-  @IsUUID('4')
-  seatId!: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID('4')
-  lockerId?: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() shiftId!: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() seatId!: string;
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() lockerId?: string;
 }
 
 export class CreateManagerGroupAdmissionDto {
-  @ApiProperty()
-  @IsUUID('4')
-  branchId!: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() branchId!: string;
 
-  @ApiProperty({ maxLength: 120 })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(120)
+  @ApiProperty({ maxLength: MANAGER_GROUP_ADMISSION_LIMITS.GROUP_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '') @IsString() @IsNotEmpty() @MaxLength(MANAGER_GROUP_ADMISSION_LIMITS.GROUP_NAME_MAX)
   groupName!: string;
 
-  @ApiPropertyOptional({ maxLength: 160 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(160)
+  @ApiPropertyOptional({ maxLength: MANAGER_GROUP_ADMISSION_LIMITS.ORG_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_GROUP_ADMISSION_LIMITS.ORG_NAME_MAX)
   organizationName?: string;
 
-  @ApiProperty({ maxLength: 120 })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(120)
+  @ApiProperty({ maxLength: MANAGER_GROUP_ADMISSION_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '') @IsString() @IsNotEmpty() @MaxLength(MANAGER_GROUP_ADMISSION_LIMITS.NAME_MAX)
   coordinatorName!: string;
 
   @ApiProperty()
-  @IsString()
-  @Matches(/^[6-9]\d{9}$/, { message: 'Coordinator phone must be a valid 10-digit mobile number' })
+  @IsString() @Matches(/^[6-9]\d{9}$/, { message: 'Coordinator phone must be a valid 10-digit mobile number' })
   coordinatorPhone!: string;
 
-  @ApiProperty()
-  @IsUUID('4')
-  planId!: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() planId!: string;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
-  @Type(() => Number)
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  @Max(1000000000)
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_GROUP_ADMISSION_LIMITS.AMOUNT_MAX })
+  @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_GROUP_ADMISSION_LIMITS.AMOUNT_MAX)
   discountMinor?: number;
 
-  @ApiProperty({ minimum: 1, maximum: 1000000000 })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(1000000000)
+  @ApiProperty({ minimum: MANAGER_GROUP_ADMISSION_LIMITS.AMOUNT_MIN, maximum: MANAGER_GROUP_ADMISSION_LIMITS.AMOUNT_MAX })
+  @Type(() => Number) @IsInt() @Min(MANAGER_GROUP_ADMISSION_LIMITS.AMOUNT_MIN) @Max(MANAGER_GROUP_ADMISSION_LIMITS.AMOUNT_MAX)
   amountPaidMinor!: number;
 
-  @ApiProperty({ maxLength: 32 })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(32)
-  paymentMode!: string;
+  @ApiProperty({ enum: MANAGER_GROUP_ADMISSION_PAYMENT_MODES })
+  @Transform(({ value }) => normalizeUpper(value)) @IsIn(MANAGER_GROUP_ADMISSION_PAYMENT_MODES)
+  paymentMode!: ManagerGroupPaymentMode;
 
   @ApiProperty({ type: [GroupAdmissionMemberItemDto] })
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(100)
-  @ValidateNested({ each: true })
-  @Type(() => GroupAdmissionMemberItemDto)
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(MANAGER_GROUP_ADMISSION_LIMITS.MEMBERS_MAX)
+  @ValidateNested({ each: true }) @Type(() => GroupAdmissionMemberItemDto)
   members!: GroupAdmissionMemberItemDto[];
 }
 
 export class ManagerGroupAdmissionListQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID('4')
-  branchId?: string;
-
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
-  @IsOptional()
-  @IsIn(['json', 'rag'])
-  format?: 'json' | 'rag';
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
+  @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }

@@ -1,5 +1,13 @@
 {
   "messages": {
-    "manager_members_directory": {}
+    "manager_members_directory": {
+      "MANAGER.MEMBERS_DIR.LISTED": "Members directory loaded successfully.",
+      "MANAGER.MEMBERS_DIR.EXPORTED": "Members directory CSV exported successfully.",
+      "MANAGER.MEMBERS_DIR.DETAIL_LOADED": "Member profile loaded successfully.",
+      "MANAGER.MEMBERS_DIR.EDIT_OPTIONS_LOADED": "Member edit options loaded successfully.",
+      "MANAGER.MEMBERS_DIR.STATUS_UPDATED": "Member status updated successfully.",
+      "MANAGER.MEMBERS_DIR.PROFILE_UPDATED": "Member profile updated successfully.",
+      "MANAGER.MEMBERS_DIR.GRADUATED": "Member graduated to alumni successfully."
+    }
   }
 }

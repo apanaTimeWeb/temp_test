@@ -1,21 +1,40 @@
-// RESPONSIBILITY: Query & Command controllers for manager branch info (Rule 48).
-// FLOW: HTTP request -> ManagerSettingsBranchInfoQueryController -> ManagerSettingsBranchInfoService -> response envelope
+// RESPONSIBILITY: Thin query controller for manager branch info with verified actor and envelope RAG (Rule 48).
+// FLOW: HTTP GET -> ManagerSettingsBranchInfoQueryController -> ManagerSettingsBranchInfoService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerSettingsBranchInfoListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-mappers/manager-settings-branch-info-rag.mapper.js';
 import { MANAGER_BRANCH_INFO_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-constants/manager-settings-branch-info.constants.js';
 import { ManagerBranchInfoQueryDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
+import { mapManagerSettingsBranchInfoListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-mappers/manager-settings-branch-info-rag.mapper.js';
 import { ManagerSettingsBranchInfoService } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
+import type { ManagerBranchInfoActorContext } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-types/manager-settings-branch-info.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractActor(req: AuthenticatedRequest): ManagerBranchInfoActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Settings - Branch Info')
 @ApiBearerAuth()
@@ -29,14 +48,13 @@ export class ManagerSettingsBranchInfoQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_BRANCH_INFO_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get branch profile, timings, support contact, and Wi-Fi credentials' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Branch info envelope or PII/secret-free RAG projection' })
   async getBranchInfo(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerBranchInfoQueryDto,
-  ): Promise<ApiSuccess<ManagerBranchInfoDomain | unknown>> {
-    const result = await this.service.getBranchInfo(libraryId, query.branchId);
-    if (query.format === 'rag') {
-      return mapManagerSettingsBranchInfoListToRag(result) as ApiSuccess<unknown>;
-    }
-    return result;
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerBranchInfoDomain> | unknown> {
+    const result = await this.service.getBranchInfo(libraryId, query.branchId, extractActor(req));
+    return query.format === 'rag' ? mapManagerSettingsBranchInfoListToRag(result) : result;
   }
 }

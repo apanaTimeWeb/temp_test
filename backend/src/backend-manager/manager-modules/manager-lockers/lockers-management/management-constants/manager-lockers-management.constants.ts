@@ -1,41 +1,70 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager lockers management.
-// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController | ManagerLockersManagementValidationException -> manager-lockers-management.constants.ts
+// RESPONSIBILITY: Constants, live PG enums, registered events, limits, and dotted Rule 64 keys for lockers.
+// FLOW: controllers | services | repositories | exceptions -> manager-lockers-management.constants.ts
 
-export const MANAGER_LOCKERS_RATE_TIERS = {
+export const MANAGER_LOCKERS_RATE_TIERS = Object.freeze({
   READ: 'MANAGER_LOCKERS_READ',
   WRITE: 'MANAGER_LOCKERS_WRITE',
-} as const;
+});
 
-export const MANAGER_LOCKERS_EVENTS = {
-  ALLOTTED: 'manager.lockers.allotted',
-  RELEASED: 'manager.lockers.released',
-  LOST_KEY_REPORTED: 'manager.lockers.lost_key_reported',
-} as const;
+// Matches live PG public.admin_lockers_status_enum.
+export const MANAGER_LOCKER_STATUSES = ['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'] as const;
+export type ManagerLockerLiveStatus = (typeof MANAGER_LOCKER_STATUSES)[number];
 
-export const MANAGER_LOCKERS_ERRORS = {
+export const MANAGER_LOCKERS_LIMITS = Object.freeze({
+  LIST_LIMIT_MAX: 100,
+  MEMBER_OPTIONS_LIMIT: 200,
+  LOCKER_CODE_MAX: 32,
+  KEY_NUMBER_MAX: 32,
+  MANAGER_NAME_MAX: 120,
+  NOTES_MAX: 255,
+  MAX_FINE_MINOR: 1000000000,
+});
+
+// Registered in src/core/event-registry.constants.ts (lines 156, 158, 230).
+export const MANAGER_LOCKERS_EVENTS = Object.freeze({
+  CREATED: 'ADMIN.LOCKERS_MATRIX.CREATED',
+  UPDATED: 'ADMIN.LOCKERS_MATRIX.UPDATED',
+  DEPOSIT_SETTLED: 'FINANCE.SECURITY_DEPOSIT.SETTLED',
+});
+
+export const MANAGER_LOCKERS_MESSAGES = Object.freeze({
+  LOCKERS_LISTED: 'MANAGER.LOCKERS.LISTED',
+  MEMBER_OPTIONS_LISTED: 'MANAGER.LOCKERS.MEMBER_OPTIONS_LISTED',
+  LOCKER_CREATED: 'MANAGER.LOCKERS.CREATED',
+  LOCKER_ALLOTTED: 'MANAGER.LOCKERS.ALLOTTED',
+  LOCKER_RELEASED: 'MANAGER.LOCKERS.RELEASED',
+  LOCKER_LOST_KEY_REPORTED: 'MANAGER.LOCKERS.LOST_KEY_REPORTED',
+});
+
+export const MANAGER_LOCKERS_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_LOCKERS_VALIDATION_FAILED',
+    errorCode: 'MANAGER.LOCKERS.VALIDATION_FAILED',
     messageKey: 'MANAGER.LOCKERS.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.LOCKERS.FORBIDDEN',
+    messageKey: 'MANAGER.LOCKERS.FORBIDDEN',
   },
   CONFLICT: {
     error: 'CONFLICT',
-    errorCode: 'MANAGER_LOCKERS_CONFLICT',
+    errorCode: 'MANAGER.LOCKERS.CONFLICT',
     messageKey: 'MANAGER.LOCKERS.CONFLICT',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_LOCKERS_NOT_FOUND',
+    errorCode: 'MANAGER.LOCKERS.NOT_FOUND',
     messageKey: 'MANAGER.LOCKERS.NOT_FOUND',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_LOCKERS_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.LOCKERS.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.LOCKERS.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_LOCKERS_TX_FAILED',
+    errorCode: 'MANAGER.LOCKERS.TRANSACTION_FAILED',
     messageKey: 'MANAGER.LOCKERS.TRANSACTION_FAILED',
   },
-} as const;
+});

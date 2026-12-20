@@ -1,99 +1,33 @@
-# Manager finance-payment-promises Frozen API & Event Contract
+# Backend Contract: finance-payment-promises
 
-Base path: `/api/v1/manager/finance/payment-promises` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
+## Base Path
+`/api/v1/manager/finance/payment-promises`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/manager/finance/payment-promises`
-- **Handler**: `ManagerFinancePaymentPromisesCommandController.createPromise` → `ManagerFinancePaymentPromisesService.createPromise()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerPaymentPromisesQueryDto` (manager-finance-payment-promises.dto.ts): `branchId`, `status`
-  - `CreateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `notes`
-  - `UpdateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `expectedDate`, `promisedAmountMinor`, `notes`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Authentication & Authorization
+- Guards: `JwtAuthGuard`, `RolesGuard`
+- Roles: `ManagerRole.MANAGER`, `ManagerRole.BRANCH_MANAGER`, `ManagerRole.ADMIN`
+- Tenant isolation: `@ManagerTenantId()` + verified `actorId`/`actorBranchId`/`actorRole` extracted from `req.tenantContext` / `req.user`.
 
-### 2. `PATCH /api/v1/manager/finance/payment-promises/:id`
-- **Handler**: `ManagerFinancePaymentPromisesCommandController.updatePromise` → `ManagerFinancePaymentPromisesService.updatePromise()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerPaymentPromisesQueryDto` (manager-finance-payment-promises.dto.ts): `branchId`, `status`
-  - `CreateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `notes`
-  - `UpdateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `expectedDate`, `promisedAmountMinor`, `notes`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Endpoints (6/6)
+1. `GET /api/v1/manager/finance/payment-promises`
+   - Query: `branchId?` (UUID), `status?` (`PENDING | OVERDUE | FULFILLED | BROKEN | ALL`), `search?` (`<=100`), `page?`, `limit?` (`<=100`), `format?` (`json | rag`)
+   - Response: `ApiSuccess<ManagerFinancePaymentPromiseDomain[]>` with `meta: PaginationMeta` (or envelope-wrapped RAG projection with PII stripped when `format=rag`).
+2. `GET /api/v1/manager/finance/payment-promises/members`
+   - Response: `ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]>` (branch-scoped, max `100`).
+3. `GET /api/v1/manager/finance/payment-promises/export-csv`
+   - Response: `ApiSuccess<{ filename, csv, count }>` (bounded `1000` rows, formula-safe CSV, tenant business date filename).
+4. `POST /api/v1/manager/finance/payment-promises` (`Idempotency-Key`)
+   - Body: `memberId` (UUID), `promisedAmountMinor` (`1..1000000000`), `expectedDate` (`YYYY-MM-DD`), `notes?` (`<=255`)
+   - Response: `ApiSuccess<ManagerFinancePaymentPromiseDomain>` (`201 Created`)
+5. `PATCH /api/v1/manager/finance/payment-promises/:id` (`Idempotency-Key`)
+   - Body: `expectedDate?` (`YYYY-MM-DD`), `promisedAmountMinor?` (`1..1000000000`), `notes?` (`<=255`)
+   - Response: `ApiSuccess<ManagerFinancePaymentPromiseDomain>` (`200 OK`; `409` if already `FULFILLED` or `BROKEN`)
+6. `POST /api/v1/manager/finance/payment-promises/:id/mark-paid` (`Idempotency-Key`)
+   - Response: `ApiSuccess<ManagerFinancePaymentPromiseDomain>` (`200 OK`; `409` if already `FULFILLED`)
 
-### 3. `POST /api/v1/manager/finance/payment-promises/:id/mark-paid`
-- **Handler**: `ManagerFinancePaymentPromisesCommandController.markPaid` → `ManagerFinancePaymentPromisesService.markPaid()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerPaymentPromisesQueryDto` (manager-finance-payment-promises.dto.ts): `branchId`, `status`
-  - `CreateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `notes`
-  - `UpdateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `expectedDate`, `promisedAmountMinor`, `notes`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 4. `GET /api/v1/manager/finance/payment-promises`
-- **Handler**: `ManagerFinancePaymentPromisesQueryController.listPromises` → `ManagerFinancePaymentPromisesService.listPromises()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerPaymentPromisesQueryDto` (manager-finance-payment-promises.dto.ts): `branchId`, `status`
-  - `CreateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `notes`
-  - `UpdateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `expectedDate`, `promisedAmountMinor`, `notes`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 5. `GET /api/v1/manager/finance/payment-promises/export-csv`
-- **Handler**: `ManagerFinancePaymentPromisesQueryController.exportCsv` → `ManagerFinancePaymentPromisesService.exportCsv()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerPaymentPromisesQueryDto` (manager-finance-payment-promises.dto.ts): `branchId`, `status`
-  - `CreateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `notes`
-  - `UpdateManagerPaymentPromiseDto` (manager-finance-payment-promises.dto.ts): `expectedDate`, `promisedAmountMinor`, `notes`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-## Emitted Domain Events
-### `manager.finance.payment_promises.created`
-- Constant: `CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `manager.finance.payment_promises.updated`
-- Constant: `UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `manager.finance.payment_promises.marked_paid`
-- Constant: `MARKED_PAID`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Live PostgreSQL Enums & Events
+- `public.manager_payment_promises_status_enum`: `PENDING`, `OVERDUE`, `FULFILLED`, `BROKEN`
+- `public.admin_payments_mode_enum`: `CASH`, `UPI`, `CARD`, `BANK`
+- `public.admin_payments_status_enum`: `PAID`, `COMPLETED`, `PENDING`, `REVERSED`, `REFUNDED`, `VOIDED`
+- `public.admin_members_fee_status_enum`: `PAID`, `DUE`
+- Registered emitted event: `FINANCE.PAYMENT.CREATED` (on `markPaid`). No registered payment-promise lifecycle events exist yet (`audit_logs` only on create/update).

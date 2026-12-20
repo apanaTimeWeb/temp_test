@@ -1,34 +1,63 @@
-// RESPONSIBILITY: Validated DTOs for manager member subscriptions.
-// FLOW: ManagerFinanceSubscriptionsCommandController | ManagerFinanceSubscriptionsQueryController | ManagerFinanceSubscriptionsRepository | ManagerFinanceSubscriptionsService -> ManagerFinanceSubscriptionsQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG subscriptions, shifts, and payments schemas.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
+import {
+  MANAGER_SUBSCRIPTION_MODE_ALIASES,
+  MANAGER_SUBSCRIPTION_PAYMENT_MODES,
+  MANAGER_SUBSCRIPTION_STATUSES,
+  MANAGER_SUBSCRIPTIONS_LIMITS,
+  type ManagerSubscriptionPaymentMode,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizeUpper(value: unknown): unknown {
+  const clean = sanitizeOptional(value);
+  return typeof clean === 'string' ? clean.toUpperCase() : clean;
+}
+
+function normalizeMode(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const key = value.trim().toUpperCase();
+  return MANAGER_SUBSCRIPTION_MODE_ALIASES[key] ?? key;
+}
+
 export class ManagerFinanceSubscriptionsQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   memberId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: [...MANAGER_SUBSCRIPTION_STATUSES, 'ALL'] })
+  @Transform(({ value }) => normalizeUpper(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @IsIn([...MANAGER_SUBSCRIPTION_STATUSES, 'ALL'])
   status?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.SEARCH_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.SEARCH_MAX)
   search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -38,72 +67,76 @@ export class ManagerFinanceSubscriptionsQueryDto extends PaginationQueryDto {
 }
 
 export class CancelManagerSubscriptionDto {
-  @ApiPropertyOptional({ maxLength: 255 })
+  @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.REASON_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(255)
+  @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.REASON_MAX)
   reason?: string;
 }
 
 export class RenewManagerSubscriptionDto {
-  @ApiProperty({ minimum: 1, maximum: 36 })
+  @ApiProperty({ minimum: 1, maximum: MANAGER_SUBSCRIPTIONS_LIMITS.MAX_MONTHS })
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(36)
+  @Max(MANAGER_SUBSCRIPTIONS_LIMITS.MAX_MONTHS)
   months!: number;
 
-  @ApiProperty({ minimum: 1, maximum: 1000000000 })
+  @ApiProperty({ minimum: 1, maximum: MANAGER_SUBSCRIPTIONS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(1000000000)
+  @Max(MANAGER_SUBSCRIPTIONS_LIMITS.MAX_AMOUNT_MINOR)
   amountPaidMinor!: number;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_SUBSCRIPTIONS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_SUBSCRIPTIONS_LIMITS.MAX_AMOUNT_MINOR)
   discountMinor?: number;
 
-  @ApiProperty({ maxLength: 32 })
+  @ApiProperty({ enum: [...MANAGER_SUBSCRIPTION_PAYMENT_MODES, 'BANK_TRANSFER'] })
+  @Transform(({ value }) => normalizeMode(value))
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(32)
-  paymentMode!: string;
+  @IsIn(MANAGER_SUBSCRIPTION_PAYMENT_MODES)
+  paymentMode!: ManagerSubscriptionPaymentMode;
 
-  @ApiPropertyOptional({ maxLength: 128 })
+  @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.TXN_REF_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(128)
+  @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.TXN_REF_MAX)
   referenceNo?: string;
 }
 
 export class UpgradeManagerSubscriptionDto {
-  @ApiProperty({ maxLength: 120 })
+  @ApiProperty({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.PLAN_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '')
   @IsString()
   @IsNotEmpty()
-  @MaxLength(120)
+  @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.PLAN_NAME_MAX)
   newPlanName!: string;
 
-  @ApiProperty({ maxLength: 60 })
+  @ApiProperty({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.SHIFT_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '')
   @IsString()
   @IsNotEmpty()
-  @MaxLength(60)
+  @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.SHIFT_NAME_MAX)
   newShiftName!: string;
 
-  @ApiProperty({ minimum: 0, maximum: 1000000000 })
+  @ApiProperty({ minimum: 0, maximum: MANAGER_SUBSCRIPTIONS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_SUBSCRIPTIONS_LIMITS.MAX_AMOUNT_MINOR)
   netPayableMinor!: number;
 
-  @ApiPropertyOptional({ maxLength: 32 })
+  @ApiPropertyOptional({ enum: [...MANAGER_SUBSCRIPTION_PAYMENT_MODES, 'BANK_TRANSFER'] })
+  @Transform(({ value }) => (value === undefined ? undefined : normalizeMode(value)))
   @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  paymentMode?: string;
+  @IsIn(MANAGER_SUBSCRIPTION_PAYMENT_MODES)
+  paymentMode?: ManagerSubscriptionPaymentMode;
 }

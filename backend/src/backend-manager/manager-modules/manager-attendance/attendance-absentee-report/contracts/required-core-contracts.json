@@ -3,13 +3,29 @@
   "role": "manager",
   "domain": "manager-attendance",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "EventPublisher",
+    "AuditLogger"
+  ],
+  "contracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "EventPublisher",
+    "AuditLogger"
+  ],
   "emittedEvents": [
-    "manager.attendance.absentee.parent_notified"
+    "COMMUNICATION.NOTIFICATION.DISPATCHED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-alumni (Rule 117).
-// FLOW: ManagerMembersAlumniCommandController | ManagerMembersAlumniQueryController -> manager-members-alumni-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII and preserving envelope (Rule 117).
+// FLOW: QueryController -> manager-members-alumni-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerMembersAlumniRagDocument {
   readonly id: string;
@@ -10,26 +10,45 @@ export interface ManagerMembersAlumniRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'name',
+  'studentName',
+  'smartId',
+  'libraryId',
+  'library_id',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerMembersAlumniToRag(item: unknown, index = 0): ManagerMembersAlumniRagDocument {
+export function mapManagerMembersAlumniToRag(
+  item: unknown,
+  index = 0,
+): ManagerMembersAlumniRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-members-alumni-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-members-alumni-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.exam === 'string' && rec.exam.trim()) ||
+    (typeof rec.currentStatus === 'string' && rec.currentStatus.trim()) ||
     id;
   return {
     id,
     source: 'manager-members-alumni',
     title,
-    summary: 'manager-members-alumni record ' + title,
+    summary: `manager-members-alumni record ${title}`,
     metadata,
   };
 }

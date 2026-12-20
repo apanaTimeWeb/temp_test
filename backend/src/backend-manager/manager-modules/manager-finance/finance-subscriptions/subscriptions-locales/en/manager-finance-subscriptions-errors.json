@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_subscriptions": {}
+    "manager_finance_subscriptions": {
+      "MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED": "Invalid subscription request input.",
+      "MANAGER.SUBSCRIPTIONS.FORBIDDEN": "Cross-branch subscription access is denied.",
+      "MANAGER.SUBSCRIPTIONS.CONFLICT": "Subscription status does not allow this operation.",
+      "MANAGER.SUBSCRIPTIONS.NOT_FOUND": "Subscription record not found.",
+      "MANAGER.SUBSCRIPTIONS.DATABASE_UNAVAILABLE": "Subscriptions database is temporarily unavailable.",
+      "MANAGER.SUBSCRIPTIONS.TRANSACTION_FAILED": "Subscription operation could not be completed."
+    }
   }
 }

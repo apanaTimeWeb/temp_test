@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_assets_register": {}
+    "manager_assets_register": {
+      "validationFailed": "Invalid asset register request parameters.",
+      "forbidden": "You do not have permission to access this branch asset register.",
+      "notFound": "Asset or branch was not found in tenant scope.",
+      "conflict": "A conflicting asset record already exists.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process asset register request right now."
+    }
   }
 }

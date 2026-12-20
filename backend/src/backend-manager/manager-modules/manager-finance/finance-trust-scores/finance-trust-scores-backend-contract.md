@@ -1,49 +1,18 @@
-# Manager finance-trust-scores Frozen API & Event Contract
+# Backend Contract: finance-trust-scores
 
-Base path: `/api/v1/manager/finance/trust-scores` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
+## Base Path
+`/api/v1/manager/finance/trust-scores`
 
-## Public HTTP Endpoints
-### 1. `GET /api/v1/manager/finance/trust-scores`
-- **Handler**: `ManagerFinanceTrustScoresQueryController.listTrustScores` → `ManagerFinanceTrustScoresService.listTrustScores()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerTrustScoresQueryDto` (manager-finance-trust-scores.dto.ts): `branchId`, `badge`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Endpoints (3/3 — Read-Only)
+1. `GET /api/v1/manager/finance/trust-scores`
+   - Query: `branchId?` (UUID), `badge?` (`RELIABLE | MODERATE | LOW | ALL`), `shift?` (`<=80`), `search?` (`<=100`), `page?`, `limit?` (`<=100`), `format?` (`json | rag`)
+   - Response: `ApiSuccess<ManagerFinanceTrustScoreDomain[]>` with `meta: PaginationMeta` (or envelope-wrapped PII-stripped RAG).
+2. `GET /api/v1/manager/finance/trust-scores/export-csv`
+   - Response: `ApiSuccess<{ filename, csv, count }>` (bounded `1000` rows, formula-safe CSV, tenant date filename).
+3. `GET /api/v1/manager/finance/trust-scores/:smartId`
+   - Param: `smartId` (`1..64` chars, member code or member UUID)
+   - Response: `ApiSuccess<ManagerFinanceTrustScoreDomain>` (`403` cross-branch, `404` missing).
 
-### 2. `GET /api/v1/manager/finance/trust-scores/export-csv`
-- **Handler**: `ManagerFinanceTrustScoresQueryController.exportCsv` → `ManagerFinanceTrustScoresService.exportCsv()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerTrustScoresQueryDto` (manager-finance-trust-scores.dto.ts): `branchId`, `badge`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 3. `GET /api/v1/manager/finance/trust-scores/:smartId`
-- **Handler**: `ManagerFinanceTrustScoresQueryController.getBySmartId` → `ManagerFinanceTrustScoresService.getBySmartId()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerTrustScoresQueryDto` (manager-finance-trust-scores.dto.ts): `branchId`, `badge`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-## Emitted Domain Events
-None.
-
-## Consumed Events
-None declared.
+## Live PostgreSQL Enum & Drift
+- `public.manager_member_trust_scores_badge_enum`: `RELIABLE`, `MODERATE`, `LOW` (live PG has NO `revision` column; see `ADR-001`).
+- Events: None (read-only module).

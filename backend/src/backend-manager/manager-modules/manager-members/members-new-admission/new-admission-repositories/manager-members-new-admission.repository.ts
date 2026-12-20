@@ -1,266 +1,180 @@
-// RESPONSIBILITY: Transactional SQL repository for manager new member admission, options lookup, and seat/locker/subscription/payment creation.
-// FLOW: ManagerMembersNewAdmissionService -> ManagerMembersNewAdmissionRepository -> PostgreSQL (admin_membership_plans, admin_seats, manager_seat_allocation_history, admin_lockers, manager_payment_promises, admin_enquiries)
+// RESPONSIBILITY: Transactional write SQL repository for new admission with locks, revision+1, audit, and outbox.
+// FLOW: ManagerMembersNewAdmissionService -> ManagerMembersNewAdmissionRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
+import { MANAGER_NEW_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import {
   ManagerNewAdmissionConflictException,
+  ManagerNewAdmissionForbiddenException,
   ManagerNewAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+import { ManagerMembersNewAdmissionMapper } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-mappers/manager-members-new-admission.mapper.js';
+import {
+  insertAdmissionFinancialsAndEnquiry,
+  recordAdmissionAuditAndOutbox,
+  toAdmUuidOrNull,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-audit.helper.js';
 import { ManagerMembersNewAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-base.repository.js';
+import {
+  SQL_CHECK_ENQUIRY,
+  SQL_CHECK_SHIFT,
+  SQL_INSERT_SEAT_HISTORY,
+  SQL_OCCUPY_LOCKER,
+  SQL_OCCUPY_SEAT,
+  SQL_QUERY_1,
+  SQL_QUERY_2,
+  SQL_QUERY_3,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
+import {
+  addUtcDaysIso,
+  normalizeAdmPaymentMode,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerNewAdmissionMemberDomain } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
 import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
-import type { PlanLookupRow, SeatLookupRow, LockerLookupRow, InsertedMemberRow } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-rows.types.js';
+import type {
+  InsertedMemberRow,
+  LockerLookupRow,
+  PlanLookupRow,
+  SeatLookupRow,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-rows.types.js';
+import type {
+  AdmissionOutboxEventItem,
+  ManagerAdmissionActorContext,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-types/manager-members-new-admission.types.js';
 
-/**
- * [Scope: TENANT_DB] manager-members-new-admission.repository implementation.
- */
+/** [Scope: TENANT_DB] manager-members-new-admission.repository implementation. */
 @Injectable()
 export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmissionRepositoryBase {
+  private async lockAndValidateAdmission(manager: EntityManager, libraryId: string, dto: CreateManagerNewAdmissionDto) {
+    if (!(await this.branchBelongsToLibrary(manager, libraryId, dto.branchId))) {
+      throw new ManagerNewAdmissionNotFoundException('Branch not found');
+    }
+    const planRows = (await manager.query(
+      `SELECT id, price_minor::text, duration_days, currency FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, dto.planId],
+    )) as PlanLookupRow[];
+    const plan = planRows[0];
+    if (!plan) throw new ManagerNewAdmissionNotFoundException('Active membership plan not found');
+    const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string }>;
+    if (!shiftRows[0]) throw new ManagerNewAdmissionNotFoundException('Active shift not found in branch');
+    const seatRows = (await manager.query(SQL_QUERY_1, [libraryId, dto.branchId, dto.seatId])) as SeatLookupRow[];
+    const seat = seatRows[0];
+    if (!seat) throw new ManagerNewAdmissionNotFoundException('Seat not found in branch');
+    if (seat.status !== 'FREE') throw new ManagerNewAdmissionConflictException('Selected seat is already occupied or unavailable');
+    if (dto.lockerId) {
+      const lockerRows = (await manager.query(SQL_QUERY_2, [libraryId, dto.branchId, dto.lockerId])) as LockerLookupRow[];
+      if (!lockerRows[0]) throw new ManagerNewAdmissionNotFoundException('Locker not found in branch');
+      if (lockerRows[0].status !== 'FREE') throw new ManagerNewAdmissionConflictException('Selected locker is already allotted or unavailable');
+    }
+    if (dto.enquiryId) {
+      const enqRows = (await manager.query(SQL_CHECK_ENQUIRY, [libraryId, dto.enquiryId])) as Array<{ id: string; branch_id: string }>;
+      if (!enqRows[0]) throw new ManagerNewAdmissionNotFoundException('Enquiry not found');
+      if (enqRows[0].branch_id !== dto.branchId) throw new ManagerNewAdmissionForbiddenException('Enquiry belongs to another branch');
+    }
+    return { plan, seat };
+  }
+
   async admitMember(
     manager: EntityManager,
     libraryId: string,
     dto: CreateManagerNewAdmissionDto,
     admissionGroupId?: string,
+    actor: ManagerAdmissionActorContext = {},
+    businessDate?: string,
   ): Promise<ManagerNewAdmissionMemberDomain> {
-    const planRows = (await manager.query(
-      `SELECT id, price_minor::text, duration_days, currency
-         FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.planId],
-    )) as PlanLookupRow[];
-    const plan = planRows[0];
-    if (!plan) throw new ManagerNewAdmissionNotFoundException('Membership plan not found');
-    const seatRows = (await manager.query(
-      SQL_QUERY_1,
-      [libraryId, dto.branchId, dto.seatId],
-    )) as SeatLookupRow[];
-    const seat = seatRows[0];
-    if (!seat) throw new ManagerNewAdmissionNotFoundException('Seat not found in branch');
-    if (seat.status !== 'FREE') {
-      throw new ManagerNewAdmissionConflictException('Selected seat is already occupied or unavailable');
+    if (actor.actorBranchId && dto.branchId !== actor.actorBranchId) {
+      throw new ManagerNewAdmissionForbiddenException('Cross-branch access denied');
     }
-    if (dto.lockerId) {
-      const lockerRows = (await manager.query(
-        SQL_QUERY_2,
-        [libraryId, dto.branchId, dto.lockerId],
-      )) as LockerLookupRow[];
-      const locker = lockerRows[0];
-      if (!locker) throw new ManagerNewAdmissionNotFoundException('Locker not found in branch');
-      if (locker.status !== 'FREE') {
-        throw new ManagerNewAdmissionConflictException('Selected locker is already allotted or unavailable');
-      }
-    }
-    const dueMinor = dto.dueFeeMinor ?? 0;
-    const feeStatus = dueMinor > 0 ? 'DUE' : 'PAID';
-    const memberCode = `SM-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+    const paymentMode = normalizeAdmPaymentMode(dto.paymentMode);
+    const { plan, seat } = await this.lockAndValidateAdmission(manager, libraryId, dto);
+    const joinDate = businessDate ?? (await this.resolveTenantBusinessDate(manager, libraryId));
+    const durationDays = plan.duration_days || 30;
+    const expiryDate = addUtcDaysIso(joinDate, durationDays);
+    const dueBig = BigInt(dto.dueFeeMinor ?? 0);
+    const paidBig = BigInt(dto.amountPaidMinor);
+    const discountBig = BigInt(Math.max(0, dto.discountMinor ?? 0));
+    const depositBig = BigInt(Math.max(0, dto.securityDepositMinor ?? 0));
+    const feeStatus = dueBig > 0n ? 'DUE' : 'PAID';
+    const currency = plan.currency || 'INR';
+    const actorUuid = toAdmUuidOrNull(actor.actorId);
+    const memberCode = `SM-${randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase()}`;
     const memberId = randomUUID();
-    const joinDate = new Date().toISOString().slice(0, 10);
-    const expiryDt = new Date();
-    expiryDt.setUTCDate(expiryDt.getUTCDate() + (plan.duration_days || 30));
-    const expiryDate = expiryDt.toISOString().slice(0, 10);
+
     let resolvedReferrerId: string | null = dto.referredByMemberId ?? null;
-    if (!resolvedReferrerId && dto.referredBy?.trim()) {
-      const refQuery = dto.referredBy.trim();
+    if (resolvedReferrerId) {
+      const chk = (await manager.query(
+        `SELECT id FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, dto.branchId, resolvedReferrerId],
+      )) as Array<{ id: string }>;
+      if (!chk[0]) throw new ManagerNewAdmissionNotFoundException('Referrer member not found in branch');
+    } else if (dto.referredBy?.trim()) {
       const refRows = (await manager.query(
-        `SELECT id
-           FROM public.admin_members
-          WHERE library_id = $1::uuid
-            AND deleted_at IS NULL
-            AND (LOWER(member_code) = LOWER($2) OR phone = $2 OR LOWER(name) = LOWER($2))
-          LIMIT 1`,
-        [libraryId, refQuery],
+        `SELECT id FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+            AND (LOWER(member_code) = LOWER($3) OR phone = $3 OR LOWER(name) = LOWER($3)) LIMIT 1`,
+        [libraryId, dto.branchId, dto.referredBy.trim()],
       )) as Array<{ id: string }>;
       resolvedReferrerId = refRows[0]?.id ?? null;
     }
-    const insertedRows = (await manager.query(
-      SQL_QUERY_3,
-      [
-        memberId,
-        libraryId,
-        dto.branchId,
-        memberCode,
-        dto.fullName.trim(),
-        dto.email?.trim() || `${memberCode.toLowerCase()}@member.local`,
-        dto.phone.trim(),
-        dto.planId,
-        dto.shiftId,
-        dto.seatId,
-        dto.lockerId ?? null,
-        feeStatus,
-        joinDate,
-        expiryDate,
-        dto.amountPaidMinor,
-        dueMinor,
-        plan.currency || 'INR',
-        dto.category?.trim() || null,
-        dto.department?.trim() || null,
-        dto.address?.trim() || null,
-        dto.dob || null,
-        dto.gender?.trim() || null,
-        dto.parentPhone?.trim() || null,
-        dto.parentEmail?.trim() || null,
-        resolvedReferrerId,
-        admissionGroupId ?? null,
-        JSON.stringify(dto.documents ?? []),
-        dto.enquiryId ?? null,
-      ],
-    )) as InsertedMemberRow[];
-    await manager.query(
-      `UPDATE public.admin_seats SET status = 'OCCUPIED', updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.seatId],
-    );
-    await manager.query(
-      `INSERT INTO public.manager_seat_allocation_history (
-        id, library_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::uuid, $8::date, $9, 'New Admission', 'ACTIVE')`,
-      [
-        randomUUID(),
-        libraryId,
-        dto.branchId,
-        dto.seatId,
-        memberId,
-        dto.shiftId,
-        dto.lockerId ?? null,
-        joinDate,
-        plan.duration_days || 30,
-      ],
-    );
-    if (dto.lockerId) {
-      await manager.query(
-        `UPDATE public.admin_lockers
-            SET status = 'OCCUPIED', allotted_member_id = $3::uuid, allotted_date = $4::date, updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, dto.lockerId, memberId, joinDate],
-      );
-    }
-    const totalMinor = dto.amountPaidMinor + dueMinor;
-    const rawMode = dto.paymentMode.trim().toUpperCase();
-    const normalizedMode = ['CASH', 'UPI', 'CARD', 'BANK'].includes(rawMode) ? rawMode : 'CASH';
 
+    const outboxEvents: AdmissionOutboxEventItem[] = [];
     let appliedCouponId: string | null = null;
     if (dto.couponId || dto.couponCode?.trim()) {
       let codeToValidate = dto.couponCode?.trim() ?? '';
       if (!codeToValidate && dto.couponId) {
         const cRows = (await manager.query(
-          `SELECT code FROM public.admin_coupons
-            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-            LIMIT 1 FOR UPDATE`,
+          `SELECT code FROM public.admin_coupons WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
           [libraryId, dto.couponId],
         )) as Array<{ code: string }>;
-        if (!cRows[0]) {
-          throw new ManagerNewAdmissionNotFoundException('Selected coupon was not found');
-        }
+        if (!cRows[0]) throw new ManagerNewAdmissionNotFoundException('Selected coupon was not found');
         codeToValidate = cRows[0].code;
       }
       const validated = await this.validateCoupon(
-        manager,
-        libraryId,
-        { code: codeToValidate, branchId: dto.branchId, amountMinor: totalMinor + (dto.discountMinor ?? 0) },
-        true,
+        manager, libraryId, { code: codeToValidate, branchId: dto.branchId, amountMinor: Number(paidBig + dueBig + discountBig) }, true, joinDate,
       );
       appliedCouponId = validated.couponId;
       await manager.query(
-        `UPDATE public.admin_coupons
-            SET used_count = used_count + 1,
-                revision = revision + 1,
-                updated_at = NOW()
+        `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [libraryId, validated.couponId],
       );
+      outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.COUPON_UPDATED, aggregateId: validated.couponId, payload: { couponId: validated.couponId, branchId: dto.branchId } });
     }
 
-    const discountMinor = Math.max(0, dto.discountMinor ?? 0);
-    const baseAmountMinor = totalMinor + discountMinor;
-    await manager.query(
-      SQL_QUERY_4,
-      [
-        randomUUID(),
-        libraryId,
-        dto.branchId,
-        memberId,
-        dto.planId,
-        dto.shiftId,
-        joinDate,
-        expiryDate,
-        baseAmountMinor,
-        discountMinor,
-        totalMinor,
-        dto.amountPaidMinor,
-        dueMinor,
-        plan.currency || 'INR',
-      ],
-    );
-    await manager.query(
-      SQL_QUERY_5,
-      [
-        randomUUID(),
-        libraryId,
-        dto.branchId,
-        `RCP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
-        memberId,
-        appliedCouponId,
-        joinDate,
-        dto.amountPaidMinor,
-        plan.currency || 'INR',
-        normalizedMode,
-      ],
-    );
-    if (dto.securityDepositMinor && dto.securityDepositMinor > 0) {
-      await manager.query(
-        `INSERT INTO public.admin_security_deposits (
-          id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, 'Front Desk', $7::date, $8, 'HELD')`,
-        [
-          randomUUID(),
-          libraryId,
-          dto.branchId,
-          memberId,
-          dto.securityDepositMinor,
-          plan.currency || 'INR',
-          joinDate,
-          seat.seat_code ?? null,
-        ],
-      );
+    const insertedRows = (await manager.query(SQL_QUERY_3, [
+      memberId, libraryId, dto.branchId, memberCode, dto.fullName.trim(),
+      dto.email?.trim().toLowerCase() || `${memberCode.toLowerCase()}@member.local`, dto.phone.trim(),
+      dto.planId, dto.shiftId, dto.seatId, dto.lockerId ?? null, feeStatus, joinDate, expiryDate,
+      paidBig.toString(), dueBig.toString(), currency, dto.category?.trim() || null,
+      dto.department?.trim() || null, dto.address?.trim() || null, dto.dob || null, dto.gender?.trim() || null,
+      dto.parentPhone?.trim() || null, dto.parentEmail?.trim().toLowerCase() || null,
+      resolvedReferrerId, admissionGroupId ?? null, JSON.stringify(dto.documents ?? []), dto.enquiryId ?? null,
+    ])) as InsertedMemberRow[];
+
+    await manager.query(SQL_OCCUPY_SEAT, [libraryId, dto.branchId, dto.seatId]);
+    outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.MEMBER_CREATED, aggregateId: memberId, payload: { memberId, branchId: dto.branchId, seatId: dto.seatId, shiftId: dto.shiftId } });
+    outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.SEAT_ALLOCATED, aggregateId: dto.seatId, payload: { seatId: dto.seatId, memberId, branchId: dto.branchId, shiftId: dto.shiftId } });
+    await manager.query(SQL_INSERT_SEAT_HISTORY, [randomUUID(), libraryId, dto.branchId, dto.seatId, memberId, dto.shiftId, dto.lockerId ?? null, joinDate, durationDays]);
+    if (dto.lockerId) {
+      await manager.query(SQL_OCCUPY_LOCKER, [libraryId, dto.branchId, dto.lockerId, memberId, joinDate, expiryDate, actorUuid]);
+      outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.LOCKER_UPDATED, aggregateId: dto.lockerId, payload: { lockerId: dto.lockerId, memberId, branchId: dto.branchId, status: 'OCCUPIED' } });
     }
-    if (dueMinor > 0 && dto.promiseDueDate) {
-      await manager.query(
-        `INSERT INTO public.manager_payment_promises (
-          id, library_id, branch_id, member_id, promised_amount_minor, currency, expected_date, status, notes
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::date, 'PENDING', $8)`,
-        [
-          randomUUID(),
-          libraryId,
-          dto.branchId,
-          memberId,
-          dueMinor,
-          plan.currency || 'INR',
-          dto.promiseDueDate,
-          dto.promiseRemarks ?? null,
-        ],
-      );
-    }
-    if (dto.enquiryId) {
-      await manager.query(
-        `UPDATE public.admin_enquiries
-            SET status = 'CONVERTED', converted_member_id = $3::uuid, updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, dto.enquiryId, memberId],
-      );
-    }
-    const m = insertedRows[0];
-    return {
-      id: m.id, smartId: m.member_code, name: m.name, phone: m.phone, email: m.email,
-      branchId: m.branch_id, shiftId: m.shift_id, seatId: m.seat_id, lockerId: m.locker_id,
-      planId: m.plan_id, status: m.status, feeStatus: m.fee_status, joinDate: m.join_date,
-      expiryDate: m.expiry_date, totalPaidMinor: Number(m.total_paid_minor),
-      dueFeeMinor: Number(m.due_fee_minor), currency: m.currency,
-    };
+    const { receiptNumber } = await insertAdmissionFinancialsAndEnquiry(manager, {
+      libraryId, branchId: dto.branchId, memberId, planId: dto.planId, shiftId: dto.shiftId,
+      seatCode: seat.seat_code ?? null, joinDate, expiryDate, amountPaidMinor: paidBig, dueMinor: dueBig,
+      discountMinor: discountBig, securityDepositMinor: depositBig, currency, paymentMode, appliedCouponId,
+      promiseDueDate: dto.promiseDueDate, promiseRemarks: dto.promiseRemarks ?? null, enquiryId: dto.enquiryId, actorId: actorUuid, outboxEvents,
+    });
+    await recordAdmissionAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: memberId, detail: 'New member admitted',
+      newValue: { branchId: dto.branchId, planId: dto.planId, seatId: dto.seatId, lockerId: dto.lockerId ?? null, amountPaidMinor: paidBig.toString(), dueMinor: dueBig.toString(), receiptNumber, businessDate: joinDate },
+      outboxEvents,
+    });
+    return ManagerMembersNewAdmissionMapper.toMemberDomain(insertedRows[0]);
   }
 }

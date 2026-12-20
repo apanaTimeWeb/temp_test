@@ -1,5 +1,7 @@
 {
   "messages": {
-    "manager_dashboard_reports": {}
+    "manager_dashboard_reports": {
+      "GENERATED": "Dashboard reports safaltapoorvak generate hue."
+    }
   }
 }

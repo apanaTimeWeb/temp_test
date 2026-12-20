@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager member trust scores.
-// FLOW: ManagerFinanceTrustScoresRepository | ManagerFinanceTrustScoresService -> ManagerFinanceTrustScoresValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager member trust scores.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerFinanceTrustScoresValidationException extends HttpException 
         message: detail ?? MANAGER_TRUST_SCORES_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerFinanceTrustScoresForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_TRUST_SCORES_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_TRUST_SCORES_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_TRUST_SCORES_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_TRUST_SCORES_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

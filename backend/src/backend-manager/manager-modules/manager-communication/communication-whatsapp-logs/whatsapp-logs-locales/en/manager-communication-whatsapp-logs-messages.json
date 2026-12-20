@@ -1,5 +1,9 @@
 {
   "messages": {
-    "manager_communication_whatsapp_logs": {}
+    "manager_communication_whatsapp_logs": {
+      "LISTED": "WhatsApp logs loaded successfully.",
+      "EXPORTED": "WhatsApp logs exported successfully.",
+      "QUEUED": "WhatsApp message re-queued successfully."
+    }
   }
 }

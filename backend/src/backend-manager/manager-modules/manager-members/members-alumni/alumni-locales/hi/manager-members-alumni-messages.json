@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_members_alumni": {}
+    "manager_members_alumni": {
+      "MANAGER.ALUMNI.LISTED": "Alumni records safaltapoorvak load ho gaye.",
+      "MANAGER.ALUMNI.ACTIVE_MEMBERS_LISTED": "Eligible active members load ho gaye.",
+      "MANAGER.ALUMNI.RECORDED": "Member safaltapoorvak alumni mein archive ho gaya.",
+      "MANAGER.ALUMNI.DELETED": "Alumni record safaltapoorvak delete ho gaya."
+    }
   }
 }

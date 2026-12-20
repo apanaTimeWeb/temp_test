@@ -1,10 +1,12 @@
-// RESPONSIBILITY: Transactional SQL repository for manager new member admission, options lookup, and seat/locker/subscription/payment creation.
-// FLOW: ManagerMembersNewAdmissionRepository -> ManagerMembersNewAdmissionRepositoryBase -> PostgreSQL (admin_membership_plans, admin_shifts, admin_seats, admin_lockers)
+// RESPONSIBILITY: Read-only branch-scoped SQL base repository for options, coupons, and tenant businessDate.
+// FLOW: ManagerMembersNewAdmissionRepository -> ManagerMembersNewAdmissionRepositoryBase -> PostgreSQL
 
 import {
   ManagerNewAdmissionNotFoundException,
   ManagerNewAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+import { parseSafeAdmissionMinor } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-mappers/manager-members-new-admission.mapper.js';
+import { computeCouponDiscountMinorBigInt } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -12,231 +14,179 @@ import type {
   ManagerNewAdmissionOptionsDomain,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
 import type { ManagerNewAdmissionValidateCouponQueryDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
+import type {
+  CouponLookupRow,
+  ManagerAdmissionActorContext,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-types/manager-members-new-admission.types.js';
 
-/**
- * [Scope: TENANT_DB] manager-members-new-admission-base.repository implementation.
- */
+/** [Scope: TENANT_DB] manager-members-new-admission-base.repository implementation. */
 export abstract class ManagerMembersNewAdmissionRepositoryBase {
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
+  }
+
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 10);
+  }
+
   async validateCoupon(
     manager: EntityManager,
     libraryId: string,
     query: ManagerNewAdmissionValidateCouponQueryDto,
     forUpdate = false,
+    businessDate?: string,
   ): Promise<ManagerNewAdmissionCouponValidationDomain> {
     const cleanCode = query.code.trim();
-    if (!cleanCode) {
-      throw new ManagerNewAdmissionValidationException('Coupon code is required');
-    }
+    if (!cleanCode) throw new ManagerNewAdmissionValidationException('Coupon code is required');
+    const effDate = businessDate ?? (await this.resolveTenantBusinessDate(manager, libraryId));
 
     let resolvedBranchName: string | null = null;
     if (query.branchId) {
       const bRows = (await manager.query(
-        `SELECT name
-           FROM public.branches
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-          LIMIT 1`,
+        `SELECT name FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
         [libraryId, query.branchId],
       )) as Array<{ name: string | null }>;
-      resolvedBranchName = bRows[0]?.name ?? null;
+      if (!bRows[0]) throw new ManagerNewAdmissionNotFoundException('Branch not found');
+      resolvedBranchName = bRows[0].name ?? null;
     }
 
-    const lockClause = forUpdate ? 'FOR UPDATE' : '';
     const couponRows = (await manager.query(
-      `SELECT id::text AS id, code, discount_type, discount_value, currency,
-              used_count, max_uses, valid_until::text AS valid_until,
-              branch_applicability, status,
-              (valid_until < CURRENT_DATE) AS is_expired
+      `SELECT id::text AS id, code, discount_type::text AS discount_type, discount_value, currency,
+              used_count, max_uses, valid_until::text AS valid_until, branch_applicability,
+              status::text AS status, (valid_until < $3::date) AS is_expired
          FROM public.admin_coupons
-        WHERE library_id = $1::uuid
-          AND UPPER(BTRIM(code)) = UPPER(BTRIM($2))
-          AND deleted_at IS NULL
-        LIMIT 1
-        ${lockClause}`,
-      [libraryId, cleanCode],
-    )) as Array<{
-      id: string;
-      code: string;
-      discount_type: 'FLAT' | 'PERCENT';
-      discount_value: number;
-      currency: string;
-      used_count: number;
-      max_uses: number;
-      valid_until: string;
-      branch_applicability: string | null;
-      status: string;
-      is_expired: boolean;
-    }>;
+        WHERE library_id = $1::uuid AND UPPER(BTRIM(code)) = UPPER(BTRIM($2)) AND deleted_at IS NULL
+        LIMIT 1${forUpdate ? ' FOR UPDATE' : ''}`,
+      [libraryId, cleanCode, effDate],
+    )) as CouponLookupRow[];
 
     const coupon = couponRows[0];
-    if (!coupon) {
-      throw new ManagerNewAdmissionNotFoundException(`Coupon "${cleanCode.toUpperCase()}" was not found`);
-    }
-    if (coupon.status !== 'ACTIVE') {
-      throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
-    }
-    if (coupon.is_expired) {
-      throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" expired on ${coupon.valid_until}`);
-    }
+    if (!coupon) throw new ManagerNewAdmissionNotFoundException(`Coupon "${cleanCode.toUpperCase()}" was not found`);
+    if (coupon.status !== 'ACTIVE') throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
+    if (coupon.is_expired) throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" expired on ${coupon.valid_until}`);
     if (Number(coupon.used_count) >= Number(coupon.max_uses)) {
       throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" has reached its maximum usage limit`);
     }
-
     const appRaw = (coupon.branch_applicability ?? '').trim().toLowerCase();
     const isGlobal = !appRaw || appRaw === 'all' || appRaw === 'all branches';
-    if (!isGlobal && resolvedBranchName) {
-      const branchLower = resolvedBranchName.trim().toLowerCase();
-      const targets = appRaw.split(',').map((s) => s.trim()).filter(Boolean);
-      if (!targets.includes(branchLower)) {
-        throw new ManagerNewAdmissionValidationException(
-          `Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`,
-        );
-      }
+    if (!isGlobal && resolvedBranchName && !appRaw.split(',').map((s) => s.trim()).filter(Boolean).includes(resolvedBranchName.trim().toLowerCase())) {
+      throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`);
     }
-
     const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
     const discountValue = Number(coupon.discount_value);
-    const amountMinor = Number(query.amountMinor ?? 0);
-    const rawDiscountMinor =
-      discountType === 'FLAT'
-        ? discountValue * 100
-        : Math.round((Math.max(0, amountMinor) * discountValue) / 100);
-    const discountMinor = amountMinor > 0 ? Math.min(amountMinor, rawDiscountMinor) : rawDiscountMinor;
-
+    const discountMinor = computeCouponDiscountMinorBigInt(discountType, discountValue, Number(query.amountMinor ?? 0));
     return {
-      couponId: coupon.id,
-      code: coupon.code,
-      discountType,
-      discountValue,
-      discountMinor,
-      currency: coupon.currency || 'INR',
-      branchApplicability: coupon.branch_applicability,
-      validUntil: coupon.valid_until,
+      couponId: coupon.id, code: coupon.code, discountType, discountValue, discountMinor,
+      currency: coupon.currency || 'INR', branchApplicability: coupon.branch_applicability, validUntil: coupon.valid_until,
     };
   }
 
-  async getAdmissionOptions(
-    manager: EntityManager,
-    libraryId: string,
-    branchId: string,
-  ): Promise<ManagerNewAdmissionOptionsDomain> {
-    const plans = (await manager.query(
-      `SELECT id, price_minor::int AS "priceMinor", duration_days AS "durationDays",
+  async getAdmissionOptions(manager: EntityManager, libraryId: string, branchId: string): Promise<ManagerNewAdmissionOptionsDomain> {
+    if (!(await this.branchBelongsToLibrary(manager, libraryId, branchId))) {
+      throw new ManagerNewAdmissionNotFoundException('Branch not found');
+    }
+    const plansRaw = (await manager.query(
+      `SELECT id, price_minor::bigint::text AS "priceMinor", duration_days AS "durationDays",
               COALESCE(duration_label, '') AS "durationLabel", name
          FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'
-        ORDER BY price_minor ASC
-        LIMIT 100`,
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
+        ORDER BY price_minor ASC, id ASC LIMIT 100`,
       [libraryId],
-    )) as Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
-
-    const shifts = (await manager.query(
+    )) as Array<{ id: string; name: string; priceMinor: string; durationDays: number; durationLabel: string }>;
+    const shiftsRaw = (await manager.query(
       `SELECT id, name, start_time AS "startTime", end_time AS "endTime", capacity,
-              COALESCE(monthly_price_minor, 0)::int AS "monthlyPriceMinor"
+              COALESCE(monthly_price_minor, 0)::bigint::text AS "monthlyPriceMinor"
          FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND active = true
-        ORDER BY start_time ASC
-        LIMIT 100`,
+        ORDER BY start_time ASC, id ASC LIMIT 100`,
       [libraryId, branchId],
-    )) as Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
-
+    )) as Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: string }>;
     const availableSeats = (await manager.query(
       `SELECT id, seat_code AS "seatCode", zone_label AS "zoneLabel", shift_id AS "shiftId"
          FROM public.admin_seats
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'
-        ORDER BY seat_code ASC
-        LIMIT 500`,
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_seats_status_enum
+        ORDER BY seat_code ASC, id ASC LIMIT 500`,
       [libraryId, branchId],
-    )) as Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null }>;
-
+    )) as ManagerNewAdmissionOptionsDomain['availableSeats'];
     const availableLockers = (await manager.query(
       `SELECT id, locker_code AS "lockerCode", key_number AS "keyNumber"
          FROM public.admin_lockers
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'
-        ORDER BY locker_code ASC
-        LIMIT 500`,
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_lockers_status_enum
+        ORDER BY locker_code ASC, id ASC LIMIT 500`,
       [libraryId, branchId],
-    )) as Array<{ id: string; lockerCode: string; keyNumber: string | null }>;
-
+    )) as ManagerNewAdmissionOptionsDomain['availableLockers'];
     const referrers = (await manager.query(
-      `SELECT id, member_code AS "memberCode", name
-         FROM public.admin_members
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'ACTIVE'
-        ORDER BY name ASC
-        LIMIT 100`,
+      `SELECT id, member_code AS "memberCode", name FROM public.admin_members
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_members_status_enum
+        ORDER BY name ASC, id ASC LIMIT 100`,
       [libraryId, branchId],
-    )) as Array<{ id: string; memberCode: string; name: string }>;
-
-    const policyRows = (await manager.query(
-      `SELECT monthly_rent_minor::int AS "monthlyRentMinor",
-              security_deposit_minor::int AS "securityDepositMinor"
+    )) as ManagerNewAdmissionOptionsDomain['referrers'];
+    const policyRaw = (await manager.query(
+      `SELECT monthly_rent_minor::bigint::text AS "monthlyRentMinor", security_deposit_minor::bigint::text AS "securityDepositMinor"
          FROM public.admin_locker_policies
         WHERE library_id = $1::uuid AND (branch_id = $2::uuid OR branch_id IS NULL) AND deleted_at IS NULL
-        ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC
-        LIMIT 1`,
+        ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC, id ASC LIMIT 1`,
       [libraryId, branchId],
-    )) as Array<{ monthlyRentMinor: number; securityDepositMinor: number }>;
-
+    )) as Array<{ monthlyRentMinor: string; securityDepositMinor: string }>;
     const ruleRows = (await manager.query(
-      `SELECT config
-         FROM public.admin_library_pricing_rules
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        LIMIT 1`,
+      `SELECT config FROM public.admin_library_pricing_rules WHERE library_id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
       [libraryId],
     )) as Array<{ config: Record<string, unknown> | null }>;
-
     const rawCfg = ruleRows[0]?.config ?? null;
     const rawTiers = Array.isArray(rawCfg?.durationTiers) ? rawCfg.durationTiers : [];
-    const pricingRules = rawCfg
-      ? {
-          multiShiftDiscountPercent: Math.min(100, Math.max(0, Number(rawCfg.multiShiftDiscountPercent) || 0)),
-          durationTiers: rawTiers
-            .filter((t): t is Record<string, unknown> => Boolean(t && typeof t === 'object'))
-            .map((t) => ({
-              id: String(t.id ?? ''),
-              name: String(t.name ?? ''),
-              months: Math.max(1, Math.round(Number(t.months) || 1)),
-              discountPercent: Math.min(100, Math.max(0, Number(t.discountPercent) || 0)),
-            })),
-          reservedSeatMonthlyFee: Math.max(0, Number(rawCfg.reservedSeatMonthlyFee) || 0),
-          defaultRegistrationFee: Math.max(0, Number(rawCfg.defaultRegistrationFee) || 0),
-          defaultSecurityDeposit: Math.max(0, Number(rawCfg.defaultSecurityDeposit) || 0),
-          lockerMonthlyFee: Math.max(0, Number(rawCfg.lockerMonthlyFee) || 0),
-        }
-      : null;
-
     return {
-      plans,
-      shifts,
-      availableSeats,
-      availableLockers,
-      referrers,
-      lockerPolicy: policyRows[0] ?? null,
-      pricingRules,
+      plans: plansRaw.map((p) => ({ ...p, priceMinor: parseSafeAdmissionMinor(p.priceMinor) })),
+      shifts: shiftsRaw.map((s) => ({ ...s, monthlyPriceMinor: parseSafeAdmissionMinor(s.monthlyPriceMinor) })),
+      availableSeats, availableLockers, referrers,
+      lockerPolicy: policyRaw[0] ? { monthlyRentMinor: parseSafeAdmissionMinor(policyRaw[0].monthlyRentMinor), securityDepositMinor: parseSafeAdmissionMinor(policyRaw[0].securityDepositMinor) } : null,
+      pricingRules: rawCfg ? {
+        multiShiftDiscountPercent: Math.min(100, Math.max(0, Number(rawCfg.multiShiftDiscountPercent) || 0)),
+        durationTiers: rawTiers.filter((t): t is Record<string, unknown> => Boolean(t && typeof t === 'object')).map((t) => ({
+          id: String(t.id ?? ''), name: String(t.name ?? ''), months: Math.max(1, Math.round(Number(t.months) || 1)),
+          discountPercent: Math.min(100, Math.max(0, Number(t.discountPercent) || 0)),
+        })),
+        reservedSeatMonthlyFee: Math.max(0, Number(rawCfg.reservedSeatMonthlyFee) || 0),
+        defaultRegistrationFee: Math.max(0, Number(rawCfg.defaultRegistrationFee) || 0),
+        defaultSecurityDeposit: Math.max(0, Number(rawCfg.defaultSecurityDeposit) || 0),
+        lockerMonthlyFee: Math.max(0, Number(rawCfg.lockerMonthlyFee) || 0),
+      } : null,
     };
   }
 
   async getBranchContext(
     manager: EntityManager,
     libraryId: string,
+    actor: ManagerAdmissionActorContext = {},
   ): Promise<{ branchId: string | null; branchName: string | null }> {
+    if (actor.actorBranchId) {
+      const rows = (await manager.query(
+        `SELECT id AS "branchId", name AS "branchName" FROM public.branches
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, actor.actorBranchId],
+      )) as Array<{ branchId: string; branchName: string | null }>;
+      if (!rows[0]) throw new ManagerNewAdmissionNotFoundException('Branch not found');
+      return { branchId: rows[0].branchId, branchName: rows[0].branchName ?? null };
+    }
     const settingsRows = (await manager.query(
-      `SELECT s.branch_id AS "branchId", b.name AS "branchName"
-         FROM public.admin_branch_settings s
+      `SELECT s.branch_id AS "branchId", b.name AS "branchName" FROM public.admin_branch_settings s
          LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
-        WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
-        ORDER BY s.created_at ASC
-        LIMIT 1`,
+        WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL ORDER BY s.created_at ASC, s.branch_id ASC LIMIT 1`,
       [libraryId],
     )) as Array<{ branchId: string; branchName: string | null }>;
-    if (settingsRows[0]?.branchId) {
-      return { branchId: settingsRows[0].branchId, branchName: settingsRows[0].branchName ?? null };
-    }
+    if (settingsRows[0]?.branchId) return { branchId: settingsRows[0].branchId, branchName: settingsRows[0].branchName ?? null };
     const branchRows = (await manager.query(
-      `SELECT id AS "branchId", name AS "branchName"
-         FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
+      `SELECT id AS "branchId", name AS "branchName" FROM public.branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
       [libraryId],
     )) as Array<{ branchId: string; branchName: string | null }>;
     return { branchId: branchRows[0]?.branchId ?? null, branchName: branchRows[0]?.branchName ?? null };

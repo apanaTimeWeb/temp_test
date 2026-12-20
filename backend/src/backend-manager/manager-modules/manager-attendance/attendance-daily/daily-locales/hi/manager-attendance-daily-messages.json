@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_attendance_daily": {}
+    "manager_attendance_daily": {
+      "listed": "Daily attendance safalta se load ho gayi.",
+      "exported": "Daily attendance CSV safalta se export ho gaya.",
+      "marked": "Daily attendance safalta se mark ho gayi.",
+      "bulkMarked": "Daily attendance records safalta se bulk-mark ho gaye."
+    }
   }
 }

@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_accounting_daily_settlement": {}
+    "manager_accounting_daily_settlement": {
+      "listed": "Daily settlements loaded successfully.",
+      "kpisLoaded": "Daily settlement KPIs loaded successfully.",
+      "exported": "Daily settlements CSV exported successfully.",
+      "settled": "Shift daily settlement submitted successfully."
+    }
   }
 }

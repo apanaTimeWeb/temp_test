@@ -1,18 +1,27 @@
-// RESPONSIBILITY: Service orchestrating manager fee collection, student lookup, and payment modes.
-// FLOW: ManagerFinanceCollectFeeCommandController | ManagerFinanceCollectFeeQueryController -> ManagerFinanceCollectFeeService -> DataSource | ManagerFinanceCollectFeeRepository
+// RESPONSIBILITY: Orchestration service for fee collection, student lookup, coupon validation, and payment modes.
+// FLOW: controllers -> ManagerFinanceCollectFeeService -> read/write repositories -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 import {
-  ManagerFinanceCollectFeeDatabaseUnavailableException,
-  ManagerFinanceCollectFeeTransactionFailedException,
-  ManagerFinanceCollectFeeValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+  MANAGER_COLLECT_FEE_LIMITS,
+  MANAGER_COLLECT_FEE_MESSAGES,
+  MANAGER_COLLECT_FEE_PAYMENT_MODES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
+import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import { ManagerFinanceCollectFeeReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-read.repository.js';
 import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
+import {
+  assertCollectFeeDb,
+  assertCollectFeeUuid,
+  normalizeCollectFeeMode,
+  resolveCollectFeeRequestId,
+  resolveScopedCollectFeeBranch,
+  runCollectFeeOp,
+  sanitizeCollectFeeText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -27,139 +36,157 @@ import type {
   ManagerCollectFeeLookupQueryDto,
   ManagerCollectFeeValidateCouponQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
+import type { ManagerCollectFeeActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-types/manager-finance-collect-fee.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-finance-collect-fee.service implementation.
- */
 @Injectable()
 export class ManagerFinanceCollectFeeService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepo: ManagerFinanceCollectFeeReadRepository,
     private readonly repository: ManagerFinanceCollectFeeRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerFinanceCollectFeeValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerFinanceCollectFeeDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
+  /** Searches students within tenant and branch scope with canonical PaginationMeta. */
   async lookupStudents(
     libraryId: string | undefined,
     query: ManagerCollectFeeLookupQueryDto,
+    actor: ManagerCollectFeeActorContext = {},
   ): Promise<ApiSuccess<ManagerCollectFeeLookupItemDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.lookupStudents(ds.manager, validLibraryId, query);
+    const validLibraryId = assertCollectFeeUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedCollectFeeBranch(query.branchId, actor);
+    const ds = assertCollectFeeDb(this.dataSource);
+    return runCollectFeeOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceCollectFeeNotFoundException('Branch not found');
+      }
+      const res = await this.readRepo.lookupStudents(ds.manager, validLibraryId, {
+        q: sanitizeCollectFeeText(query.q, MANAGER_COLLECT_FEE_LIMITS.SEARCH_MAX),
+        branchId: scopedBranchId,
+        page: query.page,
+        limit: query.limit,
+      });
       return {
         success: true,
-        message: 'MANAGER.COLLECT_FEE_STUDENTS_FOUND',
-        data,
-        requestId: randomUUID(),
+        message: MANAGER_COLLECT_FEE_MESSAGES.STUDENTS_FOUND,
+        data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveCollectFeeRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceCollectFeeTransactionFailedException();
-    }
+    });
   }
 
+  /** Retrieves active plan and due fee balance for a tenant-scoped student. */
   async getStudentPlan(
     libraryId: string | undefined,
     studentId: string,
+    actor: ManagerCollectFeeActorContext = {},
   ): Promise<ApiSuccess<ManagerCollectFeeStudentPlanDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validStudentId = this.assertUuid(studentId, 'studentId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.getStudentPlan(ds.manager, validLibraryId, validStudentId);
-      return {
-        success: true,
-        message: 'MANAGER.COLLECT_FEE_STUDENT_PLAN_LOADED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceCollectFeeTransactionFailedException();
-    }
+    const validLibraryId = assertCollectFeeUuid(libraryId, 'libraryId');
+    const validStudentId = assertCollectFeeUuid(studentId, 'studentId');
+    const scopedActor: ManagerCollectFeeActorContext = {
+      ...actor,
+      actorBranchId: resolveScopedCollectFeeBranch(undefined, actor),
+    };
+    const ds = assertCollectFeeDb(this.dataSource);
+    return runCollectFeeOp(async () => ({
+      success: true,
+      message: MANAGER_COLLECT_FEE_MESSAGES.STUDENT_PLAN_LOADED,
+      data: await this.readRepo.getStudentPlan(ds.manager, validLibraryId, validStudentId, scopedActor),
+      requestId: resolveCollectFeeRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
   }
 
-  /**
-   * @description Executes getPaymentModes operation.
-   * @returns Operation result.
-   */
-  getPaymentModes(libraryId: string | undefined): ApiSuccess<readonly string[]> {
-    this.assertUuid(libraryId, 'libraryId');
+  /** Returns live PostgreSQL-supported fee payment modes. */
+  getPaymentModes(
+    libraryId: string | undefined,
+    actor: ManagerCollectFeeActorContext = {},
+  ): ApiSuccess<readonly string[]> {
+    assertCollectFeeUuid(libraryId, 'libraryId');
     return {
       success: true,
-      message: 'MANAGER.COLLECT_FEE_PAYMENT_MODES',
+      message: MANAGER_COLLECT_FEE_MESSAGES.PAYMENT_MODES,
       data: MANAGER_COLLECT_FEE_PAYMENT_MODES,
-      requestId: randomUUID(),
+      requestId: resolveCollectFeeRequestId(actor),
       statusCode: HttpStatus.OK,
     };
   }
 
+  /** Validates an active coupon using the tenant library timezone business date. */
   async validateCoupon(
     libraryId: string | undefined,
     query: ManagerCollectFeeValidateCouponQueryDto,
+    actor: ManagerCollectFeeActorContext = {},
   ): Promise<ApiSuccess<ManagerCollectFeeCouponValidationDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (query.memberId) this.assertUuid(query.memberId, 'memberId');
-    if (query.branchId) this.assertUuid(query.branchId, 'branchId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.validateCoupon(ds.manager, validLibraryId, query);
+    const validLibraryId = assertCollectFeeUuid(libraryId, 'libraryId');
+    const validMemberId = query.memberId ? assertCollectFeeUuid(query.memberId, 'memberId') : undefined;
+    const scopedBranchId = resolveScopedCollectFeeBranch(query.branchId, actor);
+    const scopedActor: ManagerCollectFeeActorContext = {
+      ...actor,
+      actorBranchId: actor.actorBranchId ? assertCollectFeeUuid(actor.actorBranchId, 'actorBranchId') : undefined,
+    };
+    const ds = assertCollectFeeDb(this.dataSource);
+    return runCollectFeeOp(async () => {
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const data = await this.readRepo.validateCoupon(
+        ds.manager, validLibraryId,
+        {
+          code: sanitizeCollectFeeText(query.code, MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX) ?? '',
+          memberId: validMemberId, branchId: scopedBranchId, amountMinor: query.amountMinor, businessDate,
+        },
+        scopedActor,
+      );
       return {
         success: true,
-        message: 'MANAGER.COLLECT_FEE_COUPON_VALID',
+        message: MANAGER_COLLECT_FEE_MESSAGES.COUPON_VALID,
         data,
-        requestId: randomUUID(),
+        requestId: resolveCollectFeeRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceCollectFeeTransactionFailedException();
-    }
+    });
   }
 
+  /** Collects fee inside a PostgreSQL transaction using verified actor identity for received_by. */
   async collectFee(
     libraryId: string | undefined,
     dto: CreateManagerCollectFeeDto,
+    actor: ManagerCollectFeeActorContext = {},
   ): Promise<ApiSuccess<ManagerCollectFeeReceiptDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.collectFee(em, validLibraryId, dto));
+    const validLibraryId = assertCollectFeeUuid(libraryId, 'libraryId');
+    const validMemberId = assertCollectFeeUuid(dto.memberId, 'memberId');
+    const validCouponId = dto.couponId ? assertCollectFeeUuid(dto.couponId, 'couponId') : undefined;
+    const mode = normalizeCollectFeeMode(dto.mode);
+    const scopedActor: ManagerCollectFeeActorContext = {
+      ...actor,
+      actorBranchId: actor.actorBranchId ? assertCollectFeeUuid(actor.actorBranchId, 'actorBranchId') : undefined,
+    };
+    const receivedBy =
+      sanitizeCollectFeeText(actor.actorId, MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX) ??
+      sanitizeCollectFeeText(dto.receivedBy, MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX) ??
+      'Manager';
+    const ds = assertCollectFeeDb(this.dataSource);
+    return runCollectFeeOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.collectFee(
+          em, validLibraryId,
+          {
+            memberId: validMemberId, amountMinor: dto.amountMinor, lateFeeMinor: dto.lateFeeMinor ?? 0, mode,
+            couponId: validCouponId, couponCode: sanitizeCollectFeeText(dto.couponCode, MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX),
+            txnId: sanitizeCollectFeeText(dto.txnId, MANAGER_COLLECT_FEE_LIMITS.TXN_ID_MAX), receivedBy,
+            remark: sanitizeCollectFeeText(dto.remark, MANAGER_COLLECT_FEE_LIMITS.REMARK_MAX) ?? 'Fee collection', businessDate,
+          },
+          scopedActor,
+        );
+      });
       return {
         success: true,
-        message: 'MANAGER.FEE_COLLECTED',
+        message: MANAGER_COLLECT_FEE_MESSAGES.FEE_COLLECTED,
         data,
-        requestId: randomUUID(),
+        requestId: resolveCollectFeeRequestId(actor),
         statusCode: HttpStatus.CREATED,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceCollectFeeTransactionFailedException();
-    }
+    });
   }
 }

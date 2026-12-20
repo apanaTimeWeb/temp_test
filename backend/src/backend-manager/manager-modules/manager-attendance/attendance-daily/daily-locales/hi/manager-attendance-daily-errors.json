@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_attendance_daily": {}
+    "manager_attendance_daily": {
+      "validationFailed": "Daily attendance request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ke daily attendance ko access karne ki permission nahi hai.",
+      "notFound": "Member ya attendance record tenant/branch scope mein nahi mila.",
+      "conflict": "Daily attendance record mein conflict aaya hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Daily attendance request abhi process nahi ho paayi."
+    }
   }
 }

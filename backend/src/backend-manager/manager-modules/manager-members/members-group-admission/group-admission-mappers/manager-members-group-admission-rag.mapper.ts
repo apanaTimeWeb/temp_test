@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-group-admission (Rule 117).
-// FLOW: ManagerMembersGroupAdmissionCommandController | ManagerMembersGroupAdmissionQueryController -> manager-members-group-admission-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: Envelope-preserving AI/RAG mapper stripping coordinator and member PII (Rule 117).
+// FLOW: QueryController -> manager-members-group-admission-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerMembersGroupAdmissionRagDocument {
   readonly id: string;
@@ -10,26 +10,32 @@ export interface ManagerMembersGroupAdmissionRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'coordinatorName', 'coordinatorPhone', 'coordinator_name', 'coordinator_phone',
+  'members', 'name', 'studentName', 'smartId', 'libraryId', 'library_id',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
 
-export function mapManagerMembersGroupAdmissionToRag(item: unknown, index = 0): ManagerMembersGroupAdmissionRagDocument {
+export function mapManagerMembersGroupAdmissionToRag(
+  item: unknown,
+  index = 0,
+): ManagerMembersGroupAdmissionRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-members-group-admission-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-members-group-admission-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.groupName === 'string' && rec.groupName.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-members-group-admission',
     title,
-    summary: 'manager-members-group-admission record ' + title,
+    summary: `manager-members-group-admission record ${title}`,
     metadata,
   };
 }

@@ -2,74 +2,24 @@
 
 Base path: `/api/v1/manager/finance/auto-suspend` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/manager/finance/auto-suspend/:id/suspend`
-- **Handler**: `ManagerFinanceAutoSuspendCommandController.suspendMember` → `ManagerFinanceAutoSuspendService.suspendMember()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAutoSuspendQueryDto` (manager-finance-auto-suspend.dto.ts): `branchId`, `status`
-  - `ManagerAutoSuspendActionDto` (manager-finance-auto-suspend.dto.ts): `reason`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (4 Routes)
+### 1. `GET /api/v1/manager/finance/auto-suspend`
+- **Query**: `branchId?` (UUID), `status?` (`ACTIVE|EXPIRED|SUSPENDED|BLOCKED|PENDING`), `search?` (`<=100`), `page?`, `limit?` (`1..100`), `format?` (`json|rag`)
+- **Response**: `ApiSuccess<{ items, config }>` with `meta: PaginationMeta` (or envelope-wrapped RAG projection stripping PII keys).
 
-### 2. `POST /api/v1/manager/finance/auto-suspend/:id/reinstate`
-- **Handler**: `ManagerFinanceAutoSuspendCommandController.reinstateMember` → `ManagerFinanceAutoSuspendService.reinstateMember()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAutoSuspendQueryDto` (manager-finance-auto-suspend.dto.ts): `branchId`, `status`
-  - `ManagerAutoSuspendActionDto` (manager-finance-auto-suspend.dto.ts): `reason`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 2. `GET /api/v1/manager/finance/auto-suspend/export-csv`
+- **Response**: `ApiSuccess<{ filename, csv, count }>` (bounded multi-page up to `1000` rows, formula-safe CSV, tenant business date filename).
 
-### 3. `GET /api/v1/manager/finance/auto-suspend`
-- **Handler**: `ManagerFinanceAutoSuspendQueryController.listQueue` → `ManagerFinanceAutoSuspendService.listQueue()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAutoSuspendQueryDto` (manager-finance-auto-suspend.dto.ts): `branchId`, `status`
-  - `ManagerAutoSuspendActionDto` (manager-finance-auto-suspend.dto.ts): `reason`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 3. `POST /api/v1/manager/finance/auto-suspend/:id/suspend`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid>`
+- **Body**: `{ reason? (<=500) }` (sanitized & recorded in `audit_logs` + outbox payload)
+- **Response**: `200 OK` `ApiSuccess<ManagerFinanceAutoSuspendItemDomain>` (`FOR UPDATE`, cross-branch `403`, releases seat using `'FREE'::public.admin_seats_status_enum` + `'RELEASED'::public.manager_seat_allocation_history_status_enum` when branch rule enabled). Emits `FINANCE.AUTO_SUSPEND.EXECUTED`.
 
-### 4. `GET /api/v1/manager/finance/auto-suspend/export-csv`
-- **Handler**: `ManagerFinanceAutoSuspendQueryController.exportCsv` → `ManagerFinanceAutoSuspendService.exportCsv()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAutoSuspendQueryDto` (manager-finance-auto-suspend.dto.ts): `branchId`, `status`
-  - `ManagerAutoSuspendActionDto` (manager-finance-auto-suspend.dto.ts): `reason`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 4. `POST /api/v1/manager/finance/auto-suspend/:id/reinstate`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid>`
+- **Body**: `{ reason? (<=500) }`
+- **Response**: `200 OK` `ApiSuccess<ManagerFinanceAutoSuspendItemDomain>` (`FOR UPDATE`, cross-branch `403`, records previous `dueFeeMinor` in `audit_logs`). Emits `FINANCE.AUTO_SUSPEND.MEMBER_RESTORED`.
 
-## Emitted Domain Events
-### `manager.finance.auto_suspend.suspended`
-- Constant: `SUSPENDED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `manager.finance.auto_suspend.reinstated`
-- Constant: `REINSTATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Emitted Domain Events (Registered in `src/core/event-registry.constants.ts`)
+- `FINANCE.AUTO_SUSPEND.EXECUTED`
+- `FINANCE.AUTO_SUSPEND.MEMBER_RESTORED`

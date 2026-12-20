@@ -1,5 +1,11 @@
 {
   "errors": {
-    "manager_finance_trust_scores": {}
+    "manager_finance_trust_scores": {
+      "MANAGER.TRUST_SCORES.VALIDATION_FAILED": "Invalid trust scores request input.",
+      "MANAGER.TRUST_SCORES.FORBIDDEN": "Cross-branch trust score access is denied.",
+      "MANAGER.TRUST_SCORES.NOT_FOUND": "Member trust score not found.",
+      "MANAGER.TRUST_SCORES.DATABASE_UNAVAILABLE": "Trust scores database is temporarily unavailable.",
+      "MANAGER.TRUST_SCORES.TRANSACTION_FAILED": "Trust scores request could not be completed."
+    }
   }
 }

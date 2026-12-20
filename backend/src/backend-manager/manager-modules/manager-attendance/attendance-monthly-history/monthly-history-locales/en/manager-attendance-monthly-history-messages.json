@@ -1,5 +1,8 @@
 {
   "messages": {
-    "manager_attendance_monthly_history": {}
+    "manager_attendance_monthly_history": {
+      "loaded": "Monthly attendance history loaded successfully.",
+      "exported": "Monthly attendance history CSV exported successfully."
+    }
   }
 }

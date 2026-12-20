@@ -9,10 +9,21 @@ import {
 } from '@/core/event-registry.constants.js';
 import type { EventWriteTransaction } from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
 
+export const LEGACY_SUPERADMIN_EVENT_ALIASES: Readonly<Record<string, SuperadminDomainEventType>> = Object.freeze({
+  'superadmin.branches.created': 'BRANCHES.BRANCH.CREATED',
+  'superadmin.features.tenant_override.saved': 'FEATURES.TENANT_OVERRIDE.SAVED',
+  'superadmin.libraries.onboarding.saved': 'LIBRARIES.ONBOARDING.SAVED',
+  'superadmin.settings.branding.update': 'SETTINGS.BRANDING.UPDATED',
+  'superadmin.settings.general.update': 'SETTINGS.GENERAL.UPDATED',
+  'superadmin.settings.library_configuration.update': 'SETTINGS.LIBRARY_CONFIG.UPDATED',
+  'superadmin.users.security_accounts.mfa_reset': 'USERS.SECURITY_ACCOUNT.MFA_RESET',
+});
+
 export interface ClaimedSuperadminDomainEvent {
   readonly id: string;
   readonly eventId: string;
   readonly eventType: SuperadminDomainEventType;
+  readonly legacyEventType?: string;
   readonly aggregateId: string;
   readonly schemaVersion: number;
   readonly payload: Record<string, unknown>;
@@ -73,7 +84,7 @@ export class CoreSuperadminDomainDispatchRepository {
        ORDER BY available_at ASC, created_at ASC, id ASC
        LIMIT 1
        FOR UPDATE SKIP LOCKED`,
-      [[...SUPERADMIN_DOMAIN_EVENT_TYPES], this.masterDatabase],
+      [[...SUPERADMIN_DOMAIN_EVENT_TYPES, ...Object.keys(LEGACY_SUPERADMIN_EVENT_ALIASES)], this.masterDatabase],
     )) as OutboxRow[];
     active();
     invariant(Array.isArray(rows) && rows.length <= 1, 'EVENT.SUPERADMIN_DISPATCH.ROW_INVALID');
@@ -87,10 +98,15 @@ export class CoreSuperadminDomainDispatchRepository {
 
     const attemptCount = Number(row.attempt_count);
     const schemaVersion = Number(row.schema_version ?? 1);
+    const rawEventType = typeof row.event_type === 'string' ? row.event_type : '';
+    const legacyAlias = Object.hasOwn(LEGACY_SUPERADMIN_EVENT_ALIASES, rawEventType)
+      ? LEGACY_SUPERADMIN_EVENT_ALIASES[rawEventType]
+      : undefined;
+    const canonicalEventType = legacyAlias ?? rawEventType;
     let isValid =
       uuid(row.event_id) &&
       uuid(row.aggregate_id) &&
-      typeof row.event_type === 'string' &&
+      canonicalEventType.length > 0 &&
       attemptCount < 2147483647 &&
       row.payload !== null &&
       typeof row.payload === 'object' &&
@@ -98,7 +114,7 @@ export class CoreSuperadminDomainDispatchRepository {
 
     if (isValid) {
       try {
-        assertRegisteredEvent(row.event_type, schemaVersion);
+        assertRegisteredEvent(canonicalEventType, schemaVersion);
       } catch {
         isValid = false;
       }
@@ -111,7 +127,8 @@ export class CoreSuperadminDomainDispatchRepository {
     return Object.freeze({
       id: String(row.id),
       eventId: String(row.event_id),
-      eventType: row.event_type as SuperadminDomainEventType,
+      eventType: canonicalEventType as SuperadminDomainEventType,
+      ...(legacyAlias ? { legacyEventType: rawEventType } : {}),
       aggregateId: String(row.aggregate_id),
       schemaVersion,
       payload: Object.freeze({ ...(row.payload as Record<string, unknown>) }),

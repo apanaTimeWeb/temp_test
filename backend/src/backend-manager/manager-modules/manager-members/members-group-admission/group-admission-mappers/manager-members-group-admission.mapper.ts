@@ -1,19 +1,42 @@
-// RESPONSIBILITY: Pure domain-persistence mapper for manager-members-group-admission (Rule 89).
-// FLOW: services -> ManagerMembersGroupAdmissionMapper -> mapped output
+// RESPONSIBILITY: Pure SQL-row to domain mapper with BigInt-safe minor-unit conversion (Rule 89, 109).
+// FLOW: repositories -> ManagerMembersGroupAdmissionMapper -> ManagerGroupAdmissionDomain
 
-export interface ManagerMembersGroupAdmissionRecord {
-  readonly id?: string;
-  readonly libraryId?: string;
-  readonly library_id?: string;
-  readonly [key: string]: unknown;
+import type {
+  ManagerGroupAdmissionDomain,
+  ManagerGroupAdmissionMemberSummary,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
+import type { ManagerGroupSqlRow } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-types/manager-members-group-admission.types.js';
+
+export function parseSafeGroupMinor(raw: string | number | bigint | null | undefined): number {
+  if (raw === null || raw === undefined) return 0;
+  const big = typeof raw === 'bigint' ? raw : BigInt(String(raw).trim() || '0');
+  const maxSafe = BigInt(Number.MAX_SAFE_INTEGER);
+  if (big > maxSafe) return Number.MAX_SAFE_INTEGER;
+  if (big < -maxSafe) return -Number.MAX_SAFE_INTEGER;
+  return Number(big);
 }
 
 export class ManagerMembersGroupAdmissionMapper {
-  static toDomain<T extends Record<string, unknown>>(entity: T): T {
-    return { ...entity };
-  }
-
-  static toEntity<T extends Record<string, unknown>>(domain: T): T {
-    return { ...domain };
+  static toGroupDomain(
+    row: ManagerGroupSqlRow,
+    members?: ManagerGroupAdmissionMemberSummary[],
+  ): ManagerGroupAdmissionDomain {
+    return {
+      id: row.id,
+      branchId: row.branch_id,
+      groupName: row.group_name,
+      organizationName: row.organization_name,
+      coordinatorName: row.coordinator_name,
+      coordinatorPhone: row.coordinator_phone,
+      planId: row.plan_id,
+      memberCount: Number(row.member_count),
+      discountMinor: parseSafeGroupMinor(row.discount_minor),
+      totalFeeMinor: parseSafeGroupMinor(row.total_fee_minor),
+      currency: row.currency,
+      status: row.status,
+      ...(row.shift_name ? { shiftName: row.shift_name } : {}),
+      ...(row.created_at ? { createdAt: row.created_at } : {}),
+      ...(members ? { members } : {}),
+    };
   }
 }

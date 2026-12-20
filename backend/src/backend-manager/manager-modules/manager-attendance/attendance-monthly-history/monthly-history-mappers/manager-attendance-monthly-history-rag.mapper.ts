@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-monthly-history (Rule 117).
-// FLOW: ManagerAttendanceMonthlyHistoryQueryController -> manager-attendance-monthly-history-rag.mapper.ts -> mapped output
+// FLOW: ManagerAttendanceMonthlyHistoryQueryController -> manager-attendance-monthly-history-rag.mapper.ts -> PII-stripped RAG output
 
 export interface ManagerAttendanceMonthlyHistoryRagDocument {
   readonly id: string;
@@ -11,29 +11,40 @@ export interface ManagerAttendanceMonthlyHistoryRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryId', 'library_id',
 ]);
 
+/**
+ * Projects a single monthly attendance summary into a token-lean, PII-stripped RAG document.
+ */
 export function mapManagerAttendanceMonthlyHistoryToRag(item: unknown, index = 0): ManagerAttendanceMonthlyHistoryRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-attendance-monthly-history-' + String(index);
+  const id =
+    (typeof rec.studentId === 'string' && rec.studentId) ||
+    (typeof rec.id === 'string' && rec.id) ||
+    `manager-attendance-monthly-history-${String(index)}`;
   const title =
+    (typeof rec.studentName === 'string' && rec.studentName) ||
     (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.smartId === 'string' && rec.smartId) ||
     id;
+  const rate = typeof rec.attendanceRate === 'number' ? ` (${rec.attendanceRate}%)` : '';
   return {
     id,
     source: 'manager-attendance-monthly-history',
     title,
-    summary: 'manager-attendance-monthly-history record ' + title,
+    summary: `monthly attendance ${title}${rate}`,
     metadata,
   };
 }
 
+/**
+ * Projects a list, single item, or ApiSuccess envelope into RAG projection format.
+ */
 export function mapManagerAttendanceMonthlyHistoryListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapManagerAttendanceMonthlyHistoryToRag(item, idx));

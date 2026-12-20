@@ -1,5 +1,10 @@
 {
   "errors": {
-    "manager_dashboard_overview": {}
+    "manager_dashboard_overview": {
+      "VALIDATION_FAILED": "Dashboard overview request validation failed.",
+      "FORBIDDEN": "Cross-branch or unauthorized dashboard access denied.",
+      "DATABASE_UNAVAILABLE": "Database connection is currently unavailable.",
+      "TRANSACTION_FAILED": "Unable to load dashboard overview."
+    }
   }
 }

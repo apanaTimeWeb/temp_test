@@ -1,29 +1,58 @@
-// RESPONSIBILITY: Validated DTOs for manager fines and payments.
-// FLOW: ManagerFinanceFinesPaymentsCommandController | ManagerFinanceFinesPaymentsQueryController | ManagerFinanceFinesPaymentsRepository | ManagerFinanceFinesPaymentsService -> ManagerFinesPaymentsQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG manager_fines & admin_payments widths and enums.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
+import {
+  MANAGER_FINES_MODE_ALIASES,
+  MANAGER_FINES_PAYMENT_MODES,
+  MANAGER_FINES_PAYMENTS_LIMITS,
+  MANAGER_FINES_STATUSES,
+  type ManagerFinePaymentMode,
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-constants/manager-finance-fines-payments.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizeUpper(value: unknown): unknown {
+  const clean = sanitizeOptional(value);
+  return typeof clean === 'string' ? clean.toUpperCase() : clean;
+}
+
+function normalizeMode(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const key = value.trim().toUpperCase();
+  return MANAGER_FINES_MODE_ALIASES[key] ?? key;
+}
+
 export class ManagerFinesPaymentsQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: [...MANAGER_FINES_STATUSES, 'ALL'] })
+  @Transform(({ value }) => normalizeUpper(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @IsIn([...MANAGER_FINES_STATUSES, 'ALL'])
   status?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX)
   search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -34,51 +63,54 @@ export class ManagerFinesPaymentsQueryDto extends PaginationQueryDto {
 }
 
 export class WaiveManagerFineDto {
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_FINES_PAYMENTS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_FINES_PAYMENTS_LIMITS.MAX_AMOUNT_MINOR)
   waiveAmountMinor?: number;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_FINES_PAYMENTS_LIMITS.WAIVE_REASON_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '')
   @IsString()
   @IsNotEmpty()
-  @MaxLength(500)
+  @MaxLength(MANAGER_FINES_PAYMENTS_LIMITS.WAIVE_REASON_MAX)
   reason!: string;
 }
 
 export class CollectManagerFineDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(32)
-  mode!: string;
+  @ApiProperty({ enum: [...MANAGER_FINES_PAYMENT_MODES, 'BANK_TRANSFER'] })
+  @Transform(({ value }) => normalizeMode(value))
+  @IsIn(MANAGER_FINES_PAYMENT_MODES)
+  mode!: ManagerFinePaymentMode;
 
-  @ApiPropertyOptional({ minimum: 1, maximum: 1000000000 })
+  @ApiPropertyOptional({ minimum: 1, maximum: MANAGER_FINES_PAYMENTS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(1000000000)
+  @Max(MANAGER_FINES_PAYMENTS_LIMITS.MAX_AMOUNT_MINOR)
   amountPaidMinor?: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_FINES_PAYMENTS_LIMITS.TXN_ID_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(128)
+  @MaxLength(MANAGER_FINES_PAYMENTS_LIMITS.TXN_ID_MAX)
   txnId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_FINES_PAYMENTS_LIMITS.RECEIVED_BY_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(MANAGER_FINES_PAYMENTS_LIMITS.RECEIVED_BY_MAX)
   receivedBy?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_FINES_PAYMENTS_LIMITS.REMARK_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(MANAGER_FINES_PAYMENTS_LIMITS.REMARK_MAX)
   remark?: string;
 }

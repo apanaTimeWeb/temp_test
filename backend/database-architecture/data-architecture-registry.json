@@ -13192,6 +13192,96 @@
         "owner": "superadmin/accounting-financial-ledger",
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
         "className": "SuperadminAccountingFinancialLedgerEntryEntity"
+      },
+      {
+        "logical": "asset_maintenance_logs",
+        "physical": "manager_asset_maintenance_logs",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/assets-maintenance",
+        "entity": "backend/src/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-log.entity.ts",
+        "className": "ManagerAssetsMaintenanceLogEntity"
+      },
+      {
+        "logical": "member_attendances",
+        "physical": "manager_member_attendances",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/attendance-daily",
+        "entity": "backend/src/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily-record.entity.ts",
+        "className": "ManagerAttendanceDailyRecordEntity"
+      },
+      {
+        "logical": "member_fines",
+        "physical": "manager_fines",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/finance-fines-payments",
+        "entity": "backend/src/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-fine.entity.ts",
+        "className": "ManagerFinanceFinesPaymentsFineEntity"
+      },
+      {
+        "logical": "payment_promises",
+        "physical": "manager_payment_promises",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/finance-payment-promises",
+        "entity": "backend/src/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises-promise.entity.ts",
+        "className": "ManagerFinancePaymentPromisesPromiseEntity"
+      },
+      {
+        "logical": "member_subscriptions",
+        "physical": "manager_member_subscriptions",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/finance-subscriptions",
+        "entity": "backend/src/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-subscription.entity.ts",
+        "className": "ManagerFinanceSubscriptionsSubscriptionEntity"
+      },
+      {
+        "logical": "member_trust_scores",
+        "physical": "manager_member_trust_scores",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/finance-trust-scores",
+        "entity": "backend/src/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-repositories/manager-finance-trust-scores-score.entity.ts",
+        "className": "ManagerFinanceTrustScoresScoreEntity"
+      },
+      {
+        "logical": "alumni_records",
+        "physical": "manager_alumni_records",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/members-alumni",
+        "entity": "backend/src/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-record.entity.ts",
+        "className": "ManagerMembersAlumniRecordEntity"
+      },
+      {
+        "logical": "admission_groups",
+        "physical": "manager_admission_groups",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/members-group-admission",
+        "entity": "backend/src/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-group.entity.ts",
+        "className": "ManagerMembersGroupAdmissionGroupEntity"
+      },
+      {
+        "logical": "member_id_cards",
+        "physical": "manager_member_id_cards",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/members-id-card-generator",
+        "entity": "backend/src/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator-card.entity.ts",
+        "className": "ManagerMembersIdCardGeneratorCardEntity"
+      },
+      {
+        "logical": "seat_allocation_history",
+        "physical": "manager_seat_allocation_history",
+        "db": "TENANT_DB",
+        "scope": "TENANT_BRANCH_SCOPED",
+        "owner": "manager/seats-history",
+        "entity": "backend/src/backend-manager/manager-modules/manager-seats/seats-history/history-repositories/manager-seats-history-record.entity.ts",
+        "className": "ManagerSeatsHistoryRecordEntity"
       }
     ],
     "unresolvedR3": 48,

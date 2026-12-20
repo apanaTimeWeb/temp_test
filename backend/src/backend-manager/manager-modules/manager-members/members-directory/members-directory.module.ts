@@ -3,14 +3,19 @@
 
 import { Module } from '@nestjs/common';
 
-import { ManagerMembersDirectoryQueryController } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-controllers/manager-members-directory-query.controller.js';
 import { ManagerMembersDirectoryCommandController } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-controllers/manager-members-directory-command.controller.js';
+import { ManagerMembersDirectoryQueryController } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-controllers/manager-members-directory-query.controller.js';
+import { ManagerMembersDirectoryReadRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-read.repository.js';
 import { ManagerMembersDirectoryRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory.repository.js';
 import { ManagerMembersDirectoryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory.service.js';
 
 @Module({
   controllers: [ManagerMembersDirectoryQueryController, ManagerMembersDirectoryCommandController],
-  providers: [ManagerMembersDirectoryRepository, ManagerMembersDirectoryService],
+  providers: [
+    ManagerMembersDirectoryReadRepository,
+    ManagerMembersDirectoryRepository,
+    ManagerMembersDirectoryService,
+  ],
   exports: [ManagerMembersDirectoryService],
 })
 export class MembersDirectoryModule {}

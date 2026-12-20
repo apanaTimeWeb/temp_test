@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-collect-fee (Rule 117).
-// FLOW: ManagerFinanceCollectFeeCommandController | ManagerFinanceCollectFeeQueryController -> manager-finance-collect-fee-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII for manager-finance-collect-fee (Rule 117).
+// FLOW: QueryController -> manager-finance-collect-fee-rag.mapper.ts -> envelope-preserving RAG response
 
 export interface ManagerFinanceCollectFeeRagDocument {
   readonly id: string;
@@ -10,26 +10,45 @@ export interface ManagerFinanceCollectFeeRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'name',
+  'studentName',
+  'smartId',
+  'libraryId',
+  'library_id',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerFinanceCollectFeeToRag(item: unknown, index = 0): ManagerFinanceCollectFeeRagDocument {
+export function mapManagerFinanceCollectFeeToRag(
+  item: unknown,
+  index = 0,
+): ManagerFinanceCollectFeeRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-finance-collect-fee-' + String(index);
-  const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-finance-collect-fee-${String(index)}`;
+  const rawTitle =
+    (typeof rec.planName === 'string' && rec.planName.trim()) ||
+    (typeof rec.feeStatus === 'string' && rec.feeStatus.trim()) ||
     id;
   return {
     id,
     source: 'manager-finance-collect-fee',
-    title,
-    summary: 'manager-finance-collect-fee record ' + title,
+    title: rawTitle,
+    summary: `manager-finance-collect-fee record ${rawTitle}`,
     metadata,
   };
 }

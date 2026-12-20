@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_assets_maintenance": {}
+    "manager_assets_maintenance": {
+      "listed": "Asset maintenance logs loaded successfully.",
+      "optionsListed": "Asset options loaded successfully.",
+      "exported": "Asset maintenance CSV exported successfully.",
+      "created": "Asset maintenance ticket created successfully.",
+      "updated": "Asset maintenance status updated successfully.",
+      "deleted": "Asset maintenance ticket deleted successfully."
+    }
   }
 }

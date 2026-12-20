@@ -1,5 +1,8 @@
 {
-  "errors": {
-    "manager_members_new_admission": {}
-  }
+  "MANAGER.NEW_ADMISSION.VALIDATION_FAILED": "New admission request data sahi nahi hai.",
+  "MANAGER.NEW_ADMISSION.FORBIDDEN": "Doosri branch ke admission data par access ki anumati nahi hai.",
+  "MANAGER.NEW_ADMISSION.CONFLICT": "Chuni hui seat, locker ya member record pehle se maujood ya occupied hai.",
+  "MANAGER.NEW_ADMISSION.NOT_FOUND": "Branch, plan, shift, seat, locker, coupon, referrer ya enquiry nahi mili.",
+  "MANAGER.NEW_ADMISSION.DATABASE_UNAVAILABLE": "Admission database connection abhi uplabdh nahi hai.",
+  "MANAGER.NEW_ADMISSION.TRANSACTION_FAILED": "New admission operation poora nahi ho saka."
 }

@@ -1,16 +1,31 @@
-// RESPONSIBILITY: Command controller for manager WhatsApp template updates & test dispatches (Rule 48).
-// FLOW: HTTP request -> ManagerCommunicationWhatsappTemplatesCommandController -> ManagerCommunicationWhatsappTemplatesService -> response envelope
+// RESPONSIBILITY: Thin command controller for WhatsApp template updates & test dispatches with WRITE rate tier and idempotency (Rule 48, 103).
+// FLOW: HTTP command -> ManagerCommunicationWhatsappTemplatesCommandController -> ManagerCommunicationWhatsappTemplatesService -> ApiResponse envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Req,
+  SetMetadata,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIER } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
+import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 import {
   SendTestManagerWhatsappTemplateDto,
   UpdateManagerWhatsappTemplateDto,
@@ -19,6 +34,26 @@ import { ManagerCommunicationWhatsappTemplatesService } from '@/backend-manager/
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerWhatsappTemplateDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.js';
+import type {
+  ManagerWhatsappTemplatesActorContext,
+  ManagerWhatsappTemplateTestResult,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-types/manager-communication-whatsapp-templates.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerWhatsappTemplatesActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Communication - WhatsApp Templates')
 @ApiBearerAuth()
@@ -32,27 +67,33 @@ export class ManagerCommunicationWhatsappTemplatesCommandController {
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
-  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIER)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update a WhatsApp message template body and settings' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Updated WhatsApp template envelope' })
   updateTemplate(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateManagerWhatsappTemplateDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
-    return this.service.updateTemplate(libraryId, id, dto);
+    return this.service.updateTemplate(libraryId, id, dto, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post(':id/test')
   @HttpCode(HttpStatus.CREATED)
-  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIER)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Dispatch and log a test WhatsApp message using this template' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Test message queued envelope' })
   sendTestMessage(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: SendTestManagerWhatsappTemplateDto,
-  ): Promise<ApiSuccess<{ logId: string; templateId: string; phone: string; message: string; status: string }>> {
-    return this.service.sendTestMessage(libraryId, id, dto);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerWhatsappTemplateTestResult>> {
+    return this.service.sendTestMessage(libraryId, id, dto, extractVerifiedActor(req));
   }
 }

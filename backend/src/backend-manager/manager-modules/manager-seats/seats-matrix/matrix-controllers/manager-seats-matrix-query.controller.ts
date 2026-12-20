@@ -1,17 +1,19 @@
-// RESPONSIBILITY: Query controller for manager seats matrix (Rule 48).
-// FLOW: HTTP request -> ManagerSeatsMatrixQueryController -> ManagerSeatsMatrixService -> response envelope
+// RESPONSIBILITY: Thin query controller for manager seats matrix with verified actor and envelope RAG (Rule 48).
+// FLOW: HTTP GET -> ManagerSeatsMatrixQueryController -> ManagerSeatsMatrixService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerSeatsMatrixListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-mappers/manager-seats-matrix-rag.mapper.js';
 import { MANAGER_SEATS_MATRIX_RATE_TIERS } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-constants/manager-seats-matrix.constants.js';
 import { ManagerSeatsMatrixQueryDto } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
+import { mapManagerSeatsMatrixListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-mappers/manager-seats-matrix-rag.mapper.js';
 import { ManagerSeatsMatrixService } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-services/manager-seats-matrix.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -19,6 +21,26 @@ import type {
   ManagerSeatMatrixItemDomain,
   ManagerSeatsAllocationRowDomain,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-domain/manager-seats-matrix.domain.js';
+import type {
+  ManagerSeatsMatrixActorContext,
+  SeatMatrixCandidateRow,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-types/manager-seats-matrix.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractActor(req: AuthenticatedRequest): ManagerSeatsMatrixActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Seats - Matrix')
 @ApiBearerAuth()
@@ -32,40 +54,40 @@ export class ManagerSeatsMatrixQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get visual seat matrix with occupant and expiry status' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated seat matrix envelope or PII-free RAG projection' })
   async getSeatMatrix(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
-  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain[]>> {
-    const result = await this.service.getSeatMatrix(libraryId, query);
-    if (query.format === 'rag') {
-      return mapManagerSeatsMatrixListToRag(result) as ApiSuccess<ManagerSeatMatrixItemDomain[]>;
-    }
-    return result;
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain[]> | unknown> {
+    const result = await this.service.getSeatMatrix(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerSeatsMatrixListToRag(result) : result;
   }
 
   @Get('allocations')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'List active member seat/shift/locker allocations' })
+  @ApiOperation({ summary: 'List active member seat, shift, and locker allocations' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated allocations envelope or PII-free RAG projection' })
   async listAllocations(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
-  ): Promise<ApiSuccess<ManagerSeatsAllocationRowDomain[]>> {
-    const result = await this.service.listAllocations(libraryId, query);
-    if (query.format === 'rag') {
-      return mapManagerSeatsMatrixListToRag(result) as ApiSuccess<ManagerSeatsAllocationRowDomain[]>;
-    }
-    return result;
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSeatsAllocationRowDomain[]> | unknown> {
+    const result = await this.service.listAllocations(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerSeatsMatrixListToRag(result) : result;
   }
 
   @Get('candidates')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List active branch students available for seat allocation' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active candidate students list envelope' })
   listCandidates(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
-  ) {
-    return this.service.listCandidates(libraryId, query.branchId);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<SeatMatrixCandidateRow[]>> {
+    return this.service.listCandidates(libraryId, query.branchId, extractActor(req));
   }
 }

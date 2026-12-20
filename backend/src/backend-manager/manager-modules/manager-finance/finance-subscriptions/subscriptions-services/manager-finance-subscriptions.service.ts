@@ -1,220 +1,199 @@
-// RESPONSIBILITY: Service orchestrating manager member subscriptions reads, CSV export, and cancellation.
-// FLOW: ManagerFinanceSubscriptionsCommandController | ManagerFinanceSubscriptionsQueryController -> ManagerFinanceSubscriptionsService -> DataSource | ManagerFinanceSubscriptionsRepository
+// RESPONSIBILITY: Service orchestrating subscriptions reads, bounded formula-safe CSV, cancel, renew, and upgrade.
+// FLOW: controllers -> ManagerFinanceSubscriptionsService -> read/write repositories -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerFinanceSubscriptionsDatabaseUnavailableException,
-  ManagerFinanceSubscriptionsTransactionFailedException,
+  MANAGER_SUBSCRIPTIONS_LIMITS,
+  MANAGER_SUBSCRIPTIONS_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
+import {
+  ManagerFinanceSubscriptionsNotFoundException,
   ManagerFinanceSubscriptionsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
+import { ManagerFinanceSubscriptionsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-read.repository.js';
 import { ManagerFinanceSubscriptionsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions.repository.js';
+import {
+  assertSubDb,
+  assertSubUuid,
+  escapeSubCsvCell,
+  normalizeSubPaymentMode,
+  normalizeSubStatusFilter,
+  resolveScopedSubBranch,
+  resolveSubRequestId,
+  runSubOp,
+  sanitizeSubText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
 import type {
+  CancelManagerSubscriptionDto,
   ManagerFinanceSubscriptionsQueryDto,
   RenewManagerSubscriptionDto,
   UpgradeManagerSubscriptionDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
+import type { ManagerSubscriptionActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-finance-subscriptions.service implementation.
- */
 @Injectable()
 export class ManagerFinanceSubscriptionsService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepo: ManagerFinanceSubscriptionsReadRepository,
     private readonly repository: ManagerFinanceSubscriptionsRepository,
   ) {}
-
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerFinanceSubscriptionsValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerFinanceSubscriptionsDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
 
   async listSubscriptions(
     libraryId: string | undefined,
     query: ManagerFinanceSubscriptionsQueryDto,
+    actor: ManagerSubscriptionActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listSubscriptions(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedSubBranch(query.branchId, actor);
+    const memberId = query.memberId ? assertSubUuid(query.memberId, 'memberId') : undefined;
+    const status = normalizeSubStatusFilter(query.status);
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceSubscriptionsNotFoundException('Branch not found');
+      }
+      const res = await this.readRepo.listSubscriptions(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, memberId, status,
+        search: sanitizeSubText(query.search, MANAGER_SUBSCRIPTIONS_LIMITS.SEARCH_MAX),
+        page: query.page, limit: query.limit,
+      });
       return {
-        success: true,
-        message: 'MANAGER.SUBSCRIPTIONS_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTIONS_LISTED, data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSubscriptionsTransactionFailedException();
-    }
+    });
   }
 
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerFinanceSubscriptionsQueryDto,
+    actor: ManagerSubscriptionActorContext = {},
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const rows = await this.repository.listSubscriptionsForExport(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedSubBranch(query.branchId, actor);
+    const memberId = query.memberId ? assertSubUuid(query.memberId, 'memberId') : undefined;
+    const status = normalizeSubStatusFilter(query.status);
+    const search = sanitizeSubText(query.search, MANAGER_SUBSCRIPTIONS_LIMITS.SEARCH_MAX);
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceSubscriptionsNotFoundException('Branch not found');
+      }
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const collected: ManagerFinanceSubscriptionDomain[] = [];
+      let page = 1;
+      while (collected.length < MANAGER_SUBSCRIPTIONS_LIMITS.EXPORT_MAX_ROWS) {
+        const chunk = await this.readRepo.listSubscriptions(ds.manager, validLibraryId, {
+          branchId: scopedBranchId, memberId, status, search, page, limit: MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX,
+        });
+        collected.push(...chunk.items);
+        if (chunk.items.length < MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
+        page += 1;
+      }
+      const rows = collected.slice(0, MANAGER_SUBSCRIPTIONS_LIMITS.EXPORT_MAX_ROWS);
       const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total', 'Paid', 'Due', 'Status'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.smartId),
-          escape(r.studentName),
-          escape(r.planName),
-          escape(r.shiftName),
-          escape(r.startDate),
-          escape(r.endDate),
-          String(r.totalAmountMinor),
-          String(r.paidAmountMinor),
-          String(r.dueAmountMinor),
-          escape(r.status),
-        ].join(','),
-      );
+      const lines = rows.map((r) => [
+        escapeSubCsvCell(r.smartId), escapeSubCsvCell(r.studentName), escapeSubCsvCell(r.planName), escapeSubCsvCell(r.shiftName),
+        escapeSubCsvCell(r.startDate), escapeSubCsvCell(r.endDate),
+        String(r.totalAmountMinor), String(r.paidAmountMinor), String(r.dueAmountMinor), escapeSubCsvCell(r.status),
+      ].join(','));
       return {
-        success: true,
-        message: 'MANAGER.SUBSCRIPTIONS_EXPORTED',
-        data: {
-          filename: `manager-subscriptions-${new Date().toISOString().slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTIONS_EXPORTED,
+        data: { filename: `manager-subscriptions-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+        requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSubscriptionsTransactionFailedException();
-    }
+    });
   }
 
   async getSubscriptionById(
     libraryId: string | undefined,
     id: string,
+    actor: ManagerSubscriptionActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.getSubscriptionById(ds.manager, validLibraryId, validId);
-      return {
-        success: true,
-        message: 'MANAGER.SUBSCRIPTION_LOADED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSubscriptionsTransactionFailedException();
-    }
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const validId = assertSubUuid(id, 'id');
+    const scopedActor: ManagerSubscriptionActorContext = { ...actor, actorBranchId: resolveScopedSubBranch(undefined, actor) };
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => ({
+      success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_LOADED,
+      data: await this.readRepo.getSubscriptionById(ds.manager, validLibraryId, validId, scopedActor),
+      requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
   async cancelSubscription(
     libraryId: string | undefined,
     id: string,
+    dto: CancelManagerSubscriptionDto = {},
+    actor: ManagerSubscriptionActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.cancelSubscription(em, validLibraryId, validId));
-      return {
-        success: true,
-        message: 'MANAGER.SUBSCRIPTION_CANCELLED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSubscriptionsTransactionFailedException();
-    }
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const validId = assertSubUuid(id, 'id');
+    const reason = sanitizeSubText(dto.reason, MANAGER_SUBSCRIPTIONS_LIMITS.REASON_MAX) ?? 'Cancelled by manager';
+    const scopedActor: ManagerSubscriptionActorContext = { ...actor, actorBranchId: resolveScopedSubBranch(undefined, actor) };
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => ({
+      success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_CANCELLED,
+      data: await ds.transaction((em) => this.repository.cancelSubscription(em, validLibraryId, validId, { reason }, scopedActor)),
+      requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
   async renewSubscription(
     libraryId: string | undefined,
     id: string,
     dto: RenewManagerSubscriptionDto,
+    actor: ManagerSubscriptionActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.renewSubscription(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.SUBSCRIPTION_RENEWED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSubscriptionsTransactionFailedException();
-    }
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const validId = assertSubUuid(id, 'id');
+    const paymentMode = normalizeSubPaymentMode(dto.paymentMode);
+    const referenceNo = sanitizeSubText(dto.referenceNo, MANAGER_SUBSCRIPTIONS_LIMITS.TXN_REF_MAX) ?? null;
+    const scopedActor: ManagerSubscriptionActorContext = { ...actor, actorBranchId: resolveScopedSubBranch(undefined, actor) };
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.renewSubscription(em, validLibraryId, validId, {
+          months: dto.months, amountPaidMinor: dto.amountPaidMinor, discountMinor: dto.discountMinor ?? 0,
+          paymentMode, referenceNo, businessDate,
+        }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_RENEWED, data, requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
   async upgradeSubscription(
     libraryId: string | undefined,
     id: string,
     dto: UpgradeManagerSubscriptionDto,
+    actor: ManagerSubscriptionActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.upgradeSubscription(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.SUBSCRIPTION_UPGRADED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSubscriptionsTransactionFailedException();
-    }
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const validId = assertSubUuid(id, 'id');
+    const newPlanName = sanitizeSubText(dto.newPlanName, MANAGER_SUBSCRIPTIONS_LIMITS.PLAN_NAME_MAX);
+    const newShiftName = sanitizeSubText(dto.newShiftName, MANAGER_SUBSCRIPTIONS_LIMITS.SHIFT_NAME_MAX);
+    if (!newPlanName || !newShiftName) throw new ManagerFinanceSubscriptionsValidationException('Valid plan and shift names are required');
+    const paymentMode = normalizeSubPaymentMode(dto.paymentMode, 'UPI');
+    const scopedActor: ManagerSubscriptionActorContext = { ...actor, actorBranchId: resolveScopedSubBranch(undefined, actor) };
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.upgradeSubscription(em, validLibraryId, validId, {
+          newPlanName, newShiftName, netPayableMinor: dto.netPayableMinor, paymentMode, businessDate,
+        }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_UPGRADED, data, requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 }

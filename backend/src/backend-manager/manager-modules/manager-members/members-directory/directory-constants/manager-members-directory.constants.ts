@@ -1,11 +1,12 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager members directory.
-// FLOW: ManagerMembersDirectoryCommandController | ManagerMembersDirectoryListQueryDto | ManagerMembersDirectoryQueryController | ManagerMembersDirectoryValidationException -> manager-members-directory.constants.ts
+// RESPONSIBILITY: Constants, live PG enums, registered events, limits, and dotted Rule 64 keys for directory.
+// FLOW: controllers | services | repositories | exceptions -> manager-members-directory.constants.ts
 
-export const MANAGER_MEMBERS_DIRECTORY_RATE_TIERS = {
+export const MANAGER_MEMBERS_DIRECTORY_RATE_TIERS = Object.freeze({
   READ: 'MANAGER_MEMBERS_READ',
   WRITE: 'MANAGER_MEMBERS_WRITE',
-} as const;
+});
 
+// UI-compatible list includes 'ON_LEAVE' alias, safely mapped to live PG 'SUSPENDED'.
 export const MANAGER_MEMBERS_DIRECTORY_STATUSES = [
   'ACTIVE',
   'EXPIRED',
@@ -15,31 +16,80 @@ export const MANAGER_MEMBERS_DIRECTORY_STATUSES = [
   'ON_LEAVE',
 ] as const;
 
-export const MANAGER_MEMBERS_DIRECTORY_EVENTS = {
-  STATUS_UPDATED: 'manager.members.directory.status_updated',
-  PROFILE_UPDATED: 'manager.members.directory.profile_updated',
-  GRADUATED: 'manager.members.directory.graduated',
-} as const;
+export const MANAGER_MEMBERS_LIVE_STATUSES = [
+  'ACTIVE',
+  'EXPIRED',
+  'SUSPENDED',
+  'BLOCKED',
+  'PENDING',
+] as const;
+export type ManagerMemberLiveStatus = (typeof MANAGER_MEMBERS_LIVE_STATUSES)[number];
 
-export const MANAGER_MEMBERS_DIRECTORY_ERRORS = {
+export const MANAGER_MEMBERS_DIRECTORY_LIMITS = Object.freeze({
+  LIST_LIMIT_MAX: 100,
+  EXPORT_MAX_ROWS: 1000,
+  SEARCH_MAX: 120,
+  NAME_MAX: 120,
+  PHONE_MAX: 32,
+  EMAIL_MAX: 254,
+  ADDRESS_MAX: 255,
+  DEPARTMENT_MAX: 80,
+  GENDER_MAX: 24,
+  CATEGORY_MAX: 64,
+  DURATION_MAX: 64,
+  EXAM_MAX: 120,
+  DESIGNATION_MAX: 160,
+  TESTIMONIAL_MAX: 1000,
+  MAX_DEPOSIT_MINOR: 1000000000,
+});
+
+// Registered in src/core/event-registry.constants.ts (lines 158, 163, 176, 230).
+export const MANAGER_MEMBERS_DIRECTORY_EVENTS = Object.freeze({
+  MEMBER_UPDATED: 'ADMIN.MEMBERS_DIRECTORY.UPDATED',
+  SEAT_STATUS_UPDATED: 'ADMIN.SEATS_MATRIX.STATUS_UPDATED',
+  LOCKER_UPDATED: 'ADMIN.LOCKERS_MATRIX.UPDATED',
+  DEPOSIT_SETTLED: 'FINANCE.SECURITY_DEPOSIT.SETTLED',
+});
+
+export const MANAGER_MEMBERS_DIRECTORY_MESSAGES = Object.freeze({
+  LISTED: 'MANAGER.MEMBERS_DIR.LISTED',
+  EXPORTED: 'MANAGER.MEMBERS_DIR.EXPORTED',
+  DETAIL_LOADED: 'MANAGER.MEMBERS_DIR.DETAIL_LOADED',
+  EDIT_OPTIONS_LOADED: 'MANAGER.MEMBERS_DIR.EDIT_OPTIONS_LOADED',
+  STATUS_UPDATED: 'MANAGER.MEMBERS_DIR.STATUS_UPDATED',
+  PROFILE_UPDATED: 'MANAGER.MEMBERS_DIR.PROFILE_UPDATED',
+  GRADUATED: 'MANAGER.MEMBERS_DIR.GRADUATED',
+});
+
+export const MANAGER_MEMBERS_DIRECTORY_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_MEMBERS_DIR_VALIDATION_FAILED',
+    errorCode: 'MANAGER.MEMBERS_DIR.VALIDATION_FAILED',
     messageKey: 'MANAGER.MEMBERS_DIR.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.MEMBERS_DIR.FORBIDDEN',
+    messageKey: 'MANAGER.MEMBERS_DIR.FORBIDDEN',
+  },
+  CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'MANAGER.MEMBERS_DIR.CONFLICT',
+    messageKey: 'MANAGER.MEMBERS_DIR.CONFLICT',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_MEMBERS_DIR_NOT_FOUND',
+    errorCode: 'MANAGER.MEMBERS_DIR.NOT_FOUND',
     messageKey: 'MANAGER.MEMBERS_DIR.NOT_FOUND',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_MEMBERS_DIR_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.MEMBERS_DIR.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.MEMBERS_DIR.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_MEMBERS_DIR_TX_FAILED',
+    errorCode: 'MANAGER.MEMBERS_DIR.TRANSACTION_FAILED',
     messageKey: 'MANAGER.MEMBERS_DIR.TRANSACTION_FAILED',
   },
-} as const;
+});

@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_attendance_daily": {}
+    "manager_attendance_daily": {
+      "validationFailed": "Invalid daily attendance request parameters.",
+      "forbidden": "You do not have permission to access this branch daily attendance.",
+      "notFound": "Member or attendance record was not found in tenant/branch scope.",
+      "conflict": "A conflicting daily attendance record occurred.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process daily attendance request right now."
+    }
   }
 }

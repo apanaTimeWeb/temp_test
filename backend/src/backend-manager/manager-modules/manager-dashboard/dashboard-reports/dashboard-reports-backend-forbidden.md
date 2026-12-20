@@ -1,27 +1,9 @@
 # Manager dashboard-reports Forbidden Invariants & Anti-Patterns
 
-## What is NEVER allowed in this sub-module
-
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (dashboard-overview) from dashboard-reports.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: dashboard-reports can no longer be compiled/repaired in isolation and a change in a sibling silently alters dashboard-reports behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `manager-dashboard/common/`, `manager-dashboard/shared/` or loose business files at the manager-dashboard root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call ManagerDashboardReportsRepositoryBase from controllers such as ManagerDashboardReportsQueryController; only services of dashboard-reports may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside dashboard-reports's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
-
-6. **Never emit event names as inline strings; use the constants (`manager.dashboard.reports.generated`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+1. **Never import services, repositories, DTOs, entities, or `@Module` of sibling sub-modules (`dashboard-overview` or other domains).**
+2. **Never add SQL write mutations or DDL inside this pure read-only analytics module.**
+3. **Never use float arithmetic (`Number(...) / 100`) on `monthly_price_minor`; always use `BigInt` via `minorToMajorRounded()`.**
+4. **Never query ghost enum labels (`CHECKED_IN`, `CHECKED_OUT`, `OVERSTAY`, `ALLOTTED`, `EXPIRING` on lockers, or `OPEN` on maintenance logs).**
+5. **Never use server UTC/local `new Date()` for report ranges; always use tenant business date (`public.libraries.timezone`) + `Date.UTC`.**
+6. **Never expose student `name` or `smartId` inside `absenteeRows` / `absenteesChartData` when `?format=rag`.**
+7. **Never omit `a.branch_id = l.branch_id` on maintenance asset joins or skip `public.branches` ownership checks.**

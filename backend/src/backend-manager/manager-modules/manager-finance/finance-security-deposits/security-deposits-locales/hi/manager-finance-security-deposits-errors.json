@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_security_deposits": {}
+    "manager_finance_security_deposits": {
+      "MANAGER.DEPOSITS.VALIDATION_FAILED": "Security deposit request ka validation fail ho gaya.",
+      "MANAGER.DEPOSITS.FORBIDDEN": "Doosri branch ka data access karna mana hai.",
+      "MANAGER.DEPOSITS.CONFLICT": "Security deposit pehle hi refund ya forfeit ho chuka hai.",
+      "MANAGER.DEPOSITS.NOT_FOUND": "Maanga gaya security deposit ya branch record nahi mila.",
+      "MANAGER.DEPOSITS.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.DEPOSITS.TRANSACTION_FAILED": "Security deposit operation poora nahi ho saka."
+    }
   }
 }

@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_lockers_management": {}
+    "manager_lockers_management": {
+      "MANAGER.LOCKERS.VALIDATION_FAILED": "Locker request ka input sahi nahi hai.",
+      "MANAGER.LOCKERS.FORBIDDEN": "Doosri branch ke locker ka access mana hai.",
+      "MANAGER.LOCKERS.CONFLICT": "Is locker status par ye action nahi ho sakta.",
+      "MANAGER.LOCKERS.NOT_FOUND": "Locker ya member record nahi mila.",
+      "MANAGER.LOCKERS.DATABASE_UNAVAILABLE": "Lockers database abhi uplabdh nahi hai.",
+      "MANAGER.LOCKERS.TRANSACTION_FAILED": "Locker action poora nahi ho saka."
+    }
   }
 }

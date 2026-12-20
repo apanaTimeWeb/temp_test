@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_auto_suspend": {}
+    "manager_finance_auto_suspend": {
+      "VALIDATION_FAILED": "Auto-suspend request ki jaanch fail hui.",
+      "FORBIDDEN": "Doosri branch ya bina ijazat auto-suspend access mana hai.",
+      "NOT_FOUND": "Member record nahi mila.",
+      "CONFLICT": "Member ki state badal chuki hai. Kripya dobara koshish karein.",
+      "DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "TRANSACTION_FAILED": "Auto-suspend ka kaam poora nahi ho saka."
+    }
   }
 }

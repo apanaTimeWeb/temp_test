@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_assets_maintenance": {}
+    "manager_assets_maintenance": {
+      "listed": "Asset maintenance logs safalta se load ho gaye.",
+      "optionsListed": "Asset options safalta se load ho gaye.",
+      "exported": "Asset maintenance CSV safalta se export ho gaya.",
+      "created": "Asset maintenance ticket safalta se ban gaya.",
+      "updated": "Asset maintenance status safalta se update ho gaya.",
+      "deleted": "Asset maintenance ticket safalta se delete ho gaya."
+    }
   }
 }

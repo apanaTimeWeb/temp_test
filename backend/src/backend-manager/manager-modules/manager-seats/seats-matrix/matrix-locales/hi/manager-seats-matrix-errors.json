@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_seats_matrix": {}
+    "manager_seats_matrix": {
+      "MANAGER.SEATS_MATRIX.VALIDATION_FAILED": "Seat matrix request data galat ya adhoora hai.",
+      "MANAGER.SEATS_MATRIX.FORBIDDEN": "Doosre branch ke seat ya member record par access mana hai.",
+      "MANAGER.SEATS_MATRIX.CONFLICT": "Seat abhi is action ke liye available nahi hai ya duplicate seat code hai.",
+      "MANAGER.SEATS_MATRIX.NOT_FOUND": "Maanga gaya seat, member, shift ya branch nahi mila.",
+      "MANAGER.SEATS_MATRIX.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.SEATS_MATRIX.TRANSACTION_FAILED": "Seat matrix operation poora nahi ho saka."
+    }
   }
 }
