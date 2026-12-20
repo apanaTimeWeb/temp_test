@@ -65,7 +65,7 @@ export default function SuperadminNavigationShellSidebarHeader({
             placeholder="Search modules..."
             aria-label="Search sidebar modules"
             data-testid="superadmin-sidebar-search-input"
-            className="w-full min-h-9 rounded-lg border border-border bg-input pl-8 pr-7 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 rounded-lg border border-border bg-input pl-8 pr-7 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           {sidebarQuery.length > 0 && (
             <button

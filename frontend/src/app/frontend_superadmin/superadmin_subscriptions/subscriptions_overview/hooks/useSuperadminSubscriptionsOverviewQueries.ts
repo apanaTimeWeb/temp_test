@@ -69,7 +69,7 @@ export function useSuperadminSubscriptionsOverviewQueries(
         limit: listParams.limit,
       });
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.message || 'SUBSCRIPTIONS_LOAD_FAILED');
+        throw new Error('SUBSCRIPTIONS_LOAD_FAILED');
       }
       const obj = unwrapSubscriptionObject(res);
       const rawItems = (obj && Array.isArray(obj.items) ? obj.items : unwrapSubscriptionArray(res)) ?? null;
@@ -93,7 +93,7 @@ export function useSuperadminSubscriptionsOverviewQueries(
     queryFn: async (): Promise<SubscriptionPlanCatalogItem[]> => {
       const res = await fetchSubscriptionPlansCatalog();
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.message || 'PLANS_LOAD_FAILED');
+        throw new Error('PLANS_LOAD_FAILED');
       }
       const raw = unwrapSubscriptionArray(res) ?? [];
       return raw

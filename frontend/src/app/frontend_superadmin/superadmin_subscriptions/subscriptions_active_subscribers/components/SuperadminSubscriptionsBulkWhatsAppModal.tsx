@@ -46,7 +46,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
         {/* Header */}
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 sm:px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success-border">
               <MessageSquare size={18} strokeWidth={2.2} aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -61,7 +61,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             aria-label={t('COPY.WA_CLOSE_ARIA')}
           >
             <X size={18} aria-hidden="true" />
@@ -80,9 +80,9 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                   key={tpl.id}
                   type="button"
                   onClick={() => wa.selectTemplate(tpl.id, tpl.text)}
-                  className={`min-h-10 rounded-xl border p-2.5 text-left motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
+                  className={`min-h-11 rounded-xl border p-2.5 text-left motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
                     wa.selectedTemplateId === tpl.id
-                      ? 'border-success bg-success-bg text-success-text font-semibold shadow-sm'
+                      ? 'border-success-border bg-success-bg text-success-text font-semibold shadow-sm'
                       : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-border-focus'
                   }`}
                 >
@@ -143,7 +143,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
         {/* Footer */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 sm:px-6 py-3.5 bg-surface">
           <div className="flex flex-col gap-1">
-            <label className="inline-flex min-h-10 items-center gap-2 text-xs text-text-secondary cursor-pointer">
+            <label className="inline-flex min-h-11 items-center gap-2 text-xs text-text-secondary cursor-pointer">
               <input
                 type="checkbox"
                 {...wa.form.register('includeOverdueOnly')}
@@ -167,7 +167,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                 type="button"
                 disabled={isDispatching}
                 onClick={() => void wa.handleDispatchBatch()}
-                className="min-h-10 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
+                className="min-h-11 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
                 data-testid="superadmin-subscribers-whatsapp-dispatch-btn"
               >
                 {isDispatching ? t('COPY.WA_RECORDING_BATCH') : t('COPY.WA_RECORD_BATCH')}
@@ -176,7 +176,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-10 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               {t('COPY.WA_DONE')}
             </button>

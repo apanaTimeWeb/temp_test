@@ -37,7 +37,7 @@ export function useSuperadminSubscriptionsOverviewPromo(basePrice: number) {
         if (!res.success) {
           setAppliedPromo(null);
           setPromoStatus('invalid');
-          setPromoMessage(res.message || t('COPY.PROMO_INVALID'));
+          setPromoMessage(t('COPY.PROMO_INVALID'));
           return;
         }
         const currency = res.data.currency || 'INR';

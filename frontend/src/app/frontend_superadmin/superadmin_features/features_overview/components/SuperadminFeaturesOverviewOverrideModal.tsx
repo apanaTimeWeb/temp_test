@@ -227,7 +227,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
               aria-describedby={invalidField === 'reason' ? 'override-reason-error' : undefined}
               placeholder="e.g., Granted 30-day trial for marketing campaign or compliance block..."
               rows={2}
-              className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 ${invalidField === 'reason' ? 'border-danger focus:ring-danger' : 'border-border focus:ring-focus-ring'}`}
+              className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 ${invalidField === 'reason' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:ring-focus-ring'}`}
             />
             {invalidField === 'reason' && errorMessage && (
               <p id="override-reason-error" role="alert" className="text-danger-text text-xs mt-1">

@@ -48,13 +48,13 @@ export function downloadSuperadminInvoicesExcel(
     <table>
       <thead>
         <tr>
-          <th>Invoice ID</th>
-          <th>Tenant / Library</th>
-          <th>Invoice Date</th>
-          <th>Amount (INR)</th>
-          <th>Status</th>
-          <th>Payment Method</th>
-          <th>GST Identification</th>
+          <th scope="col">Invoice ID</th>
+          <th scope="col">Tenant / Library</th>
+          <th scope="col">Invoice Date</th>
+          <th scope="col">Amount (INR)</th>
+          <th scope="col">Status</th>
+          <th scope="col">Payment Method</th>
+          <th scope="col">GST Identification</th>
         </tr>
       </thead>
       <tbody>

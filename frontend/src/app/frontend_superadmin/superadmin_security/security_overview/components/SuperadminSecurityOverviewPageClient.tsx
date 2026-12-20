@@ -51,10 +51,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'rose',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-danger-bg border border-danger text-danger-text',
+      iconBoxBg: 'bg-danger-bg border border-danger-border text-danger-text',
       barColor: 'bg-danger',
       badge: 'Critical Threshold',
-      badgeClass: 'bg-danger-bg text-danger-text border-danger',
+      badgeClass: 'bg-danger-bg text-danger-text border-danger-border',
     },
     {
       id: 'active-sessions',
@@ -64,10 +64,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'emerald',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-success-bg border border-success text-success-text',
+      iconBoxBg: 'bg-success-bg border border-success-border text-success-text',
       barColor: 'bg-success',
       badge: 'Live Monitored',
-      badgeClass: 'bg-success-bg text-success-text border-success',
+      badgeClass: 'bg-success-bg text-success-text border-success-border',
     },
     {
       id: 'compliance-score',
@@ -101,7 +101,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -120,7 +120,7 @@ export default function SuperadminSecurityOverviewPageClient() {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {t('COPY.SECURITY_CENTER')}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
                 <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 Security Engine Active
               </span>

@@ -64,14 +64,14 @@ export default function SuperadminDashboardOverviewMain() {
               type="button"
               onClick={handleRefresh}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-xl border border-border bg-input text-xs font-semibold text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-all shadow-card motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-input text-xs font-semibold text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-all shadow-card motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} className={`text-primary-text ${refreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
               <span>{t('COPY.BTN_REFRESH')}</span>
             </button>
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.AUDIT_LOGS}
-              className="inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-xl border border-border bg-input text-xs font-semibold text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-all shadow-card motion-safe:active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-input text-xs font-semibold text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-all shadow-card motion-safe:active:scale-95 cursor-pointer"
               data-testid="superadmin-dashboard-dashboard_overview-link-1"
             >
               <Activity size={14} className="text-primary-text" aria-hidden="true" />
@@ -79,7 +79,7 @@ export default function SuperadminDashboardOverviewMain() {
             </Link>
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES_ONBOARDING}
-              className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer"
             >
               <Building2 size={15} className="text-on-primary" aria-hidden="true" />
               <span>{t('COPY.BTN_ONBOARD_TENANT')}</span>

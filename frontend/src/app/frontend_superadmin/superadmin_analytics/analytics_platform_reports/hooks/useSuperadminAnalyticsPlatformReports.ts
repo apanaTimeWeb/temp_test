@@ -46,7 +46,7 @@ export function useSuperadminAnalyticsPlatformReports() {
     ),
     queryFn: async () => {
       const res = await fetchPlatformReportsOverview(filters);
-      if (!res.success) throw new Error(res.message || 'Failed to load platform reports');
+      if (!res.success) throw new Error('Failed to load platform reports');
       return res;
     },
   });
@@ -79,7 +79,7 @@ export function useSuperadminAnalyticsPlatformReports() {
       const sig = JSON.stringify({ format, filters });
       if (exportIntentRef.current?.sig !== sig) exportIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await requestPlatformReportExport({ format, filters, idempotencyKey: exportIntentRef.current.key });
-      if (!res.success) throw new Error(res.message || 'Failed to export platform report');
+      if (!res.success) throw new Error('Failed to export platform report');
       exportIntentRef.current = null;
       return res;
     },

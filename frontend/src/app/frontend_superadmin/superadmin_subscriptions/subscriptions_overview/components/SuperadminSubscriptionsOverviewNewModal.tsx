@@ -92,7 +92,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
             type="button"
             onClick={() => void handleRequestClose()}
             aria-label={t('COPY.MODAL_CLOSE')}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -112,7 +112,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               aria-invalid={Boolean(errors.tenant)}
               aria-describedby={errors.tenant ? 'new-sub-tenant-name-error' : undefined}
               {...register('tenant')}
-              className={`w-full min-h-10 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.tenant ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
+              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.tenant ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
             />
             {errors.tenant && (
               <p id="new-sub-tenant-name-error" role="alert" className="text-danger-text text-xs mt-1">
@@ -134,7 +134,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'new-sub-admin-email-error' : undefined}
               {...register('email')}
-              className={`w-full min-h-10 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.email ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
+              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.email ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
             />
             {errors.email && (
               <p id="new-sub-admin-email-error" role="alert" className="text-danger-text text-xs mt-1">
@@ -205,7 +205,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 aria-invalid={Boolean(errors.branchesCount)}
                 aria-describedby={errors.branchesCount ? 'new-sub-branches-error' : undefined}
                 {...register('branchesCount', { valueAsNumber: true })}
-                className="w-full min-h-10 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
               {errors.branchesCount && (
                 <p id="new-sub-branches-error" role="alert" className="text-danger-text text-xs mt-1">
@@ -223,7 +223,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               <select
                 id="new-sub-cycle"
                 {...register('cycle')}
-                className="w-full min-h-10 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value="Monthly">{t('COPY.CYCLE_MONTHLY')}</option>
                 <option value="Yearly">{t('COPY.NEW_MODAL_CYCLE_YEARLY')}</option>
@@ -240,7 +240,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 step="0.01"
                 aria-invalid={Boolean(errors.customPrice)}
                 {...register('customPrice', { valueAsNumber: true })}
-                className="w-full min-h-10 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           </div>
@@ -260,7 +260,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               onClear={handleClearPromo}
             />
             <div className="flex items-center pt-2 sm:pt-5">
-              <label className="flex items-center gap-2 cursor-pointer min-h-10">
+              <label className="flex items-center gap-2 cursor-pointer min-h-11">
                 <input
                   type="checkbox"
                   {...register('isTrial')}

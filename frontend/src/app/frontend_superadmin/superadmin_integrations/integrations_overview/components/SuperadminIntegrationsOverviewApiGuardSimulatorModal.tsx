@@ -89,7 +89,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
 
         <div className="p-6 overflow-y-auto space-y-4">
           {librariesError && (
-            <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
+            <div role="alert" className="rounded-xl border border-danger-border bg-danger-bg p-3 text-xs text-danger-text">
               {librariesError}
             </div>
           )}
@@ -154,7 +154,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
           </div>
 
           {probeError && (
-            <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
+            <div role="alert" className="rounded-xl border border-danger-border bg-danger-bg p-3 text-xs text-danger-text">
               {probeError}
             </div>
           )}

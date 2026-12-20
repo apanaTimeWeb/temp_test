@@ -81,13 +81,13 @@ export function printSuperadminInvoicesRoster(
       <table>
         <thead>
           <tr>
-            <th style="width: 15%;">Invoice ID</th>
-            <th style="width: 25%;">Tenant / Library</th>
-            <th style="width: 12%; text-align: center;">Date</th>
-            <th style="width: 15%; text-align: right;">Amount</th>
-            <th style="width: 12%; text-align: center;">Status</th>
-            <th style="width: 11%; text-align: center;">Method</th>
-            <th style="width: 10%;">GSTIN</th>
+            <th scope="col" style="width: 15%;">Invoice ID</th>
+            <th scope="col" style="width: 25%;">Tenant / Library</th>
+            <th scope="col" style="width: 12%; text-align: center;">Date</th>
+            <th scope="col" style="width: 15%; text-align: right;">Amount</th>
+            <th scope="col" style="width: 12%; text-align: center;">Status</th>
+            <th scope="col" style="width: 11%; text-align: center;">Method</th>
+            <th scope="col" style="width: 10%;">GSTIN</th>
           </tr>
         </thead>
         <tbody>

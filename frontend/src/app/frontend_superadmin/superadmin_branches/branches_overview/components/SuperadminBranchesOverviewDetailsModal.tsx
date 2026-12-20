@@ -36,7 +36,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
         </button>
 
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-primary-subtle border border-border text-primary">
+          <div className="p-2.5 rounded-xl bg-primary-subtle border border-border text-primary-text">
             <Building2 size={22} />
           </div>
           <div>
@@ -71,7 +71,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
 
           {/* Location & Contact */}
           <div className="p-4 rounded-xl border border-border bg-card space-y-2 text-xs">
-            <p className="text-xs font-bold text-primary flex items-center gap-1.5"><MapPin size={13} /> Location & Address</p>
+            <p className="text-xs font-bold text-text-primary flex items-center gap-1.5"><MapPin size={13} /> Location & Address</p>
             <p className="text-text-primary">{branch.address}, {branch.city}, {branch.state} - {branch.pinCode}</p>
             <div className="flex flex-wrap items-center gap-4 text-text-secondary pt-1">
               <span className="flex items-center gap-1"><Phone size={12} aria-hidden="true" />{displayValue(branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : null)}</span>
@@ -82,7 +82,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
           {/* Manager & Admin */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3.5 rounded-xl border border-border bg-card">
-              <p className="font-bold text-info mb-1">Branch Manager</p>
+              <p className="font-bold text-info-text mb-1">Branch Manager</p>
               <p className="font-semibold text-text-primary">{branch.managerName}</p>
               <p className="text-text-secondary mt-0.5">{displayValue(branch.managerEmail)} • {displayValue(branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : null)}</p>
               <p className="text-xs text-text-secondary mt-1">Has operational desk access strictly to this branch.</p>

@@ -111,9 +111,9 @@ export function buildSubscriptionsOverviewColumns({
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
               isGood
-                ? 'border-success bg-success-bg text-success-text'
+                ? 'border-success-border bg-success-bg text-success-text'
                 : isWarning
-                  ? 'border-warning bg-warning-bg text-warning-text'
+                  ? 'border-warning-border bg-warning-bg text-warning-text'
                   : 'border-danger-border bg-danger-bg text-danger-text'
             }`}
           >
@@ -137,7 +137,7 @@ export function buildSubscriptionsOverviewColumns({
             <button
               type="button"
               onClick={() => onOpenAction(sub)}
-              className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               aria-label={t('COPY.ACTION_MANAGE_ARIA', { tenant: sub.tenant })}
               title={t('COPY.ACTION_MANAGE_TITLE')}
             >
@@ -147,7 +147,7 @@ export function buildSubscriptionsOverviewColumns({
             <button
               type="button"
               onClick={() => onOpenHistory(sub)}
-              className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               aria-label={t('COPY.ACTION_AUDIT_ARIA', { tenant: sub.tenant })}
               title={t('COPY.ACTION_AUDIT_TITLE')}
             >
@@ -167,7 +167,7 @@ export function buildSubscriptionsOverviewColumns({
                   if (popup) popup.opener = null;
                   onShowToast(t('COPY.TOAST_WHATSAPP_OPENED', { tenant: sub.tenant }), `whatsapp-${sub.id}`);
                 }}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 aria-label={t('COPY.ACTION_WHATSAPP_ARIA', { tenant: sub.tenant })}
                 title={t('COPY.ACTION_WHATSAPP_TITLE')}
               >
@@ -177,7 +177,7 @@ export function buildSubscriptionsOverviewColumns({
             {sub.email && (
               <a
                 href={`mailto:${sub.email}?subject=${encodeURIComponent(t('COPY.EMAIL_NOTICE_SUBJECT', { tenant: sub.tenant }))}&body=${encodeURIComponent(t('COPY.EMAIL_NOTICE_BODY', { tenant: sub.tenant, plan: sub.plan, status: sub.status }))}`}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 aria-label={t('COPY.ACTION_EMAIL_ARIA', { tenant: sub.tenant })}
                 title={t('COPY.ACTION_EMAIL_TITLE')}
                 data-testid={`superadmin-subscriptions-overview-mail-${testIdSuffix}`}

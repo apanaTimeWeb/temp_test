@@ -68,11 +68,11 @@ export default function SuperadminRolesKpiCards({
       </div>
 
       {/* 3. Tenant & Branch Roles */}
-      <div className="group relative overflow-hidden rounded-2xl border border-info bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
+      <div className="group relative overflow-hidden rounded-2xl border border-info-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] hover:border-border-focus min-h-[136px] flex flex-col justify-between">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-info-bg blur-xl motion-safe:transition-all group-hover:bg-info-bg" />
         <div className="flex items-center justify-between text-text-primary gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-info-text">Tenant & Branch</span>
-          <div className="h-8 w-8 rounded-xl bg-info-bg border border-info text-info-text flex items-center justify-center shadow-inner shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-info-bg border border-info-border text-info-text flex items-center justify-center shadow-inner shrink-0">
             <Building2 size={16} />
           </div>
         </div>

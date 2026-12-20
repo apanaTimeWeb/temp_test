@@ -56,7 +56,7 @@ export default function SuperadminPlansPromotionsPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {vm.errorMessage && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-danger-text" role="alert">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           <div className="flex items-start gap-2 min-w-0">
             <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span className="min-w-0 flex-1">{vm.tCopy('COPY.PROMO_LOAD_ERROR')}</span>
@@ -64,7 +64,7 @@ export default function SuperadminPlansPromotionsPageClient() {
           <button
             type="button"
             onClick={() => void vm.refetchPromos()}
-            className="min-h-10 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {vm.tCopy('COPY.RETRY_MODULE_ROUTE')}
           </button>
@@ -83,7 +83,7 @@ export default function SuperadminPlansPromotionsPageClient() {
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {vm.tCopy('COPY.PROMO_CODES_AND_OFFERS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
                   {vm.tCopy('COPY.PROMO_ENGINE_ACTIVE')}
                 </span>
@@ -100,7 +100,7 @@ export default function SuperadminPlansPromotionsPageClient() {
               disabled={vm.isRefreshing}
               onClick={() => void vm.refetchPromos()}
               data-testid="superadmin_plans_promotions-refresh-btn"
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} aria-hidden="true" className={vm.isRefreshing ? 'motion-safe:animate-spin' : ''} />
               <span>{vm.isRefreshing ? vm.tCopy('COPY.PROMO_REFRESHING') : vm.tCopy('COPY.PROMO_REFRESH')}</span>
@@ -108,7 +108,7 @@ export default function SuperadminPlansPromotionsPageClient() {
             <button
               ref={createPromoButtonRef}
               type="button"
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               onClick={vm.openCreateModal}
               data-testid="superadmin-billing-billing-overview-create-promo-code-3"
             >
@@ -146,7 +146,7 @@ export default function SuperadminPlansPromotionsPageClient() {
             </h2>
             <button
               type="button"
-              className="min-h-10 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all"
+              className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all"
               onClick={() => vm.setPromoPreview(null)}
               aria-label={vm.tCopy('COPY.CLOSE_PROMO_CODE_DIALOG')}
               data-testid="superadmin-plans-promotions-dismiss-local-preview"

@@ -22,7 +22,7 @@ export default function SuperadminBranchesOverviewErrorFallback({
         <AlertTriangle size={24} aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-base font-bold text-text-primary">{t('ERROR_FALLBACK_TITLE')}</h3>
-      <p className="mt-1.5 text-xs text-danger">
+      <p className="mt-1.5 text-xs text-danger-text">
         {t('ERROR_FALLBACK_MESSAGE')}
       </p>
       <button

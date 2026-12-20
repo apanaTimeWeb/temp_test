@@ -82,14 +82,14 @@ export function printSuperadminBranchesRoster(
         <table>
           <thead>
             <tr>
-              <th style="width: 10%;">Code</th>
-              <th style="width: 22%;">Branch Name</th>
-              <th style="width: 20%;">Tenant / Library</th>
-              <th style="width: 12%;">City</th>
-              <th style="width: 10%;">Status</th>
-              <th style="width: 8%;">Capacity</th>
-              <th style="width: 9%;">Students</th>
-              <th style="width: 9%;">Dues (INR)</th>
+              <th scope="col" style="width: 10%;">Code</th>
+              <th scope="col" style="width: 22%;">Branch Name</th>
+              <th scope="col" style="width: 20%;">Tenant / Library</th>
+              <th scope="col" style="width: 12%;">City</th>
+              <th scope="col" style="width: 10%;">Status</th>
+              <th scope="col" style="width: 8%;">Capacity</th>
+              <th scope="col" style="width: 9%;">Students</th>
+              <th scope="col" style="width: 9%;">Dues (INR)</th>
             </tr>
           </thead>
           <tbody>

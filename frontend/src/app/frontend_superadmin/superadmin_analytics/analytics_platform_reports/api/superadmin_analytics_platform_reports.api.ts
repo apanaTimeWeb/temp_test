@@ -28,7 +28,7 @@ export async function fetchPlatformReportsOverview(
   );
   if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to fetch platform reports overview');
+      throw new Error('Failed to fetch platform reports overview');
     }
     if (res.data !== undefined) {
       const parsed = platformReportsOverviewSchema.safeParse(res.data);
@@ -60,7 +60,7 @@ export async function requestPlatformReportExport(params: {
   );
   if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to export platform report');
+      throw new Error('Failed to export platform report');
     }
     if (res.data !== undefined) {
       const parsed = platformReportExportResponseSchema.safeParse(res.data);

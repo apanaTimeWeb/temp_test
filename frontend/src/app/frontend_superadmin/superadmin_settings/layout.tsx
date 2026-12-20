@@ -10,7 +10,7 @@ import { Sliders, Palette } from 'lucide-react';
 const TAB_CONFIG = {
   settings_general: {
     icon: Sliders,
-    activeClasses: 'bg-warning-bg border-warning text-warning-text shadow-card',
+    activeClasses: 'bg-warning-bg border-warning-border text-warning-text shadow-card',
     iconColor: 'text-warning-text',
   },
   settings_branding: {
@@ -49,7 +49,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                   <Link
                     href={route.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
                       active
                         ? `${cfg.activeClasses} font-bold`
                         : 'border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'

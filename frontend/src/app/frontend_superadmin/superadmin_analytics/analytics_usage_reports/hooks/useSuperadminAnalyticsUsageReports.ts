@@ -64,7 +64,7 @@ export function useSuperadminAnalyticsUsageReports() {
     queryFn: async () => {
       const res = await fetchUsageReportsOverview(filters);
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load usage reports');
+        throw new Error('Failed to load usage reports');
       }
       return res;
     },
@@ -108,7 +108,7 @@ export function useSuperadminAnalyticsUsageReports() {
       exportIntentRef.current = { signature, key: idempotencyKey };
       const res = await requestUsageReportExport({ format, filters, idempotencyKey });
       if (!res.success) {
-        throw new Error(res.message || 'Failed to export usage report');
+        throw new Error('Failed to export usage report');
       }
       exportIntentRef.current = null;
       return res;

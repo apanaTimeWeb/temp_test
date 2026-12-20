@@ -147,7 +147,7 @@ export default function SuperadminBillingCreditNoteModal({
               max={invoice.amount}
               aria-invalid={Boolean(errors.amount)}
               {...register('amount', { setValueAs: (v: string) => (v.trim() === '' ? undefined : Number(v)) })}
-              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.amount ? 'border-danger' : 'border-border'}`}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.amount ? 'border-danger-border' : 'border-border'}`}
             />
             {errors.amount && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.amount.message}</p>}
           </div>

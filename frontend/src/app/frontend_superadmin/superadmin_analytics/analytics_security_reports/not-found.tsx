@@ -20,7 +20,7 @@ export default async function SuperadminAnalyticsSecurityReportsNotFound() {
       </p>
       <Link
         href={SUPERADMIN_ANALYTICS_SECURITY_REPORTS_ROUTES.root}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <ArrowLeft size={14} aria-hidden="true" />
         <span>{t('NOT_FOUND_BACK')}</span>

@@ -46,7 +46,7 @@ export function useSuperadminBillingTransactionsData(filters?: BillingTransactio
         ? await fetchBillingTransactionsLedger(stableFilters)
         : await fetchBillingTransactionsLedger();
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.error || res.message || 'Failed to load transactions ledger');
+        throw new Error('Failed to load transactions ledger');
       }
       return extractBillingTransactionsArray(res) as SuperadminPaymentTransaction[];
     },

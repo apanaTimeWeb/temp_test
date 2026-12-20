@@ -41,7 +41,7 @@ export default function SuperadminBranchesOverviewHeader({
 
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary flex items-center gap-2.5">
-              <GitBranch className="text-primary shrink-0" size={28} aria-hidden="true" />
+              <GitBranch className="text-text-primary shrink-0" size={28} aria-hidden="true" />
               <span>{t('TITLE')}</span>
             </h1>
           </div>
@@ -60,7 +60,7 @@ export default function SuperadminBranchesOverviewHeader({
                 title={t('REFRESH')}
                 aria-label={t('REFRESH')}
               >
-                <RefreshCw size={15} className={isRefreshing ? 'motion-safe:animate-spin text-primary' : ''} aria-hidden="true" />
+                <RefreshCw size={15} className={isRefreshing ? 'motion-safe:animate-spin text-text-primary' : ''} aria-hidden="true" />
               </button>
             )}
             <button

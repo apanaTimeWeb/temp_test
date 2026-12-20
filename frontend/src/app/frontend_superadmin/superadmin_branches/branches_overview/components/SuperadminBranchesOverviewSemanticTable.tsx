@@ -61,7 +61,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
       <div className="overflow-x-auto w-full">
         <div className="w-full overflow-x-auto">
           <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-          <thead className="bg-primary-subtle border-b border-border text-primary font-bold whitespace-normal xl:whitespace-nowrap">
+          <thead className="bg-primary-subtle border-b border-border text-primary-text font-bold whitespace-normal xl:whitespace-nowrap">
             <tr>
               {/* Sticky First Column on wide viewports */}
               <th
@@ -120,7 +120,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
                 >
                   <td data-label="Branch" className="xl:sticky xl:start-0 z-10 bg-card border-e border-border px-2.5 py-2.5 xl:px-3.5 xl:py-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-border flex items-center justify-center text-primary font-bold shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-border flex items-center justify-center text-primary-text font-bold shrink-0">
                         <GitBranch size={15} />
                       </div>
                       <div className="min-w-0">
@@ -144,13 +144,13 @@ export default function SuperadminBranchesOverviewSemanticTable({
 
                   {/* Manager */}
                   <td data-label="Manager" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
-                    <p className="font-semibold text-info">{displayValue(branch.managerName)}</p>
+                    <p className="font-semibold text-info-text">{displayValue(branch.managerName)}</p>
                     <span className="text-xs text-text-secondary block truncate">{displayValue(branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : null)}</span>
                   </td>
 
                   {/* Capacity & Operational Assets */}
                   <td data-label="Capacity" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-right font-medium text-text-primary">
-                    <div><strong className="text-warning">{branch.capacity}</strong> {t('TABLE_SEATS')}</div>
+                    <div><strong className="text-warning-text">{branch.capacity}</strong> {t('TABLE_SEATS')}</div>
                     <div className="text-xs text-info-text">{t('TABLE_ACTIVE_STUDENTS', { count: branch.activeMembers })}</div>
                   </td>
 

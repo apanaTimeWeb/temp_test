@@ -101,9 +101,9 @@ export function buildSuperadminSubscriptionsActiveSubscribersColumns({
           <span
             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-badge font-semibold border ${
               isPaid
-                ? 'border-success bg-success-bg text-success-text'
+                ? 'border-success-border bg-success-bg text-success-text'
                 : isDue
-                  ? 'border-warning bg-warning-bg text-warning-text'
+                  ? 'border-warning-border bg-warning-bg text-warning-text'
                   : 'border-danger-border bg-danger-bg text-danger-text'
             }`}
           >
@@ -159,7 +159,7 @@ export function buildSuperadminSubscriptionsActiveSubscribersColumns({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => showToast(t('COPY.TOAST_WHATSAPP_OPENING', { tenant: sub.tenant }))}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer"
                 title={t('COPY.ROW_WHATSAPP_TITLE', { tenant: sub.tenant })}
                 aria-label={t('COPY.ROW_WHATSAPP_ARIA', { tenant: sub.tenant })}
                 data-testid={`superadmin-subscriptions-active-subscribers-whatsapp-${testIdSuffix}`}
@@ -171,7 +171,7 @@ export function buildSuperadminSubscriptionsActiveSubscribersColumns({
             {sub.email && (
               <a
                 href={`mailto:${sub.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer"
                 title={t('COPY.ROW_EMAIL_TITLE', { tenant: sub.tenant })}
                 aria-label={t('COPY.ROW_EMAIL_ARIA', { tenant: sub.tenant })}
               >

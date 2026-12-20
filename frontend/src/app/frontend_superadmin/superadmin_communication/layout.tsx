@@ -19,7 +19,7 @@ const TAB_CONFIG = {
     icon: Bell,
     label: 'Notices',
     activeColor: 'text-info-text',
-    border: 'border-info',
+    border: 'border-info-border',
     bg: 'bg-info-bg',
   },
 } as const;

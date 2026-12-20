@@ -92,7 +92,7 @@ export function exportSecurityRecordsAsExcel(records: SecurityReportTableRecord[
       <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: ${headerBg}; color: ${headerText}; font-weight: bold; padding: 8px; border: 1px solid ${borderCol}; text-align: left; } td { padding: 6px; border: 1px solid ${borderCol}; } tr:nth-child(even) { background-color: ${zebraBg}; }</style>
     </head>
     <body>
-      <table><thead><tr>${headers.map((h) => `<th>${escapeExcelHtmlCell(h)}</th>`).join('')}</tr></thead>
+      <table><thead><tr>${headers.map((h) => `<th scope="col">${escapeExcelHtmlCell(h)}</th>`).join('')}</tr></thead>
       <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtmlCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </body>
     </html>

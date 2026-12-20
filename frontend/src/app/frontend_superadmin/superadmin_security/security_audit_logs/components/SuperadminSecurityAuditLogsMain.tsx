@@ -119,7 +119,7 @@ export default function SuperadminSecurityAuditLogsMain() {
       </div>
 
       {isError && (
-        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3 text-xs text-danger-text">
+        <div role="alert" className="rounded-2xl border border-danger-border bg-danger-bg p-4 flex items-center justify-between gap-3 text-xs text-danger-text">
           <span>{t('error_load')}</span>
           <button
             type="button"

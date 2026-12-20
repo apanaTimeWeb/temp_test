@@ -46,7 +46,7 @@ export function useSuperadminAnalyticsBillingReports() {
     ),
     queryFn: async () => {
       const res = await fetchBillingReportsOverview(filters);
-      if (!res.success) throw new Error(res.message || 'Failed to load billing reports');
+      if (!res.success) throw new Error('Failed to load billing reports');
       return res;
     },
   });
@@ -80,7 +80,7 @@ export function useSuperadminAnalyticsBillingReports() {
       const sig = JSON.stringify({ format, filters });
       if (exportIntentRef.current?.sig !== sig) exportIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await requestBillingReportExport({ format, filters, idempotencyKey: exportIntentRef.current.key });
-      if (!res.success) throw new Error(res.message || 'Failed to export billing report');
+      if (!res.success) throw new Error('Failed to export billing report');
       exportIntentRef.current = null;
       return res;
     },

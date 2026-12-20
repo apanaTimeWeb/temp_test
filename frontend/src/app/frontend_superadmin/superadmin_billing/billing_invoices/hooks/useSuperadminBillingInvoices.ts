@@ -47,7 +47,7 @@ export function useSuperadminBillingInvoices() {
     queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.scopedList(scope, listFilters),
     queryFn: async () => {
       const res = await fetchBillingInvoices(listFilters);
-      if (!res.success) throw new Error(res.message || 'Failed to load billing invoices');
+      if (!res.success) throw new Error('Failed to load billing invoices');
       const items = unwrapBillingInvoicesArray(res) ?? [];
       return items.map(normalizeBillingInvoice).filter((x): x is SuperadminBillingInvoiceSample => x !== null);
     },
@@ -61,7 +61,7 @@ export function useSuperadminBillingInvoices() {
       const key = createKeyRef.current ?? createIdempotencyKey();
       createKeyRef.current = key;
       const res = await createBillingInvoice(toCreateInvoicePayload(inv), key);
-      if (!res.success) throw new Error(res.message || 'Failed to create billing invoice');
+      if (!res.success) throw new Error('Failed to create billing invoice');
       return { res, inv };
     },
     onSuccess: ({ inv }) => {
@@ -87,7 +87,7 @@ export function useSuperadminBillingInvoices() {
         },
         key,
       );
-      if (!res.success) throw new Error(res.message || 'Failed to issue credit note');
+      if (!res.success) throw new Error('Failed to issue credit note');
       return params;
     },
     onSuccess: ({ cnId, amount, reason }) => {

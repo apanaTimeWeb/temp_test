@@ -51,7 +51,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t('COPY.SAAS_SUBSCRIPTIONS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
                   {t('COPY.PLANS_CONTROL_ACTIVE')}
                 </span>
@@ -69,7 +69,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
                 disabled={isRefreshing}
                 onClick={onRefresh}
                 data-testid="superadmin_plans_pricing_catalog-refresh-btn"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw size={14} aria-hidden="true" className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
                 <span>{isRefreshing ? t('COPY.PLANS_REFRESHING') : t('COPY.PLANS_REFRESH')}</span>
@@ -77,7 +77,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             )}
             <button
               type="button"
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               onClick={onOpenAdd}
               data-testid="superadmin-subscriptions-subscriptions-overview-create-plan-2"
             >
@@ -178,7 +178,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             type="button"
             aria-pressed={selectedCycle === 'monthly'}
             onClick={() => onCycleChange('monthly')}
-            className={`min-h-10 px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
+            className={`min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
               selectedCycle === 'monthly' ? 'bg-primary text-on-primary shadow-xs' : 'text-text-secondary hover:text-text-primary'
             }`}
             data-testid="superadmin-subscriptions-cycle-monthly"
@@ -189,7 +189,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             type="button"
             aria-pressed={selectedCycle === 'half_yearly'}
             onClick={() => onCycleChange('half_yearly')}
-            className={`min-h-10 px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center gap-1.5 ${
+            className={`min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center gap-1.5 ${
               selectedCycle === 'half_yearly' ? 'bg-primary text-on-primary shadow-xs' : 'text-text-secondary hover:text-text-primary'
             }`}
             data-testid="superadmin-subscriptions-cycle-half-yearly"
@@ -203,7 +203,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             type="button"
             aria-pressed={selectedCycle === 'annual'}
             onClick={() => onCycleChange('annual')}
-            className={`min-h-10 px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center gap-1.5 ${
+            className={`min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center gap-1.5 ${
               selectedCycle === 'annual' ? 'bg-primary text-on-primary shadow-xs' : 'text-text-secondary hover:text-text-primary'
             }`}
             data-testid="superadmin-subscriptions-cycle-annual"

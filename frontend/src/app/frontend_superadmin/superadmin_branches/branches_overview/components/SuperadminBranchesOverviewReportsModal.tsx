@@ -33,7 +33,7 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
           {/* Revenue */}
           <div className="p-3.5 rounded-xl border border-border bg-warning-bg flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <IndianRupee size={16} className="text-warning" />
+              <IndianRupee size={16} className="text-warning-text" />
               <div>
                 <p className="text-xs font-semibold text-text-primary">Pending Member Dues</p>
                 <p className="text-xs text-text-secondary">Outstanding receivables on record</p>
@@ -75,7 +75,7 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
                 <p className="text-xs text-text-secondary">Configured study hall infrastructure</p>
               </div>
             </div>
-            <span className="text-sm font-bold text-primary">{branch.capacity} seats</span>
+            <span className="text-sm font-bold text-text-primary">{branch.capacity} seats</span>
           </div>
         </div>
 

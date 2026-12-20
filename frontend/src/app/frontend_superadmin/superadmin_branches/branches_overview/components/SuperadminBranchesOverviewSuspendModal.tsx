@@ -78,9 +78,9 @@ export default function SuperadminBranchesOverviewSuspendModal({
                 setError('');
               }}
               placeholder="e.g. Audit inquiry, unpaid dues, inspection pending..."
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-danger focus:outline-none"
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-danger-border focus:outline-none"
             />
-            {error && <p className="text-xs text-danger mt-1" role="alert">{error}</p>}
+            {error && <p className="text-xs text-danger-text mt-1" role="alert">{error}</p>}
           </div>
 
           <div className="flex justify-end gap-2.5 pt-2">

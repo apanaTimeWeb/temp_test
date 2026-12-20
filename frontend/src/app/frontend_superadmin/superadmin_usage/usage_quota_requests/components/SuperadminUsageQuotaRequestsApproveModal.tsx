@@ -131,7 +131,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
                 type="number"
                 min={1}
                 {...register('approvedLimit', { valueAsNumber: true })}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-success"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
               />
               {errors.approvedLimit && (
                 <p className="mt-1 text-xs text-danger-text">{errors.approvedLimit.message}</p>
@@ -146,7 +146,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
                 type="number"
                 min={0}
                 {...register('addonFeeMonthlyInr', { valueAsNumber: true })}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-success"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
               />
               {errors.addonFeeMonthlyInr && (
                 <p className="mt-1 text-xs text-danger-text">{errors.addonFeeMonthlyInr.message}</p>
@@ -161,7 +161,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
             <textarea maxLength={1000}
               rows={2}
               {...register('reviewNotes')}
-              className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-success"
+              className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
             />
             {errors.reviewNotes && (
               <p className="mt-1 text-xs text-danger-text">{errors.reviewNotes.message}</p>

@@ -56,7 +56,7 @@ export default function SuperadminRolesListTable({
       case 'internal_platform':
         return <span className="px-2 py-0.5 rounded text-xs font-bold bg-primary-subtle text-primary-text border border-primary-border">Platform Internal</span>;
       case 'tenant_library':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info-bg text-info border border-info">Tenant / Library</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info-bg text-info-text border border-info-border">Tenant / Library</span>;
       case 'custom_staff':
         return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success-bg text-success-text border border-success-border">Custom Staff</span>;
     }
@@ -69,9 +69,9 @@ export default function SuperadminRolesListTable({
       case 'tenant_all_branches':
         return <span className="text-primary-text font-semibold">All Tenant Branches</span>;
       case 'single_branch':
-        return <span className="text-success font-semibold">Assigned Branch Desk</span>;
+        return <span className="text-success-text font-semibold">Assigned Branch Desk</span>;
       case 'custom_scope':
-        return <span className="text-warning font-semibold">Custom Defined Scope</span>;
+        return <span className="text-warning-text font-semibold">Custom Defined Scope</span>;
     }
   };
 
@@ -203,7 +203,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onDuplicateRole(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Duplicate this role"
                         >
                           <Copy size={12} />

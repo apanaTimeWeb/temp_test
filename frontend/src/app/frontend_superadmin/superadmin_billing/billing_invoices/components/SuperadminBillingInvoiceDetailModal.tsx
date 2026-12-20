@@ -143,11 +143,11 @@ export default function SuperadminBillingInvoiceDetailModal({
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-zebra text-xs uppercase font-bold text-text-secondary whitespace-nowrap">
                 <tr>
-                  <th className="p-2.5">{tCopy('INVOICES.DETAIL_COL_ITEM')}</th>
-                  <th className="p-2.5 text-center">{tCopy('INVOICES.DETAIL_COL_SAC')}</th>
-                  <th className="p-2.5 text-center">{tCopy('INVOICES.DETAIL_COL_QTY')}</th>
-                  <th className="p-2.5 text-right">{tCopy('INVOICES.DETAIL_COL_RATE')}</th>
-                  <th className="p-2.5 text-right">{tCopy('INVOICES.DETAIL_COL_AMOUNT')}</th>
+                  <th scope="col" className="p-2.5">{tCopy('INVOICES.DETAIL_COL_ITEM')}</th>
+                  <th scope="col" className="p-2.5 text-center">{tCopy('INVOICES.DETAIL_COL_SAC')}</th>
+                  <th scope="col" className="p-2.5 text-center">{tCopy('INVOICES.DETAIL_COL_QTY')}</th>
+                  <th scope="col" className="p-2.5 text-right">{tCopy('INVOICES.DETAIL_COL_RATE')}</th>
+                  <th scope="col" className="p-2.5 text-right">{tCopy('INVOICES.DETAIL_COL_AMOUNT')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-text-primary">

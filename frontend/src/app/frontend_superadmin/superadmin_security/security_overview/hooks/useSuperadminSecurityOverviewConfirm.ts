@@ -72,8 +72,8 @@ export function useSuperadminSecurityOverviewConfirm() {
       const confirmButton = document.createElement('button');
       confirmButton.type = 'button';
       confirmButton.className = destructive
-        ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-        : 'inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring'
+        : 'inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
       confirmButton.textContent = options.confirmLabel || t('COPY.CONFIRM_DIALOG_CONTINUE');
       actions.append(cancelButton, confirmButton);
       panel.append(heading, body, actions);

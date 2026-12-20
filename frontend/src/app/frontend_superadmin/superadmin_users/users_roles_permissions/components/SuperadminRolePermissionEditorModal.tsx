@@ -100,7 +100,7 @@ export default function SuperadminRolePermissionEditorModal({
             <button
               type="button"
               onClick={() => handleApplyPreset('view_only')}
-              className="px-2.5 py-1 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover font-semibold cursor-pointer"
             >
               View Only
             </button>

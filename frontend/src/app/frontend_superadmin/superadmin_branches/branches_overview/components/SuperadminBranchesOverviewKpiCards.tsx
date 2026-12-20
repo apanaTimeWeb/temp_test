@@ -21,7 +21,7 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
       <div className="rounded-xl border border-border bg-card p-4 shadow-card hover:border-border motion-safe:transition-colors">
         <div className="flex items-center justify-between text-text-secondary mb-2">
           <span className="text-xs font-semibold uppercase tracking-wider">{t('KPI_TOTAL')}</span>
-          <GitBranch size={16} className="text-primary" aria-hidden="true" />
+          <GitBranch size={16} className="text-text-primary" aria-hidden="true" />
         </div>
         <p className="text-2xl font-black text-text-primary">{total}</p>
         <p className="text-xs text-text-secondary mt-1">{t('KPI_TOTAL_SUB')}</p>

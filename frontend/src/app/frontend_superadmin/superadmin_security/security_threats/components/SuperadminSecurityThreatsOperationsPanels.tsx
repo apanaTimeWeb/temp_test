@@ -83,7 +83,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({
           <button
             type="button"
             onClick={() => setShowReportForm((prev) => !prev)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-primary bg-primary text-on-primary text-xs font-semibold hover:opacity-90 motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-primary-border bg-primary text-on-primary text-xs font-semibold hover:opacity-90 motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer"
           >
             <Plus size={14} aria-hidden="true" />
             <span>{showReportForm ? 'Close Form' : 'Report Threat'}</span>

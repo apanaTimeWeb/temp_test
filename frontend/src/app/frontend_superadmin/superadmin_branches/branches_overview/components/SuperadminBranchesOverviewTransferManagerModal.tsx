@@ -96,7 +96,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               placeholder="e.g. Ramesh Kumar"
               aria-invalid={Boolean(errors.name)}
               {...register('name')}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.name ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.name ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
@@ -109,7 +109,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               placeholder="ramesh@libraryos.io"
               aria-invalid={Boolean(errors.email)}
               {...register('email')}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.email ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.email ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
@@ -128,7 +128,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
                   e.target.value = e.target.value.replace(/[^0-9+\-\s()]/g, '');
                 },
               })}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.phone ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${errors.phone ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
@@ -141,7 +141,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               placeholder="e.g. Relocation, role rotation, or new staff appointment..."
               aria-invalid={Boolean(errors.reason)}
               {...register('reason')}
-              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary outline-none ${errors.reason ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary outline-none ${errors.reason ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 

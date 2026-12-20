@@ -105,7 +105,7 @@ export default function SuperadminBillingCreateInvoiceModal({
                 required
                 aria-invalid={Boolean(errors.invoiceId)}
                 {...register('invoiceId')}
-                className={`w-full rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono ${errors.invoiceId ? 'border-danger' : 'border-border'}`}
+                className={`w-full rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono ${errors.invoiceId ? 'border-danger-border' : 'border-border'}`}
               />
               {errors.invoiceId && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.invoiceId.message}</p>}
             </div>
@@ -153,7 +153,7 @@ export default function SuperadminBillingCreateInvoiceModal({
                 aria-invalid={Boolean(errors.tenant)}
                 {...register('tenant')}
                 data-testid="superadmin-billing-create-invoice-custom-tenant-input"
-                className={`w-full rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.tenant ? 'border-danger' : 'border-border'}`}
+                className={`w-full rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.tenant ? 'border-danger-border' : 'border-border'}`}
               />
               {errors.tenant && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.tenant.message}</p>}
             </div>

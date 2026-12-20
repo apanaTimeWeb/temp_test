@@ -68,7 +68,7 @@ export default function SuperadminBranchesOverviewCreateModal({
 
         {/* Header */}
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary border border-border">
+          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary-text border border-border">
             <GitBranch size={22} />
           </div>
           <div>
@@ -93,7 +93,7 @@ export default function SuperadminBranchesOverviewCreateModal({
           {/* Library Account Selection */}
           <div className="p-3.5 rounded-xl border border-border bg-surface">
             <label className="block text-xs font-bold text-text-primary mb-1 flex items-center gap-1.5">
-              <Building2 size={13} className="text-primary" />
+              <Building2 size={13} className="text-text-primary" />
               <span>Parent Library Account (Strict Tenant Scope) *</span>
             </label>
             <SearchableCombobox

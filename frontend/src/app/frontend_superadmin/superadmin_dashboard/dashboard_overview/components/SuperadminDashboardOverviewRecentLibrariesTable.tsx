@@ -145,7 +145,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       cellRenderer: (p: ICellRendererParams<Library>) => (
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES}
-          className="inline-flex min-h-8 px-2.5 items-center justify-center rounded-lg border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-xs"
+          className="inline-flex min-h-11 px-2.5 items-center justify-center rounded-lg border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-xs"
           title={`${t('COPY.MANAGE_LABEL')} ${p.data?.name ?? ''}`}
         >
           <span>{t('COPY.MANAGE_LABEL')}</span>

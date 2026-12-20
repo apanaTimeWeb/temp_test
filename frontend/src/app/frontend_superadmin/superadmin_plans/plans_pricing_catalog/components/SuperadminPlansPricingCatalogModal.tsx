@@ -23,7 +23,7 @@ interface SuperadminPlansPricingCatalogModalProps {
 }
 
 const INPUT_CLS =
-  'min-h-10 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
+  'min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
 const LABEL_CLS = 'block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1';
 const parseOptionalNumber = (v: string) => (v === '' || v == null ? undefined : Number(v));
 
@@ -89,7 +89,7 @@ export default function SuperadminPlansPricingCatalogModal({
             type="button"
             onClick={() => void requestClose()}
             aria-label={t('COPY.CLOSE_PRICING_PLAN_DIALOG')}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="superadmin-subscriptions-subscriptions-overview-close-pricing-plan-dialog-5"
           >
             <X size={18} aria-hidden="true" />
@@ -99,13 +99,13 @@ export default function SuperadminPlansPricingCatalogModal({
         {/* Quick Tier Presets */}
         <div className="flex flex-wrap items-center gap-2 pb-2">
           <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('COPY.PLANS_QUICK_PRESETS')}</span>
-          <button type="button" onClick={() => applyPreset('starter')} className="min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+          <button type="button" onClick={() => applyPreset('starter')} className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
             {t('COPY.PLANS_PRESET_STARTER')}
           </button>
-          <button type="button" onClick={() => applyPreset('pro')} className="min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success-bg text-success-text hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+          <button type="button" onClick={() => applyPreset('pro')} className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success-bg text-success-text hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
             {t('COPY.PLANS_PRESET_PRO')}
           </button>
-          <button type="button" onClick={() => applyPreset('enterprise')} className="min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-bg text-purple-text hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+          <button type="button" onClick={() => applyPreset('enterprise')} className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-bg text-purple-text hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
             {t('COPY.PLANS_PRESET_ENTERPRISE')}
           </button>
         </div>
@@ -202,7 +202,7 @@ export default function SuperadminPlansPricingCatalogModal({
           <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border">
             <button
               type="button"
-              className="min-h-10 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all"
+              className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all"
               onClick={() => void requestClose()}
               data-testid="superadmin-subscriptions-subscriptions-overview-cancel-11"
             >
@@ -211,7 +211,7 @@ export default function SuperadminPlansPricingCatalogModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="min-h-10 inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 text-xs font-semibold text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 disabled:opacity-50"
+              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 text-xs font-semibold text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 disabled:opacity-50"
               data-testid="superadmin-subscriptions-subscriptions-overview-updating-preview-12"
             >
               <span>{isSubmitting ? t('COPY.UPDATING_PREVIEW') : editPlan ? t('COPY.UPDATE_PREVIEW') : t('COPY.CREATE_PREVIEW_PLAN')}</span>

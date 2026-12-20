@@ -69,7 +69,7 @@ export default function SuperadminPlansPromotionsCampaignList({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tCopy('COPY.PROMO_SEARCH_PLACEHOLDER')}
               aria-label={tCopy('COPY.PROMO_SEARCH_ARIA')}
-              className="min-h-10 rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
           {STATUS_FILTERS.map((status) => (
@@ -78,7 +78,7 @@ export default function SuperadminPlansPromotionsCampaignList({
               type="button"
               aria-pressed={statusFilter === status}
               onClick={() => setStatusFilter(status)}
-              className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 statusFilter === status
                   ? 'bg-primary text-on-primary border-border-focus'
                   : 'bg-surface text-text-secondary border-border hover:text-text-primary'
@@ -95,7 +95,7 @@ export default function SuperadminPlansPromotionsCampaignList({
             <button
               type="button"
               onClick={onResetFilters}
-              className="min-h-10 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {tCopy('COPY.PROMO_FILTER_RESET')}
             </button>
@@ -167,7 +167,7 @@ export default function SuperadminPlansPromotionsCampaignList({
                       const dto = rawPromoById.get(p.id);
                       if (dto) onOpenEdit(dto);
                     }}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{tCopy('COPY.PROMO_BTN_EDIT')}</span>
@@ -179,7 +179,7 @@ export default function SuperadminPlansPromotionsCampaignList({
                       const dto = rawPromoById.get(p.id);
                       if (dto) onToggleActive(dto);
                     }}
-                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer ${
                       isActive ? 'bg-danger-bg text-danger-text hover:bg-surface-hover' : 'bg-success-bg text-success-text hover:bg-surface-hover'
                     }`}
                   >
@@ -207,7 +207,7 @@ export default function SuperadminPlansPromotionsCampaignList({
               type="button"
               disabled={!meta.hasPrevPage || page <= 1}
               onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="min-h-10 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {tCopy('COPY.TABLE_PREVIOUS')}
             </button>
@@ -215,7 +215,7 @@ export default function SuperadminPlansPromotionsCampaignList({
               type="button"
               disabled={!meta.hasNextPage}
               onClick={() => setPage((prev) => prev + 1)}
-              className="min-h-10 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {tCopy('COPY.TABLE_NEXT')}
             </button>

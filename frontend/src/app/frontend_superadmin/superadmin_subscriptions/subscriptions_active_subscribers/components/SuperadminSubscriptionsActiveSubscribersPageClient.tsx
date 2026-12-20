@@ -129,7 +129,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t('COPY.SAAS_SUBSCRIPTIONS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-badge font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-badge font-semibold text-success-text">
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
                   {t('COPY.HERO_LIVE_BADGE')}
                 </span>
@@ -145,7 +145,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
             type="button"
             disabled={isRefreshing}
             onClick={() => void refetch()}
-            className="inline-flex min-h-10 items-center gap-1.5 self-start sm:self-auto rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw size={14} aria-hidden="true" className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
             <span>{isRefreshing ? t('COPY.BTN_REFRESHING') : t('COPY.BTN_REFRESH')}</span>

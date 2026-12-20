@@ -192,7 +192,7 @@ export default function SuperadminPlansPricingCatalogTierCards({
 
             <button
               type="button"
-              className="w-full min-h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-primary-subtle py-2.5 text-xs font-semibold text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-primary-subtle py-2.5 text-xs font-semibold text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               onClick={() => onOpenEdit(p)}
               data-testid={`superadmin-subscriptions-subscriptions-overview-edit-limits-pricing-4-${String(p.id)}`}
             >

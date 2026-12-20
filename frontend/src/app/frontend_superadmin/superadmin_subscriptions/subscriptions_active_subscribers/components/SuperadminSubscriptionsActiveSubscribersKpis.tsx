@@ -47,14 +47,14 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
         onClick={() => handleToggle('all')}
         aria-pressed={activeStatusFilter === 'all'}
         className={`relative overflow-hidden rounded-2xl border p-5 text-left shadow-card bg-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'all' ? 'border-success' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'all' ? 'border-success-border' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-success-text">
             {t('COPY.KPI_PIPELINE_MRR')}
           </span>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-success-border bg-success-bg text-success-text">
             <TrendingUp className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
@@ -62,7 +62,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           {formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale)}
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text border border-success">
+          <span className="inline-flex items-center gap-1 rounded-md bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text border border-success-border">
             {t('COPY.KPI_RECURRING_ACTIVE')}
           </span>
           <span className="text-xs text-text-secondary">
@@ -77,7 +77,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
         onClick={() => handleToggle('Paid')}
         aria-pressed={activeStatusFilter === 'Paid'}
         className={`relative overflow-hidden rounded-2xl border p-5 text-left shadow-card bg-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'Paid' ? 'border-primary' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'Paid' ? 'border-primary-border' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -103,20 +103,20 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
         onClick={() => handleToggle('Due Soon')}
         aria-pressed={activeStatusFilter === 'Due Soon'}
         className={`relative overflow-hidden rounded-2xl border p-5 text-left shadow-card bg-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'Due Soon' ? 'border-warning' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'Due Soon' ? 'border-warning-border' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-warning-text">
             {t('COPY.KPI_DUE_SOON')}
           </span>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-warning-border bg-warning-bg text-warning-text">
             <Clock className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{dueCount}</div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text border border-warning">
+          <span className="inline-flex items-center gap-1 rounded-md bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text border border-warning-border">
             {t('COPY.KPI_PERCENT_OF_TOTAL', { percent: duePercent })}
           </span>
           <span className="text-xs text-text-secondary">{t('COPY.KPI_PAYMENT_PENDING')}</span>

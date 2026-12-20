@@ -210,7 +210,7 @@ export default function SuperadminLibrariesCreateAccountModal({
         {/* Modal Scrollable Body */}
         <div className="p-5 sm:p-6 overflow-y-auto flex-1 scrollbar-thin">
           {stepError && (
-            <div role="alert" className="mb-4 rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs font-medium text-danger-text">
+            <div role="alert" className="mb-4 rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs font-medium text-danger-text">
               {stepError}
             </div>
           )}

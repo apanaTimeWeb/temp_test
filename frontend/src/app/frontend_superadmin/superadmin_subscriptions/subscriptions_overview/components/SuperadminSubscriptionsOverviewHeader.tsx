@@ -32,7 +32,7 @@ export default function SuperadminSubscriptionsOverviewHeader({
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {title}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                 <span className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
                 {t('COPY.HEADER_STATUS_BADGE')}
               </span>

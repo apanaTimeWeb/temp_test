@@ -56,7 +56,7 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
         ? await fetchBillingOutstandingReports(stableFilters)
         : await fetchBillingOutstandingReports();
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.error || res.message || 'Failed to load outstanding revenue report');
+        throw new Error('Failed to load outstanding revenue report');
       }
       const data = (res as { data?: { kpis?: Partial<BillingRevenueKpiSummary> } })?.data;
       return {
@@ -80,7 +80,7 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
         lateFeeKeyRef.current = { invoiceId, key: createIdempotencyKey() };
       }
       const res = await applyBillingLateFee({ invoiceId, feeAmountInr: 500 }, lateFeeKeyRef.current.key);
-      if (!res.success) throw new Error(res.error || res.message || 'Failed to apply late fee');
+      if (!res.success) throw new Error('Failed to apply late fee');
       return res;
     },
     onSuccess: async (_res, invoiceId) => {

@@ -25,7 +25,7 @@ export function useSuperadminNotificationsQuery(params: NotificationFilterParams
   const scope = useMemo(() => readNotificationCenterScope(), []);
   return useQuery({
     queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.scopedList(scope, params as Record<string, string | number | boolean | null | undefined>),
-    queryFn: async () => { const res = await fetchSuperadminNotifications(params); if (!res.success) throw new Error(res.message); return res.data; },
+    queryFn: async () => { const res = await fetchSuperadminNotifications(params); if (!res.success) throw new Error('Failed to load notification data'); return res.data; },
     staleTime: 30000, gcTime: 300000,
   });
 }
@@ -34,7 +34,7 @@ export function useSuperadminTemplatesQuery() {
   const scope = useMemo(() => readNotificationCenterScope(), []);
   return useQuery({
     queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.scopedTemplates(scope),
-    queryFn: async () => { const res = await fetchSuperadminNotificationTemplates(); if (!res.success) throw new Error(res.message); return res.data; },
+    queryFn: async () => { const res = await fetchSuperadminNotificationTemplates(); if (!res.success) throw new Error('Failed to load notification data'); return res.data; },
     staleTime: 60000, gcTime: 300000,
   });
 }
@@ -43,7 +43,7 @@ export function useSuperadminUsageAnalyticsQuery() {
   const scope = useMemo(() => readNotificationCenterScope(), []);
   return useQuery({
     queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.scopedUsage(scope),
-    queryFn: async () => { const res = await fetchSuperadminNotificationUsage(); if (!res.success) throw new Error(res.message); return res.data; },
+    queryFn: async () => { const res = await fetchSuperadminNotificationUsage(); if (!res.success) throw new Error('Failed to load notification data'); return res.data; },
     staleTime: 30000, gcTime: 300000,
   });
 }
@@ -52,7 +52,7 @@ export function useSuperadminTargetAccountsQuery() {
   const scope = useMemo(() => readNotificationCenterScope(), []);
   return useQuery({
     queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.scopedAccounts(scope),
-    queryFn: async () => { const res = await fetchSuperadminTargetAccounts(); if (!res.success) throw new Error(res.message); return res.data; },
+    queryFn: async () => { const res = await fetchSuperadminTargetAccounts(); if (!res.success) throw new Error('Failed to load notification data'); return res.data; },
     staleTime: 60000, gcTime: 300000,
   });
 }
@@ -61,7 +61,7 @@ export function useSuperadminTenantWalletsQuery() {
   const scope = useMemo(() => readNotificationCenterScope(), []);
   return useQuery({
     queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.scopedWallets(scope),
-    queryFn: async () => { const res = await fetchSuperadminTenantWallets(); if (!res.success) throw new Error(res.message); return res.data; },
+    queryFn: async () => { const res = await fetchSuperadminTenantWallets(); if (!res.success) throw new Error('Failed to load notification data'); return res.data; },
     staleTime: 30000, gcTime: 300000,
   });
 }

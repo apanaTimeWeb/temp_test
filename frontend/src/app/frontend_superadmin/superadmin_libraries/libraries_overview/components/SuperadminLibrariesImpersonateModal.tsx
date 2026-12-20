@@ -128,7 +128,7 @@ export default function SuperadminLibrariesImpersonateModal({
                 setReason(e.target.value);
                 if (validationError?.field === 'reason') setValidationError(null);
               }}
-              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-1 ${validationError?.field === 'reason' ? 'border-danger focus:ring-danger' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-1 ${validationError?.field === 'reason' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
             {validationError?.field === 'reason' && (
@@ -149,7 +149,7 @@ export default function SuperadminLibrariesImpersonateModal({
                 setTicketRef(e.target.value);
                 if (validationError?.field === 'ticketRef') setValidationError(null);
               }}
-              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono focus:outline-none focus:ring-1 ${validationError?.field === 'ticketRef' ? 'border-danger focus:ring-danger' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono focus:outline-none focus:ring-1 ${validationError?.field === 'ticketRef' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
             {validationError?.field === 'ticketRef' && (

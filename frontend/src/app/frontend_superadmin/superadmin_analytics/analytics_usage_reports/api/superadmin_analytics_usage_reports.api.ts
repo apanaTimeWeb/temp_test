@@ -28,7 +28,7 @@ export async function fetchUsageReportsOverview(
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to fetch usage reports overview');
+      throw new Error('Failed to fetch usage reports overview');
     }
     if (res.data !== undefined) {
       const parsed = usageReportsOverviewSchema.safeParse(res.data);
@@ -60,7 +60,7 @@ export async function requestUsageReportExport(params: {
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to export usage report');
+      throw new Error('Failed to export usage report');
     }
     if (res.data !== undefined) {
       const parsed = usageReportExportResponseSchema.safeParse(res.data);

@@ -80,7 +80,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-text-primary">GST, Legal Entity & Tax Configuration</h2>
-              <span className="rounded-full bg-success-bg border border-success px-2.5 py-0.5 text-xs font-semibold text-success-text flex items-center gap-1">
+              <span className="rounded-full bg-success-bg border border-success-border px-2.5 py-0.5 text-xs font-semibold text-success-text flex items-center gap-1">
                 <ShieldCheck size={10} /> Active
               </span>
             </div>

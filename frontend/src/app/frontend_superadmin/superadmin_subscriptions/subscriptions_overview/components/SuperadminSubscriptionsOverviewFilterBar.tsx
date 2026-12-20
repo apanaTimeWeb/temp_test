@@ -44,7 +44,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
           placeholder={t('COPY.FILTER_SEARCH_PLACEHOLDER')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full min-h-10 pl-9 pr-9 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="w-full min-h-11 pl-9 pr-9 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {searchQuery && (
           <button
@@ -62,7 +62,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         aria-label={t('COPY.FILTER_STATUS_ARIA')}
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="min-h-10 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+        className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
       >
         <option value="all">{t('COPY.FILTER_STATUS_ALL')}</option>
         {SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES.map((status) => (
@@ -88,7 +88,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           title={t('COPY.EXPORT_CSV_TITLE')}
         >
           <Download size={14} aria-hidden="true" />
@@ -97,7 +97,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           title={t('COPY.EXPORT_EXCEL_TITLE')}
         >
           <FileSpreadsheet size={14} aria-hidden="true" />
@@ -106,7 +106,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           title={t('COPY.EXPORT_PRINT_TITLE')}
         >
           <Printer size={14} aria-hidden="true" />

@@ -73,7 +73,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
     <>
       {/* Location & Contact */}
       <div className="p-3.5 rounded-xl border border-border bg-card space-y-3">
-        <p className="text-xs font-bold text-primary flex items-center gap-1.5">
+        <p className="text-xs font-bold text-text-primary flex items-center gap-1.5">
           <MapPin size={13} /> Location & Address Details
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -152,7 +152,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
       {/* Assigned Manager */}
       <div className="p-3.5 rounded-xl border border-border bg-card space-y-3">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-bold text-info">Branch Manager Assignment</p>
+          <p className="text-xs font-bold text-info-text">Branch Manager Assignment</p>
           <span className="text-xs text-text-secondary">Scoped operational desk credentials</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

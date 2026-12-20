@@ -46,15 +46,15 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
       icon: Building2,
       theme: {
         activeCard:
-          'border-info bg-info-bg shadow-card ring-1 ring-focus-ring',
+          'border-info-border bg-info-bg shadow-card ring-1 ring-focus-ring',
         inactiveCard:
-          'border-border bg-card hover:border-info hover:bg-surface-hover hover:shadow-card',
+          'border-border bg-card hover:border-info-border hover:bg-surface-hover hover:shadow-card',
         activeIconTile:
           'bg-info text-on-info shadow-card',
         inactiveIconTile:
-          'bg-info-bg text-info-text border border-info motion-safe:group-hover:scale-105 group-hover:bg-info group-hover:text-on-info',
+          'bg-info-bg text-info-text border border-info-border motion-safe:group-hover:scale-105 group-hover:bg-info group-hover:text-on-info',
         activeTitle: 'text-text-primary font-extrabold',
-        activeBadge: 'bg-info-bg text-info-text border-info',
+        activeBadge: 'bg-info-bg text-info-text border-info-border',
         pulseDot: 'bg-info',
         glowBorder: 'bg-info',
       },
@@ -68,15 +68,15 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
       icon: Rocket,
       theme: {
         activeCard:
-          'border-success bg-success-bg shadow-card ring-1 ring-focus-ring',
+          'border-success-border bg-success-bg shadow-card ring-1 ring-focus-ring',
         inactiveCard:
-          'border-border bg-card hover:border-success hover:bg-surface-hover hover:shadow-card',
+          'border-border bg-card hover:border-success-border hover:bg-surface-hover hover:shadow-card',
         activeIconTile:
           'bg-success text-on-success shadow-card',
         inactiveIconTile:
-          'bg-success-bg text-success-text border border-success motion-safe:group-hover:scale-105 group-hover:bg-success group-hover:text-on-success',
+          'bg-success-bg text-success-text border border-success-border motion-safe:group-hover:scale-105 group-hover:bg-success group-hover:text-on-success',
         activeTitle: 'text-text-primary font-extrabold',
-        activeBadge: 'bg-success-bg text-success-text border-success',
+        activeBadge: 'bg-success-bg text-success-text border-success-border',
         pulseDot: 'bg-success',
         glowBorder: 'bg-success',
       },

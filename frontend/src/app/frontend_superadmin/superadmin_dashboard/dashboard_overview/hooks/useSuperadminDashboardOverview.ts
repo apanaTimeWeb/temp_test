@@ -42,7 +42,7 @@ export function useSuperadminDashboardOverview() {
     queryFn: async () => {
       const res = await fetchSuperadminDashboardOverview(filters.timeRange);
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load dashboard telemetry');
+        throw new Error('Failed to load dashboard telemetry');
       }
       return res;
     },

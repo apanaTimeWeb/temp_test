@@ -116,7 +116,7 @@ export function useUsersDirectoryColumns({
                 p.value === 'SuperAdmin'
                   ? 'bg-primary-subtle text-primary-text border-border'
                   : p.value === 'Admin'
-                  ? 'bg-info-bg text-info-text border-info'
+                  ? 'bg-info-bg text-info-text border-info-border'
                   : 'bg-surface text-text-primary border-border'
               }`}
             >
@@ -209,7 +209,7 @@ export function useUsersDirectoryColumns({
                 title={p.data.status === 'Active' ? 'Suspend Account' : 'Activate Account'}
                 data-testid={`superadmin-users-users-overview-action-suspend-2-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
-                {p.data.status === 'Active' ? <Ban size={11} /> : <Check size={11} className="text-success" />}
+                {p.data.status === 'Active' ? <Ban size={11} /> : <Check size={11} className="text-success-text" />}
                 <span>{p.data.status === 'Active' ? t('COPY.ACTION_SUSPEND') : t('COPY.ACTION_ACTIVATE')}</span>
               </button>
               <button

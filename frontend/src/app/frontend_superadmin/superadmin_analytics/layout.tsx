@@ -59,14 +59,14 @@ export default function SuperadminAnalyticsLayout({ children }: { children: Reac
                 <Link
                   href={tab.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'border-b-2 border-primary text-primary font-semibold relative'
-                      : 'border-b-2 border-transparent text-secondary hover:text-primary font-medium'
+                      ? 'border-b-2 border-primary-border text-text-primary font-semibold relative'
+                      : 'border-b-2 border-transparent text-text-secondary hover:text-text-primary font-medium'
                   }`}
                   data-testid={`superadmin_analytics-secondary-link-${tab.key}`}
                 >
-                  <Icon size={16} className={active ? 'text-primary' : 'text-secondary'} />
+                  <Icon size={16} className={active ? 'text-text-primary' : 'text-text-secondary'} />
                   <span>{tab.label}</span>
                 </Link>
               </li>

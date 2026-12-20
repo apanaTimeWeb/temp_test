@@ -100,8 +100,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 onClick={handleAddIp}
                 className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   newAction === 'ALLOW'
-                    ? 'border-success bg-success-bg text-success-text hover:opacity-90'
-                    : 'border-danger bg-danger-bg text-danger-text hover:opacity-90'
+                    ? 'border-success-border bg-success-bg text-success-text hover:opacity-90'
+                    : 'border-danger-border bg-danger-bg text-danger-text hover:opacity-90'
                 }`}
                 data-testid="superadmin-security-ip-firewall-submit-btn"
               >
@@ -168,8 +168,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                               isBlocked
-                                ? 'border-danger bg-danger-bg text-danger-text'
-                                : 'border-success bg-success-bg text-success-text'
+                                ? 'border-danger-border bg-danger-bg text-danger-text'
+                                : 'border-success-border bg-success-bg text-success-text'
                             }`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${isBlocked ? 'bg-danger' : 'bg-success'}`} />

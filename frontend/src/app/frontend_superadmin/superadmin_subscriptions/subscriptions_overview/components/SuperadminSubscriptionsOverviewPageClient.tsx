@@ -113,7 +113,7 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         />
       </SuperadminSubscriptionsOverviewSectionBoundary>
 
-      <div className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text flex items-start sm:items-center gap-3">
+      <div className="rounded-xl border border-success-border bg-success-bg p-3.5 text-xs text-success-text flex items-start sm:items-center gap-3">
         <ShieldCheck size={18} className="text-success-text shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
         <div>
           <span className="font-bold text-text-primary">{t('COPY.SAFETY_POLICY_TITLE')} </span>

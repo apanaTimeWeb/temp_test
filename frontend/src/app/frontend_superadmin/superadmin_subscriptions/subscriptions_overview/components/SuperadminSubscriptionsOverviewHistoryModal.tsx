@@ -112,7 +112,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
             type="button"
             onClick={onClose}
             aria-label={t('COPY.MODAL_CLOSE')}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -169,7 +169,7 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-10 rounded-xl border border-border bg-primary-subtle px-4 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 rounded-xl border border-border bg-primary-subtle px-4 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {t('COPY.HISTORY_CLOSE')}
           </button>

@@ -27,7 +27,7 @@ export default function SuperadminLibrariesOverviewErrorFallback({ onRetry }: Su
       <p className="mt-2 text-xs sm:text-sm text-text-secondary">{message}</p>
       <button
         type="button"
-        className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl bg-danger text-on-danger text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer mt-4"
+        className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-danger text-on-danger text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer mt-4"
         onClick={onRetry}
         data-testid="superadmin_libraries-libraries_overview-error-retry"
       >

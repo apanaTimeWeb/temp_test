@@ -26,7 +26,7 @@ export default function SecurityAuditLogsError({ reset }: ErrorProps) {
       <button
         type="button"
         onClick={reset}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:bg-danger-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:bg-danger-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
       >
         <RotateCcw size={14} aria-hidden="true" />
         <span>{t('route_error_retry')}</span>

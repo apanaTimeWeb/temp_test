@@ -11,9 +11,9 @@ interface SuperadminPlansPricingCatalogModalFeaturesProps {
 }
 
 const SELECT_CLS =
-  'min-h-10 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
+  'min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
 const CHECK_CARD_CLS =
-  'flex min-h-10 items-center gap-2 p-2.5 rounded-lg bg-surface border border-border cursor-pointer';
+  'flex min-h-11 items-center gap-2 p-2.5 rounded-lg bg-surface border border-border cursor-pointer';
 
 export default function SuperadminPlansPricingCatalogModalFeatures({
   register,

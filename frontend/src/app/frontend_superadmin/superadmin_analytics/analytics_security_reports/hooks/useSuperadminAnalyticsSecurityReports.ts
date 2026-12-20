@@ -64,7 +64,7 @@ export function useSuperadminAnalyticsSecurityReports() {
     queryFn: async () => {
       const res = await fetchSecurityReportsOverview(filters);
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load security reports');
+        throw new Error('Failed to load security reports');
       }
       return res;
     },
@@ -107,7 +107,7 @@ export function useSuperadminAnalyticsSecurityReports() {
       exportIntentRef.current = { signature, key: idempotencyKey };
       const res = await requestSecurityReportExport({ format, filters, idempotencyKey });
       if (!res.success) {
-        throw new Error(res.message || 'Failed to export security report');
+        throw new Error('Failed to export security report');
       }
       exportIntentRef.current = null;
       return res;

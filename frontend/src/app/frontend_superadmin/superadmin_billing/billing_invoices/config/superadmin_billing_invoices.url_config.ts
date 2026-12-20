@@ -24,10 +24,10 @@ export const SUPERADMIN_BILLING_INVOICES_ROUTES = {
 /** Verified backend API endpoints for `SuperadminBillingInvoicesQueryController` & `CommandController`. */
 export const SUPERADMIN_BILLING_INVOICES_API = {
   list: '/api/v1/superadmin/billing/invoices',
-  detail: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
+  detail: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${encodeURIComponent(invoiceId)}`,
   failurePolicy: '/api/v1/superadmin/billing/invoices/failure-policy',
   create: '/api/v1/superadmin/billing/invoices',
-  update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
+  update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${encodeURIComponent(invoiceId)}`,
   creditNotes: '/api/v1/superadmin/billing/invoices/credit-notes',
   libraries: '/api/v1/superadmin/billing/invoices/libraries',
 } as const;

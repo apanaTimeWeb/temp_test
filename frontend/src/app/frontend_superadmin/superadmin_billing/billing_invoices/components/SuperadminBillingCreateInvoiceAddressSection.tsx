@@ -39,7 +39,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
             {...register('gst', {
               onChange: (e) => { e.target.value = String(e.target.value).toUpperCase(); },
             })}
-            className={`${inputBase} uppercase font-mono ${errors.gst ? 'border-danger' : 'border-border'}`}
+            className={`${inputBase} uppercase font-mono ${errors.gst ? 'border-danger-border' : 'border-border'}`}
           />
           {errors.gst && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.gst.message}</p>}
         </div>
@@ -65,7 +65,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
           <label htmlFor="create-invoice-email" className="block font-semibold text-text-secondary mb-1">
             {tCopy('INVOICES.EMAIL_LABEL')}
           </label>
-          <input id="create-invoice-email" maxLength={254} type="email" placeholder="e.g. accounts@library.org" aria-invalid={Boolean(errors.email)} {...register('email')} className={`${inputBase} ${errors.email ? 'border-danger' : 'border-border'}`} />
+          <input id="create-invoice-email" maxLength={254} type="email" placeholder="e.g. accounts@library.org" aria-invalid={Boolean(errors.email)} {...register('email')} className={`${inputBase} ${errors.email ? 'border-danger-border' : 'border-border'}`} />
           {errors.email && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.email.message}</p>}
         </div>
         <div>

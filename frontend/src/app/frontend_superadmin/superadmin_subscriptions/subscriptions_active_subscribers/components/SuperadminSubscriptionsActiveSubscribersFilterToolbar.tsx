@@ -57,14 +57,14 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
           placeholder={t('COPY.FILTER_SEARCH_PLACEHOLDER')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="min-h-10 w-full pl-9 pr-9 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all"
+          className="min-h-11 w-full pl-9 pr-9 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all"
         />
         {searchQuery && (
           <button
             type="button"
             aria-label={t('COPY.FILTER_CLEAR_SEARCH_ARIA')}
             onClick={() => setSearchQuery('')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-8 items-center justify-center rounded-md text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <X size={13} aria-hidden="true" />
           </button>
@@ -76,7 +76,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         aria-label={t('COPY.FILTER_PLAN_ARIA')}
         value={planFilter}
         onChange={(e) => setPlanFilter(e.target.value)}
-        className="min-h-10 rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
+        className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">{t('COPY.FILTER_ALL_PLANS')}</option>
         {planOptions.map((planName) => (
@@ -91,7 +91,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         aria-label={t('COPY.FILTER_STATUS_ARIA')}
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="min-h-10 rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
+        className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">{t('COPY.FILTER_ALL_STATUSES')}</option>
         <option value="Paid">{t('COPY.STATUS_PAID')}</option>
@@ -104,7 +104,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         aria-label={t('COPY.FILTER_CYCLE_ARIA')}
         value={cycleFilter}
         onChange={(e) => setCycleFilter(e.target.value)}
-        className="min-h-10 rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
+        className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">{t('COPY.FILTER_ALL_CYCLES')}</option>
         <option value="Monthly">{t('COPY.CYCLE_MONTHLY')}</option>
@@ -130,7 +130,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
             type="button"
             onClick={onBulkWhatsApp}
             disabled={activeCount === 0}
-            className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg hover:bg-surface-hover text-xs font-semibold text-success-text motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-xs font-semibold text-success-text motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             title={t('COPY.BTN_BULK_WHATSAPP_TITLE')}
           >
             <MessageSquare size={13} aria-hidden="true" />
@@ -141,7 +141,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
           title={t('COPY.BTN_EXPORT_CSV_TITLE')}
         >
           <Download size={13} aria-hidden="true" className="text-primary-text" />
@@ -151,7 +151,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg hover:bg-surface-hover text-xs font-semibold text-success-text motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-xs font-semibold text-success-text motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
           title={t('COPY.BTN_EXPORT_EXCEL_TITLE')}
         >
           <FileSpreadsheet size={13} aria-hidden="true" />
@@ -161,7 +161,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onPrintRoster}
-          className="inline-flex min-h-10 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
           title={t('COPY.BTN_PRINT_TITLE')}
         >
           <Printer size={13} aria-hidden="true" className="text-text-secondary" />

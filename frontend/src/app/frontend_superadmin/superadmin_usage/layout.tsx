@@ -44,15 +44,15 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
       icon: Gauge,
       theme: {
         activeCard:
-          'border-info bg-info-bg shadow-card ring-1 ring-focus-ring',
+          'border-info-border bg-info-bg shadow-card ring-1 ring-focus-ring',
         inactiveCard:
-          'border-border bg-card hover:border-info hover:bg-surface-hover hover:shadow-card',
+          'border-border bg-card hover:border-info-border hover:bg-surface-hover hover:shadow-card',
         activeIconTile:
           'bg-info text-on-info shadow-card',
         inactiveIconTile:
-          'bg-info-bg text-info-text border border-info motion-safe:group-hover:scale-105 group-hover:bg-info group-hover:text-on-info',
+          'bg-info-bg text-info-text border border-info-border motion-safe:group-hover:scale-105 group-hover:bg-info group-hover:text-on-info',
         activeTitle: 'text-text-primary font-extrabold',
-        activeBadge: 'bg-info-bg text-info-text border-info',
+        activeBadge: 'bg-info-bg text-info-text border-info-border',
         pulseDot: 'bg-info',
       },
     },
@@ -65,15 +65,15 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
       icon: GitBranch,
       theme: {
         activeCard:
-          'border-warning bg-warning-bg shadow-card ring-1 ring-focus-ring',
+          'border-warning-border bg-warning-bg shadow-card ring-1 ring-focus-ring',
         inactiveCard:
-          'border-border bg-card hover:border-warning hover:bg-surface-hover hover:shadow-card',
+          'border-border bg-card hover:border-warning-border hover:bg-surface-hover hover:shadow-card',
         activeIconTile:
           'bg-warning text-on-warning shadow-card',
         inactiveIconTile:
-          'bg-warning-bg text-warning-text border border-warning motion-safe:group-hover:scale-105 group-hover:bg-warning group-hover:text-on-warning',
+          'bg-warning-bg text-warning-text border border-warning-border motion-safe:group-hover:scale-105 group-hover:bg-warning group-hover:text-on-warning',
         activeTitle: 'text-text-primary font-extrabold',
-        activeBadge: 'bg-warning-bg text-warning-text border-warning',
+        activeBadge: 'bg-warning-bg text-warning-text border-warning-border',
         pulseDot: 'bg-warning',
       },
     },
@@ -91,7 +91,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
             <div>
               <h1 className="text-base sm:text-lg font-bold text-text-primary tracking-tight flex items-center gap-2">
                 Usage & Limit Monitoring
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success-text border border-success flex items-center gap-1 shadow-xs">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success-text border border-success-border flex items-center gap-1 shadow-xs">
                   <ShieldCheck className="h-3 w-3" /> Zero Silent Extra Billing Guarantee
                 </span>
               </h1>

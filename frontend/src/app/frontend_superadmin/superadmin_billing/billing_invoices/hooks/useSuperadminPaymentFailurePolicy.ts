@@ -41,7 +41,7 @@ export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
       const res = await fetchPaymentFailurePolicy();
       if (!res || typeof res !== 'object') return null;
       if ('success' in res && res.success === false) {
-        throw new Error(res.message || 'Failed to fetch payment failure policy');
+        throw new Error('Failed to fetch payment failure policy');
       }
       const data = ('data' in res && res.data && typeof res.data === 'object' ? res.data : res) as Record<string, unknown>;
       return {
@@ -71,7 +71,7 @@ export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
         key,
       );
       if (!res.success) {
-        throw new Error(res.message || 'Failed to save payment failure policy');
+        throw new Error('Failed to save payment failure policy');
       }
       return res;
     },

@@ -80,12 +80,12 @@ export default function SuperadminSecurityMfaRecoveryModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-warning bg-overlay p-5 sm:p-6 shadow-dialog space-y-4 motion-safe:animate-scale-in"
+        className="w-full max-w-lg rounded-2xl border border-warning-border bg-overlay p-5 sm:p-6 shadow-dialog space-y-4 motion-safe:animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-warning-bg border border-warning text-warning-text">
+            <div className="p-2 rounded-xl bg-warning-bg border border-warning-border text-warning-text">
               <Lock size={18} aria-hidden="true" />
             </div>
             <div>
@@ -105,7 +105,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
           </button>
         </div>
 
-        <div className="rounded-xl border border-danger bg-danger-bg p-3 flex items-start gap-2.5 text-xs text-danger-text">
+        <div className="rounded-xl border border-danger-border bg-danger-bg p-3 flex items-start gap-2.5 text-xs text-danger-text">
           <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p>
             Treat these recovery codes like physical keys. Store them in an offline password manager or physical vault.

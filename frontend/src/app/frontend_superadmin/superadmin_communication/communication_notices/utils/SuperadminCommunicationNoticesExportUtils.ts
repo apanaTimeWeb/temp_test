@@ -82,7 +82,7 @@ export function buildSuperadminNoticesExcel(notices: readonly Notice[]): string 
     <body>
       <table>
         <thead>
-          <tr>${headers.map((h) => `<th>${escapeExcelCell(h)}</th>`).join('')}</tr>
+          <tr>${headers.map((h) => `<th scope="col">${escapeExcelCell(h)}</th>`).join('')}</tr>
         </thead>
         <tbody>
           ${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelCell(cell)}</td>`).join('')}</tr>`).join('')}

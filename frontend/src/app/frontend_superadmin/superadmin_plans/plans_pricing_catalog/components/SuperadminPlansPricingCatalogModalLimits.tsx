@@ -11,7 +11,7 @@ interface SuperadminPlansPricingCatalogModalLimitsProps {
 }
 
 const LIMIT_INPUT_CLS =
-  'min-h-10 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
+  'min-h-11 w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
 const LIMIT_LABEL_CLS = 'block text-xs font-semibold text-text-secondary mb-1';
 const parseOptionalNumber = (v: string) => (v === '' || v == null ? undefined : Number(v));
 

@@ -56,7 +56,7 @@ export default function SuperadminBillingCreateInvoiceTaxSection({
             min={1}
             aria-invalid={Boolean(errors.subtotal)}
             {...register('subtotal', { setValueAs: (v: string) => (v.trim() === '' ? undefined : Number(v)) })}
-            className={`w-full rounded-xl border bg-card px-3 py-1.5 text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.subtotal ? 'border-danger' : 'border-border'}`}
+            className={`w-full rounded-xl border bg-card px-3 py-1.5 text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.subtotal ? 'border-danger-border' : 'border-border'}`}
           />
           {errors.subtotal && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.subtotal.message}</p>}
         </div>
@@ -70,7 +70,7 @@ export default function SuperadminBillingCreateInvoiceTaxSection({
             min={0}
             aria-invalid={Boolean(errors.discount)}
             {...register('discount', { setValueAs: parseOptionalNonNeg })}
-            className={`w-full rounded-xl border bg-card px-3 py-1.5 text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.discount ? 'border-danger' : 'border-border'}`}
+            className={`w-full rounded-xl border bg-card px-3 py-1.5 text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.discount ? 'border-danger-border' : 'border-border'}`}
           />
           {errors.discount && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.discount.message}</p>}
         </div>

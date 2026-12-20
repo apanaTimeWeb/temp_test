@@ -28,7 +28,7 @@ export async function fetchSecurityReportsOverview(
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to fetch security reports overview');
+      throw new Error('Failed to fetch security reports overview');
     }
     if (res.data !== undefined) {
       const parsed = securityReportsOverviewSchema.safeParse(res.data);
@@ -60,7 +60,7 @@ export async function requestSecurityReportExport(params: {
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to export security report');
+      throw new Error('Failed to export security report');
     }
     if (res.data !== undefined) {
       const parsed = securityReportExportResponseSchema.safeParse(res.data);

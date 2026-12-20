@@ -28,7 +28,7 @@ export async function fetchBillingReportsOverview(
   );
   if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to fetch billing reports overview');
+      throw new Error('Failed to fetch billing reports overview');
     }
     if (res.data !== undefined) {
       const parsed = billingReportsOverviewSchema.safeParse(res.data);
@@ -60,7 +60,7 @@ export async function requestBillingReportExport(params: {
   );
   if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to export billing report');
+      throw new Error('Failed to export billing report');
     }
     if (res.data !== undefined) {
       const parsed = billingReportExportResponseSchema.safeParse(res.data);

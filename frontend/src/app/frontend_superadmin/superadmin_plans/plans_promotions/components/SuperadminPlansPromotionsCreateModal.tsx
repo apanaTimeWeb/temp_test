@@ -22,7 +22,7 @@ interface CreateModalProps {
 }
 
 const INPUT_CLS =
-  'min-h-10 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
+  'min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
 const LABEL_CLS = 'block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5';
 const ERR_CLS = 'mt-1 text-xs text-danger-text';
 
@@ -65,7 +65,7 @@ export default function SuperadminPlansPromotionsCreateModal({
           <button
             type="button"
             onClick={requestClosePromo}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             aria-label={tCopy('COPY.CLOSE_PROMO_CODE_DIALOG')}
             data-testid="superadmin-billing-billing-overview-close-promo-code-dialog-5"
           >
@@ -171,7 +171,7 @@ export default function SuperadminPlansPromotionsCreateModal({
           <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-border mt-4">
             <button
               type="button"
-              className="min-h-10 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all"
+              className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all"
               onClick={requestClosePromo}
               data-testid="superadmin-billing-billing-overview-cancel-10"
             >
@@ -180,7 +180,7 @@ export default function SuperadminPlansPromotionsCreateModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="min-h-10 inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 text-xs font-semibold text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 disabled:opacity-50"
+              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 text-xs font-semibold text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 disabled:opacity-50"
               data-testid="superadmin-billing-billing-overview-generate-preview-11"
             >
               <span>

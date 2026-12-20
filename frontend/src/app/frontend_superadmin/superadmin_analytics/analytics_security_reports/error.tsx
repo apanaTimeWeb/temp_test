@@ -28,7 +28,7 @@ export default function SuperadminAnalyticsSecurityReportsError({
       <button
         type="button"
         onClick={() => reset()}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
       >
         <RotateCcw size={14} aria-hidden="true" />
         <span>{t('ROUTE_ERROR_RETRY')}</span>

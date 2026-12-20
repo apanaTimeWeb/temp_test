@@ -199,7 +199,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search user, IP, device, location..."
                 aria-label="Search active sessions"
-                className="w-full rounded-xl border border-border bg-card pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-card pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               />
             </div>
             <span className="text-xs font-mono text-primary-text bg-primary-subtle px-3 py-1 rounded-lg border border-border">

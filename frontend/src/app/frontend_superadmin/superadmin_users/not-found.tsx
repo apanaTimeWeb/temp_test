@@ -5,8 +5,8 @@ export default function SuperadminUsersRootNotFound() {
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center">
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-6">
-        <h2 className="text-xl font-bold text-primary">User View Not Found</h2>
-        <p className="mt-2 text-sm text-secondary">
+        <h2 className="text-xl font-bold text-text-primary">User View Not Found</h2>
+        <p className="mt-2 text-sm text-text-secondary">
           The requested User management view or profile could not be located.
         </p>
         <div className="mt-6 flex justify-center">

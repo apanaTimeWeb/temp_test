@@ -42,7 +42,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       icon: Smartphone,
       iconColor: 'text-primary-text',
       badge: 'Most Secure',
-      badgeColor: 'border-success bg-success-bg text-success-text',
+      badgeColor: 'border-success-border bg-success-bg text-success-text',
     },
     {
       value: 'Hardware Security Key (FIDO2/WebAuthn)',
@@ -69,7 +69,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
       icon: MessageSquare,
       iconColor: 'text-warning-text',
       badge: 'Convenient',
-      badgeColor: 'border-warning bg-warning-bg text-warning-text',
+      badgeColor: 'border-warning-border bg-warning-bg text-warning-text',
     },
   ] as const;
 
@@ -78,16 +78,16 @@ export default function SuperadminSecurityMfaPolicyPanels({
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-5xl space-y-6 motion-safe:animate-fade-in motion-reduce:animate-none">
       {/* 1. Mandatory SuperAdmin MFA Enforcement Hero */}
-      <div className="rounded-2xl border border-success bg-surface p-4 sm:p-5 shadow-card">
+      <div className="rounded-2xl border border-success-border bg-surface p-4 sm:p-5 shadow-card">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-success bg-success-bg text-success-text">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-success-border bg-success-bg text-success-text">
               <ShieldCheck size={24} />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-bold text-text-primary">SuperAdmin Mandatory MFA Enforcement</h2>
-                <span className="rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-text">
+                <span className="rounded-full border border-success-border bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-text">
                   Zero Trust Mandate
                 </span>
               </div>
@@ -113,8 +113,8 @@ export default function SuperadminSecurityMfaPolicyPanels({
 
         {/* Enforcement Toggles */}
         {twoFA.enabled && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3.5 mt-3.5 border-t border-success text-xs">
-            <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-success bg-card">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3.5 mt-3.5 border-t border-success-border text-xs">
+            <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-success-border bg-card">
               <div className="min-w-0">
                 <p className="font-bold text-text-primary">Enforce SuperAdmin Only</p>
                 <p className="text-xs text-text-secondary">Mandatory for CSO &amp; Root</p>
@@ -129,7 +129,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-success bg-card">
+            <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-success-border bg-card">
               <div className="min-w-0">
                 <p className="font-bold text-text-primary">Require Library Admins</p>
                 <p className="text-xs text-text-secondary">7-day onboarding grace</p>
@@ -144,7 +144,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-success bg-card">
+            <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-success-border bg-card">
               <div className="min-w-0">
                 <p className="font-bold text-text-primary">Step-Up Authentication</p>
                 <p className="text-xs text-text-secondary">Prompts on critical actions</p>

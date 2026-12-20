@@ -78,11 +78,11 @@ export function printSuperadminNoticesRoster(
         <table>
           <thead>
             <tr>
-              <th style="width: 22%;">Notice Title</th>
-              <th style="width: 38%;">Broadcast Message</th>
-              <th style="width: 10%;">Status</th>
-              <th style="width: 14%;">Valid Till</th>
-              <th style="width: 16%;">Posted By</th>
+              <th scope="col" style="width: 22%;">Notice Title</th>
+              <th scope="col" style="width: 38%;">Broadcast Message</th>
+              <th scope="col" style="width: 10%;">Status</th>
+              <th scope="col" style="width: 14%;">Valid Till</th>
+              <th scope="col" style="width: 16%;">Posted By</th>
             </tr>
           </thead>
           <tbody>

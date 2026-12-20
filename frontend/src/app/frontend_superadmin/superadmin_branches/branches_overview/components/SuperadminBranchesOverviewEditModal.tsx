@@ -121,7 +121,7 @@ export default function SuperadminBranchesOverviewEditModal({
 
         {/* Header */}
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary border border-border">
+          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary-text border border-border">
             <Edit2 size={22} />
           </div>
           <div>

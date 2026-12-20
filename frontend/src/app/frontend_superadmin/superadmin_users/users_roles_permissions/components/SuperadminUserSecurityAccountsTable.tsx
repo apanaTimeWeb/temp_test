@@ -211,7 +211,7 @@ export default function SuperadminUserSecurityAccountsTable({
                       <button
                         type="button"
                         onClick={() => onTriggerPasswordReset(user.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info-text hover:bg-info-bg font-semibold cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-info-bg font-semibold cursor-pointer shrink-0"
                         title="Dispatch Password Reset Link"
                       >
                         <span>Reset PWD</span>

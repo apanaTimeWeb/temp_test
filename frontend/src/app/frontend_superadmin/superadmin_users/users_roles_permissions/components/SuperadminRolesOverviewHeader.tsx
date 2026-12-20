@@ -39,7 +39,7 @@ export default function SuperadminRolesOverviewHeader({
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               {totalRolesCount} System & Branch Roles
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-info shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-info-border shadow-xs">
               <ShieldCheck size={12} /> Multi-Tenant Scoped
             </span>
           </div>

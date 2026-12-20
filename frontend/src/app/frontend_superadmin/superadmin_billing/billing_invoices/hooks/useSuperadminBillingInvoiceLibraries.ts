@@ -53,7 +53,7 @@ export function useSuperadminBillingInvoiceLibraries(enabled: boolean) {
     queryFn: async (): Promise<LibraryTenantOption[]> => {
       const res = await fetchBillingInvoiceLibraries();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load library tenants');
+        throw new Error('Failed to load library tenants');
       }
       const items = unwrapBillingInvoicesArray(res) ?? [];
       return items.map(mapLibraryTenantOption).filter((x): x is LibraryTenantOption => x !== null);

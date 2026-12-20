@@ -89,7 +89,7 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
               <span className="text-xs text-text-secondary">{branch.createdAt}</span>
               <Link
                 href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES}
-                className="inline-flex min-h-8 px-3 items-center justify-center rounded-lg border border-border bg-info-bg text-xs font-semibold text-info-text hover:text-on-primary hover:bg-primary motion-safe:transition-all"
+                className="inline-flex min-h-11 px-3 items-center justify-center rounded-lg border border-border bg-info-bg text-xs font-semibold text-info-text hover:text-on-primary hover:bg-primary motion-safe:transition-all"
               >
                 <span>Manage</span>
               </Link>

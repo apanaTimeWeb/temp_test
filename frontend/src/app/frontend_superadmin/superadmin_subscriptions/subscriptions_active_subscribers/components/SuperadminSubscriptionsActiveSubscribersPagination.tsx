@@ -57,7 +57,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPagination({
                 onPageSizeChange(Number(event.target.value));
                 onPageChange(0);
               }}
-              className="min-h-10 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="superadmin-subscriptions-active-subscribers-page-size"
             >
               {pageSizeOptions.map((opt) => (

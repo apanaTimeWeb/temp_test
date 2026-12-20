@@ -18,7 +18,7 @@ export default async function SecurityAuditLogsNotFound() {
       </div>
       <div>
         <Link
-          className="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           href={SUPERADMIN_SECURITY_AUDIT_LOGS_ROUTES.SUPERADMIN_SECURITY_AUDIT_LOGS_URLS.SECURITY_OVERVIEW}
         >
           <ArrowLeft size={16} aria-hidden="true" />

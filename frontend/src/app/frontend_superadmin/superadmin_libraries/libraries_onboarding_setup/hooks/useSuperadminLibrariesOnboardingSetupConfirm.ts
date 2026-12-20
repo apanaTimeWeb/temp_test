@@ -67,13 +67,13 @@ export function useSuperadminLibrariesOnboardingSetupConfirm() {
       actions.className = 'flex flex-wrap justify-end gap-3';
       const cancelButton = document.createElement('button');
       cancelButton.type = 'button';
-      cancelButton.className = 'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+      cancelButton.className = 'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
       cancelButton.textContent = options.cancelLabel || t('COPY.CONFIRM_DIALOG_CANCEL');
       const confirmButton = document.createElement('button');
       confirmButton.type = 'button';
       confirmButton.className = destructive
-        ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-        : 'inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring'
+        : 'inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
       confirmButton.textContent = options.confirmLabel || t('COPY.CONFIRM_DIALOG_CONTINUE');
       actions.append(cancelButton, confirmButton);
       panel.append(heading, body, actions);

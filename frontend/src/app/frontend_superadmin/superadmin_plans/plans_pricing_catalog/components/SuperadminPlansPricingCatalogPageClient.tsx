@@ -103,7 +103,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-danger-text" role="alert">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           <div className="flex items-start gap-2 min-w-0">
             <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span className="min-w-0 flex-1">{t('COPY.PLANS_LOAD_ERROR')}</span>
@@ -111,7 +111,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
           <button
             type="button"
             onClick={() => void refetchPlans()}
-            className="min-h-10 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {t('COPY.RETRY_MODULE_ROUTE')}
           </button>
@@ -148,7 +148,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('COPY.PLANS_SEARCH_PLACEHOLDER')}
             aria-label={t('COPY.PLANS_SEARCH_ARIA')}
-            className="min-h-10 w-full rounded-xl border border-border bg-input pl-9 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input pl-9 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -158,7 +158,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
               type="button"
               aria-pressed={tierFilter === tier}
               onClick={() => setTierFilter(tier)}
-              className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 tierFilter === tier
                   ? 'bg-primary text-on-primary border-border-focus'
                   : 'bg-surface text-text-secondary border-border hover:text-text-primary'
@@ -171,7 +171,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-10 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('COPY.PLANS_FILTER_RESET')}
             </button>
@@ -209,7 +209,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
               type="button"
               disabled={!meta.hasPrevPage || page <= 1}
               onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="min-h-10 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('COPY.TABLE_PREVIOUS')}
             </button>
@@ -217,7 +217,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
               type="button"
               disabled={!meta.hasNextPage}
               onClick={() => setPage((prev) => prev + 1)}
-              className="min-h-10 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('COPY.TABLE_NEXT')}
             </button>

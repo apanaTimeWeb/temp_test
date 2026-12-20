@@ -25,7 +25,7 @@ export class SuperadminIntegrationsOverviewSectionBoundary extends Component<Pro
     return (
       <section
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
       >
         <div className="flex items-center gap-2.5">
           <AlertTriangle size={18} aria-hidden="true" className="shrink-0" />
@@ -37,7 +37,7 @@ export class SuperadminIntegrationsOverviewSectionBoundary extends Component<Pro
         <button
           type="button"
           onClick={() => this.setState({ hasError: false })}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
         >
           <RotateCcw size={14} aria-hidden="true" />
           <span>Retry</span>

@@ -10,7 +10,7 @@ import type { SeatsData } from '@/app/frontend_superadmin/superadmin_libraries/l
 import { useTranslations } from 'next-intl';
 const inputCls = (hasErr?: boolean) =>
   `sa-input w-full rounded-xl border px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:outline-none focus:ring-2 ${hasErr
-    ? 'border-danger bg-danger-bg focus:border-danger focus:ring-focus-ring'
+    ? 'border-danger-border bg-danger-bg focus:border-danger-border focus:ring-focus-ring'
     : 'border-border bg-input focus:border-border-focus focus:ring-focus-ring'
   }`;
 

@@ -150,7 +150,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             <span>Excel</span>
           </button>
           <button
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-info bg-info-bg text-info hover:bg-info-bg text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-info-bg text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
             onClick={onPrintRoster}
             type="button"
             title="Print user directory roster"
@@ -172,7 +172,7 @@ export default function SuperadminUsersDirectoryHeroControls({
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{effectiveTotal}</span>
-            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success">
+            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success-text">
               <TrendingUp size={12} />
               {effectiveTotal > 0 ? `${Math.round((activeCount / effectiveTotal) * 100)}% Active` : '0% Active'}
             </span>
@@ -184,14 +184,14 @@ export default function SuperadminUsersDirectoryHeroControls({
 
         <div className="relative overflow-hidden rounded-2xl border border-success-border bg-card p-5 shadow-sm motion-safe:transition-all hover:border-success-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-success uppercase tracking-wider">{t('COPY.ACTIVE_USER_COUNT')}</span>
+            <span className="text-xs font-semibold text-success-text uppercase tracking-wider">{t('COPY.ACTIVE_USER_COUNT')}</span>
             <div className="p-2.5 rounded-xl bg-success-bg border border-success-border text-success-text">
               <CheckCircle size={18} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{activeCount}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text">
               <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Live
             </span>
@@ -201,16 +201,16 @@ export default function SuperadminUsersDirectoryHeroControls({
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-info bg-card p-5 shadow-sm motion-safe:transition-all hover:border-info">
+        <div className="relative overflow-hidden rounded-2xl border border-info-border bg-card p-5 shadow-sm motion-safe:transition-all hover:border-info-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-info uppercase tracking-wider">{t('COPY.TWO_FACTOR_ENABLED_COUNT')}</span>
-            <div className="p-2.5 rounded-xl bg-info-bg border border-info text-info">
+            <span className="text-xs font-semibold text-info-text uppercase tracking-wider">{t('COPY.TWO_FACTOR_ENABLED_COUNT')}</span>
+            <div className="p-2.5 rounded-xl bg-info-bg border border-info-border text-info-text">
               <ShieldCheck size={18} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{twoFactorCount}</span>
-            <span className="text-xs text-info font-medium">
+            <span className="text-xs text-info-text font-medium">
               {Math.round((twoFactorCount / Math.max(1, effectiveTotal)) * 100)}% Enforced
             </span>
           </div>

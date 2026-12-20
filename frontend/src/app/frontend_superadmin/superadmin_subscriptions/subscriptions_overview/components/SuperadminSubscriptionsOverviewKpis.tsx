@@ -51,7 +51,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
         type="button"
         onClick={() => onSelectStatusFilter?.('all')}
         aria-pressed={activeStatusFilter === 'all'}
-        className={`${cardBase} ${activeStatusFilter === 'all' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+        className={`${cardBase} ${activeStatusFilter === 'all' ? 'border-primary-border ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-success-text">{t('COPY.KPI_TOTAL_MRR')}</span>
@@ -74,7 +74,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
         type="button"
         onClick={() => handleToggle('Active')}
         aria-pressed={activeStatusFilter === 'Active'}
-        className={`${cardBase} ${activeStatusFilter === 'Active' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+        className={`${cardBase} ${activeStatusFilter === 'Active' ? 'border-primary-border ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">{t('COPY.KPI_ACTIVE_TENANTS')}</span>
@@ -95,7 +95,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
         type="button"
         onClick={() => handleToggle('Grace Period')}
         aria-pressed={activeStatusFilter === 'Grace Period'}
-        className={`${cardBase} ${activeStatusFilter === 'Grace Period' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+        className={`${cardBase} ${activeStatusFilter === 'Grace Period' ? 'border-primary-border ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-warning-text">{t('COPY.KPI_GRACE_DUE')}</span>
@@ -116,7 +116,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
         type="button"
         onClick={() => handleToggle('Suspended')}
         aria-pressed={activeStatusFilter === 'Suspended'}
-        className={`${cardBase} ${activeStatusFilter === 'Suspended' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+        className={`${cardBase} ${activeStatusFilter === 'Suspended' ? 'border-primary-border ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-danger-text">{t('COPY.KPI_RESTRICTED')}</span>
