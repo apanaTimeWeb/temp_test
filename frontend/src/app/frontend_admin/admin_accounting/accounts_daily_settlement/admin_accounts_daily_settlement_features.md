@@ -3,8 +3,8 @@ feature: "admin_accounts_daily_settlement"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
-last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
+last_verified_date: "2026-12-20"
+last_verified_commit: "WORKING_TREE_UNIT1_REPAIRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
 ---
@@ -20,13 +20,13 @@ portability_score: "STANDALONE_TSC_PASS"
 - Route entry: `page.tsx` → `components/AdminAccountsDailySettlementMain.tsx` (`AdminErrorBoundary`) → `components/AdminAccountsDailySettlementPage.tsx`.
 - Boundary routes: `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
 - Business source files (**22 executable files** — cohesive single daily cash/UPI settlement aggregate):
-  - `components/` (9): `AdminAccountsDailySettlementMain.tsx`, `AdminAccountsDailySettlementPage.tsx`, `AdminAccountsDailySettlementHeader.tsx`, `AdminAccountsDailySettlementKpis.tsx`, `AdminAccountsDailySettlementTable.tsx`, `AdminAccountsDailySettlementTableRow.tsx`, `AdminAccountsDailySettlementEmptyState.tsx`, `AdminAccountsDailySettlementApprovalModal.tsx`, `AdminAccountsDailySettlementDiscrepancyModal.tsx`.
+  - `components/` (10): `AdminAccountsDailySettlementMain.tsx`, `AdminAccountsDailySettlementPage.tsx`, `AdminAccountsDailySettlementHeader.tsx`, `AdminAccountsDailySettlementKpis.tsx`, `AdminAccountsDailySettlementToolbar.tsx`, `AdminAccountsDailySettlementTable.tsx`, `AdminAccountsDailySettlementTableRow.tsx`, `AdminAccountsDailySettlementEmptyState.tsx`, `AdminAccountsDailySettlementApprovalModal.tsx`, `AdminAccountsDailySettlementDiscrepancyModal.tsx`.
   - `hooks/` (2): `useAdminAccountsDailySettlementState.ts`, `useAdminAccountsDailySettlementMutations.ts`.
   - `api/` (2): `admin_accounts_daily_settlement.query_keys.ts`, `admin_accounts_daily_settlement.api.ts`.
-  - `constants/` (1): `admin_accounts_daily_settlement.constants.ts`.
+  - `constants/` (1): `admin_accounts_daily_settlement.constants.ts` (uses `StatusCodes` from `http-status-codes`).
   - `schemas/` (1): `AdminAccountsDailySettlementSchemas.ts`.
   - `types/` (1): `AdminAccountsDailySettlementTypes.ts`.
-  - `utils/` (6): `AdminAccountsDailySettlementFormatters.ts`, `adminAccountsDailySettlementCsvExcel.ts`, `adminAccountsDailySettlementExports.ts`, `adminAccountsDailySettlementPrintSummary.ts`, `adminAccountsDailySettlementPrintVoucher.ts`, `resolveAdminAccountsDailySettlementErrorMessage.ts`.
+  - `utils/` (5): `AdminAccountsDailySettlementFormatters.ts` (adds `isSafeSettlementHttpUrl`, local `YYYY-MM-DD` parse), `adminAccountsDailySettlementCsvExcel.ts`, `adminAccountsDailySettlementPrintSummary.ts`, `adminAccountsDailySettlementPrintVoucher.ts`, `resolveAdminAccountsDailySettlementErrorMessage.ts`. (Removed 6-line barrel facade `adminAccountsDailySettlementExports.ts` per Rule 32.)
 
 ## 3. Navigation Contract
 - Canonical UI routes: `ADMIN_ACCOUNTS_DAILY_SETTLEMENT_ROUTES.{root,detail}`.
@@ -55,8 +55,12 @@ Base prefix: `/api/v1/admin/accounts/daily-settlements` (alias `/api/v1/admin/ac
 - Approval modal (`ApproveSettlementFormSchema`) and discrepancy resolution modal (`FlagDiscrepancyFormSchema`: `DEDUCT_SALARY`, `CARRY_FORWARD`, `IMMEDIATE_DEPOSIT`, `WRITE_OFF`).
 
 ## 8. Mutations & Idempotency
-- Approve and flag discrepancy mutations pass per-intent UUIDv4 `Idempotency-Key`, enforce double-submit guards (`if (approveMutation.isPending || flagMutation.isPending) return false;`), and invalidate all module queries on success.
+- Approve and flag discrepancy mutations pass payload-fingerprinted per-intent UUIDv4 `Idempotency-Key` (exact retry reuses key; changed payload generates fresh key to prevent `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`), enforce double-submit guards (`if (approveMutation.isPending || flagMutation.isPending) return false;`), and invalidate module queries on success.
 - Zero optimistic financial success before server confirmation.
+- KPI summary cards consume live `GET /kpis?branchId=` matching backend math (`pendingHandoverMinor` = expected closing cash; `discrepancyShortageMinor` = flagged negative variance only) and act as interactive tab filters (Rule 70).
+- Tab badge counts (`All`, `Pending`, `Flagged`) derive from date+branch+search-filtered base records BEFORE applying `tabFilter`.
+- `api/` normalizer uses `parseStrictInt` instead of silent `?? 0` masking of invalid backend values.
+- Modal inputs enforce `isSafeSettlementHttpUrl` for deposit slip links, localized Zod messages (`en` + `hi`), `border-danger` invalid styling, `beforeunload` unsaved-changes guard, and button loading width stability (`min-w-36` / `min-w-44` + `Loader2`).
 
 ## 9. Security & Privacy
 - `resolveAdminAccountsDailySettlementErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks in the query error banner and both mutation error toasts.
@@ -70,7 +74,7 @@ Base prefix: `/api/v1/admin/accounts/daily-settlements` (alias `/api/v1/admin/ac
 - `AdminAccountsDailySettlementMain.tsx`: wraps page in `AdminErrorBoundary`.
 
 ## 11. Localization Contract
-- `ADMIN_ACCOUNTS_DAILY_SETTLEMENT` synced completely into `frontend/src/lib/locales/admin_merged_{en,hi}.json` (30 previously missing EN + 30 previously missing HI keys + 2 new keys `ERROR_NETWORK`, `ERROR_TIMEOUT` → `111/111`, `miss*= []`).
+- `ADMIN_ACCOUNTS_DAILY_SETTLEMENT` synced completely into `frontend/src/lib/locales/admin_merged_{en,hi}.json` (including modal validation keys `VALIDATION_AMOUNT_REQUIRED`, `VALIDATION_AMOUNT_INVALID`, `VALIDATION_AMOUNT_DECIMALS`, `VALIDATION_NOTES_MIN`, `VALIDATION_NOTES_MAX`).
 
 ## 12. Accessibility
 - `role="tablist"`, `role="tab"`, `aria-selected`, `role="status"`, `aria-busy`, `sr-only`, `role="alert"`, `min-h-11` interactive targets, `focus-visible:ring-border-focus`, `motion-safe:*` transitions.
@@ -106,3 +110,8 @@ Base prefix: `/api/v1/admin/accounts/daily-settlements` (alias `/api/v1/admin/ac
 - Standalone scenario harness preserved under `tests/harness/`.
 - `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcards.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
+
+## 23. Unit 1 Re-Open Fixes (2026-12-20)
+- Replaced both UTC `new Date().toISOString().slice(0, 10)` export filenames in `utils/adminAccountsDailySettlementCsvExcel.ts` with local `toLocalCalendarIsoDate()`.
+- Backend re-open fixes: added `ParseUUIDPipe` on all `4` `:id` params (`PATCH :id/verify`, `PATCH :id/approve`, `PATCH :id/flag-discrepancy`, `GET :id`), parameterized outbox `schema_version` (`$6::int` via `ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION`), and confirmed `ACCOUNTING.DAILY_SETTLEMENT.*` registered in `src/core/event-registry.constants.ts:148-150`.
+- Open `⚠️` notes: raw `sonner` imports await shared `frontend/src/lib/toast.ts`; Vitest emits `ADMIN_SHELL` missing-message warnings; Devanagari in `hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, disposable DB replay, SAST/SCA/`gitleaks`/`eslint`) remain pending.

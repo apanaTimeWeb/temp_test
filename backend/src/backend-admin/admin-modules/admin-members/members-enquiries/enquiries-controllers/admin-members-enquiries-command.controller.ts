@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for CRM enquiry creation, status transitions, and follow-ups (Rule 48).
 // FLOW: HTTP request -> AdminMembersEnquiriesCommandController -> AdminMembersEnquiriesService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -67,7 +67,7 @@ export class AdminMembersEnquiriesCommandController {
   updateStatus(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminMembersEnquiryStatusUpdateDto,
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
@@ -88,7 +88,7 @@ export class AdminMembersEnquiriesCommandController {
   addFollowUp(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminMembersEnquiryFollowUpDto,
   ): Promise<ApiSuccess<AdminMembersEnquiryFollowUpDomain>> {
     return this.service.addFollowUp(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });

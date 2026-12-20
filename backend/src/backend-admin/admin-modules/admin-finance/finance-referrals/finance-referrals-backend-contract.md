@@ -29,5 +29,5 @@ Base path: `/api/v1/admin/finance/referrals` • Guards: `JwtAuthGuard, RolesGua
 - `FINANCE.REFERRAL.VOUCHER_ISSUED`
 
 ## Host Follow-Ups (`⚠️`)
-- Register `FINANCE.REFERRAL.*` in `src/core/event-registry.constants.ts`.
-- Durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).
+- `FINANCE.REFERRAL.*` are registered in `backend/src/core/event-registry.constants.ts` (lines 225–226), and `IdempotencyInterceptor` is backed by durable PostgreSQL `public.idempotency_keys` (12 columns verified live).
+- Global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker (`REDIS_ENABLED=false`), and CI scanners (`eslint`/SAST/SCA/`gitleaks`) remain host follow-ups.

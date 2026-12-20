@@ -14,7 +14,7 @@ import { getLibraryPricingConfig } from '@/app/frontend_admin/admin_members/memb
 import { Armchair, Layers, Loader2, Lock, Percent } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function AdminMembersPlansPricingRuleSettings() {
   const t = useTranslations('ADMIN_PLANS');

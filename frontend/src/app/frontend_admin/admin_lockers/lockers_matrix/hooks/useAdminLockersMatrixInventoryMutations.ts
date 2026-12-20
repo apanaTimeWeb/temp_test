@@ -3,7 +3,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import {
   bulkGenerateAdminLockersMatrix,
@@ -100,7 +100,16 @@ export function useAdminLockersMatrixInventoryMutations() {
       return;
     }
     const prefixClean = (payload.prefix ?? 'L-').trim().toUpperCase();
-    const idempotencyKey = getIntentKey(`BULK:${payload.branchId}:${prefixClean}:${payload.startNumber}:${payload.endNumber}`);
+    const idempotencyKey = getIntentKey(
+      JSON.stringify({
+        op: 'BULK',
+        branchId: payload.branchId,
+        prefixClean,
+        startNumber: payload.startNumber,
+        endNumber: payload.endNumber,
+        padWidth: payload.padWidth ?? null,
+      }),
+    );
     bulkLockerMutation.mutate(
       { payload: { ...payload, prefix: prefixClean }, idempotencyKey },
       {
@@ -125,7 +134,7 @@ export function useAdminLockersMatrixInventoryMutations() {
     },
     onDone?: () => void,
   ) => {
-    const idempotencyKey = getIntentKey(`POLICY:${payload.branchId ?? 'default'}:${payload.monthlyRentMinor}:${payload.securityDepositMinor}`);
+    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'POLICY', payload }));
     policyMutation.mutate(
       { payload, idempotencyKey },
       {

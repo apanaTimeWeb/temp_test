@@ -31,6 +31,11 @@ function extractArray(raw: unknown): Array<Record<string, unknown>> {
   return [];
 }
 
+function toLocalCalendarIsoDate(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
 function resolveSlaFlags(
   followUpDate: unknown,
   uiStatus: EnquiryStatus,
@@ -42,7 +47,7 @@ function resolveSlaFlags(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
     return { isOverdue: false, isToday: false, isUpcoming: false };
   }
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = toLocalCalendarIsoDate();
   if (dateStr < todayStr) return { isOverdue: true, isToday: false, isUpcoming: false };
   if (dateStr === todayStr) return { isOverdue: false, isToday: true, isUpcoming: false };
   return { isOverdue: false, isToday: false, isUpcoming: true };

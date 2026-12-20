@@ -3,7 +3,7 @@ feature: "admin_dashboard_reports"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "working-tree-unit-2"
 documentation_status: "current"
 portability_score: "8/8"
@@ -131,7 +131,9 @@ Executable business source files (15):
 ## 18. Known Contract Gaps
 
 - PDF server export and Email report delivery have no backend endpoints yet; UI controls remain preserved and clearly indicate unavailability (`PDF_UNAVAILABLE_TITLE`, `EMAIL_UNAVAILABLE_TITLE`).
-- Live runtime/browser/Playwright verification is waived per explicit user directive (`no runtime ...checks needed... aage no runtime always`).
+- `ADMIN_DASHBOARD_REPORTS_HTTP_STATUS` now derives from `StatusCodes` (`http-status-codes`) and MSW mocks/scenarios use those constants instead of hardcoded HTTP numbers.
+- Live PostgreSQL `library_os_master` read-only check verified all 7/7 read tables (`libraries`, `branches`, `admin_shifts`, `admin_members`, `admin_seats`, `admin_payments`, `admin_expenses`).
+- Live server/browser/Playwright E2E — `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 19. Rule Compliance Checklist
 

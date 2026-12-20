@@ -2,6 +2,8 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-members-enquiries.constants.ts
 
 export const ADMIN_MEMBERS_ENQUIRIES_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_MEMBERS_ENQUIRIES_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
+export const ADMIN_MEMBERS_ENQUIRIES_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const ENQUIRY_STATUSES = ['NEW', 'FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST'] as const;
 export const ENQUIRY_FORMATS = ['json', 'rag'] as const;

@@ -8,18 +8,18 @@ import {
 } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.query_keys';
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
-import { resolveAdminStaffPayrollErrorMessage } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
+import { resolveAdminStaffPayrollErrorMessage, toPayrollApiError } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useAdminStaffPayrollData(effectiveBranchId: string) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
   const queryClient = useQueryClient();
-  const singleKeyRef = useRef<string | null>(null);
+  const singleKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const bulkKeyMapRef = useRef<Map<string, string>>(new Map());
   const currentUser = getCurrentUser?.('admin') ?? null;
   const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
@@ -42,7 +42,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
     placeholderData: (prev) => (prevScopeRef.current === scopeKey ? prev : undefined),
     queryFn: async () => {
       const res = await fetchAdminStaffPayroll(effectiveBranchId);
-      if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || t('TOAST_LOAD_ERROR'));
+      if (!res.success || !Array.isArray(res.data)) throw toPayrollApiError(res, t('TOAST_LOAD_ERROR'));
       return normalizePayrollRecords(res.data);
     },
   });
@@ -57,9 +57,13 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
 
   const disburseSingleMutation = useMutation({
     mutationFn: async (input: DisburseSalaryInput) => {
-      const key = (singleKeyRef.current ??= createIdempotencyKey());
+      const sig = JSON.stringify({ payrollId: input.payrollId, paymentMethod: input.paymentMethod, transactionRef: input.transactionRef ?? '' });
+      const key =
+        singleKeyRef.current && singleKeyRef.current.sig === sig
+          ? singleKeyRef.current.key
+          : (singleKeyRef.current = { sig, key: createIdempotencyKey() }).key;
       const res = await disburseAdminStaffPayroll(input, key);
-      if (!res.success) throw new Error(res.message || t('TOAST_DISBURSE_ERROR'));
+      if (!res.success) throw toPayrollApiError(res, t('TOAST_DISBURSE_ERROR'));
       return res;
     },
     onSuccess: async (_data, input) => {

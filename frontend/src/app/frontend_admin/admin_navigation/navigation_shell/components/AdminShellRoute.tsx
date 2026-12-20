@@ -9,7 +9,7 @@ import { ThemeProvider } from 'next-themes';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback,useEffect,useState } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 /**
  * @description Owns the admin application shell only: provider, responsive sidebar, fixed header, and content offset.

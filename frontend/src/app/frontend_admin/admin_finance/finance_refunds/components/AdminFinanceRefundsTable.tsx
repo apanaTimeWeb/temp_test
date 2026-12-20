@@ -9,7 +9,7 @@ import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/A
 import { ArrowDown, ArrowUp, ArrowUpDown, Building2, Check, CheckCircle2, Eye, FileText, MessageSquare, RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const ADMIN_FINANCE_REFUND_STATUS_BADGE: Record<AdminFinanceRefund['status'], string> = {
   pending: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-warning bg-warning-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-warning-text',
@@ -152,7 +152,7 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
       </div>
 
       <div className="hidden md:block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
-        <table className="min-w-230 w-full text-left">
+        <table className="min-w-max w-full text-left">
           <thead>
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderSortableHeader('studentName', t('STUDENT'), 'left', 'sticky left-0 bg-surface-highlight')}

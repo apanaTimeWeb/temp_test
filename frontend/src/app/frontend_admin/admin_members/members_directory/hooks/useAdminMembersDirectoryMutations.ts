@@ -9,7 +9,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface UseAdminMembersDirectoryMutationsArgs {
   selectedBranch: { id: string; name: string } | null | undefined;
@@ -19,11 +19,14 @@ interface UseAdminMembersDirectoryMutationsArgs {
   setEditingMember: (member: AdminMembersMember | null) => void;
 }
 
+function toLocalCalendarIsoDate(offsetDays = 0): string {
+  const date = new Date();
+  if (offsetDays) date.setDate(date.getDate() + offsetDays);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function getEnrollmentDateWindow() {
-  return {
-    joinDate: new Date().toISOString().slice(0, 10),
-    expiryDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
-  };
+  return { joinDate: toLocalCalendarIsoDate(0), expiryDate: toLocalCalendarIsoDate(30) };
 }
 
 export function useAdminMembersDirectoryMutations({
@@ -90,11 +93,12 @@ export function useAdminMembersDirectoryMutations({
     const trimmedName = values.name.trim();
     const trimmedPhone = values.phone.trim();
     const trimmedPlan = values.plan.trim();
-    const sig = `${member.id}:${trimmedName}:${trimmedPhone}:${trimmedPlan}`;
+    const payload = { name: trimmedName, phone: trimmedPhone, ...(trimmedPlan ? { category: trimmedPlan.slice(0, 64) } : {}) };
+    const sig = JSON.stringify({ op: 'UPDATE', id: member.id, payload });
     if (updateKeyRef.current?.signature !== sig) updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };
     updateMutation.mutate({
       id: member.id,
-      payload: { name: trimmedName, phone: trimmedPhone, ...(trimmedPlan ? { category: trimmedPlan.slice(0, 64) } : {}) },
+      payload,
       idempotencyKey: updateKeyRef.current.key,
     });
   };
@@ -104,10 +108,11 @@ export function useAdminMembersDirectoryMutations({
     if (!targetBranchId) { toast.error(t('NO_ACTIVE_BRANCH_ENROLL'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' }); return; }
     const { joinDate, expiryDate } = getEnrollmentDateWindow();
     const trimmedName = values.name.trim();
-    const sig = `${targetBranchId}:${trimmedName}:${values.email.trim()}:${values.phone.trim()}`;
+    const payload = { branchId: targetBranchId, name: trimmedName, email: values.email.trim(), phone: values.phone.trim(), joinDate, expiryDate, category: values.plan.trim().slice(0, 64) || undefined };
+    const sig = JSON.stringify({ op: 'CREATE', payload });
     if (createKeyRef.current?.signature !== sig) createKeyRef.current = { signature: sig, key: createIdempotencyKey() };
     createMutation.mutate({
-      payload: { branchId: targetBranchId, name: trimmedName, email: values.email.trim(), phone: values.phone.trim(), joinDate, expiryDate, category: values.plan.trim().slice(0, 64) || undefined },
+      payload,
       idempotencyKey: createKeyRef.current.key,
     });
   };

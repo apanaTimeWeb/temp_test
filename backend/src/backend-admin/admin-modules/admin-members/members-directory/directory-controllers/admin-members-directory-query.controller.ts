@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for member directory, options, ledger, and profile with RAG projection (Rule 48).
 // FLOW: HTTP request -> AdminMembersDirectoryQueryController -> AdminMembersDirectoryService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -74,7 +74,7 @@ export class AdminMembersDirectoryQueryController {
   getMemberLedger(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminMemberLedgerDomain>> {
     return this.service.getMemberLedger(libraryId, id, tenantContext?.branchId);
   }
@@ -91,7 +91,7 @@ export class AdminMembersDirectoryQueryController {
   async getMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain> | unknown> {
     const res = await this.service.getMember(libraryId, id, tenantContext?.branchId);

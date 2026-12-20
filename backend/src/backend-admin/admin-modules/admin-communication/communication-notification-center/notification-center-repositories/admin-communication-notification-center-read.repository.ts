@@ -5,6 +5,7 @@ import {
   escapeLikePattern,
   mapAdminNotificationRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center.mapper.js';
+import { AdminNotificationPriority } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center-notification.entity.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminCommunicationNotificationDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
@@ -34,7 +35,8 @@ export async function listAdminNotifications(
     whereSql += ` AND LOWER(n.category) = LOWER($${params.length})`;
   }
   if (filter.highOnly) {
-    whereSql += ` AND n.priority IN ('HIGH'::public.admin_notifications_priority_enum, 'URGENT'::public.admin_notifications_priority_enum)`;
+    params.push([AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]);
+    whereSql += ` AND n.priority = ANY($${params.length}::public.admin_notifications_priority_enum[])`;
   } else if (filter.priority) {
     params.push(filter.priority);
     whereSql += ` AND n.priority = $${params.length}::public.admin_notifications_priority_enum`;

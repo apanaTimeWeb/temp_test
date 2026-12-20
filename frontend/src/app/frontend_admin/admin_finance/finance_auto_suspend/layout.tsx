@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 export default function AdminFinanceAutoSuspendLayout({ children }: { children: ReactNode }) {
   return (

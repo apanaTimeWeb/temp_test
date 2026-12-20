@@ -52,3 +52,20 @@ export function resolveAdminStaffPayrollErrorMessage(
 
   return dict.generic;
 }
+
+export function toPayrollApiError(
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallbackMessage: string,
+): ApiResponseError {
+  return new ApiResponseError(res.message || fallbackMessage, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+  });
+}
+
+export function toLocalCalendarIsoMonth(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}

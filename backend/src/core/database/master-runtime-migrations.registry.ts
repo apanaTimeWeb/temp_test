@@ -170,6 +170,7 @@ import { ManagerSeatsHistoryCreateTable1796600000028 } from '@/backend-manager/m
 import { ManagerCoreIdempotencyCreateTable1796600000029 } from '@/backend-manager/manager-core/manager-migrations/1796600000029-ManagerCoreIdempotency-CreateTable.js';
 import { SuperadminBranchesOverviewEnsureStateColumn1796600000030 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000030-SuperadminBranchesOverview-EnsureStateColumn.js';
 import { AdminCoreDropDuplicateIndexes1796600000040 } from '@/backend-admin/admin-core/admin-migrations/1796600000040-AdminCore-DropDuplicateIndexes.js';
+import { AdminCoreSyncEnumAndPartialIndexes1796600000041 } from '@/backend-admin/admin-core/admin-migrations/1796600000041-AdminCore-SyncEnumAndPartialIndexes.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -341,4 +342,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   ManagerCoreIdempotencyCreateTable1796600000029,
   SuperadminBranchesOverviewEnsureStateColumn1796600000030,
   AdminCoreDropDuplicateIndexes1796600000040,
+  AdminCoreSyncEnumAndPartialIndexes1796600000041,
 ] as const;

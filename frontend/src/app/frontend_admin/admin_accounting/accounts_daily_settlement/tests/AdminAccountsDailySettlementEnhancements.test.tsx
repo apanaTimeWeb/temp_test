@@ -7,8 +7,19 @@ import en from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/
 import hi from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/locales/admin_accounts_daily_settlement_hi.json';
 import { escapeSettlementExcelCell } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementCsvExcel';
 import { resolveAdminAccountsDailySettlementErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/resolveAdminAccountsDailySettlementErrorMessage';
+import { fetchDailySettlementKpis } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
+import {
+  formatSettlementDate,
+  isSafeSettlementHttpUrl,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
 import { ApiResponseError } from '@/lib/apiSchema';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+const { apiFetchSpy } = vi.hoisted(() => ({ apiFetchSpy: vi.fn() }));
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>();
+  return { ...actual, apiFetch: apiFetchSpy };
+});
 
 describe('accounts_daily_settlement enhancements & security regressions', () => {
   it('strictly exports only ROUTES and API from url_config', () => {
@@ -76,10 +87,38 @@ describe('accounts_daily_settlement enhancements & security regressions', () => 
     );
   });
 
-  it('keeps EN and HI locale parity for new settlement error keys', () => {
+  it('keeps EN and HI locale parity for new settlement error and validation keys', () => {
     expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.ERROR_NETWORK).toBeTruthy();
     expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.ERROR_NETWORK).toBeTruthy();
     expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.ERROR_TIMEOUT).toBeTruthy();
     expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.ERROR_TIMEOUT).toBeTruthy();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE.VALIDATION_AMOUNT_REQUIRED).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE.VALIDATION_AMOUNT_REQUIRED).toBeTruthy();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_FLAG.VALIDATION_NOTES_MIN).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_FLAG.VALIDATION_NOTES_MIN).toBeTruthy();
+  });
+
+  it('passes branchId to fetchDailySettlementKpis and guards unsafe slip URLs', async () => {
+    apiFetchSpy.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-kpi-1',
+      data: {
+        expectedCashMinor: '55000',
+        clearedCashMinor: '30000',
+        pendingHandoverMinor: '25000',
+        discrepancyShortageMinor: '500',
+        totalPendingCount: 1,
+        totalFlaggedCount: 1,
+      },
+    });
+    const kpi = await fetchDailySettlementKpis('branch-42');
+    expect(apiFetchSpy).toHaveBeenCalledWith('/api/v1/admin/accounts/daily-settlements/kpis?branchId=branch-42');
+    expect(kpi.expectedCashToday).toBe(55000);
+    expect(kpi.discrepancyShortageAmount).toBe(500);
+    expect(isSafeSettlementHttpUrl('https://cdn.example.com/slip.png')).toBe(true);
+    expect(isSafeSettlementHttpUrl('javascript:alert(1)')).toBe(false);
+    expect(isSafeSettlementHttpUrl('data:text/html,<svg>')).toBe(false);
+    expect(formatSettlementDate('2026-11-01', 'en-IN')).toContain('01');
   });
 });

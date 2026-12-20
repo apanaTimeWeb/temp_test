@@ -1,6 +1,6 @@
 import type { StaffAttendanceRecord } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
 import { displayValue } from '@/lib/display_value';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function escapeAttendanceCsvCell(value: unknown): string {
   const raw = String(value ?? '');
@@ -50,8 +50,10 @@ export function downloadStaffAttendanceExcel(records: readonly StaffAttendanceRe
   toast.success(`Exported ${records.length} staff attendance records to Excel (.xls)`, { id: 'admin-staff-attendance-excel' });
 }
 
+const localIsoMonth = (d: Date = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
 export function downloadMonthlyAttendanceRegisterCsv(records: readonly StaffAttendanceRecord[], selectedDate: string): void {
-  const currentMonth = selectedDate?.slice(0, 7) || new Date().toISOString().slice(0, 7);
+  const currentMonth = selectedDate?.slice(0, 7) || localIsoMonth();
   const headers = ['Staff ID', 'Staff Name', 'Designation', 'Branch', 'Period', 'Snapshot Date', 'Clock In', 'Clock Out', 'Hours Logged', 'Status'];
   const uniqueStaffMap = new Map<string, StaffAttendanceRecord>();
   records.forEach((r) => { if (!uniqueStaffMap.has(r.staffId)) uniqueStaffMap.set(r.staffId, r); });
@@ -66,7 +68,7 @@ export function downloadMonthlyAttendanceRegisterCsv(records: readonly StaffAtte
 }
 
 export function downloadMonthlyAttendanceRegisterExcel(records: readonly StaffAttendanceRecord[], selectedDate: string): void {
-  const currentMonth = selectedDate?.slice(0, 7) || new Date().toISOString().slice(0, 7);
+  const currentMonth = selectedDate?.slice(0, 7) || localIsoMonth();
   const uniqueStaffMap = new Map<string, StaffAttendanceRecord>();
   records.forEach((r) => { if (!uniqueStaffMap.has(r.staffId)) uniqueStaffMap.set(r.staffId, r); });
   const tableRows = Array.from(uniqueStaffMap.values()).map((stf) => {

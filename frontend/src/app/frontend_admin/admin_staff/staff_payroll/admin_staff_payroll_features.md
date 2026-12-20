@@ -3,7 +3,7 @@ feature: "admin_staff_payroll"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 documentation_status: "current"
 verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
 ---
@@ -63,3 +63,11 @@ Frontend API endpoints (`ADMIN_STAFF_PAYROLL_API`, via `@/lib/api` `apiFetch` + 
 ## 7. Verification Scope
 - Static audit, Vitest, repo-wide `repo-contracts-parity.test.ts`, and isolated strict `tsc` (`noUncheckedIndexedAccess: true`).
 - Runtime server/browser/7-viewport visual/zoom/Web Vitals checks: `DEFERRED_TO_HOST_RUNTIME`.
+
+## 8. Unit 34 Audit Fixes (2026-12-20)
+- **Strict Rule 11 fix**: moved `getDynamicPayrollMonths` and `PAYROLL_MONTHS` out of `config/admin_staff_payroll.url_config.ts` into `constants/admin_staff_payroll.constants.ts` (so `url_config.ts` exports strictly `_ROUTES` and `_API`), and added `encodeURIComponent(id)` to `ADMIN_STAFF_PAYROLL_API.SLIP`.
+- Replaced nonexistent `admin-dynamic-width-*` class in `AdminStaffPayrollKpiOverview.tsx` with an accessible inline `<svg>` `progressbar`.
+- Replaced hardcoded HTTP status literals `200..500` in `constants/admin_staff_payroll.constants.ts` with `StatusCodes` (`http-status-codes`) and extracted `ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY` (reused in `formatAdminStaffPayrollCurrency.ts`).
+- Added `toPayrollApiError()` and `toLocalCalendarIsoMonth()` in `utils/resolveAdminStaffPayrollErrorMessage.ts`; replaced both raw `new Error(res.message)` throws in `useAdminStaffPayrollData.ts`, upgraded `singleKeyRef` to fingerprinted `{ sig, key }` slot, and replaced UTC month slice in `useAdminStaffPayroll.ts`.
+- Replaced arbitrary Tailwind sizes in `AdminStaffPayrollTable.tsx` (`min-w-[190px]` → `min-w-48`, `max-w-[120px]` → `max-w-32`, `max-w-[130px]` → `max-w-36`) and `error.tsx` (`min-h-[300px]` → `min-h-72`).
+- Open `⚠️` notes: `not-found.tsx` keeps `min-h-[60vh]` viewport height utility; `<Toaster />` inside `AdminStaffPayrollPage.tsx` and raw `sonner` imports await shared `frontend/src/lib/toast.ts`; Vitest emits `ADMIN_SHELL` missing-message warnings in test provider; Devanagari retained in `locales/admin_staff_payroll_hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, SAST/SCA/`gitleaks`/`eslint`) remain pending.

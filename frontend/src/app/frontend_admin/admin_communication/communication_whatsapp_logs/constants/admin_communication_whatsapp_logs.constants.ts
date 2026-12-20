@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Label key maps, HTTP status, and structural skeleton constants owned by admin_communication / communication_whatsapp_logs.
+import { StatusCodes } from 'http-status-codes';
 
 export const ADMIN_COMMUNICATION_WHATSAPP_LOG_TYPE_LABEL: Record<string, string> = {
   welcome: 'WHATSAPP_TYPE_WELCOME',
@@ -16,14 +17,14 @@ export const ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL: Record<string, strin
 };
 
 export const ADMIN_COMMUNICATION_WHATSAPP_LOGS_HTTP_STATUS = {
-  OK: 200,
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  REQUEST_TIMEOUT: 408,
-  TOO_MANY_REQUESTS: 429,
-  INTERNAL_SERVER_ERROR: 500,
+  OK: StatusCodes.OK,
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
+  TOO_MANY_REQUESTS: StatusCodes.TOO_MANY_REQUESTS,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
 } as const;
 
 export const ADMIN_COMMUNICATION_WHATSAPP_LOGS_SKELETON_KPIS = [

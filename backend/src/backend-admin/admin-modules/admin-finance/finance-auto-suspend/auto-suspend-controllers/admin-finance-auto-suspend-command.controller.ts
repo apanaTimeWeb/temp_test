@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for finance auto-suspend with verified actor context and idempotency.
 // FLOW: HTTP request -> AdminFinanceAutoSuspendCommandController -> service -> ApiSuccess
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -68,7 +68,7 @@ export class AdminFinanceAutoSuspendCommandController {
   executeRun(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('branchId') branchId: string,
+    @Param('branchId', ParseUUIDPipe) branchId: string,
   ): Promise<ApiSuccess<{ suspendedCount: number }>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
     return this.service.executeRun(libraryId, authorizedBranchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
@@ -91,7 +91,7 @@ export class AdminFinanceAutoSuspendCommandController {
   restoreMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('memberId') memberId: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
     return this.service.restoreMember(libraryId, memberId, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }

@@ -1,5 +1,12 @@
 import type { AdminFinanceDemoReferrer } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+function formatLocalReferralsExportDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 function escapeReferralsCsvCell(value: unknown): string {
   const text = String(value ?? '');
@@ -27,7 +34,7 @@ export function exportReferralsCsv(filteredReferrers: readonly AdminFinanceDemoR
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `admin-finance-referral-leaderboard-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `admin-finance-referral-leaderboard-${formatLocalReferralsExportDate()}.csv`;
   link.hidden = true;
   document.body.append(link);
   link.click();
@@ -80,7 +87,7 @@ export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDem
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `admin-finance-referral-leaderboard-${new Date().toISOString().slice(0, 10)}.xls`;
+  link.download = `admin-finance-referral-leaderboard-${formatLocalReferralsExportDate()}.xls`;
   link.hidden = true;
   document.body.append(link);
   link.click();

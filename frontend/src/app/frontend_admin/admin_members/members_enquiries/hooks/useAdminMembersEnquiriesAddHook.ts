@@ -13,12 +13,12 @@ import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useAdminMembersEnquiriesAddHook() {
   const queryClient = useQueryClient();
   const { selectedBranch, selectedBranchId } = useAdminBranch();
-  const createKeyRef = useRef<string | null>(null);
+  const createKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const currentUser = getCurrentUser('admin');
   const scope = useMemo(
     () => ({
@@ -70,20 +70,19 @@ export function useAdminMembersEnquiriesAddHook() {
       toast.error(failLabel, { id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-save-error' });
       return false;
     }
-    const idempotencyKey = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
-    await createMutation.mutateAsync({
-      payload: {
-        branchId: targetBranchId,
-        name: formData.name.trim(),
-        phone: formData.phone.trim(),
-        preferredShift: formData.preferredShift || undefined,
-        source: formData.source || undefined,
-        handledBy: formData.handledBy || undefined,
-        notes: formData.notes?.trim() || undefined,
-        enquiryDate: new Date().toISOString().slice(0, 10),
-      },
-      idempotencyKey,
-    });
+    const payload = {
+      branchId: targetBranchId,
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      preferredShift: formData.preferredShift || undefined,
+      source: formData.source || undefined,
+      handledBy: formData.handledBy || undefined,
+      notes: formData.notes?.trim() || undefined,
+      enquiryDate: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
+    };
+    const sig = JSON.stringify({ op: 'CREATE', payload });
+    if (createKeyRef.current?.sig !== sig) createKeyRef.current = { sig, key: createIdempotencyKey() };
+    await createMutation.mutateAsync({ payload, idempotencyKey: createKeyRef.current.key });
     return true;
   };
 

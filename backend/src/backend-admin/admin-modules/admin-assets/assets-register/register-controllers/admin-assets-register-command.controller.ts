@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   SetMetadata,
@@ -87,7 +88,7 @@ export class AdminAssetsRegisterCommandController {
   updateAsset(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminAssetsRegisterUpdateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
     return this.service.updateAsset(libraryId, id, body, tenantContext?.branchId, {
@@ -113,7 +114,7 @@ export class AdminAssetsRegisterCommandController {
   updateAmc(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminAssetsRegisterUpdateAmcDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
     return this.service.updateAmc(libraryId, id, body, tenantContext?.branchId, {
@@ -137,7 +138,7 @@ export class AdminAssetsRegisterCommandController {
   deleteAsset(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteAsset(libraryId, id, tenantContext?.branchId, {
       actorId: tenantContext?.actorId,

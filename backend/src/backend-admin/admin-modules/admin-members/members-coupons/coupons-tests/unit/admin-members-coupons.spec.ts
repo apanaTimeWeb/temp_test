@@ -87,7 +87,7 @@ describe('AdminMembersCoupons unit suite', () => {
     const created = await service.createCoupon(LIB_ID, { code: 'new10', discountType: 'PERCENTAGE', discountValue: 10, validUntil: '2027-12-31' }, actor);
     assert.equal(created.statusCode, 201);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.CREATED')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.CREATED') && c.params[5] === 1), true);
   });
 
   it('locks row FOR UPDATE, rejects maxUses < usedCount (400), handles 404/delete/audit/outbox, and maps PG error codes', async () => {

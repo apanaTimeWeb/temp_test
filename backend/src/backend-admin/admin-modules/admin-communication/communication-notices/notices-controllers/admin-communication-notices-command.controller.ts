@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for communication notices with JWT/RBAC and idempotency.
 // FLOW: HTTP request -> AdminCommunicationNoticesCommandController -> service -> ApiSuccess
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -78,7 +78,7 @@ export class AdminCommunicationNoticesCommandController {
   updateNotice(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminCommunicationNoticeUpdateDto,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
@@ -106,7 +106,7 @@ export class AdminCommunicationNoticesCommandController {
   broadcastNotice(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminCommunicationNoticeBroadcastDomain>> {
     return this.service.broadcastNotice(libraryId, id, tenantContext?.branchId, {
       actorId: tenantContext?.actorId,
@@ -129,7 +129,7 @@ export class AdminCommunicationNoticesCommandController {
   deleteNotice(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteNotice(libraryId, id, tenantContext?.branchId, {
       actorId: tenantContext?.actorId,

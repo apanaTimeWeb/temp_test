@@ -24,7 +24,7 @@ import { displayValue } from '@/lib/display_value';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type { AdminDashboardTimeRange, BranchBenchmarkItem };
 

@@ -46,7 +46,7 @@ export function AdminCommunicationNotificationCenterPage() {
 
   const { notifs, isLoading, isError, errorMessage, isMarkingAll, isDismissing, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead, dismissNotification } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch });
 
-  const branchFiltered = notifs.filter((n) => isAllBranches || !selectedBranch || (n.branchId && n.branchId === selectedBranch.id) || !n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase()));
+  const branchFiltered = notifs.filter((n) => isAllBranches || !selectedBranch || (n.branchId ? n.branchId === selectedBranch.id : (!n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase()))));
   const filtered = filterAdminCommunicationNotifications(branchFiltered, cat).filter((n) => {
     if (!debouncedSearch.trim()) return true;
     const q = debouncedSearch.toLowerCase().trim();
@@ -120,9 +120,9 @@ export function AdminCommunicationNotificationCenterPage() {
             );
           })}
         </div>
-        <div className="relative min-w-[240px] max-w-xs self-stretch sm:self-auto">
+        <div className="relative min-w-60 max-w-xs self-stretch sm:self-auto">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('NOTIFICATION_SEARCH_PLACEHOLDER')} aria-label={t('NOTIFICATION_SEARCH_ARIA')} className="min-h-11 w-full pl-8 pr-3 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card" />
+          <input maxLength={100} type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }} placeholder={t('NOTIFICATION_SEARCH_PLACEHOLDER')} aria-label={t('NOTIFICATION_SEARCH_ARIA')} className="min-h-11 w-full pl-8 pr-3 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card" />
         </div>
       </div>
 
@@ -198,8 +198,11 @@ export function AdminCommunicationNotificationCenterPage() {
               onClick={async () => {
                 if (!dismissTargetId) return;
                 const idToDismiss = dismissTargetId;
-                setDismissTargetId(null);
-                await dismissNotification(idToDismiss);
+                try {
+                  await dismissNotification(idToDismiss);
+                } finally {
+                  setDismissTargetId(null);
+                }
               }}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
             >

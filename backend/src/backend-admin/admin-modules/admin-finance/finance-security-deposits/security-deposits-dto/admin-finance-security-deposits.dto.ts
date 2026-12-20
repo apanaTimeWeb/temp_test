@@ -10,6 +10,7 @@ import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   ADMIN_FINANCE_DEPOSIT_FORMATS,
   ADMIN_FINANCE_DEPOSIT_STATUSES,
+  ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
   DEPOSIT_ISO_DATE_RE,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
 
@@ -28,7 +29,7 @@ export class AdminFinanceSecurityDepositCreateDto {
   @Max(Number.MAX_SAFE_INTEGER)
   declare depositAmountMinor: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)

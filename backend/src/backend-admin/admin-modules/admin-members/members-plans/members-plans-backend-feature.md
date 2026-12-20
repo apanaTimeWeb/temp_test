@@ -2,7 +2,7 @@
 feature: "admin-members-plans"
 owner_role: "admin"
 domain: "admin-members"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "members-plans-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -113,6 +113,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Wrapped all 4 mutations in `ds.transaction` with `FOR UPDATE OF p` on update/delete and committed `public.audit_logs` + Rule 50 `public.outbox_events` (`ADMIN.MEMBERS_PLANS.{CREATED,UPDATED,DELETED,PRICING_RULES_UPDATED}`).
 - Added explicit PG enum casts (`::public.admin_membership_plans_status_enum`, `::public.admin_members_status_enum`), qualified `p.` aliases, `ESCAPE '\\'` on `ILIKE`, and `, p.id DESC` tie-breaker.
 - Split `dto.ts` (`222L > 150L`) into `admin-members-plans.dto.ts` + `admin-members-plans-pricing-rules.dto.ts`; split `repository.ts` (`213L > 200L`) into `read`/`write`/`facade` + `plans-types/`.
+- **Unit 23 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PATCH :id` and `DELETE :id`, extracted `ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY` and `ADMIN_MEMBERS_PLANS_EVENT_SCHEMA_VERSION` constants (`$6::int` in `insertPlanOutboxEvent`).
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -134,4 +135,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 23 audit fixes: `ParseUUIDPipe` on `PATCH :id` & `DELETE :id`, currency & outbox schema-version constants (`$6::int`). |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

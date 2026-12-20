@@ -12,14 +12,13 @@ import {
   fetchAdminSupportTickets,
   type AdminSupportTicketDto,
 } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
-import { resolveAdminSettingsSupportErrorMessage } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
+import { resolveAdminSettingsSupportErrorMessage, toSupportApiError } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type SupportTicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type SupportTicketLifecycleStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
@@ -78,7 +77,7 @@ export function useAdminSupportTicketsData(selectedBranchId?: string) {
     placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<LiveSupportTicketItem[]> => {
       const res = await fetchAdminSupportTickets(selectedBranchId, 1, 100);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load support tickets.');
+      if (!res.success) throw toSupportApiError(res, 'Failed to load support tickets.');
       return res.data ? mapRawTickets(res.data) : [];
     },
   });
@@ -93,7 +92,7 @@ export function useAdminSupportTicketDetail(ticketId: string | null) {
     queryFn: async (): Promise<LiveSupportTicketItem | null> => {
       if (!ticketId) return null;
       const res = await fetchAdminSupportTicketDetail(ticketId);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load ticket detail.');
+      if (!res.success) throw toSupportApiError(res, 'Failed to load ticket detail.');
       return res.data ? mapTicketDto(res.data as unknown as Record<string, unknown>) : null;
     },
   });
@@ -103,12 +102,12 @@ export function useAdminSupportTicketDetail(ticketId: string | null) {
 export function useAdminCreateSupportTicket() {
   const t = useTranslations('ADMIN_SUPPORT');
   const queryClient = useQueryClient();
-  const createKeyRef = useRef<string | null>(null);
+  const createKeyRef = useRef<{ sig: string; key: string } | null>(null);
 
   const createMutation = useMutation({
     mutationFn: async (vars: { body: { branchId: string; category: string; priority: string; subject: string; description: string }; idempotencyKey: string }) => {
       const res = await createAdminSupportTicket(vars.body, vars.idempotencyKey);
-      if (!res.success) throw new ApiResponseError(res.message || t('SUBMIT_BLOCKED'));
+      if (!res.success) throw toSupportApiError(res, t('SUBMIT_BLOCKED'));
       return res;
     },
     onSuccess: async () => {
@@ -126,12 +125,11 @@ export function useAdminCreateSupportTicket() {
       toast.error(t('BRANCH_REQUIRED'), { id: 'admin-settings-support-ticket-create-error' });
       return;
     }
-    const idempotencyKey = (createKeyRef.current ??= createIdempotencyKey());
+    const body = { branchId: params.branchId, category: params.category, priority: params.priority.toUpperCase(), subject: params.subject.trim(), description: params.description.trim() };
+    const sig = JSON.stringify({ op: 'CREATE_TICKET', body });
+    if (createKeyRef.current?.sig !== sig) createKeyRef.current = { sig, key: createIdempotencyKey() };
     try {
-      const res = await createMutation.mutateAsync({
-        body: { branchId: params.branchId, category: params.category, priority: params.priority.toUpperCase(), subject: params.subject.trim(), description: params.description.trim() },
-        idempotencyKey,
-      });
+      const res = await createMutation.mutateAsync({ body, idempotencyKey: createKeyRef.current.key });
       const dataRec = (res.data ?? null) as Partial<AdminSupportTicketDto> | null;
       const createdId = dataRec?.id ? String(dataRec.id) : '';
       const ticketCode = dataRec?.ticketCode ? String(dataRec.ticketCode) : undefined;

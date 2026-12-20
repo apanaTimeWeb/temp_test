@@ -2,7 +2,7 @@
 feature: "admin-members-enquiries"
 owner_role: "admin"
 domain: "admin-members"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "members-enquiries-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -114,6 +114,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Fixed live PG **`42P08`** crash on `PATCH /:id/status` (`SET status = $3::varchar`, `CASE WHEN $3::varchar = 'LOST'`, `COALESCE($4::varchar, lost_reason)`).
 - Wrapped `updateStatus` and `addFollowUp` in `ds.transaction` with `FOR UPDATE OF e` locks.
 - Added `public.audit_logs` and Rule 50 `public.outbox_events` (`MEMBER.ENQUIRY.{CREATED,STATUS_UPDATED,FOLLOW_UP_ADDED}`).
+- **Unit 22 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on all 3 `:id` routes (`PATCH :id/status`, `POST :id/follow-ups`, `GET :id`), extracted `ADMIN_MEMBERS_ENQUIRIES_DEFAULT_TIMEZONE` (`$11::text`) and `ADMIN_MEMBERS_ENQUIRIES_EVENT_SCHEMA_VERSION` (`$6::int`) constants, and redacted `'name'` from RAG `PII_KEYS` and `title`.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -135,4 +136,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 22 audit fixes: `ParseUUIDPipe` on all 3 `:id` routes, bound `$11::text` default timezone & `$6::int` outbox schema-version constants, redacted `name` in RAG `PII_KEYS` and `title`. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

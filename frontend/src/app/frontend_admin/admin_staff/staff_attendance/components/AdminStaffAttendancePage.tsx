@@ -15,7 +15,7 @@ import { format, subDays } from 'date-fns';
 import { Calendar,CalendarCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 export function AdminStaffAttendancePage() {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');

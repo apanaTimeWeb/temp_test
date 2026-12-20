@@ -2,7 +2,7 @@
 feature: "admin-finance-security-deposits"
 owner_role: "admin"
 domain: "admin-finance"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "finance-security-deposits-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -101,6 +101,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **Guards**: `JwtAuthGuard`, `RolesGuard` (`AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`)
 - **Owned Table**: `public.admin_security_deposits` (`admin_security_deposits_status_enum`: `HELD`, `REFUNDED`, `FORFEITED`)
 - **Related Tables**: `public.ledger_entries` (balanced double-entry on collection and final settlement), `public.audit_logs`, `public.outbox_events` (`FINANCE.SECURITY_DEPOSIT.CREATED`, `FINANCE.SECURITY_DEPOSIT.SETTLED`), `public.admin_members`/`public.branches`/`public.libraries` (read joins/tz).
+- `⚠️` Live PG schema drift (`1796500000013` untouched per Rule 24): live `admin_security_deposits.status` is PG enum `admin_security_deposits_status_enum`.
 - **Applied Migration (untouched, Rule 24)**: `security-deposits-migrations/1796500000013-AdminFinanceSecurityDeposits-CreateTable.ts`
 - `finance-security-deposits.module.ts`
 - `security-deposits-constants/admin-finance-security-deposits.constants.ts`
@@ -127,3 +128,4 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |
+| 1.3.0 | 2026-12-20 | AI Auditor | Unit 17 re-audit fixes: `ParseUUIDPipe` on `PATCH :id/settle`, `ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY` replacing raw `'INR'` literals in DTO/service, removed stray empty `@nestjs/common` import and bound `ADMIN_FINANCE_SECURITY_DEPOSITS_EVENT_SCHEMA_VERSION` in `write.repository.ts`, added `studentName` to RAG `PII_KEYS` (dropped from `title` fallback), expanded unit spec, logged live PG enum drift (`⚠️`). |

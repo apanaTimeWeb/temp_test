@@ -5,13 +5,15 @@ import {
 } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.query_keys';
 import enMessages from '@/app/frontend_admin/admin_assets/assets_register/locales/admin_assets_register_en.json';
 import hiMessages from '@/app/frontend_admin/admin_assets/assets_register/locales/admin_assets_register_hi.json';
+import { ADMIN_ASSETS_REGISTER_HTTP_STATUS } from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
 import {
   escapeAssetsCsvCell,
   escapeAssetsExcelCell,
 } from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterSpreadsheet';
 import { resolveAdminAssetsRegisterErrorMessage } from '@/app/frontend_admin/admin_assets/assets_register/utils/resolveAdminAssetsRegisterErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
-import { describe, expect, it } from 'vitest';
+import { StatusCodes } from 'http-status-codes';
+import { describe, expect, it, vi } from 'vitest';
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
   for (const [key, val] of Object.entries(obj)) {
@@ -109,5 +111,41 @@ describe('Admin Assets Register Enhancements', () => {
     expect(enFlat['ERROR_TIMEOUT']).toBeTruthy();
     expect(hiFlat['ERROR_NETWORK']).toBeTruthy();
     expect(hiFlat['ERROR_TIMEOUT']).toBeTruthy();
+    expect(enFlat['MODAL_ADD.REGISTERING']).toBeTruthy();
+    expect(hiFlat['MODAL_ADD.REGISTERING']).toBeTruthy();
+    expect(enFlat['MODAL_AMC.UPDATING']).toBeTruthy();
+    expect(hiFlat['MODAL_AMC.UPDATING']).toBeTruthy();
+  });
+
+  it('uses StatusCodes, scopes KPI fetch by branchId, and does not conflate warrantyExpiringSoonCount with maintenanceRequiredCount', async () => {
+    expect(ADMIN_ASSETS_REGISTER_HTTP_STATUS.OK).toBe(StatusCodes.OK);
+    expect(ADMIN_ASSETS_REGISTER_HTTP_STATUS.CONFLICT).toBe(StatusCodes.CONFLICT);
+
+    vi.resetModules();
+    const apiFetchMock = vi.fn().mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.ASSETS.KPIS_RETRIEVED',
+      requestId: 'req-kpi-1',
+      statusCode: 200,
+      data: {
+        totalAssets: 5,
+        totalPurchaseCostMinor: '100000',
+        activeAmcCount: 2,
+        maintenanceRequiredCount: 99,
+        underRepairCount: 1,
+      },
+    });
+    vi.doMock('@/lib/api', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/lib/api')>();
+      return { ...actual, apiFetch: apiFetchMock };
+    });
+
+    const { fetchAdminAssetsKpis } = await import(
+      '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.api'
+    );
+    const kpis = await fetchAdminAssetsKpis('br-123');
+    expect(String(apiFetchMock.mock.calls[0]?.[0] ?? '')).toBe('/api/v1/admin/assets/kpis?branchId=br-123');
+    expect(kpis.warrantyExpiringSoonCount).toBe(0);
+    vi.doUnmock('@/lib/api');
   });
 });

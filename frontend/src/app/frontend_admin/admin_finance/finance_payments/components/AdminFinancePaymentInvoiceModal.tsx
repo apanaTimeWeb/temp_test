@@ -14,7 +14,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, Download, FileText, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminFinancePaymentInvoiceModalProps {
   payment: AdminFinancePayment | null;
@@ -147,7 +147,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                 <div className="flex justify-between"><span className="text-text-secondary">Tax Category:</span><span className="font-mono text-text-primary">SAC 999293 (GST)</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">Payment Mode:</span><span className="font-bold uppercase text-primary-text">{payment.mode}</span></div>
                 {payment.txnId && (
-                  <div className="flex justify-between"><span className="text-text-secondary">Txn Ref:</span><span className="font-mono text-text-primary truncate max-w-[150px]">{payment.txnId}</span></div>
+                  <div className="flex justify-between"><span className="text-text-secondary">Txn Ref:</span><span className="font-mono text-text-primary truncate max-w-36">{payment.txnId}</span></div>
                 )}
               </div>
             </div>

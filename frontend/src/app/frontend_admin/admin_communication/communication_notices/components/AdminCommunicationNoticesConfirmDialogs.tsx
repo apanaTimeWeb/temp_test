@@ -33,7 +33,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
     <>
       {deleteItem && (
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isMutating) onCloseDelete(); }}>
-          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-[400px]">
+          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-sm">
             <DialogTitle className="text-lg mb-2 font-bold text-text-primary">{t('NOTICE_DELETE_DIALOG_TITLE')}</DialogTitle>
             <DialogDescription className="mb-5 text-sm text-text-secondary">
               Delete notice &ldquo;{deleteItem.title}&rdquo;? This action removes it from member notice boards.
@@ -65,7 +65,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
 
       {broadcastItem && (
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isMutating) onCloseBroadcast(); }}>
-          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-[420px]">
+          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-md">
             <DialogTitle className="text-lg mb-2 font-bold text-text-primary">{t('NOTICE_BROADCAST_DIALOG_TITLE')}</DialogTitle>
             <DialogDescription className="mb-5 text-sm text-text-secondary">
               Dispatch notice &ldquo;{broadcastItem.title}&rdquo; immediately to active library members?

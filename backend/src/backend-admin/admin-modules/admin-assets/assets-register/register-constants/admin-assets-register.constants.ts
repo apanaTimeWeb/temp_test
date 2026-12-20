@@ -2,6 +2,7 @@
 // FLOW: controllers | dto | exceptions | repositories | services -> admin-assets-register.constants.ts
 
 export const ADMIN_ASSETS_REGISTER_RATE_TIER = 'ADMIN_ASSETS_STANDARD' as const;
+export const ADMIN_ASSETS_REGISTER_OUTBOX_SCHEMA_VERSION = 1 as const;
 
 export const ADMIN_ASSET_CATEGORY_VALUES = [
   'AC_HVAC',

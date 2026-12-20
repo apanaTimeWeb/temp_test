@@ -8,7 +8,10 @@ import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { ADMIN_PAYROLL_PAYMENT_METHODS } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
+import {
+  ADMIN_PAYROLL_PAYMENT_METHODS,
+  ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY,
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
 
 export class AdminStaffPayrollAttendanceStatsDto {
   @ApiPropertyOptional({ example: 26, minimum: 0, maximum: 31 })
@@ -77,7 +80,7 @@ export class AdminStaffPayrollCreateDto {
   @Matches(/^\d{1,18}$/)
   advanceSalaryDeductionMinor?: string;
 
-  @ApiPropertyOptional({ example: 'INR' })
+  @ApiPropertyOptional({ example: ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)

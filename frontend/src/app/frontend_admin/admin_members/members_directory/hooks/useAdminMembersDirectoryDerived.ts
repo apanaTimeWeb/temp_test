@@ -10,7 +10,7 @@ import type {
 } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const CATEGORY_COLORS = ['primary', 'purple', 'warning'] as const;
 

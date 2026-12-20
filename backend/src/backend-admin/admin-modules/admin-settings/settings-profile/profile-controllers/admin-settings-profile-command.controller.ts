@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin profile settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsProfileCommandController -> AdminSettingsProfileService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -93,7 +93,7 @@ export class AdminSettingsProfileCommandController {
   revokeSession(
     @AdminTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedProfileRequest,
-    @Param('sessionId') sessionId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.revokeSession(extractActor(req), sessionId, libraryId);
   }

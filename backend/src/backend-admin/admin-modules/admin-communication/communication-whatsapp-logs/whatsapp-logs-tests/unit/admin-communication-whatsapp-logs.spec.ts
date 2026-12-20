@@ -90,7 +90,10 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
     const res = await service.listLogs(LIBRARY_ID, undefined, 'SENT', 'fee_reminder', 2, 15, '50%_98765', 'auto_api_single', '2026-01-01', '2026-12-31');
     assert.equal(res.meta?.total, 2);
     assert.ok(queries[0]?.sql.includes('WITH tenant_tz AS'));
+    assert.ok(queries[0]?.sql.includes('lib.deleted_at IS NULL'));
+    assert.ok(queries[1]?.sql.includes('lib.deleted_at IS NULL'));
     assert.ok(queries[0]?.sql.includes('AT TIME ZONE tenant_tz.tz'));
+    assert.equal(queries[0]?.params[1], 'Asia/Kolkata');
     assert.equal(queries[0]?.params[7], '%50\\%\\_98765%');
     assert.ok(queries[1]?.sql.includes("ESCAPE '\\'"));
     assert.ok(queries[1]?.sql.includes('ORDER BY l.created_at DESC, l.id DESC'));

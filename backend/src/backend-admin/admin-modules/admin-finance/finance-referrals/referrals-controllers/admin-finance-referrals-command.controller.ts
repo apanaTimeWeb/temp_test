@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for finance referrals & vouchers with verified actor context and idempotency.
 // FLOW: HTTP request -> AdminFinanceReferralsCommandController -> service -> ApiSuccess
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -74,7 +74,7 @@ export class AdminFinanceReferralsCommandController {
   issueVoucher(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminFinanceReferralVoucherCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {
     return this.service.issueVoucher(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });

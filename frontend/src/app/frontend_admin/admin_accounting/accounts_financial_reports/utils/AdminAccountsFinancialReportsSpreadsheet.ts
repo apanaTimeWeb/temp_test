@@ -2,6 +2,8 @@
 
 import type { FinancialReportExportSpec } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsExportTypes';
 
+const localIsoDate = (d: Date = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 function triggerSpreadsheetDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -58,7 +60,7 @@ export function exportFinancialReportCsv(spec: FinancialReportExportSpec): void 
     'SMART LIBRARY FINANCIAL STATEMENT & PROFIT AND LOSS AUDIT REPORT',
     `Reporting Period,${escapeFinancialCsvCell(spec.period)}`,
     spec.customStartDate && spec.customEndDate ? `Custom Date Range,${escapeFinancialCsvCell(`${spec.customStartDate} to ${spec.customEndDate}`)}` : '',
-    `Generated Date,${escapeFinancialCsvCell(new Date().toISOString().slice(0, 10))}`,
+    `Generated Date,${escapeFinancialCsvCell(localIsoDate())}`,
     '',
     'SECTION 1: REVENUE AND EXPENSE SUMMARY',
     pnlHeaders.map(escapeFinancialCsvCell).join(','),
@@ -70,7 +72,7 @@ export function exportFinancialReportCsv(spec: FinancialReportExportSpec): void 
     ...categoryRows.map((r) => r.join(',')),
   ].filter(Boolean).join('\n');
 
-  triggerSpreadsheetDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `admin-financial-pnl-report-${spec.period}-${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerSpreadsheetDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `admin-financial-pnl-report-${spec.period}-${localIsoDate()}.csv`);
 }
 
 export function exportFinancialReportExcel(spec: FinancialReportExportSpec): void {
@@ -111,5 +113,5 @@ export function exportFinancialReportExcel(spec: FinancialReportExportSpec): voi
       </table>
     </body></html>`.trim();
 
-  triggerSpreadsheetDownload(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }), `admin-financial-pnl-report-${spec.period}-${new Date().toISOString().slice(0, 10)}.xls`);
+  triggerSpreadsheetDownload(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }), `admin-financial-pnl-report-${spec.period}-${localIsoDate()}.xls`);
 }

@@ -23,3 +23,14 @@ export function toAdminAccountingMinorUnits(majorUnits: number, currency = 'INR'
   const fractionDigits = new Intl.NumberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
   return Math.round(majorUnits * (10 ** fractionDigits));
 }
+
+/** Validates that a dynamic receipt/quotation URL uses an explicit http/https protocol (prevents javascript: XSS). */
+export function isSafeExpenseHttpUrl(rawUrl?: string | null): boolean {
+  if (!rawUrl || !rawUrl.trim()) return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}

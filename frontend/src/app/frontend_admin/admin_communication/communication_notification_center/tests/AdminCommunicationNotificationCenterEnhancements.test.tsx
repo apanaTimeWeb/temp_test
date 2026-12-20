@@ -5,6 +5,7 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.query_keys';
 import enMessages from '@/app/frontend_admin/admin_communication/communication_notification_center/locales/admin_communication_notification_center_en.json';
 import hiMessages from '@/app/frontend_admin/admin_communication/communication_notification_center/locales/admin_communication_notification_center_hi.json';
+import { isSafeAdminNotificationLink } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import { resolveAdminCommunicationNotificationCenterErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/resolveAdminCommunicationNotificationCenterErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it } from 'vitest';
@@ -105,5 +106,19 @@ describe('Admin Communication Notification Center Enhancements', () => {
     expect(enFlat['NOTIFICATION_ERROR_TIMEOUT']).toBeTruthy();
     expect(hiFlat['NOTIFICATION_ERROR_NETWORK']).toBeTruthy();
     expect(hiFlat['NOTIFICATION_ERROR_TIMEOUT']).toBeTruthy();
+  });
+
+  it('guards notification action links strictly to safe internal /admin/ paths', () => {
+    expect(isSafeAdminNotificationLink('/admin/admin_finance/finance_payments')).toBe(true);
+    expect(isSafeAdminNotificationLink('/admin/admin_members/members_enquiries?view=enquiries')).toBe(true);
+    expect(isSafeAdminNotificationLink('javascript:alert(1)')).toBe(false);
+    expect(isSafeAdminNotificationLink('data:text/html,<script>alert(1)</script>')).toBe(false);
+    expect(isSafeAdminNotificationLink('//evil.com/phish')).toBe(false);
+    expect(isSafeAdminNotificationLink('/admin//evil.com')).toBe(false);
+    expect(isSafeAdminNotificationLink('/admin/\\evil')).toBe(false);
+    expect(isSafeAdminNotificationLink('/admin/foo\nbar')).toBe(false);
+    expect(isSafeAdminNotificationLink('https://evil.com/phish')).toBe(false);
+    expect(isSafeAdminNotificationLink('')).toBe(false);
+    expect(isSafeAdminNotificationLink(null)).toBe(false);
   });
 });

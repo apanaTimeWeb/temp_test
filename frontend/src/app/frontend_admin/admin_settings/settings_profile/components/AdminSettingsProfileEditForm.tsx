@@ -11,7 +11,7 @@ import { CheckCircle2,FileText,Mail,Phone,User,UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Owns edit-profile draft validation; it never claims to persist without an approved profile API. */
 export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsProfileFormProps) {

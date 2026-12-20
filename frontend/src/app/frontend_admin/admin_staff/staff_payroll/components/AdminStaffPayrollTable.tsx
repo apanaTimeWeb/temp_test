@@ -131,7 +131,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
               return (
                 <tr key={r.id} className="motion-safe:transition-colors hover:bg-surface-hover">
                   <td className="px-3.5 py-2.5 font-medium">
-                    <div className="flex items-center gap-2.5 min-w-[190px]">
+                    <div className="flex items-center gap-2.5 min-w-48">
                       <div className="h-8 w-8 rounded-full bg-info-bg border border-info flex items-center justify-center text-info-text font-bold text-xs shrink-0 shadow-inner">
                         {getInitials(r.staffName)}
                       </div>
@@ -139,7 +139,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                         <span className="font-bold text-xs text-text-primary block truncate">{r.staffName}</span>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="font-mono text-xs text-text-secondary font-medium">{r.staffId}</span>
-                          <span className={`text-xs font-medium border px-1.5 py-0.5 rounded-md truncate max-w-[120px] ${getRoleBadge(r.role)}`}>{r.role}</span>
+                          <span className={`text-xs font-medium border px-1.5 py-0.5 rounded-md truncate max-w-32 ${getRoleBadge(r.role)}`}>{r.role}</span>
                         </div>
                       </div>
                     </div>
@@ -168,7 +168,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                     {isDisbursed ? (
                       <div className="text-xs space-y-0.5">
                         <span className="inline-flex items-center gap-1 font-semibold text-text-primary"><CreditCard size={12} className="text-success-text" /><span>{r.paymentMethod?.replace('_', ' ')}</span></span>
-                        {r.transactionRef && <span className="block font-mono text-xs text-text-secondary truncate max-w-[130px]">{r.transactionRef}</span>}
+                        {r.transactionRef && <span className="block font-mono text-xs text-text-secondary truncate max-w-36">{r.transactionRef}</span>}
                       </div>
                     ) : r.status === 'PENDING' ? (
                       <span className="inline-flex items-center gap-1 text-xs text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>{t('AWAITING_AUTH')}</span></span>

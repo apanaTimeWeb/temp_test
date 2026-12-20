@@ -9,7 +9,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, Calendar, Check, Copy, Printer, Scissors, Tag, X } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface AdminMembersCouponsFlyerModalProps {
   isOpen: boolean;

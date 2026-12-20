@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Typed SQL-row-to-domain mapper and LIKE-pattern helper for seat gap reports (Rule 89, Rule 73, Rule 92).
 // FLOW: AdminAccountingSeatGapReportRepository -> AdminAccountingSeatGapReportMapper -> AdminAccountingSeatGapSummaryDomain
 
-import { ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
+import {
+  ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY,
+  AdminSeatGapDbStatus,
+  AdminSeatGapReportStatus,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
 
 import type {
   AdminAccountingSeatGapRowDomain,
@@ -25,8 +29,10 @@ export class AdminAccountingSeatGapReportMapper {
 
     const rows: AdminAccountingSeatGapRowDomain[] = rawRows.map((row) => {
       const normalizedStatus: AdminAccountingSeatGapStatus =
-        row.seat_status === 'FREE' ? 'vacant' : 'maintenance';
-      if (normalizedStatus === 'vacant') vacantSeats += 1;
+        row.seat_status === AdminSeatGapDbStatus.FREE
+          ? AdminSeatGapReportStatus.VACANT
+          : AdminSeatGapReportStatus.MAINTENANCE;
+      if (normalizedStatus === AdminSeatGapReportStatus.VACANT) vacantSeats += 1;
       else maintenanceSeats += 1;
 
       const monthlyMinor = BigInt(row.monthly_price_minor ?? '0');

@@ -3,9 +3,9 @@ feature: "admin_communication_whatsapp_templates"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 documentation_status: "current"
-verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
+verification_scope: "static-audit, vitest, repo-tsc, live-pg-rollback-tx (runtime server/browser DEFERRED_TO_HOST_RUNTIME)"
 ---
 
 # Communication WhatsApp Templates — Autonomous Submodule Specification
@@ -54,8 +54,10 @@ Frontend API endpoints (`ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API`, via `@/lib
 
 ## 6. Security, i18n & Known Follow-ups
 - Safe error sanitizer prevents raw SQL/Prisma/stack/internal messages from leaking into UI.
-- `handleTest` guards missing `activeTemplate` and sanitizes `testPhone` to digits only before building `https://wa.me/91...` with `noopener,noreferrer`.
-- `EditModal` `maxLength` now matches `ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS` (`1024`).
+- `handleTest` guards missing `activeTemplate`, strips leading `91` on 12-digit inputs to prevent `wa.me/9191...`, and builds `https://wa.me/91...` with `noopener,noreferrer`.
+- `EditModal` `category` `maxLength` aligned to `64` (matching DB `varchar(64)` and BE `@MaxLength(64)`); `body` `maxLength` matches `ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS` (`1024`).
+- `useAdminCommunicationWhatsappTemplatesMutations.ts` fingerprints `create`/`update` idempotency intents with `JSON.stringify(payload)` to prevent `409 Conflict` on edited retries against durable `public.idempotency_keys`.
+- `AdminCommunicationWhatsappTemplatesConstants.ts` uses `StatusCodes` from `http-status-codes`; `FilterBar.tsx` uses `min-w-60`; `copyTemplateToClipboard` handles rejected clipboard promises.
 - Locale parity: `ADMIN_COMMUNICATION` has 266 EN / 266 HI keys synced to `frontend/src/lib/locales/admin_merged_{en,hi}.json` (added `WHATSAPP_TEMPLATE_ERROR_NETWORK` & `WHATSAPP_TEMPLATE_ERROR_TIMEOUT`).
 - Noted pre-existing follow-ups (preserved to avoid altering existing English copy / UX contracts unprompted): `EditModal.tsx` and some `Card.tsx` badge labels remain in English, and `EditModal` uses controlled React state instead of RHF+Zod.
 

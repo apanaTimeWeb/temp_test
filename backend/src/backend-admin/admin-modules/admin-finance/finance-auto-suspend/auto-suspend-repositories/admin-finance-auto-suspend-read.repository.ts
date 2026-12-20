@@ -2,6 +2,10 @@
 // FLOW: AdminFinanceAutoSuspendRepository -> read.repository.ts -> PostgreSQL
 
 import {
+  ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY,
+  ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE,
+} from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
+import {
   mapAutoSuspendRuleRow,
   mapSuspendedMemberRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-mappers/admin-finance-auto-suspend.mapper.js';
@@ -98,7 +102,7 @@ export async function querySuspendedMembersList(
     `WITH tenant_tz AS (
        SELECT COALESCE(
          (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-         'Asia/Kolkata'
+         $5::text
        ) AS tz
      ),
      bounds AS (
@@ -108,7 +112,7 @@ export async function querySuspendedMembersList(
             m.branch_id::text AS branch_id, b.name AS branch_name,
             p.name AS plan_name, s.seat_code AS seat_number, sh.name AS shift_name,
             m.due_fee_minor::text AS due_fee_minor,
-            COALESCE(NULLIF(TRIM(m.currency), ''), 'INR') AS currency,
+            COALESCE(NULLIF(TRIM(m.currency), ''), $6::text) AS currency,
             GREATEST(0, COALESCE((bounds.today - m.expiry_date)::int, 0), COALESCE(m.consecutive_absent_days, 0))::int AS days_overdue,
             m.status::text AS status, m.created_at, m.updated_at
        FROM public.admin_members m
@@ -121,7 +125,7 @@ export async function querySuspendedMembersList(
         AND m.status::text = 'SUSPENDED' AND m.deleted_at IS NULL
       ORDER BY m.updated_at DESC, m.id DESC
       LIMIT $3 OFFSET $4`,
-    [libraryId, branchId ?? null, safeLimit, offset],
+    [libraryId, branchId ?? null, safeLimit, offset, ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE, ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY],
   )) as SuspendedMemberSqlRow[];
 
   return { total, items: rows.map(mapSuspendedMemberRow) };

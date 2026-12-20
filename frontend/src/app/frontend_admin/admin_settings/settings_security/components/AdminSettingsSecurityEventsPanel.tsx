@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Displays live immutable security audit events for the tenant with URL-synced category filter.
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityEventsQuery -> GET /api/v1/admin/settings/security/events.
 
-import { ADMIN_SECURITY_EVENT_FILTERS } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
+import { ADMIN_SECURITY_EVENT_FILTERS } from '@/app/frontend_admin/admin_settings/settings_security/constants/admin_settings_security.constants';
 import { useAdminSecurityEventsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
@@ -63,7 +63,7 @@ export default function AdminSettingsSecurityEventsPanel() {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[200px]">
+          <div className="relative min-w-52">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
             <input
               type="text"

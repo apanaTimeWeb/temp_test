@@ -3,7 +3,7 @@ feature: "admin_dashboard_overview"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "workspace-local"
 documentation_status: "current"
 portability_score: "8/8"
@@ -159,7 +159,9 @@ No mutations to invalidate. Switching branch in `AdminBranchProvider` triggers `
 ## 18. Known Contract Gaps & Bug Log
 
 - Runtime live-backend browser verification is `DEFERRED_TO_HOST_RUNTIME` because local servers (`localhost:3000` / `localhost:4000`) are not running in this session.
-- `admin_dashboard_overview` backend messages (`ADMIN.DASHBOARD_OVERVIEW_RETRIEVED`) are i18n keys in backend `overview-locales/{en,hi}/admin-dashboard-overview-messages.json` (currently `{}` — read-only backend, not modified). Frontend never displays those raw keys.
+- Backend `overview-locales/{en,hi}/admin-dashboard-overview-messages.json` are populated (EN + Roman Hinglish). Frontend never displays raw message keys.
+- `ADMIN_DASHBOARD_HTTP_STATUS` now derives from `StatusCodes` (`http-status-codes`) and MSW scenarios use `ADMIN_DASHBOARD_HTTP_STATUS.OK`.
+- Live PostgreSQL `library_os_master` read-only check verified all 11/11 read tables and cross-tenant isolation (`0` rows).
 
 ## 19. Rule Compliance Checklist
 

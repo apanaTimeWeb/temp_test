@@ -4,12 +4,12 @@ import {
   ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES,
   ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES,
 } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/mocks/fixtures/AdminAccountsFinancialReportsFixtures';
+import { buildFinancialReportPdfBlob } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsPdfBuilder';
+import { printFinancialReport } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsPrintHtml';
 import {
-  buildFinancialReportPdfBlob,
   exportFinancialReportCsv,
   exportFinancialReportExcel,
-  printFinancialReport,
-} from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsExporter';
+} from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsSpreadsheet';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';

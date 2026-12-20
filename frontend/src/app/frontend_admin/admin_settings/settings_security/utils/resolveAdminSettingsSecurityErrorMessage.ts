@@ -52,3 +52,14 @@ export function resolveAdminSettingsSecurityErrorMessage(
 
   return dict.generic;
 }
+
+export function toSecurityApiError(
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallback: string,
+): ApiResponseError {
+  return new ApiResponseError(res.message || fallback, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+  });
+}

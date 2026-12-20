@@ -2,6 +2,8 @@
 // FLOW: controllers | dto | exceptions | service -> admin-staff-directory.constants.ts
 
 export const ADMIN_STAFF_DIRECTORY_RATE_TIER = 'ADMIN_STAFF_STANDARD' as const;
+export const ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY = 'INR' as const;
+export const ADMIN_STAFF_DIRECTORY_OUTBOX_SCHEMA_VERSION = 1 as const;
 
 export const ADMIN_STAFF_DIRECTORY_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

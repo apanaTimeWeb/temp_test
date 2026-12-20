@@ -8,6 +8,7 @@ import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 import {
+  ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY,
   ADMIN_FINANCE_PAYMENT_MODE_VALUES,
   ADMIN_FINANCE_PAYMENT_STATUS_VALUES,
   ADMIN_FINANCE_PAYMENTS_FORMAT_VALUES,
@@ -45,7 +46,7 @@ export class AdminFinancePaymentCreateDto {
   @Max(Number.MAX_SAFE_INTEGER)
   declare lateFeeMinor?: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)

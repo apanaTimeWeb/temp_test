@@ -1,7 +1,7 @@
 ---
 feature: "admin-dashboard-overview"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "dashboard-overview-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -54,7 +54,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 ## 6. Query & Mutation Flow / Key Sequences
 - Both routes resolve authoritative `libraryId` + `authorizedBranchId` via `@AdminTenantId()` / `resolveAuthorizedBranchId(tenantContext, query.branchId)`.
 - Service validates UUIDs, strict `range` allowlist, real `YYYY-MM-DD` calendar dates, and `startDate <= endDate`.
-- Repository computes `bounds.today` inside `TENANT_TODAY_CTE` using `public.libraries.timezone` (fallback `Asia/Kolkata`) and applies index-friendly date ranges with reused bind params.
+- Repository computes `bounds.today` inside `TENANT_TODAY_CTE` using `public.libraries.timezone` (bound `$2::text` fallback `ADMIN_DASHBOARD_DEFAULT_TIMEZONE`) and currency fallback (bound `$3::text` `ADMIN_DASHBOARD_DEFAULT_CURRENCY`), applying index-friendly date ranges with reused bind params. Zero raw `'INR'` / `'Asia/Kolkata'` SQL literals remain.
 - Typed mappers convert PostgreSQL `int8` minor-unit sums to exact strings and counts to finite integers.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules

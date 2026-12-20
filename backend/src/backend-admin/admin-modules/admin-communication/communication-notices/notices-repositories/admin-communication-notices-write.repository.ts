@@ -5,6 +5,8 @@ import { randomUUID } from 'node:crypto';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { ADMIN_COMMUNICATION_NOTICES_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
+
 import { mapAdminNoticeRow } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices.mapper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -127,7 +129,14 @@ export async function insertNoticeOutboxEvent(manager: EntityManager, input: Adm
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-    [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload)],
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+    [
+      randomUUID(),
+      randomUUID(),
+      input.eventType,
+      input.aggregateId,
+      JSON.stringify(input.payload),
+      ADMIN_COMMUNICATION_NOTICES_OUTBOX_SCHEMA_VERSION,
+    ],
   );
 }

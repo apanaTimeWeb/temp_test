@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for locker creation, bulk generation, allotment, and policy (Rule 48).
 // FLOW: HTTP request -> AdminLockersMatrixCommandController -> AdminLockersMatrixService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -83,7 +83,7 @@ export class AdminLockersMatrixCommandController {
   updateLocker(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminLockersUpdateDto,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     return this.service.updateLocker(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });

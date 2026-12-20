@@ -110,3 +110,4 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 |---|---|---|---|
 | `1.0.0` | `2026-12-10` | AI Architect | Initial static scan documentation |
 | `1.1.0` | `2026-12-20` | AI Architect | Fixed `tenant_tz` refund date filtering, parallel `Promise.all` reads, typed BigInt mapper, calendar-date validation, `HttpStatus.*` Swagger, Rule 50 event constant, EN/HI Roman Hinglish locales, `contracts/` & docs trio, expanded tests |
+| `1.2.0` | `2026-12-20` | AI Architect | Parameterized default currency SQL param (Rule 92) and verified all 3 P&L queries live against PostgreSQL (`admin_payments=450000`, `admin_expenses=45000`, `admin_refunds=0`, `currency='INR'`, `2026-12`, `Electricity=45000`) |

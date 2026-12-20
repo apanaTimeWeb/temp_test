@@ -27,8 +27,8 @@ import { DataGrid, type DataGridCellParams, type DataGridColumn } from '@/app/fr
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Calendar, CreditCard, Download, FileSpreadsheet, FileText, Mail, MessageSquare, Printer, Receipt, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from '@/lib/toast';
 
 const ADMIN_FINANCE_MODE_BADGE: Record<AdminFinancePayment['mode'], string> = {
   cash: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-success-text',
@@ -94,12 +94,16 @@ export function AdminFinancePaymentsPage() {
 
   const visible = useMemo(() => allPayments.filter((payment) => {
     let branchMatch = true;
-    if (!isAllBranches && selectedBranchId.toUpperCase() !== 'ALL' && selectedBranch && payment.branch) {
-      const pBranch = payment.branch.toLowerCase().trim();
-      const sName = (selectedBranch.name ?? '').toLowerCase().trim();
-      const sId = (selectedBranch.id ?? '').toLowerCase().trim();
-      const sCode = (selectedBranch.code ?? '').toLowerCase().trim();
-      branchMatch = pBranch.includes(sName) || sName.includes(pBranch) || pBranch === sId || pBranch === sCode;
+    if (!isAllBranches && selectedBranchId.toUpperCase() !== 'ALL' && selectedBranch) {
+      if (!payment.branch) {
+        branchMatch = false;
+      } else {
+        const pBranch = payment.branch.toLowerCase().trim();
+        const sName = (selectedBranch.name ?? '').toLowerCase().trim();
+        const sId = (selectedBranch.id ?? '').toLowerCase().trim();
+        const sCode = (selectedBranch.code ?? '').toLowerCase().trim();
+        branchMatch = (Boolean(sName) && (pBranch.includes(sName) || sName.includes(pBranch))) || (Boolean(sId) && pBranch === sId) || (Boolean(sCode) && pBranch === sCode);
+      }
     }
     const q = search.trim().toLowerCase();
     const searchMatch = !q || payment.studentName.toLowerCase().includes(q) || payment.smartId.toLowerCase().includes(q) || payment.receiptNumber.toLowerCase().includes(q) || Boolean(payment.txnId?.toLowerCase().includes(q));
@@ -138,12 +142,12 @@ export function AdminFinancePaymentsPage() {
     toast.success(t('CSV_DOWNLOADED'), { id: 'admin_finance-finance_payments-components-AdminFinancePaymentsPage-toast-98-1' });
   };
 
-  const handleDownloadPdf = (payment: AdminFinancePayment) => {
+  const handleDownloadPdf = useCallback((payment: AdminFinancePayment) => {
     downloadPaymentInvoicePdf(payment);
     toast.success(`Downloading Tax Invoice PDF (${payment.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' });
-  };
+  }, []);
 
-  const handleEmailReceipt = (payment: AdminFinancePayment) => {
+  const handleEmailReceipt = useCallback((payment: AdminFinancePayment) => {
     if (!payment.studentEmail) {
       toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' });
       return;
@@ -153,13 +157,13 @@ export function AdminFinancePaymentsPage() {
       `Fee Payment Receipt - ${payment.receiptNumber} - Smart Library`,
       `Dear ${payment.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nSmart Library Accounts Division`,
     );
-  };
+  }, [t]);
 
-  const handleShareWhatsApp = (payment: AdminFinancePayment) => {
+  const handleShareWhatsApp = useCallback((payment: AdminFinancePayment) => {
     const text = `Hello ${payment.studentName}, thank you for your payment!\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}\nMode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\nSmart Library Admin`;
     const popup = window.open(buildWhatsAppLink(payment.studentPhone, text), '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-  };
+  }, []);
 
   const renderModeLabel = (mode: AdminFinancePayment['mode']) => mode === 'cash' ? t('CASH') : mode === 'upi' ? t('UPI') : mode === 'card' ? t('CARD') : mode === 'bank' ? t('BANK_TRANSFER') : t('UNKNOWN');
 
@@ -178,13 +182,13 @@ export function AdminFinancePaymentsPage() {
         <div className="flex items-center gap-1.5">
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={(e) => { e.stopPropagation(); setReceiptModalPayment(params.data); }} aria-label={t('VIEW_RECEIPT', { number: params.data.receiptNumber })} title="View receipt (80mm)"><Receipt size={15} strokeWidth={2.2} aria-hidden="true" /></button>
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={(e) => { e.stopPropagation(); setInvoiceModalPayment(params.data); }} aria-label={t('VIEW_INVOICE', { number: params.data.receiptNumber })} title="View Tax Invoice"><FileText size={15} strokeWidth={2.2} aria-hidden="true" /></button>
-          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" title="Direct PDF Download" aria-label={`Download PDF invoice for ${params.data.receiptNumber}`} onClick={(e) => { e.stopPropagation(); downloadPaymentInvoicePdf(params.data); toast.success(`Downloading Tax Invoice PDF (${params.data.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' }); }}><Download size={15} strokeWidth={2.2} aria-hidden="true" /></button>
-          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" title="Email Receipt to Student" aria-label={`Email receipt ${params.data.receiptNumber} to ${params.data.studentName}`} onClick={(e) => { e.stopPropagation(); if (!params.data.studentEmail) { toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' }); return; } openFinanceMailtoClient(params.data.studentEmail, `Fee Payment Receipt - ${params.data.receiptNumber} - Smart Library`, `Dear ${params.data.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${params.data.receiptNumber}\nDate: ${formatDate(params.data.date)}\nAmount: ${formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit)}\nPayment Mode: ${params.data.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nSmart Library Accounts Division`); }}><Mail size={15} strokeWidth={2.2} aria-hidden="true" /></button>
-          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" title="Share receipt via WhatsApp (auto phone prefilled)" aria-label={`Share receipt ${params.data.receiptNumber} with ${params.data.studentName} on WhatsApp`} onClick={(e) => { e.stopPropagation(); const text = `Hello ${params.data.studentName}, thank you for your payment!\nReceipt No: ${params.data.receiptNumber}\nDate: ${formatDate(params.data.date)}\nAmount: ${formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit)}\nMode: ${params.data.mode.toUpperCase()}\nStatus: Verified & Confirmed.\nSmart Library Admin`; const popup = window.open(buildWhatsAppLink(params.data.studentPhone, text), '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }}><MessageSquare size={15} strokeWidth={2.2} aria-hidden="true" /></button>
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" title="Direct PDF Download" aria-label={`Download PDF invoice for ${params.data.receiptNumber}`} onClick={(e) => { e.stopPropagation(); handleDownloadPdf(params.data); }}><Download size={15} strokeWidth={2.2} aria-hidden="true" /></button>
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" title="Email Receipt to Student" aria-label={`Email receipt ${params.data.receiptNumber} to ${params.data.studentName}`} onClick={(e) => { e.stopPropagation(); handleEmailReceipt(params.data); }}><Mail size={15} strokeWidth={2.2} aria-hidden="true" /></button>
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" title="Share receipt via WhatsApp (auto phone prefilled)" aria-label={`Share receipt ${params.data.receiptNumber} with ${params.data.studentName} on WhatsApp`} onClick={(e) => { e.stopPropagation(); handleShareWhatsApp(params.data); }}><MessageSquare size={15} strokeWidth={2.2} aria-hidden="true" /></button>
         </div>
       ) : null,
     },
-  ], [t]);
+  ], [t, handleDownloadPdf, handleEmailReceipt, handleShareWhatsApp]);
 
   return (
     <div className="space-y-6 pb-10">
@@ -220,7 +224,7 @@ export function AdminFinancePaymentsPage() {
       <AdminFinancePaymentsKpiGrid totalCollected={kpiStats.totalCollected} validCount={kpiStats.validCount} digitalShare={kpiStats.digitalShare} totalLateFee={kpiStats.totalLateFee} timeRangeLabel={timeRangeLabel} />
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
+        <div className="relative flex-1 min-w-52 max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input maxLength={100} type="text" placeholder={t('SEARCH_PLACEHOLDER')} value={search} onChange={(e) => { setSearch(e.target.value); setUrlTablePage0(0); }} className="min-h-11 w-full rounded-lg border border-border-input bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
         </div>

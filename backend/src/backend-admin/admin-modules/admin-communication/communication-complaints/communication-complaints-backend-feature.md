@@ -1,7 +1,7 @@
 ---
 feature: "admin-communication-complaints"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.3.0"
 api_contract_source: "communication-complaints-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -70,8 +70,8 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 
 ## 9. Transactions, Locking & Idempotency
 - Both mutations wrapped in `ds.transaction`; `updateStatus` locks rows via `FOR UPDATE OF c`.
-- `POST` and `PATCH` enforce `IdempotencyInterceptor`.
-- Host follow-up: upgrade RAM `Map` store in `admin-core` to durable PostgreSQL `idempotency_keys` (Rule 103).
+- `POST` and `PATCH` enforce `IdempotencyInterceptor` (durable PostgreSQL-backed via `public.idempotency_keys` with SHA-256 payload fingerprinting & `409` mismatch protection).
+- Live PG verified (`2026-12-20`, `library_os_master`): transactional anonymous `INSERT` → `RESOLVED UPDATE` (`rev=1`, `resolved_date`, `resolved_by`) → reopen `OPEN` (`rev=2`, clears `resolved_date`/`resolved_by`) → `audit_logs` → `outbox_events` → `ROLLBACK` (`2` existing rows untouched).
 
 ## 10. Validation & Error Handling
 - `class-validator` (`whitelist: true`, `forbidNonWhitelisted: true`) aligned to live PG column lengths.
@@ -86,8 +86,8 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 - `resolved_date` set via tenant `libraries.timezone` fallback `'Asia/Kolkata'` on `RESOLVED`; cleared to `NULL` (along with `resolved_by`) on reopen (`OPEN`/`IN_PROGRESS`).
 
 ## 13. Events & Outbox Contracts
-- `COMMUNICATION.COMPLAINT.SUBMITTED` and `COMMUNICATION.COMPLAINT.STATUS_UPDATED` (schema v1, `status: 'PENDING'`).
-- Host follow-up: register in `src/core/event-registry.constants.ts` and attach relay worker.
+- `COMMUNICATION.COMPLAINT.SUBMITTED` and `COMMUNICATION.COMPLAINT.STATUS_UPDATED` (schema v1, `status: 'PENDING'`, parameterized via `ADMIN_COMMUNICATION_COMPLAINTS_OUTBOX_SCHEMA_VERSION`).
+- Registered at `src/core/event-registry.constants.ts:206-207`; host BullMQ/Redis relay worker pending (`REDIS_ENABLED=false`).
 
 ## 14. Caching, Jobs & Queues
 - None owned locally in this module. BullMQ/Redis outbox relay is a host concern.
@@ -115,4 +115,5 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 - Verified via strict `tsc`, compiled unit suite, live PostgreSQL `BEGIN ... ROLLBACK`, static hygiene scan, and `npm run test:sql-parity`.
 
 ## 22. Open Risks / Host Follow-Ups
-- See `AI_REPAIR_SCOPE.md` Section 3 (event registry, domain-root dependencies doc, durable PG idempotency table, global filter forwarding, BullMQ relay, partial index migration, CI scanners).
+- See `AI_REPAIR_SCOPE.md` Section 3 (domain-root dependencies doc, global filter forwarding, BullMQ relay, partial index migration, CI scanners). `COMMUNICATION.COMPLAINT.*` events are already registered at `src/core/event-registry.constants.ts:206-207`, and `IdempotencyInterceptor` is durable PG-backed via `public.idempotency_keys`.
+- **1.3.0 Re-Open Fixes (2026-12-20):** Added `ParseUUIDPipe` on `PATCH :id/status`; added `ADMIN_COMMUNICATION_COMPLAINTS_OUTBOX_SCHEMA_VERSION = 1 as const` and parameterized `outbox_events.schema_version` as `$6::int`.

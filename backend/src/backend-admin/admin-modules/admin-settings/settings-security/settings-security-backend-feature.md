@@ -1,7 +1,7 @@
 ---
 feature: "admin-settings-security"
 owner_role: "admin"
-module_version: "1.0.1"
+module_version: "1.1.0"
 api_contract_source: "settings-security-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -66,7 +66,8 @@ Concern-split across 4 repositories (all `<= 200L`). Deterministic tie-breakers 
 No submodule-local Redis cache keys; uses `CoreAuthorizationContextService.invalidateSession` / `invalidateUser` (zero cross-tenant `invalidateAllSessions()` calls).
 
 ## 11. Event Emitter & Consumer Registry
-Emits 4 Rule 50 events via `public.outbox_events`: `POLICY_UPDATED`, `SESSION_REVOKED`, `OTHER_SESSIONS_REVOKED`, `USER_STATUS_UPDATED`.
+Emits 4 Rule 50 events via `public.outbox_events`: `POLICY_UPDATED`, `SESSION_REVOKED`, `OTHER_SESSIONS_REVOKED`, `USER_STATUS_UPDATED` (verified registered in `src/core/event-registry.constants.ts:181-184`).
+- **Unit 28 Fixes (v1.1.0)**: Added `ParseUUIDPipe` on `DELETE sessions/:sessionId` & `PATCH users/:userId/status`, extracted `ADMIN_SETTINGS_SECURITY_EVENT_SCHEMA_VERSION` constant and bound `$6::int` in `writeOutboxEvent`.
 
 ## 12. Background Jobs & Distributed Queue Tasks
 None inside this submodule (outbox relay worker is host-owned).
@@ -105,5 +106,6 @@ Keep folder at `src/backend-admin/admin-modules/admin-settings/settings-security
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| `1.1.0` | `2026-12-20` | Antigravity | Unit 28 audit fixes: `ParseUUIDPipe` on 2 `:id` routes, outbox schema-version constant (`$6::int`), verified event registry lines 181-184. |
 | `1.0.1` | `2026-12-20` | AI Architect | Fixed PG `42P08` casts, `ON CONFLICT (library_id)` restore, mandatory `actorId`, `outbox_events`, targeted `invalidateSession`, `account` filter parity, Rule 75 splits, IP/CIDR validation, EN/HI locales, docs. |
 | `1.0.0` | `2026-12-10` | AI Architect | Initial scan-generated docs. |

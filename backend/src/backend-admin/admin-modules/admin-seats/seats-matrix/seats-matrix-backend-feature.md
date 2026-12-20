@@ -2,7 +2,7 @@
 feature: "admin-seats-matrix"
 owner_role: "admin"
 domain: "admin-seats"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "seats-matrix-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -114,6 +114,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Committed `public.audit_logs` + Rule 50 `public.outbox_events` (`ADMIN.SEATS_MATRIX.{SEAT_CREATED,STATUS_UPDATED,SEAT_ALLOCATED,SEAT_VACATED,SHIFT_UPDATED}`).
 - Fixed invalid `'EXPIRING'` value against `admin_members_status_enum` (`status = 'ACTIVE'::public.admin_members_status_enum`) and added explicit PG enum casts for `admin_seats`, `admin_members`, `admin_membership_plans`, and `admin_lockers`.
 - Replaced host `CURRENT_DATE` / UTC expiry defaults with tenant-timezone expressions (`libraries.timezone`, fallback `Asia/Kolkata`).
+- **Unit 25 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on all 4 `:id` routes (`PATCH :id/status`, `POST :id/allocate`, `POST :id/vacate`, `PATCH :id/shift`), extracted `ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE` & `ADMIN_SEATS_MATRIX_EVENT_SCHEMA_VERSION` constants (`$11::text`/`$13::text`/`$6::text` in allocation SQL, `$6::int` in `insertMatrixOutboxEvent`).
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -135,4 +136,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 25 audit fixes: `ParseUUIDPipe` on 4 `:id` routes, default timezone & outbox schema-version constants. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

@@ -1,7 +1,7 @@
 import { isValidAdminCouponsCalendarDate, type AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { format, parseISO } from 'date-fns';
 import { enIN, hi } from 'date-fns/locale';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function formatAdminCouponsDiscount(
   coupon: Pick<AdminCouponsCoupon, 'discount' | 'type' | 'currencyCode' | 'amountUnit'>,

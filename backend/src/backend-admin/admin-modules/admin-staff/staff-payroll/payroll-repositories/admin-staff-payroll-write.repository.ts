@@ -8,6 +8,10 @@ import { Injectable } from '@nestjs/common';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import {
+  ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY,
+  ADMIN_STAFF_PAYROLL_OUTBOX_SCHEMA_VERSION,
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
+import {
   type AdminStaffPayrollSqlRow,
   mapAdminPayrollRowToDomain,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll.mapper.js';
@@ -86,7 +90,7 @@ export class AdminStaffPayrollWriteRepository {
        VALUES
         ($1::uuid, $2::uuid, $3::uuid, 'STAFF_PAYROLL_EXPENSE', 'DEBIT', $4::bigint, $5),
         ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, netMinor.toString(), currency || 'INR', randomUUID()],
+      [randomUUID(), libraryId, journalId, netMinor.toString(), currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, randomUUID()],
     );
   }
 
@@ -115,8 +119,8 @@ export class AdminStaffPayrollWriteRepository {
     await manager.query(
       `INSERT INTO public.outbox_events
         (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-      [randomUUID(), eventId, entry.eventType, entry.aggregateId, JSON.stringify({ ...entry.payload, eventId })],
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+      [randomUUID(), eventId, entry.eventType, entry.aggregateId, JSON.stringify({ ...entry.payload, eventId }), ADMIN_STAFF_PAYROLL_OUTBOX_SCHEMA_VERSION],
     );
   }
 }

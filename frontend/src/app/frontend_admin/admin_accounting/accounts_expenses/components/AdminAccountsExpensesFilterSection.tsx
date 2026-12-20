@@ -6,7 +6,7 @@ import type {
   AdminAccountsExpensesCategoryFilter,
   AdminAccountsExpensesFilterSectionProps,
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
-import type { AdminExpenseTimeRange } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesExports';
+import type { AdminExpenseTimeRange } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesFilter';
 import { CheckCircle2, Clock, FileSpreadsheet, RotateCcw, Search, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -123,7 +123,7 @@ export function AdminAccountsExpensesFilterSection({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4 flex-1">
             {onSearchChange && (
-              <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px] sm:max-w-xs">
+              <div className="relative flex-1 min-w-0 w-full sm:min-w-48 sm:max-w-xs">
                 <label htmlFor="admin-expense-search" className="sr-only">
                   Search Expenses
                 </label>

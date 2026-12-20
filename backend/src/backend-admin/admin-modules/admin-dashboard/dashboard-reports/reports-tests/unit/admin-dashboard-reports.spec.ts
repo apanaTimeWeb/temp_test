@@ -95,7 +95,11 @@ describe('AdminDashboardReports unit suite', () => {
     assert.match(executed[3]?.sql ?? '', /AT TIME ZONE bounds\.tz/);
     assert.match(executed[3]?.sql ?? '', /status::text = 'APPROVED'/);
     assert.ok(executed.every((q) => !q.sql.includes("status::text <> 'REJECTED'")));
-    assert.deepEqual(executed[0]?.params, [LIB_ID, BRANCH_ID]);
+    assert.ok(executed.every((q) => !q.sql.includes("'Asia/Kolkata'") && !q.sql.includes("'INR'")));
+    assert.deepEqual(executed[0]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID, 'INR']);
+    assert.deepEqual(executed[1]?.params, [LIB_ID, BRANCH_ID]);
+    assert.deepEqual(executed[2]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID]);
+    assert.deepEqual(executed[3]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID]);
   });
 
   it('returns zeroed defaults on empty rows and maps DB unavailable/22P02/500 safely', async () => {

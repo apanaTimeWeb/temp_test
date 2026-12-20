@@ -11,6 +11,7 @@ export interface AdminFinanceRefundsRagDocument {
 
 const PII_KEYS = new Set([
   'email',
+  'studentName',
   'studentEmail',
   'phone',
   'studentPhone',
@@ -36,7 +37,6 @@ export function mapAdminFinanceRefundsToRag(item: unknown, index = 0): AdminFina
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.studentName === 'string' && rec.studentName) ||
     id;
   return {
     id,

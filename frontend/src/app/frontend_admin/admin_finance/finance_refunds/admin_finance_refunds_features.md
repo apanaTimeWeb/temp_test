@@ -3,7 +3,7 @@ feature: "admin_finance_refunds"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -105,3 +105,4 @@ Base prefix: `/api/v1/admin/finance/refunds` (`JwtAuthGuard`, `RolesGuard`, `@Ro
 - Standalone scenario harness preserved under `tests/harness/` covering `ACTIVE`, `EMPTY`, `SERVER_500`, `TIMEOUT`, `UNAUTHORIZED`.
 - `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
+- Unit 16 re-audit fixes (`2026-12-20`): `constants/admin_finance_refunds.constants.ts` uses `StatusCodes` (`http-status-codes`), `utils/adminFinanceRefundsCsvExcel.ts` uses local `formatLocalRefundsExportDate()` instead of UTC `.toISOString().slice(0, 10)`, `utils/adminFinanceRefundsScope.ts` enforces strict fail-closed `filterRefundsByScope` branch matching, `hooks/useAdminFinanceRefundMutations.ts` fingerprints `DISBURSE` with `paymentMethod` + `transactionUtr`, `AdminFinanceRefundsPage.tsx` uses `min-w-60`, and `AdminFinanceRefundsTable.tsx` replaces undefined Tailwind v3 `min-w-230` with `min-w-max`.

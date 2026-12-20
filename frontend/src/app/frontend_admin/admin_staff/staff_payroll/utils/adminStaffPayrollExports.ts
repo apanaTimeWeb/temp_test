@@ -1,5 +1,5 @@
 import type { StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function escapePayrollCsvCell(value: unknown): string {
   const raw = String(value ?? '');

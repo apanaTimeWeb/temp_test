@@ -3,7 +3,7 @@ feature: "admin_finance_referrals"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -105,3 +105,4 @@ Base prefix: `/api/v1/admin/finance/referrals` (`JwtAuthGuard`, `RolesGuard`, `@
 - Standalone scenario harness preserved under `tests/harness/`.
 - `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
+- Unit 15 re-audit fixes (`2026-12-20`): `constants/admin_finance_referrals.constants.ts` uses `StatusCodes` (`http-status-codes`), `utils/adminFinanceReferralsCsvExcel.ts` uses local `formatLocalReferralsExportDate()` instead of UTC `.toISOString().slice(0, 10)`, `hooks/useAdminFinanceReferralsMutations.ts` fingerprints `redeemKeyRef` with `JSON.stringify({ backendId, body })` (including `utrReference`), and `components/AdminFinanceReferralsPage.tsx` enforces fail-closed `matchBranch` when `branch`/`branchId` is absent.

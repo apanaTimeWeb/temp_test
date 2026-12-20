@@ -16,7 +16,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { ADMIN_STAFF_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import {
+  ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY,
+  ADMIN_STAFF_STATUS_VALUES,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
 
 import type { AdminStaffAccountStatus } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
@@ -79,7 +82,7 @@ export class AdminStaffDirectoryCreateDto {
   @Matches(/^\d{1,18}$/)
   baseSalaryMinor?: string;
 
-  @ApiPropertyOptional({ example: 'INR' })
+  @ApiPropertyOptional({ example: ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)

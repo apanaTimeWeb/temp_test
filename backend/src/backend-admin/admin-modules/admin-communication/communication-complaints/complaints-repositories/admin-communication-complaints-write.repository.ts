@@ -5,8 +5,12 @@ import { randomUUID } from 'node:crypto';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
-import { ADMIN_COMMUNICATION_COMPLAINTS_DEFAULT_TIMEZONE } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-constants/admin-communication-complaints.constants.js';
+import {
+  ADMIN_COMMUNICATION_COMPLAINTS_DEFAULT_TIMEZONE,
+  ADMIN_COMMUNICATION_COMPLAINTS_OUTBOX_SCHEMA_VERSION,
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-constants/admin-communication-complaints.constants.js';
 import { mapAdminComplaintRow } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-mappers/admin-communication-complaints.mapper.js';
+import { AdminComplaintStatus } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-repositories/admin-communication-complaints-complaint.entity.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminCommunicationComplaintDomain } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
@@ -19,8 +23,6 @@ import type {
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-types/admin-communication-complaints.types.js';
 
 const BRANCH_NAME_RETURNING = `COALESCE((SELECT b.name FROM public.branches b WHERE b.id = public.admin_complaints.branch_id AND b.library_id = public.admin_complaints.library_id AND b.deleted_at IS NULL LIMIT 1), '') AS branch_name`;
-
-const TENANT_TODAY_EXPR = `(NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid LIMIT 1), '${ADMIN_COMMUNICATION_COMPLAINTS_DEFAULT_TIMEZONE}'))::date`;
 
 const INSERT_COMPLAINT_SQL = `INSERT INTO public.admin_complaints (
   library_id, branch_id, member_id, anonymous, subject, description,
@@ -66,8 +68,12 @@ export async function updateAdminComplaintStatusRow(
   ];
   const params: unknown[] = [libraryId, id, input.status];
 
-  if (input.status === 'RESOLVED') {
-    sets.push(`resolved_date = ${TENANT_TODAY_EXPR}`);
+  if (input.status === AdminComplaintStatus.RESOLVED) {
+    params.push(ADMIN_COMMUNICATION_COMPLAINTS_DEFAULT_TIMEZONE);
+    const tzParam = `$${params.length}::text`;
+    sets.push(
+      `resolved_date = (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), ${tzParam}))::date`,
+    );
     params.push(input.resolvedBy);
     sets.push(`resolved_by = $${params.length}`);
   } else {
@@ -122,7 +128,14 @@ export async function insertComplaintOutboxEvent(manager: EntityManager, input: 
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-    [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload)],
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+    [
+      randomUUID(),
+      randomUUID(),
+      input.eventType,
+      input.aggregateId,
+      JSON.stringify(input.payload),
+      ADMIN_COMMUNICATION_COMPLAINTS_OUTBOX_SCHEMA_VERSION,
+    ],
   );
 }

@@ -1,7 +1,7 @@
 ---
 feature: "admin-assets-register"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.3.0"
 api_contract_source: "assets-register-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -78,8 +78,8 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_assets/assets_
 ## 9. Transactions, Locking & Idempotency
 - Multi-step writes wrapped in `ds.transaction`.
 - Updates/AMC/soft-delete lock rows via `SELECT ... FOR UPDATE OF a`.
-- `POST` and both `PATCH` routes use `IdempotencyInterceptor`; `DELETE` is naturally idempotent.
-- Host follow-up: `admin-core` idempotency store is currently RAM `Map` (needs durable PG `idempotency_keys`, Rule 103).
+- `POST` and both `PATCH` routes use `IdempotencyInterceptor` (durable PostgreSQL-backed via `public.idempotency_keys` with SHA-256 payload fingerprinting & `409` mismatch protection); `DELETE` is naturally idempotent.
+- Live PG verified (`2026-12-20`, `library_os_master`): transactional `INSERT` -> `UPDATE` (`revision=1`, `UNDER_REPAIR`) -> `AMC UPDATE` (`revision=2`, `ACTIVE_AMC`) -> `SOFT DELETE` -> `audit_logs` -> `outbox_events` rolled back cleanly; existing `2` rows untouched.
 
 ## 10. Validation & Error Handling
 - `class-validator` (`whitelist: true`, `forbidNonWhitelisted: true`) aligned to live PG column lengths (`assetCode <= 40`, `name/locationWithinBranch/vendorName/amcVendorName <= 120`).
@@ -96,8 +96,8 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_assets/assets_
 - Monetary fields stored as integer minor units (`bigint`), serialized as strings.
 
 ## 13. Events & Outbox Contracts
-- `ASSETS.REGISTER.CREATED`, `ASSETS.REGISTER.UPDATED`, `ASSETS.REGISTER.AMC_UPDATED`, `ASSETS.REGISTER.DELETED` (schema v1, `status: 'PENDING'`).
-- Host follow-up: register in `src/core/event-registry.constants.ts` and attach relay worker.
+- `ASSETS.REGISTER.CREATED`, `ASSETS.REGISTER.UPDATED`, `ASSETS.REGISTER.AMC_UPDATED`, `ASSETS.REGISTER.DELETED` (schema v1, `status: 'PENDING'`, parameterized via `ADMIN_ASSETS_REGISTER_OUTBOX_SCHEMA_VERSION`).
+- Registered at `src/core/event-registry.constants.ts:202-205`; host BullMQ/Redis relay worker pending (`REDIS_ENABLED=false`).
 
 ## 14. Caching, Jobs & Queues
 - None owned locally in this module. BullMQ/Redis outbox relay is a host concern.
@@ -126,4 +126,5 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_assets/assets_
 - Verified via strict `tsc`, compiled unit suite, live PostgreSQL `BEGIN ... ROLLBACK`, static hygiene scan, and `npm run test:sql-parity`.
 
 ## 22. Open Risks / Host Follow-Ups
-- See `AI_REPAIR_SCOPE.md` Section 3 (event registry, `admin_assets_amc_status_enum` `'NOT_APPLICABLE'`, partial unique index, durable PG idempotency table, global filter `validationErrors` forwarding, BullMQ relay, CI security scanners).
+- See `AI_REPAIR_SCOPE.md` Section 3 (`admin_assets_amc_status_enum` `'NOT_APPLICABLE'`, partial unique index, global filter `validationErrors` forwarding, BullMQ relay, CI security scanners). `ASSETS.REGISTER.*` events are already registered at `src/core/event-registry.constants.ts:202-205`, and `IdempotencyInterceptor` is durable PG-backed via `public.idempotency_keys`.
+- **1.3.0 Re-Open Fixes (2026-12-20):** Added `ParseUUIDPipe` on `PATCH :id`, `PATCH :id/amc`, `DELETE :id`, and `GET :id`; added `ADMIN_ASSETS_REGISTER_OUTBOX_SCHEMA_VERSION = 1 as const` and parameterized `outbox_events.schema_version` as `$6::int`.

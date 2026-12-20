@@ -3,7 +3,7 @@ feature: "admin_seats_matrix"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -119,3 +119,9 @@ Base prefix: `/api/v1/admin/seats_shifts_lockers/seat-matrix` (`JwtAuthGuard`, `
 
 ## 22. Deliverables
 - Repaired module code, `constants/admin_seats_matrix.constants.ts`, `utils/resolveAdminSeatsMatrixErrorMessage.ts`, `hooks/useAdminSeatsMatrixStatusMutations.ts`, `components/AdminSeatsMatrixMain.tsx`, updated doc trio, synced EN/HI locales, and `tests/AdminSeatsMatrixEnhancements.test.tsx`.
+- **2026-12-20 (Unit 25 Audit & Repair):**
+  - Switched HTTP status constants in `constants/admin_seats_matrix.constants.ts` to `http-status-codes` `StatusCodes`.
+  - Replaced arbitrary Tailwind classes `min-h-[105px]` → `min-h-28` (`AdminSeatsMatrixFloorPlanView.tsx`) and `sm:min-w-[200px]` → `sm:min-w-52` (`AdminSeatsMatrixPage.tsx`).
+  - Hardened branch filter in `AdminSeatsMatrixPage.tsx` to strict fail-closed `seat.branchId === selectedBranch.id` (exact case-insensitive name fallback only when `seat.branchId` is absent).
+  - Upgraded all 4 single-seat mutation idempotency refs (`allocate`, `vacate`, `status`, `shift`) in `useAdminSeatsMatrixMutations.ts` and `useAdminSeatsMatrixStatusMutations.ts` to `JSON.stringify` fingerprinted `{ sig, key }` refs kept across failed retries and cleared on `onSuccess`.
+  - Open `⚠️` notes: raw `sonner` imports (`src/lib/toast.ts` missing), Devanagari in `locales/admin_seats_matrix_hi.json`, hardcoded English toast/UI strings (`useAdminSeatsMatrixMutations.ts`, `useAdminSeatsMatrixStatusMutations.ts`, `AdminSeatsMatrixBulkGenerateModal.tsx`), FE E2E path grouped under `admin_seats_shifts_lockers/`, and live runtime/CI blockers.

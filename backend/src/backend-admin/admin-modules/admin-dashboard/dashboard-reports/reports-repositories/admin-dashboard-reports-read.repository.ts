@@ -2,6 +2,10 @@
 // FLOW: AdminDashboardReportsRepository -> read.repository.ts -> PostgreSQL
 
 import {
+  ADMIN_DASHBOARD_REPORTS_DEFAULT_CURRENCY,
+  ADMIN_DASHBOARD_REPORTS_DEFAULT_TIMEZONE,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
+import {
   mapBranchSummaryReportRow,
   mapMonthlySeriesRow,
   mapReportTotalsRow,
@@ -28,14 +32,20 @@ export async function queryAdminDashboardReports(
   branchId?: string,
 ): Promise<AdminDashboardReportsDomain> {
   const boundsCte = buildReportsBoundsCte(range);
-  const params: unknown[] = [libraryId];
+  const baseParams: unknown[] = [libraryId, ADMIN_DASHBOARD_REPORTS_DEFAULT_TIMEZONE];
+  const shiftParams: unknown[] = [libraryId];
   let branchFilter = '';
   let branchFilterB = '';
+  let branchFilterShift = '';
   if (branchId) {
-    params.push(branchId);
-    branchFilter = ` AND branch_id = $2::uuid`;
-    branchFilterB = ` AND b.id = $2::uuid`;
+    baseParams.push(branchId);
+    shiftParams.push(branchId);
+    branchFilter = ` AND branch_id = $3::uuid`;
+    branchFilterB = ` AND b.id = $3::uuid`;
+    branchFilterShift = ` AND m.branch_id = $2::uuid`;
   }
+  const totalsParams: unknown[] = [...baseParams, ADMIN_DASHBOARD_REPORTS_DEFAULT_CURRENCY];
+  const currencyIdx = totalsParams.length;
 
   const [totalsRows, shiftRows, branchRows, monthlyRows] = await Promise.all([
     manager.query(
@@ -54,22 +64,22 @@ export async function queryAdminDashboardReports(
          COALESCE(
            (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY payment_date DESC LIMIT 1),
            (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY expense_date DESC LIMIT 1),
-           'INR'
+           $${currencyIdx}::text
          ) AS currency_code
        FROM bounds`,
-      params,
+      totalsParams,
     ) as Promise<AdminDashboardTotalsSqlRow[]>,
     manager.query(
       `SELECT sh.name AS shift_name,
               COALESCE(sh.capacity, 0)::int AS capacity,
               (SELECT COUNT(*)::int FROM public.admin_members m
                 WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
-                  AND m.shift_id = sh.id${branchId ? ` AND m.branch_id = $2::uuid` : ''}) AS active_members
+                  AND m.shift_id = sh.id${branchFilterShift}) AS active_members
          FROM public.admin_shifts sh
         WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL AND sh.active = true${branchId ? ` AND sh.branch_id = $2::uuid` : ''}
         ORDER BY sh.name ASC, sh.id ASC
         LIMIT 500`,
-      params,
+      shiftParams,
     ) as Promise<AdminDashboardShiftOccSqlRow[]>,
     manager.query(
       `${boundsCte}
@@ -85,7 +95,7 @@ export async function queryAdminDashboardReports(
         WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilterB}
         ORDER BY b.name ASC, b.id ASC
         LIMIT 500`,
-      params,
+      baseParams,
     ) as Promise<AdminDashboardBranchSumSqlRow[]>,
     manager.query(
       `${boundsCte},
@@ -136,7 +146,7 @@ export async function queryAdminDashboardReports(
          FULL OUTER JOIN mem ON mem.month_key = COALESCE(rev.month_key, exp.month_key)
          FULL OUTER JOIN exited ON exited.month_key = COALESCE(rev.month_key, exp.month_key, mem.month_key)
         ORDER BY month_key ASC`,
-      params,
+      baseParams,
     ) as Promise<AdminDashboardMonthlySqlRow[]>,
   ]);
 

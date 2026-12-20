@@ -16,7 +16,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AutoSuspendMutationArgs {
   scope: AdminFinanceAutoSuspendQueryScope;
@@ -120,7 +120,7 @@ export function useAdminFinanceAutoSuspendMutations({
       toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-rule-error' });
       return;
     }
-    const cacheKey = `${targetBranchId}:${nextDays}`;
+    const cacheKey = `${targetBranchId}:${nextDays}:${maxConsecutiveAbsentDays ?? ''}:${releaseSeatOnSuspend ?? ''}`;
     if (graceKeyRef.current?.cacheKey !== cacheKey) graceKeyRef.current = { cacheKey, key: createIdempotencyKey() };
     graceMutation.mutate({ branchId: targetBranchId, nextDays, idempotencyKey: graceKeyRef.current.key });
   };

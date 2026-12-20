@@ -14,7 +14,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Award, Check, Download, FileText, MessageSquare, Printer, Receipt, ShieldCheck, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const WAIVER_OPTIONS: readonly WaiverCategory[] = ['EWS_ASSISTANCE', 'MERIT_SCHOLARSHIP', 'LATE_FEE_WAIVER', 'SPECIAL_ADMIN_DISCRETION'];
 
@@ -67,7 +67,7 @@ export function AdminMembersDirectoryDetailModals({
           </div>
           {previewDoc && (
             <>
-              <div className="rounded-xl border border-border bg-surface-highlight p-6 flex flex-col items-center justify-center text-center space-y-3 min-h-[180px]">
+              <div className="rounded-xl border border-border bg-surface-highlight p-6 flex flex-col items-center justify-center text-center space-y-3 min-h-44">
                 <div className="w-14 h-14 rounded-2xl bg-primary-subtle text-primary-text flex items-center justify-center"><FileText size={28} aria-hidden="true" /></div>
                 <div>
                   <p className="text-sm font-bold text-text-primary">{member.name}</p>
@@ -132,7 +132,7 @@ export function AdminMembersDirectoryDetailModals({
                   const found = WAIVER_OPTIONS.find((item) => item === e.target.value);
                   if (found) onChangeWaiverCategory(found);
                 }}
-                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value="EWS_ASSISTANCE">EWS Financial Hardship Concession (आर्थिक रूप से कमजोर छात्र)</option>
                 <option value="MERIT_SCHOLARSHIP">Merit Scholarship Concession (मेधावी छात्र छात्रवृत्ति)</option>
@@ -144,12 +144,12 @@ export function AdminMembersDirectoryDetailModals({
               <label htmlFor="admin-waiver-amount" className="block text-text-secondary font-medium mb-1">{t('WAIVER_AMOUNT_LABEL')} ({currencySymbol})</label>
               <div className="relative">
                 <span className="absolute left-3 top-2 text-text-secondary font-bold">{currencySymbol}</span>
-                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full pl-8 pr-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. 1000" />
+                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full pl-8 pr-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="e.g. 1000" />
               </div>
             </div>
             <div>
               <label htmlFor="admin-waiver-reason" className="block text-text-secondary font-medium mb-1">{t('WAIVER_REASON_LABEL')}</label>
-              <textarea id="admin-waiver-reason" maxLength={1000} rows={2} value={waiverReason} onChange={(e) => onChangeWaiverReason(e.target.value)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Reason for concession, income certificate / rank proof ref..." />
+              <textarea id="admin-waiver-reason" maxLength={1000} rows={2} value={waiverReason} onChange={(e) => onChangeWaiverReason(e.target.value)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="Reason for concession, income certificate / rank proof ref..." />
             </div>
             <div className="rounded-lg bg-surface-highlight border border-border p-2.5 flex items-center justify-between text-xs">
               <span className="text-text-secondary">Signing Authority:</span>

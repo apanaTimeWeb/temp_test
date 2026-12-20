@@ -1,7 +1,12 @@
 import type { Notice, NoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 
+/** Format a local calendar Date as YYYY-MM-DD without UTC day-shift. */
+export function formatLocalNoticeDateIso(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function getAdminCommunicationNoticeStatus(validTill: string): 'Active' | 'Expired' {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = formatLocalNoticeDateIso();
   return validTill.slice(0, 10) >= today ? 'Active' : 'Expired';
 }
 

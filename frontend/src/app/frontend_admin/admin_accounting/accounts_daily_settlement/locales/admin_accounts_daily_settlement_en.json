@@ -93,7 +93,11 @@
       "ADMIN_NOTES_PLACEHOLDER": "e.g., Verified in SBI statement / Cash received physically by Satyam",
       "SUBMIT": "Confirm Clearance & Mark Approved",
       "CANCEL": "Cancel",
-      "SUCCESS_TOAST": "Settlement {id} approved successfully and cash drawer cleared."
+      "SUCCESS_TOAST": "Settlement {id} approved successfully and cash drawer cleared.",
+      "VALIDATION_AMOUNT_REQUIRED": "Verified cash amount is required.",
+      "VALIDATION_AMOUNT_INVALID": "Please enter a valid non-negative cash amount.",
+      "VALIDATION_AMOUNT_DECIMALS": "Enter at most 2 decimal places.",
+      "VALIDATION_NOTES_MAX": "Notes cannot exceed 2000 characters."
     },
     "MODAL_FLAG": {
       "TITLE": "Flag Settlement Discrepancy",
@@ -127,7 +131,9 @@
         "WRITE_OFF_TITLE": "Waive / Loss Absorption",
         "WRITE_OFF_DESC": "Waive deficit as authorized operational variance / library expense."
       },
-      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified."
+      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified.",
+      "VALIDATION_NOTES_MIN": "Audit notes must be at least 5 characters long.",
+      "VALIDATION_NOTES_MAX": "Notes cannot exceed 1000 characters."
     },
     "EMPTY": {
       "TITLE": "No Settlement Records Found",

@@ -6,6 +6,8 @@ import { Injectable } from '@nestjs/common';
 import {
   ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY,
   ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_TIMEZONE,
+  AdminSeatGapDbStatus,
+  AdminSeatGapReportStatus,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
 import {
   AdminAccountingSeatGapReportMapper,
@@ -35,7 +37,11 @@ export class AdminAccountingSeatGapReportRepository {
     startDate?: string,
     endDate?: string,
   ): Promise<AdminAccountingSeatGapSummaryDomain> {
-    const params: unknown[] = [libraryId, ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_TIMEZONE];
+    const params: unknown[] = [
+      libraryId,
+      ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_TIMEZONE,
+      ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY,
+    ];
     const todayExpr = `(NOW() AT TIME ZONE tenant_tz.tz)::date`;
     const lastOccExpr = `COALESCE(lm.max_expiry_date::date, (s.updated_at AT TIME ZONE tenant_tz.tz)::date)`;
     let gapEndExpr = todayExpr;
@@ -51,6 +57,15 @@ export class AdminAccountingSeatGapReportRepository {
       gapStartExpr = `GREATEST($${params.length}::date, ${lastOccExpr})`;
     }
 
+    const allowedStatuses =
+      statusFilter === AdminSeatGapReportStatus.VACANT
+        ? [AdminSeatGapDbStatus.FREE]
+        : statusFilter === AdminSeatGapReportStatus.MAINTENANCE
+          ? [AdminSeatGapDbStatus.MAINTENANCE, AdminSeatGapDbStatus.BROKEN]
+          : [AdminSeatGapDbStatus.FREE, AdminSeatGapDbStatus.MAINTENANCE, AdminSeatGapDbStatus.BROKEN];
+    params.push(allowedStatuses);
+    const statusParam = `$${params.length}::text[]`;
+
     let sql = `
       WITH tenant_tz AS (
         SELECT COALESCE(
@@ -62,7 +77,7 @@ export class AdminAccountingSeatGapReportRepository {
         SELECT COALESCE(
           (SELECT MAX(sh0.currency) FROM public.admin_shifts sh0 WHERE sh0.library_id = $1::uuid AND sh0.deleted_at IS NULL),
           (SELECT MAX(p.currency) FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL),
-          '${ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY}'
+          $3::text
         ) AS currency
       )
       SELECT
@@ -91,7 +106,7 @@ export class AdminAccountingSeatGapReportRepository {
       ) lm ON lm.seat_id = s.id AND lm.branch_id = s.branch_id
       WHERE s.library_id = $1::uuid
         AND s.deleted_at IS NULL
-        AND s.status IN ('FREE', 'MAINTENANCE', 'BROKEN')
+        AND s.status::text = ANY(${statusParam})
     `;
 
     if (branchId) {
@@ -105,8 +120,6 @@ export class AdminAccountingSeatGapReportRepository {
       const likeParam = `$${params.length}`;
       sql += ` AND (LOWER(COALESCE(sh.name, '')) = ${eqParam} OR LOWER(COALESCE(sh.name, '')) LIKE ${likeParam} ESCAPE '\\')`;
     }
-    if (statusFilter === 'vacant') sql += ` AND s.status = 'FREE'`;
-    else if (statusFilter === 'maintenance') sql += ` AND s.status IN ('MAINTENANCE', 'BROKEN')`;
     if (search?.trim()) {
       params.push(`%${escapeLikePattern(search.trim())}%`);
       const p = `$${params.length}`;

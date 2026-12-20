@@ -29,6 +29,10 @@ import {
   AdminCommunicationComplaintsValidationException,
   type AdminComplaintFieldError,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-exceptions/admin-communication-complaints.exceptions.js';
+import {
+  AdminComplaintPriority,
+  AdminComplaintStatus,
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-repositories/admin-communication-complaints-complaint.entity.js';
 import { AdminCommunicationComplaintsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-repositories/admin-communication-complaints.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -184,7 +188,7 @@ export class AdminCommunicationComplaintsService {
           anonymous,
           subject,
           description,
-          priority: dto.priority ?? 'MEDIUM',
+          priority: dto.priority ?? AdminComplaintPriority.MEDIUM,
           category: dto.category?.trim() || null,
           seatNumber: dto.seatNumber?.trim() || null,
           studentName: anonymous ? null : (dto.studentName?.trim() || null),
@@ -235,7 +239,7 @@ export class AdminCommunicationComplaintsService {
         const row = await this.repository.updateStatus(manager, validLibraryId, validId, {
           status: dto.status,
           isEscalatedToHq: dto.isEscalatedToHq,
-          resolvedBy: dto.status === 'RESOLVED' ? trustedActor.actorId : null,
+          resolvedBy: dto.status === AdminComplaintStatus.RESOLVED ? trustedActor.actorId : null,
           resolvedNote: dto.resolvedNote === undefined ? undefined : (dto.resolvedNote.trim() || null),
         }, validBranchId);
         if (!row) throw new AdminCommunicationComplaintsNotFoundException();

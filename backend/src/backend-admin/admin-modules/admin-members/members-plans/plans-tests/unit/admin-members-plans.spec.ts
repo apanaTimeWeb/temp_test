@@ -120,7 +120,7 @@ describe('AdminMembersPlans unit suite', () => {
     assert.equal(res.data.id, PLAN_ID);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_membership_plans') && q.sql.includes('admin_membership_plans_status_enum')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_PLANS.CREATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_PLANS.CREATED' && q.params[5] === 1), true);
   });
 
   it('enforces 401, FOR UPDATE lock, blank guard, audit, and outbox in updatePlan and deletePlan', async () => {

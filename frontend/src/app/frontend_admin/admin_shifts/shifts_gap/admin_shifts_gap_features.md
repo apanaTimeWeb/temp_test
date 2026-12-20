@@ -3,7 +3,7 @@ feature: "admin_shifts_gap"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -101,3 +101,10 @@ Base prefix: `/api/v1/admin/shifts/gap` (`JwtAuthGuard`, `RolesGuard`, `@Roles(A
 
 ## 22. Deliverables
 - Repaired module code, `constants/admin_shifts_gap.constants.ts`, `components/AdminShiftsGapMain.tsx`, `utils/resolveAdminShiftsGapErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminShiftsGapEnhancements.test.tsx`.
+
+## 23. Unit 30 Audit Fixes (2026-12-20)
+- Replaced hardcoded HTTP status numbers in `constants/admin_shifts_gap.constants.ts` with `StatusCodes` from `http-status-codes`.
+- Extracted `ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY` in `constants/admin_shifts_gap.constants.ts` and reused across `useAdminShiftsGapData.ts`, `AdminShiftsGapShiftGapPage.tsx`, `AdminShiftsGapOverstayAuditTable.tsx`, `AdminShiftsGapKpiGrid.tsx`, and `formatAdminShiftsGapCurrency.ts`.
+- Replaced arbitrary Tailwind widths (`min-w-[130px]`, `min-w-[220px]`) with canonical tokens (`min-w-36`, `min-w-56`) in `AdminShiftsGapOverstayAuditTable.tsx`.
+- Hardened branch filter in `AdminShiftsGapOverstayAuditTable.tsx` to fail closed on missing/mismatched `branchId` when a specific branch is selected.
+- Open `⚠️` notes: `useAdminShiftsGapData.ts` estimates display rupees via `Math.round(Number(r.monthlyPriceMinor ?? 0) / 100)` (display-only approximation assuming 2-decimal minor units; backend remains source of truth); Devanagari retained in `locales/admin_shifts_gap_hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, SAST/SCA/`gitleaks`/`eslint`) remain pending.

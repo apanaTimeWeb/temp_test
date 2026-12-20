@@ -13,6 +13,7 @@ const PII_KEYS = new Set([
   'email',
   'phone',
   'mobile',
+  'studentName',
   'studentPhone',
   'studentEmail',
   'smartId',

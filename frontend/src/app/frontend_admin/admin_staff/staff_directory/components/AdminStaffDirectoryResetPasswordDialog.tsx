@@ -19,7 +19,7 @@ import { Check, Copy, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminStaffDirectoryResetPasswordDialogProps {
   manager: AdminStaffDirectoryManager | null;

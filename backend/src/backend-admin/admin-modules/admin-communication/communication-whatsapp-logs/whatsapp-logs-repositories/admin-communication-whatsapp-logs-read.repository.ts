@@ -66,7 +66,7 @@ export async function listAdminWhatsappLogs(
   const countRows = (await manager.query(
     `WITH tenant_tz AS (
        SELECT COALESCE(NULLIF(BTRIM(lib.timezone), ''), $2::text) AS tz
-         FROM public.libraries lib WHERE lib.id = $1::uuid
+         FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL
        UNION ALL
        SELECT $2::text AS tz
        LIMIT 1
@@ -82,7 +82,7 @@ export async function listAdminWhatsappLogs(
   const rows = (await manager.query(
     `WITH tenant_tz AS (
        SELECT COALESCE(NULLIF(BTRIM(lib.timezone), ''), $2::text) AS tz
-         FROM public.libraries lib WHERE lib.id = $1::uuid
+         FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL
        UNION ALL
        SELECT $2::text AS tz
        LIMIT 1

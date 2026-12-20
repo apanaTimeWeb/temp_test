@@ -3,7 +3,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import { updateAdminLockerMatrix } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix_api';
 import { useAdminLockersMatrixInventoryMutations } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixInventoryMutations';
@@ -60,17 +60,18 @@ export function useAdminLockersMatrixMutations() {
       toast.error('Unable to resolve locker ID for allocation.', { id: 'admin-lockers-allocate-error' });
       return;
     }
-    const idempotencyKey = getIntentKey(`ALLOCATE:${selectedLocker.uuid}:${allocData.student}:${allocData.smartId ?? ''}`);
+    const patch = {
+      status: 'OCCUPIED' as const,
+      studentName: allocData.student.trim(),
+      ...(allocData.smartId?.trim() ? { smartId: allocData.smartId.trim() } : {}),
+      allottedDate: today,
+      ...(allocData.expiry ? { expiryDate: allocData.expiry } : {}),
+    };
+    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'ALLOCATE', uuid: selectedLocker.uuid, patch }));
     mutation.mutate(
       {
         uuid: selectedLocker.uuid,
-        patch: {
-          status: 'OCCUPIED',
-          studentName: allocData.student.trim(),
-          ...(allocData.smartId?.trim() ? { smartId: allocData.smartId.trim() } : {}),
-          allottedDate: today,
-          ...(allocData.expiry ? { expiryDate: allocData.expiry } : {}),
-        },
+        patch,
         idempotencyKey,
       },
       {

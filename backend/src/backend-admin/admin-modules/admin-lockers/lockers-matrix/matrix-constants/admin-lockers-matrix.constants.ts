@@ -2,6 +2,8 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-lockers-matrix.constants.ts
 
 export const ADMIN_LOCKERS_MATRIX_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY = 'INR' as const;
+export const ADMIN_LOCKERS_MATRIX_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const ADMIN_LOCKER_STATUSES = ['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN'] as const;
 export const ADMIN_LOCKER_FORMATS = ['json', 'rag'] as const;

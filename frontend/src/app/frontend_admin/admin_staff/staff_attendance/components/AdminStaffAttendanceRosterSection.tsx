@@ -1,6 +1,6 @@
 'use client';
 
-import { ADMIN_STAFF_SHIFTS } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.url_config';
+import { ADMIN_STAFF_SHIFTS } from '@/app/frontend_admin/admin_staff/staff_attendance/constants/admin_staff_attendance.constants';
 import type {
 StaffRosterSlot,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
@@ -71,7 +71,7 @@ export function AdminStaffAttendanceRosterSection({ slots }: Props) {
                     <div>
                       <h4 className="text-sm font-medium text-text-primary">{slot.staffName}</h4>
                       <div className="mt-0.5 flex items-center gap-2">
-                        <span className="rounded border border-border bg-surface px-1.5 py-0.2 text-xs font-medium text-text-secondary">
+                        <span className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs font-medium text-text-secondary">
                           {slot.role}
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs text-text-disabled">
@@ -82,7 +82,7 @@ export function AdminStaffAttendanceRosterSection({ slots }: Props) {
                     </div>
 
                     {/* Active Days Pills */}
-                    <div className="flex flex-wrap justify-end gap-1 max-w-[120px]">
+                    <div className="flex flex-wrap justify-end gap-1 max-w-32">
                       {slot.daysActive.map((d) => (
                         <span
                           key={d}

@@ -29,7 +29,7 @@ import { Download, FileSpreadsheet, LayoutGrid, List, Mail, MessageSquare, MoreH
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export { AdminEnquiriesEnquiryKanbanCard };
 export type { AdminEnquiriesEnquiryKanbanCardProps };

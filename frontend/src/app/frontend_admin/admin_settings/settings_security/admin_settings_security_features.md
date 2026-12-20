@@ -29,3 +29,10 @@
 - Runtime browser checks, multi-viewport screenshots, zoom, and Web Vitals are deferred (`DEFERRED_TO_HOST_RUNTIME`).
 - Out-of-scope Unit 36 `navigation_shell/components/AdminBranchProvider.tsx` contains 10 pre-existing TypeScript errors (flagged for Unit 36).
 - Pre-existing English inline helper text and Zod validation strings remain intact.
+
+## Unit 28 Audit & Repair (2026-12-20)
+- Switched HTTP status constants in `constants/admin_settings_security.constants.ts` to `http-status-codes` `StatusCodes`.
+- Added `toSecurityApiError()` in `utils/resolveAdminSettingsSecurityErrorMessage.ts` and routed all 10 `ApiResponseError` throws across all 4 hooks through it to preserve `errorCode`/`statusCode`/`requestId`.
+- Upgraded idempotency keys in `useAdminSettingsSecurityPanels.ts` (now includes `reason`), `useAdminSettingsSecuritySessions.ts` (`revokeAllKeyRef` now fingerprints `scope`), and `useAdminSettingsSecurityTabState.ts` (`policyKeyRef` now fingerprints `body`).
+- Replaced arbitrary Tailwind classes `min-w-[220px]` → `min-w-56` (`BlockedUsersPanel`, `FailedLoginsPanel`) and `min-w-[200px]` → `min-w-52` (`EventsPanel`).
+- Open `⚠️` notes: 4 raw `sonner` imports (`src/lib/toast.ts` missing), Devanagari in `locales/admin_settings_security_hi.json`, short FE feature doc (pending full 22-section expansion), and live runtime/CI blockers.

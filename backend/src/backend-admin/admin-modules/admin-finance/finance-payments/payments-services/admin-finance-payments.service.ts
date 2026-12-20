@@ -12,6 +12,7 @@ import { validateSync } from 'class-validator';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import {
+  ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY,
   ADMIN_FINANCE_PAYMENTS_EVENT_SCHEMA_VERSION,
   ADMIN_FINANCE_PAYMENTS_EVENTS,
   ADMIN_FINANCE_PAYMENTS_MESSAGES,
@@ -161,7 +162,7 @@ export class AdminFinancePaymentsService {
           paymentDate: dto.paymentDate,
           amountMinor: dto.amountMinor,
           lateFeeMinor: dto.lateFeeMinor ?? 0,
-          currency: dto.currency ?? 'INR',
+          currency: dto.currency ?? ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY,
           mode: dto.mode,
           txnId: dto.txnId?.trim() || null,
           receivedBy: verifiedActor.actorId,

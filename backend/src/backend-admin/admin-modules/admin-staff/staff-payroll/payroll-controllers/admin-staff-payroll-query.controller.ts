@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for monthly staff payroll listings and salary slips (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffPayrollQueryController -> AdminStaffPayrollService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -61,7 +61,7 @@ export class AdminStaffPayrollQueryController {
   getSlip(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     return this.service.getSlip(libraryId, id, tenantContext?.branchId);
   }

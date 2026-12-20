@@ -3,7 +3,7 @@ feature: "admin_members_blacklist"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "working-tree-unit-5"
 documentation_status: "current"
 portability_score: "8/8"
@@ -145,3 +145,9 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` in `Ap
   - Added `resolveAdminMembersBlacklistErrorMessage.ts`, `userId`/`role` query-key isolation, scope-gated `placeholderData`, and localized blacklist/pardon toasts.
   - Hardened `escapeBlacklistHtml()` (`&`, `<`, `>`, `"`, `'`) and added Excel cell/header formula-injection neutralization.
   - Fixed all 24 missing Tailwind v3 tokens; upgraded `loading.tsx`, `error.tsx`, `not-found.tsx`, `contracts/host-stubs.d.ts`, EN/HI locales + merged catalogs, doc trio, and added `tests/AdminMembersBlacklistEnhancements.test.tsx`.
+- **2026-12-20 (Unit 19 Audit & Repair):**
+  - Replaced hardcoded HTTP status numbers in `constants/admin_members_blacklist.constants.ts` with `http-status-codes` `StatusCodes`.
+  - Replaced `min-w-[240px]` → `min-w-60` and `focus:ring-primary` → `focus-visible:ring-focus-ring` in `AdminMembersBlacklistRecordsTable.tsx`.
+  - Fixed fail-open branch filter (`!r.branch` leak & `branchId` fallthrough) in `AdminMembersBlacklistMain.tsx`.
+  - Upgraded `submit` & `runRevoke` idempotency fingerprints in `useAdminMembersBlacklistState.ts` to full-payload `JSON.stringify`.
+  - Open `⚠️` notes: mixed Devanagari labels in JSX/print/WhatsApp templates (`AdminMembersBlacklistFormDialog.tsx`, `adminMembersBlacklistPrintHtml.ts`, `adminMembersBlacklistCsvExcel.ts`), Devanagari in `locales/admin_members_blacklist_hi.json`, raw `sonner` imports (host `src/lib/toast.ts` missing), and live runtime/CI blockers.

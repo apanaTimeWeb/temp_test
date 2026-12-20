@@ -10,7 +10,7 @@ import {
   buildSettingsSupportScopeKey,
   readAdminSupportQueryScope,
 } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.query_keys';
-import { ApiResponseError } from '@/lib/apiSchema';
+import { toSupportApiError } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
@@ -27,7 +27,7 @@ export function useAdminSupportAnnouncementsData() {
     queryFn: async (): Promise<readonly AdminSupportAnnouncementDto[]> => {
       const res = await fetchAdminSupportAnnouncements();
       if (!res.success) {
-        throw new ApiResponseError(res.message || 'Failed to load platform announcements');
+        throw toSupportApiError(res, 'Failed to load platform announcements');
       }
       return Array.isArray(res.data) ? res.data : [];
     },

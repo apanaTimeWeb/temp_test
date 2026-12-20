@@ -6,7 +6,10 @@ import { randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { ADMIN_ACCOUNTING_SEAT_GAP_MESSAGES } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
+import {
+  ADMIN_ACCOUNTING_SEAT_GAP_MESSAGES,
+  AdminSeatGapReportStatus,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
 import {
   AdminAccountingSeatGapDatabaseUnavailableException,
   AdminAccountingSeatGapInvalidDateRangeException,
@@ -79,7 +82,7 @@ export class AdminAccountingSeatGapReportService {
     let validStatus: AdminAccountingSeatGapStatus | undefined;
     const normStatus = status?.trim().toLowerCase();
     if (normStatus && normStatus !== 'all') {
-      if (normStatus !== 'vacant' && normStatus !== 'maintenance') {
+      if (normStatus !== AdminSeatGapReportStatus.VACANT && normStatus !== AdminSeatGapReportStatus.MAINTENANCE) {
         throw new AdminAccountingSeatGapValidationException('status must be all, vacant, or maintenance');
       }
       validStatus = normStatus;

@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Pure mapper and PG error code extractor for admin_staff rows.
 // FLOW: read/write repositories | service -> admin-staff-directory.mapper.ts -> domain models
 
+import { ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 import type {
   AdminStaffAccountStatus,
   AdminStaffBankDetailsDomain,
@@ -53,7 +54,7 @@ export function mapAdminStaffRowToDomain(row: AdminStaffSqlRow): AdminStaffDirec
     roleLabel: row.role_label,
     status: row.status as AdminStaffAccountStatus,
     baseSalaryMinor: String(row.base_salary_minor ?? '0'),
-    currency: row.currency ?? 'INR',
+    currency: row.currency ?? ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY,
     lastActiveAt: row.last_active_at
       ? row.last_active_at instanceof Date ? row.last_active_at.toISOString() : String(row.last_active_at)
       : null,

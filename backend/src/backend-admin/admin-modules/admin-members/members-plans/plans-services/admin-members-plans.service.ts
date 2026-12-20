@@ -13,6 +13,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import { ADMIN_MEMBERS_PLANS_EVENTS } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans-events.constants.js';
 import {
+  ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY,
   ADMIN_MEMBERS_PLANS_MESSAGES,
   PLAN_UUID_RE,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
@@ -126,7 +127,7 @@ export class AdminMembersPlansService {
     try {
       return await ds.transaction(async (manager) => {
         const created = await this.repository.createPlan(manager, {
-          libraryId: validLibraryId, name: dto.name.trim(), priceMinor: dto.priceMinor, currency: dto.currency ?? 'INR',
+          libraryId: validLibraryId, name: dto.name.trim(), priceMinor: dto.priceMinor, currency: dto.currency ?? ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY,
           durationLabel: dto.durationLabel.trim(), durationDays: dto.durationDays, features: dto.features ?? [],
           shiftRatesMinor: dto.shiftRatesMinor ?? null, multiShiftDiscount: dto.multiShiftDiscount?.trim() ?? null,
           branchApplicability: dto.branchApplicability?.trim() ?? 'ALL',

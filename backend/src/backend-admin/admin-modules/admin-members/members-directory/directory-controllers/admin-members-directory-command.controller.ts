@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for member enrollment, updates, waivers, and soft-deletion (Rule 48).
 // FLOW: HTTP request -> AdminMembersDirectoryCommandController -> AdminMembersDirectoryService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -60,7 +60,7 @@ export class AdminMembersDirectoryCommandController {
   updateMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminMembersDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     return this.service.updateMember(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
@@ -81,7 +81,7 @@ export class AdminMembersDirectoryCommandController {
   grantWaiver(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminMembersDirectoryGrantWaiverDto,
   ): Promise<ApiSuccess<AdminMemberWaiverDomain>> {
     return this.service.grantWaiver(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
@@ -101,7 +101,7 @@ export class AdminMembersDirectoryCommandController {
   deleteMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteMember(libraryId, id, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }

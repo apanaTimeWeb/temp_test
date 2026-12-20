@@ -8,6 +8,7 @@ import { ArrayMaxSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Match
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 import {
+  ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY,
   ADMIN_FINANCE_REFERRAL_VOUCHER_MODE_VALUES,
   ADMIN_FINANCE_REFERRALS_FORMAT_VALUES,
   ADMIN_FINANCE_REFERRALS_ISO_DATE_REGEX,
@@ -36,7 +37,7 @@ export class AdminFinanceReferralCreateDto {
   @Max(Number.MAX_SAFE_INTEGER)
   declare bonusEarnedMinor: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)

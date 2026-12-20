@@ -13,6 +13,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import {
   ADMIN_FINANCE_REFUND_FINAL_STATUSES,
+  ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY,
   ADMIN_FINANCE_REFUNDS_EVENTS,
   ADMIN_FINANCE_REFUNDS_MESSAGES,
   REFUND_UUID_RE,
@@ -213,7 +214,7 @@ export class AdminFinanceRefundsService {
           depositHeldMinor: dto.depositHeldMinor ?? 0,
           deductionAmountMinor: dto.deductionAmountMinor ?? 0,
           refundAmountMinor: dto.refundAmountMinor,
-          currency: dto.currency ?? 'INR',
+          currency: dto.currency ?? ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY,
           reason: dto.reason.trim(),
           paymentMethod: dto.paymentMethod?.trim() ?? null,
           processedBy: actorId,

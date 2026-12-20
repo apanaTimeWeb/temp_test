@@ -1,8 +1,12 @@
 'use client';
+// RESPONSIBILITY: Audit voucher detail dialog with safe print, WhatsApp share, and approval triggers.
 
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
-import { buildExpenseVoucherPrintHtml } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesExports';
-import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
+import { buildExpenseVoucherPrintHtml } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesVoucherHtml';
+import {
+  formatAdminAccountingCurrency,
+  isSafeExpenseHttpUrl,
+} from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -188,13 +192,13 @@ export function AdminAccountsExpenseVoucherModal({
                 {expense.rejectionReason}
               </div>
             )}
-            {expense.receiptUrl && (
+            {isSafeExpenseHttpUrl(expense.receiptUrl) && expense.receiptUrl && (
               <div className="pt-2 flex items-center justify-between border-t border-border mt-3 text-xs">
                 <span className="text-text-secondary">Supporting Quotation / Receipt Bill:</span>
                 <a
                   href={expense.receiptUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />

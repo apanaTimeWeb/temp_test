@@ -3,8 +3,8 @@ feature: "admin_finance_auto_suspend"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
-last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
+last_verified_date: "2026-12-20"
+last_verified_commit: "WORKING_TREE_UNIT13_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
 ---
@@ -91,7 +91,8 @@ Base prefix: `/api/v1/admin/finance/auto-suspend` (`JwtAuthGuard`, `RolesGuard`,
 - Zero sibling business imports; `@/` absolute imports everywhere.
 
 ## 17. Export & Print Caveats
-- CSV export uses UTF-8 BOM + `escapeAutoSuspendCsvCell()`; print invokes `window.print()`. Zero hardcoded hex colors or `document.write`.
+- CSV export uses UTF-8 BOM + `escapeAutoSuspendCsvCell()` + local calendar date filename (`formatLocalAutoSuspendExportDate`); print invokes `window.print()`. Zero hardcoded hex colors or `document.write`.
+- `constants/admin_finance_auto_suspend.constants.ts` uses `StatusCodes` (`http-status-codes`); `Table.tsx` uses `min-w-max`; `Toolbar.tsx` uses `min-w-56`; `WhatsAppModal.tsx` handles rejected clipboard promises; `Mutations.ts` fingerprints `graceKeyRef` with `maxConsecutiveAbsentDays` and `releaseSeatOnSuspend`.
 
 ## 18. Testing & Verification Status
 - Vitest: `4/4` test files (3 original + `AdminFinanceAutoSuspendEnhancements.test.tsx`).

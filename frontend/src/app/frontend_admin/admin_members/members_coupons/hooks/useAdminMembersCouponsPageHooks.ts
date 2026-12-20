@@ -55,7 +55,7 @@ export function useAdminCouponsMutations() {
 
   const createMutation = useMutation({
     mutationFn: (payload: Parameters<typeof createAdminCoupon>[0]) => {
-      const sig = `${payload.code}:${payload.discountType}:${payload.discountValue}`;
+      const sig = JSON.stringify({ op: 'CREATE', payload });
       if (createKeyRef.current?.signature !== sig) createKeyRef.current = { signature: sig, key: createIdempotencyKey() };
       return createAdminCoupon(payload, createKeyRef.current.key);
     },
@@ -67,7 +67,7 @@ export function useAdminCouponsMutations() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof updateAdminCoupon>[1] }) => {
-      const sig = `${id}:${payload.status ?? ''}`;
+      const sig = JSON.stringify({ op: 'UPDATE', id, payload });
       if (updateKeyRef.current?.signature !== sig) updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };
       return updateAdminCoupon(id, payload, updateKeyRef.current.key);
     },

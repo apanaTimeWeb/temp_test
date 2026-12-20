@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for staff directory, sessions, login history, and audit activity (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffDirectoryQueryController -> AdminStaffDirectoryService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -114,7 +114,7 @@ export class AdminStaffDirectoryQueryController {
   getStaffById(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     return this.service.getStaffById(libraryId, id, tenantContext?.branchId);
   }

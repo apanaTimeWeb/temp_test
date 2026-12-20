@@ -17,9 +17,9 @@ Declared in `contracts/required-core-contracts.json`:
 7. `extractReturningRows` (`admin-core/admin-utils/normalize-pg-rows.ts`)
 
 ## 3. Host / Environment Follow-Ups (Outside Module Scope)
-- Register Rule 50 events (`ASSETS.REGISTER.{CREATED,UPDATED,AMC_UPDATED,DELETED}` v1) in `src/core/event-registry.constants.ts`.
+- `ASSETS.REGISTER.{CREATED,UPDATED,AMC_UPDATED,DELETED}` v1 are already registered at `src/core/event-registry.constants.ts:202-205`.
 - Forward migration to add `'NOT_APPLICABLE'` to PostgreSQL enum `admin_assets_amc_status_enum` and make `UQ_adm_assets_gym_code` partial (`WHERE deleted_at IS NULL`). Currently `mapper.ts` maps `'NOT_APPLICABLE' <-> 'NONE'` safely.
-- Upgrade `admin-core/admin-interceptors/admin-idempotency.interceptor.ts` from RAM `Map` to durable PostgreSQL `idempotency_keys` (Rule 103).
+- `admin-core/admin-interceptors/admin-idempotency.interceptor.ts` is already durable PostgreSQL-backed via `public.idempotency_keys` (Rule 103).
 - Wire global exception filter to forward `validationErrors` and `messageKey`, plus BullMQ/Redis outbox relay worker.
 - Install CI security/lint scanners (`eslint`, SAST, SCA, `gitleaks`).
 

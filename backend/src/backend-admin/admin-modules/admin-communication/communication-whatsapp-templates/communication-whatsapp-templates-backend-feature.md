@@ -1,7 +1,7 @@
 ---
 feature: "admin-communication-whatsapp-templates"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "communication-whatsapp-templates-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -54,7 +54,7 @@ See `communication-whatsapp-templates-backend-contract.md` for full DTOs, header
 Read-only parity checked against `frontend/src/app/frontend_admin/admin_communication/communication_whatsapp_templates/`:
 - `url_config.ts`: exact match on all 4 endpoints under `/api/v1/admin/communication/whatsapp/templates`.
 - `api.ts`: sends `category`, `search`, `limit`, `templateKey`, `title`, `icon`, `triggerEvent`, `body`, `dispatchMode` (`AUTO_API_SINGLE | MANUAL_FREE_WEB`). Response fields `id`, `templateKey`, `title`, `category`, `icon`, `body`, `triggerEvent`, `dispatchMode` all returned.
-- Parity gap noted (`⚠️`, frontend read-only): `EditModal.tsx` caps `category` at `100` chars vs DB `varchar(64)` (backend enforces `@MaxLength(64)`), and `body` at `1024` chars vs backend DTO `4000` (DB is `text`).
+- Parity verified: `EditModal.tsx` `category` maxLength fixed to `64` (matching DB `varchar(64)` and BE `@MaxLength(64)`); `body` remains `1024` (within backend DTO `4000`, DB `text`). `CommandController.{updateTemplate,deleteTemplate}` enforce `ParseUUIDPipe`.
 
 ## 6. Query & Mutation Flow / Key Sequences
 - `GET /`: validates `libraryId` UUID → `queryAdminWhatsappTemplatesList` (`ESCAPE '\\'`, `::public.admin_whatsapp_templates_dispatch_mode_enum`, `ORDER BY created_at ASC, id ASC`) → `ApiSuccess` + `PaginationMeta` (or PII-redacted RAG docs when `format=rag`).
@@ -93,7 +93,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_communic
 ## 13. Concurrency, Locks & Idempotency Rules
 - `FOR UPDATE` row lock acquired inside `ds.transaction` on `PATCH /:id` and `DELETE /:id`.
 - `revision = revision + 1` on update and soft-delete.
-- `IdempotencyInterceptor` on `POST` and `PATCH`; `DELETE` is naturally idempotent soft-delete. Host interceptor durable PG storage is a shared follow-up (`⚠️`).
+- `IdempotencyInterceptor` on `POST` and `PATCH` is durable PostgreSQL-backed (`public.idempotency_keys`, SHA-256 fingerprint, `409` mismatch protection); `DELETE` is naturally idempotent soft-delete.
 
 ## 14. Error & Exception Registry
 - `ADMIN_WA_TPL_UNAUTHORIZED` (`401`)
@@ -118,8 +118,8 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_communic
 ## 18. ADR & Known Contract Gaps
 - `⚠️` Live PG `dispatch_mode` enum vs migration `varchar(32)` drift (preserved per Rule 24).
 - `⚠️` Non-partial `UQ_adm_wa_tpl_gym_key` blocks re-creating a soft-deleted `template_key` (mapped cleanly to `409`).
-- `⚠️` Frontend `EditModal.tsx` `category` maxLength `100` vs DB `varchar(64)` and `body` `1024` vs backend DTO `4000`.
-- `⚠️` Host-level: `event-registry.constants.ts` registration, durable PG `idempotency_keys`, global filter forwarding `validationErrors`/`messageKey`, outbox relay worker.
+- `⚠️` FE `EditModal.tsx` `body` `1024` vs backend DTO `4000` (DB `text`; `category` aligned to `64`).
+- `⚠️` Host-level: `event-registry.constants.ts` registration, global filter forwarding `validationErrors`/`messageKey`, outbox relay worker.
 
 ## 19. Rule Compliance Checklist
 - Rule 0A.2 (isolation & no sibling imports): PASS

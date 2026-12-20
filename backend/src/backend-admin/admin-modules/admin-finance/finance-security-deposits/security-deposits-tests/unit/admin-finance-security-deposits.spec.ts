@@ -82,12 +82,13 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(escapeDepositLikePattern('A-10%_\\'), 'A-10\\%\\_\\\\');
   });
 
-  it('strips PII keys including studentPhone, smartId, and collectedBy in RAG output', () => {
+  it('strips PII keys including studentName, studentPhone, smartId, and collectedBy in RAG output', () => {
     const rag = mapAdminFinanceSecurityDepositsListToRag([
       { id: DEPOSIT_ID, studentName: 'Neha Gupta', smartId: 'SL-202', studentPhone: '999', collectedBy: ACTOR_ID, email: 'a@b.c' },
-    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-finance-security-deposits');
-    for (const k of ['email', 'studentPhone', 'smartId', 'collectedBy']) {
+    assert.equal(rag[0].title, DEPOSIT_ID);
+    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'collectedBy']) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -137,7 +138,7 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(insertCall?.sql.includes('public.admin_security_deposits.library_id'), true);
     assert.equal(calls.some((c) => c.sql.includes('SECURITY_DEPOSIT_LIABILITY')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.CREATED')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.CREATED') && c.params[5] === 1), true);
   });
 
   it('distinguishes 404/409/400 under FOR UPDATE and splits REFUNDED ledger entries cleanly', async () => {

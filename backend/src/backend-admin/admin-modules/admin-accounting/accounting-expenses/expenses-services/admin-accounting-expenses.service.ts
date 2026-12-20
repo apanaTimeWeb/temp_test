@@ -30,6 +30,7 @@ import {
   AdminAccountingExpensesTransactionFailedException,
   AdminAccountingExpensesValidationException,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-exceptions/admin-accounting-expenses.exceptions.js';
+import { AdminExpenseApprovalStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
 import { AdminAccountingExpensesRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -216,16 +217,16 @@ export class AdminAccountingExpensesService {
       const executeApproval = async (manager: EntityManager): Promise<AdminAccountingExpenseDomain> => {
         const existing = await this.repository.getExpenseByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminAccountingExpensesNotFoundException();
-        if (existing.status !== 'PENDING_APPROVAL') throw new AdminAccountingExpensesConflictException();
+        if (existing.status !== AdminExpenseApprovalStatus.PENDING_APPROVAL) throw new AdminAccountingExpensesConflictException();
         const updated = await this.repository.approveOrReject(manager, validLibraryId, validId, dto.status, validActorId, dto.rejectionReason?.trim() ?? null, validBranchId);
         if (!updated) throw new AdminAccountingExpensesConflictException();
-        const eventType = dto.status === 'APPROVED' ? ADMIN_ACCOUNTING_EXPENSES_EVENTS.APPROVED : ADMIN_ACCOUNTING_EXPENSES_EVENTS.REJECTED;
+        const eventType = dto.status === AdminExpenseApprovalStatus.APPROVED ? ADMIN_ACCOUNTING_EXPENSES_EVENTS.APPROVED : ADMIN_ACCOUNTING_EXPENSES_EVENTS.REJECTED;
         await this.repository.insertAuditLog(manager, {
           libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
-          operation: dto.status === 'APPROVED' ? 'EXPENSE_APPROVED' : 'EXPENSE_REJECTED',
+          operation: dto.status === AdminExpenseApprovalStatus.APPROVED ? 'EXPENSE_APPROVED' : 'EXPENSE_REJECTED',
           resourceId: updated.id, requestId, oldValue: { status: existing.status },
           newValue: { status: updated.status, rejectionReason: updated.rejectionReason },
-          detail: dto.status === 'APPROVED' ? 'Expense request approved' : 'Expense request rejected',
+          detail: dto.status === AdminExpenseApprovalStatus.APPROVED ? 'Expense request approved' : 'Expense request rejected',
         });
         await this.repository.insertOutboxEvent(manager, {
           eventId: randomUUID(), eventType, aggregateId: updated.id,

@@ -3,7 +3,7 @@ feature: "admin_finance_payments"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -105,4 +105,4 @@ Base prefix: `/api/v1/admin/finance/payments` (`JwtAuthGuard`, `RolesGuard`, `@R
 - `contracts/host-stubs.d.ts` declares exact 1:1 ambient signatures (zero wildcards).
 
 ## 22. Deliverables
-- Repaired module code, `constants/admin_finance_payments.constants.ts`, `components/AdminFinancePaymentsMain.tsx`, `utils/resolveAdminFinancePaymentsErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminFinancePaymentsEnhancements.test.tsx`.
+- Repaired module code, `constants/admin_finance_payments.constants.ts` (now uses `StatusCodes` from `http-status-codes`), `components/AdminFinancePaymentsMain.tsx`, `components/AdminFinancePaymentsPage.tsx` (strict `branchMatch` fail-closed + non-empty guards, DRY `useCallback` action handlers, `min-w-52`), `components/AdminFinancePaymentInvoiceModal.tsx` (`max-w-36`), `utils/resolveAdminFinancePaymentsErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminFinancePaymentsEnhancements.test.tsx`.

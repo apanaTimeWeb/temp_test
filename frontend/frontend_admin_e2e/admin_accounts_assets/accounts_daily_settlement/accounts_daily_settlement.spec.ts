@@ -3,7 +3,7 @@ import { expectCanonicalAdminSubmoduleLoaded } from '../../helpers/adminSubmodul
 
 test.describe('accounts_daily_settlement E2E', () => {
   test('switches settlement status filters accurately and searches records', async ({ page }) => {
-    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounts_assets/accounts_daily_settlement', { checkSearchInput: true });
+    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounting/accounts_daily_settlement', { checkSearchInput: true });
 
     const main = page.getByRole('main');
     await expect(main.locator('tbody tr')).toHaveCount(5);

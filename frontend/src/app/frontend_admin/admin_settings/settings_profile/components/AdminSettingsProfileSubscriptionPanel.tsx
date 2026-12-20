@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function formatQuotaNote(used: number, total: number, noun: string): string {
   if (total <= 0) return `${used} active ${noun}`;

@@ -24,3 +24,9 @@
 ## Known Deferred Items
 - Runtime browser checks, multi-viewport screenshots, zoom, and Web Vitals are deferred (`DEFERRED_TO_HOST_RUNTIME`).
 - Pre-existing English copy across profile headers, badges, form labels, and subscription panel (some targeted by existing tests such as `'Library Admin'`, `'Verified Administrator'`, `'Subscription statement downloaded.'`, `'Contact SuperAdmin to Upgrade'`) remains intact.
+
+## Unit 27 Audit & Repair (2026-12-20)
+- Switched HTTP status constants in `constants/admin_settings_profile.constants.ts` to `http-status-codes` `StatusCodes`.
+- Added `toProfileApiError()` in `utils/resolveAdminSettingsProfileErrorMessage.ts` and routed all 7 `ApiResponseError` throws (`useAdminSettingsProfileData.ts`, `useAdminSettingsProfileMutations.ts`) through it to preserve `errorCode`/`statusCode`/`requestId`.
+- Upgraded `saveKeyRef` to `JSON.stringify` fingerprinted `{ sig, key }` ref and `passwordKeyRef` to non-reversible FNV-1a hashed fingerprint (zero plaintext passwords held in ref).
+- Open `⚠️` notes: 4 raw `sonner` imports (`src/lib/toast.ts` missing), Devanagari in `locales/admin_settings_profile_hi.json`, short FE feature doc (pending full 22-section expansion), and live runtime/CI blockers.

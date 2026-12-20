@@ -1,7 +1,7 @@
 ---
 feature: "admin-finance-payments"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "finance-payments-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -74,14 +74,14 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 ## 11. Event Emitter & Consumer Registry
 - `FINANCE.PAYMENT.CREATED` (v1)
 - `FINANCE.PAYMENT.REVERSED` (v1)
-- Host registry sync (`src/core/event-registry.constants.ts`) tracked as host follow-up (`⚠️`).
+- Host registry sync verified: `FINANCE.PAYMENT.CREATED` and `FINANCE.PAYMENT.REVERSED` are registered in `backend/src/core/event-registry.constants.ts` (lines 223–224).
 
 ## 12. Background Jobs & Distributed Queue Tasks
 - Not applicable (no BullMQ queue or cron job in submodule).
 
 ## 13. Concurrency, Locks & Idempotency Rules
 - Guarded conditional `UPDATE` on reversal prevents double-reversal races (`409`).
-- `IdempotencyInterceptor` (`required: true`) on both `POST /` and `PATCH /:id/reverse`. Host RAM `Map` store tracked as `⚠️`.
+- `IdempotencyInterceptor` (`required: true`) on both `POST /` and `PATCH /:id/reverse`, backed by durable PostgreSQL `public.idempotency_keys` (12 columns verified live; SHA-256 request fingerprint + `409` mismatch).
 
 ## 14. Error & Exception Registry
 - `ADMIN.FINANCE_PAYMENTS.UNAUTHORIZED` (`401`)
@@ -93,7 +93,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 
 ## 15. Security, PII & Audit Logging Requirements
 - `public.audit_logs` records summary only (no `studentPhone`/`studentEmail`).
-- RAG mapper redacts `studentPhone`, `studentEmail`, `smartId`, `phone`, `email`, `receivedBy`, and secrets.
+- RAG mapper redacts `studentName`, `studentPhone`, `studentEmail`, `smartId`, `phone`, `email`, `receivedBy`, and secrets.
 
 ## 16. Approved External & Infrastructure Dependencies
 - 7/7 host slots declared in `contracts/required-core-contracts.json`.
@@ -105,7 +105,8 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 
 ## 18. ADR & Known Contract Gaps
 - `⚠️` Coupon redemption reversal (`admin_coupons.used_count`) on `reversePayment` awaits owner policy decision.
-- `⚠️` Host follow-ups: `event-registry.constants.ts`, durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, CI scanners.
+- `⚠️` Schema drift (live PG vs applied migration `1796500000010`, untouched per Rule 24): live `public.admin_payments.mode`/`status` are PostgreSQL enums (`admin_payments_mode_enum`, `admin_payments_status_enum`), whereas migration `1796500000010` declares `varchar(16)`/`varchar(24)` with `CHECK` constraints.
+- `⚠️` Host follow-ups: global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker (`REDIS_ENABLED=false`), CI scanners.
 
 ## 19. Rule Compliance Checklist
 - Rule 0A.2 (isolation & no sibling imports): PASS
@@ -116,7 +117,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 - Rule 49 / 50 (`audit_logs` + Rule 50 `outbox_events`): PASS
 - Rule 82A (read-only FE parity 1:1): PASS
 - Rule 83 (RBAC + verified JWT `actorId` `401` + `receivedBy` spoofing blocked): PASS
-- Rule 103 (`Idempotency-Key` `required: true` on both mutations): PASS (`⚠️` host store)
+- Rule 103 (`Idempotency-Key` `required: true` on both mutations; durable PG `public.idempotency_keys`): PASS
 - Rule 109 (balanced `BigInt` double-entry `ledger_entries`): PASS
 - Rule 117 (RAG PII redaction): PASS
 
@@ -136,3 +137,4 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 |---|---|---|---|
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static-scan documentation. |
 | 1.1.0 | 2026-12-20 | AI Auditor | Unit 14 audit & fixes: enforced JWT `actorId` (`401`) & blocked spoofed `receivedBy`, strict `YYYY-MM-DD` calendar date, `REC-YYYY-HEX8`, explicit PG enum casts, `ESCAPE '\\'`, `, p.id DESC`, atomic `audit_logs` + Rule 50 `outbox_events`, `Idempotency-Key` `required: true` on reverse, Rule 7/75 repo split (`256L` → `read`/`write`/facade + `types`), local-safe `Date` formatter, expanded RAG `PII_KEYS`, EN/HI Roman Hinglish locales, `7/7` contracts, expanded tests, live PG rollback verification confirming balanced ledger journals. |
+| 1.2.0 | 2026-12-20 | AI Auditor | Unit 14 re-audit fixes: `ParseUUIDPipe` on `PATCH :id/reverse`, `ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY` constant replacing raw `'INR'` literals in DTO/service, typed `AdminFinancePaymentsConflictException` on coupon redemption failure, `ADMIN_FINANCE_PAYMENTS_EVENT_SCHEMA_VERSION` bound in outbox SQL, `studentName` added to RAG `PII_KEYS`, stale RAM-Map/event-registry notes corrected (live `public.idempotency_keys` 12 cols & `event-registry.constants.ts` lines 223–224 verified), live PG enum-vs-migration-varchar drift logged (`⚠️`), expanded BE unit tests. |

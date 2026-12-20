@@ -99,7 +99,7 @@ export default function AdminSecurityFailedLoginsPanel() {
             Authentication failures recorded for staff accounts in this library.
           </p>
         </div>
-        <div className="relative min-w-[220px] max-w-sm">
+        <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             maxLength={100}

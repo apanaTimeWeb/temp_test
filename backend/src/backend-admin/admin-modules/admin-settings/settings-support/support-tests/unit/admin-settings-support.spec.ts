@@ -141,6 +141,17 @@ describe('AdminSettingsSupport unit suite', () => {
 
     assert.ok(sqls.some((s) => s.includes('priority::text AS priority') && s.includes('status::text AS status') && s.includes('ORDER BY created_at DESC, id DESC')));
     assert.ok(sqls.some((s) => s.includes("NOT IN ('ARCHIVED', 'DELETED', 'DRAFT')") && s.includes('ORDER BY updated_at DESC, id DESC')));
+    const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
+    const outboxMgr = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('outbox_events')) outboxCalls.push({ sql, params });
+        return [];
+      },
+    } as unknown as EntityManager;
+    await writeRepo.writeOutboxEvent(outboxMgr, { eventType: 'ADMIN.SETTINGS_SUPPORT.TICKET_CREATED', aggregateId: TICKET_ID, payload: { libraryId: LIB_ID } });
+    assert.equal(outboxCalls.length, 1);
+    assert.equal(outboxCalls[0].sql.includes('$6::int'), true);
+    assert.equal(outboxCalls[0].params[5], 1);
     assert.ok(sqls.some((s) => s.includes('admin_support_tickets_priority_enum') && s.includes('admin_support_tickets_status_enum')));
   });
 });

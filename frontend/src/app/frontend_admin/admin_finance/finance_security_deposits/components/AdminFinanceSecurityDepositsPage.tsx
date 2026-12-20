@@ -22,7 +22,7 @@ import { AlertCircle, Download, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const isValidStatus = (val: string | null): val is 'all' | SecurityDepositStatus =>
   val === 'all' || val === 'held' || val === 'refunded' || val === 'forfeited';

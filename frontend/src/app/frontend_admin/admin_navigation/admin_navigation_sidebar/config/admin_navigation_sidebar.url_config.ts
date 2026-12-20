@@ -15,10 +15,7 @@ export const ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES = {
   COMMUNICATION: ADMIN_ROUTES.COMMUNICATION,
 } as const;
 
-/** Compatibility name retained for current navigation consumers; values remain owned here. */
-export const ADMIN_NAVIGATION_URLS = ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES;
-
-/** Canonical role/submodule API contract; this navigation-only module has no verified API operation. */
+/** Canonical route/API contract for admin navigation sidebar (Rule 11: strictly _ROUTES and _API exports). */
 export const ADMIN_ADMIN_NAVIGATION_SIDEBAR_API = {
   CONTRACT_MISSING: null as string | null,
 } as const;

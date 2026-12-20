@@ -2,7 +2,7 @@
 feature: "admin-shifts-management"
 owner_role: "admin"
 domain: "admin-shifts"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "shifts-management-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -126,4 +126,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 31 audit: added `ParseUUIDPipe` on `PATCH`/`DELETE :id`, parameterized outbox `schema_version` (`$6::int` via `ADMIN_SHIFTS_MANAGEMENT_OUTBOX_SCHEMA_VERSION`), extracted `ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY`, and verified live PG TX rollback check. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

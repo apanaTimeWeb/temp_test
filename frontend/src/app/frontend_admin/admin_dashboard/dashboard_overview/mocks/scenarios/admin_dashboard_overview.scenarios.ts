@@ -15,25 +15,25 @@ export type AdminDashboardOverviewScenarioKey =
 
 export const ADMIN_DASHBOARD_OVERVIEW_SCENARIOS = {
   ACTIVE_RECORDS: {
-    status: 200,
+    status: ADMIN_DASHBOARD_HTTP_STATUS.OK,
     delayMs: 0,
     overviewEnvelope: {
       success: true as const,
       message: 'ADMIN.DASHBOARD_OVERVIEW_RETRIEVED',
       data: MOCK_ADMIN_DASHBOARD_OVERVIEW_DATA,
       requestId: 'req-mock-dashboard-overview-active',
-      statusCode: 200,
+      statusCode: ADMIN_DASHBOARD_HTTP_STATUS.OK,
     },
     leaderboardEnvelope: {
       success: true as const,
       message: 'ADMIN.DASHBOARD_BRANCH_SUMMARY_RETRIEVED',
       data: MOCK_BRANCH_SUMMARY_TIER_1_SMALL,
       requestId: 'req-mock-branch-summary-active',
-      statusCode: 200,
+      statusCode: ADMIN_DASHBOARD_HTTP_STATUS.OK,
     },
   },
   EMPTY_DATA: {
-    status: 200,
+    status: ADMIN_DASHBOARD_HTTP_STATUS.OK,
     delayMs: 0,
     overviewEnvelope: {
       success: true as const,
@@ -55,14 +55,14 @@ export const ADMIN_DASHBOARD_OVERVIEW_SCENARIOS = {
         currency: 'INR',
       },
       requestId: 'req-mock-dashboard-overview-empty',
-      statusCode: 200,
+      statusCode: ADMIN_DASHBOARD_HTTP_STATUS.OK,
     },
     leaderboardEnvelope: {
       success: true as const,
       message: 'ADMIN.DASHBOARD_BRANCH_SUMMARY_RETRIEVED',
       data: { currency: 'INR', branchSummary: [] },
       requestId: 'req-mock-branch-summary-empty',
-      statusCode: 200,
+      statusCode: ADMIN_DASHBOARD_HTTP_STATUS.OK,
     },
   },
   SERVER_500_ERROR: {

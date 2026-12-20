@@ -14,7 +14,10 @@ import {
   useAdminSeatsManagementData,
 } from '@/app/frontend_admin/admin_seats/seats_management/hooks/useAdminSeatsManagementData';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
-import { matchesAdminSeatsFilter } from '@/app/frontend_admin/admin_seats/seats_management/utils/AdminSeatsManagementFilterUtils';
+import {
+  matchesAdminSeatsFilter,
+  toLocalCalendarIsoDate,
+} from '@/app/frontend_admin/admin_seats/seats_management/utils/AdminSeatsManagementFilterUtils';
 import { printMasterSeatsRoster } from '@/app/frontend_admin/admin_seats/seats_management/utils/adminSeatsManagementPrintHtml';
 import {
   exportMasterSeatsCsv,
@@ -59,12 +62,11 @@ export function AdminSeatsManagementPage() {
     return () => window.clearTimeout(timeoutId);
   }, [searchInput, setSearch]);
 
-  const branchScopedSeats = useMemo(() => seats.filter((seat) => (
-    isAllBranches || !selectedBranch ||
-    (seat.branchId ? seat.branchId === selectedBranch.id : false) ||
-    seat.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-    selectedBranch.name.toLowerCase().includes(seat.branch.toLowerCase())
-  )), [seats, isAllBranches, selectedBranch]);
+  const branchScopedSeats = useMemo(() => seats.filter((seat) => {
+    if (isAllBranches || !selectedBranch) return true;
+    if (seat.branchId) return seat.branchId === selectedBranch.id;
+    return seat.branch.trim().toLowerCase() === selectedBranch.name.trim().toLowerCase();
+  }), [seats, isAllBranches, selectedBranch]);
 
   const stats = useMemo(() => ({
     total: branchScopedSeats.length,
@@ -269,7 +271,7 @@ export function AdminSeatsManagementPage() {
             await updateSeat({
               seatId: editingSeat.id, seatCode, zoneLabel: zoneLabel || undefined,
               status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || undefined,
-              ...(status !== 'Working' ? { lastMaintenanceDate: new Date().toISOString().slice(0, 10) } : {}),
+              ...(status !== 'Working' ? { lastMaintenanceDate: toLocalCalendarIsoDate() } : {}),
             });
           } else {
             await createSeat({

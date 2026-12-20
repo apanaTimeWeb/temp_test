@@ -2,6 +2,7 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-members-blacklist.constants.ts
 
 export const ADMIN_MEMBERS_BLACKLIST_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_MEMBERS_BLACKLIST_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const BLACKLIST_CATEGORIES_DB = [
   'THEFT_STOLEN_PROPERTY',

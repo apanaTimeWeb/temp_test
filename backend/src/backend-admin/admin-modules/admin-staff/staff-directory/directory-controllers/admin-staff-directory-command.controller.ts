@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for staff directory CRUD, password resets, and session revocation (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffDirectoryCommandController -> AdminStaffDirectoryService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -85,7 +85,7 @@ export class AdminStaffDirectoryCommandController {
   updateStaff(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminStaffDirectoryUpdateDto,
     @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
@@ -108,7 +108,7 @@ export class AdminStaffDirectoryCommandController {
   revokeSession(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('sessionId') sessionId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.revokeSession(libraryId, sessionId, tenantContext?.branchId, extractActor(req));
@@ -128,7 +128,7 @@ export class AdminStaffDirectoryCommandController {
   resetPassword(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminStaffDirectoryResetPasswordDto,
     @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<{ staffId: string; name: string; username: string; email: string; temporaryPassword: string; mustChangePassword: boolean }>> {
@@ -149,7 +149,7 @@ export class AdminStaffDirectoryCommandController {
   deleteStaff(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Req() req?: AuthenticatedDirectoryRequest,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteStaff(libraryId, id, tenantContext?.branchId, extractActor(req));

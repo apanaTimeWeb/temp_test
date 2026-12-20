@@ -3,7 +3,7 @@ feature: "admin_members_coupons"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "working-tree-unit-7"
 documentation_status: "current"
 portability_score: "8/8"
@@ -147,3 +147,9 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` via `t
   - Added `resolveAdminMembersCouponsErrorMessage.ts`, `userId`/`role` query-key isolation, and scope-gated `placeholderData`.
   - Hardened `escapeCouponHtml()` (`&`, `<`, `>`, `"`, `'`) and added Excel formula-injection neutralization.
   - Fixed all 44 missing Tailwind v3 tokens; upgraded `loading.tsx`, `error.tsx`, `not-found.tsx`, `contracts/host-stubs.d.ts`, EN/HI locales + merged catalogs, doc trio, and added `tests/AdminMembersCouponsEnhancements.test.tsx`.
+- **2026-12-20 (Unit 20 Audit & Repair):**
+  - Switched HTTP status constants to `http-status-codes` `StatusCodes` (`constants/admin_members_coupons.constants.ts`).
+  - Replaced `min-w-[280px]` / `min-w-[200px]` → `min-w-64` / `min-w-48` and `focus:ring-primary` → `focus-visible:ring-focus-ring` in `AdminMembersCouponsOverviewSection.tsx`.
+  - Routed all 3 mutation error toasts in `AdminMembersCouponsPage.tsx` through `resolveAdminMembersCouponsErrorMessage()` (eliminating raw `ApiResponseError.message` leaks).
+  - Upgraded `createMutation` and `updateMutation` idempotency fingerprints in `useAdminMembersCouponsPageHooks.ts` to full-payload `JSON.stringify`.
+  - Open `⚠️` notes: `locales/admin_members_coupons_hi.json` retains Devanagari (asserted by regression test), raw `sonner` imports (host `src/lib/toast.ts` missing), `ADMIN_SHELL` test-mock warning, and live runtime/CI blockers.

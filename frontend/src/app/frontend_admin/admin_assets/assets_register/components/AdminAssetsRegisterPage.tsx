@@ -13,7 +13,7 @@ import type { AdminAssetRecord } from '@/app/frontend_admin/admin_assets/assets_
 import {
   exportAdminAssetsCsv,
   exportAdminAssetsExcel,
-} from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterExports';
+} from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { AlertTriangle, Building, FileSpreadsheet, PlusCircle, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -24,6 +24,7 @@ export function AdminAssetsRegisterPage() {
 
   const {
     records,
+    kpis,
     isLoading,
     isError,
     errorMessage,
@@ -138,7 +139,7 @@ export function AdminAssetsRegisterPage() {
         </div>
       </div>
 
-      <AdminAssetsRegisterKpis records={records} />
+      <AdminAssetsRegisterKpis records={records} kpis={kpis} />
 
       <div className="space-y-3">
         <div role="tablist" aria-label={t('TITLE')} className="flex border-b border-border overflow-x-auto gap-2">
@@ -197,7 +198,7 @@ export function AdminAssetsRegisterPage() {
               />
             </div>
 
-            <div className="relative min-w-[180px]">
+            <div className="relative min-w-44">
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}

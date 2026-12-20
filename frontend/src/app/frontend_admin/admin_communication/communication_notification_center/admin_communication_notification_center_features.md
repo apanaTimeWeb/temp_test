@@ -3,9 +3,9 @@ feature: "admin_communication_notification_center"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 documentation_status: "current"
-verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
+verification_scope: "static-audit, vitest, repo-tsc, live-pg-rollback-tx (runtime server/browser DEFERRED_TO_HOST_RUNTIME)"
 ---
 
 # Communication Notification Center — Autonomous Submodule Specification
@@ -27,7 +27,7 @@ verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-stand
 - Canonical UI route: `/admin/admin_communication/communication_notification_center`
 - Route config: `config/admin_communication_notification_center.url_config.ts` (`ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES`)
 - Query params synced in URL: `category`, `q` (debounced 300ms).
-- Card deep-links are restricted to internal `/admin/` paths (`n.link.startsWith('/admin/')`).
+- Card deep-links are validated through `isSafeAdminNotificationLink` (single-slash `/admin/` paths only; blocks `javascript:`, `data:`, `//`, backslashes, whitespace, control chars) in both `api.ts` and `AdminCommunicationNotificationCard.tsx`.
 
 ## 3. Verified Backend API Contract
 Read-only NestJS backend owners:
@@ -51,7 +51,9 @@ Frontend API endpoints (`ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API`, via `@/li
 
 ## 5. Error Boundary, Loading, Error & Not-Found
 - `AdminCommunicationNotificationCenterMain.tsx` wraps the page inside `AdminErrorBoundary` with `ADMIN_COMMUNICATION.ERROR_BOUNDARY` localized copy.
-- `loading.tsx` renders a structural KPI + row skeleton using `ADMIN_COMMUNICATION_NOTIFICATION_CENTER_SKELETON_{KPIS,ROWS}` while preserving `role="status"`, `aria-label={t('ARIA_LABEL')}`, and `sr-only` `t('SCREEN_READER_TEXT')`.
+- `loading.tsx` renders a 3-column structural KPI + row skeleton (`sm:grid-cols-3`, matching live KPI cards) using `ADMIN_COMMUNICATION_NOTIFICATION_CENTER_SKELETON_{KPIS,ROWS}` while preserving `role="status"`, `aria-label={t('ARIA_LABEL')}`, and `sr-only` `t('SCREEN_READER_TEXT')`.
+- `constants/admin_communication_notification_center.constants.ts` uses `StatusCodes` from `http-status-codes` (no hardcoded HTTP numbers).
+- Dismiss confirmation `Dialog` awaits `dismissNotification` before closing (`finally`) so pending spinner renders cleanly; `branchFiltered` strictly enforces `n.branchId === selectedBranch.id` when `branchId` is present; search resets pagination to page 1; `min-w-60` replaces `min-w-[240px]`.
 - `error.tsx` and `not-found.tsx` use valid Tailwind v3 semantic tokens and `ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES.ROOT`.
 
 ## 6. Security, i18n & Accessibility

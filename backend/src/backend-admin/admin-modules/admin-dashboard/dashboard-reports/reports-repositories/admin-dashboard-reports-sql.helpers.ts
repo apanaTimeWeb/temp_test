@@ -19,7 +19,7 @@ export function buildReportsBoundsCte(range: AdminDashboardReportRange): string 
   return `WITH tenant_tz AS (
   SELECT COALESCE(
     (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-    'Asia/Kolkata'
+    $2::text
   ) AS tz
 ),
 bounds AS (

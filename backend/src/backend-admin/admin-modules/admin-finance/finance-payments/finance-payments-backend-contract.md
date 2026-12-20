@@ -8,7 +8,7 @@ Base path: `/api/v1/admin/finance/payments` • Guards: `JwtAuthGuard, RolesGuar
 - **Handler**: `AdminFinancePaymentsQueryController.listPayments` → `AdminFinancePaymentsService.listPayments()`
 - **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional hint)
 - **Query (`AdminFinancePaymentsListQueryDto`)**: `branchId?` (UUID), `status?` (`PAID|COMPLETED|PENDING|REVERSED|REFUNDED|VOIDED`), `mode?` (`CASH|UPI|CARD|BANK`), `format?` (`json|rag`), `search?` (max 120, `ESCAPE '\\'`), `page?`, `limit?` (1–100)
-- **Response**: `200 OK` `ApiSuccess<AdminFinancePaymentDomain[]>` + `PaginationMeta`, ordered `p.payment_date DESC, p.created_at DESC, p.id DESC`. `?format=rag` redacts `studentPhone`, `studentEmail`, `smartId`, `receivedBy`, and secrets.
+- **Response**: `200 OK` `ApiSuccess<AdminFinancePaymentDomain[]>` + `PaginationMeta`, ordered `p.payment_date DESC, p.created_at DESC, p.id DESC`. `?format=rag` redacts `studentName`, `studentPhone`, `studentEmail`, `smartId`, `receivedBy`, and secrets.
 
 ### 2. `POST /api/v1/admin/finance/payments`
 - **Handler**: `AdminFinancePaymentsCommandController.createPayment` → `AdminFinancePaymentsService.createPayment()`
@@ -29,4 +29,6 @@ Base path: `/api/v1/admin/finance/payments` • Guards: `JwtAuthGuard, RolesGuar
 
 ## Known Product / Host Notes (`⚠️`)
 - Coupon redemption compensation on `reversePayment` (decrementing `admin_coupons.used_count`) is NOT auto-applied pending owner policy confirmation.
-- Host `src/core/event-registry.constants.ts` registration, durable PG `idempotency_keys`, global filter forwarding `validationErrors`/`messageKey`, BullMQ outbox relay, and CI scanners tracked as host follow-ups.
+- `IdempotencyInterceptor` is backed by durable PostgreSQL `public.idempotency_keys` (12 columns verified live) and `FINANCE.PAYMENT.{CREATED,REVERSED}` are registered in `backend/src/core/event-registry.constants.ts` (lines 223–224).
+- Live PG enum-vs-migration-varchar drift on `public.admin_payments.{mode,status}` (`1796500000010` untouched per Rule 24).
+- Global filter forwarding `validationErrors`/`messageKey`, BullMQ outbox relay (`REDIS_ENABLED=false`), and CI scanners remain host follow-ups.

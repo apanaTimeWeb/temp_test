@@ -55,8 +55,13 @@ export class AdminAccountingFinancialReportsRepository {
       refDateFilter += ` AND COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date) <= ${idx}`;
     }
 
-    const summaryParams = [...sharedParams, ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_TIMEZONE];
-    const tzParam = `$${summaryParams.length}::text`;
+    const summaryParams = [
+      ...sharedParams,
+      ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_TIMEZONE,
+      ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_CURRENCY,
+    ];
+    const tzParam = `$${summaryParams.length - 1}::text`;
+    const currencyParam = `$${summaryParams.length}::text`;
 
     const [summaryRows, monthlyRows, catRows] = await Promise.all([
       manager.query(
@@ -79,7 +84,7 @@ export class AdminAccountingFinancialReportsRepository {
            COALESCE(
              (SELECT MAX(currency) FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
              (SELECT MAX(currency) FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
-             '${ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_CURRENCY}'
+             ${currencyParam}
            ) AS currency`,
         summaryParams,
       ) as Promise<FinancialReportSummaryRow[]>,

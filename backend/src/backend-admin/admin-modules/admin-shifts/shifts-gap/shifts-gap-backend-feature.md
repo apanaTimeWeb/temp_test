@@ -2,7 +2,7 @@
 feature: "admin-shifts-gap"
 owner_role: "admin"
 domain: "admin-shifts"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "shifts-gap-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -118,4 +118,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 30 audit: extracted `ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY` constant for mapper fallback and verified live PG read-only queries (`BEGIN READ ONLY ... ROLLBACK`). |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
 import AdminSettingsProfileReadOnlyPanels from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileReadOnlyPanels';
-import {
-  ADMIN_PROFILE_NAVIGATION_ITEMS,
-  ADMIN_SETTINGS_PROFILE_ROUTES,
-} from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
+import { ADMIN_SETTINGS_PROFILE_ROUTES } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
+import { ADMIN_PROFILE_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_profile/constants/admin_settings_profile.constants';
 import messages from '@/app/frontend_admin/admin_settings/settings_profile/locales/admin_settings_profile_en.json';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';

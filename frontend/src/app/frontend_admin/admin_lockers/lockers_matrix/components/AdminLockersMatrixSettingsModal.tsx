@@ -11,7 +11,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AlertCircle, KeyRound, Save, ShieldCheck, Wallet, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface LockerPricingPolicy {
   monthlyRent: number;

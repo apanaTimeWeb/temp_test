@@ -14,8 +14,8 @@ import type {
   AdminSecurityPolicyRecord,
   AdminSecurityTab,
 } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
+import { toSecurityApiError } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
@@ -55,14 +55,14 @@ export function useAdminSecurityPolicyState() {
   useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
 
   const queryClient = useQueryClient();
-  const policyKeyRef = useRef<string | null>(null);
+  const policyKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const policyQueryKey = ADMIN_SETTINGS_SECURITY_QUERY_KEYS.policy(scope);
   const policyQuery = useQuery({
     queryKey: policyQueryKey,
     placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<AdminSecurityPolicyRecord> => {
       const res = await fetchAdminSecurityPolicy();
-      if (!res.success || !res.data) throw new ApiResponseError(res.message || 'Failed to load security policy');
+      if (!res.success || !res.data) throw toSecurityApiError(res, 'Failed to load security policy');
       return res.data;
     },
   });
@@ -73,7 +73,7 @@ export function useAdminSecurityPolicyState() {
       idempotencyKey: string;
     }) => {
       const res = await upsertAdminSecurityPolicy(vars.body, vars.idempotencyKey);
-      if (!res.success || !res.data) throw new ApiResponseError(res.message || 'Failed to update security policy');
+      if (!res.success || !res.data) throw toSecurityApiError(res, 'Failed to update security policy');
       return res.data;
     },
     onSuccess: async (updated) => {
@@ -86,8 +86,9 @@ export function useAdminSecurityPolicyState() {
   const savePolicy = useCallback(
     async (body: { mfaRequired?: boolean; sessionTimeoutMinutes?: number; maxFailedAttempts?: number; ipAllowlist?: string[] }) => {
       if (updateMutation.isPending) return undefined;
-      const key = policyKeyRef.current ?? (policyKeyRef.current = createIdempotencyKey());
-      return updateMutation.mutateAsync({ body, idempotencyKey: key });
+      const sig = JSON.stringify({ op: 'POLICY', body });
+      if (policyKeyRef.current?.sig !== sig) policyKeyRef.current = { sig, key: createIdempotencyKey() };
+      return updateMutation.mutateAsync({ body, idempotencyKey: policyKeyRef.current.key });
     },
     [updateMutation],
   );

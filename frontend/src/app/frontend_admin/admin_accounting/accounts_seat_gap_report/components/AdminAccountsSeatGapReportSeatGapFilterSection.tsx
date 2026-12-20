@@ -18,13 +18,13 @@ export default function AdminAccountingSeatGapFilterSection({
   onExport: () => void;
   canExport: boolean;
   exportBlockedLabel: string;
-  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; allStatus: string; vacant: string; maintenance: string; export: string };
+  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; twentyFourHour: string; allStatus: string; vacant: string; maintenance: string; export: string };
 }) {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
   return (
     <section className="flex flex-wrap items-end gap-4" aria-label={labels.status}>
       {onSearchChange && (
-        <div className="relative flex-1 min-w-[200px] max-w-xs">
+        <div className="relative flex-1 min-w-48 max-w-xs">
           <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-search">
             {t('SEARCH_LABEL')}
           </label>
@@ -54,6 +54,7 @@ export default function AdminAccountingSeatGapFilterSection({
           <option value="Morning">{labels.morning}</option>
           <option value="Afternoon">{labels.afternoon}</option>
           <option value="Night">{labels.night}</option>
+          <option value="24-Hour">{labels.twentyFourHour}</option>
         </select>
       </div>
       <div>

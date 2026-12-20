@@ -4,7 +4,7 @@ import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter 
 import { apiFailure } from '@/core/http/services/core-api-error.service.js';
 import { newRequestId } from '@/core/http/services/core-platform-request.service.js';
 
-const SAFE_ERROR_CODE_REGEX = /^[A-Z][A-Z0-9_]{0,63}(\.[A-Z][A-Z0-9_]{0,63}){1,4}$/;
+const SAFE_ERROR_CODE_REGEX = /^[A-Z][A-Z0-9_]{2,63}(\.[A-Z][A-Z0-9_]{0,63}){0,4}$/;
 const SAFE_MESSAGE_KEY_REGEX = /^[a-z0-9_.-]{1,120}$/i;
 
 function defaultErrorCodeForStatus(status: number): string {

@@ -10,7 +10,14 @@ import {
   filterDepositsByTimeHorizon,
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsDateUtils';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+function formatLocalSecurityDepositsExportDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 export {
   computeSecurityDepositTimeWindowBounds,
@@ -38,8 +45,9 @@ export function filterAndSortSecurityDeposits(
 ): { filtered: AdminFinanceSecurityDeposit[]; sortedRows: AdminFinanceSecurityDeposit[] } {
   const { isAllBranches, selectedBranch, statusFilter, searchQuery, sortField, sortDirection } = opts;
   const q = searchQuery.trim().toLowerCase();
+  const selectedName = (selectedBranch?.name ?? '').toLowerCase().trim();
   const filtered = timeFilteredDeposits.filter((d) => {
-    const matchBranch = isAllBranches || !selectedBranch || !d.branch || d.branch.toLowerCase().includes(selectedBranch.name.toLowerCase());
+    const matchBranch = isAllBranches || !selectedBranch || (Boolean(selectedName) && Boolean(d.branch?.toLowerCase().includes(selectedName)));
     const matchStatus = statusFilter === 'all' || d.status === statusFilter;
     const matchSearch =
       !q ||
@@ -74,7 +82,7 @@ export function exportSecurityDepositsCsv(rows: AdminFinanceSecurityDeposit[]): 
   const url = URL.createObjectURL(blob);
   const anchor = Object.assign(document.createElement('a'), {
     href: url,
-    download: `security_deposits_ledger_${new Date().toISOString().slice(0, 10)}.csv`,
+    download: `security_deposits_ledger_${formatLocalSecurityDepositsExportDate()}.csv`,
     hidden: true,
   });
   document.body.appendChild(anchor);

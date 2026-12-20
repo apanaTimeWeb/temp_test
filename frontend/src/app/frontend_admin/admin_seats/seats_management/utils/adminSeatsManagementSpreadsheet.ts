@@ -1,7 +1,8 @@
 // RESPONSIBILITY: CSV and Excel (.xls) export helpers with HTML escaping and formula-injection neutralization.
 
 import type { Seat } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
-import { toast } from 'sonner';
+import { toLocalCalendarIsoDate } from '@/app/frontend_admin/admin_seats/seats_management/utils/AdminSeatsManagementFilterUtils';
+import { toast } from '@/lib/toast';
 
 const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 
@@ -36,7 +37,7 @@ export function exportMasterSeatsCsv(filtered: readonly Seat[]) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `seats-master-inventory-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `seats-master-inventory-${toLocalCalendarIsoDate()}.csv`;
   document.body.append(link);
   link.click();
   link.remove();
@@ -64,7 +65,7 @@ export function exportMasterSeatsExcel(filtered: readonly Seat[]) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `seats-master-inventory-${new Date().toISOString().slice(0, 10)}.xls`;
+  link.download = `seats-master-inventory-${toLocalCalendarIsoDate()}.xls`;
   document.body.append(link);
   link.click();
   link.remove();

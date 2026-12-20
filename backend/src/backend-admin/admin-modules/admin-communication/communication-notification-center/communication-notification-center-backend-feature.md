@@ -1,7 +1,7 @@
 ---
 feature: "admin-communication-notification-center"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "communication-notification-center-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -64,13 +64,13 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 - All `RETURNING` subqueries qualify `public.admin_notifications.branch_id` and `public.admin_notifications.library_id`.
 
 ## 8. Database Schema & Migrations (Live PG Parity)
-- Owner table: `public.admin_notifications` (`TENANT_DB`). Live PG columns and `admin_notifications_priority_enum` match entity 100%.
-- Duplicate index `idx_adm_notif_gym_read` vs `"IDX_adm_notif_gym_read"` noted for optional forward migration cleanup; applied migration `1796500000006` untouched (Rule 24).
+- Owner table: `public.admin_notifications` (`TENANT_DB`). Live PG `library_os_master` columns (14) and `admin_notifications_priority_enum` (`LOW`, `MEDIUM`, `HIGH`, `URGENT`) match entity 100%; 3 indexes present (`PK_1fecd1cab747b7ab6e850091901`, `IDX_adm_notif_gym_read`, `idx_adm_notif_branch`) — no duplicate index found on live PG. Applied migration `1796500000006` untouched (Rule 24).
+- `highOnly` filter uses bound enum array `ANY($N::public.admin_notifications_priority_enum[])` (`[AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]`), and `createNotification` defaults to `AdminNotificationPriority.MEDIUM` (Rule 95).
 - Shared tables written in-transaction: `public.audit_logs`, `public.outbox_events`. Read-only join: `public.branches`.
 
 ## 9. Transactions, Locking & Idempotency
 - All 4 mutations wrapped in `ds.transaction` with `FOR UPDATE OF n` on single-row read/dismiss.
-- `POST` and both `PATCH` routes enforce `IdempotencyInterceptor`; `DELETE` is naturally idempotent.
+- `POST` and both `PATCH` routes enforce durable PostgreSQL-backed `IdempotencyInterceptor` (`public.idempotency_keys`); `DELETE` is naturally idempotent.
 
 ## 10. Validation & Error Handling
 - `class-validator` (`whitelist: true`, `forbidNonWhitelisted: true`), strict `@IsIn(['true','false'])` on `unreadOnly`/`highOnly`, `@IsIn(['json','rag'])` on `format`, `AdminNotificationMarkAllReadQueryDto`.

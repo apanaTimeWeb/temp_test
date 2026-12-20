@@ -19,7 +19,7 @@ import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_a
 import { DownloadCloud, FileSpreadsheet, FileText, Filter, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function AdminMembersDirectoryDataToolsView({ mode, members }: AdminMembersDirectoryDataToolsViewProps) {
   const t = useTranslations('ADMIN_MEMBERS');

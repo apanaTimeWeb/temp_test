@@ -9,8 +9,12 @@ import { AdminAccountingExpensesTransactionFailedException } from '@/backend-adm
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
-import { ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_MINOR } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
+import {
+  ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_MINOR,
+  ADMIN_ACCOUNTING_EXPENSES_OUTBOX_SCHEMA_VERSION,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 import { mapExpenseRow } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-mappers/admin-accounting-expenses-row.mapper.js';
+import { AdminExpenseApprovalStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminAccountingExpenseDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
@@ -42,8 +46,8 @@ export class AdminAccountingExpensesWriteRepository {
     const voucherNo = `EXP-${compactDate}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const status =
       input.isPettyCashRequest || input.amountMinor > ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_MINOR
-        ? 'PENDING_APPROVAL'
-        : 'APPROVED';
+        ? AdminExpenseApprovalStatus.PENDING_APPROVAL
+        : AdminExpenseApprovalStatus.APPROVED;
     const rows = extractReturningRows<ExpenseRow>(
       await manager.query(
         `INSERT INTO public.admin_expenses
@@ -139,8 +143,15 @@ export class AdminAccountingExpensesWriteRepository {
     await manager.query(
       `INSERT INTO public.outbox_events
         (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, clock_timestamp(), 0, 'PENDING')`,
-      [randomUUID(), input.eventId, input.eventType, input.aggregateId, JSON.stringify(input.payload)],
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, clock_timestamp(), 0, 'PENDING')`,
+      [
+        randomUUID(),
+        input.eventId,
+        input.eventType,
+        input.aggregateId,
+        JSON.stringify(input.payload),
+        ADMIN_ACCOUNTING_EXPENSES_OUTBOX_SCHEMA_VERSION,
+      ],
     );
   }
 }

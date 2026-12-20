@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Pure SQL-to-domain mappers for auto-suspend rules and suspended member rows (Rule 89).
 // FLOW: repositories -> admin-finance-auto-suspend.mapper.ts -> domain output
 
+import { ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
 import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
 import type {
   AutoSuspendRuleSqlRow,
@@ -34,7 +35,7 @@ export function mapSuspendedMemberRow(r: SuspendedMemberSqlRow): SuspendedMember
     seatNumber: r.seat_number,
     shiftName: r.shift_name,
     duesAmount: Number.isFinite(minor) ? Math.round(minor / 100) : 0,
-    currency: r.currency?.trim() || 'INR',
+    currency: r.currency?.trim() || ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY,
     daysOverdue: Number(r.days_overdue ?? 0),
     status: r.status,
     createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),

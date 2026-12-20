@@ -244,11 +244,22 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.ok(sqls[3].includes('ON CONFLICT (library_id)'));
     assert.equal(sqls[3].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'), false);
 
+    const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
     const pwSqls: string[] = [];
-    const pwManager = { query: async (sql: string) => { pwSqls.push(sql); return []; } } as unknown as EntityManager;
+    const pwManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        pwSqls.push(sql);
+        if (sql.includes('outbox_events')) outboxCalls.push({ sql, params });
+        return [];
+      },
+    } as unknown as EntityManager;
     await writeRepo.updateUserPassword(pwManager, USER_ID, 'h');
+    await writeRepo.writeOutboxEvent(pwManager, { eventType: 'ADMIN.SETTINGS_PROFILE.UPDATED', aggregateId: LIB_ID, payload: { libraryId: LIB_ID } });
     assert.ok(pwSqls.some((s) => s.includes('UPDATE public.users')));
     assert.ok(pwSqls.every((s) => !s.includes('superadmin_users_directory_records')));
+    assert.equal(outboxCalls.length, 1);
+    assert.equal(outboxCalls[0].sql.includes('$6::int'), true);
+    assert.equal(outboxCalls[0].params[5], 1);
 
     const failingManager = { query: async () => { throw new Error('DB_BOOM'); } } as unknown as EntityManager;
     await assert.rejects(() => readRepo.findLibraryFallback(failingManager, LIB_ID), /DB_BOOM/);

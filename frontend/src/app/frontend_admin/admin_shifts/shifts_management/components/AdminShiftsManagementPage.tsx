@@ -20,6 +20,13 @@ import { useEffect, useMemo, useState } from 'react';
 
 const SECONDARY_BTN_CLS = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary-text motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 justify-start cursor-pointer';
 
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 /** Admin Shift overview and shift configuration. */
 export function AdminShiftsManagementPage() {
   const t = useTranslations('ADMIN_SHIFTS');
@@ -43,11 +50,7 @@ export function AdminShiftsManagementPage() {
 
   const visibleShifts = useMemo(() => shifts.filter((shift) => {
     if (!isAllBranches && selectedBranch) {
-      if (shift.branchId) {
-        if (shift.branchId !== selectedBranch.id) return false;
-      } else if (shift.branchName && shift.branchName !== 'All Branches') {
-        if (shift.branchName.trim().toLowerCase() !== selectedBranch.name.trim().toLowerCase()) return false;
-      }
+      if (shift.branchId !== selectedBranch.id) return false;
     }
     if (statusFilter === 'active' && !shift.active) return false;
     if (statusFilter === 'inactive' && shift.active) return false;
@@ -84,7 +87,7 @@ export function AdminShiftsManagementPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `admin-shifts-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `admin-shifts-${toLocalCalendarIsoDate()}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();

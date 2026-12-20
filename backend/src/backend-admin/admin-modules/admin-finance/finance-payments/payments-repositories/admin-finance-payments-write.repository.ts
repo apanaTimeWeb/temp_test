@@ -3,9 +3,11 @@
 
 import { randomBytes, randomUUID } from 'node:crypto';
 
-import { ConflictException } from '@nestjs/common';
-
-import { AdminFinancePaymentsTransactionFailedException } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
+import { ADMIN_FINANCE_PAYMENTS_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
+import {
+  AdminFinancePaymentsConflictException,
+  AdminFinancePaymentsTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -67,7 +69,7 @@ export async function insertPaymentAndSyncLedger(
         [input.libraryId, input.couponId],
       ),
     ) as Array<{ id: string }>;
-    if (redeemed.length === 0) throw new ConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
+    if (redeemed.length === 0) throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
   }
 
   const totalMinor = BigInt(input.amountMinor) + BigInt(input.lateFeeMinor);
@@ -146,7 +148,7 @@ export async function insertPaymentOutboxEvent(manager: EntityManager, input: Ad
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-    [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload)],
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::integer, NOW(), 0, 'PENDING')`,
+    [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload), ADMIN_FINANCE_PAYMENTS_EVENT_SCHEMA_VERSION],
   );
 }

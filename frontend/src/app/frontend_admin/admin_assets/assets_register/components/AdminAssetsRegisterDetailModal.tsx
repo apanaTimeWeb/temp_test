@@ -7,7 +7,7 @@ import {
   getDaysUntilExpiry,
   isExpiringSoon,
 } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
-import { buildAssetDetailPrintHtml } from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterExports';
+import { buildAssetDetailPrintHtml } from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterPrintCard';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';

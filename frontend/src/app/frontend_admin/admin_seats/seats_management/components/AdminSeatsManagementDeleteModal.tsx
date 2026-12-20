@@ -25,7 +25,7 @@ export function AdminSeatsManagementDeleteModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-seat-delete-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 backdrop-blur-sm"
       data-testid="admin-seat-delete-modal"
     >
       <div className="w-full max-w-sm rounded-2xl border border-border bg-overlay p-6 shadow-dialog">

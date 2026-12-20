@@ -1,6 +1,10 @@
 'use client';
+// RESPONSIBILITY: Confirmation modal for approving pending petty-cash/high-value expense requests.
 import type { AdminAccountsExpensesApprovalModalProps } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
-import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
+import {
+  formatAdminAccountingCurrency,
+  isSafeExpenseHttpUrl,
+} from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -81,13 +85,13 @@ export function AdminAccountsExpensesApprovalModal({
               )}
             </div>
 
-            {expense.receiptUrl && (
+            {isSafeExpenseHttpUrl(expense.receiptUrl) && expense.receiptUrl && (
               <div className="border-t border-border pt-2 flex items-center justify-between">
                 <span className="text-text-secondary">Attached Quotation / Bill:</span>
                 <a
                   href={expense.receiptUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-1 font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <span>{t('VIEW_QUOTATION')}</span>
@@ -110,7 +114,7 @@ export function AdminAccountsExpensesApprovalModal({
               type="button"
               disabled={isSubmitting}
               onClick={() => onConfirm(expense.id)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-success px-4 py-2 text-sm font-medium text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-60"
+              className="inline-flex min-h-11 min-w-28 items-center justify-center gap-1.5 rounded-md bg-success px-4 py-2 text-sm font-medium text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
               <span>{t('APPROVE')}</span>

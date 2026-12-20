@@ -16,7 +16,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, Calendar, CheckCircle2, CreditCard, Download, FileCheck, Hash, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminFinancePaymentReceiptModalProps {
   payment: AdminFinancePayment | null;

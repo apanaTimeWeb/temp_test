@@ -8,7 +8,7 @@ import {
 } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.query_keys';
 import { fetchAdminSecurityFraudAlerts } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
 import type { AntiFraudAuditRecord } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
-import { ApiResponseError } from '@/lib/apiSchema';
+import { toSecurityApiError } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { displayValue } from '@/lib/display_value';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
@@ -32,7 +32,7 @@ export function useAdminSecurityFraudAlertsQuery(branchId?: string) {
     placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AntiFraudAuditRecord[]> => {
       const res = await fetchAdminSecurityFraudAlerts(branchId);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load fraud audit trail');
+      if (!res.success) throw toSecurityApiError(res, 'Failed to load fraud audit trail');
       const rows = Array.isArray(res.data) ? res.data : [];
       return rows.map((raw) => {
         const r = raw as Record<string, unknown>;

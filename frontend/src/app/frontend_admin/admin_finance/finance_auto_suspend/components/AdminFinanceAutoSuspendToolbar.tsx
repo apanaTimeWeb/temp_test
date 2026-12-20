@@ -89,7 +89,7 @@ export function AdminFinanceAutoSuspendToolbar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-56">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               maxLength={100}

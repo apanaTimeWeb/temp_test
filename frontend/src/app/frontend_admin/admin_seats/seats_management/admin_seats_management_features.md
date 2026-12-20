@@ -3,7 +3,7 @@ feature: "admin_seats_management"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -109,3 +109,10 @@ Base prefix: `/api/v1/admin/seats` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminR
 
 ## 22. Deliverables
 - Repaired module code, `components/AdminSeatsManagementMain.tsx`, `components/AdminSeatsManagementDeleteModal.tsx`, `hooks/useAdminSeatsManagementMutations.ts`, `utils/resolveAdminSeatsManagementErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminSeatsManagementEnhancements.test.tsx`.
+- **2026-12-20 (Unit 24 Audit & Repair):**
+  - Switched HTTP status constants in `constants/AdminSeatsManagementConstants.ts` to `http-status-codes` `StatusCodes`.
+  - Added `toLocalCalendarIsoDate()` to `utils/AdminSeatsManagementFilterUtils.ts` and replaced all 5 UTC `new Date().toISOString().slice(0, 10)` calls (`AdminSeatsManagementPage.tsx`, `useAdminSeatsManagementMutations.ts`, `adminSeatsManagementSpreadsheet.ts`).
+  - Hardened branch filter in `AdminSeatsManagementPage.tsx` to strict fail-closed `seat.branchId === selectedBranch.id` (exact case-insensitive name fallback only when `seat.branchId` is absent).
+  - Upgraded all 5 mutation idempotency refs in `useAdminSeatsManagementMutations.ts` to `JSON.stringify` fingerprinted `{ sig, key }` refs kept across failed retries and cleared on `onSuccess`.
+  - Lowered `AdminSeatFormModal` and `AdminSeatsManagementDeleteModal` backdrop z-index from `z-50` → `z-30` (Rule 27 modal tier so `z-50` toasts appear above modals).
+  - Open `⚠️` notes: raw `sonner` imports (`src/lib/toast.ts` missing), Devanagari in `locales/admin_seats_management_hi.json`, hardcoded toast success/export labels (`useAdminSeatsManagementMutations.ts`, `adminSeatsManagementSpreadsheet.ts`), FE E2E path grouped under `admin_seats_shifts_lockers/`, and live runtime/CI blockers.

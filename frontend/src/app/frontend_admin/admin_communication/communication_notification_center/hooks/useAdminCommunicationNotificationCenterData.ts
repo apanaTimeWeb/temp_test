@@ -17,7 +17,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useAdminCommunicationNotificationCenterData(filters?: { category?: string; search?: string }) {
   const t = useTranslations('ADMIN_COMMUNICATION');

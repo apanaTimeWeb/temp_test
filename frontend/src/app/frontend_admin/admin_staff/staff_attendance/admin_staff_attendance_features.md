@@ -3,7 +3,7 @@ feature: "admin_staff_attendance"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 documentation_status: "current"
 verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
 ---
@@ -65,3 +65,11 @@ Frontend API endpoints (`ADMIN_STAFF_ATTENDANCE_API`, via `@/lib/api` `apiFetch`
 ## 7. Verification Scope
 - Static audit, Vitest, repo-wide `repo-contracts-parity.test.ts`, and isolated strict `tsc` (`noUncheckedIndexedAccess: true`).
 - Runtime server/browser/7-viewport visual/zoom/Web Vitals checks: `DEFERRED_TO_HOST_RUNTIME`.
+
+## 8. Unit 32 Audit Fixes (2026-12-20)
+- **Strict Rule 11 fix**: moved `ADMIN_STAFF_SHIFTS` and `ATTENDANCE_STATUS_VARIANTS` out of `config/admin_staff_attendance.url_config.ts` into `constants/admin_staff_attendance.constants.ts` (so `url_config.ts` exports strictly `_ROUTES` and `_API`). Corrected status variant border tokens to canonical Tailwind v3 tokens (`border-success`, `border-warning`, `border-danger`, `border-info`).
+- Replaced hardcoded HTTP status literals `200..500` in `constants/admin_staff_attendance.constants.ts` with `StatusCodes` (`http-status-codes`).
+- Added `toAttendanceApiError()` and `toLocalCalendarIsoDate()` in `utils/resolveAdminStaffAttendanceErrorMessage.ts`; replaced all 5 raw `new Error(res.message)` throws in `useAdminStaffAttendanceData.ts` and both UTC `.toISOString().slice(0, 10)` calls (`useAdminStaffAttendance.ts`, `useAdminStaffAttendanceData.ts`).
+- Upgraded `regularizeKeyRef` and `leaveKeyRef` in `useAdminStaffAttendanceData.ts` to fingerprinted `{ sig, key }` slots.
+- Fixed Tailwind tokens in `AdminStaffAttendanceRosterSection.tsx` (`py-0.2` → `py-0.5`, `max-w-[120px]` → `max-w-32`) and `error.tsx` (`min-h-[300px]` → `min-h-72`).
+- Open `⚠️` notes: `not-found.tsx` keeps `min-h-[60vh]` viewport height utility; `<Toaster />` inside `AdminStaffAttendancePage.tsx` and raw `sonner` imports await shared `frontend/src/lib/toast.ts`; `AdminStaffAttendanceRosterSection.tsx` keeps minor inline English text and sibling re-export; Devanagari retained in `locales/admin_staff_attendance_hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, SAST/SCA/`gitleaks`/`eslint`) remain pending.

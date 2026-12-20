@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsBranchesCommandController -> AdminSettingsBranchesService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -41,7 +41,7 @@ export class AdminSettingsBranchesCommandController {
   upsertBranch(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('branchId') branchId: string,
+    @Param('branchId', ParseUUIDPipe) branchId: string,
     @Body() body: AdminSettingsBranchUpsertRequestDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;

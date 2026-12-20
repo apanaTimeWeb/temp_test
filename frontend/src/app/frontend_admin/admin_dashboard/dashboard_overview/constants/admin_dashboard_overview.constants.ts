@@ -6,6 +6,7 @@ import type {
   AdminDashboardTimeRange,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
+import { StatusCodes } from 'http-status-codes';
 import {
   AlertTriangle,
   Armchair,
@@ -50,16 +51,17 @@ export const ADMIN_DASHBOARD_SKELETON_ROW_COUNT = 5;
 export const ADMIN_DASHBOARD_LEADERBOARD_ESTIMATED_ROW_HEIGHT = 64;
 
 export const ADMIN_DASHBOARD_HTTP_STATUS = {
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  REQUEST_TIMEOUT: 408,
-  TOO_MANY_REQUESTS: 429,
-  INTERNAL_SERVER_ERROR: 500,
-  BAD_GATEWAY: 502,
-  SERVICE_UNAVAILABLE: 503,
-  GATEWAY_TIMEOUT: 504,
+  OK: StatusCodes.OK,
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
+  TOO_MANY_REQUESTS: StatusCodes.TOO_MANY_REQUESTS,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  BAD_GATEWAY: StatusCodes.BAD_GATEWAY,
+  SERVICE_UNAVAILABLE: StatusCodes.SERVICE_UNAVAILABLE,
+  GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
 } as const;
 
 export const ADMIN_DASHBOARD_TOAST_IDS = {

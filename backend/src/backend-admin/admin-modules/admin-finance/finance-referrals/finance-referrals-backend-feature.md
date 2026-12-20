@@ -1,7 +1,7 @@
 ---
 feature: "admin-finance-referrals"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "finance-referrals-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -49,7 +49,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 - `url_config.ts` & `admin_finance_referrals.api.ts`: exact match on `GET /api/v1/admin/finance/referrals` and `POST /api/v1/admin/finance/referrals/:id/vouchers` (all query params & response fields match).
 
 ## 6. Query & Mutation Flow / Key Sequences
-- `GET /`: strict calendar `dateFrom`/`dateTo` (`dateFrom <= dateTo`) → tenant-tz CTE (`libraries.timezone` fallback `'Asia/Kolkata'`) + `ESCAPE '\\'` + `, ar.id DESC` / `, v.id DESC` → `ApiSuccess` + `PaginationMeta` (or PII-redacted RAG).
+- `GET /`: strict calendar `dateFrom`/`dateTo` (`dateFrom <= dateTo`) → tenant-tz CTE (`libraries.timezone`, bound `$2::text` default `ADMIN_FINANCE_REFERRALS_DEFAULT_TIMEZONE`) + `ESCAPE '\\'` + `, ar.id DESC` / `, v.id DESC` → `ApiSuccess` + `PaginationMeta` (or PII-redacted RAG).
 - `POST /`: verified JWT `actorId` (`401`) → tx → member ownership (`404`) → insert referral → balanced `ledger_entries` journal → `audit_logs` + `outbox_events` (`FINANCE.REFERRAL.CREATED` v1).
 - `POST /:id/vouchers`: verified JWT `actorId` (`401`, ignores spoofed `dto.authorizedBy`) → tx → guarded debit (`404` missing vs `409` insufficient balance) → insert voucher (`::public.admin_referral_payout_vouchers_mode_enum`) → balanced `ledger_entries` journal → `audit_logs` + `outbox_events` (`FINANCE.REFERRAL.VOUCHER_ISSUED` v1).
 
@@ -72,14 +72,14 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 ## 11. Event Emitter & Consumer Registry
 - `FINANCE.REFERRAL.CREATED` (v1)
 - `FINANCE.REFERRAL.VOUCHER_ISSUED` (v1)
-- Host registry sync (`src/core/event-registry.constants.ts`) tracked as host follow-up (`⚠️`).
+- Host registry sync verified: `FINANCE.REFERRAL.CREATED` and `FINANCE.REFERRAL.VOUCHER_ISSUED` are registered in `backend/src/core/event-registry.constants.ts` (lines 225–226).
 
 ## 12. Background Jobs & Distributed Queue Tasks
 - Not applicable (no BullMQ queue or cron job in submodule).
 
 ## 13. Concurrency, Locks & Idempotency Rules
 - Atomic guarded `UPDATE ... WHERE balance_minor >= $3::bigint` prevents overdraft race conditions.
-- `IdempotencyInterceptor` (`required: true`) on both `POST` mutations. Host RAM `Map` store tracked as `⚠️`.
+- `IdempotencyInterceptor` (`required: true`) on both `POST` mutations, backed by durable PostgreSQL `public.idempotency_keys` (12 columns verified live; SHA-256 fingerprint + `409` mismatch).
 
 ## 14. Error & Exception Registry
 - `ADMIN.FINANCE_REFERRALS.UNAUTHORIZED` (`401`)
@@ -103,7 +103,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 
 ## 18. ADR & Known Contract Gaps
 - `⚠️` Live `admin_referral_payout_vouchers.mode` is PG enum vs migration `varchar(24)` (applied migration `1796500000011` untouched per Rule 24).
-- `⚠️` Host follow-ups: `event-registry.constants.ts`, durable PG `idempotency_keys`, global filter forwarding, BullMQ relay, CI scanners.
+- `⚠️` Host follow-ups: global filter forwarding, BullMQ relay (`REDIS_ENABLED=false`), CI scanners.
 
 ## 19. Rule Compliance Checklist
 - Rule 0A.2 (isolation & no sibling imports): PASS
@@ -115,7 +115,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 - Rule 71 / 124 (tenant-timezone `TENANT_TZ_CTE` date filter): PASS
 - Rule 82A (read-only FE parity 1:1): PASS
 - Rule 83 (RBAC + verified JWT `actorId` `401` + `authorizedBy` spoofing blocked): PASS
-- Rule 103 (`Idempotency-Key` `required: true` on both mutations): PASS (`⚠️` host store)
+- Rule 103 (`Idempotency-Key` `required: true` on both mutations; durable PG `public.idempotency_keys`): PASS
 - Rule 109 (balanced `BigInt` double-entry `ledger_entries`): PASS
 - Rule 117 (RAG PII redaction): PASS
 
@@ -135,3 +135,4 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 |---|---|---|---|
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static-scan documentation. |
 | 1.1.0 | 2026-12-20 | AI Auditor | Unit 15 audit & fixes: enforced JWT `actorId` (`401`) & blocked spoofed `authorizedBy`, `404` vs `409` distinction on voucher debit, tenant-tz `dateFrom`/`dateTo` + strict calendar checks, `ESCAPE '\\'`, `, ar.id DESC`/`, v.id DESC`, explicit enum cast, atomic `audit_logs` + Rule 50 `outbox_events`, Rule 7/75 repo split (`280L` → `read`/`write`/facade + `types`), real mappers, expanded RAG `PII_KEYS`, EN/HI Roman Hinglish locales, `7/7` contracts, expanded tests, live PG rollback verification. |
+| 1.2.0 | 2026-12-20 | AI Auditor | Unit 15 re-audit fixes: `ParseUUIDPipe` on `POST :id/vouchers`, bound `$2::text` `ADMIN_FINANCE_REFERRALS_DEFAULT_TIMEZONE` in `TENANT_TZ_CTE`, `ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY` replacing raw `'INR'` literals in DTO/service, removed stray empty `@nestjs/common` import and bound `ADMIN_FINANCE_REFERRALS_EVENT_SCHEMA_VERSION` in `write.repository.ts`, aligned `test-admin-finance-referrals-e2e.py` missing-referral check (`409` → `404`), corrected stale RAM-Map/event-registry notes (`idempotency_keys` 12 cols & `event-registry.constants.ts:225-226` verified), updated unit specs. |

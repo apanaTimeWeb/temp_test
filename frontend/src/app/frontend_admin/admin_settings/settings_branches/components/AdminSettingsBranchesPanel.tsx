@@ -100,7 +100,7 @@ export default function AdminSettingsBranchesPanel() {
         </div>
 
         <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-surface-highlight">
-          <div className="relative flex-1 min-w-0 w-full sm:min-w-[240px] max-w-md">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-60 max-w-md">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={100}

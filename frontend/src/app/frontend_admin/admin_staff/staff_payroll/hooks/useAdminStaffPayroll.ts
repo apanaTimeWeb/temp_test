@@ -2,6 +2,7 @@
 // DATA FLOW: staff_payroll route/container -> this hook -> useAdminStaffPayrollData -> owning module components; state and query updates return through explicit typed callbacks.
 
 import { useAdminStaffPayrollData } from '@/app/frontend_admin/admin_staff/staff_payroll/hooks/useAdminStaffPayrollData';
+import { toLocalCalendarIsoMonth } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
 import type {
   DisburseSalaryInput,
   StaffSalaryRecord,
@@ -24,7 +25,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
   const [selectedMonth, setSelectedMonth] = useState<string>(() =>
-    readInitialParam('month', new Date().toISOString().slice(0, 7)),
+    readInitialParam('month', toLocalCalendarIsoMonth()),
   );
   const [statusFilter, setStatusFilter] = useState<string>(() => readInitialParam('status', 'all'));
   const [searchQuery, setSearchQuery] = useState<string>(() => readInitialParam('q', ''));

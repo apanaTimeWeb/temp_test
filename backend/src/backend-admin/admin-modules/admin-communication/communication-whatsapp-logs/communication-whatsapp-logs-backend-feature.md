@@ -1,7 +1,7 @@
 ---
 feature: "admin-communication-whatsapp-logs"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "communication-whatsapp-logs-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -61,13 +61,13 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 - RAG projection strips `recipientPhone`, `studentName`, `memberId`, `messageContent`; audit/outbox mask phones (`***3210`).
 
 ## 8. Database Schema & Migrations (Live PG Parity)
-- Owner table: `public.admin_whatsapp_logs` (`TENANT_DB`). Live PG columns and `admin_whatsapp_logs_status_enum` match entity 100%.
-- Duplicate index `idx_adm_wa_log_gym_status` vs `"IDX_adm_wa_log_gym_status"` noted for optional forward migration cleanup; applied migration `1796500000007` untouched (Rule 24).
+- Owner table: `public.admin_whatsapp_logs` (`TENANT_DB`). Live PG `library_os_master` columns (16) and `admin_whatsapp_logs_status_enum` (`QUEUED`, `SENT`, `DELIVERED`, `FAILED`) match entity 100%; 2 indexes present (`PK_d04f8f9f1c030d80b5ed9838e56`, `IDX_adm_wa_log_gym_status`) — no duplicate index found on live PG. Applied migration `1796500000007` untouched (Rule 24).
+- `tenant_tz` CTE filters `lib.deleted_at IS NULL`; `createLog` defaults to `AdminWhatsappDeliveryStatus.QUEUED` (Rule 95); `CommandController.updateStatus` validates `:id` with `ParseUUIDPipe`.
 - Shared tables written in-transaction: `public.audit_logs`, `public.outbox_events`. Read-only joins: `public.branches`, `public.admin_members`, `public.libraries` (timezone).
 
 ## 9. Transactions, Locking & Idempotency
 - Both mutations wrapped in `ds.transaction` with `FOR UPDATE OF l` on status updates.
-- `POST` and `PATCH :id/status` enforce `IdempotencyInterceptor`.
+- `POST` and `PATCH :id/status` enforce durable PostgreSQL-backed `IdempotencyInterceptor` (`public.idempotency_keys`).
 
 ## 10. Validation & Error Handling
 - Strict `YYYY-MM-DD` regex + `isValidCalendarDate` + `dateFrom <= dateTo`, `@IsIn(['json','rag'])` format, blank `recipientPhone` rejection.

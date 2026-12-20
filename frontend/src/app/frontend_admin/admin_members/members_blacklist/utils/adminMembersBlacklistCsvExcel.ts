@@ -1,7 +1,7 @@
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
 import { format, isValid, parseISO } from 'date-fns';
 import { enIN, hi } from 'date-fns/locale';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Safe date-only formatting for the displayed blacklist history. */
 export function formatAdminBlacklistDate(value: string | undefined, locale: string): string {

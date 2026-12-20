@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Parameterized tenant-timezone-aware read SQL queries for finance referrals.
 // FLOW: AdminFinanceReferralsRepository -> read.repository.ts -> PostgreSQL
 
+import { ADMIN_FINANCE_REFERRALS_DEFAULT_TIMEZONE } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-constants/admin-finance-referrals.constants.js';
 import {
   escapeReferralsLikePattern,
   mapReferralRow,
@@ -13,7 +14,7 @@ import type { ReferralSqlRow } from '@/backend-admin/admin-modules/admin-finance
 const TENANT_TZ_CTE = `WITH tenant_tz AS (
   SELECT COALESCE(
     (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-    'Asia/Kolkata'
+    $2::text
   ) AS tz
 )`;
 
@@ -27,7 +28,7 @@ export async function queryReferralsList(
   dateTo?: string,
   search?: string,
 ): Promise<{ items: AdminFinanceReferralDomain[]; total: number }> {
-  const params: unknown[] = [libraryId];
+  const params: unknown[] = [libraryId, ADMIN_FINANCE_REFERRALS_DEFAULT_TIMEZONE];
   let whereSql = ` WHERE ar.library_id = $1::uuid AND ar.deleted_at IS NULL`;
   if (branchId) {
     params.push(branchId);

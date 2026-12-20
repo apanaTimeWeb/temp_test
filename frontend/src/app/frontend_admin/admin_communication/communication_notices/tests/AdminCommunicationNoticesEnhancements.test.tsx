@@ -5,8 +5,14 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices.query_keys';
 import enMessages from '@/app/frontend_admin/admin_communication/communication_notices/locales/admin_communication_notices_en.json';
 import hiMessages from '@/app/frontend_admin/admin_communication/communication_notices/locales/admin_communication_notices_hi.json';
+import { ADMIN_COMMUNICATION_NOTICES_HTTP_STATUS } from '@/app/frontend_admin/admin_communication/communication_notices/constants/admin_communication_notices.constants';
+import {
+  formatLocalNoticeDateIso,
+  getAdminCommunicationNoticeStatus,
+} from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
 import { resolveAdminCommunicationNoticesErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notices/utils/resolveAdminCommunicationNoticesErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
@@ -106,5 +112,13 @@ describe('Admin Communication Notices Enhancements', () => {
     expect(enFlat['NOTICE_ERROR_TIMEOUT']).toBeTruthy();
     expect(hiFlat['NOTICE_ERROR_NETWORK']).toBeTruthy();
     expect(hiFlat['NOTICE_ERROR_TIMEOUT']).toBeTruthy();
+  });
+
+  it('uses StatusCodes and computes Active/Expired status using local calendar date', () => {
+    expect(ADMIN_COMMUNICATION_NOTICES_HTTP_STATUS.OK).toBe(StatusCodes.OK);
+    expect(ADMIN_COMMUNICATION_NOTICES_HTTP_STATUS.CREATED).toBe(StatusCodes.CREATED);
+    const todayLocal = formatLocalNoticeDateIso(new Date());
+    expect(getAdminCommunicationNoticeStatus(todayLocal)).toBe('Active');
+    expect(getAdminCommunicationNoticeStatus('2000-01-01')).toBe('Expired');
   });
 });

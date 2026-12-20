@@ -18,8 +18,8 @@ import type {
   AdminSecurityFailedLoginRecord,
   AdminSecurityManagedUserRecord,
 } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
+import { toSecurityApiError } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -38,7 +38,7 @@ export function useAdminSecurityFailedLoginsQuery() {
     placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecurityFailedLoginRecord[]> => {
       const res = await fetchAdminSecurityFailedLogins();
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load failed login attempts');
+      if (!res.success) throw toSecurityApiError(res, 'Failed to load failed login attempts');
       return Array.isArray(res.data) ? res.data : [];
     },
   });
@@ -57,7 +57,7 @@ export function useAdminSecurityManagedUsers() {
     placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecurityManagedUserRecord[]> => {
       const res = await fetchAdminSecurityManagedUsers();
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load tenant accounts');
+      if (!res.success) throw toSecurityApiError(res, 'Failed to load tenant accounts');
       return Array.isArray(res.data) ? res.data : [];
     },
   });
@@ -65,11 +65,11 @@ export function useAdminSecurityManagedUsers() {
   const statusMutation = useMutation({
     mutationFn: async (vars: { userId: string; status: 'ACTIVE' | 'LOCKED'; reason?: string; idempotencyKey: string }) => {
       const res = await updateAdminSecurityUserStatus(vars.userId, { status: vars.status, reason: vars.reason }, vars.idempotencyKey);
-      if (!res.success || !res.data) throw new ApiResponseError(res.message || 'Failed to update account lock status');
+      if (!res.success || !res.data) throw toSecurityApiError(res, 'Failed to update account lock status');
       return res.data;
     },
     onSuccess: async (_, vars) => {
-      delete keysRef.current[`${vars.userId}:${vars.status}`];
+      delete keysRef.current[JSON.stringify({ op: 'USER_STATUS', userId: vars.userId, status: vars.status, reason: vars.reason?.trim() || '' })];
       await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
   });
@@ -77,8 +77,8 @@ export function useAdminSecurityManagedUsers() {
   const toggleUserStatus = useCallback(
     async (userId: string, status: 'ACTIVE' | 'LOCKED', reason?: string) => {
       if (statusMutation.isPending) return undefined;
-      const intent = `${userId}:${status}`;
-      const idempotencyKey = keysRef.current[intent] ?? (keysRef.current[intent] = createIdempotencyKey());
+      const sig = JSON.stringify({ op: 'USER_STATUS', userId, status, reason: reason?.trim() || '' });
+      const idempotencyKey = keysRef.current[sig] ?? (keysRef.current[sig] = createIdempotencyKey());
       return statusMutation.mutateAsync({ userId, status, reason, idempotencyKey });
     },
     [statusMutation],
@@ -103,7 +103,7 @@ export function useAdminSecurityEventsQuery(category: AdminSecurityEventFilter) 
     placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecurityEvent[]> => {
       const res = await fetchAdminSecurityEvents(category);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load security events');
+      if (!res.success) throw toSecurityApiError(res, 'Failed to load security events');
       return Array.isArray(res.data) ? res.data : [];
     },
   });

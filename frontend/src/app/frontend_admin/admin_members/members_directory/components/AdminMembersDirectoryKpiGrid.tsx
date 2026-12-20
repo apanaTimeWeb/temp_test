@@ -11,7 +11,8 @@ interface AdminMembersDirectoryKpiGridProps {
 
 export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: AdminMembersDirectoryKpiGridProps) {
   const t = useTranslations('ADMIN_MEMBERS');
-  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+  const now = new Date();
+  const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const joinedThisMonth = dummyMembers.filter((member) => member.joinDate?.startsWith(currentMonthPrefix)).length;
 
   const kpis = [

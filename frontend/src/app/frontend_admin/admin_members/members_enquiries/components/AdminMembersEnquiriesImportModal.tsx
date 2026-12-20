@@ -12,7 +12,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { format } from 'date-fns';
 import { Download, Target, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface AdminMembersEnquiriesImportModalProps {
   isOpen: boolean;

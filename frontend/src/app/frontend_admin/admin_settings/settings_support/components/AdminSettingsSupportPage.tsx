@@ -4,7 +4,7 @@
 
 import AdminSettingsSupportAnnouncementsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportAnnouncementsPanel';
 import AdminSupportTicketsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketsPanel';
-import { ADMIN_SUPPORT_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
+import { ADMIN_SUPPORT_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_support/constants/admin_settings_support.constants';
 import useAdminSupportTabState from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportTabState';
 import AdminErrorBoundary from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveErrorBoundary';
 import { Headphones, LifeBuoy, ShieldCheck } from 'lucide-react';

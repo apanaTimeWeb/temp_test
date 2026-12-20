@@ -10,7 +10,7 @@ export interface AdminMembersEnquiriesRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'parentPhone', 'parentEmail', 'address', 'dob', 'documents', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'name', 'email', 'phone', 'mobile', 'parentPhone', 'parentEmail', 'address', 'dob', 'documents', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminMembersEnquiriesToRag(item: unknown, index = 0): AdminMembersEnquiriesRagDocument {
@@ -21,7 +21,6 @@ export function mapAdminMembersEnquiriesToRag(item: unknown, index = 0): AdminMe
   }
   const id = typeof rec.id === 'string' ? rec.id : 'admin-members-enquiries-' + String(index);
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;

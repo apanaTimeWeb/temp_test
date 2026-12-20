@@ -48,7 +48,7 @@ export default function AdminMembersDirectoryMemberMobileCards({
               {onToggleSelectOne && (
                 <input
                   type="checkbox"
-                  className="mt-1 h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
+                  className="mt-1 h-4 w-4 rounded border-border bg-input text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring"
                   checked={selectedIds.includes(member.id)}
                   onChange={() => onToggleSelectOne(member.id)}
                   aria-label={t('SELECT_MEMBER', { name: member.name })}
@@ -66,19 +66,19 @@ export default function AdminMembersDirectoryMemberMobileCards({
 
           <dl className="grid grid-cols-1 gap-2 text-xs border-t border-border pt-2.5">
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px]">{t('TABLE_CONTACT')}:</span>
+              <span className="text-text-secondary font-medium min-w-20">{t('TABLE_CONTACT')}:</span>
               <dd className="break-words text-text-primary flex-1 font-mono">{displayValue(member.email)}</dd>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px] flex items-center gap-1"><CreditCard size={11} className="text-purple-text shrink-0" aria-hidden="true" /> {t('TABLE_PLAN')}:</span>
+              <span className="text-text-secondary font-medium min-w-20 flex items-center gap-1"><CreditCard size={11} className="text-purple-text shrink-0" aria-hidden="true" /> {t('TABLE_PLAN')}:</span>
               <dd className="text-purple-text font-medium">{displayValue(member.plan)}</dd>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px] flex items-center gap-1"><Armchair size={11} className="text-info-text shrink-0" aria-hidden="true" /> Seat:</span>
+              <span className="text-text-secondary font-medium min-w-20 flex items-center gap-1"><Armchair size={11} className="text-info-text shrink-0" aria-hidden="true" /> Seat:</span>
               <dd className="text-text-primary">{member.seat ? `Seat ${member.seat}` : '—'}</dd>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px] flex items-center gap-1"><CalendarClock size={11} className="text-danger-text shrink-0" aria-hidden="true" /> {t('TABLE_EXPIRY')}:</span>
+              <span className="text-text-secondary font-medium min-w-20 flex items-center gap-1"><CalendarClock size={11} className="text-danger-text shrink-0" aria-hidden="true" /> {t('TABLE_EXPIRY')}:</span>
               <dd className="text-text-secondary">{expiryLabel(member.expiryDate)}</dd>
             </div>
           </dl>

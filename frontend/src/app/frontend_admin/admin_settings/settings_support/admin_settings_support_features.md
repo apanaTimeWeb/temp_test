@@ -20,3 +20,10 @@
 - Runtime browser checks, multi-viewport screenshots, zoom, and Web Vitals are deferred (`DEFERRED_TO_HOST_RUNTIME`).
 - Out-of-scope Unit 36 `navigation_shell/components/AdminBranchProvider.tsx` contains 10 pre-existing TypeScript errors (flagged for Unit 36).
 - File attachment upload remains honestly disclosed as unavailable until backend upload contract is supplied.
+
+## Unit 29 Audit & Repair (2026-12-20)
+- Switched HTTP status constants in `constants/admin_settings_support.constants.ts` to `http-status-codes` `StatusCodes`.
+- Added `toSupportApiError()` in `utils/resolveAdminSettingsSupportErrorMessage.ts` and routed all 4 `ApiResponseError` throws (`useAdminSettingsSupportData.ts`, `useAdminSettingsSupportAnnouncements.ts`) through it to preserve `errorCode`/`statusCode`/`requestId`.
+- Upgraded `createKeyRef` in `useAdminSettingsSupportData.ts` to `JSON.stringify` fingerprinted `{ sig, key }` ref.
+- Replaced `sm:min-w-[220px]` → `sm:min-w-56` in `components/AdminSettingsSupportTicketsPanel.tsx`.
+- Open `⚠️` notes: raw `sonner` import (`src/lib/toast.ts` missing), Devanagari in `locales/admin_settings_support_hi.json`, short FE feature doc (pending full 22-section expansion), file upload contract pending, and live runtime/CI blockers.

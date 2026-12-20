@@ -19,17 +19,26 @@ import {
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+type IdempotencySlot = { sig: string; key: string } | null;
+
+function resolveIdempotencyKey(ref: { current: IdempotencySlot }, sig: string): string {
+  if (ref.current && ref.current.sig === sig) return ref.current.key;
+  const next = { sig, key: createIdempotencyKey() };
+  ref.current = next;
+  return next.key;
+}
 
 export function useAdminShiftsManagementMutations(
   shifts: readonly AdminShiftsShift[],
   selectedBranchId: string | undefined,
 ) {
   const queryClient = useQueryClient();
-  const toggleKeyRef = useRef<string | null>(null);
-  const deleteKeyRef = useRef<string | null>(null);
-  const saveKeyRef = useRef<string | null>(null);
-  const createKeyRef = useRef<string | null>(null);
+  const toggleKeyRef = useRef<IdempotencySlot>(null);
+  const deleteKeyRef = useRef<IdempotencySlot>(null);
+  const saveKeyRef = useRef<IdempotencySlot>(null);
+  const createKeyRef = useRef<IdempotencySlot>(null);
 
   const toggleMutation = useMutation({
     mutationFn: async (vars: { shiftId: string; status: 'ACTIVE' | 'INACTIVE'; idempotencyKey: string }) => {
@@ -80,48 +89,51 @@ export function useAdminShiftsManagementMutations(
   const handleToggleShiftActive = async (shiftId: string) => {
     const target = shifts.find((s) => s.id === shiftId);
     if (!target) return;
-    const key = toggleKeyRef.current ?? (toggleKeyRef.current = createIdempotencyKey());
+    const nextStatus = target.active ? 'INACTIVE' : 'ACTIVE';
+    const key = resolveIdempotencyKey(toggleKeyRef, `${shiftId}:${nextStatus}`);
     try {
-      await toggleMutation.mutateAsync({ shiftId, status: target.active ? 'INACTIVE' : 'ACTIVE', idempotencyKey: key });
+      await toggleMutation.mutateAsync({ shiftId, status: nextStatus, idempotencyKey: key });
       if (target.active) toast.info(`Shift "${target.name}" deactivated`, { id: 'admin-shifts-toggle' });
       else toast.success(`Shift "${target.name}" activated`, { id: 'admin-shifts-toggle' });
     } catch (err) {
-      toggleKeyRef.current = null;
       toast.error(resolveAdminShiftsManagementErrorMessage(err), { id: 'admin-shifts-toggle-error' });
     }
   };
 
   const handleDeleteShift = async (shiftId: string) => {
     const target = shifts.find((s) => s.id === shiftId);
-    const key = deleteKeyRef.current ?? (deleteKeyRef.current = createIdempotencyKey());
+    const key = resolveIdempotencyKey(deleteKeyRef, shiftId);
     try {
       await deleteMutation.mutateAsync({ shiftId, idempotencyKey: key });
       toast.success(`Shift "${target?.name || shiftId}" deleted`, { id: 'admin-shifts-delete' });
     } catch (err) {
-      deleteKeyRef.current = null;
       toast.error(resolveAdminShiftsManagementErrorMessage(err), { id: 'admin-shifts-delete-error' });
     }
   };
 
   const handleSaveShift = async (updatedShift: AdminShiftsShift) => {
-    const key = saveKeyRef.current ?? (saveKeyRef.current = createIdempotencyKey());
+    const sig = JSON.stringify({
+      id: updatedShift.id, name: updatedShift.name, startTime: updatedShift.startTime,
+      endTime: updatedShift.endTime, capacity: updatedShift.capacity,
+      active: updatedShift.active, monthlyPrice: updatedShift.monthlyPrice,
+    });
+    const key = resolveIdempotencyKey(saveKeyRef, sig);
     try {
       await saveMutation.mutateAsync({ shift: updatedShift, idempotencyKey: key });
       toast.success(`Shift "${updatedShift.name}" updated`, { id: 'admin-shifts-save' });
     } catch (err) {
-      saveKeyRef.current = null;
       toast.error(resolveAdminShiftsManagementErrorMessage(err), { id: 'admin-shifts-save-error' });
     }
   };
 
   const handleAddShift = async (newShift: AdminShiftsShift, fallbackBranchId: string | undefined) => {
     const branchId = newShift.branchId ?? resolveShiftBranchId(selectedBranchId, fallbackBranchId);
-    const key = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
+    const body = buildShiftCreatePayload(newShift, branchId);
+    const key = resolveIdempotencyKey(createKeyRef, JSON.stringify(body));
     try {
-      await createMutation.mutateAsync({ body: buildShiftCreatePayload(newShift, branchId), idempotencyKey: key });
+      await createMutation.mutateAsync({ body, idempotencyKey: key });
       toast.success(`Shift "${newShift.name}" created`, { id: 'admin-shifts-create' });
     } catch (err) {
-      createKeyRef.current = null;
       toast.error(resolveAdminShiftsManagementErrorMessage(err), { id: 'admin-shifts-create-error' });
     }
   };

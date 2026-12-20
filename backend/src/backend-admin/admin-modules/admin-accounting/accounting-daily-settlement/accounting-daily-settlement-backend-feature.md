@@ -1,7 +1,7 @@
 ---
 feature: "admin-accounting-daily-settlement"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.3.0"
 api_contract_source: "accounting-daily-settlement-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -124,8 +124,8 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
 - **ADR-001**: KPI response keeps all legacy fields while adding `expectedCashMinor`, `clearedCashMinor`, `pendingHandoverMinor`, `discrepancyShortageMinor`, `totalPendingCount`, `totalFlaggedCount` using `libraries.timezone` (fallback `Asia/Kolkata`) for "today" boundaries.
-- **Host follow-ups**: Register 3 `ACCOUNTING.DAILY_SETTLEMENT.*` events in `src/core/event-registry.constants.ts`; durable PG-backed `AdminCoreIdempotencyInterceptor` (`admin-core` currently uses in-memory `Map`); global `ValidationExceptionFilter` / `CoreApiExceptionFilter` `validationErrors` forwarding; BullMQ/Redis relay worker; CI scanners (SAST/SCA/gitleaks/eslint).
-- **Schema note**: Live PG uses enum types for `status`/`resolution_action`, while initial migration `1796500000001` declares `varchar(32)`; applied migration left untouched per Rule 24.
+- **Host follow-ups**: 3 `ACCOUNTING.DAILY_SETTLEMENT.*` events are registered in `src/core/event-registry.constants.ts:148-150`; pending items remain global `ValidationExceptionFilter` / `CoreApiExceptionFilter` `validationErrors` forwarding, BullMQ/Redis relay worker, and CI scanners (SAST/SCA/gitleaks/eslint). (`AdminCoreIdempotencyInterceptor` IS already durable PostgreSQL-backed via `public.idempotency_keys` with SHA-256 fingerprint & `409` mismatch protection.)
+- **Schema note (Live PG verified 2026-12-20)**: Live `library_os_master` uses PostgreSQL enums `admin_daily_settlements_status_enum` and `admin_daily_settlements_resolution_action_enum` (implicit PG cast on parameterized `INSERT`/`UPDATE` verified inside rollback TX), while initial migration `1796500000001` declares `varchar(32)`; applied migration left untouched per Rule 24. `public.audit_logs` enforces `FK_audit_logs_users_actor_id` (verified live). `INSERT`, `UPDATE`, `KPI`, `audit_logs`, and `outbox_events` all verified live inside a rollback-only TX with zero persisted writes.
 
 ## 19. Rule Compliance Checklist
 - Rules 0A.2, 0G, 0H, 0I (`18` non-test non-mig `.ts` files), 3, 4, 5, 6, 7 (concern-split), 8A.1 (outbox), 9 (`HttpStatus.*`), 10 (`@/`), 11, 12/116, 17, 19, 24, 28, 29, 30, 37, 41 (`FOR UPDATE`), 48, 50, 62, 64, 69, 71, 73/109, 75, 76/79, 80, 82A, 83, 84, 88, 89, 92, 94, 98, 103, 107, 117 verified in source and unit tests.
@@ -146,3 +146,5 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 |---|---|---|---|
 | `1.0.0` | `2026-12-10` | AI Architect | Initial static scan documentation |
 | `1.1.0` | `2026-12-20` | AI Architect | Full audit & repair: fixed cross-tenant `RETURNING` subquery, added Rule 82A KPIs, concern-split repos & DTOs under Rule 75, added `FOR UPDATE` + `audit_logs` + `outbox_events` + `branchBelongsToLibrary` + `IdempotencyInterceptor` on `/verify` + EN/HI Roman Hinglish locales + strict URL/date validation + expanded tests |
+| `1.2.0` | `2026-12-20` | AI Architect | Replaced raw status literals with `AdminDailySettlementStatus` enum in command controller & service (Rule 95), added `AdminAccountingDailySettlementMapper.toEntity` (Rule 89), corrected stale `AdminCoreIdempotencyInterceptor` doc note, and verified live PG `INSERT`/`UPDATE`/`KPI`/`audit_logs`/`outbox_events` inside rollback TX |
+| `1.3.0` | `2026-12-20` | Antigravity | Unit 1 re-open audit: added `ParseUUIDPipe` on all `4` `:id` params (`verify`, `approve`, `flag-discrepancy`, `GET :id`), parameterized outbox `schema_version` (`$6::int` via `ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION`), and confirmed `EVENT_REGISTRY` registration (`148-150`). |

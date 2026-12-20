@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin seats management (Rule 48).
 // FLOW: HTTP request -> AdminSeatsManagementCommandController -> AdminSeatsManagementService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -65,7 +65,7 @@ export class AdminSeatsManagementCommandController {
   updateSeat(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminSeatsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext);
@@ -87,7 +87,7 @@ export class AdminSeatsManagementCommandController {
   deleteSeat(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext);
     return this.service.deleteSeat(libraryId, id, authorizedBranchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });

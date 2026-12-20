@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
 
 export const ADMIN_PLANS_STATUS_VALUES = ['Active', 'Inactive', 'Unknown'] as const;
@@ -9,9 +10,9 @@ export const ADMIN_PLANS_MESSAGES = {
 } as const;
 
 export const ADMIN_MEMBERS_PLANS_HTTP_STATUS = {
-  REQUEST_TIMEOUT: 408,
-  INTERNAL_SERVER_ERROR: 500,
-  GATEWAY_TIMEOUT: 504,
+  REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
 } as const;
 
 export const ADMIN_MEMBERS_PLANS_SKELETON_KPIS = ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'] as const;

@@ -2,7 +2,7 @@
 feature: "admin-staff-payroll"
 owner_role: "admin"
 domain: "admin-staff"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "staff-payroll-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -105,7 +105,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Exact BigInt minor-unit arithmetic (`net = gross + allowances - deductions - advance >= 0n`, zero floats), ISO-4217 currency, mandatory verified JWT actor (`401`), `FOR UPDATE` locking on disbursal, balanced immutable `public.ledger_entries` (`DEBIT STAFF_PAYROLL_EXPENSE` / `CREDIT CASH_RECEIPTS`).
 - Live PG parity: explicit `::public.admin_staff_payrolls_status_enum` casts; non-partial `UQ_adm_stf_pay_staff_mo` checked incl. soft-deleted rows + `driverError?.code` `23505->409`. Zero duplicate indexes on `admin_staff_payrolls` & `ledger_entries`.
 - Applied migration `1796500000028` untouched (Rule 24); schema drift (`varchar` + partial UQ vs live PG enum + non-partial UQ) documented.
-- Host follow-ups: register `ADMIN.STAFF_PAYROLL.*` in `src/core/event-registry.constants.ts`, durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).
+- Host follow-ups: `ADMIN.STAFF_PAYROLL.*` registered in `src/core/event-registry.constants.ts:200-201`; pending items remain durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -127,4 +127,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 34 audit: added `ParseUUIDPipe` on `GET :id/slip`, parameterized outbox `schema_version` (`$6::int` via `ADMIN_STAFF_PAYROLL_OUTBOX_SCHEMA_VERSION`), extracted `ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY`, confirmed `EVENT_REGISTRY` registration (`200-201`), and verified live PG TX rollback check incl. balanced `ledger_entries`. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

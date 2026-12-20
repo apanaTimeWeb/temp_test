@@ -133,7 +133,7 @@ export function AdminFinanceSecurityDepositsTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[950px] text-left border-collapse">
+        <table className="w-full min-w-max text-left border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student, 'left')}
@@ -178,7 +178,7 @@ export function AdminFinanceSecurityDepositsTable({
                       {d.deductionAmount > 0 ? (
                         <div>
                           <span className="font-bold text-danger-text">- {formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount, 0, d.currency ?? 'INR')}</span>
-                          {d.deductionReason && <div className="text-xs text-text-secondary truncate max-w-[140px] ml-auto" title={d.deductionReason}>{d.deductionReason}</div>}
+                          {d.deductionReason && <div className="text-xs text-text-secondary truncate max-w-36 ml-auto" title={d.deductionReason}>{d.deductionReason}</div>}
                         </div>
                       ) : <span className="text-text-secondary">—</span>}
                     </td>

@@ -11,14 +11,18 @@ import { formatAdminEnquiriesDate, getInitials, maskPhone } from '@/app/frontend
 import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, Loader2, MessageSquare, Pencil, Phone, ShieldCheck, Tag, UserCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnquiriesEnquiryDetailPageViewProps) {
   const t = useTranslations('ADMIN_ENQUIRIES');
   const locale = useLocale();
   const model = useAdminEnquiriesEnquiryDetailPage(params);
   const [showFollowUpForm, setShowFollowUpForm] = useState(false);
-  const [followUpDate, setFollowUpDate] = useState(() => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
+  const [followUpDate, setFollowUpDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
   const [followUpRemark, setFollowUpRemark] = useState('');
 
   const statusLabel = (status: string) => {
@@ -30,7 +34,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
 
   if (loading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center rounded-2xl border border-border bg-card p-12 text-text-secondary" role="status">
+      <div className="flex min-h-96 items-center justify-center rounded-2xl border border-border bg-card p-12 text-text-secondary" role="status">
         <div className="flex items-center gap-3">
           <div className="h-5 w-5 motion-safe:animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span className="text-sm font-medium">{t('VIEW_LOADING')}</span>

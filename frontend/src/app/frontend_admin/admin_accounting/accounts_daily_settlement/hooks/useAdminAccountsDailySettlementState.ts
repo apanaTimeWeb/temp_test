@@ -61,28 +61,34 @@ export function useAdminAccountsDailySettlementState(
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const setTabFilter = useCallback(
-    (next: TabFilter) => {
-      setTabFilterState(next);
+  const updateQueryParam = useCallback(
+    (key: string, value: string | undefined) => {
       const params = new URLSearchParams(searchParams.toString());
-      if (next === 'ALL') params.delete('status');
-      else params.set('status', next);
+      if (!value || value === 'ALL') params.delete(key);
+      else params.set(key, value);
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [pathname, router, searchParams],
   );
 
+  const setTabFilter = useCallback(
+    (next: TabFilter) => {
+      setTabFilterState(next);
+      updateQueryParam('status', next);
+    },
+    [updateQueryParam],
+  );
+
   const queryFilters: DailySettlementFilterParams = useMemo(
     () => ({
       ...(branchFilter !== 'ALL' ? { branchId: branchFilter } : {}),
-      ...(tabFilter !== 'ALL' ? { status: tabFilter } : {}),
       ...(debouncedSearch ? { search: debouncedSearch } : {}),
       ...(dateFilters?.startDate ? { startDate: dateFilters.startDate } : {}),
       ...(dateFilters?.endDate ? { endDate: dateFilters.endDate } : {}),
       limit: 100,
     }),
-    [branchFilter, tabFilter, debouncedSearch, dateFilters?.startDate, dateFilters?.endDate],
+    [branchFilter, debouncedSearch, dateFilters?.startDate, dateFilters?.endDate],
   );
 
   const queryScope = buildSessionScope(branchFilter);
@@ -114,15 +120,31 @@ export function useAdminAccountsDailySettlementState(
     return Array.from(branchMap.entries()).map(([id, name]) => ({ id, name }));
   }, [records]);
 
-  const filteredRecords = useMemo(() => records.filter((r) => {
-    if (tabFilter !== 'ALL' && r.status !== tabFilter) return false;
+  const baseFilteredRecords = useMemo(() => records.filter((r) => {
     if (branchFilter !== 'ALL' && r.branchId.toLowerCase() !== branchFilter.toLowerCase() && !r.branchName.toLowerCase().includes(branchFilter.toLowerCase())) return false;
     if (debouncedSearch) {
       const q = debouncedSearch.toLowerCase();
-      if (!r.managerName.toLowerCase().includes(q) && !r.branchName.toLowerCase().includes(q) && !(r.bankReferenceNumber?.toLowerCase().includes(q) ?? false)) return false;
+      if (
+        !r.managerName.toLowerCase().includes(q)
+        && !r.branchName.toLowerCase().includes(q)
+        && !r.shiftName.toLowerCase().includes(q)
+        && !(r.bankReferenceNumber?.toLowerCase().includes(q) ?? false)
+      ) return false;
     }
     return true;
-  }), [records, tabFilter, branchFilter, debouncedSearch]);
+  }), [records, branchFilter, debouncedSearch]);
+
+  const filteredRecords = useMemo(
+    () => (tabFilter === 'ALL' ? baseFilteredRecords : baseFilteredRecords.filter((r) => r.status === tabFilter)),
+    [baseFilteredRecords, tabFilter],
+  );
+
+  const tabCounts = useMemo(() => ({
+    all: baseFilteredRecords.length,
+    pending: baseFilteredRecords.filter((r) => r.status === 'PENDING_APPROVAL').length,
+    approved: baseFilteredRecords.filter((r) => r.status === 'APPROVED').length,
+    flagged: baseFilteredRecords.filter((r) => r.status === 'DISCREPANCY_FLAGGED').length,
+  }), [baseFilteredRecords]);
 
   const errorMessage = isError
     ? resolveAdminAccountsDailySettlementErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_ERROR') })
@@ -130,7 +152,7 @@ export function useAdminAccountsDailySettlementState(
 
   const { data: kpis } = useQuery({
     queryKey: adminAccountsDailySettlementKeys.kpis(queryScope),
-    queryFn: () => fetchDailySettlementKpis(),
+    queryFn: () => fetchDailySettlementKpis(branchFilter !== 'ALL' ? branchFilter : undefined),
     enabled: initialRecords === undefined,
     placeholderData: (previousData) => {
       if (prevKpiScopeRef.current !== scopeKey) {
@@ -142,7 +164,7 @@ export function useAdminAccountsDailySettlementState(
   });
 
   return {
-    records, kpis: initialRecords === undefined ? kpis ?? null : null, isLoading: initialRecords === undefined ? isLoading : false,
+    records, baseFilteredRecords, tabCounts, kpis: initialRecords === undefined ? kpis ?? null : null, isLoading: initialRecords === undefined ? isLoading : false,
     isError, errorMessage, refetch, filteredRecords, tabFilter, setTabFilter, branchFilter, setBranchFilter,
     searchQuery, setSearchQuery, availableBranches, approvingRecord, setApprovingRecord, flaggingRecord, setFlaggingRecord,
   };

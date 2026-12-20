@@ -1,7 +1,7 @@
 ---
 feature: "admin-communication-notices"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "communication-notices-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -69,7 +69,8 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 
 ## 9. Transactions, Locking & Idempotency
 - All 4 mutations wrapped in `ds.transaction` with `FOR UPDATE OF n` on update/broadcast/delete.
-- `POST`, `PATCH`, and `POST :id/broadcast` enforce `IdempotencyInterceptor`; `DELETE` is naturally idempotent.
+- `POST`, `PATCH`, and `POST :id/broadcast` enforce `IdempotencyInterceptor` (durable PG `public.idempotency_keys`); `DELETE` is naturally idempotent.
+- Live PG verified (`2026-12-20`, `library_os_master`): transactional `INSERT` → `UPDATE (rev=1)` → `BROADCAST (rev=2)` → `SOFT DELETE` → `audit_logs` → `outbox_events` → `ROLLBACK` (`3` existing rows untouched).
 
 ## 10. Validation & Error Handling
 - `class-validator` (`whitelist: true`, `forbidNonWhitelisted: true`), strict `YYYY-MM-DD` + real calendar-date check, channel allowlist (`WHATSAPP|EMAIL|SMS|PUSH|IN_APP`), empty update patch rejection.

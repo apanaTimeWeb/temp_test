@@ -7,7 +7,7 @@ import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, Max
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { ADMIN_LOCKER_FORMATS, ADMIN_LOCKER_STATUSES, LOCKER_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
+import { ADMIN_LOCKER_FORMATS, ADMIN_LOCKER_STATUSES, ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY, LOCKER_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 
 export class AdminLockersCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -105,7 +105,7 @@ export class AdminLockersUpsertPolicyDto {
   @IsInt() @Min(0) @Max(Number.MAX_SAFE_INTEGER)
   declare lateFeePerDayMinor: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY })
   @IsOptional() @IsString() @Matches(/^[A-Z]{3}$/)
   declare currency?: string;
 }

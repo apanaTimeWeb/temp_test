@@ -111,7 +111,7 @@ describe('AdminSeatsMatrix unit suite', () => {
     const ok = await service.updateStatus(LIB_ID, SEAT_ID, { status: 'MAINTENANCE' }, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(ok.data.status, 'MAINTENANCE');
     assert.equal(queries.some((q) => q.sql.includes('FOR UPDATE OF s')), true);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MATRIX.STATUS_UPDATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MATRIX.STATUS_UPDATED' && q.params[5] === 1), true);
   });
 
   it('allocates atomically with FREE locker claim, tenant-tz dates, vacate, shift update, createSeat, and PG error mapping', async () => {

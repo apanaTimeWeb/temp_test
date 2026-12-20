@@ -8,6 +8,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { ADMIN_STAFF_DIRECTORY_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 import {
   AdminStaffDirectoryNotFoundException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
@@ -150,8 +151,8 @@ export class AdminStaffDirectoryWriteRepository {
     await manager.query(
       `INSERT INTO public.outbox_events
         (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-      [randomUUID(), eventId, entry.eventType, entry.aggregateId, JSON.stringify({ ...entry.payload, eventId })],
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+      [randomUUID(), eventId, entry.eventType, entry.aggregateId, JSON.stringify({ ...entry.payload, eventId }), ADMIN_STAFF_DIRECTORY_OUTBOX_SCHEMA_VERSION],
     );
   }
 }

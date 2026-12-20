@@ -3,9 +3,9 @@ feature: "admin_communication_whatsapp_logs"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 documentation_status: "current"
-verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
+verification_scope: "static-audit, vitest, repo-tsc, live-pg-rollback-tx (runtime server/browser DEFERRED_TO_HOST_RUNTIME)"
 ---
 
 # Communication WhatsApp Logs — Autonomous Submodule Specification
@@ -52,7 +52,10 @@ Frontend API endpoints (`ADMIN_COMMUNICATION_WHATSAPP_LOGS_API`, via `@/lib/api`
 
 ## 6. Security, Exports, i18n & Accessibility
 - Safe error sanitizer prevents raw SQL/Prisma/stack/internal messages from leaking into UI.
-- CSV & Excel exports (`adminCommunicationWhatsappLogsExports.ts`) neutralize formula injection (`=`, `+`, `-`, `@`, leading whitespace) and escape HTML entities (`&`, `<`, `>`, `"`, `'`). Note: 1 standalone Excel header CSS color literal (`#075e54`/`#fff`).
+- CSV & Excel exports (`adminCommunicationWhatsappLogsExports.ts`) neutralize formula injection (`=`, `+`, `-`, `@`, leading whitespace), escape HTML entities (`&`, `<`, `>`, `"`, `'`), use local calendar date filenames (`formatLocalWhatsappExportDate`), and omit duplicate `+91` prefixing (matching backend E.164 values). Note: 1 standalone Excel header CSS color literal (`#075e54`/`#fff`).
+- `constants/admin_communication_whatsapp_logs.constants.ts` uses `StatusCodes` from `http-status-codes` (no hardcoded HTTP numbers).
+- `AdminCommunicationWhatsappLogsViewModal.tsx` renders `{viewLog.phone}` without double `+91` prefixing and replaces `max-w-[560px]`/`min-h-[220px]`/`max-h-[340px]` with `max-w-xl`/`min-h-56`/`max-h-80`; `FilterBar.tsx` uses `min-w-6`; `TableColumns.tsx` uses `max-w-24`/`max-w-36`.
+- `AdminCommunicationWhatsappLogsPage.tsx` enforces strict `branchId` matching in `branchFilteredLogs`, preserves deep-linked `tablePage` on initial mount inside search debounce effect, and handles rejected clipboard promises safely.
 - Fixed `noUncheckedIndexedAccess` safety in `AdminCommunicationWhatsappLogsViewModal.tsx` (`getInitials`).
 - Locale parity: `ADMIN_COMMUNICATION` has 261 EN / 261 HI keys synced to `frontend/src/lib/locales/admin_merged_{en,hi}.json` (added `WHATSAPP_LOG_ERROR_NETWORK` & `WHATSAPP_LOG_ERROR_TIMEOUT`).
 - Noted pre-existing follow-up: some static labels inside `ViewModal.tsx` remain in English (preserved to avoid unrequested UX copy changes).

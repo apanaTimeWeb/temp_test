@@ -45,7 +45,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
   return (
     <div className="flex flex-col gap-3 p-3.5 sm:p-4 border-b border-border bg-surface-highlight">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative flex-1 min-w-48">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
@@ -53,7 +53,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search member by name, ID, phone, email, seat, plan..."
-            className="min-h-11 w-full rounded-xl border border-border bg-input pl-10 pr-10 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary motion-safe:transition-colors"
+            className="min-h-11 w-full rounded-xl border border-border bg-input pl-10 pr-10 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring motion-safe:transition-colors"
           />
           {searchQuery && (
             <button
@@ -82,7 +82,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
 
       <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-border">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="min-w-[160px]">
+          <div className="min-w-40">
             <SearchableCombobox
               aria-label="Filter by plan"
               options={[
@@ -99,7 +99,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
           </div>
 
           {availableShifts.length > 0 && (
-            <div className="min-w-[160px]">
+            <div className="min-w-40">
               <SearchableCombobox
                 aria-label="Filter by shift"
                 options={[

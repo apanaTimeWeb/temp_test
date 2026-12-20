@@ -2,7 +2,11 @@
 'use client';
 
 import type { ApproveSettlementPayload, DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
-import { formatPaiseToRupees, formatSettlementDate } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
+import {
+  formatPaiseToRupees,
+  formatSettlementDate,
+  isSafeSettlementHttpUrl,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -12,26 +16,17 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, ExternalLink, Loader2, ShieldCheck } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const ApprovalFormSchema = z.object({
-  verifiedRupees: z
-    .string()
-    .trim()
-    .min(1, 'Verified cash amount is required')
-    .refine((val) => {
-      const n = Number(val);
-      return Number.isFinite(n) && n >= 0;
-    }, 'Please enter a valid non-negative cash amount'),
-  adminNotes: z.string().trim().max(500, 'Notes cannot exceed 500 characters').optional(),
-});
+type ApprovalFormValues = {
+  verifiedRupees: string;
+  adminNotes?: string;
+};
 
-type ApprovalFormValues = z.infer<typeof ApprovalFormSchema>;
-
-interface Props {
+interface AdminAccountsDailySettlementApprovalModalProps {
   record: DailySettlementRecord | null;
   isOpen: boolean;
   isSubmitting: boolean;
@@ -45,15 +40,34 @@ export function AdminAccountsDailySettlementApprovalModal({
   isSubmitting,
   onClose,
   onConfirm,
-}: Props) {
+}: AdminAccountsDailySettlementApprovalModalProps) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE');
+  const locale = useLocale();
+
+  const approvalSchema = useMemo(
+    () =>
+      z.object({
+        verifiedRupees: z
+          .string()
+          .trim()
+          .min(1, t('VALIDATION_AMOUNT_REQUIRED'))
+          .refine((val) => {
+            const n = Number(val);
+            return Number.isFinite(n) && n >= 0;
+          }, t('VALIDATION_AMOUNT_INVALID'))
+          .refine((val) => /^\d+(?:\.\d{1,2})?$/.test(val), t('VALIDATION_AMOUNT_DECIMALS')),
+        adminNotes: z.string().trim().max(2000, t('VALIDATION_NOTES_MAX')).optional(),
+      }),
+    [t],
+  );
+
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting: isFormSubmitting },
+    formState: { errors, isDirty, isSubmitting: isFormSubmitting },
   } = useForm<ApprovalFormValues>({
-    resolver: zodResolver(ApprovalFormSchema),
+    resolver: zodResolver(approvalSchema),
     defaultValues: {
       verifiedRupees: '',
       adminNotes: '',
@@ -69,9 +83,20 @@ export function AdminAccountsDailySettlementApprovalModal({
     }
   }, [record, reset]);
 
+  useEffect(() => {
+    if (!isOpen || !isDirty || isSubmitting) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty, isOpen, isSubmitting]);
+
   if (!record) return null;
 
   const busy = isSubmitting || isFormSubmitting;
+  const hasSafeSlipUrl = isSafeSettlementHttpUrl(record.bankDepositSlipUrl);
 
   const onFormSubmit = async (values: ApprovalFormValues) => {
     const parsedRupees = Number(values.verifiedRupees);
@@ -113,7 +138,7 @@ export function AdminAccountsDailySettlementApprovalModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border pt-2">
               <div>
-                <span className="text-text-secondary">{formatSettlementDate(record.date)}</span>
+                <span className="text-text-secondary">{formatSettlementDate(record.date, locale)}</span>
                 <p className="text-text-primary">{displayValue(record.shiftName)}</p>
               </div>
               <div>
@@ -125,21 +150,21 @@ export function AdminAccountsDailySettlementApprovalModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border pt-2">
               <div>
                 <span className="text-text-secondary">{t('EXPECTED')}:</span>
-                <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash)}</p>
+                <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash, locale)}</p>
               </div>
               <div>
                 <span className="text-text-secondary">{t('ACTUAL')}:</span>
-                <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash)}</p>
+                <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash, locale)}</p>
               </div>
             </div>
 
-            {record.bankDepositSlipUrl ? (
+            {hasSafeSlipUrl && record.bankDepositSlipUrl ? (
               <div className="border-t border-border pt-2 flex items-center justify-between">
                 <span className="text-text-secondary">{t('BANK_REF')}:</span>
                 <a
                   href={record.bankDepositSlipUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-medium text-primary-text hover:underline min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -163,7 +188,9 @@ export function AdminAccountsDailySettlementApprovalModal({
               aria-invalid={errors.verifiedRupees ? 'true' : 'false'}
               aria-describedby={errors.verifiedRupees ? 'verified-cash-error' : undefined}
               {...register('verifiedRupees')}
-              className="w-full min-h-11 rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className={`w-full min-h-11 rounded-md border bg-input px-3 py-2 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                errors.verifiedRupees ? 'border-danger' : 'border-border-input'
+              }`}
             />
             {errors.verifiedRupees && (
               <p id="verified-cash-error" role="alert" className="text-xs text-danger-text">
@@ -179,12 +206,14 @@ export function AdminAccountsDailySettlementApprovalModal({
             <textarea
               id="approval-notes-input"
               rows={2}
-              maxLength={500}
+              maxLength={2000}
               placeholder={t('ADMIN_NOTES_PLACEHOLDER')}
               aria-invalid={errors.adminNotes ? 'true' : 'false'}
               aria-describedby={errors.adminNotes ? 'approval-notes-error' : undefined}
               {...register('adminNotes')}
-              className="w-full rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className={`w-full rounded-md border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                errors.adminNotes ? 'border-danger' : 'border-border-input'
+              }`}
             />
             {errors.adminNotes && (
               <p id="approval-notes-error" role="alert" className="text-xs text-danger-text">
@@ -205,7 +234,7 @@ export function AdminAccountsDailySettlementApprovalModal({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex min-h-11 min-w-[140px] items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+              className="inline-flex min-h-11 min-w-36 items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
               <span>{t('SUBMIT')}</span>

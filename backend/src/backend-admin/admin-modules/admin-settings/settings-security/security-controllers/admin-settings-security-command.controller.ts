@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin security policy, session revocation, and user lock mutations (Rule 48, 116).
 // FLOW: HTTP request -> AdminSettingsSecurityCommandController -> AdminSettingsSecurityService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Put, Query, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Put, Query, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -102,7 +102,7 @@ export class AdminSettingsSecurityCommandController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Active session not found' })
   revokeSession(
     @AdminTenantId() libraryId: string | undefined,
-    @Param('sessionId') sessionId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Req() req?: AuthenticatedSecurityRequest,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.revokeSession(libraryId, sessionId, extractActor(req));
@@ -122,7 +122,7 @@ export class AdminSettingsSecurityCommandController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'User account not found in tenant' })
   updateUserStatus(
     @AdminTenantId() libraryId: string | undefined,
-    @Param('userId') userId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @Req() req?: AuthenticatedSecurityRequest,
     @Body() body?: AdminSettingsSecurityUpdateUserStatusDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain>> {

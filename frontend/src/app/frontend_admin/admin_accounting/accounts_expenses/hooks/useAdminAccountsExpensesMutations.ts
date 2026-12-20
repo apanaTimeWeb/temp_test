@@ -17,7 +17,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const MODE_MAP = { cash: 'CASH', upi: 'UPI', card: 'CARD', bank: 'BANK' } as const;
 
@@ -40,12 +40,12 @@ export function useAdminAccountsExpensesMutations({
   const queryClient = useQueryClient();
   const idempotencyKeysRef = useRef<Record<string, string>>({});
 
-  const getKey = useCallback((intent: string) => {
-    if (!idempotencyKeysRef.current[intent]) idempotencyKeysRef.current[intent] = createIdempotencyKey();
-    return idempotencyKeysRef.current[intent];
+  const getKey = useCallback((intent: string, payload: unknown) => {
+    const fp = `${intent}:${JSON.stringify(payload)}`;
+    return (idempotencyKeysRef.current[fp] ??= createIdempotencyKey());
   }, []);
-  const clearKey = useCallback((intent: string) => {
-    delete idempotencyKeysRef.current[intent];
+  const clearKey = useCallback((intent: string, payload: unknown) => {
+    delete idempotencyKeysRef.current[`${intent}:${JSON.stringify(payload)}`];
   }, []);
 
   const createMutation = useMutation({
@@ -76,18 +76,19 @@ export function useAdminAccountsExpensesMutations({
       toast.error(t('BRANCH_REQUIRED_ERROR'), { id: 'admin-accounts-expenses-create-error' });
       return false;
     }
-    const intent = `create:${expense.date}:${expense.description}:${expense.amount}`;
+    const payload: CreateAdminExpenseInput = {
+      branchId: resolvedBranchId, expenseDate: expense.date, categoryName: expense.category,
+      description: expense.description, amountMinor: expense.amount, paidBy: expense.paidBy,
+      mode: MODE_MAP[expense.mode] ?? 'CASH', vendorName: expense.vendorName,
+      notes: expense.notes, isPettyCashRequest: expense.isPettyCashRequest,
+    };
+    const intent = 'create';
     try {
       await createMutation.mutateAsync({
-        payload: {
-          branchId: resolvedBranchId, expenseDate: expense.date, categoryName: expense.category,
-          description: expense.description, amountMinor: expense.amount, paidBy: expense.paidBy,
-          mode: MODE_MAP[expense.mode] ?? 'CASH', vendorName: expense.vendorName,
-          notes: expense.notes, isPettyCashRequest: expense.isPettyCashRequest,
-        },
-        idempotencyKey: getKey(intent),
+        payload,
+        idempotencyKey: getKey(intent, payload),
       });
-      clearKey(intent);
+      clearKey(intent, payload);
       toast.success(t('CREATE_SUCCESS'), { id: 'admin-accounts-expenses-create-success' });
       return true;
     } catch (err) {
@@ -100,14 +101,15 @@ export function useAdminAccountsExpensesMutations({
     if (approvalMutation.isPending || deleteMutation.isPending) return;
     const target = expenses.find((e) => e.id === expenseId);
     const backendId = target?.backendId ?? backendIdsByRowId[expenseId] ?? String(expenseId);
+    const body = status === 'REJECTED' ? { status, rejectionReason } : { status };
     const intent = `${status.toLowerCase()}:${backendId}`;
     try {
       await approvalMutation.mutateAsync({
         backendId,
-        body: status === 'REJECTED' ? { status, rejectionReason } : { status },
-        idempotencyKey: getKey(intent),
+        body,
+        idempotencyKey: getKey(intent, body),
       });
-      clearKey(intent);
+      clearKey(intent, body);
       onSuccess();
       if (status === 'APPROVED') toast.success(t('APPROVE_SUCCESS'), { id: `admin-expense-approved-${expenseId}` });
       else toast.info(t('REJECT_SUCCESS'), { id: `admin-expense-rejected-${expenseId}` });
@@ -128,8 +130,8 @@ export function useAdminAccountsExpensesMutations({
     const backendId = target?.backendId ?? backendIdsByRowId[expenseId] ?? String(expenseId);
     const intent = `delete:${backendId}`;
     try {
-      await deleteMutation.mutateAsync({ backendId, idempotencyKey: getKey(intent) });
-      clearKey(intent);
+      await deleteMutation.mutateAsync({ backendId, idempotencyKey: getKey(intent, { backendId }) });
+      clearKey(intent, { backendId });
       toast.success(t('DELETE_SUCCESS'), { id: `admin-expense-deleted-${expenseId}` });
     } catch (err) {
       toast.error(resolveError(err, t('DELETE_FAILED')), { id: 'admin-accounts-expenses-delete-error' });

@@ -2,6 +2,7 @@
 // FLOW: controllers | dto | exceptions | repositories | services -> admin-communication-notification-center.constants.ts
 
 export const ADMIN_NOTIFICATION_CENTER_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
+export const ADMIN_NOTIFICATION_CENTER_OUTBOX_SCHEMA_VERSION = 1 as const;
 export const ADMIN_NOTIFICATION_CENTER_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const ADMIN_NOTIFICATION_PRIORITY_VALUES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;

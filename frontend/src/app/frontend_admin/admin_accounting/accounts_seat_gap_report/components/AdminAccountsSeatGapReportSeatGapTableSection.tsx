@@ -29,7 +29,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
           <div className="space-y-3 md:hidden" aria-label={t('MOBILE_CARD_LIST_ARIA')}>
             {rows.map((row) => (
               <article
-                key={`${row.branch ?? 'all'}-${row.seatNo}-${row.shift}-${row.floor}`}
+                key={row.seatId ?? `${row.branch ?? 'all'}-${row.seatNo}-${row.shift}-${row.floor}`}
                 className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -63,7 +63,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
                   <div className="text-right">
                     <span className="text-text-secondary block">{t('REVENUE_LOSS')}</span>
                     <span className="font-mono font-bold text-danger-text">
-                      {formatAdminAccountingCurrency(row.revenueLoss, locale)}
+                      {formatAdminAccountingCurrency(row.revenueLoss, locale, row.currency ?? 'INR')}
                     </span>
                   </div>
                 </div>

@@ -90,7 +90,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
     <section className="admin-card">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('SESSION_TITLE')}</h2>
-        <div className="relative min-w-[220px] max-w-sm">
+        <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             maxLength={100}

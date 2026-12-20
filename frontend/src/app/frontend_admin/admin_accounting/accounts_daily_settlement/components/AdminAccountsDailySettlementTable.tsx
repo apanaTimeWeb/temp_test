@@ -4,7 +4,7 @@ import AdminAccountsDailySettlementEmptyState from '@/app/frontend_admin/admin_a
 import { AdminAccountsDailySettlementTableRow } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementTableRow';
 import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import { formatPaiseToRupees, formatSettlementDate } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
-import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementExports';
+import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementPrintVoucher';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Printer, ShieldAlert } from 'lucide-react';
@@ -153,7 +153,15 @@ export function AdminAccountsDailySettlementTable({
                 </p>
                 <p className="text-xs text-text-secondary">{displayValue(record.managerName)}</p>
               </div>
-              <span className="rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-semibold text-text-primary">
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  record.status === 'APPROVED'
+                    ? 'border-success bg-success-bg text-success-text'
+                    : record.status === 'DISCREPANCY_FLAGGED'
+                      ? 'border-danger bg-danger-bg text-danger-text'
+                      : 'border-warning bg-warning-bg text-warning-text'
+                }`}
+              >
                 {t(`STATUS.${record.status}`)}
               </span>
             </div>

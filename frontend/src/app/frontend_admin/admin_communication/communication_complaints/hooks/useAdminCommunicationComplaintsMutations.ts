@@ -31,7 +31,7 @@ export function useAdminCommunicationComplaintsMutations() {
       studentName?: string;
       priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
     }) => {
-      const intent = `create:${body.branchId}:${body.subject}`;
+      const intent = `create:${JSON.stringify(body)}`;
       const res = await createAdminCommunicationComplaint(body, getKey(intent));
       clearKey(intent);
       return res;
@@ -48,7 +48,7 @@ export function useAdminCommunicationComplaintsMutations() {
         resolvedNote?: string;
       };
     }) => {
-      const intent = `status:${params.id}:${params.body.status}`;
+      const intent = `status:${JSON.stringify(params)}`;
       const res = await updateAdminCommunicationComplaintStatus(params.id, params.body, getKey(intent));
       clearKey(intent);
       return res;

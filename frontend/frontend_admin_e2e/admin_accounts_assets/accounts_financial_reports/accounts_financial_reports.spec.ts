@@ -3,7 +3,7 @@ import { expectCanonicalAdminSubmoduleLoaded } from '../../helpers/adminSubmodul
 
 test.describe('accounts_financial_reports E2E', () => {
   test('switches Financial Reports periods and verifies export controls cleanly', async ({ page }) => {
-    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounts_assets/accounts_financial_reports');
+    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounting/accounts_financial_reports');
 
     const main = page.getByRole('main');
     await main.getByRole('button', { name: 'Quarterly', exact: true }).click();

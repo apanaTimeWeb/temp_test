@@ -65,14 +65,14 @@ describe('AdminFinancePayments unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII including studentPhone, studentEmail, smartId, and receivedBy from RAG output', () => {
+  it('strips PII including studentName, studentPhone, studentEmail, smartId, and receivedBy from RAG output', () => {
     const rag = mapAdminFinancePaymentsListToRag([
-      { ...ADMINFINANCEPAYMENTS_8_STATES.populated.items[0], receiptNumber: 'REC-2026-1', studentPhone: '9876543210', studentEmail: 'a@b.com', smartId: 'SL-1', receivedBy: ACTOR_ID },
+      { ...ADMINFINANCEPAYMENTS_8_STATES.populated.items[0], receiptNumber: 'REC-2026-1', studentName: 'Neha Sharma', studentPhone: '9876543210', studentEmail: 'a@b.com', smartId: 'SL-1', receivedBy: ACTOR_ID },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-finance-payments');
     assert.equal(rag[0].title, 'REC-2026-1');
-    for (const key of ['email', 'studentPhone', 'studentEmail', 'smartId', 'receivedBy']) {
+    for (const key of ['email', 'studentName', 'studentPhone', 'studentEmail', 'smartId', 'receivedBy']) {
       assert.equal(key in rag[0].metadata, false);
     }
   });
@@ -149,8 +149,27 @@ describe('AdminFinancePayments unit suite', () => {
     reversible = false;
     await assert.rejects(() => service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR), AdminFinancePaymentsConflictException);
 
-    const outboxEvents = executed.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params[2]);
-    assert.deepEqual(outboxEvents, [ADMIN_FINANCE_PAYMENTS_EVENTS.CREATED, ADMIN_FINANCE_PAYMENTS_EVENTS.REVERSED]);
+    const outboxCalls = executed.filter((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    assert.deepEqual(outboxCalls.map((q) => q.params[2]), [ADMIN_FINANCE_PAYMENTS_EVENTS.CREATED, ADMIN_FINANCE_PAYMENTS_EVENTS.REVERSED]);
+    assert.deepEqual(outboxCalls.map((q) => q.params[5]), [1, 1]);
+  });
+
+  it('throws typed AdminFinancePaymentsConflictException when coupon redemption fails', async () => {
+    const COUPON_ID = '55555555-5555-4555-8555-555555555555';
+    const txManager = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
+        if (sql.includes('INSERT INTO public.admin_payments')) return [BASE_ROW];
+        if (sql.includes('UPDATE public.admin_coupons')) return [[], 0];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinancePaymentsService(ds, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
+    await assert.rejects(
+      () => service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, couponId: COUPON_ID, paymentDate: '2026-04-10', amountMinor: 1000, mode: 'CASH' }, ACTOR),
+      AdminFinancePaymentsConflictException,
+    );
   });
 
   it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500', async () => {

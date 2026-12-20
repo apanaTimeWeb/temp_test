@@ -17,9 +17,9 @@ Declared in `contracts/required-core-contracts.json`:
 7. `extractReturningRows` (`admin-core/admin-utils/normalize-pg-rows.ts`)
 
 ## 3. Host / Environment Follow-Ups (Outside Module Scope)
-- Register Rule 50 events (`COMMUNICATION.COMPLAINT.{SUBMITTED,STATUS_UPDATED}` v1) in `src/core/event-registry.constants.ts`.
+- `COMMUNICATION.COMPLAINT.{SUBMITTED,STATUS_UPDATED}` v1 are already registered at `src/core/event-registry.constants.ts:206-207`.
 - Sync `admin-communication/admin-communication-dependencies.md` (domain root) event strings.
-- Upgrade `admin-core/admin-interceptors/admin-idempotency.interceptor.ts` from RAM `Map` to durable PostgreSQL `idempotency_keys` (Rule 103).
+- `admin-core/admin-interceptors/admin-idempotency.interceptor.ts` is already durable PostgreSQL-backed via `public.idempotency_keys` (Rule 103).
 - Wire global exception filter forwarding of `validationErrors` and `messageKey`, plus BullMQ/Redis outbox relay worker.
 - Install CI security/lint scanners (`eslint`, SAST, SCA, `gitleaks`).
 - Optional forward migration: make `IDX_adm_comp_gym_status` partial (`WHERE deleted_at IS NULL`) to match initial migration definition.

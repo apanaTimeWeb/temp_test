@@ -3,7 +3,7 @@ import { expectCanonicalAdminSubmoduleLoaded } from '../../helpers/adminSubmodul
 
 test.describe('accounts_expenses E2E', () => {
   test('filters Operational Expenses by category, approval tab, and navigates Add Expense flow', async ({ page }) => {
-    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounts_assets/accounts_expenses', { checkSearchInput: true });
+    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounting/accounts_expenses', { checkSearchInput: true });
 
     const main = page.getByRole('main');
     await expect(main.locator('tbody tr')).toHaveCount(6);

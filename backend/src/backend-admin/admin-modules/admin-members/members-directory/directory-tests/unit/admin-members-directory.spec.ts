@@ -83,16 +83,17 @@ describe('AdminMembersDirectory unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips extended PII including masterUserId in RAG projection', () => {
+  it('strips extended PII including name and masterUserId in RAG projection', () => {
     const rag = mapAdminMembersDirectoryListToRag([
       {
         id: 'mem-rag-1', name: 'Aarav', email: 'a@test.com', phone: '9999999999',
         parentPhone: '8888888888', address: 'Secret Street', dob: '2000-01-01',
         masterUserId: ACTOR_ID, documents: [{ type: 'Aadhaar' }],
       },
-    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-directory');
-    for (const k of ['email', 'phone', 'parentPhone', 'address', 'dob', 'masterUserId', 'documents']) {
+    assert.equal(rag[0].title, 'mem-rag-1');
+    for (const k of ['name', 'email', 'phone', 'parentPhone', 'address', 'dob', 'masterUserId', 'documents']) {
       assert.equal(k in rag[0].metadata, false, `Expected ${k} to be stripped`);
     }
   });
@@ -162,7 +163,7 @@ describe('AdminMembersDirectory unit suite', () => {
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries')), true);
     assert.equal(queries.filter((q) => q.sql.startsWith('INSERT INTO public.ledger_entries')).length, 2);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.CREATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.CREATED' && q.params[5] === 1), true);
   });
 
   it('enforces 401, FOR UPDATE lock, join/expiry guard, audit, and outbox in updateMember and deleteMember', async () => {

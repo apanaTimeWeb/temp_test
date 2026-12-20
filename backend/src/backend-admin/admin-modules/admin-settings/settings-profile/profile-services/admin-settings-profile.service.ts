@@ -11,6 +11,8 @@ import { validateSync } from 'class-validator';
 
 import { ADMIN_SETTINGS_PROFILE_EVENTS } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile-events.constants.js';
 import {
+  ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY,
+  ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE,
   ADMIN_SETTINGS_PROFILE_MESSAGES,
   ADMIN_SETTINGS_PROFILE_UUID_RE,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
@@ -147,7 +149,7 @@ export class AdminSettingsProfileService {
       return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, {
         id: validLibraryId, libraryId: validLibraryId, libraryName, initials: deriveProfileInitials(libraryName),
         contactEmail: lib?.contact_email ?? '—', contactPhone: lib?.contact_phone ?? '—',
-        businessTimezone: 'Asia/Kolkata', currencyCode: 'INR', logoUrl: null, bio: null, licenseKey: null,
+        businessTimezone: ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE, currencyCode: ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, logoUrl: null, bio: null, licenseKey: null,
         saasSubscriptionStatus: 'ACTIVE', saasPlanId: null, saasSubscriptionId: null,
         platformConfigDefaultId: null, updatedAt: new Date().toISOString(),
       });
@@ -182,8 +184,8 @@ export class AdminSettingsProfileService {
           : (libraryName !== existing?.libraryName ? derivedInitials : (existing?.initials ?? derivedInitials));
         const updated = await this.writeRepository.upsertProfile(manager, {
           libraryId: validLibraryId, libraryName, contactEmail, contactPhone,
-          businessTimezone: (dto.businessTimezone ?? existing?.businessTimezone ?? 'Asia/Kolkata').trim(),
-          currencyCode: dto.currencyCode ?? existing?.currencyCode ?? 'INR', initials,
+          businessTimezone: (dto.businessTimezone ?? existing?.businessTimezone ?? ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE).trim(),
+          currencyCode: dto.currencyCode ?? existing?.currencyCode ?? ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, initials,
           logoUrl: dto.logoUrl !== undefined ? dto.logoUrl.trim() : existing?.logoUrl,
           bio: dto.bio !== undefined ? dto.bio.trim() : existing?.bio,
         });

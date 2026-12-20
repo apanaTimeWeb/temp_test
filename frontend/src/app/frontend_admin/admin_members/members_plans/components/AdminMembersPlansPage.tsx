@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveAdminMembersPlansErrorMessage } from '@/app/frontend_admin/admin_members/members_plans/utils/resolveAdminMembersPlansErrorMessage';
 import AdminPlansDeleteDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansDeleteDialog';
 import AdminPlansFormDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansFormDialog';
 import { AdminMembersPlansKpiGrid } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansKpiGrid';
@@ -23,7 +23,7 @@ import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_a
 import { Download, FileSpreadsheet, Plus, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export { formatAdminPlansPrice, upsertAdminPlansDemoPlan, removeAdminPlansDemoPlan };
 
@@ -99,7 +99,7 @@ export default function AdminPlansPage() {
         setEditingId(null);
       },
       onError: (err: unknown) => {
-        toast.error(err instanceof ApiResponseError ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
+        toast.error(resolveAdminMembersPlansErrorMessage(err, (k) => t(k), 'PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
       },
     };
     if (editing && editingId) updateMutation.mutate({ id: editingId, payload }, callbacks);
@@ -117,7 +117,7 @@ export default function AdminPlansPage() {
           });
         },
         onError: (err) => {
-          toast.error(err instanceof ApiResponseError ? err.message : t('PERSISTENCE_BLOCKED'), {
+          toast.error(resolveAdminMembersPlansErrorMessage(err, (k) => t(k), 'PERSISTENCE_BLOCKED'), {
             id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1',
           });
         },
@@ -135,7 +135,7 @@ export default function AdminPlansPage() {
         setDeleteId(null);
       },
       onError: (err) => {
-        toast.error(err instanceof ApiResponseError ? err.message : t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
+        toast.error(resolveAdminMembersPlansErrorMessage(err, (k) => t(k), 'DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
         setDeleteId(null);
       },
     });
@@ -167,7 +167,7 @@ export default function AdminPlansPage() {
       <AdminMembersPlansPricingRuleSettings />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="relative min-w-0 w-full sm:min-w-[240px] sm:max-w-sm sm:flex-1">
+        <div className="relative min-w-0 w-full sm:min-w-60 sm:max-w-sm sm:flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}

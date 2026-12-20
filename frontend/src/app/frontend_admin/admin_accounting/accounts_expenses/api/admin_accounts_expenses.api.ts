@@ -37,7 +37,7 @@ function normalizeMode(raw: unknown): AdminAccountingExpense['mode'] {
 
 function normalizeDate(raw: unknown): string {
   const iso = String(raw ?? '').slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : new Date().toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : '';
 }
 
 export interface NormalizedExpenseRowResult {

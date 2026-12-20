@@ -1,7 +1,7 @@
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
 import { resolvePaymentMajorAmount } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinanceInvoiceCalculations';
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 

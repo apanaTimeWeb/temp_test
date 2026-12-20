@@ -11,7 +11,7 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import { ADMIN_MEMBERS_DIRECTORY_EVENTS, ADMIN_MEMBERS_DIRECTORY_MESSAGES, MEMBER_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
+import { ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY, ADMIN_MEMBERS_DIRECTORY_EVENTS, ADMIN_MEMBERS_DIRECTORY_MESSAGES, MEMBER_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
 import { AdminMembersDirectoryCreateDto, AdminMembersDirectoryGrantWaiverDto, AdminMembersDirectoryUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory.dto.js';
 import {
   AdminMembersDirectoryConflictException,
@@ -149,7 +149,7 @@ export class AdminMembersDirectoryService {
           libraryId: validLibraryId, branchId, name: dto.name.trim(), email: dto.email.trim().toLowerCase(), phone: dto.phone.replace(/\s+/g, ''),
           planId: dto.planId?.toLowerCase() ?? null, shiftId: dto.shiftId?.toLowerCase() ?? null, seatId: dto.seatId?.toLowerCase() ?? null,
           lockerId: dto.lockerId?.toLowerCase() ?? null, enquiryId: dto.enquiryId?.toLowerCase() ?? null, category: dto.category?.trim() ?? null,
-          department: dto.department?.trim() ?? null, joinDate, expiryDate, totalPaidMinor: dto.totalPaidMinor ?? 0, dueFeeMinor: dto.dueFeeMinor ?? 0, currency: dto.currency ?? 'INR',
+          department: dto.department?.trim() ?? null, joinDate, expiryDate, totalPaidMinor: dto.totalPaidMinor ?? 0, dueFeeMinor: dto.dueFeeMinor ?? 0, currency: dto.currency ?? ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY,
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_DIRECTORY_EVENTS.CREATED, resourceType: 'admin_member', resourceId: created.id, requestId,

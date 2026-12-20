@@ -1,4 +1,5 @@
 import { ADMIN_DASHBOARD_REPORTS_API } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/config/admin_dashboard_reports.url_config';
+import { ADMIN_DASHBOARD_REPORTS_HTTP_STATUS } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/constants/admin_dashboard_reports.constants';
 import { ADMIN_DASHBOARD_REPORTS_SCENARIO_NAMES,type AdminDashboardReportsScenarioName } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/mocks/scenarios/admin_dashboard_reports.scenarios';
 import type { AdminDashboardReportsAnalyticsApiRecord,AdminDashboardReportsAnalyticsDataset,AdminDashboardReportsReport } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
 import { delay,http,HttpResponse } from 'msw';
@@ -110,17 +111,17 @@ export function createAdminDashboardReportsAnalyticsHandlers(
       return HttpResponse.json({
         success: false,
         errorCode: 'ERR_TIMEOUT',
-        statusCode: 504,
+        statusCode: ADMIN_DASHBOARD_REPORTS_HTTP_STATUS.GATEWAY_TIMEOUT,
         message: 'Mock reports request timed out.',
         requestId: 'mock-dashboard-reports-network_timeout',
-      }, { status: 504 });
+      }, { status: ADMIN_DASHBOARD_REPORTS_HTTP_STATUS.GATEWAY_TIMEOUT });
     }
 
     if (scenario === 'SERVER_500_ERROR' || scenario === 'UNAUTHORIZED_401' || scenario === 'FORBIDDEN_403') {
       const errorByScenario = {
-        SERVER_500_ERROR: { statusCode: 500, errorCode: 'INTERNAL_ERROR', message: 'Mock reports server error.' },
-        UNAUTHORIZED_401: { statusCode: 401, errorCode: 'UNAUTHENTICATED', message: 'Mock reports authentication required.' },
-        FORBIDDEN_403: { statusCode: 403, errorCode: 'FORBIDDEN', message: 'Mock reports permission denied.' },
+        SERVER_500_ERROR: { statusCode: ADMIN_DASHBOARD_REPORTS_HTTP_STATUS.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Mock reports server error.' },
+        UNAUTHORIZED_401: { statusCode: ADMIN_DASHBOARD_REPORTS_HTTP_STATUS.UNAUTHORIZED, errorCode: 'UNAUTHENTICATED', message: 'Mock reports authentication required.' },
+        FORBIDDEN_403: { statusCode: ADMIN_DASHBOARD_REPORTS_HTTP_STATUS.FORBIDDEN, errorCode: 'FORBIDDEN', message: 'Mock reports permission denied.' },
       } as const;
       const error = errorByScenario[scenario];
       return HttpResponse.json({

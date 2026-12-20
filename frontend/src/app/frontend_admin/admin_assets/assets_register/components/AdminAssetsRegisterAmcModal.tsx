@@ -70,7 +70,7 @@ export function AdminAssetsRegisterAmcModal({
       amcVendorContact: vendorContact.trim(),
       amcExpiryDate: expiryDate,
       nextScheduledServiceDate: nextServiceDate.trim() ? nextServiceDate : undefined,
-      notes: notes.trim() ? notes.trim() : undefined,
+      notes: notes.trim(),
     };
 
     const success = await onSubmit(payload);
@@ -222,7 +222,7 @@ export function AdminAssetsRegisterAmcModal({
               className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 motion-safe:transition-colors"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>{isSubmitting ? 'Updating...' : tModal('SUBMIT')}</span>
+              <span>{isSubmitting ? tModal('UPDATING') : tModal('SUBMIT')}</span>
             </button>
           </DialogFooter>
         </form>

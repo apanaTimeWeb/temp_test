@@ -13,6 +13,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import {
   ADMIN_FINANCE_DEPOSIT_FINAL_STATUSES,
+  ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
   ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS,
   ADMIN_FINANCE_SECURITY_DEPOSITS_MESSAGES,
   DEPOSIT_UUID_RE,
@@ -202,7 +203,7 @@ export class AdminFinanceSecurityDepositsService {
           branchId,
           memberId,
           depositAmountMinor: dto.depositAmountMinor,
-          currency: dto.currency ?? 'INR',
+          currency: dto.currency ?? ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
           collectedBy: actorId,
           collectedDate,
           seatCode: dto.seatCode?.trim() ?? null,

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for member refund creation and status transitions (Rule 48).
 // FLOW: HTTP request -> AdminFinanceRefundsCommandController -> AdminFinanceRefundsService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -64,7 +64,7 @@ export class AdminFinanceRefundsCommandController {
   updateStatus(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminFinanceRefundStatusDto,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
     return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId, {

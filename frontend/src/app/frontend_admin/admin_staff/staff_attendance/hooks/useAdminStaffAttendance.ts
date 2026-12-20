@@ -2,6 +2,7 @@
 // DATA FLOW: staff_attendance route/container -> this hook -> useAdminStaffAttendanceData -> owning module components; state and query updates return through explicit typed callbacks.
 
 import { useAdminStaffAttendanceData } from '@/app/frontend_admin/admin_staff/staff_attendance/hooks/useAdminStaffAttendanceData';
+import { toLocalCalendarIsoDate } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/resolveAdminStaffAttendanceErrorMessage';
 import type {
   RegularizeAttendanceInput,
   StaffAttendanceRecord,
@@ -21,7 +22,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
 
   const [tab, setTab] = useAdminApplicationInfrastructureUrlQueryState<StaffAttendanceViewTab>('tab', 'logs', { validValues: ['logs', 'roster', 'leaves'] });
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedDate, setSelectedDateState] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [selectedDate, setSelectedDateState] = useState<string>(() => toLocalCalendarIsoDate());
   const [isDateFilterActive, setIsDateFilterActive] = useState<boolean>(false);
   const [selectedShift, setSelectedShift] = useAdminApplicationInfrastructureUrlQueryState<string>('shift', 'all');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('status', 'all');

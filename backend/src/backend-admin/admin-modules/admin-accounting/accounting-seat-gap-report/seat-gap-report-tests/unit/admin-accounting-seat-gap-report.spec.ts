@@ -40,6 +40,8 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-accounting-seat-gap-report');
     assert.equal(rag[0].title, 'Seat Gap Report (3 seats)');
+    const zeroRag = mapAdminAccountingSeatGapReportListToRag([{ totalGapSeats: 0 }]) as Array<{ title: string }>;
+    assert.equal(zeroRag[0].title, 'Seat Gap Report (0 seats)');
     for (const k of ['email', 'bankAccountNumber', 'accessToken']) assert.equal(k in rag[0].metadata, false);
     assert.equal(escapeLikePattern('50%_off\\now'), '50\\%\\_off\\\\now');
   });
@@ -79,8 +81,12 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     const c = calls[0];
     assert.ok(c?.sql.includes('WITH tenant_tz AS'));
     assert.ok(c?.sql.includes('currency_ref AS'));
+    assert.ok(c?.sql.includes('$3::text'));
+    assert.equal(c?.sql.includes("'INR'"), false);
+    assert.ok(c?.sql.includes('s.status::text = ANY('));
     assert.ok(c?.sql.includes("ESCAPE '\\'"));
     assert.ok(c?.sql.includes('ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC'));
+    assert.ok(c?.params?.includes('INR'));
     assert.ok(c?.params?.includes('morn\\% %'));
     assert.ok(c?.params?.includes('%Floor\\_1%'));
     assert.equal(c?.params?.filter((p) => p === '2026-12-15').length, 1);

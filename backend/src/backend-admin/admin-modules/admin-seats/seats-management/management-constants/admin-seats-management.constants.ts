@@ -2,6 +2,7 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-seats-management.constants.ts
 
 export const ADMIN_SEATS_MANAGEMENT_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_SEATS_MANAGEMENT_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const SEAT_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
 export const SEAT_FORMAT_VALUES = ['json', 'rag'] as const;

@@ -23,8 +23,8 @@ export default function Loading() {
         </div>
         <div className="h-11 w-40 rounded-xl bg-skeleton-base motion-safe:animate-pulse" />
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {ADMIN_COMMUNICATION_NOTIFICATION_CENTER_SKELETON_KPIS.map((id) => (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {ADMIN_COMMUNICATION_NOTIFICATION_CENTER_SKELETON_KPIS.slice(0, 3).map((id) => (
           <div key={id} className="h-24 rounded-2xl border border-border bg-card p-5">
             <div className="h-4 w-28 rounded bg-skeleton-base motion-safe:animate-pulse" />
             <div className="mt-3 h-7 w-16 rounded bg-skeleton-base motion-safe:animate-pulse" />

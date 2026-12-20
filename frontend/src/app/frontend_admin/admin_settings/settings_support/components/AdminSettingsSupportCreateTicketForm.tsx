@@ -5,7 +5,7 @@ import type { AdminSupportCreateTicketFormProps } from '@/app/frontend_admin/adm
 import { format } from 'date-fns';
 import { enIN,hi } from 'date-fns/locale';
 
-import { ADMIN_SUPPORT_TICKET_CATEGORY_OPTIONS,ADMIN_SUPPORT_TICKET_PRIORITY_OPTIONS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
+import { ADMIN_SUPPORT_TICKET_CATEGORY_OPTIONS, ADMIN_SUPPORT_TICKET_PRIORITY_OPTIONS } from '@/app/frontend_admin/admin_settings/settings_support/constants/admin_settings_support.constants';
 import useAdminSettingsSupportUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportUnsavedChangesGuard';
 import { AdminSupportTicketSchema,type AdminSupportTicketFormValues } from '@/app/frontend_admin/admin_settings/settings_support/schemas/AdminSettingsSupportTicketSchema';
 import { getAdminSupportValidationMessageKey } from '@/app/frontend_admin/admin_settings/settings_support/utils/AdminSettingsSupportValidationUtils';

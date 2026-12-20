@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Pure mapper and PG error code extractor for admin_staff_payrolls SQL rows.
 // FLOW: read/write repositories | service -> admin-staff-payroll.mapper.ts -> domain models
 
+import { ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
 import type {
   AdminPayrollDisbursalStatus,
   AdminStaffPayrollDomain,
@@ -57,7 +58,7 @@ export function mapAdminPayrollRowToDomain(row: AdminStaffPayrollSqlRow): AdminS
     deductionsMinor: String(row.deductions_minor ?? '0'),
     advanceSalaryDeductionMinor: String(row.advance_salary_deduction_minor ?? '0'),
     netAmountMinor: String(row.net_amount_minor ?? '0'),
-    currency: row.currency ?? 'INR',
+    currency: row.currency ?? ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY,
     status: row.status as AdminPayrollDisbursalStatus,
     paymentMethod: row.payment_method,
     transactionRef: row.transaction_ref,

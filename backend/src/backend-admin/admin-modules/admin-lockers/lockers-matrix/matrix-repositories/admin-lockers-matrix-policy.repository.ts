@@ -3,8 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import {  } from '@nestjs/common';
-
+import { ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 import { AdminLockersMatrixTransactionFailedException } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
@@ -50,7 +49,7 @@ export async function queryLockerPolicy(
     securityDepositMinor: '50000',
     lostKeyFeeMinor: '15000',
     lateFeePerDayMinor: '2000',
-    currency: 'INR',
+    currency: ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY,
     updatedAt: new Date(0).toISOString(),
   };
 }

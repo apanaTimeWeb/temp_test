@@ -10,7 +10,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface UpdateRefundVars {
   idStr: string;
@@ -91,7 +91,14 @@ export function useAdminFinanceRefundMutations() {
   ) => {
     if (statusMutation.isPending) return;
     const idStr = String(refundId);
-    const idempotencyKey = getIntentKey(`DISBURSE:${idStr}:${payload.transactionUtr ?? ''}`);
+    const idempotencyKey = getIntentKey(
+      JSON.stringify({
+        op: 'DISBURSE',
+        idStr,
+        paymentMethod: payload.paymentMethod,
+        transactionUtr: payload.transactionUtr ?? '',
+      }),
+    );
     const applyDisbursed = () => {
       setStatusOverrides((prev) => ({ ...prev, [idStr]: 'processed' }));
       setRefundDetailsOverrides((prev) => ({

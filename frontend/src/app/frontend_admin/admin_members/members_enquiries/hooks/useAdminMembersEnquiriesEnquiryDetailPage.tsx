@@ -16,7 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { use, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** @description Loads one Admin CRM enquiry and owns status/follow-up live mutations. */
 export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id: string }>) {
@@ -80,7 +80,7 @@ export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id:
   };
 
   const addFollowUp = (payload: { followUpDate: string; remark: string; byStaff: string }) => {
-    const sig = `${payload.followUpDate}:${payload.remark}`;
+    const sig = JSON.stringify({ op: 'FOLLOW_UP', id, payload });
     if (followUpKeyRef.current?.sig !== sig) {
       followUpKeyRef.current = { sig, key: createIdempotencyKey() };
     }

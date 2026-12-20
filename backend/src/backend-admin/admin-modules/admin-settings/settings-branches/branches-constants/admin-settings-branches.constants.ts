@@ -2,6 +2,7 @@
 // FLOW: controllers | services | exceptions | dto -> admin-settings-branches.constants.ts
 
 export const ADMIN_SETTINGS_BRANCHES_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_SETTINGS_BRANCHES_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const BRANCH_STATUS_VALUES = ['ACTIVE', 'INACTIVE'] as const;
 export const BRANCH_FORMAT_VALUES = ['json', 'rag'] as const;

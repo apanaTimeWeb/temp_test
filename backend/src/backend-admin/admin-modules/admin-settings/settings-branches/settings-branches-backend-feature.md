@@ -2,7 +2,7 @@
 feature: "admin-settings-branches"
 owner_role: "admin"
 domain: "admin-settings"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "settings-branches-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -102,7 +102,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Verified live PG `admin_branch_settings.status` is `public.admin_branch_settings_status_enum` (no duplicate indexes!); cast `abs.status::text` in `CASE` and `RETURNING`, and corrected stale unit test assertion.
 - Added email regex validation for non-empty `email`/`supportEmail` (`400`), typed exceptions + PG error mapping (`23505->409` incl. `driverError.code`, `22P02/22003/23503/23514->400`, safe `500`), and replaced raw `InternalServerErrorException`.
 - Added `, b.id ASC` deterministic tie-breaker, `x-library-id` `required: false`, `@ApiResponse(HttpStatus.*)` on `PUT /:branchId`, `@IsIn(['json','rag'])`, envelope-preserving `GET /?format=rag`, extended RAG PII redaction (`address`, `managerName`, `manager`, `wifiPassword`), EN/HI Roman Hinglish locales (`6` err / `2` msg keys), and `contracts/required-core-contracts.json` (`7/7`).
-- Host follow-ups (`⚠️`): `event-registry.constants.ts` registration for `ADMIN.SETTINGS_BRANCHES.UPDATED`, durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, CI scanners.
+- Host follow-ups (`⚠️`): durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, CI scanners. (`ADMIN.SETTINGS_BRANCHES.UPDATED` verified registered in `src/core/event-registry.constants.ts:177`.)
+- **Unit 26 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PUT :branchId`, extracted `ADMIN_SETTINGS_BRANCHES_EVENT_SCHEMA_VERSION` constant and bound `$6::int` in `writeOutboxEvent`.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -124,4 +125,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 26 audit fixes: `ParseUUIDPipe` on `PUT :branchId`, outbox schema-version constant (`$6::int`), verified event registry line 177. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

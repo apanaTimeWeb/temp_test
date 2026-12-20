@@ -70,7 +70,8 @@ describe('AdminFinanceReferrals unit suite', () => {
 
     const res = await service.listReferrals(LIB_ID, BRANCH_ID, 2, 10, '2026-04-01', '2026-04-30', '50%_off\\');
     assert.equal(res.meta?.total, 2);
-    assert.equal(queries[0]?.params[4], '%50\\%\\_off\\\\%');
+    assert.equal(queries[0]?.params[1], 'Asia/Kolkata');
+    assert.equal(queries[0]?.params[5], '%50\\%\\_off\\\\%');
     assert.match(queries[0]?.sql ?? '', /AT TIME ZONE tenant_tz\.tz/);
     assert.match(queries[0]?.sql ?? '', /ESCAPE '\\'/);
     assert.match(queries[1]?.sql ?? '', /ORDER BY ar\.created_at DESC, ar\.id DESC/);
@@ -125,10 +126,12 @@ describe('AdminFinanceReferrals unit suite', () => {
     await assert.rejects(() => service.issueVoucher(LIB_ID, REF_ID, { amountMinor: 10000 }, BRANCH_ID, ACTOR), AdminFinanceReferralsConflictException);
 
     assert.equal(executed.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries')).length, 2);
+    const outboxCalls = executed.filter((q) => q.sql.includes('INSERT INTO public.outbox_events'));
     assert.deepEqual(
-      executed.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params[2]),
+      outboxCalls.map((q) => q.params[2]),
       [ADMIN_FINANCE_REFERRALS_EVENTS.CREATED, ADMIN_FINANCE_REFERRALS_EVENTS.VOUCHER_ISSUED],
     );
+    assert.deepEqual(outboxCalls.map((q) => q.params[5]), [1, 1]);
   });
 
   it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500', async () => {

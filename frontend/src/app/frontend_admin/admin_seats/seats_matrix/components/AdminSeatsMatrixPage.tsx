@@ -61,14 +61,13 @@ export function AdminSeatMatrixSeatMatrixPage() {
   }, [isAllBranches, selectedBranch]);
 
   const branchFilteredSeats = useMemo(() => {
-    if (activeBranchFilter === 'All Branches') return rawSeats;
-    const filterLower = activeBranchFilter.toLowerCase();
+    if (isAllBranches || activeBranchFilter === 'All Branches') return rawSeats;
+    const filterLower = activeBranchFilter.trim().toLowerCase();
     return rawSeats.filter((seat) => {
-      const bName = (seat.branchName || '').toLowerCase();
-      const bId = (seat.branchId || '').toLowerCase();
-      return bName.includes(filterLower) || filterLower.includes(bName) || bId.includes(filterLower);
+      if (selectedBranch && seat.branchId) return seat.branchId === selectedBranch.id;
+      return (seat.branchName || '').trim().toLowerCase() === filterLower;
     });
-  }, [rawSeats, activeBranchFilter]);
+  }, [rawSeats, activeBranchFilter, isAllBranches, selectedBranch]);
 
   const visible = useMemo(() => {
     return branchFilteredSeats.filter((seat) => {
@@ -198,7 +197,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
               </select>
             </div>
 
-            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px] sm:max-w-sm">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-52 sm:max-w-sm">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
               <input
                 maxLength={100}

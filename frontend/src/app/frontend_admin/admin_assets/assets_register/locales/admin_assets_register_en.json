@@ -98,6 +98,10 @@
       "SERIAL_LABEL": "Serial Number (Optional)",
       "NOTES_LABEL": "Admin Notes (Optional)",
       "SUBMIT": "Register Asset",
+      "REGISTERING": "Registering…",
+      "VALIDATION_REQUIRED": "Asset code, name, location, and vendor name are required.",
+      "VALIDATION_BRANCH": "Please select a branch.",
+      "VALIDATION_COST": "Enter a valid positive purchase cost (up to 2 decimals).",
       "CANCEL": "Cancel",
       "SUCCESS_TOAST": "Asset {code} registered successfully.",
       "ERROR_TOAST": "Failed to register asset."
@@ -115,6 +119,7 @@
       "NOTES_LABEL": "Contract Terms / Service Notes",
       "NOTES_PLACEHOLDER": "e.g. Includes 4 quarterly preventative visits and chemical jet cleaning.",
       "SUBMIT": "Update AMC Contract",
+      "UPDATING": "Updating…",
       "CANCEL": "Dismiss",
       "SUCCESS_TOAST": "AMC coverage updated for {name}.",
       "ERROR_TOAST": "Failed to update AMC contract."

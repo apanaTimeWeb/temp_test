@@ -7,6 +7,7 @@ import {
   buildShiftsGapScopeKey,
   type AdminShiftsGapQueryScope,
 } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
+import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_gap/constants/admin_shifts_gap.constants';
 import type {
   AdminShiftsShiftGapFixture,
   ShiftGapAuditRecord,
@@ -54,7 +55,7 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
     name: displayValue(r.shiftName),
     startTime: startTime || undefined,
     endTime: endTime || undefined,
-    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : 'INR',
+    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
     occupied,
     capacity,
     booked: occupied > 0 ? [{ startH, endH, label: String(occupied) }] : [],
@@ -86,7 +87,7 @@ function mapShiftGapAuditRow(raw: unknown): ShiftGapAuditRecord {
     gapPercent,
     dailyGapLoss,
     monthlyLeakage,
-    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : 'INR',
+    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
     recommendationTier: getRecommendationTier(gapPercent),
     recommendation: buildGapRecommendation(gapPercent),
   };

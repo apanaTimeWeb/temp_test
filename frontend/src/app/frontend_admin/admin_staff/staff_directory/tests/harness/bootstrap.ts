@@ -1,4 +1,4 @@
-import { ADMIN_STAFF_DIRECTORY_URLS } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
+import { ADMIN_STAFF_DIRECTORY_API } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
 import { ADMIN_STAFF_DIRECTORY_API_FIXTURE } from '@/app/frontend_admin/admin_staff/staff_directory/mocks/scenarios/admin_staff_directory.scenarios';
 import { http,HttpResponse } from 'msw';
 
@@ -25,4 +25,4 @@ export function AdminStaffDirectoryScenarioLabel(scenario: AdminStaffDirectorySc
 
 
 /** Test-only read handler. It never creates staff accounts and stays outside runtime/demo imports. */
-export const ADMIN_STAFF_DIRECTORY_MSW_HANDLERS = [http.get(ADMIN_STAFF_DIRECTORY_URLS.LIST, () => HttpResponse.json({ success: true, message: 'Synthetic staff fixture loaded.', data: ADMIN_STAFF_DIRECTORY_API_FIXTURE, requestId: 'mock-staff-directory-list' }))];
+export const ADMIN_STAFF_DIRECTORY_MSW_HANDLERS = [http.get(ADMIN_STAFF_DIRECTORY_API.LIST, () => HttpResponse.json({ success: true, message: 'Synthetic staff fixture loaded.', data: ADMIN_STAFF_DIRECTORY_API_FIXTURE, requestId: 'mock-staff-directory-list' }))];

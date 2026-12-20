@@ -5,8 +5,9 @@ import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accountin
 import {
   formatPaiseToRupees,
   formatSettlementDate,
+  isSafeSettlementHttpUrl,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
-import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementExports';
+import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementPrintVoucher';
 import { displayValue } from '@/lib/display_value';
 import { AlertTriangle, Check, Clock, ExternalLink, Printer, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -45,7 +46,7 @@ export function AdminAccountsDailySettlementTableRow({
       <td className="px-4 py-3.5 whitespace-nowrap">
         <p className="font-medium text-text-primary">{displayValue(record.managerName)}</p>
         {record.managerNotes && (
-          <p className="text-xs text-text-secondary truncate max-w-[180px]" title={record.managerNotes}>
+          <p className="text-xs text-text-secondary truncate max-w-44" title={record.managerNotes}>
             {record.managerNotes}
           </p>
         )}
@@ -158,11 +159,11 @@ export function AdminAccountsDailySettlementTableRow({
             </span>
           )}
 
-          {record.bankDepositSlipUrl && (
+          {isSafeSettlementHttpUrl(record.bankDepositSlipUrl) && record.bankDepositSlipUrl && (
             <a
               href={record.bankDepositSlipUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               title={t('ACTIONS.VIEW_SLIP')}
               aria-label={t('ACTIONS.VIEW_SLIP')}
               className="inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-md text-primary-text hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

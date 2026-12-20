@@ -11,7 +11,7 @@ import {
 } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollExports';
 import { AlertCircle, CheckCheck, DollarSign, Download, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 export function AdminStaffPayrollPage() {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');

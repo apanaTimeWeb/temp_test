@@ -86,7 +86,18 @@ export default function useAdminEnquiriesPage() {
   });
 
   const filtered = useMemo(() => enquiries.filter((enquiry) => {
-    const matchBranch = isAllBranches || !selectedBranch || (enquiry.branchId ? enquiry.branchId === selectedBranch.id : true) || (!enquiry.branchId && (!enquiry.preferredBranch || enquiry.preferredBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(enquiry.preferredBranch.toLowerCase())));
+    let matchBranch = true;
+    if (!isAllBranches && selectedBranch) {
+      if (enquiry.branchId) {
+        matchBranch = enquiry.branchId === selectedBranch.id;
+      } else if (!enquiry.preferredBranch) {
+        matchBranch = false;
+      } else {
+        const pref = enquiry.preferredBranch.toLowerCase();
+        const target = selectedBranch.name.toLowerCase();
+        matchBranch = pref.includes(target) || target.includes(pref);
+      }
+    }
     const matchSearch = matchesAdminEnquiriesEnquirySearch(enquiry, search);
     return matchBranch && matchSearch && (statusFilter === 'All' || enquiry.status === statusFilter);
   }), [enquiries, search, statusFilter, isAllBranches, selectedBranch]);

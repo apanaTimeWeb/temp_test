@@ -1,19 +1,7 @@
 {
   "ADMIN_ACCOUNTING": {
     "EXPENSES": {
-      "RETRY": "Retry",
-      "LOAD_FAILED": "Failed to load expenses.",
-      "LOADING_ARIA": "Loading expenses",
-      "MOBILE_CARD_LIST_ARIA": "Expense records cards",
-      "VIEW_SHORT": "View",
-      "CREATE_SUCCESS": "Expense saved successfully.",
-      "RANGE_ALL_TIME": "All Time",
-      "RANGE_TODAY": "Today",
-      "RANGE_THIS_WEEK": "This Week",
-      "RANGE_THIS_MONTH": "This Month",
-      "RANGE_LAST_MONTH": "Last Month",
-      "RANGE_CUSTOM": "Custom",
-      "LIVE_UNAVAILABLE": "Live expense records are not connected. Sample rows are hidden outside explicit development demo mode; add/delete operations are disabled.",
+      "LIVE_UNAVAILABLE": "Live expense ledger service is currently unavailable. Please retry.",
       "TITLE": "Expense Ledger",
       "SUBTITLE": "Track all library operational expenses.",
       "ADD_EXPENSE": "Add Expense",
@@ -35,9 +23,11 @@
       "NO_EXPENSES": "No expenses found.",
       "EMPTY_DESCRIPTION": "Add an expense or adjust the category filter.",
       "DELETE_TITLE": "Delete expense?",
-      "DELETE_DESCRIPTION": "Delete the demo expense “{description}”? This affects only browser demo data.",
+      "DELETE_DESCRIPTION": "Delete expense “{description}”? This action removes it from the active ledger.",
       "DELETE": "Delete",
       "CANCEL": "Cancel",
+      "DELETE_SUCCESS": "Expense deleted successfully.",
+      "DELETE_FAILED": "Failed to delete expense.",
       "DELETE_BLOCKED": "Expense deletion is blocked until a verified expense API contract is supplied. No expense was deleted.",
       "DEMO_DELETED": "Demo mode only: expense was removed from this browser session; no backend record changed.",
       "MODE_CASH": "Cash",
@@ -52,9 +42,6 @@
       "CATEGORY_SALARY": "Salary",
       "CATEGORY_RENT": "Rent",
       "CATEGORY_MISCELLANEOUS": "Miscellaneous",
-      "SUMMARY_ARIA": "Expense summary",
-      "TABLE_ARIA": "Expense records",
-      "CREATE_BLOCKED": "Expense creation is unavailable until a verified server operation is configured.",
       "TABS_ALL": "All Expenses",
       "TABS_PENDING": "Pending Approvals",
       "TABS_APPROVED": "Approved & Paid",
@@ -80,22 +67,37 @@
       "BRANCH_ALL": "All Branches",
       "FILTER_BRANCH": "Filter by Branch",
       "KPI_PENDING_APPROVAL": "Pending Approval",
+      "SUMMARY_ARIA": "Expense summary",
+      "TABLE_ARIA": "Expense records",
+      "CREATE_BLOCKED": "Expense creation is unavailable until a verified server operation is configured.",
+      "RETRY": "Retry",
+      "LOAD_FAILED": "Failed to load expenses.",
+      "LOADING_ARIA": "Loading expenses",
       "ACTIVE_SCOPE": "Active Scope:",
       "ALL_BRANCHES_SCOPE": "All Branches (Consolidated Ledger)",
       "CURRENT_BRANCH_SCOPE": "Current Branch",
       "PERIOD_LABEL": "Period:",
+      "RANGE_ALL_TIME": "All Time",
+      "RANGE_TODAY": "Today",
+      "RANGE_THIS_WEEK": "This Week",
+      "RANGE_THIS_MONTH": "This Month",
+      "RANGE_LAST_MONTH": "Last Month",
+      "RANGE_CUSTOM": "Custom",
       "RANGE_TO": "to",
       "START_DATE_ARIA": "Start date",
       "END_DATE_ARIA": "End date",
       "BRANCH_REQUIRED_ERROR": "Select a branch before creating an expense.",
+      "CREATE_SUCCESS": "Expense saved successfully.",
       "CREATE_FAILED": "Failed to save expense.",
       "APPROVE_SUCCESS": "Expense approved and petty cash release authorized.",
       "APPROVE_FAILED": "Failed to approve expense.",
       "REJECT_SUCCESS": "Expense request rejected.",
       "REJECT_FAILED": "Failed to reject expense.",
+      "VIEW_SHORT": "View",
+      "MOBILE_CARD_LIST_ARIA": "Expense records cards",
       "REJECTION_REASON_PLACEHOLDER": "e.g. Quotation too high / Item already covered under AMC / Unapproved personal item",
-      "DELETE_SUCCESS": "Expense deleted successfully.",
-      "DELETE_FAILED": "Failed to delete expense.",
+      "REJECTION_REASON_MIN": "Please provide a specific rejection reason (min 5 characters).",
+      "REJECTION_REASON_MAX": "Rejection reason cannot exceed 1000 characters.",
       "ERROR_NETWORK": "Network error. Please check your connection and try again.",
       "ERROR_TIMEOUT": "Request timed out. Please try again."
     },
@@ -146,7 +148,9 @@
       "GAP_SEATS_COUNT": "({count} gap seats)",
       "DATE_ORDER_ERROR": "Start date must not be after end date.",
       "ERROR_NETWORK": "Network error. Please check your connection and try again.",
-      "ERROR_TIMEOUT": "Request timed out. Please try again."
+      "ERROR_TIMEOUT": "Request timed out. Please try again.",
+      "TWENTY_FOUR_HOUR": "24-Hour",
+      "UNASSIGNED": "Unassigned"
     },
     "ASSETS": {
       "LIVE_UNAVAILABLE": "Live asset records are not connected. Sample rows are hidden outside explicit development demo mode; asset changes are disabled.",
@@ -6633,16 +6637,25 @@
     "ERROR_BOUNDARY_RETRY": "Try again"
   },
   "ADMIN_ACCOUNTS_DAILY_SETTLEMENT": {
+    "TITLE": "Daily Cash Settlement & Handover Audit",
+    "SUBTITLE": "Review, verify, and approve branch manager end-of-shift cash handovers, bank deposits, and drawer reconciliation.",
+    "BREADCRUMB": "Accounts / Daily Settlement",
     "RETRY": "Retry",
+    "LOAD_ERROR": "Failed to load daily settlements.",
     "DATE_ALL": "All Dates",
     "DATE_TODAY": "Today",
     "DATE_YESTERDAY": "Yesterday",
     "DATE_PICK": "Pick Date",
-    "PRINT_SUMMARY": "Print Summary",
-    "BREADCRUMB": "Accounts / Daily Settlement",
     "RECORDS_COUNT": "{count} records",
-    "TITLE": "Daily Cash Settlement & Handover Audit",
-    "SUBTITLE": "Review, verify, and approve branch manager end-of-shift cash handovers, bank deposits, and drawer reconciliation.",
+    "DIRECT_COUNTER": "Direct Counter",
+    "REAUDIT_CLEAR": "Re-audit & Clear",
+    "PRINT_SUMMARY": "Print Summary",
+    "EXPORT_CSV_TITLE": "Export daily settlement history to CSV",
+    "EXPORT_EXCEL_TITLE": "Export daily settlement history to Excel (.xls)",
+    "PRINT_VOUCHER_TITLE": "Print Cash Handover Voucher",
+    "PRINT_VOUCHER_ARIA": "Print settlement voucher for {branch} on {date}",
+    "CASH_LABEL": "Cash",
+    "UPI_LABEL": "UPI",
     "LIVE_UNAVAILABLE": "Unable to connect to the live settlement service right now.",
     "TABS": {
       "ALL": "All Settlements",
@@ -6684,6 +6697,12 @@
       "SORT_ASC_ARIA": "{label}, sort ascending",
       "SORT_DESC_ARIA": "{label}, sort descending"
     },
+    "RESOLUTION": {
+      "DEDUCT_SALARY": "Deduct: Salary",
+      "CARRY_FORWARD": "Carry Forward",
+      "IMMEDIATE_DEPOSIT": "Paid On-Spot",
+      "WRITE_OFF": "Waived / Loss"
+    },
     "STATUS": {
       "PENDING_APPROVAL": "Pending Clearance",
       "APPROVED": "Approved & Cleared",
@@ -6704,6 +6723,7 @@
       "EXPECTED": "Expected Drawer Cash",
       "ACTUAL": "Manager Reported Cash",
       "BANK_REF": "Bank Deposit / IMPS Reference",
+      "VIEW_SLIP": "View Deposit Slip",
       "NO_SLIP": "No bank deposit slip attached (Direct cash counter handover)",
       "VERIFIED_AMOUNT_LABEL": "Physically Verified Cash Amount (₹)",
       "ADMIN_NOTES_LABEL": "Admin Audit Notes (Optional)",
@@ -6711,7 +6731,10 @@
       "SUBMIT": "Confirm Clearance & Mark Approved",
       "CANCEL": "Cancel",
       "SUCCESS_TOAST": "Settlement {id} approved successfully and cash drawer cleared.",
-      "VIEW_SLIP": "View Deposit Slip"
+      "VALIDATION_AMOUNT_REQUIRED": "Verified cash amount is required.",
+      "VALIDATION_AMOUNT_INVALID": "Please enter a valid non-negative cash amount.",
+      "VALIDATION_AMOUNT_DECIMALS": "Enter at most 2 decimal places.",
+      "VALIDATION_NOTES_MAX": "Notes cannot exceed 2000 characters."
     },
     "MODAL_FLAG": {
       "TITLE": "Flag Settlement Discrepancy",
@@ -6728,7 +6751,6 @@
       "NOTES_PLACEHOLDER": "Explain discrepancy details, CCTV verification notes, or manager explanation...",
       "SUBMIT": "Flag Discrepancy & Alert Manager",
       "CANCEL": "Dismiss",
-      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified.",
       "SUBMITTING": "Flagging...",
       "BRANCH": "Branch",
       "MANAGER": "Manager",
@@ -6745,26 +6767,14 @@
         "IMMEDIATE_DEPOSIT_DESC": "Manager deposited the cash shortage difference at counter immediately.",
         "WRITE_OFF_TITLE": "Waive / Loss Absorption",
         "WRITE_OFF_DESC": "Waive deficit as authorized operational variance / library expense."
-      }
+      },
+      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified.",
+      "VALIDATION_NOTES_MIN": "Audit notes must be at least 5 characters long.",
+      "VALIDATION_NOTES_MAX": "Notes cannot exceed 1000 characters."
     },
     "EMPTY": {
       "TITLE": "No Settlement Records Found",
       "DESCRIPTION": "No daily settlements match your active filters or date criteria."
-    },
-    "LOAD_ERROR": "Failed to load daily settlements.",
-    "DIRECT_COUNTER": "Direct Counter",
-    "REAUDIT_CLEAR": "Re-audit & Clear",
-    "EXPORT_CSV_TITLE": "Export daily settlement history to CSV",
-    "EXPORT_EXCEL_TITLE": "Export daily settlement history to Excel (.xls)",
-    "PRINT_VOUCHER_TITLE": "Print Cash Handover Voucher",
-    "PRINT_VOUCHER_ARIA": "Print settlement voucher for {branch} on {date}",
-    "CASH_LABEL": "Cash",
-    "UPI_LABEL": "UPI",
-    "RESOLUTION": {
-      "DEDUCT_SALARY": "Deduct: Salary",
-      "CARRY_FORWARD": "Carry Forward",
-      "IMMEDIATE_DEPOSIT": "Paid On-Spot",
-      "WRITE_OFF": "Waived / Loss"
     },
     "ERROR_NETWORK": "Network error. Please check your connection and try again.",
     "ERROR_TIMEOUT": "Request timed out. Please try again."
@@ -6868,7 +6878,11 @@
       "SUBMIT": "Register Asset",
       "CANCEL": "Cancel",
       "SUCCESS_TOAST": "Asset {code} registered successfully.",
-      "ERROR_TOAST": "Failed to register asset."
+      "ERROR_TOAST": "Failed to register asset.",
+      "REGISTERING": "Registering…",
+      "VALIDATION_REQUIRED": "Asset code, name, location, and vendor name are required.",
+      "VALIDATION_BRANCH": "Please select a branch.",
+      "VALIDATION_COST": "Enter a valid positive purchase cost (up to 2 decimals)."
     },
     "MODAL_AMC": {
       "TITLE": "Update AMC & Preventative Service Contract",
@@ -6885,7 +6899,8 @@
       "SUBMIT": "Update AMC Contract",
       "CANCEL": "Dismiss",
       "SUCCESS_TOAST": "AMC coverage updated for {name}.",
-      "ERROR_TOAST": "Failed to update AMC contract."
+      "ERROR_TOAST": "Failed to update AMC contract.",
+      "UPDATING": "Updating…"
     },
     "EMPTY": {
       "TITLE": "No Assets Registered",

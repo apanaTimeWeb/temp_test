@@ -85,8 +85,12 @@ describe('AdminDashboardOverview unit suite', () => {
     assert.equal(res.data.totalMembers, 10);
     assert.equal(res.data.monthlyRevenueMinor, '150000');
     assert.equal(res.data.currency, 'INR');
-    assert.deepEqual(queries[0]?.params, [LIB_ID, BRANCH_ID, '2026-06-01', '2026-06-30']);
+    assert.deepEqual(queries[0]?.params, [LIB_ID, 'Asia/Kolkata', 'INR', BRANCH_ID, '2026-06-01', '2026-06-30']);
     assert.match(queries[0]?.sql ?? '', /WITH tenant_tz AS/);
+    assert.match(queries[0]?.sql ?? '', /\$2::text/);
+    assert.match(queries[0]?.sql ?? '', /\$3::text/);
+    assert.doesNotMatch(queries[0]?.sql ?? '', /'Asia\/Kolkata'/);
+    assert.doesNotMatch(queries[0]?.sql ?? '', /'INR'/);
     assert.match(queries[0]?.sql ?? '', /bounds\.today/);
     assert.match(queries[0]?.sql ?? '', /status::text = 'APPROVED'/);
     assert.doesNotMatch(queries[0]?.sql ?? '', /status::text <> 'REJECTED'/);
@@ -137,7 +141,9 @@ describe('AdminDashboardOverview unit suite', () => {
     assert.match(captured[0]?.sql ?? '', /ORDER BY b\.name ASC, b\.id ASC/);
     assert.match(captured[0]?.sql ?? '', /e\.status::text = 'APPROVED'/);
     assert.doesNotMatch(captured[0]?.sql ?? '', /status::text <> 'REJECTED'/);
-    assert.match(captured[0]?.sql ?? '', /FROM public\.admin_expenses WHERE library_id = \$1::uuid AND deleted_at IS NULL AND branch_id = \$2::uuid/);
+    assert.match(captured[0]?.sql ?? '', /FROM public\.admin_expenses WHERE library_id = \$1::uuid AND deleted_at IS NULL AND branch_id = \$4::uuid/);
+    assert.doesNotMatch(captured[0]?.sql ?? '', /'Asia\/Kolkata'/);
+    assert.doesNotMatch(captured[0]?.sql ?? '', /'INR'/);
 
     const dbDown = new AdminDashboardOverviewService(undefined, new AdminDashboardOverviewRepository());
     await assert.rejects(() => dbDown.getOverview(LIB_ID), AdminDashboardOverviewDatabaseUnavailableException);

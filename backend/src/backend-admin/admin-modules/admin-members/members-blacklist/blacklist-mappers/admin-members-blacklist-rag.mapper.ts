@@ -13,6 +13,7 @@ const PII_KEYS = new Set([
   'email',
   'phone',
   'mobile',
+  'studentName',
   'studentPhone',
   'studentEmail',
   'blacklistedBy',
@@ -37,7 +38,6 @@ export function mapAdminMembersBlacklistToRag(item: unknown, index = 0): AdminMe
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.studentName === 'string' && rec.studentName) ||
     id;
   return {
     id,

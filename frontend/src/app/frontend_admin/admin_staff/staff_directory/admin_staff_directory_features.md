@@ -3,7 +3,7 @@ feature: "admin_staff_directory"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 documentation_status: "current"
 verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
 ---
@@ -66,3 +66,11 @@ Frontend API endpoints (`ADMIN_STAFF_DIRECTORY_API`, via `@/lib/api` `apiFetch` 
 ## 7. Verification Scope
 - Static audit, Vitest, repo-wide `repo-contracts-parity.test.ts`, and isolated strict `tsc` (`noUncheckedIndexedAccess: true`).
 - Runtime server/browser/7-viewport visual/zoom/Web Vitals checks: `DEFERRED_TO_HOST_RUNTIME`.
+
+## 8. Unit 33 Audit Fixes (2026-12-20)
+- Replaced hardcoded HTTP status literals `200..500` in `constants/admin_staff_directory.constants.ts` with `StatusCodes` (`http-status-codes`).
+- Added `toStaffDirectoryApiError()` and `toLocalCalendarIsoDate()` in `utils/resolveAdminStaffDirectoryErrorMessage.ts`; replaced all `6` raw `new Error(rawPayload.message)` throws in `api/admin_staff_directory.api.ts` and both UTC `.toISOString().slice(0, 10)` export filenames in `utils/adminStaffDirectoryExports.ts`.
+- Upgraded all `5` idempotency refs (`createKeyRef`, `updateKeyRef`, `resetPasswordKeyRef`, `deleteKeyRef`, `revokeKeyRef`) to fingerprinted `{ sig, key }` slots using non-reversible FNV-1a password hashing so zero plaintext passwords are kept in refs.
+- Hardened branch filter in `hooks/useAdminStaffDirectory.ts` to fail closed on missing/mismatched `branchId` when a specific branch is selected.
+- Replaced arbitrary Tailwind widths (`sm:min-w-[240px]` → `sm:min-w-60`, `min-w-[220px]` → `min-w-56`) across 4 components.
+- Open `⚠️` notes: `config/admin_staff_directory.url_config.ts` retains `ADMIN_STAFF_DIRECTORY_CANONICAL_ROUTE` (imported by parent `admin_staff/page.tsx`) and local config constants pending an authorized cross-file split; `ResetPasswordDialog` keeps `max-h-[90vh]` and `not-found.tsx` keeps `min-h-[60vh]`; raw `sonner` imports await shared `frontend/src/lib/toast.ts`; `handleAddManager` keeps legacy fallback temp password template; Vitest emits `ADMIN_SHELL` missing-message warnings in test provider; Devanagari retained in `locales/admin_staff_directory_hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, SAST/SCA/`gitleaks`/`eslint`) remain pending.

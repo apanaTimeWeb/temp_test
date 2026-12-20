@@ -13,7 +13,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function toLocalCalendarIsoDate(): string {
   const now = new Date();
@@ -85,15 +85,16 @@ export function useAdminFinanceSecurityDepositsMutations(
     }
     const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
     const formattedNet = formatAdminFinanceSecurityDepositsCurrency(netRefund, 0, target.currency ?? 'INR');
+    const body: SettleDepositVars['body'] = {
+      status: 'REFUNDED',
+      deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
+      ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
+      refundedDate: toLocalCalendarIsoDate(),
+    };
     settleMutation.mutate({
       backendId,
-      body: {
-        status: 'REFUNDED',
-        deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
-        ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
-        refundedDate: toLocalCalendarIsoDate(),
-      },
-      idempotencyKey: getIntentKey(`REFUND:${backendId}:${refundMode}`),
+      body,
+      idempotencyKey: getIntentKey(JSON.stringify({ op: 'REFUND', backendId, refundMode, body })),
       successMessage: t('REFUND_SUCCESS', { amount: formattedNet, name: target.studentName, mode: refundMode.toUpperCase() }),
       onDone,
     });
@@ -124,14 +125,15 @@ export function useAdminFinanceSecurityDepositsMutations(
     const reasonText = reasonStr.trim() || 'Penalty';
     const nextStatus: 'HELD' | 'FORFEITED' = newDeductionTotal >= target.depositAmount ? 'FORFEITED' : 'HELD';
     const formattedAmt = formatAdminFinanceSecurityDepositsCurrency(amt, 0, target.currency ?? 'INR');
+    const body: SettleDepositVars['body'] = {
+      status: nextStatus,
+      deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
+      deductionReason: reasonText,
+    };
     settleMutation.mutate({
       backendId,
-      body: {
-        status: nextStatus,
-        deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
-        deductionReason: reasonText,
-      },
-      idempotencyKey: getIntentKey(`${nextStatus}:${backendId}:${newDeductionTotal}:${reasonText}`),
+      body,
+      idempotencyKey: getIntentKey(JSON.stringify({ op: nextStatus, backendId, body })),
       successMessage: t('DEDUCTION_SUCCESS', { amount: formattedAmt, name: target.studentName, reason: reasonText }),
       onDone,
     });

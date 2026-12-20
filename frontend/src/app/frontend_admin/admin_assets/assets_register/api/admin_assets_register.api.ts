@@ -61,7 +61,7 @@ function normalizeAssetKpisEnvelope(rawPayload: unknown): unknown {
       totalAssetsCount: toNonNegInt(k.totalAssetsCount ?? k.totalAssets),
       totalCapExValue: k.totalCapExValue ?? toNonNegInt(k.totalPurchaseCostMinor),
       activeAmcCount: toNonNegInt(k.activeAmcCount),
-      warrantyExpiringSoonCount: toNonNegInt(k.warrantyExpiringSoonCount ?? k.maintenanceRequiredCount),
+      warrantyExpiringSoonCount: toNonNegInt(k.warrantyExpiringSoonCount),
       underRepairCount: toNonNegInt(k.underRepairCount),
     },
   };
@@ -92,9 +92,10 @@ export async function fetchAdminAssetDetail(id: string): Promise<AdminAssetRecor
   return parseApiResponseData(normalizeAssetEnvelope(payload, false), AdminAssetRecordSchema);
 }
 
-/** Fetches aggregated CapEx and AMC warranty statistics across all branches */
-export async function fetchAdminAssetsKpis(): Promise<AdminAssetsRegisterKpiSummary> {
-  const payload = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.kpis);
+/** Fetches aggregated CapEx and AMC warranty statistics scoped to branch when provided */
+export async function fetchAdminAssetsKpis(branchId?: string): Promise<AdminAssetsRegisterKpiSummary> {
+  const qs = branchId && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const payload = await apiFetch<unknown>(`${ADMIN_ASSETS_REGISTER_API.kpis}${qs}`);
   return parseApiResponseData(normalizeAssetKpisEnvelope(payload), AdminAssetsRegisterKpiSummarySchema);
 }
 
@@ -127,7 +128,7 @@ export async function createAdminAsset(payload: CreateAssetPayload, idempotencyK
     ...(vendorContact?.trim() ? { vendorContact: vendorContact.trim() } : {}),
     ...(amcVendorContact?.trim() ? { amcVendorContact: amcVendorContact.trim() } : {}),
     ...(serialNumber?.trim() ? { serialNumber: serialNumber.trim() } : {}),
-    ...(notes?.trim() ? { notes: notes.trim() } : {}),
+    ...(notes !== undefined ? { notes: notes.trim() } : {}),
     purchaseCostMinor: String(rest.purchaseCostMinor ?? purchaseCost ?? purchaseCostPaise ?? 0),
   };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.create, {
@@ -146,7 +147,7 @@ export async function updateAdminAssetAmc(payload: UpdateAmcPayload, idempotency
     ...rest,
     ...(amcExpiryDate?.trim() ? { amcExpiryDate: amcExpiryDate.trim() } : {}),
     ...(nextScheduledServiceDate?.trim() ? { nextScheduledServiceDate: nextScheduledServiceDate.trim() } : {}),
-    ...(notes?.trim() ? { notes: notes.trim() } : {}),
+    ...(notes !== undefined ? { notes: notes.trim() } : {}),
   };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.updateAmc(assetId), {
     method: 'PATCH',

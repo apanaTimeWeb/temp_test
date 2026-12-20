@@ -15,7 +15,7 @@ import { displayValue } from '@/lib/display_value';
 import { Loader2, Lock, Search, Unlock, UserRoundCheck, UserRoundX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function AdminSecurityBlockedUsersPanel() {
   const t = useTranslations('ADMIN_SECURITY');
@@ -79,7 +79,7 @@ export function AdminSecurityBlockedUsersPanel() {
         <h2 id="admin-security-blocked-users-title" className="text-base font-semibold text-text-primary">
           {t('BLOCKED_USERS_TITLE')}
         </h2>
-        <div className="relative min-w-[220px] max-w-sm">
+        <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             type="text"

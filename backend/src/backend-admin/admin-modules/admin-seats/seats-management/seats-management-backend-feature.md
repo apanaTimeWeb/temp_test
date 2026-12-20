@@ -2,7 +2,7 @@
 feature: "admin-seats-management"
 owner_role: "admin"
 domain: "admin-seats"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "seats-management-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -107,6 +107,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Wrapped `updateSeat` and `deleteSeat` in `ds.transaction` with `FOR UPDATE OF s` lock (eliminating occupant check race on delete) and committed `public.audit_logs` + Rule 50 `public.outbox_events` (`ADMIN.SEATS_MANAGEMENT.{CREATED,UPDATED,DELETED}`).
 - Added explicit PG enum casts (`::public.admin_seats_status_enum`, `::public.admin_members_status_enum` — removed invalid `'EXPIRING'` value from member status filter so live PG never throws `22P02`), `shiftExists` tenant ownership check on create/update, `ESCAPE '\\'` on `ILIKE`, and `, s.id ASC` / `, m.id DESC` tie-breakers.
 - Added local-getter `formatSeatDateOnly`, strict `YYYY-MM-DD` regex + calendar-date validation on `lastMaintenanceDate`, non-blank `seatCode` guard on `updateSeat`, and `@IsIn(['json','rag'])`.
+- **Unit 24 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PATCH :id` and `DELETE :id`, extracted `ADMIN_SEATS_MANAGEMENT_EVENT_SCHEMA_VERSION` constant and bound `$6::int` in `writeOutboxEvent`.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -128,4 +129,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 24 audit fixes: `ParseUUIDPipe` on `PATCH :id` & `DELETE :id`, outbox schema-version constant (`$6::int`). |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

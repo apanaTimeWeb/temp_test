@@ -70,10 +70,11 @@ describe('AdminMembersEnquiries unit suite', () => {
     const rag = mapAdminMembersEnquiriesListToRag({
       success: true,
       data: [{ id: 'enq-1', name: 'Rohan', email: 'r@test.com', phone: '9876543210', address: 'Secret Lane', dob: '2000-01-01', documents: [] }],
-    }) as { format: string; data: Array<{ source: string; metadata: Record<string, unknown> }> };
+    }) as { format: string; data: Array<{ source: string; title: string; metadata: Record<string, unknown> }> };
     assert.equal(rag.format, 'rag');
     assert.equal(rag.data[0].source, 'admin-members-enquiries');
-    for (const k of ['email', 'phone', 'address', 'dob', 'documents']) {
+    assert.equal(rag.data[0].title, 'enq-1');
+    for (const k of ['name', 'email', 'phone', 'address', 'dob', 'documents']) {
       assert.equal(k in rag.data[0].metadata, false, `Expected ${k} to be stripped`);
     }
   });
@@ -125,9 +126,9 @@ describe('AdminMembersEnquiries unit suite', () => {
 
     const created = await service.createEnquiry(LIB_ID, { branchId: BRANCH_ID, name: 'Rohan', phone: '98765 43210' }, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
     assert.equal(created.data.id, ENQUIRY_ID);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_enquiries') && q.sql.includes("Asia/Kolkata")), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_enquiries') && q.sql.includes('$11::text') && q.params[10] === 'Asia/Kolkata'), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'MEMBER.ENQUIRY.CREATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'MEMBER.ENQUIRY.CREATED' && q.params[5] === 1), true);
   });
 
   it('enforces 401, FOR UPDATE lock, convertedMemberId check, audit, and outbox in updateStatus and addFollowUp', async () => {

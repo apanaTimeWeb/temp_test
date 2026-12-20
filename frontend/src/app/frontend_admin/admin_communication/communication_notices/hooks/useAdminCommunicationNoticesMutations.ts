@@ -27,7 +27,7 @@ export function useAdminCommunicationNoticesMutations() {
 
   const createMutation = useMutation({
     mutationFn: async (body: { branchId: string; title: string; message: string; validTill: string; priority?: NoticePriority; channels?: string[] }) => {
-      const intent = `create:${body.branchId}:${body.title}`;
+      const intent = `create:${JSON.stringify(body)}`;
       const res = await createAdminCommunicationNotice(body, getKey(intent));
       clearKey(intent);
       return res;
@@ -37,7 +37,7 @@ export function useAdminCommunicationNoticesMutations() {
 
   const updateMutation = useMutation({
     mutationFn: async (vars: { id: string; body: { branchId?: string; title?: string; message?: string; validTill?: string; priority?: NoticePriority; channels?: string[] } }) => {
-      const intent = `update:${vars.id}:${vars.body.title ?? ''}`;
+      const intent = `update:${JSON.stringify(vars)}`;
       const res = await updateAdminCommunicationNotice(vars.id, vars.body, getKey(intent));
       clearKey(intent);
       return res;

@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -81,7 +82,7 @@ export class AdminSettingsProfileSubscriptionRepository {
       provider: 'Smart Library Cloud Platform',
       billingCycle: sub?.billing_cycle ?? 'MONTHLY',
       status: sub?.status ?? profile?.saasSubscriptionStatus ?? 'ACTIVE',
-      currency: (sub?.currency ?? profile?.currencyCode ?? 'INR').trim(),
+      currency: (sub?.currency ?? profile?.currencyCode ?? ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY).trim(),
       recurringAmountMinor: sub?.recurring_amount_minor ?? null,
       startsAt: startsIso,
       expiresAt: expiresIso,

@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveAdminMembersCouponsErrorMessage } from '@/app/frontend_admin/admin_members/members_coupons/utils/resolveAdminMembersCouponsErrorMessage';
 import { AdminCouponsDialog } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsDialog';
 import AdminCouponsOverviewSection, {
   formatAdminCouponsDate,
@@ -29,7 +29,7 @@ import { displayValue } from '@/lib/display_value';
 import { Building2, Power, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { Toaster, toast } from 'sonner';
+import { Toaster, toast } from '@/lib/toast';
 
 export { AdminCouponsDialog };
 export type { AdminCouponsCreateDialogProps };
@@ -73,7 +73,7 @@ export default function AdminCouponsPage() {
             toast.success(t('DEMO_COUPON_CREATED', { code: created.code }), { id: 'admin-coupons-created' });
           },
           onError: (err) => {
-            toast.error(err instanceof ApiResponseError ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+            toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
           },
         }
       );
@@ -90,7 +90,7 @@ export default function AdminCouponsPage() {
         setCouponToDelete(null);
       },
       onError: (err) => {
-        toast.error(err instanceof ApiResponseError ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+        toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
         setCouponToDelete(null);
       },
     });
@@ -195,7 +195,7 @@ export default function AdminCouponsPage() {
                       toast.success(`Coupon ${data.code} updated to ${nextApiStatus}.`, { id: 'admin-coupons-toggled' });
                     },
                     onError: (err) => {
-                      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update coupon status', { id: 'admin-coupons-toggle-error' });
+                      toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-toggle-error' });
                     },
                   },
                 );

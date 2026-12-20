@@ -3,7 +3,7 @@ import { expectCanonicalAdminSubmoduleLoaded } from '../../helpers/adminSubmodul
 
 test.describe('accounts_seat_gap_report E2E', () => {
   test('filters Seat Gap Report by shift, status, and search cleanly', async ({ page }) => {
-    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounts_assets/accounts_seat_gap_report', { checkSearchInput: true });
+    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounting/accounts_seat_gap_report', { checkSearchInput: true });
 
     const main = page.getByRole('main');
     await expect(main.locator('tbody tr')).toHaveCount(3);

@@ -44,7 +44,10 @@ export function AdminAssetsRegisterAddModal({
     }
   }, [branchId, branches]);
   const [locationWithinBranch, setLocationWithinBranch] = useState('');
-  const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
+  const [purchaseDate, setPurchaseDate] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
   const [purchaseCostRupees, setPurchaseCostRupees] = useState('');
   const [vendorName, setVendorName] = useState('');
   const [vendorContact, setVendorContact] = useState('');
@@ -58,16 +61,17 @@ export function AdminAssetsRegisterAddModal({
     e.preventDefault();
     setValidationError(null);
     if (!assetCode.trim() || !name.trim() || !locationWithinBranch.trim() || !vendorName.trim()) {
-      setValidationError('Asset code, name, location, and vendor name are required.');
+      setValidationError(tModal('VALIDATION_REQUIRED'));
       return;
     }
     if (!branchId) {
-      setValidationError('Please select a branch.');
+      setValidationError(tModal('VALIDATION_BRANCH'));
       return;
     }
-    const costRupees = parseFloat(purchaseCostRupees);
-    if (isNaN(costRupees) || costRupees <= 0) {
-      setValidationError('Please enter a valid positive purchase cost.');
+    const rawCost = purchaseCostRupees.trim();
+    const costRupees = Number(rawCost);
+    if (!/^\d+(?:\.\d{1,2})?$/.test(rawCost) || !Number.isFinite(costRupees) || costRupees <= 0) {
+      setValidationError(tModal('VALIDATION_COST'));
       return;
     }
 
@@ -169,7 +173,7 @@ export function AdminAssetsRegisterAddModal({
               className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 motion-safe:transition-colors"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>{isSubmitting ? 'Registering...' : tModal('SUBMIT')}</span>
+              <span>{isSubmitting ? tModal('REGISTERING') : tModal('SUBMIT')}</span>
             </button>
           </DialogFooter>
         </form>

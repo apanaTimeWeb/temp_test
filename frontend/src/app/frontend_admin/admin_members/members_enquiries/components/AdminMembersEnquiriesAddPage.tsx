@@ -20,7 +20,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast, Toaster } from 'sonner';
+import { toast, Toaster } from '@/lib/toast';
 
 export function AdminEnquiriesAddPage() {
   const t = useTranslations('ADMIN_ENQUIRIES');

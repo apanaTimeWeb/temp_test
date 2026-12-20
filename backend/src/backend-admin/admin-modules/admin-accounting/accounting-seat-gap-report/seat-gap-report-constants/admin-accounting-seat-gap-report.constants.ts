@@ -5,6 +5,17 @@ export const ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER = 'ADMIN_FINANCE_REPORT_READ' a
 export const ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY = 'INR' as const;
 export const ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
 
+export enum AdminSeatGapDbStatus {
+  FREE = 'FREE',
+  MAINTENANCE = 'MAINTENANCE',
+  BROKEN = 'BROKEN',
+}
+
+export enum AdminSeatGapReportStatus {
+  VACANT = 'vacant',
+  MAINTENANCE = 'maintenance',
+}
+
 export const ADMIN_ACCOUNTING_SEAT_GAP_EVENTS = {
   GENERATED: 'ACCOUNTING.SEAT_GAP_REPORT.GENERATED',
 } as const;

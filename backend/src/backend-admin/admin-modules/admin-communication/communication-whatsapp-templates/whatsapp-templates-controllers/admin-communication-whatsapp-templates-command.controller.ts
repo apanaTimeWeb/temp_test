@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for WhatsApp message templates with verified actor context and idempotency.
 // FLOW: HTTP request -> AdminCommunicationWhatsappTemplatesCommandController -> service -> ApiSuccess
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -72,7 +72,7 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   updateTemplate(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminCommunicationWhatsappTemplateUpdateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
     return this.service.updateTemplate(libraryId, id, body, {
@@ -96,7 +96,7 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   deleteTemplate(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteTemplate(libraryId, id, {
       actorId: tenantContext?.actorId,

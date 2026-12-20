@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminShiftsGapKpiGrid } from '@/app/frontend_admin/admin_shifts/shifts_gap/components/AdminShiftsGapKpiGrid';
+import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_gap/constants/admin_shifts_gap.constants';
 import AdminShiftsGapOverstayAuditTable from '@/app/frontend_admin/admin_shifts/shifts_gap/components/AdminShiftsGapOverstayAuditTable';
 import { useAdminShiftsGapData } from '@/app/frontend_admin/admin_shifts/shifts_gap/hooks/useAdminShiftsGapData';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
@@ -49,7 +50,7 @@ export function AdminShiftsShiftGapPage() {
     const totalCapacity = visible.reduce((acc, s) => acc + s.capacity, 0);
     const totalOccupied = visible.reduce((acc, s) => acc + s.occupied, 0);
     const avgGapPct = totalCapacity > 0 ? Math.max(0, Math.min(100, Math.round(((totalCapacity - totalOccupied) / totalCapacity) * 100))) : 0;
-    const currency = visible[0]?.currency ?? 'INR';
+    const currency = visible[0]?.currency ?? ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY;
     return { totalShifts, totalGapSeats, estRevLoss, avgGapPct, currency };
   }, [visible]);
 

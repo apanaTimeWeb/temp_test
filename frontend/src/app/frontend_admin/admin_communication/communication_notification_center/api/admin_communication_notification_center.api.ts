@@ -3,6 +3,7 @@ import {
   ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/config/admin_communication_notification_center.url_config';
 import type { AdminCommunicationNotification } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
+import { isSafeAdminNotificationLink } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { ApiResponseError, type ApiFailure } from '@/lib/apiSchema';
 import { z } from 'zod';
@@ -74,6 +75,12 @@ export async function fetchAdminNotifications(params?: {
         ? catRaw
         : 'Operations';
     const prio = String(r.priority ?? 'MEDIUM').toUpperCase();
+    const rawLink = typeof r.actionLink === 'string' ? r.actionLink.trim() : '';
+    const safeLink = !rawLink
+      ? ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES.DASHBOARD_OVERVIEW
+      : isSafeAdminNotificationLink(rawLink)
+        ? rawLink
+        : '';
     return {
       id: String(r.id ?? ''),
       branchId: r.branchId ? String(r.branchId) : undefined,
@@ -83,7 +90,7 @@ export async function fetchAdminNotifications(params?: {
       descriptionText: String(r.message ?? ''),
       timeText: String(r.createdAt ?? '').slice(0, 10) || '—',
       priority: prio === 'HIGH' || prio === 'URGENT' ? 'High' : 'Medium',
-      link: String(r.actionLink ?? ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES.DASHBOARD_OVERVIEW),
+      link: safeLink,
       read: Boolean(r.isRead),
       branch: r.branchName ? String(r.branchName) : undefined,
     };

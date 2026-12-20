@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller handling daily cash settlement creation, approval, and discrepancy flagging (Rule 48, Rule 103).
 // FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> IdempotencyInterceptor -> AdminAccountingDailySettlementCommandController -> Service
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -13,6 +13,7 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 import { ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
 import { AdminAccountingDailySettlementCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement-create.dto.js';
 import { AdminAccountingDailySettlementVerifyDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement-verify.dto.js';
+import { AdminDailySettlementStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-record.entity.js';
 import { AdminAccountingDailySettlementService } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-services/admin-accounting-daily-settlement.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -62,7 +63,7 @@ export class AdminAccountingDailySettlementCommandController {
   verifySettlement(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     return this.service.verifySettlement(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
@@ -83,10 +84,10 @@ export class AdminAccountingDailySettlementCommandController {
   approveSettlement(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    return this.service.verifySettlement(libraryId, id, { ...body, status: 'APPROVED' }, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
+    return this.service.verifySettlement(libraryId, id, { ...body, status: AdminDailySettlementStatus.APPROVED }, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
   }
 
   @Patch(':id/flag-discrepancy')
@@ -104,9 +105,9 @@ export class AdminAccountingDailySettlementCommandController {
   flagDiscrepancy(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    return this.service.verifySettlement(libraryId, id, { ...body, status: 'DISCREPANCY_FLAGGED' }, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
+    return this.service.verifySettlement(libraryId, id, { ...body, status: AdminDailySettlementStatus.DISCREPANCY_FLAGGED }, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
   }
 }

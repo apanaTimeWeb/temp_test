@@ -4,7 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ADMIN_BLACKLIST_QUERY_KEYS, buildBlacklistScopeKey } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist.query_keys';
 import { createAdminBlacklistEntry, fetchAdminBlacklist, revokeAdminBlacklistEntry } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
 import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
@@ -129,13 +129,14 @@ export default function useAdminMembersBlacklistState() {
   });
 
   const submit = (values: AdminBlacklistFormSchemaType) => {
-    const signature = `${values.name.trim()}:${values.phone.trim()}:${values.reason.trim()}`;
+    const payload = buildBlacklistPayload(values, selectedBranch?.id);
+    const signature = JSON.stringify({ op: 'CREATE', payload });
     if (createKeyRef.current?.signature !== signature) createKeyRef.current = { signature, key: createIdempotencyKey() };
-    createMutation.mutate({ payload: buildBlacklistPayload(values, selectedBranch?.id), idempotencyKey: createKeyRef.current.key, banScope: values.banScope });
+    createMutation.mutate({ payload, idempotencyKey: createKeyRef.current.key, banScope: values.banScope });
   };
 
   const runRevoke = (id: string, reason: string, isRemoval: boolean) => {
-    const signature = `${isRemoval ? 'REMOVE' : 'PARDON'}:${id}:${reason}`;
+    const signature = JSON.stringify({ op: isRemoval ? 'REMOVE' : 'PARDON', id, reason: reason.trim() });
     if (revokeKeyRef.current?.signature !== signature) revokeKeyRef.current = { signature, key: createIdempotencyKey() };
     revokeMutation.mutate({ id, reason, idempotencyKey: revokeKeyRef.current.key, isRemoval });
   };

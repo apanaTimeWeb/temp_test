@@ -53,14 +53,15 @@ export function useAdminPlans(enabled = true) {
 
 export function useAdminPlansMutations() {
   const queryClient = useQueryClient();
-  const createKeyRef = useRef<string | null>(null);
-  const updateKeyRef = useRef<string | null>(null);
-  const deleteKeyRef = useRef<string | null>(null);
+  const createKeyRef = useRef<{ sig: string; key: string } | null>(null);
+  const updateKeyRef = useRef<{ sig: string; key: string } | null>(null);
+  const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
 
   const createMutation = useMutation({
     mutationFn: (payload: Parameters<typeof createAdminPlan>[0]) => {
-      const key = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
-      return createAdminPlan(payload, key);
+      const sig = JSON.stringify({ op: 'CREATE', payload });
+      if (createKeyRef.current?.sig !== sig) createKeyRef.current = { sig, key: createIdempotencyKey() };
+      return createAdminPlan(payload, createKeyRef.current.key);
     },
     onSuccess: () => {
       createKeyRef.current = null;
@@ -69,8 +70,9 @@ export function useAdminPlansMutations() {
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof updateAdminPlan>[1] }) => {
-      const key = updateKeyRef.current ?? (updateKeyRef.current = createIdempotencyKey());
-      return updateAdminPlan(id, payload, key);
+      const sig = JSON.stringify({ op: 'UPDATE', id, payload });
+      if (updateKeyRef.current?.sig !== sig) updateKeyRef.current = { sig, key: createIdempotencyKey() };
+      return updateAdminPlan(id, payload, updateKeyRef.current.key);
     },
     onSuccess: () => {
       updateKeyRef.current = null;
@@ -79,8 +81,8 @@ export function useAdminPlansMutations() {
   });
   const deleteMutation = useMutation({
     mutationFn: (id: string) => {
-      const key = deleteKeyRef.current ?? (deleteKeyRef.current = createIdempotencyKey());
-      return deleteAdminPlan(id, key);
+      if (deleteKeyRef.current?.id !== id) deleteKeyRef.current = { id, key: createIdempotencyKey() };
+      return deleteAdminPlan(id, deleteKeyRef.current.key);
     },
     onSuccess: () => {
       deleteKeyRef.current = null;
@@ -102,12 +104,13 @@ export function useAdminPricingRules(enabled = true) {
 
 export function useAdminPricingRulesMutation() {
   const queryClient = useQueryClient();
-  const saveKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<{ sig: string; key: string } | null>(null);
 
   return useMutation({
     mutationFn: (payload: LibraryPricingConfig) => {
-      const key = saveKeyRef.current ?? (saveKeyRef.current = createIdempotencyKey());
-      return saveAdminPricingRules(payload, key);
+      const sig = JSON.stringify({ op: 'PRICING_RULES', payload });
+      if (saveKeyRef.current?.sig !== sig) saveKeyRef.current = { sig, key: createIdempotencyKey() };
+      return saveAdminPricingRules(payload, saveKeyRef.current.key);
     },
     onSuccess: (saved) => {
       saveKeyRef.current = null;

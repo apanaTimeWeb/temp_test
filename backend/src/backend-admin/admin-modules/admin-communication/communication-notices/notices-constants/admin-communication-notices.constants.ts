@@ -3,6 +3,7 @@
 
 export const ADMIN_COMMUNICATION_NOTICES_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
 export const ADMIN_COMMUNICATION_NOTICES_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
+export const ADMIN_COMMUNICATION_NOTICES_OUTBOX_SCHEMA_VERSION = 1 as const;
 export const ADMIN_COMMUNICATION_NOTICES_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const ADMIN_COMMUNICATION_NOTICES_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

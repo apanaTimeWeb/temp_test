@@ -1,3 +1,4 @@
+import { ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_management/constants/admin_shifts_management.constants';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { displayValue } from '@/lib/display_value';
 
@@ -13,7 +14,7 @@ export function mapShiftRow(
       : r.feeMinor !== undefined ? Math.round(Number(r.feeMinor) / 100)
       : typeof r.feeRupees === 'number' ? r.feeRupees : undefined;
   const branchId = typeof r.branchId === 'string' ? r.branchId : '';
-  const currency = typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : 'INR';
+  const currency = typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY;
   return {
     id: String(r.id ?? ''),
     name: displayValue(r.name),

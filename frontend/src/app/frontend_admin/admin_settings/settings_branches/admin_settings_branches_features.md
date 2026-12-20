@@ -19,3 +19,9 @@
 - Runtime browser checks, multi-viewport visual/zoom checks, and Web Vitals verification are deferred (`DEFERRED_TO_HOST_RUNTIME`).
 - Pre-existing English placeholder strings in `AdminSettingsBranchesEditModal` (targeted by existing tests) and Zod inline validation strings remain intact.
 - `AdminSettingsBranchesMobileList` retains existing `aria-label="Branches mobile list"`.
+
+## Unit 26 Audit & Repair (2026-12-20)
+- Switched HTTP status constants in `constants/admin_settings_branches.constants.ts` to `http-status-codes` `StatusCodes` and replaced hardcoded `500` in `api/admin_settings_branches.api.ts`.
+- Replaced `sm:min-w-[240px]` → `sm:min-w-60` in `components/AdminSettingsBranchesPanel.tsx`.
+- Upgraded `saveKeyRef` and `toggleKeyRef` in `hooks/useAdminSettingsBranchesData.ts` to `JSON.stringify` fingerprinted `{ sig, key }` refs and preserved `errorCode`/`statusCode`/`requestId` via `toApiError()`.
+- Open `⚠️` notes: raw `sonner` import (`src/lib/toast.ts` missing), Devanagari in `locales/admin_settings_branches_hi.json`, short feature doc (pending full 22-section expansion), and live runtime/CI blockers.

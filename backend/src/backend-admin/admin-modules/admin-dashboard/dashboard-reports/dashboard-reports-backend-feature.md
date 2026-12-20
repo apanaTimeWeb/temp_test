@@ -1,7 +1,7 @@
 ---
 feature: "admin-dashboard-reports"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "dashboard-reports-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -53,7 +53,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 ## 6. Query & Mutation Flow / Key Sequences
 - Resolves authoritative `libraryId` + `authorizedBranchId` via `@AdminTenantId()` / `resolveAuthorizedBranchId`.
 - Validates UUIDs and `range` allowlist (`thisMonth | last3Months | thisYear`).
-- Runs 4 independent parameterized queries in parallel via `Promise.all` (`totals`, `shiftOccupancy`, `branchSummary`, `monthlySeries`), all using tenant-timezone `buildReportsBoundsCte`.
+- Runs 4 independent parameterized queries in parallel via `Promise.all` (`totals`, `shiftOccupancy`, `branchSummary`, `monthlySeries`), all using tenant-timezone `buildReportsBoundsCte` with bound `$2::text` timezone (`ADMIN_DASHBOARD_REPORTS_DEFAULT_TIMEZONE`) and bound `$3/$4::text` currency (`ADMIN_DASHBOARD_REPORTS_DEFAULT_CURRENCY`). Zero unused params and zero raw `'INR'`/`'Asia/Kolkata'` SQL literals remain.
 - Pure typed mappers preserve exact `BigInt` minor-unit strings and compute `netProfitMinor = totalRevenueMinor - totalExpenseMinor`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules

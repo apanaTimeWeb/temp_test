@@ -120,7 +120,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
                 <Icon size={14} className={isSelected ? st.iconClass : 'opacity-90'} aria-hidden="true" />
                 <span>{st.label}</span>
                 {showCount && (
-                  <span className={`inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-lg text-xs font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
+                  <span className={`inline-flex items-center justify-center min-w-6 px-1.5 py-0.5 rounded-lg text-xs font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
                     {st.count}
                   </span>
                 )}

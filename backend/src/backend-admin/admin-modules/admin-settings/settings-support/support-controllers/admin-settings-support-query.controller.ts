@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for admin support tickets and announcements (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsSupportQueryController -> AdminSettingsSupportService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -76,7 +76,7 @@ export class AdminSettingsSupportQueryController {
   async getTicket(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Query() query?: AdminSettingsSupportDetailQueryDto,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain> | unknown> {
     const res = await this.service.getTicket(libraryId, id, tenantContext?.branchId);

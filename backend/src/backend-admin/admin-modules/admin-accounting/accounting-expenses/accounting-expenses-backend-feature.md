@@ -1,7 +1,7 @@
 ---
 feature: "admin-accounting-expenses"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.3.0"
 api_contract_source: "accounting-expenses-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -121,8 +121,8 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 - Every `.ts` file carries `// RESPONSIBILITY:` + `// FLOW:`. All files strictly within Rule 75 ceilings (no exceptions).
 
 ## 18. ADR & Known Contract Gaps
-- **Host follow-ups**: Register 4 `ACCOUNTING.EXPENSE.*` events in `src/core/event-registry.constants.ts`; durable PG-backed `AdminCoreIdempotencyInterceptor`; global exception filter `validationErrors`/`messageKey` forwarding; BullMQ/Redis relay worker; CI scanners (`eslint`/SAST/SCA/`gitleaks`).
-- **Schema note**: Live `admin_expense_categories` omits `is_active`/`color`; `listCategories` returns constant color `#6366f1` until category management migration aligns live DB.
+- **Host follow-ups**: `ACCOUNTING.EXPENSE.{APPROVED,CREATED,DELETED,REJECTED}` are already registered at `src/core/event-registry.constants.ts:151-154`; remaining host items are global exception filter `validationErrors`/`messageKey` forwarding, BullMQ/Redis relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`). (`AdminCoreIdempotencyInterceptor` IS already durable PostgreSQL-backed via `public.idempotency_keys`.)
+- **Schema note (Live PG verified 2026-12-20)**: Live `library_os_master` has `admin_expenses` (`6` real rows) and `admin_expense_categories` (`0` rows; omits `is_active`/`color`, so `listCategories` returns constant color `#6366f1`). `INSERT`, `APPROVE UPDATE`, and `SOFT DELETE` all verified live inside a rollback-only TX leaving the 6 existing rows untouched.
 
 ## 19. Rule Compliance Checklist
 - Rules 0A.2, 0G, 0H, 0I (`20` non-test non-mig `.ts` files), 3, 4, 5, 6, 7 (concern-split), 8A.1, 9, 10, 11, 12/116, 17, 19, 24, 28, 29, 30, 37, 41, 48, 50, 62, 64, 69, 71, 73/109, 75, 76/79, 80, 82A, 83, 84, 88, 89, 92, 94, 98, 103, 107, 117 verified.
@@ -136,10 +136,12 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 1. Copy `accounting-expenses/` into `src/backend-admin/admin-modules/admin-accounting/`.
 2. Wire `AccountingExpensesModule` in `admin-accounting.module.ts` (already wired).
 3. Register migration `1796500000002` (already registered & applied).
-4. Register 4 `ACCOUNTING.EXPENSE.*` events in host `src/core/event-registry.constants.ts`.
+4. Verify 4 `ACCOUNTING.EXPENSE.*` events in host `src/core/event-registry.constants.ts` (already registered at lines `151-154`).
 
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | `1.0.0` | `2026-12-10` | AI Architect | Initial static scan documentation |
 | `1.1.0` | `2026-12-20` | AI Architect | Fixed live PG `42703` (`is_active`), fixed cross-tenant `RETURNING` subquery, concern-split repos & DTOs under Rule 75, added `FOR UPDATE` + `audit_logs` + `outbox_events` + trusted `actorId` + `receiptUrl`/`YYYY-MM-DD`/`MAX_SAFE_INTEGER` validation + EN/HI Roman Hinglish locales + complete Swagger + expanded tests |
+| `1.2.0` | `2026-12-20` | AI Architect | Replaced raw status literals with `AdminExpenseApprovalStatus` enum (Rule 95), added `AdminAccountingExpensesMapper.toEntity` (Rule 89), corrected stale `AdminCoreIdempotencyInterceptor` note, and verified live PG `INSERT`/`APPROVE UPDATE`/`SOFT DELETE` in rollback TX |
+| `1.3.0` | `2026-12-20` | AI Architect | Unit 2 Re-Open: added `ParseUUIDPipe` on `PATCH :id/approval`, `DELETE :id`, and `GET :id`; added `ADMIN_ACCOUNTING_EXPENSES_OUTBOX_SCHEMA_VERSION = 1 as const` and parameterized `outbox_events.schema_version` as `$6::int`; updated `event-registry.constants.ts:151-154` note |

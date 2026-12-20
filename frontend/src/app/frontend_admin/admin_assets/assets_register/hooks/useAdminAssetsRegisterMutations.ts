@@ -16,7 +16,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useAdminAssetsRegisterMutations() {
   const t = useTranslations('ADMIN_ASSETS_REGISTER');
@@ -57,7 +57,7 @@ export function useAdminAssetsRegisterMutations() {
   const handleCreateAsset = useCallback(
     async (payload: CreateAssetPayload) => {
       if (createMutation.isPending) return false;
-      const intent = `create:${payload.assetCode}`;
+      const intent = `create:${JSON.stringify(payload)}`;
       try {
         await createMutation.mutateAsync({ payload, idempotencyKey: getKey(intent) });
         clearKey(intent);
@@ -83,7 +83,7 @@ export function useAdminAssetsRegisterMutations() {
   const handleUpdateAmc = useCallback(
     async (payload: UpdateAmcPayload) => {
       if (amcMutation.isPending) return false;
-      const intent = `amc:${payload.assetId}`;
+      const intent = `amc:${JSON.stringify(payload)}`;
       try {
         await amcMutation.mutateAsync({ payload, idempotencyKey: getKey(intent) });
         clearKey(intent);

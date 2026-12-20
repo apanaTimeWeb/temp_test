@@ -27,6 +27,7 @@ import {
   type AdminNotificationFieldError,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-exceptions/admin-communication-notification-center.exceptions.js';
 import { isSafeActionLink } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center.mapper.js';
+import { AdminNotificationPriority } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center-notification.entity.js';
 import { AdminCommunicationNotificationCenterRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -149,7 +150,7 @@ export class AdminCommunicationNotificationCenterService {
         }
         const row = await this.repository.createNotification(manager, {
           libraryId: validLibraryId, branchId: dto.branchId.toLowerCase(), title, message,
-          category: dto.category?.trim() || 'GENERAL', priority: dto.priority ?? 'MEDIUM', icon: dto.icon?.trim() || null, actionLink,
+          category: dto.category?.trim() || 'GENERAL', priority: dto.priority ?? AdminNotificationPriority.MEDIUM, icon: dto.icon?.trim() || null, actionLink,
         });
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.CREATED, row.id, row.id, requestId, null,
           { category: row.category, priority: row.priority, isRead: false }, { libraryId: validLibraryId, branchId: row.branchId, notificationId: row.id });

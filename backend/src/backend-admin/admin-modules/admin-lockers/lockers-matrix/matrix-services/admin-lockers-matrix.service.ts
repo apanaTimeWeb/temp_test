@@ -11,7 +11,7 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import { ADMIN_LOCKERS_MATRIX_EVENTS, ADMIN_LOCKERS_MATRIX_MESSAGES, LOCKER_UUID_RE } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
+import { ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY, ADMIN_LOCKERS_MATRIX_EVENTS, ADMIN_LOCKERS_MATRIX_MESSAGES, LOCKER_UUID_RE } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 import { AdminLockersBulkCreateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix-bulk.dto.js';
 import { AdminLockersCreateDto, AdminLockersUpdateDto, AdminLockersUpsertPolicyDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import {
@@ -238,7 +238,7 @@ export class AdminLockersMatrixService {
         if (targetBranch && !(await this.repository.branchExists(manager, validLibraryId, targetBranch))) throw new AdminLockersMatrixNotFoundException('Branch not found');
         const saved = await this.repository.upsertPolicy(manager, validLibraryId, {
           branchId: targetBranch, monthlyRentMinor: dto.monthlyRentMinor, securityDepositMinor: dto.securityDepositMinor,
-          lostKeyFeeMinor: dto.lostKeyFeeMinor, lateFeePerDayMinor: dto.lateFeePerDayMinor, currency: dto.currency ?? 'INR',
+          lostKeyFeeMinor: dto.lostKeyFeeMinor, lateFeePerDayMinor: dto.lateFeePerDayMinor, currency: dto.currency ?? ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY,
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.POLICY_UPDATED, resourceType: 'admin_locker_policy', resourceId: saved.id, requestId,

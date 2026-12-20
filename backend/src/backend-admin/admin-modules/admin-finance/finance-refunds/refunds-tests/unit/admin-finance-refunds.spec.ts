@@ -88,12 +88,13 @@ describe('AdminFinanceRefunds unit suite', () => {
     assert.equal(escapeRefundsLikePattern('100%_a\\b'), '100\\%\\_a\\\\b');
   });
 
-  it('strips PII keys including studentPhone, studentEmail, smartId, and processedBy in RAG output', () => {
+  it('strips PII keys including studentName, studentPhone, studentEmail, smartId, and processedBy in RAG output', () => {
     const rag = mapAdminFinanceRefundsListToRag([
       { id: REFUND_ID, studentName: 'Aditi Rao', smartId: 'SL-1', studentPhone: '999', studentEmail: 'a@b.c', processedBy: ACTOR_ID, email: 'x@y.z' },
-    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-finance-refunds');
-    for (const k of ['email', 'studentEmail', 'studentPhone', 'smartId', 'processedBy']) {
+    assert.equal(rag[0].title, REFUND_ID);
+    for (const k of ['email', 'studentName', 'studentEmail', 'studentPhone', 'smartId', 'processedBy']) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -142,7 +143,7 @@ describe('AdminFinanceRefunds unit suite', () => {
     );
     assert.equal(created.statusCode, 201);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.REFUND.CREATED')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.REFUND.CREATED') && c.params[5] === 1), true);
   });
 
   it('distinguishes 404 vs 409 under FOR UPDATE, ignores spoofed processedBy, and posts balanced ledger+audit+outbox', async () => {

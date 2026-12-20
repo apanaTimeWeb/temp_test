@@ -1,4 +1,4 @@
-// components/AdminAccountsDailySettlementDiscrepancyModal.tsx
+// RESPONSIBILITY: RHF + Zod modal for flagging cash settlement discrepancies with recovery strategy.
 'use client';
 
 import type {
@@ -15,19 +15,17 @@ import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter
 import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, ArrowRightCircle, CheckCircle2, CreditCard, Flag, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, ArrowRightCircle, CheckCircle2, CreditCard, Flag, Loader2, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const DiscrepancyFormSchema = z.object({
-  reason: z.enum(['CASH_SHORTAGE', 'MISSING_SLIP', 'UNAUTHORIZED_EXPENSE', 'RECORD_MISMATCH']),
-  resolutionAction: z.enum(['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF']),
-  notes: z.string().trim().min(5, 'Audit notes must be at least 5 characters long.').max(1000),
-});
-
-type DiscrepancyFormValues = z.infer<typeof DiscrepancyFormSchema>;
+type DiscrepancyFormValues = {
+  reason: 'CASH_SHORTAGE' | 'MISSING_SLIP' | 'UNAUTHORIZED_EXPENSE' | 'RECORD_MISMATCH';
+  resolutionAction: DiscrepancyResolutionAction;
+  notes: string;
+};
 
 const RESOLUTION_CARDS: ReadonlyArray<{
   action: DiscrepancyResolutionAction;
@@ -44,7 +42,7 @@ const RESOLUTION_CARDS: ReadonlyArray<{
   { action: 'WRITE_OFF', titleKey: 'RESOLUTION_CARDS.WRITE_OFF_TITLE', descKey: 'RESOLUTION_CARDS.WRITE_OFF_DESC', activeClass: 'border-border-focus bg-surface-highlight ring-1 ring-primary', radioClass: 'text-primary-text focus:ring-focus-ring', icon: ShieldAlert, iconClass: 'text-text-secondary' },
 ];
 
-interface Props {
+interface AdminAccountsDailySettlementDiscrepancyModalProps {
   record: DailySettlementRecord | null;
   isOpen: boolean;
   isSubmitting: boolean;
@@ -58,8 +56,17 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
   isSubmitting,
   onClose,
   onConfirm,
-}: Props) {
+}: AdminAccountsDailySettlementDiscrepancyModalProps) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_FLAG');
+  const discrepancySchema = useMemo(
+    () =>
+      z.object({
+        reason: z.enum(['CASH_SHORTAGE', 'MISSING_SLIP', 'UNAUTHORIZED_EXPENSE', 'RECORD_MISMATCH']),
+        resolutionAction: z.enum(['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF']),
+        notes: z.string().trim().min(5, t('VALIDATION_NOTES_MIN')).max(1000, t('VALIDATION_NOTES_MAX')),
+      }),
+    [t],
+  );
   const {
     register,
     handleSubmit,
@@ -68,7 +75,7 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
     setValue,
     formState: { errors, isDirty },
   } = useForm<DiscrepancyFormValues>({
-    resolver: zodResolver(DiscrepancyFormSchema),
+    resolver: zodResolver(discrepancySchema),
     defaultValues: {
       reason: 'CASH_SHORTAGE',
       resolutionAction: 'DEDUCT_SALARY',
@@ -222,7 +229,9 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
               required
               aria-invalid={errors.notes ? 'true' : 'false'}
               aria-describedby={errors.notes ? 'discrepancy-notes-error' : undefined}
-              className="w-full rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+              className={`w-full rounded-md border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 ${
+                errors.notes ? 'border-danger' : 'border-border-input'
+              }`}
             />
             {errors.notes?.message && (
               <p id="discrepancy-notes-error" role="alert" className="text-xs text-danger-text font-medium">
@@ -243,9 +252,9 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:transition-opacity"
+              className="inline-flex min-h-11 min-w-44 items-center justify-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:transition-opacity"
             >
-              <Flag className="h-4 w-4" aria-hidden="true" />
+              {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Flag className="h-4 w-4" aria-hidden="true" />}
               <span>{isSubmitting ? t('SUBMITTING') : t('SUBMIT')}</span>
             </button>
           </DialogFooter>

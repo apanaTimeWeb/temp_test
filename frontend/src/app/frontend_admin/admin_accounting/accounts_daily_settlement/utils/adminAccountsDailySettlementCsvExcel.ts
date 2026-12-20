@@ -1,5 +1,5 @@
 import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function escapeSettlementHtml(value: unknown): string {
   return String(value ?? '')
@@ -8,6 +8,13 @@ export function escapeSettlementHtml(value: unknown): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 function triggerSettlementDownload(blob: Blob, filename: string): void {
@@ -63,7 +70,7 @@ export function exportDailySettlementsCsv(records: DailySettlementRecord[]): voi
   const csv = [SETTLEMENT_HEADERS.map(escapeSettlementCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerSettlementDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    `admin-daily-settlement-history-${new Date().toISOString().slice(0, 10)}.csv`,
+    `admin-daily-settlement-history-${toLocalCalendarIsoDate()}.csv`,
   );
   toast.success(`Exported ${records.length} settlement records to CSV`, { id: 'daily-settlement-csv-export' });
 }
@@ -100,7 +107,7 @@ export function exportDailySettlementsExcel(records: DailySettlementRecord[]): v
   `.trim();
   triggerSettlementDownload(
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `admin-daily-settlement-history-${new Date().toISOString().slice(0, 10)}.xls`,
+    `admin-daily-settlement-history-${toLocalCalendarIsoDate()}.xls`,
   );
   toast.success(`Exported ${records.length} settlement records to Excel (.xls)`, { id: 'daily-settlement-excel-export' });
 }

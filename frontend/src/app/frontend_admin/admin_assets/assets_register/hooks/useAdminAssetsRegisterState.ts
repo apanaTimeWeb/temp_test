@@ -88,7 +88,7 @@ export function useAdminAssetsRegisterState(initialRecords?: AdminAssetRecord[])
 
   const kpisQuery = useQuery({
     queryKey: adminAssetsRegisterQueryKeys.kpis(scope),
-    queryFn: () => fetchAdminAssetsKpis(),
+    queryFn: () => fetchAdminAssetsKpis(branchId),
     enabled: initialRecords === undefined,
     placeholderData: (previousData) => (kpisScopeChanged ? undefined : previousData),
   });

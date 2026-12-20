@@ -128,7 +128,7 @@ describe('AdminSeatsManagement unit suite', () => {
     assert.equal(created.data.seatCode, 'A-12');
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_seats') && q.sql.includes('admin_seats_status_enum')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.CREATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.CREATED' && q.params[5] === 1), true);
   });
 
   it('enforces 401, FOR UPDATE lock, blank/date guards, occupant block, audit, and outbox in updateSeat and deleteSeat', async () => {

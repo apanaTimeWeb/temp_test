@@ -27,6 +27,10 @@ export function escapeComplaintCsvCell(value: unknown): string {
   return `"${neutralizeFormula(value).replaceAll('"', '""')}"`;
 }
 
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function triggerComplaintDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -52,7 +56,7 @@ export function exportComplaintsCsv(filtered: Complaint[]): void {
   const csv = [headers.map(escapeComplaintCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerComplaintDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    `admin-complaints-report-${new Date().toISOString().slice(0, 10)}.csv`,
+    `admin-complaints-report-${toLocalCalendarIsoDate()}.csv`,
   );
 }
 
@@ -78,7 +82,7 @@ export function exportComplaintsExcel(filtered: Complaint[]): void {
     </table></body></html>`.trim();
   triggerComplaintDownload(
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `admin-complaints-report-${new Date().toISOString().slice(0, 10)}.xls`,
+    `admin-complaints-report-${toLocalCalendarIsoDate()}.xls`,
   );
 }
 

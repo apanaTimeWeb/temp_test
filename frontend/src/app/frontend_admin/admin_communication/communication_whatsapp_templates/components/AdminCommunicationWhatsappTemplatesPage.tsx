@@ -104,7 +104,8 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     }
     const activeTemplate = templates.find((tmpl) => tmpl.id === activeId) || templates[0];
     if (!activeTemplate) { showToast(t('WHATSAPP_TEMPLATES_LOAD_FAILED')); return; }
-    const sanitizedPhone = testPhone.replace(/\D/g, '');
+    const rawDigits = testPhone.replace(/\D/g, '');
+    const sanitizedPhone = rawDigits.length === 12 && rawDigits.startsWith('91') ? rawDigits.slice(2) : rawDigits;
     const waUrl = `https://wa.me/91${sanitizedPhone}?text=${encodeURIComponent(formatPreview(activeTemplate.body))}`;
     if (typeof window !== 'undefined') window.open(waUrl, '_blank', 'noopener,noreferrer');
     showToast(`Test dispatch opened in WhatsApp Web for +91 ${sanitizedPhone}`);
@@ -113,8 +114,10 @@ export function AdminCommunicationWhatsappTemplatesPage() {
 
   const copyTemplateToClipboard = (body: string, label: string) => {
     if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(body);
-      showToast(`"${label}" template copied to clipboard`);
+      void navigator.clipboard
+        .writeText(body)
+        .then(() => showToast(`"${label}" template copied to clipboard`))
+        .catch(() => undefined);
     } else {
       showToast('Template copied');
     }

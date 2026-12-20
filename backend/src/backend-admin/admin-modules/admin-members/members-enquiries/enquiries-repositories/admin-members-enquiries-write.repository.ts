@@ -5,6 +5,10 @@ import { randomUUID } from 'node:crypto';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import {
+  ADMIN_MEMBERS_ENQUIRIES_DEFAULT_TIMEZONE,
+  ADMIN_MEMBERS_ENQUIRIES_EVENT_SCHEMA_VERSION,
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
 import { AdminMembersEnquiriesTransactionFailedException } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-exceptions/admin-members-enquiries.exceptions.js';
 import {
   mapEnquiryRow,
@@ -37,7 +41,7 @@ export async function insertEnquiryRecord(
          $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'NEW', $9,
          COALESCE(
            $10::date,
-           (SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date
+           (SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $11::text))::date
               FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1),
            CURRENT_DATE
          ),
@@ -49,6 +53,7 @@ export async function insertEnquiryRecord(
       [
         randomUUID(), input.libraryId, input.branchId, input.name, input.phone,
         input.preferredShift, input.source, input.handledBy, input.notes, input.enquiryDate,
+        ADMIN_MEMBERS_ENQUIRIES_DEFAULT_TIMEZONE,
       ],
     ),
   ) as AdminEnquiryDbRow[];
@@ -127,7 +132,7 @@ export async function insertEnquiryOutboxEvent(manager: EntityManager, input: Ad
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId })],
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_MEMBERS_ENQUIRIES_EVENT_SCHEMA_VERSION],
   );
 }

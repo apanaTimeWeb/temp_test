@@ -1,4 +1,5 @@
 import { ADMIN_SETTINGS_BRANCHES_API } from '@/app/frontend_admin/admin_settings/settings_branches/config/admin_settings_branches.url_config';
+import { ADMIN_SETTINGS_BRANCHES_HTTP_STATUS } from '@/app/frontend_admin/admin_settings/settings_branches/constants/admin_settings_branches.constants';
 import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/apiSchema';
 
@@ -36,7 +37,7 @@ export async function fetchAdminSettingsBranchesEnvelope(branchId?: string): Pro
       message: 'Failed to load branches',
       data: null,
       errorCode: 'EMPTY_RESPONSE',
-      statusCode: 500,
+      statusCode: ADMIN_SETTINGS_BRANCHES_HTTP_STATUS.INTERNAL_SERVER_ERROR,
       requestId: 'settings-branches-empty',
     };
   }

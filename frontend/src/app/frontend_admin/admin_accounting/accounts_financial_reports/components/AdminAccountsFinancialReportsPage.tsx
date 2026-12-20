@@ -6,17 +6,17 @@ import { useAdminAccountsFinancialReportsData } from '@/app/frontend_admin/admin
 import type {
   AdminAccountingFinancialReportPeriod,
 } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
+import { downloadFinancialReportPdf } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsPdfBuilder';
+import { printFinancialReport } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsPrintHtml';
 import {
-  downloadFinancialReportPdf,
   exportFinancialReportCsv,
   exportFinancialReportExcel,
-  printFinancialReport,
-} from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsExporter';
+} from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsSpreadsheet';
 import { AlertTriangle, BarChart3, Calendar, Download, FileSpreadsheet, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const VALID_PERIODS = new Set<AdminAccountingFinancialReportPeriod>(['monthly', 'quarterly', 'yearly', 'custom']);
 
@@ -44,7 +44,7 @@ export function AdminAccountsFinancialReportsPage() {
     }
   }, [period, customStartDate, customEndDate, pathname, router, searchParams]);
 
-  const { isLoading, isError, errorMessage, refetch, rows, sourceMonthly, sourceCategories, summary } =
+  const { isLoading, isError, isInvalidCustomRange, errorMessage, refetch, rows, sourceMonthly, sourceCategories, summary } =
     useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
 
   const totalIncomeMinor = summary?.totalIncomeMinor ?? rows.reduce((sum, row) => sum + row.incomeMinor, 0);
@@ -188,9 +188,12 @@ export function AdminAccountsFinancialReportsPage() {
               id="custom-report-start"
               type="date"
               aria-label={t('START_DATE_ARIA')}
+              aria-invalid={isInvalidCustomRange ? 'true' : 'false'}
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
-              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11"
+              className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11 ${
+                isInvalidCustomRange ? 'border-danger' : 'border-border'
+              }`}
             />
             <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
             <label htmlFor="custom-report-end" className="sr-only">{t('END_DATE_SR')}</label>
@@ -198,9 +201,12 @@ export function AdminAccountsFinancialReportsPage() {
               id="custom-report-end"
               type="date"
               aria-label={t('END_DATE_ARIA')}
+              aria-invalid={isInvalidCustomRange ? 'true' : 'false'}
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
-              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11"
+              className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11 ${
+                isInvalidCustomRange ? 'border-danger' : 'border-border'
+              }`}
             />
           </div>
           {(customStartDate || customEndDate) && (

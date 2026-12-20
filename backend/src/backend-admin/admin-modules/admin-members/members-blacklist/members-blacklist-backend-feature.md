@@ -2,7 +2,7 @@
 feature: "admin-members-blacklist"
 owner_role: "admin"
 domain: "admin-members"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "members-blacklist-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -105,6 +105,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Fixed broken JS template escape `'\D'` -> `'\\D'` in `REGEXP_REPLACE` phone matching.
 - Fixed unqualified `RETURNING` subqueries and added `b.library_id = bl.library_id`.
 - Added explicit casts for all 4 blacklist enums + `admin_members_status_enum`; normalized legacy DTO values `DISCIPLINE` & `TEMPORARY`.
+- **Unit 19 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PATCH :id/revoke`, added `ADMIN_MEMBERS_BLACKLIST_EVENT_SCHEMA_VERSION = 1` bound as `$6::int` in `insertBlacklistOutboxEvent`, removed stray empty `@nestjs/common` import in `write.repository.ts`, added `'studentName'` to RAG `PII_KEYS` and removed `studentName` fallback from RAG `title`. Cross-module seat/locker release uses `admin_members` update + outbox event (zero direct cross-module table writes per Rule 0A.2).
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -126,4 +127,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 19 audit fixes: `ParseUUIDPipe` on `PATCH :id/revoke`, outbox schema-version constant bound as `$6::int`, removed stray empty `@nestjs/common` import, redacted `studentName` in RAG `PII_KEYS` and `title`. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

@@ -5,21 +5,28 @@ import { decideAdminStaffLeave, fetchAdminStaffAttendance, fetchAdminStaffLeaves
 import { ADMIN_STAFF_ATTENDANCE_QUERY_KEYS, buildStaffAttendanceScopeKey } from '@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.query_keys';
 import type { RegularizeAttendanceInput, StaffAttendanceRecord, StaffLeaveRequest, StaffRosterSlot } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
 import { normalizeAttendance, normalizeLeaves, normalizeRoster } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/adminStaffAttendanceNormalizers';
-import { resolveAdminStaffAttendanceErrorMessage, toAttendanceIsoTimestampForDate } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/resolveAdminStaffAttendanceErrorMessage';
+import { resolveAdminStaffAttendanceErrorMessage, toAttendanceApiError, toAttendanceIsoTimestampForDate, toLocalCalendarIsoDate } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/resolveAdminStaffAttendanceErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface RegularizeBody { branchId: string; staffId: string; attendanceDate: string; status: string; regularizationNote: string; totalHours?: string; checkInAt?: string; checkOutAt?: string; }
+type IdempotencySlot = { sig: string; key: string } | null;
+function resolveKey(ref: { current: IdempotencySlot }, sig: string): string {
+  if (ref.current && ref.current.sig === sig) return ref.current.key;
+  const next = { sig, key: createIdempotencyKey() };
+  ref.current = next;
+  return next.key;
+}
 
 export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanceDate?: string) {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
   const queryClient = useQueryClient();
-  const regularizeKeyRef = useRef<string | null>(null);
-  const leaveKeyRef = useRef<string | null>(null);
+  const regularizeKeyRef = useRef<IdempotencySlot>(null);
+  const leaveKeyRef = useRef<IdempotencySlot>(null);
   const currentUser = getCurrentUser?.('admin') ?? null;
   const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
   const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
@@ -35,7 +42,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     placeholderData: keepIfSameScope,
     queryFn: async (): Promise<StaffAttendanceRecord[]> => {
       const res = await fetchAdminStaffAttendance(effectiveBranchId, attendanceDate, 1, 100);
-      if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || 'Failed to load staff attendance.');
+      if (!res.success || !Array.isArray(res.data)) throw toAttendanceApiError(res, 'Failed to load staff attendance.');
       return normalizeAttendance(res.data);
     },
   });
@@ -44,7 +51,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     placeholderData: keepIfSameScope,
     queryFn: async (): Promise<StaffRosterSlot[]> => {
       const res = await fetchAdminStaffRoster(effectiveBranchId, 1, 100);
-      if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || 'Failed to load staff roster.');
+      if (!res.success || !Array.isArray(res.data)) throw toAttendanceApiError(res, 'Failed to load staff roster.');
       return normalizeRoster(res.data);
     },
   });
@@ -53,7 +60,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     placeholderData: keepIfSameScope,
     queryFn: async (): Promise<StaffLeaveRequest[]> => {
       const res = await fetchAdminStaffLeaves(effectiveBranchId, 1, 100);
-      if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || 'Failed to load leave requests.');
+      if (!res.success || !Array.isArray(res.data)) throw toAttendanceApiError(res, 'Failed to load leave requests.');
       return normalizeLeaves(res.data);
     },
   });
@@ -66,7 +73,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
   const regularizeMutation = useMutation({
     mutationFn: async (vars: { body: RegularizeBody; idempotencyKey: string }) => {
       const res = await regularizeAdminStaffAttendance(vars.body, vars.idempotencyKey);
-      if (!res.success) throw new Error(res.message || 'Failed to regularize attendance');
+      if (!res.success) throw toAttendanceApiError(res, 'Failed to regularize attendance');
       return res;
     },
     onSuccess: async () => { regularizeKeyRef.current = null; await invalidateAll(); },
@@ -74,7 +81,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
   const leaveDecisionMutation = useMutation({
     mutationFn: async (vars: { leaveId: string; status: 'APPROVED' | 'REJECTED'; idempotencyKey: string }) => {
       const res = await decideAdminStaffLeave(vars.leaveId, vars.status, vars.idempotencyKey);
-      if (!res.success) throw new Error(res.message || 'Failed to update leave decision');
+      if (!res.success) throw toAttendanceApiError(res, 'Failed to update leave decision');
       return res;
     },
     onSuccess: async () => { leaveKeyRef.current = null; await invalidateAll(); },
@@ -83,7 +90,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
   const regularizeRecord = useCallback(async (input: RegularizeAttendanceInput) => {
     if (regularizeMutation.isPending) return false;
     const target = records.find((r) => r.id === input.recordId);
-    const attendanceDt = target?.date || new Date().toISOString().slice(0, 10);
+    const attendanceDt = target?.date || toLocalCalendarIsoDate();
     const checkInAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockIn);
     const checkOutAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockOut);
     let computedHours = target?.totalHours !== null && target?.totalHours !== undefined ? String(target.totalHours) : undefined;
@@ -93,9 +100,10 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
       computedHours = (diffMs / (1000 * 60 * 60)).toFixed(2);
     }
     try {
+      const body: RegularizeBody = { branchId: target?.branchId ?? '', staffId: target?.staffId ?? '', attendanceDate: attendanceDt, status: input.newStatus, regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255), ...(computedHours !== undefined ? { totalHours: computedHours } : {}), ...(checkInAt ? { checkInAt } : {}), ...(checkOutAt ? { checkOutAt } : {}) };
       await regularizeMutation.mutateAsync({
-        body: { branchId: target?.branchId ?? '', staffId: target?.staffId ?? '', attendanceDate: attendanceDt, status: input.newStatus, regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255), ...(computedHours !== undefined ? { totalHours: computedHours } : {}), ...(checkInAt ? { checkInAt } : {}), ...(checkOutAt ? { checkOutAt } : {}) },
-        idempotencyKey: (regularizeKeyRef.current ??= createIdempotencyKey()),
+        body,
+        idempotencyKey: resolveKey(regularizeKeyRef, JSON.stringify(body)),
       });
       toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
       return true;
@@ -109,7 +117,8 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     if (leaveDecisionMutation.isPending) return;
     const target = leaveRequests.find((l) => l.id === leaveId);
     try {
-      await leaveDecisionMutation.mutateAsync({ leaveId, status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED', idempotencyKey: (leaveKeyRef.current ??= createIdempotencyKey()) });
+      const nextStatus = action === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+      await leaveDecisionMutation.mutateAsync({ leaveId, status: nextStatus, idempotencyKey: resolveKey(leaveKeyRef, `${leaveId}:${nextStatus}`) });
       toast.success(t(action === 'APPROVE' ? 'TOAST_LEAVE_APPROVED' : 'TOAST_LEAVE_REJECTED', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-leave' });
     } catch (err) {
       toast.error(fmtErr(err, 'TOAST_LEAVE_ERROR'), { id: 'admin-staff-attendance-leave-error' });

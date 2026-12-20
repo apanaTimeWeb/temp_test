@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for creating and revoking blacklist entries (Rule 48).
 // FLOW: HTTP request -> AdminMembersBlacklistCommandController -> AdminMembersBlacklistService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -61,7 +61,7 @@ export class AdminMembersBlacklistCommandController {
   revokeEntry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body?: AdminMembersBlacklistRevokeDto,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     return this.service.revokeEntry(libraryId, id, tenantContext?.branchId, body, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });

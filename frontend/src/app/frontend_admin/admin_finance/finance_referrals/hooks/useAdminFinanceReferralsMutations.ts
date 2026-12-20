@@ -16,7 +16,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface RedeemVoucherVars {
   backendId: string;
@@ -116,20 +116,21 @@ export function useAdminFinanceReferralsMutations({
       invoiceCreditNote: voucherMeta?.invoiceCreditNote,
     });
     const normalizedAmount = Math.max(1, Math.round(amountMinor));
-    const signature = `${backendId}:${normalizedAmount}:${mode}:${notes}`;
+    const body: RedeemVoucherVars['body'] = {
+      amountMinor: normalizedAmount,
+      mode: mode === 'cash_upi' ? 'CASH_UPI' : 'FEE_ADJUSTMENT',
+      ...(voucherMeta?.utrReference ? { utrReference: voucherMeta.utrReference } : {}),
+      authorizedBy: 'Admin',
+      ...(notes ? { notes } : {}),
+    };
+    const signature = JSON.stringify({ backendId, body });
     if (redeemKeyRef.current?.signature !== signature) {
       redeemKeyRef.current = { signature, key: createIdempotencyKey() };
     }
 
     redeemMutation.mutate({
       backendId,
-      body: {
-        amountMinor: normalizedAmount,
-        mode: mode === 'cash_upi' ? 'CASH_UPI' : 'FEE_ADJUSTMENT',
-        ...(voucherMeta?.utrReference ? { utrReference: voucherMeta.utrReference } : {}),
-        authorizedBy: 'Admin',
-        ...(notes ? { notes } : {}),
-      },
+      body,
       idempotencyKey: redeemKeyRef.current.key,
       voucher,
     });

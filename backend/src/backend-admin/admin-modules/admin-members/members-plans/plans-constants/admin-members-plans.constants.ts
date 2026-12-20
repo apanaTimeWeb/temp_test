@@ -2,6 +2,8 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-members-plans.constants.ts
 
 export const ADMIN_MEMBERS_PLANS_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY = 'INR' as const;
+export const ADMIN_MEMBERS_PLANS_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const PLAN_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
 export const PLAN_FORMATS = ['json', 'rag'] as const;

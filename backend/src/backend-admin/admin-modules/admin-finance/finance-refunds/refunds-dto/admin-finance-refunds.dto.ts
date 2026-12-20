@@ -10,6 +10,7 @@ import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   ADMIN_FINANCE_REFUND_FORMATS,
   ADMIN_FINANCE_REFUND_STATUSES,
+  ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY,
   REFUND_ISO_DATE_RE,
 } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-constants/admin-finance-refunds.constants.js';
 
@@ -58,7 +59,7 @@ export class AdminFinanceRefundCreateDto {
   @Max(Number.MAX_SAFE_INTEGER)
   declare refundAmountMinor: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)

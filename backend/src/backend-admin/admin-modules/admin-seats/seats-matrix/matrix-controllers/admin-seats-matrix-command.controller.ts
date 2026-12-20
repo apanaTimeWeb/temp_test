@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for seat matrix creation, status, allocation, vacate, and shift updates (Rule 48).
 // FLOW: HTTP request -> AdminSeatsMatrixCommandController -> AdminSeatsMatrixService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -63,7 +63,7 @@ export class AdminSeatsMatrixCommandController {
   updateStatus(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminSeatsMatrixStatusUpdateDto,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
     return this.service.updateStatus(libraryId, id, body, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
@@ -85,7 +85,7 @@ export class AdminSeatsMatrixCommandController {
   allocateSeat(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminSeatsMatrixAllocateSeatDto,
   ): Promise<ApiSuccess<{ id: string; status: string; memberId: string }>> {
     return this.service.allocateSeat(libraryId, id, body, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
@@ -105,7 +105,7 @@ export class AdminSeatsMatrixCommandController {
   vacateSeat(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
     return this.service.vacateSeat(libraryId, id, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
@@ -124,7 +124,7 @@ export class AdminSeatsMatrixCommandController {
   updateSeatShift(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminSeatsMatrixUpdateShiftDto,
   ): Promise<ApiSuccess<{ id: string; shiftId: string | null; shiftName: string }>> {
     return this.service.updateSeatShift(libraryId, id, body, resolveAuthorizedBranchId(tenantContext), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });

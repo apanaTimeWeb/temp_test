@@ -31,6 +31,7 @@ import {
   type AdminNoticeFieldError,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-exceptions/admin-communication-notices.exceptions.js';
 import { isValidCalendarDate } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices.mapper.js';
+import { AdminNoticePriority } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices-notice.entity.js';
 import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -170,7 +171,7 @@ export class AdminCommunicationNoticesService {
         }
         const row = await this.repository.createNotice(manager, {
           libraryId: validLibraryId, branchId: dto.branchId.toLowerCase(), superadminNoticeId: dto.superadminNoticeId?.toLowerCase() ?? null,
-          title, message, validTill: dto.validTill, priority: dto.priority ?? 'STANDARD', channels,
+          title, message, validTill: dto.validTill, priority: dto.priority ?? AdminNoticePriority.STANDARD, channels,
         });
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_COMMUNICATION_NOTICES_EVENTS.CREATED, row.id, requestId, null,
           { title: row.title, priority: row.priority, validTill: row.validTill, channels: row.channels },

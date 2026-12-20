@@ -31,7 +31,7 @@ export default function AdminCommunicationComplaintAddModal({ form, onClose, onS
 
   return (
     <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) { if (showDiscardDialog) { setShowDiscardDialog(false); setPendingHref(null); } else requestClose(); } }}>
-      <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-[480px] space-y-4">
+      <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-lg space-y-4">
         {showDiscardDialog ? (<>
           <DialogTitle>{t('UNSAVED_CHANGES_TITLE')}</DialogTitle>
           <DialogDescription>{t('UNSAVED_CHANGES_DESCRIPTION')}</DialogDescription>

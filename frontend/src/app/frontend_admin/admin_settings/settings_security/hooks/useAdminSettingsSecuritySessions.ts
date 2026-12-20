@@ -12,8 +12,8 @@ import {
   revokeOtherAdminSecuritySessions,
 } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
 import type { AdminSecuritySessionRecord } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
+import { toSecurityApiError } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -26,14 +26,14 @@ export function useAdminSecuritySessions() {
 
   const queryClient = useQueryClient();
   const revokeSingleKeysRef = useRef<Record<string, string>>({});
-  const revokeAllKeyRef = useRef<string | null>(null);
+  const revokeAllKeyRef = useRef<{ sig: string; key: string } | null>(null);
 
   const sessionsQuery = useQuery({
     queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessions(scope),
     placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSecuritySessionRecord[]> => {
       const res = await fetchAdminSecuritySessions();
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load active sessions');
+      if (!res.success) throw toSecurityApiError(res, 'Failed to load active sessions');
       return Array.isArray(res.data) ? res.data : [];
     },
   });
@@ -41,7 +41,7 @@ export function useAdminSecuritySessions() {
   const revokeOneMutation = useMutation({
     mutationFn: async (vars: { sessionId: string; idempotencyKey: string }) => {
       const res = await revokeAdminSecuritySession(vars.sessionId, vars.idempotencyKey);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to revoke session');
+      if (!res.success) throw toSecurityApiError(res, 'Failed to revoke session');
       return vars.sessionId;
     },
     onSuccess: async (sessionId) => {
@@ -53,7 +53,7 @@ export function useAdminSecuritySessions() {
   const revokeManyMutation = useMutation({
     mutationFn: async (vars: { scope: 'other' | 'all'; idempotencyKey: string }) => {
       const res = await revokeOtherAdminSecuritySessions(vars.idempotencyKey, vars.scope);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to terminate sessions');
+      if (!res.success) throw toSecurityApiError(res, 'Failed to terminate sessions');
       return res.data;
     },
     onSuccess: async () => {
@@ -76,8 +76,9 @@ export function useAdminSecuritySessions() {
   const revokeSessions = useCallback(
     async (targetScope: 'other' | 'all') => {
       if (isRevoking) return undefined;
-      const key = revokeAllKeyRef.current ?? (revokeAllKeyRef.current = createIdempotencyKey());
-      return revokeManyMutation.mutateAsync({ scope: targetScope, idempotencyKey: key });
+      const sig = JSON.stringify({ op: 'REVOKE_ALL', scope: targetScope });
+      if (revokeAllKeyRef.current?.sig !== sig) revokeAllKeyRef.current = { sig, key: createIdempotencyKey() };
+      return revokeManyMutation.mutateAsync({ scope: targetScope, idempotencyKey: revokeAllKeyRef.current.key });
     },
     [isRevoking, revokeManyMutation],
   );

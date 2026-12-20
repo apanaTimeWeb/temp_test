@@ -11,6 +11,7 @@ export interface AdminFinancePaymentsRagDocument {
 
 const PII_KEYS = new Set([
   'email',
+  'studentName',
   'studentEmail',
   'phone',
   'studentPhone',

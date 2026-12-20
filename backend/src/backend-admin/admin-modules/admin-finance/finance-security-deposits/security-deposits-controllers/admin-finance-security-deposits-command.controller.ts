@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for collecting and settling security deposits (Rule 48).
 // FLOW: HTTP request -> AdminFinanceSecurityDepositsCommandController -> AdminFinanceSecurityDepositsService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -67,7 +67,7 @@ export class AdminFinanceSecurityDepositsCommandController {
   settleDeposit(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminFinanceSecurityDepositSettleDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     return this.service.settleDeposit(libraryId, id, body, tenantContext?.branchId, {

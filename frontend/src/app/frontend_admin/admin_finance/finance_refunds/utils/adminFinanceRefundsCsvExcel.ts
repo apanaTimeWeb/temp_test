@@ -1,7 +1,14 @@
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import { formatDate, resolveRefundMajorAmount } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
 import { escapeRefundHtml } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+function formatLocalRefundsExportDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 const EXPORT_HEADERS = [
   'Ref ID', 'Student Name', 'Smart ID', 'Branch', 'Exit Date',
@@ -58,7 +65,7 @@ export function exportAdminFinanceRefundsCsv(refunds: AdminFinanceRefund[], fall
   const csv = [EXPORT_HEADERS.map(escapeRefundCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerRefundDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    `admin-finance-refunds-${new Date().toISOString().slice(0, 10)}.csv`,
+    `admin-finance-refunds-${formatLocalRefundsExportDate()}.csv`,
   );
   toast.success(`Exported ${refunds.length} refund records to CSV`, { id: 'refunds-csv-export' });
 }
@@ -99,7 +106,7 @@ export function exportAdminFinanceRefundsExcel(refunds: AdminFinanceRefund[], fa
   `.trim();
   triggerRefundDownload(
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `admin-finance-refunds-${new Date().toISOString().slice(0, 10)}.xls`,
+    `admin-finance-refunds-${formatLocalRefundsExportDate()}.xls`,
   );
   toast.success(`Exported ${refunds.length} refunds to Excel (.xls) for CA/Accounts`, { id: 'refunds-excel-export' });
 }

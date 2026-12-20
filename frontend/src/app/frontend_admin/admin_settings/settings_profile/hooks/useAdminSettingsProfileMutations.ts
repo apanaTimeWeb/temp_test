@@ -5,16 +5,33 @@ import {
   updateAdminProfile,
   updateAdminSettingsProfilePassword,
 } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
+import { toProfileApiError } from '@/app/frontend_admin/admin_settings/settings_profile/utils/resolveAdminSettingsProfileErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { clearMustChangePassword } from '@/lib/auth';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
+type FingerprintedKey = { sig: string; key: string } | null;
+
+function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string): string {
+  if (ref.current?.sig !== sig) ref.current = { sig, key: createIdempotencyKey() };
+  return ref.current.key;
+}
+
+/** Non-reversible FNV-1a 32-bit digest so plaintext passwords are never retained in fingerprint refs. */
+function hashPasswordFingerprint(input: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16);
+}
+
 export function useAdminSettingsProfileMutations() {
   const queryClient = useQueryClient();
-  const saveKeyRef = useRef<string | null>(null);
-  const passwordKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<FingerprintedKey>(null);
+  const passwordKeyRef = useRef<FingerprintedKey>(null);
 
   const saveMutation = useMutation({
     mutationFn: async (vars: {
@@ -23,7 +40,7 @@ export function useAdminSettingsProfileMutations() {
     }) => {
       const res = await updateAdminProfile(vars.body, vars.idempotencyKey);
       if (!res.success) {
-        throw new ApiResponseError(res.message || 'Failed to save profile settings.');
+        throw toProfileApiError(res, 'Failed to save profile settings.');
       }
       return res;
     },
@@ -40,7 +57,7 @@ export function useAdminSettingsProfileMutations() {
     }) => {
       const res = await updateAdminSettingsProfilePassword(vars.body, vars.idempotencyKey);
       if (!res.success) {
-        throw new ApiResponseError(res.message || 'Failed to update password');
+        throw toProfileApiError(res, 'Failed to update password');
       }
       clearMustChangePassword('admin');
       return res;
@@ -52,13 +69,14 @@ export function useAdminSettingsProfileMutations() {
 
   const saveProfile = async (body: { libraryName: string; contactEmail: string; contactPhone: string; bio?: string }) => {
     if (saveMutation.isPending) return undefined;
-    const idempotencyKey = saveKeyRef.current ?? (saveKeyRef.current = createIdempotencyKey());
+    const idempotencyKey = resolveIdempotencyKey(saveKeyRef, JSON.stringify({ op: 'SAVE_PROFILE', body }));
     return saveMutation.mutateAsync({ body, idempotencyKey });
   };
 
   const changePassword = async (body: { currentPassword: string; newPassword: string; confirmPassword: string }) => {
     if (passwordMutation.isPending) return undefined;
-    const idempotencyKey = passwordKeyRef.current ?? (passwordKeyRef.current = createIdempotencyKey());
+    const sig = `PW:${hashPasswordFingerprint(`${body.currentPassword}\u0000${body.newPassword}\u0000${body.confirmPassword}`)}`;
+    const idempotencyKey = resolveIdempotencyKey(passwordKeyRef, sig);
     return passwordMutation.mutateAsync({ body, idempotencyKey });
   };
 

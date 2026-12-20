@@ -10,7 +10,7 @@ import { buildAdminDashboardReportsAnalyticsCsv } from '@/app/frontend_admin/adm
 import { resolveAdminDashboardReportsErrorMessage } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/resolveAdminDashboardReportsErrorMessage';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Main client panel for Admin Reports & Analytics with safe CSV export and isolated section boundaries. */
 export default function AdminDashboardReportsAnalyticsPanel() {

@@ -1,5 +1,5 @@
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Formats prices only when the source record explicitly declares currency and unit. */
 export function formatAdminPlansPrice(

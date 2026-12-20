@@ -190,7 +190,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
               const daysLeft = getDaysUntilExpiry(asset.warrantyExpiryDate);
               return (
                 <tr key={asset.id} className="hover:bg-surface-hover even:bg-surface-zebra motion-safe:transition-colors group">
-                  <td className="px-4 py-3.5 min-w-[220px]">
+                  <td className="px-4 py-3.5 min-w-56">
                     <div className="flex items-start gap-2.5">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text shrink-0 mt-0.5">
                         <Cpu className="h-4 w-4" aria-hidden="true" />
@@ -204,14 +204,14 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 whitespace-nowrap min-w-[170px]">
+                  <td className="px-4 py-3.5 whitespace-nowrap min-w-44">
                     <div className="flex items-center gap-1.5">
                       <Building2 size={14} className="text-success-text shrink-0" aria-hidden="true" />
                       <span className="font-bold text-text-primary text-xs">{asset.branchName}</span>
                     </div>
                     <div className="mt-1 inline-flex items-center gap-1 text-xs text-text-secondary">
                       <MapPin size={11} className="text-text-secondary shrink-0" aria-hidden="true" />
-                      <span className="truncate max-w-[160px]" title={asset.locationWithinBranch}>{asset.locationWithinBranch}</span>
+                      <span className="truncate max-w-40" title={asset.locationWithinBranch}>{asset.locationWithinBranch}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap">
@@ -225,7 +225,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                     <p className="text-xs text-text-secondary mt-0.5">{formatAssetDate(asset.purchaseDate)}</p>
                     {asset.currentBookValue && <p className="text-xs text-text-secondary mt-0.5">Book: {formatPaiseToRupees(asset.currentBookValue)}</p>}
                   </td>
-                  <td className="px-4 py-3.5 whitespace-nowrap min-w-[140px]">
+                  <td className="px-4 py-3.5 whitespace-nowrap min-w-36">
                     <div className="flex items-center gap-1.5">
                       <CalendarDays size={13} className="text-text-secondary" aria-hidden="true" />
                       <span className="font-mono text-xs text-text-primary font-medium">{formatAssetDate(asset.warrantyExpiryDate)}</span>
@@ -256,7 +256,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3.5 whitespace-nowrap min-w-[160px]">
+                  <td className="px-4 py-3.5 whitespace-nowrap min-w-40">
                     <p className="font-bold text-text-primary text-xs">{asset.vendorName}</p>
                     <span className="mt-1 block text-xs font-mono text-text-secondary">{asset.vendorContact}</span>
                   </td>

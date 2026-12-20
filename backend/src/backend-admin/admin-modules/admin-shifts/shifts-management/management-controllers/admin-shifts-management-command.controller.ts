@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin shifts management (Rule 48, 116).
 // FLOW: HTTP request -> AdminShiftsManagementCommandController -> AdminShiftsManagementService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -83,7 +83,7 @@ export class AdminShiftsManagementCommandController {
   updateShift(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminShiftsUpdateRequestDto,
     @Req() req?: AuthenticatedShiftRequest,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
@@ -105,7 +105,7 @@ export class AdminShiftsManagementCommandController {
   deleteShift(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Req() req?: AuthenticatedShiftRequest,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteShift(libraryId, id, tenantContext?.branchId, extractActor(req));

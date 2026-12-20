@@ -2,7 +2,7 @@
 feature: "admin-finance-refunds"
 owner_role: "admin"
 domain: "admin-finance"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "finance-refunds-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -101,6 +101,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **Guards**: `JwtAuthGuard`, `RolesGuard` (`AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`)
 - **Owned Table**: `public.admin_refunds` (`admin_refunds_status_enum`: `PENDING`, `REQUESTED`, `APPROVED`, `PROCESSED`, `DISBURSED`, `REJECTED`)
 - **Related Tables (authorized write/join)**: `public.ledger_entries` (balanced double-entry on `PROCESSED|DISBURSED`), `public.audit_logs`, `public.outbox_events` (`FINANCE.REFUND.CREATED`, `FINANCE.REFUND.STATUS_UPDATED`), `public.admin_members`/`public.branches`/`public.libraries` (read joins/tz), `public.admin_payments`/`public.admin_security_deposits` (optional link ownership checks).
+- `⚠️` Live PG schema drift (`1796500000012` untouched per Rule 24): live `public.admin_refunds.status` is PG enum `admin_refunds_status_enum` (default `'REQUESTED'`).
 - **Applied Migration (untouched, Rule 24)**: `refunds-migrations/1796500000012-AdminFinanceRefunds-CreateTable.ts`
 - `finance-refunds.module.ts`
 - `refunds-constants/admin-finance-refunds.constants.ts`
@@ -127,3 +128,4 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |
+| 1.3.0 | 2026-12-20 | AI Auditor | Unit 16 re-audit fixes: `ParseUUIDPipe` on `PATCH :id/status`, `ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY` constant replacing raw `'INR'` literals in DTO/service, removed stray empty `@nestjs/common` import and bound `ADMIN_FINANCE_REFUNDS_EVENT_SCHEMA_VERSION` in `write.repository.ts`, added `studentName` to RAG `PII_KEYS` (and removed from `title` fallback), updated unit spec, logged live PG enum drift (`⚠️`). |

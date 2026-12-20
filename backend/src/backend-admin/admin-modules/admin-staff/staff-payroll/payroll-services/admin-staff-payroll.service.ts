@@ -10,6 +10,7 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
+  ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY,
   ADMIN_STAFF_PAYROLL_EVENTS,
   ADMIN_STAFF_PAYROLL_MESSAGES,
   ADMIN_STAFF_PAYROLL_UUID_RE,
@@ -170,7 +171,7 @@ export class AdminStaffPayrollService {
         libraryId: validLibraryId, branchId, staffId, payrollMonth: dto.payrollMonth,
         grossAmountMinor: gross.toString(), allowancesMinor: allowances.toString(),
         deductionsMinor: deductions.toString(), advanceSalaryDeductionMinor: advance.toString(),
-        netAmountMinor: net.toString(), currency: dto.currency ?? 'INR', attendanceStats,
+        netAmountMinor: net.toString(), currency: dto.currency ?? ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, attendanceStats,
       });
       await this.recordMutation(manager, {
         libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_PAYROLL_EVENTS.CREATED,
@@ -202,7 +203,7 @@ export class AdminStaffPayrollService {
       if (existing.status !== 'PENDING') throw new AdminStaffPayrollConflictException(`Payroll status is ${existing.status} and cannot be disbursed`);
       const disbursed = await this.writeRepository.markDisbursed(manager, validLibraryId, payrollId, dto.paymentMethod, dto.transactionRef?.trim() ?? null, validBranchId);
       if (!disbursed) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
-      await this.writeRepository.writeDoubleEntryLedger(manager, validLibraryId, BigInt(existing.net_amount_minor ?? '0'), existing.currency || 'INR');
+      await this.writeRepository.writeDoubleEntryLedger(manager, validLibraryId, BigInt(existing.net_amount_minor ?? '0'), existing.currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY);
       await this.recordMutation(manager, {
         libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_PAYROLL_EVENTS.DISBURSED,
         resourceId: disbursed.id, requestId, reason: `Disbursed payroll ${disbursed.id} via ${dto.paymentMethod}`,

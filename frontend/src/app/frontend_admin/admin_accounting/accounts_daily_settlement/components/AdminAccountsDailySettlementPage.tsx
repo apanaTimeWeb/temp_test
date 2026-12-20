@@ -1,4 +1,4 @@
-// components/AdminAccountsDailySettlementPage.tsx
+// RESPONSIBILITY: Orchestrates daily settlement header, interactive KPIs, toolbar, table, and approval/discrepancy modals.
 'use client';
 
 import AdminAccountsDailySettlementApprovalModal from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementApprovalModal';
@@ -6,16 +6,17 @@ import AdminAccountsDailySettlementDiscrepancyModal from '@/app/frontend_admin/a
 import { AdminAccountsDailySettlementHeader } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementHeader';
 import AdminAccountsDailySettlementKpis from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementKpis';
 import AdminAccountsDailySettlementTable from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementTable';
+import AdminAccountsDailySettlementToolbar from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementToolbar';
 import { useAdminAccountsDailySettlementMutations } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/hooks/useAdminAccountsDailySettlementMutations';
 import { useAdminAccountsDailySettlementState } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/hooks/useAdminAccountsDailySettlementState';
 import {
   exportDailySettlementsCsv,
   exportDailySettlementsExcel,
-  printDailySettlementSummary,
-} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementExports';
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementCsvExcel';
+import { printDailySettlementSummary } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementPrintSummary';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { format, subDays } from 'date-fns';
-import { AlertTriangle, Download, FileSpreadsheet, Printer, RefreshCw, RotateCcw, Search } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -35,6 +36,8 @@ export function AdminAccountsDailySettlementPage() {
 
   const {
     records,
+    baseFilteredRecords,
+    kpis,
     isLoading,
     isError,
     errorMessage,
@@ -66,7 +69,7 @@ export function AdminAccountsDailySettlementPage() {
         (b) =>
           b.id.toLowerCase() === selectedBranchId.toLowerCase() ||
           b.name.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-          selectedBranch.name.toLowerCase().includes(b.name.toLowerCase())
+          selectedBranch.name.toLowerCase().includes(b.name.toLowerCase()),
       );
       setBranchFilter(matched ? matched.id : selectedBranchId);
     }
@@ -79,11 +82,13 @@ export function AdminAccountsDailySettlementPage() {
     setDateMode('all');
   };
 
-  const dateFilteredRecords = filteredRecords.filter((r) => {
+  const matchesDateMode = (r: { date: string }) => {
     if (dateMode === 'all' || !r.date) return true;
     const target = dateMode === 'today' ? todayStr : dateMode === 'yesterday' ? yesterdayStr : selectedDate;
     return r.date === target;
-  });
+  };
+  const dateScopedBase = baseFilteredRecords.filter(matchesDateMode);
+  const dateFilteredRecords = filteredRecords.filter(matchesDateMode);
 
   const parsedSelectedDate = selectedDate ? new Date(`${selectedDate}T00:00:00`) : null;
   const formattedCustomDate =
@@ -91,8 +96,9 @@ export function AdminAccountsDailySettlementPage() {
       ? format(parsedSelectedDate, 'dd MMM yyyy')
       : t('DATE_PICK');
 
-  const pendingCount = dateFilteredRecords.filter((r) => r.status === 'PENDING_APPROVAL').length;
-  const flaggedCount = dateFilteredRecords.filter((r) => r.status === 'DISCREPANCY_FLAGGED').length;
+  const allTabCount = dateScopedBase.length;
+  const pendingCount = dateScopedBase.filter((r) => r.status === 'PENDING_APPROVAL').length;
+  const flaggedCount = dateScopedBase.filter((r) => r.status === 'DISCREPANCY_FLAGGED').length;
   const dateModeLabel =
     dateMode === 'all'
       ? t('DATE_ALL')
@@ -136,135 +142,36 @@ export function AdminAccountsDailySettlementPage() {
         todayStr={todayStr}
         yesterdayStr={yesterdayStr}
         dateModeLabel={dateModeLabel}
-        filteredCount={dateFilteredRecords.length}
+        filteredCount={allTabCount}
       />
 
-      <AdminAccountsDailySettlementKpis records={dateFilteredRecords} />
+      <AdminAccountsDailySettlementKpis
+        records={dateScopedBase}
+        kpis={dateMode === 'all' && !searchQuery.trim() ? kpis : null}
+        activeTab={tabFilter}
+        onSelectTab={setTabFilter}
+      />
 
-      <div className="space-y-3">
-        <div role="tablist" aria-label={t('TITLE')} className="flex border-b border-border overflow-x-auto gap-2">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tabFilter === 'ALL'}
-            onClick={() => setTabFilter('ALL')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
-              tabFilter === 'ALL' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            {t('TABS.ALL')} ({dateFilteredRecords.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tabFilter === 'PENDING_APPROVAL'}
-            onClick={() => setTabFilter('PENDING_APPROVAL')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
-              tabFilter === 'PENDING_APPROVAL' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            {t('TABS.PENDING')}
-            {pendingCount > 0 && (
-              <span className="ml-1.5 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
-                {pendingCount}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tabFilter === 'APPROVED'}
-            onClick={() => setTabFilter('APPROVED')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
-              tabFilter === 'APPROVED' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            {t('TABS.APPROVED')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tabFilter === 'DISCREPANCY_FLAGGED'}
-            onClick={() => setTabFilter('DISCREPANCY_FLAGGED')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
-              tabFilter === 'DISCREPANCY_FLAGGED' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            {t('TABS.FLAGGED')}
-            {flaggedCount > 0 && (
-              <span className="ml-1.5 rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
-                {flaggedCount}
-              </span>
-            )}
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
-              <input
-                maxLength={100}
-                type="text"
-                aria-label={t('FILTERS.SEARCH_PLACEHOLDER')}
-                placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-11 w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            {(branchFilter !== 'ALL' || tabFilter !== 'ALL' || searchQuery.trim() || dateMode !== 'all') && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('FILTERS.CLEAR_FILTERS')}</span>
-              </button>
-            )}
-
-            <div className="flex flex-wrap items-center gap-1.5 pl-2 border-l border-border">
-              <button
-                type="button"
-                onClick={() => exportDailySettlementsCsv(dateFilteredRecords)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
-                title={t('EXPORT_CSV_TITLE')}
-              >
-                <Download size={13} className="text-success-text" aria-hidden="true" />
-                <span>CSV</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => exportDailySettlementsExcel(dateFilteredRecords)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
-                title={t('EXPORT_EXCEL_TITLE')}
-              >
-                <FileSpreadsheet size={13} className="text-success-text" aria-hidden="true" />
-                <span>Excel</span>
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  printDailySettlementSummary(
-                    dateFilteredRecords,
-                    selectedBranch ? selectedBranch.name : t('FILTERS.ALL_BRANCHES'),
-                    dateModeLabel
-                  )
-                }
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
-                title={t('PRINT_SUMMARY')}
-              >
-                  <Printer size={13} className="text-info-text" aria-hidden="true" />
-                  <span>{t('PRINT_SUMMARY')}</span>
-                </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AdminAccountsDailySettlementToolbar
+        tabFilter={tabFilter}
+        setTabFilter={setTabFilter}
+        allTabCount={allTabCount}
+        pendingCount={pendingCount}
+        flaggedCount={flaggedCount}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        hasActiveFilters={branchFilter !== 'ALL' || tabFilter !== 'ALL' || Boolean(searchQuery.trim()) || dateMode !== 'all'}
+        onResetFilters={handleResetFilters}
+        onExportCsv={() => exportDailySettlementsCsv(dateFilteredRecords)}
+        onExportExcel={() => exportDailySettlementsExcel(dateFilteredRecords)}
+        onPrintSummary={() =>
+          printDailySettlementSummary(
+            dateFilteredRecords,
+            selectedBranch ? selectedBranch.name : t('FILTERS.ALL_BRANCHES'),
+            dateModeLabel,
+          )
+        }
+      />
 
       <AdminAccountsDailySettlementTable
         records={dateFilteredRecords}

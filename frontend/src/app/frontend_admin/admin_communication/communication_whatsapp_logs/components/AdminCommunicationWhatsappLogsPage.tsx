@@ -68,21 +68,23 @@ export function AdminCommunicationWhatsappLogsPage() {
   const setUrlTablePage0 = useCallback((p: number) => setUrlTablePage(String(p)), [setUrlTablePage]);
 
   useEffect(() => {
+    if (searchInput === search) return;
     const handler = setTimeout(() => {
       setSearch(searchInput);
       setUrlTablePage0(0);
     }, 300);
     return () => clearTimeout(handler);
-  }, [searchInput, setSearch, setUrlTablePage0]);
+  }, [searchInput, search, setSearch, setUrlTablePage0]);
 
   const branchFilteredLogs = useMemo(() => {
     if (isAllBranches || !selectedBranch) return logs;
     return logs.filter(
       (l) =>
-        (l.branchId && l.branchId === selectedBranch.id) ||
-        !l.branch ||
-        l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-        selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
+        l.branchId
+          ? l.branchId === selectedBranch.id
+          : !l.branch ||
+            l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
+            selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
     );
   }, [isAllBranches, selectedBranch, logs]);
 
@@ -107,8 +109,10 @@ export function AdminCommunicationWhatsappLogsPage() {
 
   const copyToClipboard = (text: string) => {
     if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(text);
-      showToast(t('WHATSAPP_COPIED_TOAST'));
+      void navigator.clipboard
+        .writeText(text)
+        .then(() => showToast(t('WHATSAPP_COPIED_TOAST')))
+        .catch(() => undefined);
     }
   };
 

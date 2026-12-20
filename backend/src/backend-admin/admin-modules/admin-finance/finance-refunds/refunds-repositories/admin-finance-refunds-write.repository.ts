@@ -3,8 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import {  } from '@nestjs/common';
-
+import { ADMIN_FINANCE_REFUNDS_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-constants/admin-finance-refunds.constants.js';
 import { AdminFinanceRefundsTransactionFailedException } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-exceptions/admin-finance-refunds.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
@@ -155,7 +154,7 @@ export async function insertRefundOutboxEvent(manager: EntityManager, input: Ref
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId })],
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::integer, NOW(), 0, 'PENDING')`,
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_FINANCE_REFUNDS_EVENT_SCHEMA_VERSION],
   );
 }

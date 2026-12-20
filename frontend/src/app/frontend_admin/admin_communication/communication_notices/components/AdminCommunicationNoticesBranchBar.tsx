@@ -21,7 +21,7 @@ export function AdminCommunicationNoticesBranchBar({
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       {/* Search Input Bar (Branch filtering is governed solely via the global Admin Shell Header) */}
-      <div className="relative flex-1 min-w-[260px] max-w-lg">
+      <div className="relative flex-1 min-w-64 max-w-lg">
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
         <input maxLength={100}
           type="text"

@@ -1,5 +1,6 @@
 'use client';
 
+import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_gap/constants/admin_shifts_gap.constants';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { Armchair, Clock, IndianRupee, TrendingDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -17,7 +18,7 @@ export function AdminShiftsGapKpiGrid({
   avgGapPct,
   totalGapSeats,
   estRevLoss,
-  currency = 'INR',
+  currency = ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
 }: AdminShiftsGapKpiGridProps) {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();

@@ -2,6 +2,8 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-members-directory.constants.ts
 
 export const ADMIN_MEMBERS_DIRECTORY_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY = 'INR' as const;
+export const ADMIN_MEMBERS_DIRECTORY_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const MEMBER_STATUSES = ['ACTIVE', 'EXPIRED', 'SUSPENDED', 'BLOCKED', 'PENDING'] as const;
 export const MEMBER_FEE_STATUSES = ['PAID', 'DUE'] as const;

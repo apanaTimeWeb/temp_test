@@ -3,6 +3,13 @@ import type {
   SuspendSortField,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 
+export function formatLocalAutoSuspendExportDate(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function escapeAutoSuspendCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
@@ -68,7 +75,7 @@ export function exportAutoSuspendCsv(rows: AdminFinanceAutoSuspendSuspendedStude
   const url = URL.createObjectURL(blob);
   const anchor = Object.assign(document.createElement('a'), {
     href: url,
-    download: `auto_suspend_defaulters_${new Date().toISOString().slice(0, 10)}.csv`,
+    download: `auto_suspend_defaulters_${formatLocalAutoSuspendExportDate()}.csv`,
     hidden: true,
   });
   document.body.appendChild(anchor);

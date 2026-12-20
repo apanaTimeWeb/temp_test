@@ -6,6 +6,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import {
+  ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY,
   MEMBER_FEE_STATUSES,
   MEMBER_ISO_DATE_RE,
   MEMBER_STATUSES,
@@ -73,7 +74,7 @@ export class AdminMembersDirectoryCreateDto {
   @IsOptional() @IsInt() @Min(0) @Max(Number.MAX_SAFE_INTEGER)
   declare dueFeeMinor?: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY })
   @IsOptional() @IsString() @Matches(/^[A-Z]{3}$/)
   declare currency?: string;
 }

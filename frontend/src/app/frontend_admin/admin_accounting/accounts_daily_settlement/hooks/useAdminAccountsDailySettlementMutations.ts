@@ -15,7 +15,7 @@ import { resolveAdminAccountsDailySettlementErrorMessage } from '@/app/frontend_
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Mutations for approving or flagging daily cash settlements with UUIDv4 idempotency and authoritative cache invalidation. */
 export function useAdminAccountsDailySettlementMutations() {
@@ -23,22 +23,23 @@ export function useAdminAccountsDailySettlementMutations() {
   const queryClient = useQueryClient();
   const idempotencyKeysRef = useRef<Record<string, string>>({});
 
-  const getKey = useCallback((intent: string) => {
-    if (!idempotencyKeysRef.current[intent]) {
-      idempotencyKeysRef.current[intent] = createIdempotencyKey();
+  const getKey = useCallback((intent: string, payload: unknown) => {
+    const fingerprint = `${intent}:${JSON.stringify(payload)}`;
+    if (!idempotencyKeysRef.current[fingerprint]) {
+      idempotencyKeysRef.current[fingerprint] = createIdempotencyKey();
     }
-    return idempotencyKeysRef.current[intent];
+    return idempotencyKeysRef.current[fingerprint];
   }, []);
 
-  const clearKey = useCallback((intent: string) => {
-    delete idempotencyKeysRef.current[intent];
+  const clearKey = useCallback((intent: string, payload: unknown) => {
+    delete idempotencyKeysRef.current[`${intent}:${JSON.stringify(payload)}`];
   }, []);
 
   const approveMutation = useMutation({
     mutationFn: (payload: ApproveSettlementPayload) =>
-      approveDailySettlement(payload, getKey(`approve:${payload.settlementId}`)),
+      approveDailySettlement(payload, getKey(`approve:${payload.settlementId}`, payload)),
     onSuccess: async (_updated, payload) => {
-      clearKey(`approve:${payload.settlementId}`);
+      clearKey(`approve:${payload.settlementId}`, payload);
       await queryClient.invalidateQueries({ queryKey: adminAccountsDailySettlementKeys.all });
       toast.success(t('MODAL_APPROVE.SUCCESS_TOAST', { id: payload.settlementId }), {
         id: `settlement-approve-${payload.settlementId}`,
@@ -58,9 +59,9 @@ export function useAdminAccountsDailySettlementMutations() {
 
   const flagMutation = useMutation({
     mutationFn: (payload: FlagDiscrepancyPayload) =>
-      flagSettlementDiscrepancy(payload, getKey(`flag:${payload.settlementId}`)),
+      flagSettlementDiscrepancy(payload, getKey(`flag:${payload.settlementId}`, payload)),
     onSuccess: async (_updated, payload) => {
-      clearKey(`flag:${payload.settlementId}`);
+      clearKey(`flag:${payload.settlementId}`, payload);
       await queryClient.invalidateQueries({ queryKey: adminAccountsDailySettlementKeys.all });
       toast.success(t('MODAL_FLAG.SUCCESS_TOAST', { id: payload.settlementId }), {
         id: `settlement-flag-${payload.settlementId}`,

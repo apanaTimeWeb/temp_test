@@ -55,12 +55,13 @@ describe('AdminMembersBlacklist unit suite', () => {
     assert.equal(escapeBlacklistLikePattern('98%_\\'), '98\\%\\_\\\\');
   });
 
-  it('strips PII keys including phone, blacklistedBy, pardonedBy, and firRefNo in RAG', () => {
+  it('strips PII keys including studentName, phone, blacklistedBy, pardonedBy, and firRefNo in RAG', () => {
     const rag = mapAdminMembersBlacklistListToRag([
       { id: ENTRY_ID, studentName: 'Vikram', phone: '999', blacklistedBy: ACTOR_ID, pardonedBy: ACTOR_ID, firRefNo: 'FIR-1', email: 'a@b.c' },
-    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-blacklist');
-    for (const k of ['email', 'phone', 'blacklistedBy', 'pardonedBy', 'firRefNo']) {
+    assert.equal(rag[0].title, ENTRY_ID);
+    for (const k of ['email', 'studentName', 'phone', 'blacklistedBy', 'pardonedBy', 'firRefNo']) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -106,7 +107,7 @@ describe('AdminMembersBlacklist unit suite', () => {
     assert.equal(insertCall?.params[10], ACTOR_ID);
     assert.equal(calls.some((c) => c.sql.includes('public.admin_blacklist_entries.library_id')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.BLACKLISTED')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.BLACKLISTED') && c.params[5] === 1), true);
   });
 
   it('locks row FOR UPDATE, distinguishes 404 vs 409 on revoke, ignores spoofed pardonedBy, restores member, and maps PG errors', async () => {

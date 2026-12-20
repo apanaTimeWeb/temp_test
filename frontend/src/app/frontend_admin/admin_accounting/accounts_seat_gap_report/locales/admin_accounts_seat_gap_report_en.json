@@ -273,6 +273,8 @@
       "MORNING": "Morning",
       "AFTERNOON": "Afternoon",
       "NIGHT": "Night",
+      "TWENTY_FOUR_HOUR": "24-Hour",
+      "UNASSIGNED": "Unassigned",
       "STATUS": "Status",
       "ALL_STATUS": "All Status",
       "VACANT": "Vacant",

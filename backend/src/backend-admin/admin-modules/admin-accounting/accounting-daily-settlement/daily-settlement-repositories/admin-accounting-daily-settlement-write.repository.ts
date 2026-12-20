@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
 import { AdminAccountingSettlementTransactionFailedException } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
@@ -169,8 +170,8 @@ export class AdminAccountingDailySettlementWriteRepository {
     await manager.query(
       `INSERT INTO public.outbox_events
         (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
-       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, clock_timestamp(), 0, 'PENDING')`,
-      [randomUUID(), input.eventId, input.eventType, input.aggregateId, JSON.stringify(input.payload)],
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, clock_timestamp(), 0, 'PENDING')`,
+      [randomUUID(), input.eventId, input.eventType, input.aggregateId, JSON.stringify(input.payload), ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION],
     );
   }
 }

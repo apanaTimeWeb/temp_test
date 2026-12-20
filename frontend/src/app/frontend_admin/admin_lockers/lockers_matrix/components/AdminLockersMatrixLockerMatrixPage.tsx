@@ -102,7 +102,7 @@ export function AdminLockersLockerMatrixPage() {
       if (activeBranchFilter !== 'All Branches') {
         const lBranch = (locker.branchName || '').toLowerCase();
         const bTarget = activeBranchFilter.toLowerCase();
-        if (!lBranch.includes(bTarget) && !bTarget.includes(lBranch)) return false;
+        if (!lBranch || (!lBranch.includes(bTarget) && !bTarget.includes(lBranch))) return false;
       } else if (!isAllBranches && selectedBranch && locker.branchId && locker.branchId !== selectedBranchId) {
         return false;
       }

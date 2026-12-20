@@ -54,12 +54,12 @@ describe('AdminLockersMatrix unit suite', () => {
     assert.equal(escapeLockerLikePattern('L-1%_\\'), 'L-1\\%\\_\\\\');
   });
 
-  it('strips PII keys including studentPhone, smartId, allottedByManager, and allottedByStaffId in RAG', () => {
+  it('strips PII keys including studentName, studentPhone, smartId, allottedByManager, and allottedByStaffId in RAG', () => {
     const rag = mapAdminLockersMatrixListToRag([
-      { id: LOCKER_ID, lockerCode: 'L-05', studentPhone: '999', smartId: 'SL-1', allottedByManager: 'Desk', allottedByStaffId: ACTOR_ID, email: 'a@b.c' },
+      { id: LOCKER_ID, lockerCode: 'L-05', studentName: 'Ananya Roy', studentPhone: '999', smartId: 'SL-1', allottedByManager: 'Desk', allottedByStaffId: ACTOR_ID, email: 'a@b.c' },
     ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-lockers-matrix');
-    for (const k of ['email', 'studentPhone', 'smartId', 'allottedByManager', 'allottedByStaffId']) {
+    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'allottedByManager', 'allottedByStaffId']) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -95,7 +95,7 @@ describe('AdminLockersMatrix unit suite', () => {
     assert.equal(created.statusCode, 201);
     assert.equal(calls.some((c) => c.sql.includes('public.admin_lockers.library_id')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.LOCKERS_MATRIX.CREATED')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.LOCKERS_MATRIX.CREATED') && c.params[5] === 1), true);
   });
 
   it('locks row FOR UPDATE, prevents duplicate active locker (409), validates date order, stamps staffId, and clears on FREE', async () => {

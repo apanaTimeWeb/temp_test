@@ -124,7 +124,7 @@ export default function AdminSupportTicketsPanel() {
             ))}
           </div>
 
-          <div className="relative min-w-0 w-full sm:min-w-[220px] sm:w-auto">
+          <div className="relative min-w-0 w-full sm:min-w-56 sm:w-auto">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={100}

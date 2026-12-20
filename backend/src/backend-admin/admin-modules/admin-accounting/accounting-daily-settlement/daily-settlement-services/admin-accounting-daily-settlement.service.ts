@@ -29,6 +29,7 @@ import {
   AdminAccountingSettlementTransactionFailedException,
   AdminAccountingSettlementValidationException,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
+import { AdminDailySettlementStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-record.entity.js';
 import { AdminAccountingDailySettlementRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -234,21 +235,21 @@ export class AdminAccountingDailySettlementService {
       const executeVerify = async (manager: EntityManager): Promise<AdminAccountingDailySettlementDomain> => {
         const existing = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminAccountingSettlementNotFoundException();
-        if (existing.status === 'APPROVED') throw new AdminAccountingSettlementConflictException();
+        if (existing.status === AdminDailySettlementStatus.APPROVED) throw new AdminAccountingSettlementConflictException();
         const updated = await this.repository.verifySettlement(
           manager, validLibraryId, validId,
           { status: resolvedStatus, resolutionAction: dto.resolutionAction ?? null, approvedBy: validActorId, adminNotes: dto.adminNotes?.trim() ?? null, discrepancyReason: dto.discrepancyReason?.trim() ?? null, verifiedCashAmount: dto.verifiedCashAmount },
           validBranchId,
         );
         if (!updated) throw new AdminAccountingSettlementConflictException();
-        const eventType = resolvedStatus === 'APPROVED' ? ADMIN_ACCOUNTING_DAILY_SETTLEMENT_EVENTS.APPROVED : ADMIN_ACCOUNTING_DAILY_SETTLEMENT_EVENTS.DISCREPANCY_FLAGGED;
+        const eventType = resolvedStatus === AdminDailySettlementStatus.APPROVED ? ADMIN_ACCOUNTING_DAILY_SETTLEMENT_EVENTS.APPROVED : ADMIN_ACCOUNTING_DAILY_SETTLEMENT_EVENTS.DISCREPANCY_FLAGGED;
         await this.repository.insertAuditLog(manager, {
           libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
-          operation: resolvedStatus === 'APPROVED' ? 'DAILY_SETTLEMENT_APPROVED' : 'DAILY_SETTLEMENT_DISCREPANCY_FLAGGED',
+          operation: resolvedStatus === AdminDailySettlementStatus.APPROVED ? 'DAILY_SETTLEMENT_APPROVED' : 'DAILY_SETTLEMENT_DISCREPANCY_FLAGGED',
           resourceId: updated.id, requestId,
           oldValue: { status: existing.status, actualHandoverCashMinor: existing.actualHandoverCashMinor, differenceMinor: existing.differenceMinor },
           newValue: { status: updated.status, resolutionAction: updated.resolutionAction, discrepancyReason: updated.discrepancyReason ?? null, actualHandoverCashMinor: updated.actualHandoverCashMinor, differenceMinor: updated.differenceMinor },
-          detail: resolvedStatus === 'APPROVED' ? 'Daily settlement approved' : 'Daily settlement discrepancy flagged',
+          detail: resolvedStatus === AdminDailySettlementStatus.APPROVED ? 'Daily settlement approved' : 'Daily settlement discrepancy flagged',
         });
         await this.repository.insertOutboxEvent(manager, {
           eventId: randomUUID(), eventType, aggregateId: updated.id,

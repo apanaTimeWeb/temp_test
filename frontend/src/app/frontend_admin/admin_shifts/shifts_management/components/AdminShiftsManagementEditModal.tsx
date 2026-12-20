@@ -9,7 +9,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, Clock, IndianRupee, Moon, Power, Save, Sun, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface AdminShiftsManagementEditModalProps {
@@ -133,7 +133,7 @@ export function AdminShiftsManagementEditModal({
             </label>
             <input
               id="edit-shift-name"
-              maxLength={100}
+              maxLength={80}
               type="text"
               value={name}
               aria-invalid={name.trim().length < 2}

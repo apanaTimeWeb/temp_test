@@ -13,12 +13,19 @@ import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+type FingerprintedKey = { sig: string; key: string } | null;
+
+function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string): string {
+  if (ref.current?.sig !== sig) ref.current = { sig, key: createIdempotencyKey() };
+  return ref.current.key;
+}
 
 export function useAdminSeatsMatrixStatusMutations() {
   const queryClient = useQueryClient();
-  const statusKeyRef = useRef<string | null>(null);
-  const shiftKeyRef = useRef<string | null>(null);
+  const statusKeyRef = useRef<FingerprintedKey>(null);
+  const shiftKeyRef = useRef<FingerprintedKey>(null);
 
   const statusMutation = useMutation({
     mutationFn: ({ uuid, status, idempotencyKey }: { uuid: string; status: string; idempotencyKey: string }) =>
@@ -47,9 +54,13 @@ export function useAdminSeatsMatrixStatusMutations() {
       toast.error('Unable to resolve seat ID for status update.', { id: 'admin-seat-matrix-status-error' });
       return;
     }
-    const idempotencyKey = statusKeyRef.current ?? (statusKeyRef.current = createIdempotencyKey());
+    const status = targetStatus === 'maintenance' ? 'MAINTENANCE' : 'FREE';
+    const idempotencyKey = resolveIdempotencyKey(
+      statusKeyRef,
+      JSON.stringify({ op: 'STATUS', uuid: selectedSeat.uuid, status }),
+    );
     statusMutation.mutate(
-      { uuid: selectedSeat.uuid, status: targetStatus === 'maintenance' ? 'MAINTENANCE' : 'FREE', idempotencyKey },
+      { uuid: selectedSeat.uuid, status, idempotencyKey },
       {
         onSuccess: () => {
           if (targetStatus === 'maintenance') {
@@ -60,7 +71,6 @@ export function useAdminSeatsMatrixStatusMutations() {
           onDone();
         },
         onError: (err) => {
-          statusKeyRef.current = null;
           toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-status-error' });
         },
       },
@@ -76,7 +86,10 @@ export function useAdminSeatsMatrixStatusMutations() {
       toast.error('Unable to resolve seat ID for shift update.', { id: 'admin-seat-matrix-shift-error' });
       return;
     }
-    const idempotencyKey = shiftKeyRef.current ?? (shiftKeyRef.current = createIdempotencyKey());
+    const idempotencyKey = resolveIdempotencyKey(
+      shiftKeyRef,
+      JSON.stringify({ op: 'SHIFT', uuid: selectedSeat.uuid, shiftName: nextShift }),
+    );
     shiftMutation.mutate(
       { uuid: selectedSeat.uuid, shiftName: nextShift, idempotencyKey },
       {
@@ -85,7 +98,6 @@ export function useAdminSeatsMatrixStatusMutations() {
           onUpdated({ ...selectedSeat, shift: nextShift });
         },
         onError: (err) => {
-          shiftKeyRef.current = null;
           toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-shift-error' });
         },
       },

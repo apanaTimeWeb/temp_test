@@ -2,7 +2,7 @@
 feature: "admin-staff-attendance"
 owner_role: "admin"
 domain: "admin-staff"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "staff-attendance-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -116,7 +116,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Live PostgreSQL enum casts: `public.admin_staff_attendance_status_enum`, `public.admin_staff_leave_requests_leave_type_enum`, `public.admin_staff_leave_requests_status_enum`.
 - Transactional safety: verified JWT actor (`401`) on all 5 mutations, `findLeaveForUpdate` (`FOR UPDATE`) on `PATCH /leaves/:id/decision`, atomic `public.audit_logs` + `public.outbox_events` inserts inside `ds.transaction`.
 - Host / schema notes: applied migration `1796500000026` uses `varchar` + `CHECK` + partial `UQ_adm_stf_att_staff_dt`, whereas live PG uses PG enums + non-partial `UQ_adm_stf_att_staff_dt` (zero duplicate indexes across all 3 tables); historical migration untouched per Rule 24.
-- Host follow-ups: register `ADMIN.STAFF_ATTENDANCE.*` in `src/core/event-registry.constants.ts`, durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).
+- Host follow-ups: `ADMIN.STAFF_ATTENDANCE.*` registered in `src/core/event-registry.constants.ts:189-193`; pending items remain durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -138,4 +138,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 32 audit: added `ParseUUIDPipe` on `PATCH leaves/:id/decision`, parameterized outbox `schema_version` (`$6::int` via `ADMIN_STAFF_ATTENDANCE_OUTBOX_SCHEMA_VERSION`), confirmed `EVENT_REGISTRY` registration (`189-193`), and verified live PG TX rollback check across all 3 tables. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

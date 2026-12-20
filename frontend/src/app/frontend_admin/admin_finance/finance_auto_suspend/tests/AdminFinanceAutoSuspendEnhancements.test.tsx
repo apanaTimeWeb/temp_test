@@ -5,7 +5,10 @@ import {
 import * as urlConfig from '@/app/frontend_admin/admin_finance/finance_auto_suspend/config/admin_finance_auto_suspend.url_config';
 import en from '@/app/frontend_admin/admin_finance/finance_auto_suspend/locales/admin_finance_auto_suspend_en.json';
 import hi from '@/app/frontend_admin/admin_finance/finance_auto_suspend/locales/admin_finance_auto_suspend_hi.json';
-import { escapeAutoSuspendCsvCell } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
+import {
+  escapeAutoSuspendCsvCell,
+  formatLocalAutoSuspendExportDate,
+} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
 import { resolveAdminFinanceAutoSuspendErrorMessage } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/resolveAdminFinanceAutoSuspendErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it } from 'vitest';
@@ -74,6 +77,10 @@ describe('admin_finance_auto_suspend enhancements & security regressions', () =>
     ).not.toEqual(
       ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.rules({ libraryId: 'lib-1', branchId: 'b-2', userId: 'u-1', role: 'ADMIN' }),
     );
+  });
+
+  it('formats local calendar export date without UTC day shift', () => {
+    expect(formatLocalAutoSuspendExportDate(new Date(2026, 11, 20, 0, 15, 0))).toBe('2026-12-20');
   });
 
   it('keeps EN and HI locale parity for new auto-suspend error keys', () => {

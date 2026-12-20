@@ -3,8 +3,10 @@
 
 import { randomUUID } from 'node:crypto';
 
-import {  } from '@nestjs/common';
-
+import {
+  ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE,
+  ADMIN_FINANCE_AUTO_SUSPEND_EVENT_SCHEMA_VERSION,
+} from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
 import { AdminFinanceAutoSuspendTransactionFailedException } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
@@ -57,7 +59,7 @@ export async function executeAutoSuspendUpdates(
       `WITH tenant_tz AS (
          SELECT COALESCE(
            (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-           'Asia/Kolkata'
+           $6::text
          ) AS tz
        ),
        bounds AS (
@@ -87,7 +89,7 @@ export async function executeAutoSuspendUpdates(
           RETURNING c.id::text AS id, c.seat_id::text AS released_seat_id
        )
        SELECT id, released_seat_id FROM upd`,
-      [libraryId, branchId, rule.overdueGraceDays, rule.maxConsecutiveAbsentDays, rule.releaseSeatOnSuspend],
+      [libraryId, branchId, rule.overdueGraceDays, rule.maxConsecutiveAbsentDays, rule.releaseSeatOnSuspend, ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE],
     ),
   ) as Array<{ id: string; released_seat_id?: string | null }>;
 
@@ -153,7 +155,14 @@ export async function insertAutoSuspendOutboxEvent(manager: EntityManager, input
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-    [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload)],
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+    [
+      randomUUID(),
+      randomUUID(),
+      input.eventType,
+      input.aggregateId,
+      JSON.stringify(input.payload),
+      ADMIN_FINANCE_AUTO_SUSPEND_EVENT_SCHEMA_VERSION,
+    ],
   );
 }

@@ -135,13 +135,14 @@ export function AdminFinanceReferralsPage() {
   const filteredReferrers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return referrers.filter((r) => {
+      const selectedName = (selectedBranch?.name ?? '').toLowerCase().trim();
       const matchBranch =
         isAllBranches ||
         selectedBranchId.toUpperCase() === 'ALL' ||
         !selectedBranch ||
         (r.branchId && selectedBranch.id
           ? r.branchId.toLowerCase() === selectedBranch.id.toLowerCase()
-          : !r.branch || r.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()));
+          : Boolean(selectedName) && Boolean(r.branch?.toLowerCase().includes(selectedName)));
       const matchSearch = !q || r.name.toLowerCase().includes(q) || r.smartId?.toLowerCase().includes(q) || r.referredNames.some((rn) => rn.toLowerCase().includes(q));
       return matchBranch && matchSearch;
     });

@@ -5,12 +5,15 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_complaints/api/admin_communication_complaints.query_keys';
 import enMessages from '@/app/frontend_admin/admin_communication/communication_complaints/locales/admin_communication_complaints_en.json';
 import hiMessages from '@/app/frontend_admin/admin_communication/communication_complaints/locales/admin_communication_complaints_hi.json';
+import { ADMIN_COMMUNICATION_COMPLAINTS_HTTP_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
 import {
   escapeComplaintCsvCell,
   escapeComplaintExcelCell,
 } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsFiles';
+import { resolvePriority } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsPresentation';
 import { resolveAdminCommunicationComplaintsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/resolveAdminCommunicationComplaintsErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
@@ -112,5 +115,16 @@ describe('Admin Communication Complaints Enhancements', () => {
     expect(enFlat['COMPLAINT_ERROR_TIMEOUT']).toBeTruthy();
     expect(hiFlat['COMPLAINT_ERROR_NETWORK']).toBeTruthy();
     expect(hiFlat['COMPLAINT_ERROR_TIMEOUT']).toBeTruthy();
+  });
+
+  it('uses StatusCodes and honors server priority in resolvePriority', () => {
+    expect(ADMIN_COMMUNICATION_COMPLAINTS_HTTP_STATUS.OK).toBe(StatusCodes.OK);
+    expect(ADMIN_COMMUNICATION_COMPLAINTS_HTTP_STATUS.CREATED).toBe(StatusCodes.CREATED);
+    expect(
+      resolvePriority({
+        id: '1', title: 'AC', student: 'A', description: 'D', status: 'Open',
+        date: '2026-12-20', resolvedBy: '—', resolvedDate: '—', resolvedNote: '', priority: 'LOW',
+      }).label,
+    ).toBe('Standard');
   });
 });

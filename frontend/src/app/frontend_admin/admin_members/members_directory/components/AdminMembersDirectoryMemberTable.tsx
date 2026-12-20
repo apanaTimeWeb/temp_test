@@ -17,7 +17,7 @@ import { displayValue } from '@/lib/display_value';
 import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Mail, MessageSquare, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const STATUS_TRANSLATION_KEYS = {
   Active: 'STATUS_ACTIVE',

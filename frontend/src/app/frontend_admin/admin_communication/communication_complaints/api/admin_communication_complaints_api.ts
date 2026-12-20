@@ -69,7 +69,6 @@ export async function updateAdminCommunicationComplaintStatus(
   body: {
     status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
     isEscalatedToHq?: boolean;
-    resolvedBy?: string;
     resolvedNote?: string;
   },
   idempotencyKey?: string,

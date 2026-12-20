@@ -44,7 +44,7 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
           ))}
         </div>
 
-        <div className="relative min-w-[240px]">
+        <div className="relative min-w-60">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}

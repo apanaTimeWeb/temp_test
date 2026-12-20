@@ -55,6 +55,17 @@ export function resolveAdminSettingsProfileErrorMessage(
   return dict.generic;
 }
 
+export function toProfileApiError(
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallback: string,
+): ApiResponseError {
+  return new ApiResponseError(res.message || fallback, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+  });
+}
+
 export function escapeAdminProfileCsvCell(value: unknown): string {
   if (value === null || value === undefined) return '""';
   if (typeof value === 'number' && Number.isFinite(value)) return `"${value}"`;

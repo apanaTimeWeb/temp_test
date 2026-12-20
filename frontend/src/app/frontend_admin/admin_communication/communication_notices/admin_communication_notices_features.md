@@ -11,6 +11,7 @@
   - `PATCH /api/v1/admin/communication/notices/:id` (`UPDATE` — `Idempotency-Key: UUIDv4`)
   - `POST /api/v1/admin/communication/notices/:id/broadcast` (`BROADCAST` — `Idempotency-Key: UUIDv4`)
   - `DELETE /api/v1/admin/communication/notices/:id` (`DELETE` — `Idempotency-Key: UUIDv4`)
+- **Last Verified:** `2026-12-20` (Unit 7 audit & fixes: `StatusCodes`, payload-fingerprinted UUIDv4 idempotency keys, local calendar-date `formatLocalNoticeDateIso` / `getAdminCommunicationNoticeStatus` fixing IST UTC day-shift, cleaned arbitrary TW brackets `max-w-2xl`/`min-w-64`/`max-w-sm`/`max-w-md`, BE `$N::text` TZ param + `l.deleted_at IS NULL` + `AdminNoticePriority.STANDARD` enum).
 
 ## Implemented Features
 1. **Notice List, KPI Summary & Emergency Banner** (`AdminCommunicationNoticesKpiGrid.tsx`, `AdminCommunicationNoticesEmergencyBanner.tsx`, `AdminCommunicationNoticesColumns.tsx`, `AdminCommunicationNoticesMobileCards.tsx`)

@@ -1,4 +1,4 @@
-import { ADMIN_NAVIGATION_URLS } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar.url_config';
+import { ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar.url_config';
 import { ADMIN_SIDEBAR_NAV } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar_navigation_constants';
 import type { AdminNavItem } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/types/AdminNavigationSidebarTypes';
 import { describe,expect,it } from 'vitest';
@@ -24,7 +24,7 @@ describe('Admin primary navigation', () => {
     expect(clickable).toHaveLength(11);
     expect(new Set(clickable.map((item) => item.href)).size).toBe(11);
     expect(clickable.map((item) => item.href)).toEqual(EXPECTED_DOMAIN_DESTINATIONS.map(([, href]) => href));
-    expect(clickable.every((item) => Object.values(ADMIN_NAVIGATION_URLS).includes(item.href as never))).toBe(true);
+    expect(clickable.every((item) => Object.values(ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES).includes(item.href as never))).toBe(true);
   });
 
   it('keeps all destinations in the canonical central route registry without view query parameters', async () => {

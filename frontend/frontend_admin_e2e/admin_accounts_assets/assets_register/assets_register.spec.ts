@@ -3,7 +3,7 @@ import { expectCanonicalAdminSubmoduleLoaded } from '../../helpers/adminSubmodul
 
 test.describe('assets_register E2E', () => {
   test('filters Assets Register by status/category and opens Add Capital Asset modal', async ({ page }) => {
-    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_accounts_assets/assets_register', { checkSearchInput: true });
+    await expectCanonicalAdminSubmoduleLoaded(page, '/admin/admin_assets/assets_register', { checkSearchInput: true });
 
     const main = page.getByRole('main');
     await expect(main.locator('tbody tr')).toHaveCount(5);

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for staff attendance, roster & leave requests (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffAttendanceCommandController -> AdminStaffAttendanceService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -152,7 +152,7 @@ export class AdminStaffAttendanceCommandController {
   decideLeaveRequest(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminStaffLeaveDecisionDto,
     @Req() req?: AuthenticatedAttendanceRequest,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {

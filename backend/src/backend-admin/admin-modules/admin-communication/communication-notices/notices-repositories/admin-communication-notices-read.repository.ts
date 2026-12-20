@@ -11,8 +11,6 @@ import type {
   AdminNoticeSqlRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-types/admin-communication-notices.types.js';
 
-const TENANT_TODAY_EXPR = `(NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid LIMIT 1), '${ADMIN_COMMUNICATION_NOTICES_DEFAULT_TIMEZONE}'))::date`;
-
 const LIST_SELECT_SQL = `SELECT n.*, b.name AS branch_name
   FROM public.admin_notices n
   LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
@@ -39,7 +37,9 @@ export async function listAdminNotices(
     filterSql += ` AND n.priority = $${params.length}::public.admin_notices_priority_enum`;
   }
   if (filter.activeOnly) {
-    filterSql += ` AND n.valid_till >= ${TENANT_TODAY_EXPR}`;
+    params.push(ADMIN_COMMUNICATION_NOTICES_DEFAULT_TIMEZONE);
+    const tzParam = `$${params.length}::text`;
+    filterSql += ` AND n.valid_till >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), ${tzParam}))::date`;
   }
   if (filter.search) {
     params.push(`%${escapeLikePattern(filter.search)}%`);

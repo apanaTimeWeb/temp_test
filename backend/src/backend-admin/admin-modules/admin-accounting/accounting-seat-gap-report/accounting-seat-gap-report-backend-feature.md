@@ -1,7 +1,7 @@
 ---
 feature: "admin-accounting-seat-gap-report"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "accounting-seat-gap-report-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -109,3 +109,4 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 |---|---|---|---|
 | `1.0.0` | `2026-12-10` | AI Architect | Initial static scan documentation |
 | `1.1.0` | `2026-12-20` | AI Architect | Fixed `tenant_tz` boundary, escaped LIKE on `search` & `shift`, reused `endDate` param, scalar `currency_ref` CTE, `, s.id ASC` tie-breaker, calendar-date validation, typed BigInt mapper, `HttpStatus.*` Swagger, Rule 50 constant, EN/HI Roman Hinglish locales, `contracts/` & docs trio, expanded tests |
+| `1.2.0` | `2026-12-20` | AI Architect | Parameterized default currency `$3::text` and `s.status::text = ANY($N::text[])` (Rule 92), introduced `AdminSeatGapDbStatus` & `AdminSeatGapReportStatus` enums (Rule 95), added `totalGapSeats: 0` RAG test, and verified live PostgreSQL (`library_os_master`, library `7c16444b-c5fb-4a67-bcde-52b2c6379884`: 3 gap rows = 1 `FREE` + 2 `MAINTENANCE`, 3 `OCCUPIED` excluded, 0 rows leaked to other 3 libraries) |

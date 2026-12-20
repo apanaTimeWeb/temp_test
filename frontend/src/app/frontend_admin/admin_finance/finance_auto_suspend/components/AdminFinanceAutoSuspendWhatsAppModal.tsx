@@ -7,7 +7,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AlertCircle, Armchair, Copy, MessageCircle, Phone, Send, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 
 export interface AdminFinanceAutoSuspendWhatsAppModalProps {
@@ -40,9 +40,11 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
   if (!isOpen || !student) return null;
 
   const handleCopy = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(message);
-      toast.success('WhatsApp reminder message copied to clipboard!', { id: 'admin-auto-suspend-wa-copy' });
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard
+        .writeText(message)
+        .then(() => toast.success('WhatsApp reminder message copied to clipboard!', { id: 'admin-auto-suspend-wa-copy' }))
+        .catch(() => undefined);
     }
   };
 

@@ -14,12 +14,19 @@ import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+type FingerprintedKey = { sig: string; key: string } | null;
+
+function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string): string {
+  if (ref.current?.sig !== sig) ref.current = { sig, key: createIdempotencyKey() };
+  return ref.current.key;
+}
 
 export function useAdminSeatsMatrixMutations() {
   const queryClient = useQueryClient();
-  const allocateKeyRef = useRef<string | null>(null);
-  const vacateKeyRef = useRef<string | null>(null);
+  const allocateKeyRef = useRef<FingerprintedKey>(null);
+  const vacateKeyRef = useRef<FingerprintedKey>(null);
   const { toggleMaintenance, quickShiftChange, bulkGenerateSeats, isStatusMutating } =
     useAdminSeatsMatrixStatusMutations();
 
@@ -62,21 +69,21 @@ export function useAdminSeatsMatrixMutations() {
       toast.error('Unable to resolve seat ID for allocation.', { id: 'admin-seat-matrix-allocate-error' });
       return;
     }
-    const idempotencyKey = allocateKeyRef.current ?? (allocateKeyRef.current = createIdempotencyKey());
+    const body = {
+      studentName,
+      ...(input.smartId.trim() ? { smartId: input.smartId.trim() } : {}),
+      ...(input.phone.trim() ? { phone: input.phone.trim() } : {}),
+      ...(input.shift ? { shiftName: input.shift } : {}),
+      ...(input.plan ? { planName: input.plan } : {}),
+      ...(input.locker.trim() ? { lockerCode: input.locker.trim() } : {}),
+      ...(input.expiry ? { expiryDate: input.expiry } : {}),
+    };
+    const idempotencyKey = resolveIdempotencyKey(
+      allocateKeyRef,
+      JSON.stringify({ op: 'ALLOCATE', uuid: selectedSeat.uuid, body }),
+    );
     allocateMutation.mutate(
-      {
-        uuid: selectedSeat.uuid,
-        body: {
-          studentName,
-          ...(input.smartId.trim() ? { smartId: input.smartId.trim() } : {}),
-          ...(input.phone.trim() ? { phone: input.phone.trim() } : {}),
-          ...(input.shift ? { shiftName: input.shift } : {}),
-          ...(input.plan ? { planName: input.plan } : {}),
-          ...(input.locker.trim() ? { lockerCode: input.locker.trim() } : {}),
-          ...(input.expiry ? { expiryDate: input.expiry } : {}),
-        },
-        idempotencyKey,
-      },
+      { uuid: selectedSeat.uuid, body, idempotencyKey },
       {
         onSuccess: () => {
           toast.success(`Seat S-${selectedSeat.id} successfully allocated to ${studentName}`, {
@@ -85,7 +92,6 @@ export function useAdminSeatsMatrixMutations() {
           onDone();
         },
         onError: (err) => {
-          allocateKeyRef.current = null;
           toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-allocate-error' });
         },
       },
@@ -97,7 +103,10 @@ export function useAdminSeatsMatrixMutations() {
       toast.error('Unable to resolve seat ID for vacate action.', { id: 'admin-seat-matrix-vacate-error' });
       return;
     }
-    const idempotencyKey = vacateKeyRef.current ?? (vacateKeyRef.current = createIdempotencyKey());
+    const idempotencyKey = resolveIdempotencyKey(
+      vacateKeyRef,
+      JSON.stringify({ op: 'VACATE', uuid: selectedSeat.uuid }),
+    );
     vacateMutation.mutate(
       { uuid: selectedSeat.uuid, idempotencyKey },
       {
@@ -108,7 +117,6 @@ export function useAdminSeatsMatrixMutations() {
           onDone();
         },
         onError: (err) => {
-          vacateKeyRef.current = null;
           toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-vacate-error' });
         },
       },

@@ -11,6 +11,7 @@ import { validateSync } from 'class-validator';
 
 import { ADMIN_SHIFTS_MANAGEMENT_EVENTS } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management-events.constants.js';
 import {
+  ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY,
   ADMIN_SHIFTS_MANAGEMENT_MESSAGES,
   ADMIN_SHIFTS_MANAGEMENT_UUID_RE,
 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management.constants.js';
@@ -149,7 +150,7 @@ export class AdminShiftsManagementService {
         if (!branchOk) throw new AdminShiftsManagementNotFoundException();
         const created = await this.writeRepository.createShift(manager, {
           libraryId: validLibraryId, branchId, name: dto.name.trim(), startTime: dto.startTime,
-          endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, currency: dto.currency ?? 'INR', capacity: dto.capacity ?? 60,
+          endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, currency: dto.currency ?? ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY, capacity: dto.capacity ?? 60,
         });
         await this.recordMutation(manager, {
           libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SHIFTS_MANAGEMENT_EVENTS.CREATED,

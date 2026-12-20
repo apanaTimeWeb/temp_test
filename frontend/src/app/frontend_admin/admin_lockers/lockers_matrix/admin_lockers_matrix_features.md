@@ -3,7 +3,7 @@ feature: "admin_lockers_matrix"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -109,4 +109,5 @@ Base prefix: `/api/v1/admin/seats_shifts_lockers/lockers` (`JwtAuthGuard`, `Role
 - `contracts/host-stubs.d.ts` declares exact 1:1 ambient signatures (zero wildcards).
 
 ## 22. Deliverables
-- Repaired module code, `constants/admin_lockers_matrix.constants.ts`, `components/AdminLockersMatrixMain.tsx`, `utils/resolveAdminLockersMatrixErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminLockersMatrixEnhancements.test.tsx`.
+- Repaired module code, `constants/admin_lockers_matrix.constants.ts` (uses `StatusCodes` from `http-status-codes`), `components/AdminLockersMatrixMain.tsx`, `utils/resolveAdminLockersMatrixErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminLockersMatrixEnhancements.test.tsx`.
+- Unit 18 fixes (`2026-12-20`): Switched HTTP status constants to `http-status-codes` `StatusCodes`, fixed fail-closed empty `branchName` check in `visibleLockers` (`AdminLockersMatrixLockerMatrixPage.tsx`), and replaced string-concatenated idempotency fingerprints with `JSON.stringify` covering full wire payloads (`bulkCreateLockers` incl. `padWidth`, `savePolicy` incl. `lostKeyFeeMinor`/`lateFeePerDayMinor`/`currency`, `allocateLocker` incl. `expiryDate`).

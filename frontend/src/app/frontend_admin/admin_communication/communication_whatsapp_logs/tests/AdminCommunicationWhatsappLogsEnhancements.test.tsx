@@ -12,6 +12,7 @@ import {
 import {
   escapeWhatsappCsvCell,
   escapeWhatsappExcelCell,
+  formatLocalWhatsappExportDate,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/adminCommunicationWhatsappLogsExports';
 import { resolveAdminCommunicationWhatsappLogsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/resolveAdminCommunicationWhatsappLogsErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
@@ -46,6 +47,10 @@ describe('communication_whatsapp_logs enhancements', () => {
     expect(adminCommunicationWhatsappLogsQueryKeys.all(scopeA)).not.toEqual(
       adminCommunicationWhatsappLogsQueryKeys.all(scopeB),
     );
+  });
+
+  it('formats local calendar export date without UTC day shift', () => {
+    expect(formatLocalWhatsappExportDate(new Date(2026, 11, 20, 0, 15, 0))).toBe('2026-12-20');
   });
 
   it('exports stable skeleton keys and module-owned canonical root route', () => {

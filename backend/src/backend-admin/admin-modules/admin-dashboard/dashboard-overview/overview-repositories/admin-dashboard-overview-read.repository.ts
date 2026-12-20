@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Parameterized tenant-timezone-aware read SQL queries for dashboard overview and branch leaderboard.
 // FLOW: AdminDashboardOverviewRepository -> read.repository.ts -> PostgreSQL
 
-import { ADMIN_DASHBOARD_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
+import {
+  ADMIN_DASHBOARD_DEFAULT_CURRENCY,
+  ADMIN_DASHBOARD_DEFAULT_TIMEZONE,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
 import {
   mapBranchSummarySqlRowToDomain,
   mapOverviewSqlRowToDomain,
@@ -27,7 +30,7 @@ export async function queryAdminDashboardOverview(
   branchId?: string,
   opts?: DashboardWindowOptions,
 ): Promise<AdminDashboardOverviewDomain> {
-  const params: unknown[] = [libraryId];
+  const params: unknown[] = [libraryId, ADMIN_DASHBOARD_DEFAULT_TIMEZONE, ADMIN_DASHBOARD_DEFAULT_CURRENCY];
   let branchFilter = '';
   if (branchId) {
     params.push(branchId);
@@ -58,7 +61,7 @@ export async function queryAdminDashboardOverview(
        COALESCE(
          (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY payment_date DESC LIMIT 1),
          (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY expense_date DESC LIMIT 1),
-         'INR'
+         $3::text
        ) AS currency
      FROM bounds`,
     params,
@@ -73,7 +76,7 @@ export async function queryAdminDashboardBranchSummary(
   opts: DashboardWindowOptions = { range: 'this_month' },
   branchId?: string,
 ): Promise<AdminDashboardBranchSummaryResult> {
-  const params: unknown[] = [libraryId];
+  const params: unknown[] = [libraryId, ADMIN_DASHBOARD_DEFAULT_TIMEZONE, ADMIN_DASHBOARD_DEFAULT_CURRENCY];
   let branchFilter = '';
   let currencyBranchFilter = '';
   if (branchId) {
@@ -101,7 +104,7 @@ export async function queryAdminDashboardBranchSummary(
             COALESCE(
               (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${currencyBranchFilter} ORDER BY payment_date DESC LIMIT 1),
               (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${currencyBranchFilter} ORDER BY expense_date DESC LIMIT 1),
-              'INR'
+              $3::text
             ) AS currency
        FROM public.branches b
        CROSS JOIN bounds

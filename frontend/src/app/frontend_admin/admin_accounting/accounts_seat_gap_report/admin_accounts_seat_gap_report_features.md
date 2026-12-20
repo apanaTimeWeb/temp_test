@@ -4,6 +4,7 @@
 - **Canonical Route:** `/admin/admin_accounting/accounts_seat_gap_report` (`ADMIN_ACCOUNTS_SEAT_GAP_REPORT_ROUTES.ROOT`)
 - **Backend Owner (Read-Only):** `backend/src/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-controllers/admin-accounting-seat-gap-report.controller.ts`
 - **API Endpoint:** `GET /api/v1/admin/accounting/reports/seat-gap` (`ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP`) — query params: `branchId`, `shift`, `status`, `search`, `startDate`, `endDate`, `format`.
+- **Last Verified:** `2026-12-20` (Unit 4 audit & fixes: `StatusCodes`, `Unassigned` shift preservation, `'Morning Shift'` prefix matching, `branch` search parity, `24-Hour` option, dynamic ISO `currency` propagation, `border-danger` + `aria-invalid` custom date range, `min-w-48`, `seatId` mobile key stability, toast ID cleanup, stale E2E route fix).
 
 ## Implemented Features
 1. **KPI Summary Cards** (`AdminAccountsSeatGapReportSeatGapSummarySection.tsx`)

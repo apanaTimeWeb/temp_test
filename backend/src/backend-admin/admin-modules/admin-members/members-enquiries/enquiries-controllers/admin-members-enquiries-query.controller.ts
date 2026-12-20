@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for CRM enquiries list, detail, staff options, and shift options (Rule 48).
 // FLOW: HTTP request -> AdminMembersEnquiriesQueryController -> AdminMembersEnquiriesService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -101,7 +101,7 @@ export class AdminMembersEnquiriesQueryController {
   async getEnquiry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain> | unknown> {
     const res = await this.service.getEnquiry(libraryId, id, tenantContext?.branchId);

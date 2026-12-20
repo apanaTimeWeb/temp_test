@@ -86,7 +86,9 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     const res = await service.listNotifications(LIBRARY_ID, undefined, undefined, undefined, 'true', 2, 10, '50%_overdue', 'true');
     assert.equal(res.meta?.total, 1);
     assert.equal(queries[0]?.params[0], LIBRARY_ID);
-    assert.equal(queries[0]?.params[1], '%50\\%\\_overdue%');
+    assert.deepEqual(queries[0]?.params[1], ['HIGH', 'URGENT']);
+    assert.equal(queries[0]?.params[2], '%50\\%\\_overdue%');
+    assert.ok(queries[0]?.sql.includes('ANY($2::public.admin_notifications_priority_enum[])'));
     assert.ok(queries[0]?.sql.includes("ESCAPE '\\'"));
     assert.ok(queries[1]?.sql.includes('ORDER BY n.created_at DESC, n.id DESC'));
   });

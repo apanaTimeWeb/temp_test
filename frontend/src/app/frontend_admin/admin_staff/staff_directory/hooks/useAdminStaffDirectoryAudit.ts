@@ -18,7 +18,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function useAuditScope() {
   const { selectedBranch, selectedBranchId } = useAdminBranch();
@@ -47,7 +47,7 @@ export function useAdminStaffSessions(staffId?: string) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const { selectedBranchId, scope, scopeKey, prevScopeRef } = useAuditScope();
   const queryClient = useQueryClient();
-  const revokeKeyRef = useRef<string | null>(null);
+  const revokeKeyRef = useRef<{ sig: string; key: string } | null>(null);
 
   const query = useQuery({
     queryKey: ADMIN_STAFF_DIRECTORY_QUERY_KEYS.sessions(scope, staffId),
@@ -77,7 +77,10 @@ export function useAdminStaffSessions(staffId?: string) {
 
   const revokeSession = (sessionId: string) => {
     if (revokeMutation.isPending) return Promise.resolve();
-    const idempotencyKey = (revokeKeyRef.current ??= createIdempotencyKey());
+    const idempotencyKey =
+      revokeKeyRef.current && revokeKeyRef.current.sig === sessionId
+        ? revokeKeyRef.current.key
+        : (revokeKeyRef.current = { sig: sessionId, key: createIdempotencyKey() }).key;
     return revokeMutation.mutateAsync({ sessionId, idempotencyKey });
   };
 

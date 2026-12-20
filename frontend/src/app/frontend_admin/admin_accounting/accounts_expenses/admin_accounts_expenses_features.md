@@ -108,3 +108,8 @@ Base prefix: `/api/v1/admin/accounting/expenses` (`JwtAuthGuard`, `RolesGuard`, 
 - Standalone scenario harness preserved under `tests/harness/`.
 - `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
+
+## 23. Unit 2 Re-Open Fixes (2026-12-20)
+- **FE (`utils/adminAccountsExpensesSpreadsheet.ts`)**: Added `toLocalCalendarIsoDate(date: Date = new Date())` and replaced both UTC `new Date().toISOString().slice(0, 10)` export filenames (CSV & Excel `.xls`) so exported dates match the user's local calendar day. (`schemas/AdminAccountsExpensesSchemas.ts:42` calendar-date validator kept intact.)
+- **BE (`accounting-expenses`)**: Added `ParseUUIDPipe` on `PATCH :id/approval`, `DELETE :id`, and `GET :id`; added `ADMIN_ACCOUNTING_EXPENSES_OUTBOX_SCHEMA_VERSION = 1 as const` and parameterized `outbox_events.schema_version` as `$6::int`; updated `accounting-expenses-backend-feature.md` (`1.3.0`) noting `ACCOUNTING.EXPENSE.*` registration in `src/core/event-registry.constants.ts`.
+- **Open Host / Shared Gates (`⚠️`)**: Ports `3000`/`4000` down (live browser/Playwright/E2E pending), `REDIS_ENABLED=false` (BullMQ outbox relay pending), `frontend/src/lib/toast.ts` wrapper missing (Rule 10 direct `sonner` import retained in spreadsheet helper), Devanagari text retained in `locales/*_hi.json`, disposable fresh DB migration replay & CI scanners pending.

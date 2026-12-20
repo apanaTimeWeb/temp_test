@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-constants/admin-shifts-gap.constants.js';
 import type { AdminShiftsGapItemDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-domain/admin-shifts-gap.domain.js';
 import type { AdminShiftsGapDbRow } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-types/admin-shifts-gap.types.js';
 
@@ -35,7 +36,7 @@ export class AdminShiftsGapMapper {
       vacantSeats: vacant,
       occupancyPercent: pct,
       monthlyPriceMinor: String(row.monthly_price_minor ?? '0'),
-      currency: row.currency ?? 'INR',
+      currency: row.currency ?? ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
     };
   }
 }

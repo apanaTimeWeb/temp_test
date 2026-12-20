@@ -17,7 +17,7 @@ import {
   exportComplaintsCsv,
   exportComplaintsExcel,
   printComplaintsReport,
-} from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
+} from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsFiles';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -76,6 +76,8 @@ export function AdminCommunicationComplaintsPage() {
     branchName: c.branchName ?? undefined,
     seatNumber: c.seatNumber ?? undefined,
     studentPhone: c.studentPhone ?? undefined,
+    category: c.category ?? undefined,
+    priority: c.priority === 'URGENT' || c.priority === 'HIGH' || c.priority === 'MEDIUM' || c.priority === 'LOW' ? c.priority : undefined,
     isEscalatedToHq: Boolean(c.isEscalatedToHq),
   })), [complaintsQuery.data, t]);
   const [showAdd, setShowAdd] = useState(false);

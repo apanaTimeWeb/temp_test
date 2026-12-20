@@ -197,6 +197,17 @@ describe('AdminSettingsSecurity unit suite', () => {
     assert.equal(globalWipeCalled, false);
     assert.deepEqual(invalidated, [`${USER_ID}:${SESSION_ID}`]);
     assert.ok(sqls.some((s) => s.includes('fa.severity::text') && s.includes('b.library_id = fa.library_id') && s.includes('fa.created_at DESC, fa.id DESC')));
+    const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
+    const outboxMgr = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('outbox_events')) outboxCalls.push({ sql, params });
+        return [];
+      },
+    } as unknown as EntityManager;
+    await writeRepo.writeOutboxEvent(outboxMgr, { eventType: 'ADMIN.SETTINGS_SECURITY.POLICY_UPDATED', aggregateId: LIB_ID, payload: { libraryId: LIB_ID } });
+    assert.equal(outboxCalls.length, 1);
+    assert.equal(outboxCalls[0].sql.includes('$6::int'), true);
+    assert.equal(outboxCalls[0].params[5], 1);
     assert.ok(sqls.some((s) => s.includes("NOT ILIKE '%TWO_FACTOR%'") && s.includes("NOT ILIKE '%POLICY%'") && s.includes('a.occurred_at DESC, a.id DESC')));
   });
 });

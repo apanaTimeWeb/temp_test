@@ -17,8 +17,8 @@ import type {
   AdminProfileSessionRecord,
   AdminProfileSubscriptionSummary,
 } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
+import { toProfileApiError } from '@/app/frontend_admin/admin_settings/settings_profile/utils/resolveAdminSettingsProfileErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { ApiResponseError } from '@/lib/apiSchema';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -45,7 +45,7 @@ export function useAdminSettingsProfileRecord(enabled = true) {
     queryFn: async () => {
       const res = await fetchAdminProfile();
       if (!res.success || !res.data || typeof res.data !== 'object') {
-        if (!res.success) throw new ApiResponseError(res.message || 'Failed to load profile');
+        if (!res.success) throw toProfileApiError(res, 'Failed to load profile');
         return null;
       }
       return res.data;
@@ -62,7 +62,7 @@ export function useAdminSettingsProfileSubscription(enabled = true) {
     enabled,
     queryFn: async (): Promise<AdminProfileSubscriptionSummary | null> => {
       const res = await fetchAdminProfileSubscription();
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load subscription details');
+      if (!res.success) throw toProfileApiError(res, 'Failed to load subscription details');
       return res.data ?? null;
     },
   });
@@ -86,7 +86,7 @@ export function useAdminSettingsProfileSessions(enabled = true) {
     enabled,
     queryFn: async (): Promise<readonly AdminProfileSessionRecord[]> => {
       const res = await fetchAdminProfileSessions();
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load active sessions');
+      if (!res.success) throw toProfileApiError(res, 'Failed to load active sessions');
       return Array.isArray(res.data) ? res.data : [];
     },
   });
@@ -94,7 +94,7 @@ export function useAdminSettingsProfileSessions(enabled = true) {
   const revokeMutation = useMutation({
     mutationFn: async (vars: { sessionId: string; idempotencyKey: string }) => {
       const res = await revokeAdminProfileSession(vars.sessionId, vars.idempotencyKey);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to revoke session');
+      if (!res.success) throw toProfileApiError(res, 'Failed to revoke session');
       return vars.sessionId;
     },
     onSuccess: async (sessionId) => {
@@ -128,7 +128,7 @@ export function useAdminSettingsProfileHistory(enabled = true) {
     enabled,
     queryFn: async (): Promise<readonly AdminProfileLoginHistoryRecord[]> => {
       const res = await fetchAdminProfileLoginHistory();
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load login history');
+      if (!res.success) throw toProfileApiError(res, 'Failed to load login history');
       return Array.isArray(res.data) ? res.data : [];
     },
   });

@@ -3,6 +3,7 @@ import type {
   AdminDashboardReportsAnalyticsDataset,
   AdminDashboardReportsAnalyticsRange,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
+import { StatusCodes } from 'http-status-codes';
 
 export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_RANGE_OPTIONS: ReadonlyArray<{ key: AdminDashboardReportsAnalyticsRange }> = [
   { key: 'thisMonth' },
@@ -15,9 +16,12 @@ export const ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL = 'All Branches';
 export const ADMIN_DASHBOARD_REPORTS_BRANCH_PAGE_SIZE = 10;
 
 export const ADMIN_DASHBOARD_REPORTS_HTTP_STATUS = {
-  REQUEST_TIMEOUT: 408,
-  INTERNAL_SERVER_ERROR: 500,
-  GATEWAY_TIMEOUT: 504,
+  OK: StatusCodes.OK,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
 } as const;
 
 export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA: AdminDashboardReportsAnalyticsDataset = {

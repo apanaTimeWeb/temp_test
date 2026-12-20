@@ -8,6 +8,7 @@ import { IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, Max
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 import {
+  ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY,
   PLAN_CURRENCY_RE,
   PLAN_FORMATS,
   PLAN_INT4_MAX,
@@ -27,7 +28,7 @@ export class AdminMembersPlanCreateDto {
   @Max(Number.MAX_SAFE_INTEGER)
   declare priceMinor: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_MEMBERS_PLANS_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(PLAN_CURRENCY_RE)

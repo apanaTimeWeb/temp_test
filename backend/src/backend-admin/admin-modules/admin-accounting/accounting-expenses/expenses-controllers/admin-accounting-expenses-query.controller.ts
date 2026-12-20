@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller handling expense lists, categories, and detail reads with RAG projections (Rule 48, Rule 117).
 // FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> AdminAccountingExpensesQueryController -> Service
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -91,7 +91,7 @@ export class AdminAccountingExpensesQueryController {
   async getExpenseById(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Query() query?: AdminAccountingExpensesFormatQueryDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain> | unknown> {
     const res = await this.service.getExpenseById(libraryId, id, tenantContext?.branchId);

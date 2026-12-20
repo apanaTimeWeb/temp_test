@@ -3,7 +3,7 @@ feature: "admin_finance_security_deposits"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -104,3 +104,4 @@ Base prefix: `/api/v1/admin/finance/security-deposits` (`JwtAuthGuard`, `RolesGu
 - Standalone scenario harness preserved under `tests/harness/`.
 - `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
+- Unit 17 re-audit fixes (`2026-12-20`): `constants/admin_finance_security_deposits.constants.ts` uses `StatusCodes` (`http-status-codes`), `utils/adminFinanceSecurityDepositsExports.ts` enforces fail-closed `matchBranch` + local `formatLocalSecurityDepositsExportDate()`, `hooks/useAdminFinanceSecurityDepositsMutations.ts` fingerprints `REFUND`/`DEDUCT` with `JSON.stringify`, `FilterBar` uses `min-w-56`, and `Table` uses `min-w-max`/`max-w-36`.

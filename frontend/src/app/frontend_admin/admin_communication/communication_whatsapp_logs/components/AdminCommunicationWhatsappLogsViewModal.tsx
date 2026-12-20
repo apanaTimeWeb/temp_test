@@ -47,7 +47,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="relative w-full max-w-[560px] overflow-hidden rounded-3xl border border-border bg-overlay p-0 shadow-dialog text-text-primary">
+      <DialogContent className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-border bg-overlay p-0 shadow-dialog text-text-primary">
         <div className="bg-success px-5 py-4 text-on-success flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-card border border-border text-text-primary font-bold text-sm shadow-inner shrink-0">
@@ -60,7 +60,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
               </DialogTitle>
               <DialogDescription className="sr-only">{t('WHATSAPP_LOG_DETAILS_DESCRIPTION')}</DialogDescription>
               <div className="mt-1 flex items-center gap-2 text-xs text-on-success font-mono">
-                <span>+91 {viewLog.phone}</span>
+                <span>{viewLog.phone}</span>
                 {viewLog.branch && (
                   <span className="rounded-full bg-card px-2 py-0.5 font-sans text-xs text-text-primary border border-border">
                     {viewLog.branch}
@@ -80,7 +80,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
           </button>
         </div>
 
-        <div className="relative min-h-[220px] max-h-[340px] overflow-y-auto bg-surface p-5 space-y-4">
+        <div className="relative min-h-56 max-h-80 overflow-y-auto bg-surface p-5 space-y-4">
           <div className="relative flex justify-center">
             <span className="rounded-full bg-card px-3.5 py-1 text-xs font-medium text-text-secondary shadow-sm border border-border flex items-center gap-1.5">
               <Calendar size={12} className="text-text-secondary" />

@@ -2,6 +2,7 @@
 // FLOW: controllers | service | exceptions -> admin-settings-security.constants.ts
 
 export const ADMIN_SETTINGS_SECURITY_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_SETTINGS_SECURITY_EVENT_SCHEMA_VERSION = 1 as const;
 export const ADMIN_SETTINGS_SECURITY_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const ADMIN_SETTINGS_SECURITY_IP_OR_CIDR_RE = /^([0-9a-fA-F:.]+)(\/\d{1,3})?$/;
 

@@ -113,8 +113,8 @@ export default function AdminCouponsOverviewSection({
     results = (
       <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-64">
+            <div className="relative flex-1 min-w-48 max-w-sm">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
               <input
                 maxLength={100}
@@ -126,7 +126,7 @@ export default function AdminCouponsOverviewSection({
                 }}
                 placeholder="Search coupons by code, branch, status..."
                 aria-label="Search coupons"
-                className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
             <select
@@ -136,7 +136,7 @@ export default function AdminCouponsOverviewSection({
                 setUrlTablePage0(0);
               }}
               aria-label="Filter coupons by status"
-              className="min-h-11 px-3 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              className="min-h-11 px-3 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <option value="All">All Statuses</option>
               <option value="Active">Active Only</option>

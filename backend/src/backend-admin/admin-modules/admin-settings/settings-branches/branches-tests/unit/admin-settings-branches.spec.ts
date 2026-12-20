@@ -113,7 +113,7 @@ describe('AdminSettingsBranches unit suite', () => {
     assert.equal(res.data.email, 'central@lib.in');
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_branch_settings') && q.sql.includes('admin_branch_settings_status_enum')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SETTINGS_BRANCHES.UPDATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SETTINGS_BRANCHES.UPDATED' && q.params[5] === 1), true);
 
     const dupSvc = new AdminSettingsBranchesService(makeDs({ query: async () => { throw { driverError: { code: '23505' } }; } } as unknown as EntityManager), new AdminSettingsBranchesReadRepository(mapper), new AdminSettingsBranchesWriteRepository(mapper), mapper);
     await assert.rejects(() => dupSvc.listBranches(LIB_ID), AdminSettingsBranchesConflictException);

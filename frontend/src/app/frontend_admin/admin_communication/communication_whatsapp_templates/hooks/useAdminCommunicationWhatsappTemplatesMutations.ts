@@ -76,18 +76,20 @@ export function useAdminCommunicationWhatsappTemplatesMutations(scope: QueryTena
     const dispatchMode = params.dispatchMode ?? 'manual_free_web';
     if (params.editingTemplate) {
       const targetId = params.editingTemplate.id;
-      const intent = `update:${targetId}`;
+      const updateBody = { title, category, triggerEvent, body, dispatchMode };
+      const intent = `update:${targetId}:${JSON.stringify(updateBody)}`;
       void updateMutation
-        .mutateAsync({ id: targetId, body: { title, category, triggerEvent, body, dispatchMode }, idempotencyKey: getKey(intent) })
+        .mutateAsync({ id: targetId, body: updateBody, idempotencyKey: getKey(intent) })
         .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_UPDATED_TOAST', { title: params.title })); onDone(); })
         .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_UPDATE_FAILED')));
       return;
     }
     const templateKey =
       title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || `tmpl_${Date.now()}`;
-    const intent = `create:${templateKey}`;
+    const createBody = { templateKey, title, category, icon: '💬', triggerEvent, body, dispatchMode };
+    const intent = `create:${templateKey}:${JSON.stringify(createBody)}`;
     void createMutation
-      .mutateAsync({ body: { templateKey, title, category, icon: '💬', triggerEvent, body, dispatchMode }, idempotencyKey: getKey(intent) })
+      .mutateAsync({ body: createBody, idempotencyKey: getKey(intent) })
       .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_CREATED_TOAST', { title: params.title })); onDone(); })
       .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_CREATE_FAILED')));
   };

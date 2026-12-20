@@ -191,7 +191,7 @@ export function AdminFinanceAutoSuspendTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[900px] text-left border-collapse">
+        <table className="w-full min-w-max text-left border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student)}

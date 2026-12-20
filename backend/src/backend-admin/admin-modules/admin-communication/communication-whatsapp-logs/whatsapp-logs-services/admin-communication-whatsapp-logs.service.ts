@@ -33,6 +33,7 @@ import {
   isValidCalendarDate,
   maskPhoneForAudit,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.js';
+import { AdminWhatsappDeliveryStatus } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs-log.entity.js';
 import { AdminCommunicationWhatsappLogsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -159,7 +160,7 @@ export class AdminCommunicationWhatsappLogsService {
         }
         const row = await this.repository.createLog(manager, {
           libraryId: validLibraryId, branchId: dto.branchId.toLowerCase(), memberId: dto.memberId?.toLowerCase() ?? null,
-          templateId: dto.templateId?.toLowerCase() ?? null, recipientPhone, status: dto.status ?? 'QUEUED',
+          templateId: dto.templateId?.toLowerCase() ?? null, recipientPhone, status: dto.status ?? AdminWhatsappDeliveryStatus.QUEUED,
           messageType: dto.messageType?.trim() ?? null, dispatchMode: dto.dispatchMode?.trim() ?? null,
           messageContent: dto.messageContent?.trim() ?? null, providerMessageId: dto.providerMessageId?.trim() ?? null,
         });

@@ -5,9 +5,15 @@ import {
 } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.query_keys';
 import enMessages from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/locales/admin_accounts_seat_gap_report_en.json';
 import hiMessages from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/locales/admin_accounts_seat_gap_report_hi.json';
-import { escapeAdminAccountingCsvCell } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
+import { ADMIN_ACCOUNTS_SEAT_GAP_REPORT_HTTP_STATUS } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
+import {
+  buildAdminAccountsSeatGapReportCsv,
+  escapeAdminAccountingCsvCell,
+} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
+import { matchesSeatGapShiftFilter } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
 import { resolveAdminAccountsSeatGapReportErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/resolveAdminAccountsSeatGapReportErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
@@ -117,5 +123,24 @@ describe('Admin Accounts Seat Gap Report Enhancements', () => {
     expect(enFlat['SEAT_GAP.ERROR_TIMEOUT']).toBeTruthy();
     expect(hiFlat['SEAT_GAP.ERROR_NETWORK']).toBeTruthy();
     expect(hiFlat['SEAT_GAP.ERROR_TIMEOUT']).toBeTruthy();
+    expect(enFlat['SEAT_GAP.TWENTY_FOUR_HOUR']).toBeTruthy();
+    expect(enFlat['SEAT_GAP.UNASSIGNED']).toBeTruthy();
+    expect(hiFlat['SEAT_GAP.TWENTY_FOUR_HOUR']).toBeTruthy();
+    expect(hiFlat['SEAT_GAP.UNASSIGNED']).toBeTruthy();
+  });
+
+  it('uses StatusCodes, mirrors backend shift prefix filter, and propagates ISO currency in CSV', () => {
+    expect(ADMIN_ACCOUNTS_SEAT_GAP_REPORT_HTTP_STATUS.OK).toBe(StatusCodes.OK);
+    expect(ADMIN_ACCOUNTS_SEAT_GAP_REPORT_HTTP_STATUS.REQUEST_TIMEOUT).toBe(StatusCodes.REQUEST_TIMEOUT);
+    expect(matchesSeatGapShiftFilter('Morning Shift', 'Morning')).toBe(true);
+    expect(matchesSeatGapShiftFilter('Morning', 'Morning')).toBe(true);
+    expect(matchesSeatGapShiftFilter('Evening Shift', 'Morning')).toBe(false);
+    expect(matchesSeatGapShiftFilter('Unassigned', 'Morning')).toBe(false);
+    const csv = buildAdminAccountsSeatGapReportCsv(
+      [{ seatId: 's1', seatNo: 'A1', shift: 'Unassigned', floor: 'F1', lastOccupied: '2026-12-01', gapDays: 3, revenueLoss: 5000, currency: 'USD', status: 'vacant' }],
+      { locale: 'en-US', currency: 'USD' },
+    );
+    expect(csv).toContain('Revenue Loss (USD)');
+    expect(csv).toContain('$50.00');
   });
 });

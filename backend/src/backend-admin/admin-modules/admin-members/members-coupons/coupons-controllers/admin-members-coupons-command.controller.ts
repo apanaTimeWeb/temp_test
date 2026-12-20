@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for member coupon creation, updates, and soft-deletion (Rule 48).
 // FLOW: HTTP request -> AdminMembersCouponsCommandController -> AdminMembersCouponsService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -58,7 +58,7 @@ export class AdminMembersCouponsCommandController {
   updateCoupon(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminMembersCouponUpdateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
     return this.service.updateCoupon(libraryId, id, body, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
@@ -78,7 +78,7 @@ export class AdminMembersCouponsCommandController {
   deleteCoupon(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteCoupon(libraryId, id, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }

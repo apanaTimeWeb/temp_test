@@ -90,7 +90,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
               </label>
               <input
                 id="wa-template-category"
-                maxLength={100}
+                maxLength={64}
                 type="text"
                 className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 placeholder="e.g. Finance, Announcements"

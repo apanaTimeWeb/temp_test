@@ -13,6 +13,7 @@ const PII_KEYS = new Set([
   'email',
   'phone',
   'mobile',
+  'studentName',
   'studentPhone',
   'studentEmail',
   'smartId',
@@ -36,7 +37,6 @@ export function mapAdminFinanceSecurityDepositsToRag(item: unknown, index = 0): 
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.studentName === 'string' && rec.studentName) ||
     id;
   return {
     id,

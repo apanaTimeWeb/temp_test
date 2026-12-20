@@ -24,6 +24,10 @@ import {
   AdminAssetsRegisterUnauthorizedException,
   AdminAssetsRegisterValidationException,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
+import {
+  AdminAssetAmcStatus,
+  AdminAssetStatus,
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-asset.entity.js';
 import { AdminAssetsRegisterRepository } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -103,13 +107,13 @@ export class AdminAssetsRegisterCommandService {
           vendorName: dto.vendorName?.trim() || 'Direct',
           vendorContact: dto.vendorContact?.trim() || null,
           warrantyExpiryDate: dto.warrantyExpiryDate ?? null,
-          amcStatus: dto.amcStatus ?? 'NOT_APPLICABLE',
+          amcStatus: dto.amcStatus ?? AdminAssetAmcStatus.NOT_APPLICABLE,
           amcVendorName: dto.amcVendorName?.trim() || null,
           amcVendorContact: dto.amcVendorContact?.trim() || null,
           amcExpiryDate: dto.amcExpiryDate ?? null,
           lastServiceDate: dto.lastServiceDate ?? null,
           nextScheduledServiceDate: dto.nextScheduledServiceDate ?? null,
-          status: dto.status ?? 'OPERATIONAL',
+          status: dto.status ?? AdminAssetStatus.OPERATIONAL,
           serialNumber: dto.serialNumber?.trim() || null,
           notes: dto.notes?.trim() || null,
         });
@@ -152,7 +156,7 @@ export class AdminAssetsRegisterCommandService {
       lastServiceDate: dto.lastServiceDate,
       nextScheduledServiceDate: dto.nextScheduledServiceDate,
       serialNumber: dto.serialNumber?.trim(),
-      notes: dto.notes?.trim(),
+      notes: dto.notes === undefined ? undefined : (dto.notes.trim() || null),
     };
     if (Object.values(patch).every((v) => v === undefined)) {
       throw new AdminAssetsRegisterValidationException('At least one updatable field is required', [{ field: 'body', message: 'No fields to update' }]);

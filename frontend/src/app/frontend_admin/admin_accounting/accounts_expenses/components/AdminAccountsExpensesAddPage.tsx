@@ -120,7 +120,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-date">{t('DATE')}</label>
-          <input id="expense-date" type="date" required aria-invalid={Boolean(form.formState.errors.date)} aria-describedby={form.formState.errors.date ? 'expense-date-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('date')} />
+          <input id="expense-date" type="date" required aria-invalid={Boolean(form.formState.errors.date)} aria-describedby={form.formState.errors.date ? 'expense-date-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.date ? 'border-danger' : 'border-border-input'}`} {...form.register('date')} />
           {form.formState.errors.date && <p id="expense-date-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.date.message}</p>}
         </div>
         <div>
@@ -146,7 +146,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-description">{t('DESCRIPTION')}</label>
-          <input maxLength={250} id="expense-description" placeholder="e.g. Monthly electricity bill, AC Filter Service" required aria-invalid={Boolean(form.formState.errors.description)} aria-describedby={form.formState.errors.description ? 'expense-description-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('description')} />
+          <input maxLength={250} id="expense-description" placeholder="e.g. Monthly electricity bill, AC Filter Service" required aria-invalid={Boolean(form.formState.errors.description)} aria-describedby={form.formState.errors.description ? 'expense-description-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.description ? 'border-danger' : 'border-border-input'}`} {...form.register('description')} />
           {form.formState.errors.description && <p id="expense-description-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.description.message}</p>}
         </div>
         <div>
@@ -155,7 +155,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-amount">{t('AMOUNT_INR')}</label>
-          <input id="expense-amount" type="number" min="0.01" step="0.01" required aria-invalid={Boolean(form.formState.errors.amount)} aria-describedby={form.formState.errors.amount ? 'expense-amount-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('amount', { valueAsNumber: true })} />
+          <input id="expense-amount" type="number" min="0.01" step="0.01" required aria-invalid={Boolean(form.formState.errors.amount)} aria-describedby={form.formState.errors.amount ? 'expense-amount-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.amount ? 'border-danger' : 'border-border-input'}`} {...form.register('amount', { valueAsNumber: true })} />
           {form.formState.errors.amount && <p id="expense-amount-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.amount.message}</p>}
           {(form.watch('amount') ?? 0) > 2000 && (
             <div className="mt-2.5 flex items-start gap-2.5 rounded-lg border border-warning bg-warning-bg p-3 text-xs text-warning-text">
@@ -171,7 +171,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-paid-by">{t('PAID_BY')}</label>
-          <input maxLength={120} id="expense-paid-by" placeholder="e.g. Rahul Sharma (Manager), Satyam Gupta (Admin)" required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('paidBy')} />
+          <input maxLength={120} id="expense-paid-by" placeholder="e.g. Rahul Sharma (Manager), Satyam Gupta (Admin)" required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.paidBy ? 'border-danger' : 'border-border-input'}`} {...form.register('paidBy')} />
           {form.formState.errors.paidBy && <p id="expense-paid-by-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.paidBy.message}</p>}
         </div>
         <div>

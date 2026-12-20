@@ -11,7 +11,7 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import { ADMIN_MEMBERS_COUPONS_EVENTS, ADMIN_MEMBERS_COUPONS_MESSAGES, COUPON_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
+import { ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY, ADMIN_MEMBERS_COUPONS_EVENTS, ADMIN_MEMBERS_COUPONS_MESSAGES, COUPON_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
 import {
   AdminMembersCouponsConflictException,
@@ -124,7 +124,7 @@ export class AdminMembersCouponsService {
       return await ds.transaction(async (manager) => {
         const created = await this.repository.createCoupon(manager, {
           libraryId: validLibraryId, code, discountType: normalizedDiscountType, discountValue: dto.discountValue,
-          currency: dto.currency ?? 'INR', maxUses: dto.maxUses ?? 100, validUntil, branchApplicability: dto.branchApplicability?.trim() ?? null,
+          currency: dto.currency ?? ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY, maxUses: dto.maxUses ?? 100, validUntil, branchApplicability: dto.branchApplicability?.trim() ?? null,
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_COUPONS_EVENTS.CREATED, resourceId: created.id, requestId,

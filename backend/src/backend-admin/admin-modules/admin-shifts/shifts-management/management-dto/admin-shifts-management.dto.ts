@@ -5,6 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
+import { ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export class AdminShiftsCreateRequestDto {
@@ -33,7 +34,7 @@ export class AdminShiftsCreateRequestDto {
   @Min(0)
   declare monthlyFeeMinor: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)

@@ -12,7 +12,25 @@ import { displayValue } from '@/lib/display_value';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+type FingerprintedKey = { sig: string; key: string } | null;
+
+function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string): string {
+  if (ref.current?.sig !== sig) ref.current = { sig, key: createIdempotencyKey() };
+  return ref.current.key;
+}
+
+function toApiError(
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallback: string,
+): ApiResponseError {
+  return new ApiResponseError(res.message || fallback, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+  });
+}
 
 function mapBranchRow(r: Record<string, unknown>): AdminSettingsBranchRecord {
   return {
@@ -27,8 +45,8 @@ function mapBranchRow(r: Record<string, unknown>): AdminSettingsBranchRecord {
 export function useAdminSettingsBranchesData() {
   const t = useTranslations('ADMIN_BRANCHES');
   const queryClient = useQueryClient();
-  const saveKeyRef = useRef<string | null>(null);
-  const toggleKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<FingerprintedKey>(null);
+  const toggleKeyRef = useRef<FingerprintedKey>(null);
   const currentUser = getCurrentUser?.('admin') ?? null;
   const userRole = typeof currentUser?.role === 'string' && currentUser.role ? currentUser.role : 'admin';
   const libraryId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
@@ -44,7 +62,7 @@ export function useAdminSettingsBranchesData() {
     placeholderData: (prev) => (prevScopeRef.current === scopeKey ? prev : undefined),
     queryFn: async (): Promise<AdminSettingsBranchRecord[]> => {
       const res = await fetchAdminSettingsBranchesEnvelope();
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to load branches');
+      if (!res.success) throw toApiError(res, 'Failed to load branches');
       const rows = Array.isArray(res.data) ? res.data : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items) ? ((res.data as { items: unknown[] }).items) : [];
       return (rows as Record<string, unknown>[]).map(mapBranchRow);
     },
@@ -56,7 +74,7 @@ export function useAdminSettingsBranchesData() {
   const saveMutation = useMutation({
     mutationFn: async (vars: { branchId: string; dtoPayload: Record<string, unknown>; idempotencyKey: string }) => {
       const res = await upsertAdminSettingsBranchEnvelope(vars.branchId, vars.dtoPayload, vars.idempotencyKey);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to update branch settings');
+      if (!res.success) throw toApiError(res, 'Failed to update branch settings');
       return res.data;
     },
     onSuccess: async () => { saveKeyRef.current = null; await invalidateLists(); },
@@ -64,7 +82,7 @@ export function useAdminSettingsBranchesData() {
   const toggleMutation = useMutation({
     mutationFn: async (vars: { branchId: string; status: 'ACTIVE' | 'INACTIVE'; idempotencyKey: string }) => {
       const res = await upsertAdminSettingsBranchEnvelope(vars.branchId, { status: vars.status }, vars.idempotencyKey);
-      if (!res.success) throw new ApiResponseError(res.message || 'Failed to update branch status');
+      if (!res.success) throw toApiError(res, 'Failed to update branch status');
       return res.data;
     },
     onSuccess: async () => { toggleKeyRef.current = null; await invalidateLists(); },
@@ -85,8 +103,9 @@ export function useAdminSettingsBranchesData() {
       ...(cleanEmail ? { email: cleanEmail } : {}),
       ...(cleanAddress ? { address: cleanAddress } : {}),
     };
+    const idempotencyKey = resolveIdempotencyKey(saveKeyRef, JSON.stringify({ op: 'SAVE', branchId, dtoPayload }));
     try {
-      await saveMutation.mutateAsync({ branchId, dtoPayload, idempotencyKey: (saveKeyRef.current ??= createIdempotencyKey()) });
+      await saveMutation.mutateAsync({ branchId, dtoPayload, idempotencyKey });
       toast.success(t('TOAST_BRANCH_UPDATED', { name: values.name }), { id: `admin-branch-save-${branchId}` });
       onDone();
     } catch (err) {
@@ -99,8 +118,10 @@ export function useAdminSettingsBranchesData() {
     const target = branches.find((b) => b.id === branchId);
     if (!target) return;
     const newStatus: 'Active' | 'Inactive' = target.status === 'Active' ? 'Inactive' : 'Active';
+    const status = newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE';
+    const idempotencyKey = resolveIdempotencyKey(toggleKeyRef, JSON.stringify({ op: 'TOGGLE', branchId, status }));
     try {
-      await toggleMutation.mutateAsync({ branchId, status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE', idempotencyKey: (toggleKeyRef.current ??= createIdempotencyKey()) });
+      await toggleMutation.mutateAsync({ branchId, status, idempotencyKey });
       toast.success(t(newStatus === 'Inactive' ? 'TOAST_BRANCH_DEACTIVATED' : 'TOAST_BRANCH_ACTIVATED', { name: target.name }), { id: `admin-branch-toggle-${branchId}` });
     } catch (err) {
       toast.error(fmtErr(err, 'TOAST_STATUS_ERROR'), { id: 'admin-branch-status-error' });

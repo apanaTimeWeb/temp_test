@@ -1,4 +1,5 @@
 import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
+import { toLocalCalendarIsoDate } from '@/app/frontend_admin/admin_staff/staff_directory/utils/resolveAdminStaffDirectoryErrorMessage';
 
 export interface ManagerAppointmentCreds {
   fullName: string;
@@ -75,7 +76,7 @@ export function exportStaffDirectoryCsv(sortedManagers: readonly AdminStaffDirec
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `admin-staff-roster-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `admin-staff-roster-${toLocalCalendarIsoDate()}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -92,7 +93,7 @@ export function exportStaffDirectoryExcel(sortedManagers: readonly AdminStaffDir
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `admin-staff-roster-${new Date().toISOString().slice(0, 10)}.xls`;
+  link.download = `admin-staff-roster-${toLocalCalendarIsoDate()}.xls`;
   document.body.appendChild(link);
   link.click();
   link.remove();

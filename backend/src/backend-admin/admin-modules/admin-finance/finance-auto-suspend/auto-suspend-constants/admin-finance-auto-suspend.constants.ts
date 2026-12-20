@@ -7,6 +7,10 @@ export const ADMIN_FINANCE_AUTO_SUSPEND_FORMAT_VALUES = ['json', 'rag'] as const
 
 export const ADMIN_FINANCE_AUTO_SUSPEND_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
+
+export const ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY = 'INR' as const;
+
 export const ADMIN_FINANCE_AUTO_SUSPEND_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const ADMIN_FINANCE_AUTO_SUSPEND_EVENTS = {

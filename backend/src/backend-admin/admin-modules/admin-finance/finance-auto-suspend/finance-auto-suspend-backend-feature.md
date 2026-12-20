@@ -1,7 +1,7 @@
 ---
 feature: "admin-finance-auto-suspend"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "finance-auto-suspend-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -82,7 +82,8 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 ## 13. Concurrency, Locks & Idempotency Rules
 - Deadlock-safe `ORDER BY m.id ASC FOR UPDATE OF m` on bulk execute.
 - `FOR UPDATE` on member restore with guarded `WHERE status::text = 'SUSPENDED'`.
-- `IdempotencyInterceptor` (`required: true`) on all 3 mutation routes. Host RAM `Map` durability tracked as `⚠️`.
+- `IdempotencyInterceptor` (`required: true`) on all 3 mutation routes is durable PostgreSQL-backed (`public.idempotency_keys`, SHA-256 fingerprint, `409` mismatch protection). `CommandController.{executeRun,restoreMember}` enforce `ParseUUIDPipe`.
+- All SQL timezone (`'Asia/Kolkata'`) and currency (`'INR'`) fallbacks are bound parameters (`$5/$6::text`). Stray empty import removed from `write.repository.ts`.
 
 ## 14. Error & Exception Registry
 - `ADMIN.FINANCE_AUTO_SUSPEND.UNAUTHORIZED` (`401`)

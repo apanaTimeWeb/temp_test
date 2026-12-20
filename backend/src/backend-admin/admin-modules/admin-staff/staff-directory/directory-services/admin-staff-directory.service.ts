@@ -10,6 +10,7 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
+  ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY,
   ADMIN_STAFF_DIRECTORY_EVENTS,
   ADMIN_STAFF_DIRECTORY_MESSAGES,
   ADMIN_STAFF_DIRECTORY_UUID_RE,
@@ -162,7 +163,7 @@ export class AdminStaffDirectoryService {
       const staff = await this.writeRepository.createStaff(manager, {
         libraryId: validLibraryId, branchId, masterUserId, branchManagerAssignmentId: dto.branchManagerAssignmentId?.toLowerCase() ?? null,
         staffCode: dto.staffCode?.trim() ?? null, name, username, email, phone, roleLabel, status,
-        baseSalaryMinor: dto.baseSalaryMinor ?? '0', currency: dto.currency ?? 'INR', bankDetails: dto.bankDetails ?? null,
+        baseSalaryMinor: dto.baseSalaryMinor ?? '0', currency: dto.currency ?? ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY, bankDetails: dto.bankDetails ?? null,
       }, branchName);
       await this.recordMutation(manager, {
         libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_DIRECTORY_EVENTS.CREATED, resourceType: 'STAFF',

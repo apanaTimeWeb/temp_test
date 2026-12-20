@@ -167,8 +167,12 @@ describe('AdminCommunicationComplaints unit suite', () => {
     assert.equal(resolved.data.resolvedBy, ACTOR_ID);
     const updateCall = calls.find((c) => c.sql.includes('UPDATE public.admin_complaints'));
     assert.ok(updateCall?.sql.includes('public.libraries'));
+    assert.ok(updateCall?.sql.includes('l.deleted_at IS NULL'));
+    assert.ok(updateCall?.sql.includes('$4::text'));
+    assert.equal(updateCall?.sql.includes("'Asia/Kolkata'"), false);
     assert.ok(updateCall?.sql.includes('b.library_id = public.admin_complaints.library_id'));
-    assert.equal(updateCall?.params?.[3], ACTOR_ID);
+    assert.equal(updateCall?.params?.[3], 'Asia/Kolkata');
+    assert.equal(updateCall?.params?.[4], ACTOR_ID);
     assert.ok(calls.some((c) => c.sql.includes('FOR UPDATE OF c')));
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events')));

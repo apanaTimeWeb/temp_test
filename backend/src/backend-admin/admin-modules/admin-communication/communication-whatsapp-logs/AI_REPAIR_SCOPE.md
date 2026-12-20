@@ -19,8 +19,7 @@ Declared in `contracts/required-core-contracts.json`:
 ## 3. Host / Environment Follow-Ups (Outside Module Scope)
 - Register Rule 50 events (`COMMUNICATION.WHATSAPP_LOG.{DISPATCHED,STATUS_UPDATED}` v1) in `src/core/event-registry.constants.ts`.
 - Sync `admin-communication/admin-communication-dependencies.md` (domain root) event strings.
-- Forward migration to drop duplicate lowercase index `idx_adm_wa_log_gym_status` (same columns as `"IDX_adm_wa_log_gym_status"`).
-- Upgrade `admin-core/admin-interceptors/admin-idempotency.interceptor.ts` from RAM `Map` to durable PostgreSQL `idempotency_keys` (Rule 103).
+- Host gap note (verified): `admin-core/admin-interceptors/admin-idempotency.interceptor.ts` is already durable PostgreSQL-backed via `public.idempotency_keys` (SHA-256 fingerprint, `409` mismatch protection). Live PG `library_os_master` has 2 indexes on `public.admin_whatsapp_logs` (`PK_d04f8f9f1c030d80b5ed9838e56`, `IDX_adm_wa_log_gym_status`) — zero duplicate index present.
 - Wire global exception filter forwarding of `validationErrors` and `messageKey`, BullMQ/Redis outbox relay worker, and CI scanners (`eslint`, SAST, SCA, `gitleaks`).
 
 ## 4. Verification Commands

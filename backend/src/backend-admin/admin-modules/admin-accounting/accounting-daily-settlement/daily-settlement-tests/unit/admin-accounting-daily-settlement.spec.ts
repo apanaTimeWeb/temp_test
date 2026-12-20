@@ -99,6 +99,11 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     const mapped = AdminAccountingDailySettlementMapper.toDomain(entity);
     assert.equal(mapped.discrepancyReason, 'CASH_SHORTAGE');
     assert.equal(mapped.createdAt, '2026-12-13T10:00:00.000Z');
+    const roundTrip = AdminAccountingDailySettlementMapper.toEntity(mapped);
+    assert.equal(roundTrip.id, SETTLEMENT_ID);
+    assert.equal(roundTrip.status, AdminDailySettlementStatus.DISCREPANCY_FLAGGED);
+    assert.equal(roundTrip.discrepancyReason, 'CASH_SHORTAGE');
+    assert.equal(roundTrip.createdAt.toISOString(), '2026-12-13T10:00:00.000Z');
   });
 
   it('fails closed on missing/invalid libraryId, unavailable DataSource, and inverted date range', async () => {

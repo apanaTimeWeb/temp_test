@@ -10,7 +10,7 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Building, DownloadCloud, T
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** The tab content shares the active-tab lifecycle and demo-only mutation contract. */
 export default function AdminMembersDirectorySecondaryViews({ model }: AdminMembersDirectorySecondaryViewsProps) {

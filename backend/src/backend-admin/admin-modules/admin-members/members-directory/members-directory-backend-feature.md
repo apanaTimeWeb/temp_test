@@ -2,7 +2,7 @@
 feature: "admin-members-directory"
 owner_role: "admin"
 domain: "admin-members"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "members-directory-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -117,6 +117,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Split bloated `base.repository.ts` into `read`/`write`/`ledger` + thin facade and removed unused `admin-members-directory-base.repository.ts`.
 - Added `assertActor` (`401`) and `FOR UPDATE OF m` pessimistic locks on `updateMember`, `deleteMember`, `grantWaiver`.
 - Added explicit PG enum casts for `admin_members`, `admin_seats`, `admin_lockers`, `admin_membership_plans`, `admin_payments`, `admin_blacklist_entries`.
+- **Unit 21 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on all 5 `:id` routes (`PATCH :id`, `POST :id/waivers`, `DELETE :id`, `GET :id/ledger`, `GET :id`), extracted `ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY` and `ADMIN_MEMBERS_DIRECTORY_EVENT_SCHEMA_VERSION` constants (`$6::int` in `insertMemberOutboxEvent`), removed stray empty `@nestjs/common` import in `write.repository.ts`, and redacted `'name'` from RAG `PII_KEYS` and `title`.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -138,4 +139,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 21 audit fixes: `ParseUUIDPipe` on all 5 `:id` routes, currency & outbox schema-version constants (`$6::int`), removed stray empty `@nestjs/common` import, redacted `name` in RAG `PII_KEYS` and `title`. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

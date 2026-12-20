@@ -2,6 +2,8 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-seats-matrix.constants.ts
 
 export const ADMIN_SEATS_MATRIX_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
+export const ADMIN_SEATS_MATRIX_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const SEAT_MATRIX_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
 export const SEAT_MATRIX_CREATE_STATUS_VALUES = ['FREE', 'MAINTENANCE', 'BROKEN'] as const;

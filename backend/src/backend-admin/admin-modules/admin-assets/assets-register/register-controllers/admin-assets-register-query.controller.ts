@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin query controller for assets register list, KPIs, and detail reads with RAG projection.
 // FLOW: HTTP request -> AdminAssetsRegisterQueryController -> AdminAssetsRegisterService -> ApiSuccess / RAG
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -116,7 +116,7 @@ export class AdminAssetsRegisterQueryController {
   async getAssetById(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminAssetDomain> | unknown> {
     const res = await this.service.getAssetById(libraryId, id, tenantContext?.branchId);

@@ -12,6 +12,7 @@ import { validateSync } from 'class-validator';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import {
+  ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY,
   ADMIN_FINANCE_REFERRALS_EVENT_SCHEMA_VERSION,
   ADMIN_FINANCE_REFERRALS_EVENTS,
   ADMIN_FINANCE_REFERRALS_MESSAGES,
@@ -167,7 +168,7 @@ export class AdminFinanceReferralsService {
           referrerMemberId: dto.referrerMemberId.toLowerCase(),
           referredMemberNames: (dto.referredMemberNames ?? []).map((n) => n.trim()).filter(Boolean),
           bonusEarnedMinor: dto.bonusEarnedMinor,
-          currency: dto.currency ?? 'INR',
+          currency: dto.currency ?? ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY,
         });
         if (!created) throw new AdminFinanceReferralsNotFoundException('Referrer member not found for this branch');
         await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_REFERRALS_EVENTS.CREATED, resourceId: created.id, requestId, oldValue: null, newValue: { branchId: created.branchId, referrerMemberId: created.referrerMemberId, bonusEarnedMinor: created.bonusEarnedMinor, currency: created.currency } });

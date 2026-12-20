@@ -3,7 +3,7 @@ feature: "admin_members_enquiries"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "working-tree-unit-4"
 documentation_status: "current"
 portability_score: "8/8"
@@ -154,3 +154,10 @@ All API helpers preserve `errorCode`, `statusCode`, and `requestId` on `ApiRespo
   - Fixed Excel HTML escaping + formula-injection guard.
   - Fixed all 103 missing Tailwind v3 tokens and replaced `admin-dynamic-width-*` with native `<progress>`.
   - Upgraded `loading.tsx`, `error.tsx`, `not-found.tsx`, `contracts/host-stubs.d.ts`, EN/HI locales + merged catalogs, doc trio, and added `tests/AdminMembersEnquiriesEnhancements.test.tsx`.
+- **2026-12-20 (Unit 22 Audit & Repair):**
+  - Switched HTTP status constants to `http-status-codes` `StatusCodes` (`constants/admin_members_enquiries.constants.ts`).
+  - Fixed UTC `.toISOString().slice(0, 10)` bugs in `admin_members_enquiries_api.ts`, `useAdminMembersEnquiriesAddHook.ts`, and `AdminMembersEnquiriesEnquiryDetailPageView.tsx` (local calendar dates).
+  - Replaced `min-h-[400px]` → `min-h-96` in `AdminMembersEnquiriesEnquiryDetailPageView.tsx`.
+  - Fixed fail-open branch filter (`: true` leak when `branchId`/`preferredBranch` missing) in `useAdminMembersEnquiriesPage.tsx`.
+  - Upgraded `submitEnquiry` and `addFollowUp` idempotency fingerprints to full-payload `JSON.stringify`.
+  - Open `⚠️` notes: `locales/admin_members_enquiries_hi.json` retains Devanagari, raw `sonner` imports (host `src/lib/toast.ts` missing), and live runtime/CI blockers.

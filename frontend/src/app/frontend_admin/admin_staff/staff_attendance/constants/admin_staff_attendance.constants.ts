@@ -1,14 +1,29 @@
-// RESPONSIBILITY: HTTP status and structural skeleton constants owned by admin_staff / staff_attendance.
+// RESPONSIBILITY: HTTP status, shift definitions, status badge variants, and structural skeleton constants owned by admin_staff / staff_attendance.
+
+import { StatusCodes } from 'http-status-codes';
 
 export const ADMIN_STAFF_ATTENDANCE_HTTP_STATUS = {
-  OK: 200,
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  REQUEST_TIMEOUT: 408,
-  TOO_MANY_REQUESTS: 429,
-  INTERNAL_SERVER_ERROR: 500,
+  OK: StatusCodes.OK,
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
+  TOO_MANY_REQUESTS: StatusCodes.TOO_MANY_REQUESTS,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+} as const;
+
+export const ADMIN_STAFF_SHIFTS = [
+  { id: 'shift-morning', name: 'Morning Shift', timing: '07:00 AM - 03:00 PM', code: 'MORNING' },
+  { id: 'shift-evening', name: 'Evening Shift', timing: '03:00 PM - 11:00 PM', code: 'EVENING' },
+  { id: 'shift-night', name: 'Night Shift', timing: '11:00 PM - 07:00 AM', code: 'NIGHT' },
+] as const;
+
+export const ATTENDANCE_STATUS_VARIANTS = {
+  PRESENT: 'bg-success-bg text-success-text border-success',
+  LATE: 'bg-warning-bg text-warning-text border-warning',
+  ABSENT: 'bg-danger-bg text-danger-text border-danger',
+  ON_LEAVE: 'bg-info-bg text-info-text border-info',
 } as const;
 
 export const ADMIN_STAFF_ATTENDANCE_SKELETON_KPIS = [

@@ -20,7 +20,7 @@ export default function AdminStaffAttendanceError({
   return (
     <div
       role="alert"
-      className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-danger bg-card p-6 text-center"
+      className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-danger bg-card p-6 text-center"
     >
       <AlertCircle className="h-10 w-10 text-danger-text" aria-hidden="true" />
       <h2 className="mt-3 text-lg font-bold text-text-primary">{t('ERR_TITLE')}</h2>

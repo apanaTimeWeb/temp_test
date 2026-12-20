@@ -2,6 +2,8 @@
 // FLOW: controllers | services | exceptions | dto | mappers -> admin-members-coupons.constants.ts
 
 export const ADMIN_MEMBERS_COUPONS_RATE_TIER = 'ADMIN_STANDARD' as const;
+export const ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY = 'INR' as const;
+export const ADMIN_MEMBERS_COUPONS_EVENT_SCHEMA_VERSION = 1 as const;
 
 export const COUPON_DISCOUNT_TYPES_DB = ['FLAT', 'PERCENT'] as const;
 export const COUPON_DISCOUNT_TYPES_DTO = ['FLAT', 'PERCENT', 'PERCENTAGE'] as const;

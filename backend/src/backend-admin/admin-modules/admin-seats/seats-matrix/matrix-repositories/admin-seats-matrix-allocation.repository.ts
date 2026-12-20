@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 import { AdminSeatsMatrixConflictException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 import { checkMatrixSeatActiveMember } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-read.repository.js';
 
@@ -62,7 +63,7 @@ export async function allocateMatrixSeatRecord(
 
   const cleanCode = input.smartId?.trim() || null;
   const cleanPhone = input.phone?.trim() || null;
-  const tenantTodayExpr = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
+  const tenantTodayExpr = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $13::text))::date FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
   const expiryExpr = `COALESCE($10::date, (${tenantTodayExpr} + 30))`;
 
   let existingMemberId: string | null = null;
@@ -84,10 +85,10 @@ export async function allocateMatrixSeatRecord(
           SET name = $3, member_code = COALESCE($4, member_code), phone = COALESCE($5, phone),
               seat_id = $6::uuid, shift_id = COALESCE($7::uuid, shift_id), plan_id = COALESCE($8::uuid, plan_id),
               locker_id = COALESCE($9::uuid, locker_id),
-              expiry_date = COALESCE($10::date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
+              expiry_date = COALESCE($10::date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $11::text))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
               status = 'ACTIVE'::public.admin_members_status_enum, updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, memberId, input.studentName.trim(), cleanCode, cleanPhone, seat.id, resolvedShiftId, resolvedPlanId, resolvedLockerId, input.expiryDate?.trim() || null],
+      [libraryId, memberId, input.studentName.trim(), cleanCode, cleanPhone, seat.id, resolvedShiftId, resolvedPlanId, resolvedLockerId, input.expiryDate?.trim() || null, ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE],
     );
   } else {
     memberId = randomUUID();
@@ -105,7 +106,7 @@ export async function allocateMatrixSeatRecord(
       [
         memberId, libraryId, seat.branch_id, cleanCode ?? `SL-${seat.seat_code}`,
         input.studentName.trim(), generatedEmail, cleanPhone ?? '0000000000',
-        resolvedPlanId, resolvedShiftId, input.expiryDate?.trim() || null, resolvedLockerId, seat.id,
+        resolvedPlanId, resolvedShiftId, input.expiryDate?.trim() || null, resolvedLockerId, seat.id, ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE,
       ],
     );
   }
@@ -115,13 +116,13 @@ export async function allocateMatrixSeatRecord(
       await manager.query(
         `UPDATE public.admin_lockers
             SET status = 'OCCUPIED'::public.admin_lockers_status_enum, allotted_member_id = $3::uuid, seat_number = $4,
-                allotted_date = COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE),
-                expiry_date = COALESCE($5::date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'Asia/Kolkata'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
+                allotted_date = COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $6::text))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE),
+                expiry_date = COALESCE($5::date, COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $6::text))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE) + 30),
                 updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND id = $2::uuid
             AND status = 'FREE'::public.admin_lockers_status_enum AND allotted_member_id IS NULL AND deleted_at IS NULL
           RETURNING id::text AS id`,
-        [libraryId, resolvedLockerId, memberId, seat.seat_code, input.expiryDate?.trim() || null],
+        [libraryId, resolvedLockerId, memberId, seat.seat_code, input.expiryDate?.trim() || null, ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE],
       ),
     ) as Array<{ id: string }>;
     if (!lkUpdated[0]) throw new AdminSeatsMatrixConflictException('Requested locker is unavailable');

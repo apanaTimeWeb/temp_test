@@ -212,7 +212,7 @@ export function AdminSeatsMatrixFloorPlanView({
                     type="button"
                     data-testid={`admin_seat_matrix-seat-${seat.id}`}
                     onClick={() => onSelectSeat(seat)}
-                    className={`group relative flex flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-[105px] text-left ${cardBorderBg}`}
+                    className={`group relative flex flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-28 text-left ${cardBorderBg}`}
                     title={seat.student ? `${seat.student}${seat.smartId ? ` (${seat.smartId})` : ''} · ${seat.shift || '—'} · Expires: ${seat.expiry || '—'}` : isMaint ? 'Under Maintenance' : `Seat S-${seat.id} Available for Allocation`}
                   >
                     <div className="flex items-center justify-between w-full">

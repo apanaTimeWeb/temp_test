@@ -95,7 +95,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="font-mono text-xs text-success-text font-medium">{p.data.phone}</span>
                   {p.data.branch && (
-                    <span className="text-xs bg-surface border border-border px-1.5 py-0.5 rounded text-text-secondary truncate max-w-[90px]">
+                    <span className="text-xs bg-surface border border-border px-1.5 py-0.5 rounded text-text-secondary truncate max-w-24">
                       {p.data.branch}
                     </span>
                   )}
@@ -204,7 +204,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
         if (err) {
           return (
             <div className="flex h-full items-center">
-              <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg border border-danger px-2 py-0.5 text-xs font-semibold text-danger-text truncate max-w-[140px]" title={err}>
+              <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg border border-danger px-2 py-0.5 text-xs font-semibold text-danger-text truncate max-w-36" title={err}>
                 <AlertCircle size={11} className="shrink-0 text-danger-text" />
                 <span className="truncate">{err}</span>
               </span>

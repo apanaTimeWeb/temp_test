@@ -2,7 +2,7 @@
 feature: "admin-lockers-matrix"
 owner_role: "admin"
 domain: "admin-lockers"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "lockers-matrix-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -112,6 +112,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **Owned Tables**: `public.admin_lockers` (`admin_lockers_status_enum`), `public.admin_locker_policies`.
 - **Related Tables**: `public.audit_logs`, `public.outbox_events` (`LOCKER.*` v1), `public.admin_members`/`public.branches` (read joins/ownership).
 - **Applied Migrations (untouched, Rule 24)**: `1796500000014-AdminLockersMatrix-CreateTable.ts`, `1796500000032-AdminLockersMatrix-CreatePolicyTable.ts`.
+- **Live PG Schema Note (`⚠️`)**: `admin_lockers.status` live PG enum `public.admin_lockers_status_enum` has `{FREE,OCCUPIED,MAINTENANCE,EXPIRED,UNKNOWN}`; verify alignment against applied migration `1796500000014` in a fresh disposable DB replay (Rule 24 untouched).
+- **Unit 18 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PATCH :id`, extracted `ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY` and `ADMIN_LOCKERS_MATRIX_EVENT_SCHEMA_VERSION` constants (bound `$6::int` in `insertLockerOutboxEvent`), removed stray empty `@nestjs/common` imports in policy & write repositories, and added `'studentName'` to RAG `PII_KEYS`.
 - Fixed unqualified `RETURNING` subqueries (`library_id`/`branch_id`/`allotted_member_id`) and added `b.library_id = l.library_id`.
 - All 4 mutations require `Idempotency-Key` and verified JWT `actorId` (`401`), writing `audit_logs` and Rule 50 `outbox_events` atomically.
 - `updateLocker` locks row via `FOR UPDATE OF l`, validates branch-scoped member ownership (`404`), prevents duplicate active locker (`409`), and stamps `allotted_by_staff_id` from JWT on `OCCUPIED`.
@@ -136,4 +138,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 18 audit fixes: `ParseUUIDPipe` on `PATCH :id`, currency & outbox schema-version constants, removed stray empty `@nestjs/common` imports, added `studentName` to RAG `PII_KEYS`, and noted live PG enum check. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

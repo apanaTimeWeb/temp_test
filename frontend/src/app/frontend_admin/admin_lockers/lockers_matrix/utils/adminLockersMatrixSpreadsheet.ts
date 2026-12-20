@@ -1,7 +1,7 @@
 // RESPONSIBILITY: CSV and Excel (.xls) export helpers with HTML escaping and formula-injection neutralization.
 
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 

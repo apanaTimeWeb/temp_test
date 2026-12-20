@@ -15,6 +15,7 @@ interface AdminAccountsSeatGapReportTimeHorizonBarProps {
   setCustomEndDate: (val: string) => void;
   timeRangeLabel: string;
   count: number;
+  isInvalidRange?: boolean;
 }
 
 export function AdminAccountsSeatGapReportTimeHorizonBar({
@@ -26,6 +27,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
   setCustomEndDate,
   timeRangeLabel,
   count,
+  isInvalidRange = false,
 }: AdminAccountsSeatGapReportTimeHorizonBarProps) {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
 
@@ -68,7 +70,8 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
               aria-label={t('START_DATE_ARIA')}
-              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              aria-invalid={isInvalidRange || undefined}
+              className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
             />
             <span className="text-text-secondary">{t('RANGE_TO')}</span>
             <input
@@ -76,7 +79,8 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
               aria-label={t('END_DATE_ARIA')}
-              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              aria-invalid={isInvalidRange || undefined}
+              className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
             />
           </div>
         )}

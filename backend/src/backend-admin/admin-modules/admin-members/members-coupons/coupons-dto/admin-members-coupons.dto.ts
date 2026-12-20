@@ -8,6 +8,7 @@ import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLen
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 import {
+  ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY,
   COUPON_DISCOUNT_TYPES_DTO,
   COUPON_FORMATS,
   COUPON_INT4_MAX,
@@ -28,7 +29,7 @@ export class AdminMembersCouponCreateDto {
   @IsInt() @Min(1) @Max(COUPON_INT4_MAX)
   declare discountValue: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY })
   @IsOptional() @IsString() @Matches(/^[A-Z]{3}$/)
   declare currency?: string;
 

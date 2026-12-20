@@ -12,7 +12,7 @@ import {
   ADMIN_STAFF_DIRECTORY_QUERY_KEYS,
   buildStaffDirectoryScopeKey,
 } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.query_keys';
-import { ADMIN_STAFF_DIRECTORY_NAVIGATION } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
+import { ADMIN_STAFF_DIRECTORY_NAVIGATION } from '@/app/frontend_admin/admin_staff/staff_directory/constants/admin_staff_directory.constants';
 import type { AdminStaffDirectoryCreateManagerFormValues, AdminStaffDirectoryManager, AdminStaffDirectoryTab } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import type { AdminStaffDirectoryManagerDetailTab } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import {
@@ -26,10 +26,27 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 type CreatePayload = { branchId: string; name: string; username: string; email: string; phone: string; password?: string; status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED' };
 type UpdateVars = { managerId: string; status: AdminStaffDirectoryManager['status']; apiStatus: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; idempotencyKey: string };
+type IdempotencySlot = { sig: string; key: string } | null;
+
+function resolveIdempotencyKey(ref: { current: IdempotencySlot }, sig: string): string {
+  if (ref.current && ref.current.sig === sig) return ref.current.key;
+  const next = { sig, key: createIdempotencyKey() };
+  ref.current = next;
+  return next.key;
+}
+
+function hashSecretForFingerprint(value: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    h ^= value.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
 
 export default function useAdminStaffDirectory() {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
@@ -55,10 +72,10 @@ export default function useAdminStaffDirectory() {
   const scopeKey = buildStaffDirectoryScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);
   const queryClient = useQueryClient();
-  const createKeyRef = useRef<string | null>(null);
-  const updateKeyRef = useRef<string | null>(null);
-  const resetPasswordKeyRef = useRef<string | null>(null);
-  const deleteKeyRef = useRef<string | null>(null);
+  const createKeyRef = useRef<IdempotencySlot>(null);
+  const updateKeyRef = useRef<IdempotencySlot>(null);
+  const resetPasswordKeyRef = useRef<IdempotencySlot>(null);
+  const deleteKeyRef = useRef<IdempotencySlot>(null);
   const fmtErr = useCallback((err: unknown, key: string) => resolveAdminStaffDirectoryErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t(key) }), [t]);
 
   const managersQuery = useQuery({
@@ -71,7 +88,7 @@ export default function useAdminStaffDirectory() {
   const rawManagers = useMemo(() => managersQuery.data ?? [], [managersQuery.data]);
   const managers = useMemo(() => {
     if (isAllBranches || !selectedBranch) return rawManagers;
-    return rawManagers.filter((m) => (m.branchId ? m.branchId.toLowerCase() === selectedBranch.id.toLowerCase() : !m.branch || m.branch === '—' || m.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(m.branch.toLowerCase())));
+    return rawManagers.filter((m) => Boolean(m.branchId) && m.branchId!.toLowerCase() === selectedBranch.id.toLowerCase());
   }, [rawManagers, isAllBranches, selectedBranch]);
 
   const invalidateAll = () => queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all });
@@ -112,12 +129,11 @@ export default function useAdminStaffDirectory() {
     if (!targetBranchId) return 'blocked';
     if (managers.some((m) => m.username.toLowerCase() === values.username.trim().toLowerCase() || m.email.toLowerCase() === values.email.trim().toLowerCase())) return 'duplicate';
     const tempPassword = values.passwordSetup === 'manual' ? (values.manualPassword?.trim() ?? '') : `Mgr@${values.username.trim().slice(0, 4).toUpperCase()}2026`;
-    const idempotencyKey = (createKeyRef.current ??= createIdempotencyKey());
+    const payload: CreatePayload = { branchId: targetBranchId, name: values.fullName.trim(), username: values.username.trim(), email: values.email.trim(), phone: values.phone.trim(), password: tempPassword, status: values.initialStatus === 'Suspended' ? 'SUSPENDED' : 'ACTIVE' };
+    const sig = JSON.stringify({ ...payload, password: hashSecretForFingerprint(tempPassword) });
+    const idempotencyKey = resolveIdempotencyKey(createKeyRef, sig);
     try {
-      await createMutation.mutateAsync({
-        payload: { branchId: targetBranchId, name: values.fullName.trim(), username: values.username.trim(), email: values.email.trim(), phone: values.phone.trim(), password: tempPassword, status: values.initialStatus === 'Suspended' ? 'SUSPENDED' : 'ACTIVE' },
-        idempotencyKey,
-      });
+      await createMutation.mutateAsync({ payload, idempotencyKey });
       return 'created';
     } catch (err) {
       return isStaffDirectoryConflictError(err) ? 'duplicate' : 'blocked';
@@ -126,15 +142,16 @@ export default function useAdminStaffDirectory() {
   const handleUpdateManagerStatus = useCallback((managerId: string, status: AdminStaffDirectoryManager['status']) => {
     if (updateMutation.isPending) return;
     const apiStatus = status === 'Suspended' ? 'SUSPENDED' : status === 'Deactivated' ? 'DEACTIVATED' : 'ACTIVE';
-    updateMutation.mutate({ managerId, status, apiStatus, idempotencyKey: (updateKeyRef.current ??= createIdempotencyKey()) });
+    updateMutation.mutate({ managerId, status, apiStatus, idempotencyKey: resolveIdempotencyKey(updateKeyRef, `${managerId}:${apiStatus}`) });
   }, [updateMutation]);
   const handleResetStaffPassword = useCallback((managerId: string, payload: AdminStaffResetPasswordPayload) => {
     if (resetPasswordMutation.isPending) return Promise.reject(new Error('Request already in progress'));
-    return resetPasswordMutation.mutateAsync({ managerId, payload, idempotencyKey: (resetPasswordKeyRef.current ??= createIdempotencyKey()) });
+    const sig = JSON.stringify({ managerId, mode: payload.mode, requirePasswordChange: payload.requirePasswordChange, pwHash: hashSecretForFingerprint(payload.password ?? '') });
+    return resetPasswordMutation.mutateAsync({ managerId, payload, idempotencyKey: resolveIdempotencyKey(resetPasswordKeyRef, sig) });
   }, [resetPasswordMutation]);
   const handleDeleteStaff = useCallback(async (managerId: string) => {
     if (deleteMutation.isPending) return;
-    await deleteMutation.mutateAsync({ managerId, idempotencyKey: (deleteKeyRef.current ??= createIdempotencyKey()) });
+    await deleteMutation.mutateAsync({ managerId, idempotencyKey: resolveIdempotencyKey(deleteKeyRef, managerId) });
   }, [deleteMutation]);
   const openManagerDetails = (manager: AdminStaffDirectoryManager) => { setViewingManager(manager); setManagerDetailTab('overview'); };
   const managerCounts = useMemo(() => ({

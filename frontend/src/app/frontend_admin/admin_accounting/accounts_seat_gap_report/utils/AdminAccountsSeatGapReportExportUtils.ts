@@ -12,17 +12,22 @@ export function escapeAdminAccountingCsvCell(value: unknown): string {
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
-/** Exports the visible seat-gap rows in the same formatted INR units shown by the table. */
-export function buildAdminAccountsSeatGapReportCsv(rows: readonly AdminAccountingSeatGapRow[]): string {
+/** Exports the visible seat-gap rows in the same formatted currency units shown by the table. */
+export function buildAdminAccountsSeatGapReportCsv(
+  rows: readonly AdminAccountingSeatGapRow[],
+  options?: { locale?: string; currency?: string },
+): string {
+  const currency = options?.currency?.trim().toUpperCase() || rows[0]?.currency || 'INR';
+  const locale = options?.locale ?? 'en-IN';
   const data: readonly (readonly unknown[])[] = [
-    ['Seat No', 'Shift', 'Floor', 'Last Occupied', 'Gap Days', 'Revenue Loss (INR)', 'Status'],
+    ['Seat No', 'Shift', 'Floor', 'Last Occupied', 'Gap Days', `Revenue Loss (${currency})`, 'Status'],
     ...rows.map((row) => [
       row.seatNo,
       row.shift,
       row.floor,
       row.lastOccupied,
       row.gapDays,
-      formatAdminAccountingCurrency(row.revenueLoss),
+      formatAdminAccountingCurrency(row.revenueLoss, locale, row.currency ?? currency),
       row.status,
     ]),
   ];

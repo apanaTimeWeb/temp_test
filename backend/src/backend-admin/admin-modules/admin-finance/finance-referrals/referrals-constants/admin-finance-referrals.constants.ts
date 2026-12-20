@@ -3,6 +3,10 @@
 
 export const ADMIN_FINANCE_REFERRALS_RATE_TIER = 'ADMIN_STANDARD' as const;
 
+export const ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY = 'INR' as const;
+
+export const ADMIN_FINANCE_REFERRALS_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
+
 export const ADMIN_FINANCE_REFERRAL_VOUCHER_MODE_VALUES = ['FEE_ADJUSTMENT', 'CASH_UPI'] as const;
 
 export const ADMIN_FINANCE_REFERRALS_FORMAT_VALUES = ['json', 'rag'] as const;

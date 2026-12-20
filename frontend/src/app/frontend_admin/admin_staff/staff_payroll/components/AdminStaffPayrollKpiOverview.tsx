@@ -1,6 +1,6 @@
 'use client';
 
-import { getDynamicPayrollMonths } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.url_config';
+import { getDynamicPayrollMonths } from '@/app/frontend_admin/admin_staff/staff_payroll/constants/admin_staff_payroll.constants';
 import type { AdminStaffPayrollModel } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
 import { Calendar, CheckCircle2, Clock, Search, TrendingDown, Users, Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -45,15 +45,24 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
             <span className="font-semibold uppercase tracking-wider">{t('KPI_PAYOUT_PROGRESS')}</span>
             <span className="font-bold text-info-text">{progressPercent}%</span>
           </div>
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface">
-            <div
-              className={`h-full rounded-full bg-success motion-safe:transition-all motion-safe:duration-500 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPercent)))}`}
-              role="progressbar"
-              aria-valuenow={progressPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={t('KPI_PAYOUT_PROGRESS')}
-            />
+          <div
+            className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface"
+            role="progressbar"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={t('KPI_PAYOUT_PROGRESS')}
+          >
+            <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" className="block h-full w-full">
+              <rect
+                x={0}
+                y={0}
+                width={Math.min(100, Math.max(0, Math.round(progressPercent)))}
+                height={8}
+                rx={4}
+                className="fill-success"
+              />
+            </svg>
           </div>
           <span className="mt-2 block text-xs text-text-secondary">{t('KPI_COMPLETION_RATE')}</span>
         </div>

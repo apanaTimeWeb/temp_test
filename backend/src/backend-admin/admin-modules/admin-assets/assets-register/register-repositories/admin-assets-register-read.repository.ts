@@ -89,7 +89,7 @@ export async function getAdminAssetsKpis(
   libraryId: string,
   branchId?: string,
 ): Promise<AdminAssetsRegisterKpisDomain> {
-  const params: unknown[] = [libraryId, ADMIN_ASSETS_REGISTER_DEFAULT_TIMEZONE, ADMIN_ASSETS_REGISTER_WARRANTY_ALERT_DAYS];
+  const params: unknown[] = [libraryId, ADMIN_ASSETS_REGISTER_DEFAULT_TIMEZONE, ADMIN_ASSETS_REGISTER_WARRANTY_ALERT_DAYS, 'INR'];
   let branchFilter = '';
   if (branchId) {
     params.push(branchId);
@@ -99,7 +99,7 @@ export async function getAdminAssetsKpis(
     `WITH tenant_tz AS (
        SELECT COALESCE(NULLIF(BTRIM(l.timezone), ''), $2::text) AS tz
          FROM public.libraries l
-        WHERE l.id = $1::uuid
+        WHERE l.id = $1::uuid AND l.deleted_at IS NULL
         UNION ALL
        SELECT $2::text AS tz
         LIMIT 1
@@ -120,7 +120,7 @@ export async function getAdminAssetsKpis(
        )::int AS warranty_expiring_soon_count,
        COALESCE(SUM(a.purchase_cost_minor), 0)::text AS total_purchase_cost_minor,
        COALESCE(SUM(a.current_book_value_minor), 0)::text AS total_book_value_minor,
-       COALESCE(MAX(a.currency), 'INR') AS currency
+       COALESCE(MAX(a.currency), $4::text) AS currency
      FROM public.admin_assets a
      CROSS JOIN tenant_tz
      WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL${branchFilter}`,
@@ -176,7 +176,7 @@ export async function checkAssetCodeExists(
 export async function getTenantTodayDate(manager: EntityManager, libraryId: string): Promise<string> {
   const rows = (await manager.query(
     `SELECT (NOW() AT TIME ZONE COALESCE(
-       (SELECT NULLIF(BTRIM(timezone), '') FROM public.libraries WHERE id = $1::uuid LIMIT 1),
+       (SELECT NULLIF(BTRIM(timezone), '') FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1),
        $2::text
      ))::date::text AS today`,
     [libraryId, ADMIN_ASSETS_REGISTER_DEFAULT_TIMEZONE],

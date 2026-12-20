@@ -1,5 +1,5 @@
 import type { AdminAssetRecord } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const FORMULA_PREFIX = /^[\u0000-\u0020]*[=+\-@\t\r]/;
 const PLAIN_SIGNED_NUMBER = /^-?\d+(?:\.\d+)?$/;
@@ -26,6 +26,13 @@ export function escapeAssetsExcelCell(value: unknown): string {
 
 export function escapeAssetsCsvCell(value: unknown): string {
   return `"${neutralizeFormula(value).replaceAll('"', '""')}"`;
+}
+
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 function triggerAssetDownload(blob: Blob, filename: string): void {
@@ -66,7 +73,7 @@ export function exportAdminAssetsCsv(filteredRecords: AdminAssetRecord[]): void 
   const csv = [ASSET_HEADERS.map(escapeAssetsCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerAssetDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    `admin-asset-register-audit-${new Date().toISOString().slice(0, 10)}.csv`,
+    `admin-asset-register-audit-${toLocalCalendarIsoDate()}.csv`,
   );
   toast.success(`Exported ${filteredRecords.length} asset records to CSV`, { id: 'admin-assets-csv-export' });
 }
@@ -95,7 +102,7 @@ export function exportAdminAssetsExcel(filteredRecords: AdminAssetRecord[]): voi
   `.trim();
   triggerAssetDownload(
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `admin-asset-register-audit-${new Date().toISOString().slice(0, 10)}.xls`,
+    `admin-asset-register-audit-${toLocalCalendarIsoDate()}.xls`,
   );
   toast.success(`Exported ${filteredRecords.length} asset records to Excel (.xls)`, { id: 'admin-assets-excel-export' });
 }

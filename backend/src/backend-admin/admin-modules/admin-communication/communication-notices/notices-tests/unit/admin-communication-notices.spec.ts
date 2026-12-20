@@ -84,8 +84,12 @@ describe('AdminCommunicationNotices unit suite', () => {
 
     const res = await service.listNotices(LIBRARY_ID, BRANCH_ID, 'URGENT', 'true', 2, 10, '50%_holiday');
     assert.equal(res.meta?.total, 15);
-    assert.equal(calls[0]?.params?.[3], '%50\\%\\_holiday%');
+    assert.equal(calls[0]?.params?.[3], 'Asia/Kolkata');
+    assert.equal(calls[0]?.params?.[4], '%50\\%\\_holiday%');
     assert.ok(calls[0]?.sql.includes('public.libraries'));
+    assert.ok(calls[0]?.sql.includes('l.deleted_at IS NULL'));
+    assert.ok(calls[0]?.sql.includes('$4::text'));
+    assert.equal(calls[0]?.sql.includes("'Asia/Kolkata'"), false);
     assert.ok(calls[1]?.sql.includes("ESCAPE '\\'"));
     assert.ok(calls[1]?.sql.includes('ORDER BY n.created_at DESC, n.id DESC'));
   });

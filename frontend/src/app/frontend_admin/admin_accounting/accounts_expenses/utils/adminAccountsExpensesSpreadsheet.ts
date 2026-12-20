@@ -1,6 +1,13 @@
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import { escapeExpenseHtml } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesFilter';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 function triggerExpenseDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -47,7 +54,7 @@ export function exportAdminExpensesCsv(visibleExpenses: AdminAccountingExpense[]
   const csv = [headers.map(escapeExpenseCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerExpenseDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    `admin-accounting-expenses-${new Date().toISOString().slice(0, 10)}.csv`,
+    `admin-accounting-expenses-${toLocalCalendarIsoDate()}.csv`,
   );
   toast.success(`Exported ${visibleExpenses.length} expense records to CSV`, { id: 'admin-expenses-csv-export' });
 }
@@ -83,7 +90,7 @@ export function exportAdminExpensesExcel(visibleExpenses: AdminAccountingExpense
   `.trim();
   triggerExpenseDownload(
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `admin-accounting-expenses-${new Date().toISOString().slice(0, 10)}.xls`,
+    `admin-accounting-expenses-${toLocalCalendarIsoDate()}.xls`,
   );
   toast.success(`Exported ${visibleExpenses.length} expense records to Excel (.xls)`, { id: 'admin-expenses-excel-export' });
 }

@@ -20,7 +20,7 @@ import { displayValue } from '@/lib/display_value';
 import { AlertOctagon, Download, FileSpreadsheet, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 export { formatAdminBlacklistDate, AdminBlacklistFormDialog };
 export type { AdminBlacklistFormDialogProps };
@@ -139,14 +139,14 @@ export default function AdminMembersBlacklistMain() {
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const visibleRecords = useMemo(() => {
     if (isAllBranches || !selectedBranch) return records;
-    return records.filter(
-      (r) =>
-        r.banScope === 'NETWORK_WIDE' ||
-        (r.branchId && r.branchId.toLowerCase() === selectedBranchId.toLowerCase()) ||
-        !r.branch ||
-        r.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-        selectedBranch.name.toLowerCase().includes(r.branch.toLowerCase()),
-    );
+    return records.filter((r) => {
+      if (r.banScope === 'NETWORK_WIDE') return true;
+      if (r.branchId) return r.branchId.toLowerCase() === selectedBranchId.toLowerCase();
+      if (!r.branch) return false;
+      const rBranch = r.branch.toLowerCase();
+      const targetName = selectedBranch.name.toLowerCase();
+      return rBranch.includes(targetName) || targetName.includes(rBranch);
+    });
   }, [records, isAllBranches, selectedBranch, selectedBranchId]);
 
   return (

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller handling expense creation, approval/rejection, and soft-delete (Rule 48, Rule 103).
 // FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> IdempotencyInterceptor -> AdminAccountingExpensesCommandController -> Service
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -64,7 +64,7 @@ export class AdminAccountingExpensesCommandController {
   approveOrReject(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminAccountingExpenseApprovalDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     return this.service.approveOrReject(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
@@ -84,7 +84,7 @@ export class AdminAccountingExpensesCommandController {
   deleteExpense(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteExpense(libraryId, id, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
   }

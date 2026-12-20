@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Renders a single notification row with category badge, priority pill, and mark-read action.
 
 import type { AdminCommunicationNotification } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
+import { isSafeAdminNotificationLink } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import {
   Armchair,
   ArrowUpRight,
@@ -83,7 +84,7 @@ export function AdminCommunicationNotificationCard({
           <Clock size={12} className="text-text-secondary" />
           <span className="font-mono text-xs">{n.timeText ?? (n.timeKey ? t(n.timeKey) : '—')}</span>
         </div>
-        {n.link && n.link.startsWith('/admin/') && (
+        {isSafeAdminNotificationLink(n.link) && (
           <Link
             href={n.link}
             className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"

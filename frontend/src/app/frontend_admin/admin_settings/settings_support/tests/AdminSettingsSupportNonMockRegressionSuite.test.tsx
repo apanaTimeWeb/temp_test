@@ -1,5 +1,5 @@
 // Consolidated from useAdminSettingsSupportUnsavedChangesGuard.test.ts; preserves the module-owned guard hook and its navigation assertions.
-import { ADMIN_SUPPORT_URLS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
+import { ADMIN_SETTINGS_SUPPORT_API } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import { ADMIN_SUPPORT_ANNOUNCEMENT_FIXTURES,ADMIN_SUPPORT_DEMO_TICKETS,ADMIN_SUPPORT_DOCUMENTATION_FIXTURES,ADMIN_SUPPORT_FAQ_FIXTURES,ADMIN_SUPPORT_MSW_HANDLERS,ADMIN_SUPPORT_SYSTEM_STATUS_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_support/mocks/scenarios/admin_settings_support.scenarios';
 import { AdminSupportTicketSchema } from '@/app/frontend_admin/admin_settings/settings_support/schemas/AdminSettingsSupportTicketSchema';
 import { AdminSettingsSupportHarness as HarnessScenarioComponent } from '@/app/frontend_admin/admin_settings/settings_support/tests/harness/AdminSettingsSupportHarness';
@@ -45,7 +45,7 @@ describe("Consolidated: AdminSettingsSupportMSWContractBoundary", () => {
     describe('Support API contract boundary', () => {
         it('fails closed with an explicit 501 instead of inventing a successful DTO', async () => {
             mswTestServer.use(...ADMIN_SUPPORT_MSW_HANDLERS);
-            const response = await fetch(new URL(ADMIN_SUPPORT_URLS.LIST, 'http://localhost'));
+            const response = await fetch(new URL(ADMIN_SETTINGS_SUPPORT_API.LIST, 'http://localhost'));
             expect(response.status).toBe(501);
             await expect(response.json()).resolves.toMatchObject({
                 code: 'API_CONTRACT_UNAVAILABLE',

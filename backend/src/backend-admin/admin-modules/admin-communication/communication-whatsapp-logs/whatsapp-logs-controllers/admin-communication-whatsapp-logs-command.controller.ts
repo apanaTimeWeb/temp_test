@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for WhatsApp delivery logs with JWT/RBAC and idempotency.
 // FLOW: HTTP request -> AdminCommunicationWhatsappLogsCommandController -> service -> ApiSuccess
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -75,7 +75,7 @@ export class AdminCommunicationWhatsappLogsCommandController {
   updateStatus(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminCommunicationWhatsappLogStatusDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
     return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId, {

@@ -3,7 +3,7 @@ feature: "admin_shifts_management"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -109,3 +109,12 @@ Base prefix: `/api/v1/admin/shifts` (`JwtAuthGuard`, `RolesGuard`, `@Roles(Admin
 
 ## 22. Deliverables
 - Repaired module code, `components/AdminShiftsManagementMain.tsx`, `components/AdminShiftsManagementDeleteDialog.tsx`, `utils/resolveAdminShiftsManagementErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminShiftsManagementEnhancements.test.tsx`.
+
+## 23. Unit 31 Audit Fixes (2026-12-20)
+- Replaced hardcoded HTTP status numbers in `constants/admin_shifts_management.constants.ts` with `StatusCodes` from `http-status-codes`.
+- Extracted `ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY` and reused across `adminShiftsManagementMapper.ts` and `formatAdminShiftsManagementCurrency.ts`.
+- Upgraded all 4 idempotency refs in `useAdminShiftsManagementMutations.ts` to fingerprinted `{ sig, key }` slots (preserving same key on transient retry, rotating key on changed payload/target, clearing on success).
+- Replaced `new Date().toISOString().slice(0, 10)` in `AdminShiftsManagementPage.tsx` CSV export with local calendar helper `toLocalCalendarIsoDate()`.
+- Hardened branch filter in `AdminShiftsManagementPage.tsx` to fail closed on missing/mismatched `branchId` when a specific branch is selected.
+- Aligned `AdminShiftsManagementEditModal.tsx` shift title `maxLength` (`100` → `80`) with backend `AdminShiftsUpdateRequestDto`.
+- Open `⚠️` notes: modal components keep inline English copy pending EN/HI key extraction and `max-h-[90vh]`/`max-h-[92vh]` viewport utilities; raw `sonner` imports await shared `frontend/src/lib/toast.ts`; `AdminShiftsManagementPricingEngine.ts` uses local storage for legacy pricing helper; `handleImportShifts` submits parallel per-row creates without batch rollback; `mapShiftRow` assumes 2-decimal minor units; Devanagari retained in `locales/admin_shifts_management_hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, SAST/SCA/`gitleaks`/`eslint`) remain pending.

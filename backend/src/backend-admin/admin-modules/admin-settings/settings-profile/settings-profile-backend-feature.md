@@ -1,7 +1,7 @@
 ---
 feature: "admin-settings-profile"
 owner_role: "admin"
-module_version: "1.0.1"
+module_version: "1.1.0"
 api_contract_source: "settings-profile-backend-contract.md"
 last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
@@ -117,10 +117,12 @@ Latest fresh verification (2026-12-20): `TSC_EXIT=0`, `UNIT_EXIT=0` (`7/7`), `PG
 1. Keep folder at `src/backend-admin/admin-modules/admin-settings/settings-profile/`.
 2. Register `SettingsProfileModule` in `admin-settings.module.ts`.
 3. Applied migration: `profile-migrations/1796500000022-AdminSettingsProfile-CreateTable.ts` (untouched per Rule 24).
-4. Host follow-ups: register the 3 events in `src/core/event-registry.constants.ts`, upgrade `admin-idempotency.interceptor.ts` to durable PG `idempotency_keys`, wire exception filter `validationErrors`/`messageKey`, BullMQ relay worker, and CI scanners.
+4. Host follow-ups: upgrade `admin-idempotency.interceptor.ts` to durable PG `idempotency_keys`, wire exception filter `validationErrors`/`messageKey`, BullMQ relay worker, and CI scanners. (All 3 `ADMIN.SETTINGS_PROFILE.*` events verified registered in `src/core/event-registry.constants.ts:178-180`.)
+- **Unit 27 Fixes (v1.1.0)**: Added `ParseUUIDPipe` on `DELETE sessions/:sessionId`, extracted `ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE`, `ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY`, and `ADMIN_SETTINGS_PROFILE_EVENT_SCHEMA_VERSION` (`$6::int` in `writeOutboxEvent`).
 
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| `1.1.0` | `2026-12-20` | Antigravity | Unit 27 audit fixes: `ParseUUIDPipe` on `DELETE sessions/:sessionId`, timezone/currency/outbox schema-version constants (`$6::int`), verified event registry lines 178-180. |
 | `1.0.1` | `2026-12-20` | AI Architect | Audit fixes: removed silent DB catches, added `FOR UPDATE`, `audit_logs`, `outbox_events`, Rule 75 split (`service<=300L`, `subscription.repository`), sequential quota counts, `assertActor`, `mapPgError`, `licenseKey` RAG strip, EN/HI locales, live PG verified rollback. |
 | `1.0.0` | `2026-12-10` | AI Architect | Initial scan-generated documentation. |

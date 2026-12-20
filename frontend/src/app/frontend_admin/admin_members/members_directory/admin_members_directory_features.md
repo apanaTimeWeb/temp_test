@@ -3,7 +3,7 @@ feature: "admin_members_directory"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-20"
 last_verified_commit: "working-tree-unit-3"
 documentation_status: "current"
 portability_score: "8/8"
@@ -170,3 +170,8 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` in `Ap
   - Fixed Excel HTML escaping + formula-injection guard and replaced hardcoded `/ 100` currency divisors in RosterPrint & Spreadsheet utils.
   - Fixed 120 missing Tailwind v3 CSS tokens across 19 files and replaced `admin-dynamic-width-*` with native `<progress>`.
   - Upgraded `loading.tsx`, `error.tsx`, `not-found.tsx`, `contracts/host-stubs.d.ts`, EN/HI locales + merged catalogs, doc trio, and added `tests/AdminMembersDirectoryEnhancements.test.tsx`.
+- **2026-12-20 (Unit 21 Audit & Repair):**
+  - Switched HTTP status constants to `http-status-codes` `StatusCodes` (`constants/admin_members_directory.constants.ts`).
+  - Fixed UTC `.toISOString().slice(0, 10)` bug in `useAdminMembersDirectoryMutations.ts` via `toLocalCalendarIsoDate()`, and upgraded `handleSaveDemoMember`/`handleAddMember` idempotency fingerprints to full-payload `JSON.stringify`.
+  - Replaced arbitrary Tailwind pixel widths (`min-w-[70px]`, `min-w-[200px]`, `min-w-[160px]`, `min-h-[180px]`) and `focus:ring-primary` with canonical Tailwind v3 tokens (`min-w-20`, `min-w-48`, `min-w-40`, `min-h-44`, `focus-visible:ring-focus-ring`).
+  - Open `⚠️` notes: `AdminMembersDirectoryDetailModals.tsx:136-139` Devanagari option labels & `locales/*_hi.json`, local toast stubs on doc/receipt print-download buttons, raw `sonner` imports (host `src/lib/toast.ts` missing), `ADMIN_SHELL` test-mock warning, `COHESIVE_SINGLE_BACKEND_AGGREGATE_NO_SPLIT` (35 FE files), and live runtime/CI blockers.

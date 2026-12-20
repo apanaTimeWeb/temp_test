@@ -6,7 +6,7 @@ import {
   getStudentInitials,
   resolveComplaintCategory,
   resolvePriority,
-} from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
+} from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsPresentation';
 import AdminCommunicationEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
@@ -169,7 +169,7 @@ export function AdminCommunicationComplaintsTable({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-border bg-card p-8 text-text-secondary">
+      <div className="flex min-h-72 items-center justify-center rounded-2xl border border-border bg-card p-8 text-text-secondary">
         <div className="flex items-center gap-3">
           <div className="h-5 w-5 motion-safe:animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span className="text-sm font-semibold">{t('COMPLAINT_LOADING')}</span>
