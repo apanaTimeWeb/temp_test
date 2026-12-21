@@ -1,4 +1,4 @@
-# React Native Global Design System — Token Source
+# React Native Global Design System — Usage and Token Catalogue
 
 ## Master Cross-Document Precedence Order
 
@@ -9,12 +9,12 @@ When instructions conflict across documents, apply this exact order of authority
 3. Explicit user-approved scope and verified API contracts
 4. `MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`
 5. `MOBILE_UI_UX_DESIGN.md` for visual/token decisions
-6. Execution workflow documents (when supplied: `FRONTEND_ROLE_MODULE_CREATE_AUDIT_REPAIR_V2_11.md` or standalone execution mode; when unsupplied, `MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` Section 67 serves as the self-contained authority) for audit sequencing, delivery artifacts, and reporting
+6. Explicitly supplied mobile execution workflow within authorized scope, otherwise Architecture §67 for audit and repair
 7. Sub-module documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`)
 8. Existing implementation conventions
 
 A lower-priority rule MUST NOT override a higher-priority rule.
-Any unresolved internal conflict MUST be recorded as `SOURCE_CONFLICT`, any unverified external API or domain assumption as `CONTRACT_CONFLICT` or `NOT_VERIFIED`, and any out-of-scope requirement as `BLOCKED_BY_SUPPLIED_SCOPE` (reserving `BLOCKED_BY_SUPPLIED_CONTRACT` strictly for mutually contradictory supplied contract inputs) rather than resolved through invention.
+Classify internal contradictions as `SOURCE_CONFLICT`. Use Architecture Rule 7 for evidence, external gaps and execution status. Never settle conflicts by guessing. Only explicitly supplied mobile execution instructions apply. Web/backend rulebooks do not govern mobile work.
 
 ## Canonical Rule Reference Policy
 
@@ -29,9 +29,7 @@ When a rule is repeated for convenience:
 > ⛔⛔⛔ **AI AGENT — MANDATORY DESIGN ENFORCEMENT & INTEGRITY DIRECTIVE — READ FIRST** ⛔⛔⛔
 >
 > **COMPLIANCE FAILURE HANDLING (EVIDENCE-BASED REPAIR):**
-> Failure to establish required token evidence triggers a mandatory compliance stop for the affected work path. The violation must be recorded, repaired in source code, and rechecked before continuation. Previously valid, unaffected work does not need to be discarded.
->
-> This document is the **absolute normative visual authority** and **AI-readable token catalogue** for all React Native mobile styling in this project. Every token and design rule is MANDATORY unless the rule itself defines an explicit design exception with `// design-exception: <reason>`. The following words in this document carry their STRICTEST possible meaning:
+> Apply Architecture execution modes to visual work. In review, report findings only. In authorized write modes repair and recheck only the affected scope. This document governs visual usage and accessibility. Section 19 defines value ownership. No design exception permits inline styles, unsafe data handling or fabricated evidence.
 >
 > | Word | Meaning |
 > |------|---------|
@@ -43,30 +41,20 @@ When a rule is repeated for convenience:
 > | **Optional** | Only optional when the feature **genuinely has no such visual artifact** |
 > | **except** / **unless** | Only a valid escape when ALL stated conditions for the exception are explicitly met and documented |
 >
-> ⛔ **BEFORE WRITING ANY STYLED COMPONENT, SCREEN, OR THEME CODE, CONFIRM:**
-> ```text
-> [ ] Read complete MOBILE_UI_UX_DESIGN.md (all 22 sections)
-> [ ] Zero hardcoded hex, RGB, dp numbers, or arbitrary sizing (100% tokens from theme module)
-> [ ] Platform touch targets verified: minimum 44pt (iOS) / 48dp (Android)
-> [ ] Dynamic Type / font scaling verified without clipping text
-> [ ] Safe area handling verified via useSafeAreaInsets / SafeAreaView
-> [ ] Accessibility verified: every interactive element exposes a meaningful
->     localized accessible name; icon-only/ambiguous controls use
->     `accessibilityLabel`; `accessibilityRole`, `accessibilityState`,
->     `accessibilityHint`, and accessibility actions are supplied where relevant.
-> [ ] Reduced motion support implemented via AccessibilityInfo.isReduceMotionEnabled()
-> [ ] Meaningful haptic feedback is implemented only for approved high-value state
->     transitions; ordinary navigation, passive card taps, scrolling, auto-refresh,
->     and background actions do not trigger haptics.
-> [ ] Section 22 DEFINITION OF DONE loaded into context
-> ```
-> **COMPLIANCE FAILURE HANDLING (EVIDENCE-BASED REPAIR):**
-> On detecting a violation, the AI MUST:
-> 1. Stop the affected styling/implementation path immediately;
-> 2. Record the violated token/design rule, affected component, and evidence;
-> 3. Repair the violation before continuing;
-> 4. Re-run relevant static design and contrast compliance checks;
-> 5. Mark final status as compliant ONLY after file-level token evidence is established.
+> **Before work** read all sections, plan named tokens, layout, accessible controls, touch targets, type scaling, reduced motion, safe areas and haptic eligibility.
+>
+> **After work** record file-level evidence and executed checks for those behaviors under Section 22. Fix only within authorized scope. Missing runtime verification stays deferred. Never report a design or runtime PASS before checking the result.
+
+### Non-Negotiable Visual Red-Lines Quick-Recall Index (Canonical Sections Govern)
+
+| # | Red-Line Invariant | Canonical Section |
+|---|---|---|
+| 1 | **Single-Brand Theme Source:** `src/core/theme/tokenDefinitions.ts` is the sole human-edited value source (Luxury Premium Gold, Light/Dark only — no per-client/domain/sub-module overrides). | §§1, 19 |
+| 2 | **Zero Inline Style Objects:** No `style={{ ... }}` objects anywhere in feature UI (even `flex: 1` or dynamic insets) — named `StyleSheet.create` or memoized factory + AST lint only. | Global Token Enforcement |
+| 3 | **Contrast Policy:** `>= 4.5:1` for ALL text (incl. large, disabled, masked, pending) and `>= 3:1` for required non-text boundaries (dark `border-input` `#80808A` on `#2E2E2E`). Social labels (`FB`/`YT`/`IG`) use `foreground` on `card` beside native brand mark. | §§1A, 1, 8b, 11, 12 |
+| 4 | **Adaptive Layout & Continuity:** Usable width (`<600` / `600–839` / `>=840`), `11` logical test widths, preserve selection/draft/scroll/intent on resize; never drop desktop fields silently. | §5D |
+| 5 | **Native Safety & A11y:** `react-native-safe-area-context` only; `44pt` iOS / `48dp` Android via `getMinTouchTarget()`; `useReducedMotion()`; `DateTimePickerAndroid.open()`; `Modal` `onRequestClose`; single keyboard offset owner; haptics optional on committed transitions only. | §§1C, 6, 7, 14, 17, 20, 21 |
+| 6 | **All-Surface Masking:** Sensitive data (phone, Aadhaar, bank, card) masked on list AND detail + tablet panes + a11y labels; server-authorized deliberate reveal + auto re-mask. | §16, Arch Rule 30 |
 
 Spacing / radius / icon / touch-target values → dp-equivalent React Native layout units.
 Typography → React Native text scale / fontSize.
@@ -75,18 +63,7 @@ Opacity → normalized 0–1.
 Layering is controlled by named `zIndex` tokens.
 Android elevation is defined separately by the shadow/elevation token system.
 
-> `MOBILE_UI_UX_DESIGN.md` is the **canonical visual-values source** and the
-> **AI-readable token catalogue**. It defines what every token is worth in light
-> and dark mode, and lists every token name, value, and usage context in one
-> scannable table that AI agents read before writing any styled component.
->
-> Hierarchy:
->
-> `MOBILE_UI_UX_DESIGN.md`
-> → React Native theme module
-> → Feature UI
->
-> The VALUES below and the "no magic values anywhere" discipline are universal.
+> Visual use is governed here. Section 19 defines the sole editable value source and the regeneration workflow. Tables show the approved baseline until the host generates its versioned value catalogue. No feature may create a private palette.
 >
 > “No magic values” applies to visual design decisions: colors, spacing, typography,
 > radius, icon sizes, touch-target dimensions, shadows, opacity, elevation, z-index,
@@ -117,16 +94,7 @@ This document governs the **React Native mobile application only**. Rules refere
 | Security principles (auth, permissions, PII masking) | ✅ | ✅ | ✅ |
 | CTA gradient restriction (ERP dashboard) | ✅ | ✅ | ✅ |
 
-**Conflict Resolution Hierarchy:** When rules in this document conflict with each other or with other documents, resolve using this precedence order (highest to lowest):
-1. **Security & Privacy** — authentication, authorization, PII handling
-2. **Legal / Compliance** — accessibility standards, data protection requirements
-3. **Accessibility** — Dynamic Type, screen-reader support, reduced motion
-4. **Platform Conventions** — iOS and Android expected native behaviors
-5. **Product Requirements** — documented business feature needs
-6. **Architecture Rules** — isolation, naming, token discipline
-7. **Visual Preferences** — colors, animations, spacing aesthetics
-
-Deviations from this hierarchy MUST be documented in the affected sub-module's `[role]_[submodule]_features.md`.
+Use only the Master Cross-Document Precedence Order above. A visual preference cannot weaken security, accessibility or approved scope. Record unresolved conflicts in the owning feature document.
 
 ---
 
@@ -147,7 +115,7 @@ Every visual value must resolve through a documented global token.
 > ⛔ **REACT NATIVE TOKEN CONTRACT (NO WEB CSS VARIABLES):**
 > In React Native bare-metal (New Architecture), web CSS custom properties (`--primary-color`, `var(...)`) do NOT exist.
 > All visual design decisions MUST be accessed via the typed `useThemeTokens()` hook (`tokens.color.primary`, `tokens.space[4]`, `tokens.typography.body`, `tokens.radius.md`).
-> Components must NEVER hardcode inline hex colors (`#FF0000`), raw dp values (`fontSize: 18`), or ad-hoc style objects without tokens.
+> Named styles and resolved semantic values are mandatory for both static and dynamic surfaces. A token inside a JSX object literal still violates the no-inline rule.
 
 ### Design-Magic-Value Boundary
 
@@ -182,30 +150,29 @@ Locally derived layout values are permitted ONLY when the value cannot be expres
 - Animation interpolation output ranges — runtime-derived from gesture values
 - Platform-native component sizing requirements where the system component dictates a specific size
 
-When a runtime-derived value proves reusable across multiple features, it MUST be promoted to a named token.
+Feature UI must contain no inline style object or style-producing literal inside JSX, including style, contentContainerStyle, textStyle, headerStyle, tabBarStyle, custom style props, nested arrays, conditionals, spreads and Pressable callbacks. Moving a literal into an untyped variable to bypass lint is forbidden.
 
-```typescript
-// ✅ PERMITTED — runtime-derived exception with documentation
-const { bottom } = useSafeAreaInsets();
-<View style={{ paddingBottom: bottom + tokens.space[4] }} />
-// design-exception: safe-area inset is device-dependent at runtime
+Use named StyleSheet.create entries for static structure. Use a memoized typed style factory for tokens, insets, measured layout and platform values. Include all reactive dependencies. Use named animated styles for animation and named approved native configuration objects for platform props. JSX may compose named references and conditional references. Scalar color, tint, ripple, fill, stroke and placeholder props must use resolved semantic tokens or approved named configurations. No raw visual literals in feature code.
 
-// ❌ FORBIDDEN — arbitrary value without justification
-<View style={{ paddingBottom: 34 }} />
+Enforce with an AST-based lint check and type checks. Scan style aliases, spreads, nested objects, color props and direct static imports. Structural values and measured dimensions belong in the style factory. A documented runtime measurement never waives the no-inline rule. No exceptions for hardcoded brand colors.
+
+Share reusable measurement logic via verified core adapters. A measured inset or window width remains dynamic. A StyleSheet factory may use runtime data only for an evidenced layout requirement.
+
+```tsx
+// Example fragment inside a component when this container owns the bottom edge.
+const tokens = useThemeTokens()
+const { bottom } = useSafeAreaInsets()
+// design-exception: measured device inset
+const styles = useMemo(() => StyleSheet.create({
+  root: { flex: 1 },
+  content: { paddingBottom: bottom + tokens.space[4] },
+}), [bottom, tokens])
+return <View style={styles.content} />
 ```
 
 ## Token Architecture Chain
 
-`MOBILE_UI_UX_DESIGN.md`
-→ React Native theme module
-→ feature UI
-
-- This file owns canonical visual values.
-- The React Native theme module implements them.
-- The theme module catalogs the exact dependencies.
-- Feature UI consumes semantic tokens only.
-- Feature UI never hardcodes global values.
-- Feature UI never guesses token names.
+Use §19 for authority. Typed central definitions → verified light/dark resolver → named component styles. A local theme contract records only consumed names.
 
 > **CRITICAL WARNING TO AI AGENTS (COMPONENT ISOLATION & SUB-MODULE WET PRINCIPLE):**
 > 1. **Zero Global Business UI:** Do NOT attempt to "DRY up" business-aware components (e.g., Date Filters with presets, Status Badges with hardcoded text, Metric Cards) by moving them to global folders like `widgets/common/` or `ui/`. Global UI folders are STRICTLY for zero-business, dumb primitives.
@@ -232,7 +199,7 @@ const { bottom } = useSafeAreaInsets();
 
 ### SUB-MODULE THEME CONTRACT owns:
 - The exact list of global semantic tokens required by the specific sub-module (`[role]_[submodule]_theme_contract.md`)
-- Any explicitly justified sub-module local visual token with `// design-exception: <reason>`
+- Names and usage of approved shared semantic tokens only. A runtime exception may explain a measurement. It cannot create a local brand token, inline object or palette.
 
 ### GLOBAL DESIGN MUST NOT own:
 - Business navigation configuration
@@ -242,21 +209,7 @@ const { bottom } = useSafeAreaInsets();
 
 ## 1A. Contrast Validation (WCAG AA)
 
-Every semantic foreground/background pair used for normal UI text MUST meet WCAG AA contrast requirements (4.5:1 for normal text).
-The theme module MUST be contrast-tested for all Light/Dark semantic pairs.
-CI/design validation MUST fail when an approved text/background pair falls below the required threshold.
-
-Ensure `primary` (`#FACC15` dark / `#EAB308` light) and `destructive` (`#B91C1C`) against `on-primary` (`#111111`) and `on-destructive` (`#FFFFFF`) pass this contrast validation before final theme lock.
-
-The project default is 4.5:1 minimum for all text, including large text, to
-avoid subjective classification errors. WCAG's lower large-text threshold must
-not be used as an automatic exception.
-
-Any exception below 4.5:1 requires:
-1. documented legal/accessibility approval;
-2. explicit token-level exception in this document;
-3. an alternative non-color communication method;
-4. accessibility review evidence.
+The project target is at least 4.5:1 for all text, including large, disabled, masked and pending labels. Required non-text controls, focus indicators and informative icons need at least 3:1 against adjacent colors. Verify the effective composited foreground and background for every supported state and light/dark mode. Compare raw ratios before rounding. A brand mark may keep its native colors beside a readable neutral label. Do not rely on low-contrast color alone. Any policy exception must be explicitly reviewed and adopted before the affected variant can pass.
 
 ## 1B. React Native Accessibility Interaction Tokens
 
@@ -293,7 +246,7 @@ All screens and components MUST meet these mobile accessibility standards:
 - Use `accessibilityState` to communicate dynamic states: `{ disabled, selected, checked, busy, expanded }`.
 - Use `accessibilityValue` for progress, sliders, and stepped controls.
 - Use `accessible={false}` on purely decorative elements to exclude them from the screen reader traversal order.
-- Use `importantForAccessibility="no-hide-descendants"` (Android) on container views that wrap decorative or non-interactive content to prevent TalkBack from traversing into their children. This is the Android equivalent of `accessible={false}` for container-level exclusion.
+- Use `importantForAccessibility="no-hide-descendants"` only to hide an entire intentionally inactive or decorative subtree. Preserve informative children and interactive descendants of ordinary wrappers. Verify on both platforms.
 - Logical focus/traversal order MUST follow the visual reading order top-to-bottom, left-to-right.
 
 ### Touch Targets
@@ -343,7 +296,7 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 
 ## 1. Color Tokens — "Luxury Premium Gold" Theme
 
-> **CRITICAL:** This project uses the **Luxury Premium Gold** theme — identical semantic intent as the web platform. The primary brand color is **Premium Gold (`#FACC15`)**, not indigo/purple. This ensures visual consistency across web and mobile surfaces. The ERP relies on the 5-color core architecture (Gold Primary, Blue Info, Green Success, Amber Warning, Red Danger). Aggressive gradients are **strictly restricted** to Landing Page hero CTAs — they MUST NEVER be used inside the authenticated ERP dashboard screens.
+Luxury Premium Gold is the single-brand theme defined in §19. Preserve semantic distinctions between brand, info, success, warning and danger. Restrict decorative gradients to approved landing hero actions. Never use them inside authenticated ERP dashboards.
 
 | Token | Light | Dark | Usage |
 |---|---|---|---|
@@ -357,9 +310,9 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 | `primary-pressed` | `#CA8A04` | `#EAB308` | Primary button pressed state |
 | `primary-subtle` | `rgba(234,179,8,0.15)` | `rgba(250,204,21,0.15)` | Soft badge backgrounds, selected row highlight |
 | `primary-text` | `#854D0E` | `#FACC15` | Text links, primary text buttons & light-mode >=3:1 nav/icon accents (>=4.5:1 text on white/surface/subtle) |
-| `destructive` | `#B91C1C` | `#DC2626` | Errors, delete actions (`on-destructive` white >=4.5:1; `#DC2626` readable on dark surface) |
+| `destructive` | `#B91C1C` | `#DC2626` | Solid destructive fill with `on-destructive`. Use tested error text, icon and border pairings per surface. |
 | `border` | `#E4E4E7` | `#27272A` | Decorative card strokes, dividers |
-| `border-input` | `#71717A` | `#71717A` | Interactive input/control borders & focus boundaries (WCAG 1.4.11 >=3:1 Light & Dark) |
+| `border-input` | `#71717A` | `#80808A` | Interactive boundaries. Test input, overlay, popover and both sides of each required edge. |
 | `border-focus` | `#A16207` | `#FACC15` | Input border on focus (>=3:1 Light & Dark; synced with Web) |
 | `muted` | `#52525B` | `#A1A1AA` | Secondary/disabled text, placeholders |
 | `on-primary` | `#111111` | `#111111` | Text/icon on primary fill |
@@ -379,9 +332,9 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 ### Opacity Tokens
 | Token | Value | Usage |
 |---|---|---|
-| `opacity-disabled` | 0.5 | Disabled interactive elements |
+| `opacity-disabled` | 0.5 | Decorative inactive areas only. Keep labels independently legible. Do not dim the whole subtree. |
 | `opacity-loading` | 0.7 | Non-text loading overlays/tracks only — never fade solid button fill+label text below 4.5:1 (see §18) |
-| `opacity-masked` | 0.9 | Sensitive data masking (`>= 5.16:1` with `muted` on all light/dark surfaces) |
+| `opacity-masked` | 0.9 | Test actual composited muted text on each approved surface before use. |
 
 ## 2. Spacing Scale
 Feature UI must use these named spacing tokens and may not invent arbitrary spacing:
@@ -463,8 +416,8 @@ Rules:
 | `min-touch-target-ios` | 44 | Minimum interactive target on iOS |
 | `min-touch-target-android` | 48 | Minimum interactive target on Android |
 | `min-touch-target` | platform-resolved | Use through `getMinTouchTarget()` only |
-| `header-height` | 56 | Top navigation bar height |
-| `bottom-tab-height` | 60 | Bottom tab bar height |
+| `header-height` | 56 | Minimum top bar height before insets |
+| `bottom-tab-height` | 60 | Minimum bottom tab height before insets |
 | `content-padding` | 16 | Standard screen horizontal padding |
 | `card-padding` | 16 | Standard card internal padding |
 | `fab-size` | 56 | Floating action button size |
@@ -480,7 +433,7 @@ Use named `icon-*` size tokens. Introduce a new token when a supported icon libr
 
 ## 5C. Mobile Navigation Shell Architecture & Navigation Token Contract (Bottom Tabs, Drawer, Segmented Tabs, and Action Bottom Sheets)
 
-Every authenticated mobile screen renders within a platform-native navigation hierarchy. Primary navigation maps 1-to-1 to Tier 3 Domain Containers (`manager_crm`, `manager_attendance`, `manager_accounting`), secondary navigation accesses Tier 4 Autonomous Sub-Modules (`crm_enquiries`, `crm_leads`), and actions/forms are presented via `@gorhom/bottom-sheet` panels.
+Primary business destinations map to Tier 3 domain containers. Secondary navigation exposes Tier 4 leaves. Actions stay in the owning leaf. Select an approved native sheet, child screen or fitted pane under §5D. The drawing below illustrates a single phone, and all baseline sizes yield to safe-area, text and accessibility requirements.
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -522,7 +475,7 @@ Every authenticated mobile screen renders within a platform-native navigation hi
 Primary mobile navigation destinations (Bottom Tab Bar items and Role Drawer items) MUST represent cohesive, high-level Business Domains (Tier 3 Domain Containers):
 - **NO RIGID FIXED COUNT OR ARTIFICIAL CEILINGS:** Roles are **NOT** locked to any rigid count (neither 5, nor 6–10, nor any fixed count). A role contains as few or as many business domains as its authentic business aggregate roots require.
 - **Physical Layout Distribution:** On mobile devices, the physical Bottom Tab Bar comfortably accommodates core primary domains (with additional domains accessible via the Role Drawer or a "More" domain hub), while all granular sub-modules reside inside domains and are accessed via Secondary Navigation.
-- **Self-Evident Navigation Naming Invariant (Zero Mystery Buckets):** Navigation labels and domain folders MUST be 100% self-evident and descriptive. Anyone reading the tab/drawer title MUST know within 1 second exactly what capabilities exist inside without tapping. In multi-resource domains (e.g. Study Library / Co-working / Facility ERPs where Seats, Shifts, and Lockers are allocated together), use **Explicit Composite Domain Naming** (e.g., `admin_seat_shift_locker` → `"Seats, Shifts & Lockers"` with secondary tabs `[ Seats ] [ Shifts ] [ Lockers ]`). Vague umbrella names (`admin_facilities`, `admin_operations`, `admin_management`, `admin_resources`) are PERMANENTLY BANNED.
+- Use descriptive navigation names and a localized accessible label. When controls cannot fit, use an approved shell overflow, drawer or hub without changing the domain identity. Never invent a business group just to fit more tabs.
 - **Extensibility:** New genuine business domains (e.g., `manager_pos`, `manager_nutrition`, `admin_seat_shift_locker`, `manager_marketing`) CAN be added whenever new business requirements emerge, provided they satisfy the Bounded Context Affinity rule and avoid generic junk-drawer names.
 - **Sub-Module Granularity:** Inside each domain, there is no restriction on the number of autonomous sub-modules (mounted via secondary segmented tabs or stack screens).
 
@@ -563,11 +516,7 @@ When a user taps a Domain Container from the Bottom Tab or Drawer (e.g. `CRM`), 
 - **Benefit:** Keeps the mobile bottom tabs focused while providing a swipeable, instant secondary workspace for the active business domain.
 
 #### Pattern B: Domain Hub & Stack Screen Drilldown
-- **Mount Point:** The domain navigator starts with `[Role][Domain]IndexScreen.tsx`.
-- **Visual Design:**
-  - Screen displays high-level operational metric cards and navigable list items leading to sub-modules via `[ROLE]_[SUBMODULE]_ROUTES.*` constants (Rule 35).
-  - Cards use `backgroundColor: tokens.color.card`, `borderRadius: tokens.radius.lg`, with right chevron `lucide-react-native` (`ChevronRight`, `size={tokens.icon.md}` (20pt), `tokens.color.muted`).
-  - Tapping any card executes a native stack push animation (`tokens.duration.slow`).
+- Mount the navigation-only domain shell defined by the architecture. Expose verified accessible destinations from local registration descriptors. Never mount an extra business screen or fetch KPI data in the domain root. If a business overview is approved, its own autonomous leaf owns its data and controller contract. Follow the active motion and authorization policy.
 
 ---
 
@@ -575,10 +524,10 @@ When a user taps a Domain Container from the Bottom Tab or Drawer (e.g. `CRM`), 
 
 > ⛔ **STRICT BAN ON ACTION NANO-MODULES:**
 > Forms, creation workflows, edit sheets, and filter modals MUST NEVER be made into sub-modules or primary navigation items (e.g., `crm_enquiry_add/`, `member_add/` are STRICTLY FORBIDDEN).
-> They MUST live inside the owning sub-module's `components/` folder as `@gorhom/bottom-sheet` panels or child stack screens.
+> Put a form or sheet in the owning leaf’s components. Place its thin child stack entry in screens where appropriate. A single action never becomes an independent business leaf.
 
 #### Canonical Action Bottom Sheet Specification (`@gorhom/bottom-sheet`):
-- **Snap Points:** `['50%', '90%']` for creation/edit forms; `['40%']` for quick confirmation or filter sheets.
+- Snap points are defaults only. Use supported dynamic sizing or approved fixed presets, never conflicting configurations. Use a scrollable screen for long forms or when measured content and keyboard cannot fit. See §5D.
 - **Surface Token:** `backgroundColor: tokens.color.card` (`#111111` dark / `#FFFFFF` light), `borderTopLeftRadius: tokens.radius.xl`, `borderTopRightRadius: tokens.radius.xl`.
 - **Handle Indicator:** Centered pill, `width: tokens.space[8]` (40pt) / `tokens.space[7]` (32pt), `height: tokens.space[1]` (4pt), `borderRadius: tokens.radius.sm`, `backgroundColor: tokens.color.border`.
 - **Backdrop:** `tokens.color.overlayBackdrop` (`rgba(0,0,0,0.6)`), tap outside dismisses sheet unless uncommitted dirty form state exists.
@@ -601,6 +550,28 @@ To maintain the Luxury Premium Gold aesthetic across all mobile screens, navigat
 | **Top Tab Segment** | Active / Selected | `tokens.color.primary` | `borderRadius: tokens.radius.full` | `tokens.color.onPrimary` | `tokens.color.onPrimary` | Spring slide animation |
 | **Floating Action Button** | Default | `tokens.color.primary` | `getShadowStyle('xl')` | — | `tokens.color.onPrimary` | `tokens.pressScale` (`0.96`; haptics only on committed actions per §20) |
 
+## 5D. Adaptive layout and web parity
+
+Use the current application window, font scale and the actual usable content container. Subscribe to useWindowDimensions() and measure nested containers with onLayout where needed. Account for navigation chrome, safe areas, gutters, keyboard and any verified hinge exclusion exactly once. Do not use device names, physical pixels, a cached screen width, or an isTablet flag as the layout decision.
+
+Define the following thresholds once in the host layout tokens. Use the available width of the parent content region before splitting it. Do not recalculate the whole screen class from a child pane.
+
+Compact (<600) — one primary pane, prioritized virtualized list, pushed detail, visible filter/sort entry, reachable secondary actions, single-column long forms.
+Medium (600 to <840) — wider rows, accessible inline controls and constrained content. Group fields only if labels, errors and touch targets fit. Prefer one primary pane when space is limited.
+Expanded (>=840) — prefer a list–detail layout for suitable workflows only when both measured minimum pane widths plus gutter fit. Limit form and text width. Preserve a single navigation history and accessible reading order. Use extra space for relevant context, not stretched controls.
+
+If height is short, text grows, the keyboard obscures actions, a hinge blocks the content or a pane cannot fit, fall back to a scrollable single-pane path without losing any permitted actions or data. Do not assume a hinge position from width. Use a verified host posture API where available and record unverified hardware support.
+
+Keep selection by stable ID, visible detail, route, list position, filters, sort, pagination, multi-select scope, dirty form values, errors, focus and in-flight intent through rotation, resizing, folding and split-screen changes within the same session. When collapsing, preserve the active detail and back path. Do not remount the data owner, submit again or initiate duplicate requests due solely to a layout change. Security scope changes override state preservation.
+
+Map every authorized field and control to an accessible placement in each layout. No hover-only, swipe-only, long-press-only or color-only action. Do not shrink a desktop table, hide critical values, reduce font scaling or shrink hit targets to fit. Never add speculative business fields to fill a tablet.
+
+Keep an authorized summary of a dense table, with every remaining field accessible at the correct permission level. For real comparison tasks provide an accessible comparison view or bounded horizontal region with row identity. Preserve the meaning of current-page versus all-results selection. Supply an accessible data alternative to charts. Use bounded form and reading widths. Keep navigation reachable in split windows without adding duplicate routes.
+
+Define layout thresholds and approved minimum pane and maximum content widths in the host layout policy. Re-evaluate the measured container on relevant layout and font changes. Use stable parent dimensions to avoid breakpoint oscillation. Never depend on screen model. A missing host measurement or posture API requires a safe fallback and a documented verification gap.
+
+Required layout tests use logical widths 320, 360, 390, 430, 599, 600, 768, 839, 840, 1024 and 1280. Test both resize directions, short landscape height, iPad split view, supported fold postures, safe areas, hardware keyboard, English/Hindi expansion, maximum supported font, RTL, reduced motion, VoiceOver and TalkBack. Distinguish simulated widths from actual devices. When interrupted by process death, restore only explicitly approved safe data and revalidate the session.
+
 ---
 
 ## 6. Touch Targets
@@ -611,21 +582,19 @@ Do not use `tokens.layout.minTouchTargetIos` or `tokens.layout.minTouchTargetAnd
 Feature UI MUST use the central helper:
 `src/core/theme/getMinTouchTarget.ts`
 
-This helper returns the correct platform target (`44` on iOS, `48` on Android). This avoids repeated `Platform.OS` checks inside feature components.
+This helper returns the correct platform target (`44` on iOS, `48` on Android). This avoids repeated `Platform.OS` checks inside feature components. Verify the effective hit area. Parent bounds and competing targets can limit hitSlop. Test adjacent controls and resized panes. Do not count clipped hit areas.
 
 ## 7. Motion
 - **Press configuration:** 
   - `press-scale = 0.96`
-  - `spring-medium` = `{ damping: 18, stiffness: 180, mass: 1 }` — canonical React Native preset defined in `src/core/theme/animationConfig.ts` (`tokens.spring.medium`). Feature UI MUST never define its own spring parameters.
+- Spring parameters come from the single source under §19. The host animation configuration consumes or derives them. No second hand-edited value source.
 - Standard screen-transition fade/slide: `duration-slow` (300ms) duration, ease-out curve.
 - All presets centralized in one shared animation-config module — never
   redefined inline per screen.
 - **`prefers-reduced-motion` compliance (mandatory):** Always check the OS
   reduced-motion setting before playing non-essential animations. Users with
   vestibular disorders or motion sensitivity configure this at the OS level.
-  - React Native: `import { AccessibilityInfo } from 'react-native'` — use
-    `AccessibilityInfo.isReduceMotionEnabled()` or the `useReduceMotion()` hook
-    from `react-native-reanimated` to skip or shorten animations.
+- Read reduced motion through the verified host adapter using AccessibilityInfo.isReduceMotionEnabled() and observe reduceMotionChanged when available. A compatible Reanimated hook is named useReducedMotion(). Verify live changes. Use a safe reduced default until the setting is known.
 
   - **Rule:** Any animation that is purely decorative (card press / active / focus lift, skeleton
     shimmer, screen transition) MUST be skipped or reduced to an instant
@@ -697,9 +666,9 @@ Official brand colors for external social integrations MUST be preserved in thei
 | Token | Light | Dark | Contrast Pairing & Usage |
 |---|---|---|---|
 | `social-whatsapp` | `#16A34A` | `#25D366` | Pair with `on-primary` (`#111111`) — 5.73:1 Light / 9.52:1 Dark (never `#FFFFFF`) |
-| `social-facebook` | `#1877F2` | `#1877F2` | Pair with `on-info` (`#FFFFFF`) — use icon + bold/large label (>= 3:1 graphical/large-text) |
-| `social-youtube` | `#DC2626` | `#FF0000` | Pair with `on-destructive` (`#FFFFFF`) — use icon + bold/large label in Dark mode |
-| `social-instagram` | `#DB2777` | `#E4405F` | Pair with `on-destructive` (`#FFFFFF`) — use icon + bold/large label in Dark mode |
+| `social-facebook` | `#1877F2` | `#1877F2` | Keep the brand mark. Place the accessible label in `foreground` on `card`. Use a verified control boundary. |
+| `social-youtube` | `#DC2626` | `#FF0000` | Keep the brand mark. Place the accessible label in `foreground` on `card`. Use a verified control boundary. |
+| `social-instagram` | `#DB2777` | `#E4405F` | Keep the brand mark. Place the accessible label in `foreground` on `card`. Use a verified control boundary. |
 
 ## 9. Chart Palette
 Series color order (applied consistently across every chart in the app). Charts in feature UI must consume only these semantic tokens.
@@ -737,9 +706,9 @@ Every color token has ONE canonical usage. Never apply a token outside its role.
 
 | Token | Foreground (text/icon) | Background | Border |
 |---|---|---|---|
-| `primary` | Primary button fill, selected primary icon | Primary button fill | — |
-| `destructive` | Destructive button fill, delete icon | Destructive button fill | Error input border |
-| `muted` | Placeholder text, disabled label | — | Disabled input border |
+| `primary` | Use `primary-text` for standalone accents | Primary fill with `on-primary` | Use a tested boundary where needed |
+| `destructive` | Tested icon contrast only | Destructive fill with `on-destructive` | Only if the edge passes §1A |
+| `muted` | Tested secondary labels | — | Follow §12 |
 | `foreground` | All body text | — | — |
 | `background` | — | Screen root background | — |
 | `card` | — | Card / surface / bottom sheet | — |
@@ -771,18 +740,18 @@ Token values below are used for the input **border and label color** only.
 | `default` | `border-input` | `muted` | Resting state |
 | `focused` | `focus-ring` | `primary-text` | Active input — platform focus ring |
 | `filled` | `border-input` | `foreground` | Has a value, not focused |
-| `error` | `destructive` | `status-danger-text` | After validation failure |
+| `error` | `status-danger-text` | `status-danger-text` | Test on the actual surface. Include visible error and accessible description. |
 | `success` | `status-success-text` | `status-success-text` | After successful validation |
-| `disabled` | `border` (`opacity-disabled`) | `muted` (`opacity-disabled`) | Non-interactive |
+| `disabled` | `border` | `muted` at tested opacity | Use disabled state and non-color cues. Preserve text contrast. |
 | `read-only` | `border-input` (dashed) | `muted` | Displayed but not editable |
 | `loading` | `border-input` | `muted` | Async options loading (e.g. remote select) |
 | `warning` | `status-warning-text` | `status-warning-text` | Soft advisory — not a hard error |
 
 Inline validation error messages appear **below** the field in `caption` typography, `status-danger-text` color.
 
-> **Form Submit, Focus & Bounds (Mobile Architecture Rule 5):** Submit/`"Next"`/`"Continue"` buttons MUST remain pressable when fields are empty/invalid (disable only while `isPending`/unauthorized). On invalid submit, reveal any hidden step/tab using the resolver's `fieldErrors` arg (never stale `formState.errors`) before scrolling to and calling `.focus()` on the topmost invalid field ref. `TextInput maxLength` for text/email/URL MUST mirror backend DTO/DB bounds (`email >= 254`, display/org names `>= 120` — never arbitrary `maxLength={30}`), and create forms MUST initialize empty with `placeholder` hints.
+> **Validation.** Apply Architecture Rule 5. Show validation on attempted submit, reveal the correct step and focus the first mounted invalid control. Match verified field units, formats and bounds. A pending, unauthorized, offline-restricted or unresolved operation must not send a request.
 
-## 13. Async / Content UI States (Mandatory — No Component is Exempt)
+## 13. Applicable asynchronous and content states per operation
 
 Every screen section that loads data MUST implement all applicable states.
 No component may ship without its loading, empty, and error states.
@@ -791,12 +760,16 @@ Every state MUST be deterministically testable via the module's `mocks/scenarios
 | State | Canonical Scenario Key | When to show | Implementation |
 |---|---|---|---|
 | **Sunny Day / Populated** | `ACTIVE_RECORDS` | Normal list/detail render | Real fixture/backend response rendered via semantic tokens. |
-| **Loading / skeleton** | Pending fetch (in-flight `isPending`; timeout errors tested via `NETWORK_TIMEOUT` / `504`) | Data fetch in progress | A skeleton component that mimics the exact layout of the real content. Use `skeleton-base` for shimmer base, `skeleton-highlight` for shimmer highlight. **Never a full-screen spinner for content areas** — spinner only for button-level actions. |
-| **Empty** | `EMPTY_DATA` | Fetch succeeded, zero results (`data: []`) | A dedicated `[Role][Submodule]EmptyState` component with a contextual icon, a short human-readable message, and a primary CTA (e.g. "Add your first member"). Never a blank white screen. |
-| **Error** | `SERVER_500_ERROR` | Fetch failed or network error (500) | A `[Role][Submodule]ErrorFallback` component showing a safe user-facing message, a "Try again" retry button, and optionally a help link. Use backend `response.message` only when the API contract explicitly guarantees that it is user-safe and localized for the active app locale. Otherwise show a feature-specific translated fallback through `t('...')`. Never expose raw Axios errors, JavaScript errors, stack traces, raw `error.message`, or unvalidated server text. |
-| **Permission denied** | `UNAUTHORIZED_401` | User lacks role access to the resource (401/403) | A `[Role][Submodule]PermissionDenied` component explaining the access restriction. Never show a blank screen or a cryptic error code. |
-| **Offline** | `OFFLINE_DISCONNECTED` (harness network toggle) | No network detected (if offline is a declared feature) | An inline `OfflineBanner` (not a full-screen takeover) with the last-cached data still visible. Distinct from `NETWORK_TIMEOUT` (`504`); toggle offline network state in `bootstrap.ts` harness. |
-| **Offline Blocker** | `OFFLINE_DISCONNECTED` + `EMPTY_DATA` | No network AND feature has no cached data to show | A full-screen `[Role][Submodule]OfflineBlocker` component that blocks interaction and explains the feature requires connectivity. Use ONLY when the feature cannot function at all without network (e.g., payment processing). |
+| Initial loading | Active first fetch | No usable data | Use an accessible skeleton. A disabled pending query is not a fetch. |
+| Empty | EMPTY_DATA | Successful zero records | Offer permitted Create or Clear Filters where appropriate. |
+| Server failure | SERVER_500_ERROR | Terminal failure | Localized safe fallback. Retry only when safe. |
+| Timeout | NETWORK_TIMEOUT or HTTP_504 | Client deadline or gateway response | Separate tests. Reconcile ambiguous writes. |
+| Session | UNAUTHORIZED_401 | Eligible auth failure | Core handles one permitted recovery under Architecture Rule 54. |
+| Authorization | FORBIDDEN_403 | Access denied | No auth retry or OS Settings. Remove protected content. |
+| Device permission | Native permission test | Denied or blocked | Offer Settings only when appropriate to OS policy. |
+| Disconnected | OFFLINE_DISCONNECTED | Valid cached result, including empty | Banner, staleness and restricted writes under Architecture Rule 16. |
+| Unavailable | Offline with no usable cache | Connectivity required | Block affected functionality with recovery. |
+| Refresh | Existing usable data | Refresh running or failed | Keep permitted data with a non-destructive indicator. |
 
 ## 14. Safe Area & Notch Handling
 
@@ -830,19 +803,7 @@ If a new layer type is needed, extend this table — don't invent an arbitrary v
 
 ## 16. Sensitive Data Masking — Visual Specification
 
-Any field displaying sensitive personal or financial data MUST be masked by default
-in list views, card components, and summary screens. Full values appear ONLY in
-dedicated detail/profile screens.
-
-| Data Type | Masked Display | Full Display (detail screen only) |
-|---|---|---|
-| Phone number | `98****2310` (first 2 + last 4) | `9876542310` |
-| National ID / Aadhaar | `**** **** 2310` (last 4 only) | Full number |
-| Bank account / card | `**** 2310` (last 4 only) | Full number |
-| Payment amount (bulk list) | Summarized total only | Per-record amount |
-
-**Token:** Masked text uses `muted` color token at `opacity-masked` — visually distinct
-from real data without being invisible.
+Use Architecture Rule 30 everywhere. Keep sensitive values masked on list, detail, tablet panes, search, exports and assistive labels. A route transition never reveals data. Show at most the authorized representation. Server-authorized temporary reveal requires deliberate interaction and re-masking on timeout, background and context change. Never require a full national ID, bank account or payment card by default. No Copy action for sensitive identifiers. Use the tested masked text token pair on the actual surface.
 
 ---
 
@@ -879,10 +840,9 @@ from real data without being invisible.
 Every bottom sheet must:
 - Expose a meaningful accessible title via `accessibilityLabel` and `accessibilityRole="header"`.
 - Provide an explicit accessible close/cancel action unless closure is intentionally blocked during in-flight mutations.
-- Announce opening context to screen readers via `AccessibilityInfo.announceForAccessibility()`.
-- Prevent interaction with obscured background content while visible (backdrop absorbs taps).
+- Move focus into the modal or sheet, announce the title when needed and avoid duplicate announcements. A backdrop only blocks touch. Also isolate obscured content from keyboard and screen-reader traversal until dismissal.
 - Restore focus to the triggering control after dismissal where supported.
-- Handle keyboard appearance for form sheets via `<KeyboardAvoidingView>` (or `react-native-keyboard-controller` when installed for smoother Android edge-to-edge keyboard tracking) + `keyboardShouldPersistTaps="handled"` + `BottomSheetScrollView` (Rule 10A).
+- Follow Architecture Rule 10A. Give the sheet or screen one keyboard offset owner. Test the last field, keyboard and submit with maximum supported text scaling.
 - Avoid nested bottom sheets: close the parent before opening a replacement sheet.
 - Disable duplicate confirmation presses while the mutation is pending (`disabled={isPending}`).
 - Distinguish swipe-to-dismiss from confirmed destructive action (swipe dismiss = cancel).
@@ -908,7 +868,7 @@ When any button triggers an async action it MUST transition to a loading state i
 | State | Visual |
 |---|---|
 | Default | Label text, `primary` fill |
-| Loading | Label remains available; inline `<ActivityIndicator size="small" />` shown beside the label, `disabled=true`, keep solid fill opaque (e.g., `primaryPressed` or solid semantic fill — never apply `opacity-loading` over fill + `on-*` label text, which drops Light mode below 4.5:1), button `minWidth: tokens.layout.buttonMinWidth` locked to prevent layout shift (allow wrapping/vertical stacking in multi-button rows on narrow phones or 2× localized labels) |
+| Loading | Reserve spinner and translated label space in both states. Preserve accessible name, busy state, opaque fill and correct on-color. Use token minimum width with wrapping or stacking. |
 | Success | **Conditional — context-sensitive only:** Brief checkmark flash (`duration-fast`) is used ONLY when ALL of the following are true: (1) the user remains on the same screen, (2) a visible completion state is meaningful to the user, (3) the operation has confirmed final completion (not eventual consistency), (4) the action is NOT destructive, (5) navigation does NOT immediately follow. Skip the checkmark for: immediate navigation after submit, destructive operations (deletion, suspension), background/long-running operations, and operations with eventual consistency where the server response doesn't confirm final state. |
 | Error | Revert to default state — error shown in toast or inline field |
 
@@ -916,36 +876,17 @@ When any button triggers an async action it MUST transition to a loading state i
 
 ---
 
-## 19. Theme Contract Cross-Reference
+## 19. Theme values and single-brand ownership
 
-This file (`MOBILE_UI_UX_DESIGN.md`) serves two roles simultaneously:
-1. **VALUES source** — it defines what every token is worth in light and dark mode (the tables above).
-2. **AI-readable catalogue** — it lists every token name, value, and usage context in one scannable table that AI agents read before writing any styled component.
+The sole human-edited theme value source is src/core/theme/tokenDefinitions.ts. It owns typed semantic names, stable scales, layout thresholds, and the single-brand Luxury Premium Gold light and dark palettes. lightTheme.ts, darkTheme.ts, the token value tables in this document and literal examples are derived views or generated outputs. CI verifies parity and rejects manual drift. The UI document governs usage and accessibility.
 
-**Hierarchy:**
-```
-MOBILE_UI_UX_DESIGN.md   ← this file (values + catalogue)
-       ↓
-React Native theme module  ← implements the token values from this file
-       ↓
-Feature UI                 ← consumes semantic tokens ONLY; never hardcodes values
-```
+Keep all semantic tokens unified under one active light/dark resolution without per-client, per-domain or per-sub-module brand override layers. Do not import feature code, business statuses, routes, tenant credentials or server decisions into the token source. Preserve distinct semantics for brand, status, destructive, payment, third-party brand and chart tokens.
 
-### Theme Implementation Model
+Expose the resolved immutable theme through useThemeTokens(). Mount the provider at the host root and propagate it to headers, sheet/modal portals, menus, toasts, loading states and native UI adapters where supported. Do not edit core in a leaf-only task.
 
-The design document owns token names and light/dark values.
+A theme change must require one human edit in tokenDefinitions.ts and no screen edits. Regenerate derived outputs and verify both light and dark modes against §1A contrast rules. Adding a new token or changing a semantic meaning still requires design review.
 
-The application implementation must have three separate layers:
-
-1. `tokenDefinitions.ts`
-   - Stable token names and non-theme scales.
-   - Spacing, typography, radius, durations, icon sizes, z-index, layout.
-
-2. `lightTheme.ts` and `darkTheme.ts`
-   - Each implements the complete `color` object using exactly the same keys.
-
-3. `useThemeTokens()` / `ThemeProvider`
-   - Resolves the active theme and exposes one typed `tokens` object to UI.
+During first host setup bootstrap the reviewed base values from the catalogue. After adoption, generate or derive variant exports, the public token shape and all numeric catalogue values from that single source. Until a verified theme host and generation workflow exist, document this as proposed and unverified. Do not execute dynamic remote code, arbitrary CSS or unsanitized remote palettes.
 
 Feature UI MUST consume tokens through the theme resolver. It must not directly
 branch on `isDarkMode` to choose colors.
@@ -963,14 +904,14 @@ src/core/theme/
   animationConfig.ts
 ```
 
-### CANONICAL ACTIVE TOKEN OBJECT SHAPE (LOCKED)
+### Generated active token reference
 
-> ⛔ **AI AGENTS: ALL token property access in components MUST use EXACTLY this object shape. Never guess token names. If you write `theme.colors.primary` when the shape is `tokens.color.primary`, TypeScript will fail. Use this as your reference.**
+Use exactly the verified active host shape. The catalogue below is the baseline illustration, never an independent source. Unknown tokens are integration gaps.
+
+The following is a baseline example of generated values. It is not a manually maintained literal type contract. The actual public types must reflect the host, allow approved theme changes and include responsive layout tokens. Verify the exposed names and typed scales before use.
 
 ```typescript
-// This is a TypeScript contract shape, not a directly imported static theme object.
-// src/core/theme/tokenDefinitions.ts defines stable scales and Tokens type.
-// src/core/theme/useThemeTokens.ts returns the active light/dark Tokens value.
+// Generated catalogue illustration for the default theme. Use the active hook in UI.
 
 export interface Tokens {
   color: {
@@ -987,7 +928,7 @@ export interface Tokens {
     primaryText:         string,  // 'primary-text'
     destructive:         string,
     border:              string,
-    borderInput:         string,  // 'border-input' (#71717A >=3:1 WCAG 1.4.11)
+    borderInput: string, // use tested active border token for each mode
     borderFocus:         string,  // 'border-focus'
     muted:               string,
     onPrimary:           string,  // 'on-primary' = #111111 (dark text on gold)
@@ -1043,7 +984,7 @@ export interface Tokens {
   opacity: {
     disabled:  number,  // 0.5
     loading:   number,  // 0.7 (non-text overlays/tracks only — never fade solid button fill+label)
-    masked:    number,  // 0.9 (>= 5.16:1 on all light/dark surfaces)
+    masked: number, // composited contrast varies by surface
   },
   space: {
     1: number,  // 4
@@ -1082,6 +1023,8 @@ export interface Tokens {
   },
   layout: {
     buttonMinWidth:        120,
+    mediumMinWidth: number,    // baseline 600
+    expandedMinWidth: number,  // baseline 840
     minTouchTargetIos:      44,
     minTouchTargetAndroid:  48,
     headerHeight:           56,
@@ -1141,9 +1084,7 @@ static `tokens` object directly. Those imports are restricted to `src/core/theme
 
 ### Machine-Readable Token Authority & Sync
 
-`MOBILE_UI_UX_DESIGN.md` is the canonical human-readable design specification.
-`src/core/theme/tokenDefinitions.ts` is the executable machine-readable authority.
-Both MUST remain synchronized through automated CI tooling.
+The host generates its value catalogue from `src/core/theme/tokenDefinitions.ts`. Review changes in one source and regenerate the documented outputs. The host must also expose the verified active theme API.
 
 A CI token-sync script compares:
 - token property names and hierarchy;
@@ -1156,16 +1097,16 @@ A CI token-sync script compares:
 Feature UI MUST obtain tokens through `useThemeTokens()`.
 
 For render-heavy components:
-- token-dependent StyleSheet creation MUST be memoized via `useMemo(() => StyleSheet.create({...}), [tokens])`;
+- Memoize token-dependent named styles on every reactive input used by the factory, including the resolved token object and any measured values.
 - list item components (e.g. inside `FlashList`) MUST avoid recreating style objects on every render;
 - memoization MUST NOT bypass dynamic theme switching;
 - static token imports remain strictly forbidden outside `src/core/theme/`.
 
 **Workflow rule (when a new token is needed):**
-1. Add the token to THIS file first — with light + dark values and a usage description.
-2. Implement it in the React Native theme module (Rule 3).
-3. List it in the owning sub-module's `[role]_[submodule]_theme_contract.md` (Rule 52A).
-4. AI agents writing components MUST reference THIS document to pick token names — never guess a token name or hardcode a value from memory.
+1. Verify the semantic need and request the scoped design and host change if outside write authority.
+2. Update the single editable source, both light/dark modes and validation in the approved host scope.
+3. Regenerate derivative artifacts and documentation. Record names only in the leaf theme contract.
+4. Validate both light/dark modes, accessibility, navigation chrome and overlays. Never guess a key.
 
 
 **Token categories that MUST be explicitly declared in the React Native theme module:**
@@ -1205,10 +1146,10 @@ choices, including Flexbox control values, Boolean props, semantic native props,
 
 **Token Validation Tooling (Required):**
 A token-sync script MUST be included in the CI pipeline that:
-1. Reads the theme module and verifies every token name maps to a value defined in this file.
+1. Derives the catalogue from the typed source and verifies exported token names, generated values, light/dark parity, portal coverage and active usage. Fail on stale output.
 2. Verifies every Light/Dark token pair is complete (no orphaned light-only or dark-only tokens).
 3. Verifies no deprecated token names appear anywhere in the codebase.
-4. Verifies all semantic text/background pairs meet WCAG AA contrast (4.5:1 for normal text).
+4. Tests actual semantic pairs, composite opacity and light/dark modes against §1A. Include all text states and required non-text boundaries.
 5. Verifies all interactive control sizes meet the minimum 44pt/48dp touch target.
 
 This script runs on every PR and blocks merge on failure.
@@ -1219,8 +1160,8 @@ This script runs on every PR and blocks merge on failure.
 
 To ensure the application feels like a world-class, premium native app, **every developer and AI agent MUST adhere to these interaction details:**
 
-1. **Universal Micro-Animations:** Use the motion tokens (Section 7) universally. Press states MUST scale down slightly (`press-scale = 0.96`). Bottom sheets MUST slide in smoothly. **Reduced-Motion Compliance:** Always respect the OS-level reduced-motion preference as strictly outlined in Section 7. Remove non-essential motion and never use animation as the sole indicator of a state change.
-2. **Haptic Feedback:** Pair visual feedback with tactile feedback.
+1. Use semantic motion only when permitted by the current OS setting and §7. Keep the hit area stable. Reduced motion overrides scale, spring and stagger examples.
+2. Provide visual and accessible feedback first. Approved haptics are optional.
 
 Haptic feedback is a progressive enhancement, not a mandatory response to every
 tap or navigation event.
@@ -1246,7 +1187,7 @@ delay, block, or change the user action.
    - **Light Impact:** Minor UI changes (switches, dropdown toggles).
    - **Success Notification:** Completing a wizard, saving a form, processing payment.
    - **Error Notification:** Destructive actions, or when validation fails.
-3. **Custom Scroll/Pull-to-Refresh:** Use native refresh controls tinted with the `primary` token.
+3. **Pull-to-refresh.** Use the native control with an appropriate tested foreground accent on its actual surface. Keep an accessible equivalent action for refresh.
 
 ### Haptic Failure Safety & Progressive Enhancement
 
@@ -1256,13 +1197,7 @@ Haptic feedback is a progressive enhancement:
 - The adapter must safely no-op when unsupported, disabled by user preference, or unavailable.
 - Haptics must not fire repeatedly during rapid re-renders, list scrolling, or automatic retries.
 
-**Haptic Hierarchy (Prevent UI Fatigue):**
-- Primary user action (wizard complete, primary submit) → clear visual pending state + haptic notification.
-- Minor toggle / switch → light impact haptic.
-- Error → visual text/icon first, haptic notification second.
-- Background refresh / pull-to-refresh completion → NO haptic.
-- Auto-updating dashboard / KPI chart → NO haptic.
-- Repeated list rows / cards tap → subtle press scale (0.96) only, NO haptic.
+Haptic priority follows the resolved host preference. A successful committed action may fire one approved cue. A meaningful selection or validation outcome may use an approved distinct cue. Never fire on pending submit, passive press, routine navigation, background updates or automatic retries. Do not repeat success feedback on rotation or render.
 
 ---
 
@@ -1273,9 +1208,9 @@ Mobile users expect familiar native behavior. UI that ignores platform conventio
 ### Navigation
 | Convention | iOS | Android |
 |---|---|---|
-| Back navigation | Swipe-right gesture (native stack) + back button in nav bar | Hardware/software back button + swipe-right |
-| Gesture navigation | Always use `react-navigation` native stack — never block gestures | React Navigation default hardware/software back behavior MUST work correctly. Use a custom `BackHandler` only for documented interception cases such as a dirty form, active selection mode, or an open sheet/modal. Never register a custom back handler on ordinary stack screens. |
-| Confirmation before back | Show a bottom sheet confirmation when the user tries to go back from a dirty (unsaved) form | Same behavior |
+| Back | Native stack default, accessible back control | System Back and supported predictive behavior |
+| Navigation | Preserve native stack interactions | Respect default navigation and modal onRequestClose |
+| Unsaved changes | Apply the shared Architecture Rule 41 guard for applicable exits | Same policy, with the correct sheet, modal or navigator callback |
 
 ### Android Back Interception Safety
 
@@ -1297,7 +1232,7 @@ When a custom Android `BackHandler` is required:
 ### Date & Time Pickers
 - Use platform-native date/time pickers via `@react-native-community/datetimepicker`.
 - Never use a custom HTML-style date picker in a native mobile context.
-- Present date pickers in a bottom sheet on Android (system default) and as an inline or modal picker on iOS (context-dependent).
+- Android uses the native picker dialog, preferably DateTimePickerAndroid.open when supported by the installed version. Select an appropriate iOS display mode. Preserve cancel, timezone, locale, date-only semantics and validation boundaries.
 
 ### Haptics
 - Progressive enhancement only via `src/core/interaction/haptics.ts` (`react-native-haptic-feedback`, NOT `expo-haptics`). Unsupported devices or disabled settings safely no-op without blocking the action (authoritative rule: §20).
@@ -1326,38 +1261,33 @@ When a custom Android `BackHandler` is required:
 
 ## 22. DEFINITION OF DONE — Mobile UI/UX Release Checklist
 
-> ⛔ **RELEASE CRITERIA & SOURCE DELIVERY MANDATE:**
-> **Every item MUST be verified against actual code with file and line evidence. Record `NON_COMPLIANT` for any failure in audit.**
-> **In Repair Mode:** If any code defect is found, repair the code. Once all fixable source-level code is implemented, package and deliver the ZIP.
-> Packaging is mandatory when archive-generation capability is available. Subject to the Capability-Truth Delivery Rule, if archive generation is unavailable, the AI MUST report `SOURCE_COMPLETE_ARTIFACT_PENDING_HOST_PACKAGING` and MUST NOT claim that a ZIP was generated.
->
-> **Dynamic/runtime verification steps (`DEFERRED_TO_HOST_RUNTIME`) do NOT trigger `BLOCKED_RELEASE` and must never prevent delivering the repaired source.**
+> Architecture execution modes and the Delivery Freeze Gate apply. A review reports issues without edits. Authorized work may deliver clearly labeled partial source with evidence. Any unverified mandatory runtime, security or accessibility check prevents release readiness. Do not claim a ZIP or device test without direct proof.
 
 ### 1. Functional Completeness Gate
 - [ ] **End-to-End User Flows:** All documented user flows work end-to-end with verified navigation transitions. — *STOP if broken navigation or orphaned screen.*
-- [ ] **Validation, Focus, Bounds & Error States (Rule 5):** All form validations show field-level feedback; submit/`"Next"`/`"Continue"` stay pressable when empty/invalid and reveal hidden steps/tabs via `fieldErrors` before focusing the topmost invalid field; `TextInput maxLength` matches backend DTO/DB bounds (`email >= 254`, names `>= 120`, no `maxLength={30}`); create forms start empty. — *STOP if generic toast replaces field errors, submit silently locks, or inputs truncate.*
+- [ ] Verify field-specific limits, authorized defaults, visible and accessible validation, hidden-step focus, denied operations, draft retention, conflict and duplicate-submit guards under Architecture Rule 5.
 - [ ] **Authoritative Data Rendering:** All API-driven data renders from real fixture or backend response. — *STOP if hardcoded mock data remains in production paths.*
 - [ ] **Mutation Feedback:** All mutations show correct success/error feedback via non-blocking `showToast()` / inline banners with stable `dedupKey` (`Alert.alert()` strictly forbidden). — *STOP if mutation completes without visual feedback or duplicate toasts stack.*
-- [ ] **Null & Undefined Safe-Fallbacks:** Every nullable or optional field in lists, cards, and profiles uses `displayValue(val, '—')`. — *STOP if raw 'null', 'undefined', or blank cell rendered.*
+- [ ] Validate nullable, absent, denied and zero values separately. Use Rule 38 for eligible text, Rule 63 for money and Rule 59 for restricted fields.
 - [ ] **Debounced Search Inputs:** All search and rapid filter inputs debounced by ≥ 300ms. — *STOP if API triggers on every keystroke.*
 
 ### 2. State Coverage Gate (Section 13)
 - [ ] **Loading / Skeleton State:** Mimics exact layout of real content (`[Role][Submodule]Skeleton.tsx`); never a full-screen spinner. — *STOP if full-screen spinner used.*
 - [ ] **Empty State:** `[Role][Submodule]EmptyState.tsx` rendered with icon, message, and CTA where applicable. — *STOP if blank screen shown on empty list.*
-- [ ] **Error State:** `[Role][Submodule]ErrorFallback.tsx` rendered with retry button and user-friendly message. — *STOP if raw JavaScript exception shown to user.*
-- [ ] **Large List Virtualization:** Any collection with potential > 20 items uses `@shopify/flash-list` (v2 drops `estimatedItemSize`) or optimized `FlatList` with `windowSize={5}` (matching Mobile Architecture Rule 8A). — *STOP if plain ScrollView or un-virtualized View used.*
-- [ ] **Permission Denied State:** `[Role][Submodule]PermissionDenied.tsx` rendered with clear rationale and settings deep link. — *STOP if feature silently fails when permission denied.*
-- [ ] **Offline State:** Non-blocking banner displayed if feature declares offline support. — *STOP if app crashes or locks up when offline.*
-- [ ] **Mock Scenario Validation (Lean Minimal Mocks — Rule 7A.1):** Minimal seed fixtures (`1` single-entity / max `3–5` list records inside `mocks/` with `// MOCK_ONLY` header) cover all 5 canonical scenarios (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`) plus the offline harness toggle (`OFFLINE_DISCONNECTED`) via Jest MSW `setupServer` / `__DEV__` `ENABLE_DEV_MOCKS` adapter (never `setupWorker` in Hermes). — *STOP if bloated mock arrays, leaked mock fallbacks, or failing scenario renders exist.*
+- [ ] Provide safe localized recovery, with a retry only for a permitted operation and a reconciliation path for uncertain writes.
+- [ ] **Large List Virtualization:** Use tuned `FlatList` or approved compatible `@shopify/flash-list` (verify installed major; measure representative release-build scrolling/memory per Architecture Rule 8A). — *STOP if plain `ScrollView` wraps dynamic `.map()`.*
+- [ ] Distinguish session recovery, server denial and device permission. Show Settings only for appropriate blocked OS permissions.
+- [ ] Verify cached empty, valid stale, disconnected without cache and prohibited offline writes.
+- [ ] Test all applicable scenario families under Architecture Rule 7A.1, including distinct timeout and gateway cases. Keep seeds minimal and private test data synthetic.
 
 ### 3. Accessibility Gate (Section 1C)
 - [ ] **Interactive Labels (§1C):** Icon-only and ambiguous controls expose explicit localized `accessibilityLabel`; text-labelled native controls use clear visible localized text as their accessible name. — *STOP if icon-only or ambiguous control lacks accessible name.*
 - [ ] **Accessibility Roles:** `accessibilityRole` set correctly on all interactive controls (button, header, link, search). — *STOP if generic view used for interactive element.*
 - [ ] **Accessibility States:** `accessibilityState` reflects current state (disabled, selected, busy, checked). — *STOP if disabled button fails to declare disabled state.*
 - [ ] **Reading Order:** Logical traversal order matches visual reading order across all screen sizes. — *STOP if screen reader navigates elements out of logical order.*
-- [ ] **Touch Target Ceilings:** All touch targets ≥ 44pt (iOS) / 48dp (Android); `hitSlop` applied where visual size is smaller. — *STOP if interactive target < 44pt/48dp.*
+- [ ] Confirm effective minimum hit areas of 44pt iOS and 48dp Android. Check parent clipping, overlap, adjacent targets and accessible alternatives.
 - [ ] **Dynamic Type Scaling:** Dynamic Type tested at largest accessibility size without text truncation. — *STOP if text clips or overflows container.*
-- [ ] **Localized Expansion & RTL Resilience (§3):** Long translated strings (e.g., Hindi 2× length) and multi-button rows wrap/stack cleanly without overflow or truncation, and RTL layout holds where supported. — *STOP if localized text clips or overflows.*
+- [ ] Apply the complete §5D matrix. Check localized expansion, RTL, maximum text, no inaccessible clipping, responsive pane transitions and unchanged dirty state. Track simulated, device and deferred results separately.
 - [ ] **Reduced Motion:** Reduced-motion behavior verified; non-animated transitions work when enabled. — *STOP if animation triggers despite reduced-motion preference.*
 - [ ] **Async Announcements:** Error and success states are announced using the appropriate platform mechanism—`accessibilityLiveRegion` on Android and `AccessibilityInfo.announceForAccessibility` on iOS. — *STOP if critical alert omitted from screen reader.*
 - [ ] **Non-Color State Differentiation:** Color is never the sole state differentiator; paired with text or icon. — *STOP if state distinguished only by red/green color.*
@@ -1382,7 +1312,7 @@ When a custom Android `BackHandler` is required:
 - [ ] **Zero PII in Telemetry:** No PII in error monitoring or analytics payloads. — *STOP if user emails or tokens logged.*
 - [ ] **Server-Enforced Auth, Keychain & Tenant Cache Purge:** Frontend permission checks are UX controls only; tokens reside strictly in `react-native-keychain` (zero `AsyncStorage`); and logout/tenant switch executes `queryClient.clear()` + MMKV/store reset. — *STOP if insecure token storage or cross-tenant cache leak exists.*
 - [ ] **Token Sync CI Check:** Token-sync CI script passes (no unknown tokens, no missing dark/light pairs). — *STOP if orphan token found.*
-- [ ] **WCAG AA Contrast:** All semantic text/background pairs pass WCAG AA contrast check (4.5:1 minimum, including loading button states and masked text). — *STOP if contrast ratio fails WCAG AA.*
+- [ ] Verify the project contrast policy in §1A across both modes, interaction states, masked and disabled text, overlays and large text. Informative boundaries must pass on their actual surfaces.
 - [ ] **UTF-8 & Mojibake Cleanliness (Mobile Rule 22 #16):** Source `.ts`/`.tsx`/`.json` and `_locales/` files pass UTF-8 no-BOM and zero mojibake scan (`npm run i18n:encoding`). — *STOP if BOM or corrupted characters exist.*
 
 ### 7. Documentation & Testing Gate
