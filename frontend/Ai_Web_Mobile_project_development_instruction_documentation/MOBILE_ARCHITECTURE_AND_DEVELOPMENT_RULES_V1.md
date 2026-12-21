@@ -92,7 +92,7 @@ When a rule is repeated for convenience:
 > [ ] Confirmed TECHNOLOGY BASELINE — React Native Bare-Metal (New Architecture / Fabric + TurboModules)
 > [ ] CRITICAL MOBILE STRUCTURE GATE passed — folder tree verified before any deeper rule
 > [ ] Canonical domain & sub-module structure confirmed (src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}/)
-> [ ] WET PRINCIPAL confirmed — zero cross-feature business imports, zero DRY shortcuts for business logic
+> [ ] WET PRINCIPLE confirmed — zero cross-feature business imports, zero DRY shortcuts for business logic
 > [ ] File size ceilings verified (Screen 80 lines, Component 200 lines, Hooks/API 150 lines, Store 180 lines, Util 120 lines)
 > [ ] MOBILE DELIVERY FREEZE GATE & DEFINITION OF DONE loaded into context
 > [ ] EXECUTIVE DIAMOND PROTOCOLS CONFIRMED (Anti-Deception ZIP Naming, 3-Table Cross-Check Gate, 1-Click Buttons, Clarification Modals, Roman Hinglish Telemetry, Workload Density)
@@ -137,8 +137,8 @@ Before generating, auditing, or repairing ANY mobile feature module, verify ALL 
 | **Central Hardware Secure Storage** | Auth tokens, refresh tokens, biometric keys MUST use iOS Keychain / Android Keystore via `react-native-keychain`. NEVER `AsyncStorage`. | Tokens in AsyncStorage = CRITICAL SECURITY AUDIT FAILURE. In repair: replace with `react-native-keychain` wrapper in RBG 1. |
 | **Sub-Module Documentation Trio** | Every autonomous sub-module MUST contain `[role]_[submodule]_features.md` (with all 22 canonical sections, Section 20 Standalone Harness, Section 21 Portability Guide), `[role]_[submodule]_forbidden.md`, and `[role]_[submodule]_theme_contract.md`. | Missing doc artifact = INCOMPLETE MODULE. In repair: generate missing docs from source in RBG 1. |
 | **Centralized URL Config** | `config/[role]_[submodule].url_config.ts` MUST exist inside each sub-module and define all routes and API endpoints as `as const`. | Missing URL config = HARDCODED ROUTE RISK. In repair: generate centralized URL config in RBG 1. |
-| **Query Key Registry** | `api/[role]_[submodule].query_keys.ts` or `config/[role]_[submodule].query_keys.ts` MUST exist and namespace all TanStack Query keys with resource identity. | Missing query key factory = CACHE INCONSISTENCY RISK. In repair: create query key registry in RBG 1. |
-| **Zero Cross-Feature Imports** | A feature MUST NOT import business components, hooks, or state from sibling features. | Sibling import = VIOLATION OF RULE 28 (WET PRINCIPAL). In repair: duplicate the required business artifact locally inside the owning feature module (Strict WET Principal) in RBG 1. Moving business logic to `src/core/` is STRICTLY FORBIDDEN. |
+| **Query Key Registry** | `api/[role]_[submodule].query_keys.ts` MUST exist (canonical single location) and namespace all TanStack Query keys with `QueryTenantScope` and resource identity. | Missing or misplaced query key factory = CACHE INCONSISTENCY RISK. In repair: move/create inside `api/` in RBG 1. |
+| **Zero Cross-Feature Imports** | A feature MUST NOT import business components, hooks, or state from sibling features. | Sibling import = VIOLATION OF RULE 28 (WET PRINCIPLE). In repair: duplicate the required business artifact locally inside the owning feature module (Strict WET Principle) in RBG 1. Moving business logic to `src/core/` is STRICTLY FORBIDDEN. |
 | **No Barrel Files** | Runtime business code barrel files (`index.ts`, `*Export.ts`, re-export facades) are strictly prohibited across all feature sub-modules. All imports must be direct paths (`@/...`). (Ambient type definitions like `host-stubs.d.ts` are declarations, not runtime business barrels). | Barrel file = CIRCULAR DEPENDENCY RISK. In repair: remove barrel files and update imports in RBG 1. |
 
 > ⛔ **ANTI-INVENTION LAW FOR SUB-MODULE DOCUMENTATION TRIO (22 CANONICAL SECTIONS):**
@@ -176,38 +176,41 @@ This document defines the canonical architecture and development rules for a Rea
 | **Navigation** | `@react-navigation/bottom-tabs` | Bottom tab navigator |
 | **Navigation** | `@react-navigation/drawer` | Drawer navigator |
 | **Navigation** | `@react-navigation/material-top-tabs` | Secondary top-tab bar inside `[Role][Domain]Navigator.tsx` |
-| **Safe Area** | `react-native-safe-area-context` | SafeAreaView + useSafeAreaInsets |
-| **Screens** | `react-native-screens` | Required by React Navigation |
-| **Lists** | `@shopify/flash-list` | Virtualized lists (preferred over FlatList for >20 items) |
-| **Images** | `react-native-fast-image` | Cached, optimized image loading |
-| **Haptics** | `react-native-haptic-feedback` | Haptic feedback (NOT expo-haptics) |
-| **Permissions** | `react-native-permissions` | All device permissions (NOT expo-permissions) |
-| **Icons** | `lucide-react-native` | 100% icon symmetry with Web (lucide-react) |
-| **Bottom Sheet** | `@gorhom/bottom-sheet` | Native bottom sheets |
+| **Safe Area** | `react-native-safe-area-context` | **REQUIRED** (`SafeAreaView` + `useSafeAreaInsets`). Core `SafeAreaView` from `'react-native'` is **DEPRECATED / FORBIDDEN** (Android 15/16 edge-to-edge). |
+| **Screens** | `react-native-screens` | Required by React Navigation (keep minor version aligned with `@react-navigation`) |
+| **Lists** | `@shopify/flash-list` | v2+ preferred (New-Arch-native; drops `estimatedItemSize` requirement — check `package.json` for v1 vs v2). Used for >20 items. |
+| **Images** | `react-native-fast-image` | v10+ (Fabric-native, requires RN 0.83+) — or approved maintained alternative (`@d11/react-native-fast-image` / `react-native-turbo-image`). Avoid unmaintained legacy v8.x. |
+| **Haptics** | `react-native-haptic-feedback` | Haptic feedback (NOT `expo-haptics`). Verify TurboModule support on bridgeless RN 0.82+; if incompatible, approve a TurboModule-native alternative (e.g., `@mhpdev/react-native-haptics`) via `approved-dependencies.md`. |
+| **Permissions** | `react-native-permissions` | v5+ recommended (TurboModule-ready; NOT `expo-permissions`) |
+| **Icons** | `lucide-react-native` | 100% icon symmetry with Web (`lucide-react`; requires `react-native-svg`) |
+| **Bottom Sheet** | `@gorhom/bottom-sheet` | v5+ (`enableDynamicSizing` defaults to `true` — pass `enableDynamicSizing={false}` when supplying explicit `snapPoints`) |
 | **Date Picker** | `@react-native-community/datetimepicker` | Platform-native date/time picker |
-| **Secure Storage** | `react-native-keychain` | iOS Keychain / Android Keystore — auth tokens ONLY |
-| **Fast Storage** | `react-native-mmkv` | Non-sensitive prefs and cache |
-| **Charts** | `react-native-gifted-charts` | All charts — canonical library |
-| **Animations** | `react-native-reanimated` | UI-thread animations |
-| **Gestures** | `react-native-gesture-handler` | Swipe/pan/pinch gestures |
+| **Secure Storage** | `react-native-keychain` | v10/v11+ TurboModule-ready (v11 drops Old Arch; `minSdk 24`, `iOS 15.1+`) — auth tokens ONLY |
+| **Fast Storage** | `react-native-mmkv` | v4+ uses Nitro Modules (`react-native-nitro-modules`), `createMMKV()`, and `.remove(key)` (not `.delete(key)`). Check `package.json` for v3 vs v4 before writing code. |
+| **Charts** | `react-native-gifted-charts` | All charts — canonical native-SVG library |
+| **Animations** | `react-native-reanimated` | v4+ uses `react-native-worklets` (`scheduleOnRN` replaces deprecated `runOnJS`). Check `package.json` for v3 vs v4. |
+| **Gestures** | `react-native-gesture-handler` | v2+ swipe/pan/pinch gestures (always wrap app root in `GestureHandlerRootView`) |
 | **Server State** | `@tanstack/react-query` | TanStack Query v5 |
-| **Client State** | `zustand` | Feature-scoped stores |
+| **Client State** | `zustand` | v5 feature-scoped stores |
 | **Forms** | `react-hook-form` | v7 only |
-| **Validation** | `zod` | Schema validation |
-| **HTTP Client** | `axios` | Central network client |
-| **Mocking** | `msw` | MSW for React Native |
+| **Validation** | `zod` | v3 or v4 per `package.json` (`@hookform/resolvers` requires `moduleResolution: "bundler"` or `"nodenext"`) |
+| **HTTP Client** | `axios` | Central network client (`src/core/network/networkClient.ts` only) |
+| **Mocking** | `msw` | **v2 for Jest/Node tests ONLY (`setupServer`)** — browser `setupWorker` does NOT exist in React Native/Hermes. In-app `__DEV__` previews use the central mock adapter behind `ENABLE_DEV_MOCKS`. |
 | **Testing** | `@testing-library/react-native` | Component tests |
-| **Testing** | `jest` | Unit tests |
+| **Testing** | `jest` | Unit & integration tests |
 | **E2E** | `maestro` | E2E YAML test runner |
-| **Clipboard** | `@react-native-clipboard/clipboard` | Copy to clipboard |
-| **Status Bar** | `react-native` (built-in StatusBar) | Use built-in StatusBar component |
-| **Fonts** | `react-native` font linking | Link fonts via native build — no expo-font |
+| **Clipboard** | `@react-native-clipboard/clipboard` | TurboModule-enabled release — copy to clipboard |
+| **Status Bar** | `react-native` (built-in `StatusBar`) | Use `barStyle` only; Android 15/16 edge-to-edge ignores `backgroundColor` prop (paint background via safe-area inset view or optional `react-native-edge-to-edge`) |
+| **Fonts** | `react-native.config.js` + `npx react-native-asset` | Native asset linking (`react-native link` is removed; `expo-font` is forbidden) |
 | **Crash Reporting** | `@sentry/react-native` | Crash monitoring |
 | **i18n** | `react-i18next` + `i18next` | Internationalization |
-| **Crypto / UUIDv4** | `react-native-get-random-values` (or Hermes native crypto) | Required by `src/core/network/idempotencyKey.ts` for `generateIdempotencyKey()` |
-| **Date & Time** | `date-fns` | Locale-aware date and time formatting |
+| **Crypto / UUIDv4** | Hermes native `crypto.randomUUID()` (fallback: `react-native-get-random-values` only if absent) | Used ONLY inside `src/core/network/idempotencyKey.ts`. Avoid unnecessary legacy global monkey-patches on New Arch init order. |
+| **Date & Time** | `date-fns` | v3+ locale-aware date and time formatting |
 | **Native SVG** | `react-native-svg` | Allowed only for approved native libraries or explicit direct SVG requirements |
 | **Toast / Snackbar** | `react-native-toast-message` | Underlying global toast primitive (imported ONLY inside `src/core/interaction/toast.ts`) |
+| **HTTP Status Codes** | `http-status-codes` | Canonical `StatusCodes.*` constants in MSW handlers/scenarios and network normalization (avoid raw magic HTTP integers) |
+| **Build Env Config** | `react-native-config` | v1.6+ **autolinked ONLY** (never manual Gradle linking — crashes under TurboModules); read exclusively inside `src/core/config/` (Rule 20) |
+| **Optional Native Upgrades** | `react-native-keyboard-controller`, `react-native-edge-to-edge` | Preferred modern upgrades for smooth Android 15/16 edge-to-edge keyboard & system-bar handling (use only when present in `package.json` or approved via `approved-dependencies.md`) |
 
 ### Dependency Classification Contract
 
@@ -228,8 +231,8 @@ Any package not in the locked registry requires:
 
 A `[role]_[submodule]_features.md` justification alone does NOT authorize a dependency.
 
-> ⛔ **FORBIDDEN packages (common AI hallucination traps):**
-> `expo-font`, `expo-status-bar`, `expo-haptics`, `expo-permissions`, `expo-date-picker`, `@expo/vector-icons`, `react-native-vector-icons` (use `lucide-react-native` instead), `react-native-elements`, `native-base`
+> ⛔ **FORBIDDEN / DEPRECATED packages & APIs (common AI hallucination traps):**
+> `expo-font`, `expo-status-bar`, `expo-haptics`, `expo-permissions`, `expo-date-picker`, `@expo/vector-icons`, `react-native-vector-icons` (use `lucide-react-native`), `react-native-elements`, `native-base`, `react-native` core `SafeAreaView` (use `react-native-safe-area-context`), `react-native link` (use autolinking + `npx react-native-asset`), legacy `TouchableOpacity` (prefer `Pressable`), `StatusBar` `backgroundColor` prop on Android 15/16 edge-to-edge, `msw` browser `setupWorker` inside Hermes native runtime.
 
 ### Package Version Authority & Dependency Precedence Hierarchy
 
@@ -263,11 +266,11 @@ Every approved native change requires:
 4. device validation evidence;
 5. update to the relevant feature documentation.
 
-## CODE & COMPONENT ISOLATION DECISION MATRIX (STRICT WET PRINCIPAL)
+## CODE & COMPONENT ISOLATION DECISION MATRIX (STRICT WET PRINCIPLE)
 
 > ⛔ **AI AGENTS: Before deciding whether to share or duplicate any component, hook, utility, or constant across roles or modules, you MUST consult this matrix. Guessing is PROHIBITED.**
 >
-> **THE WET PRINCIPAL:** "Write Everything Twice" (WET) is the mandatory default for all business-aware code. Traditional DRY principles MUST NOT override the project's AI isolation requirement. Over-isolation is always compliant; sharing business logic is NEVER permitted.
+> **THE WET PRINCIPLE:** "Write Everything Twice" (WET) is the mandatory default for all business-aware code. Traditional DRY principles MUST NOT override the project's AI isolation requirement. Over-isolation is always compliant; sharing business logic is NEVER permitted.
 
 ### Non-Negotiable DRY Exceptions
 
@@ -284,7 +287,7 @@ The following MUST remain centralized and MUST NEVER be duplicated per feature:
 - generic accessibility primitives;
 - navigation shell and deep-link authorization guard;
 - global offline/network status service;
-- generic date/currency/number formatting utilities.
+- generic date/number formatting utilities (business-aware currency formatting is strictly feature-local per Rule 63 — NEVER in `src/core/`).
 
 Business-specific formatting, status mapping, field validation, workflow rules,
 and feature UI remain WET and feature-local.
@@ -383,7 +386,8 @@ The same principle applies to every role and every domain.
 | `[role]_[submodule]_forbidden.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Sub-module lacks safety boundaries & WET rules |
 | `[role]_[submodule]_theme_contract.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Visual portability contract unverified |
 | `config/[role]_[submodule].url_config.ts` | **MANDATORY FOR ALL SUB-MODULES** | Every sub-module with routes or API calls | `NON_COMPLIANT` — URL centralization contract broken |
-| `api/[role]_[submodule].query_keys.ts` (or `config/`) | **MANDATORY FOR ALL MODULES** | Every module with API calls | `NON_COMPLIANT` — Cache key consistency broken |
+| `contracts/host-stubs.d.ts` | **MANDATORY FOR ALL SUB-MODULES** | Every autonomous sub-module consuming `src/core/*` host contracts (ambient TypeScript declarations matching host `src/core/*` signatures 1:1, zero `any`) | `NON_COMPLIANT` — Sub-module ZIP cannot compile standalone (`tsc --noEmit`) |
+| `api/[role]_[submodule].query_keys.ts` | **MANDATORY FOR ALL MODULES** | Every module with API calls (canonical `api/` location only) | `NON_COMPLIANT` — Cache key consistency broken |
 | `screens/` | **MANDATORY FOR ALL MODULES** | Every feature module with UI | `NON_COMPLIANT` — Missing screen entry points |
 | `components/` | **MANDATORY FOR ALL MODULES** | Every feature module with UI | `NON_COMPLIANT` — Missing view layer |
 | `hooks/` | **MANDATORY FOR ALL MODULES** | Any component with logic/state | `NON_COMPLIANT` — Logic coupled to view |
@@ -477,7 +481,10 @@ features/frontend_manager/
 features/frontend_superadmin/
 features/frontend_trainer/
 ```
-The exact names will differ by project, but the `frontend_` prefix is non-negotiable for root containers.
+The exact names will differ by project, but the `frontend_` prefix is non-negotiable for authenticated role containers.
+
+**Unauthenticated Pre-Login Container Exception (`public_auth/`):**
+Shared pre-authentication flows that execute before a user holds a role session (`auth_sign_in/`, `auth_account_registration/`, `auth_password_recovery/`, `auth_password_reset/`) live under `src/features/public_auth/` (mirroring Web `src/app/public_auth/` and Backend `src/backend-public-auth/`) without a `frontend_` role prefix. Every other rule (Day-1 sub-modules, thin screens, `url_config.ts`, `host-stubs.d.ts`, Keychain storage, MSW 5 scenarios, doc trio) still applies in full.
 
 ## Rule 0A.2 — MOBILE CONTEXT ISOLATION (MANDATORY)
 
@@ -487,7 +494,7 @@ For every mobile create, audit, repair, or implementation task, the AI MUST use 
 2. `MOBILE_UI_UX_DESIGN.md` when the design system is supplied as a separate document.
 3. The supplied target feature/requirements document and its API contract.
 
-The AI MUST NOT require, import, infer, or reference rule numbers from:
+The AI MUST NOT require, import, infer, or reference **rule numbers** from:
 - Web frontend architecture documents
 - Web frontend UI/UX documents
 - Backend architecture documents
@@ -495,7 +502,13 @@ The AI MUST NOT require, import, infer, or reference rule numbers from:
 
 Mobile rules are authoritative for mobile.
 
-If a required mobile behavior is not defined by these mobile documents or the supplied feature contract, the AI MUST mark the requirement as `CONTRACT_MISSING` / `BLOCKED_BY_SUPPLIED_SCOPE` rather than inventing behavior.
+**Web-to-Mobile Migration & 1:1 Backend Contract-Reuse Exception:**
+When a user explicitly supplies an existing Web Next.js sub-module (and/or its 1:1 paired Backend sub-module) to build or integrate the matching React Native sub-module:
+- **Allowed (Read-Only Contract Inputs):** Reading the Web sub-module (`*_features.md`, `api/`, `schemas/`, `types/`, `config/*.url_config.ts`, `locales/`, `mocks/`) and paired Backend sub-module (controllers, DTOs, error codes, response envelopes) strictly to preserve 1:1 business workflows, field names, validation bounds, query parameters, and endpoint contracts.
+- **Still Forbidden:** Copying Web-only runtime patterns (`fetch` cookie credentials / CSRF hacks, `Object.assign(res, parsed)`, Next.js proxy rewrites, `localStorage`, Tailwind classes, HTML `<table>`, `window.confirm`, `next-intl` hooks, `react-apexcharts`, or PascalCase non-canonical API filenames). Mobile MUST implement native RN patterns (`networkClient` Bearer + `react-native-keychain`, `FlashList`, `@gorhom/bottom-sheet`, `useThemeTokens()`, `react-i18next`, `snake_case` dot-notation files).
+- **Phase-1 Web-Only Scaffolding:** If the Backend sub-module is NOT supplied yet during initial mobile build, derive API paths/DTOs/schemas deterministically from the Web sub-module, mark any unknown backend detail as `CONTRACT_MISSING` / `CONTRACT_PENDING_BACKEND_VERIFICATION`, keep MSW handlers 100% envelope-symmetric, and reconcile strictly in the subsequent 1:1 Mobile + Backend verification pass.
+
+If a required mobile behavior is not defined by these mobile documents or the supplied feature/migration contract, the AI MUST mark the requirement as `CONTRACT_MISSING` / `BLOCKED_BY_SUPPLIED_SCOPE` rather than inventing behavior.
 
 ---
 
@@ -705,8 +718,7 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
    - If an issue occurs with tab switching, deep linking config, or drawer presentation, the repair context is STRICTLY `src/core/navigation/`, NEVER individual feature modules.
 
 6. **Universal Day-1 Sub-Module Architecture (Zero Exceptions, Zero Refactoring):**
-   - **Maximum File Ceiling:** 100 source files per feature module.
-   - **Maximum Line-of-Code Ceiling:** 15,000 LOC per feature module.
+   - **Tier-3 Domain Container Ceiling:** Max 100 source files / 15,000 LOC across all child sub-modules of one `{role}_{domain}/` container. *(Each individual Tier-4 autonomous sub-module `{domain}_{capability}/` still obeys the Goldilocks target of 5–20 files, max 25 files — per Gate 3 below.)*
 
    > ⛔ **UNIVERSAL LAW: EVERY MOBILE FEATURE IS ORGANIZED INTO SUB-MODULES FROM DAY 1**
    >
@@ -942,6 +954,8 @@ src/
     auth/
       authSession.ts
       authRefresh.ts
+    config/
+      envConfig.ts
     network/
       networkClient.ts
       apiResponse.types.ts
@@ -1027,6 +1041,8 @@ src/
             ├── config/
             │   ├── trainer_members_directory.url_config.ts    ← internal routes + API endpoints
             │   └── trainer_members_directory.navigation.ts    ← feature navigation descriptor
+            ├── contracts/
+            │   └── host-stubs.d.ts                            ← ambient src/core/* stubs for standalone ZIP tsc
             ├── mocks/
             │   ├── scenarios/
             │   │   └── trainer_members_directory.scenarios.ts ← 5 scenarios (ACTIVE_RECORDS, EMPTY_DATA, SERVER_500_ERROR, NETWORK_TIMEOUT, UNAUTHORIZED_401)
@@ -1147,7 +1163,7 @@ Duplicate business-aware components when required for isolation.
 Global UI primitives are permitted only when they contain zero business logic.
 
 > **CRITICAL WARNING TO AI AGENTS:**
-> Do NOT attempt to "DRY up" business components by moving them to global folders like `src/components/ui/` or `widgets/common/`.
+> Do NOT attempt to "DRY up" business components by moving them to global folders like `src/core/ui/` or `widgets/common/`.
 > Components that contain domain-specific data/constants MUST be duplicated per feature, NEVER globalized.
 > Global folders are strictly for dumb, zero-business primitives (like raw Buttons, Inputs, Dialogs).
 
@@ -1259,6 +1275,14 @@ Use the status flags exposed by the installed and approved TanStack Query v5 ver
 - Failure: `isError`
 - Mutation in progress: `isPending` on the mutation result
 
+| v4 (FORBIDDEN) | v5 (REQUIRED) |
+|---|---|
+| `mutation.isLoading` | `mutation.isPending` |
+| `useQuery({ onSuccess, onError })` | Removed — derive UI side effects or use `useMutation` callbacks |
+| `status === 'loading'` | `status === 'pending'` |
+| `keepPreviousData: true` | `placeholderData: keepPreviousData` |
+| `cacheTime` | `gcTime` |
+
 Do not create parallel `isLoading` booleans in Zustand or local state for server requests. A local variable named `isLoading` is permitted only when it derives directly from the query/mutation result (e.g., `const isLoading = query.isPending || mutation.isPending;`) and does not become a second source of truth.
 
 **Two state ownership categories exist: Server State and Client State.**
@@ -1278,7 +1302,7 @@ State Ownership
 
 | State Type | Category | Rule |
 |---|---|---|
-| Anything from an API (lists, details, counts, status) | **Server state** | Managed by TanStack Query v5 for React Native. Never duplicated into a separate "client" state container. **AI BAN:** `isLoading` is banned (use `isPending`). `onSuccess` inside `useQuery` is banned. For `useMutation`, `onSuccess: () => queryClient.invalidateQueries(...)` is **REQUIRED** inside the dedicated mutation hook — this is the canonical cache invalidation pattern (see Rule 60). |
+| Anything from an API (lists, details, counts, status) | **Server state** | Managed by TanStack Query v5 for React Native. Never duplicated into a separate "client" state container. **AI BAN:** Query/mutation property `.isLoading` is banned (use `.isPending`; only a local derived alias like `const isLoading = q.isPending \|\| m.isPending` is allowed). `onSuccess` inside `useQuery` is banned. For `useMutation`, `onSuccess: () => queryClient.invalidateQueries(...)` is **REQUIRED** inside the dedicated mutation hook — this is the canonical cache invalidation pattern (see Rule 60). |
 | UI-only state shared across 2+ components in one feature | **Client state (shared)** | A lightweight, feature-scoped state container (e.g. Zustand). One container per feature — never one giant global store. |
 | UI-only state used by exactly one component | **Client state (local)** | Local component state (`useState`/`useReducer` equivalent, or `React Component` local fields). |
 | Data that must survive app restart offline | **Server state — persisted** | Only when explicitly required — server-state cache persisted to local storage. Must be documented in the feature's `[role]_[submodule]_features.md` (Rule 24), including conflict-resolution strategy. Persistence does not make this a new category; it is still server state, stored locally. |
@@ -1378,9 +1402,9 @@ export interface NormalizedApiError {
 
 Features MUST NOT parse raw Axios/fetch error objects directly inside screen components.
 
-### User Message Source Rule (Aligned with Rule 7A & Mobile UI/UX §13)
+### User Message Source Rule (Authoritative — Aligned with Rule 61 & Mobile UI/UX §13)
 
-- Backend-originated success, validation, error, or business-result `response.message` MUST be displayed directly (NOT passed through `t()`) ONLY when guaranteed user-safe and localized for the active locale; otherwise render a localized `t('...')` fallback.
+- Backend-originated success, validation, error, or business-result `response.message` may be displayed directly (NOT passed through `t()`) **ONLY** when the backend API contract explicitly guarantees it is user-safe and localized for the active locale; otherwise map structured `errorCode` or show a localized `t('namespace.KEY')` fallback.
 - Client-owned static UI labels, button text, offline messages, empty states, permission instructions, confirmations, and accessibility labels MUST use `t('namespace.KEY')`.
 - Backend response messages MUST NOT be passed through `t()` unless the API contract explicitly sends translation keys instead of final display text.
 - Components MUST NOT invent hardcoded business-success or backend-error text.
@@ -1545,8 +1569,8 @@ http.post(MANAGER_MEMBERS_DIRECTORY_API.CREATE, async ({ request }) => {
     message: 'Member created successfully',
     data: newMember,
     requestId: 'req-mock-create-01',
-    statusCode: 201,
-  }, { status: 201 });
+    statusCode: StatusCodes.CREATED,
+  }, { status: StatusCodes.CREATED });
 }),
 http.delete(MANAGER_MEMBERS_DIRECTORY_API.DELETE(':id'), ({ params }) => {
   const idx = memberFixtures.findIndex((m) => m.id === String(params.id));
@@ -1556,7 +1580,7 @@ http.delete(MANAGER_MEMBERS_DIRECTORY_API.DELETE(':id'), ({ params }) => {
     message: 'Member deleted successfully',
     data: null,
     requestId: 'req-mock-delete-01',
-    statusCode: 200,
+    statusCode: StatusCodes.OK,
   });
 }),
 ```
@@ -1566,16 +1590,27 @@ the mock response used in tests and development MUST:
 
 1. Contain **every field** that the UI actually consumes — not just the fields
    convenient for initial development.
-2. Include realistic value variation across multiple records:
-   - Different statuses
-   - Different plan/category combinations
-   - Different dates and numeric values
-   - Nullable/optional fields present and absent
-   - Long text values where truncation is expected
-   - Enough records to exercise pagination
+2. Stay **LEAN & MINIMAL (Rule 7A.1 — Anti-Mock-Bloat Law):**
+   - Single-entity / Auth / Form flows: **1 representative record** only.
+   - List / Card / Table flows: **1–5 records MAX** (strictly enough to cover distinct statuses, 1 nullable/optional field, and 1 long-text truncation case — NEVER dump 20, 100, or 500 hardcoded mock records into `mocks/`).
+   - Pagination/virtualization stress data (25+/100+ items): generate dynamically in memory inside `tests/` only via a tiny `Array.from(...)` helper — never commit massive JSON/TS arrays in `mocks/`.
 3. Support an **empty-result scenario** (zero records) that visibly triggers the
    `EmptyState` component.
 4. Support an **error scenario** that visibly triggers the error fallback.
+
+### Rule 7A.1 — Lean Minimal Mock & Zero-Leak Backend Integration Law (Anti-Bloat Guarantee)
+
+Large hardcoded mock datasets create silent leftover bugs and painful cleanup during backend integration. Every mobile sub-module MUST obey these 4 strict quarantine rules:
+
+1. **Minimum Seed Cap (1–5 Records Default):** Keep `mocks/[role]_[submodule].fixtures.ts` ultra-lean: **1 record** for single-entity/auth/form modules, **max 3–5 records** for list modules (1 per distinct status/nullable/truncation state). Do NOT author bloated 10/100/500-row hardcoded arrays inside `mocks/`. Need 25+ rows to test `FlashList` or pagination? Generate them dynamically via a 3-line factory strictly inside `tests/`.
+2. **Single-Door Quarantine & Marker Comment:** 100% of mock data lives ONLY inside `{submodule}/mocks/`. Every file inside `mocks/` MUST start with `// MOCK_ONLY: Exclude from production backend integration`. Zero fake data, demo defaults, `?? 'Demo'`, or `catch { return mock }` fallbacks may exist in `screens/`, `components/`, `hooks/`, `api/`, `state/`, `config/`, `utils/`, or `constants/`.
+3. **Single Runtime Kill-Switch (`ENABLE_DEV_MOCKS`) & Backend-Ready Mode:**
+   - Runtime dev mocking plugs EXCLUSIVELY into `src/core/network/networkClient.ts` gated behind `__DEV__ && config.ENABLE_DEV_MOCKS === true` (always `false` in Release builds — never bundled into prod `.apk`/`.ipa`). Never call `msw` browser `setupWorker` inside Hermes; MSW v2 `setupServer` runs strictly inside Jest/Node automated tests.
+   - **Backend-Ready Mode (Live Backend Already Exists):** Set `ENABLE_DEV_MOCKS = false` from Day 1 — the phone app hits the live backend directly with **0% runtime mock data** and zero dev mock adapter wiring. Keep `mocks/` strictly minimal (1 sample record + error/empty scenarios) solely for offline automated Jest tests.
+4. **Zero-Pain Backend Integration Sweep (3 Steps):**
+   - Step 1: Set `ENABLE_DEV_MOCKS = false` (or unregister this sub-module's handler from the dev mock registry) and align `url_config.ts`, `*.api.ts`, `*.types.ts`, and `*.schemas.ts` to the real Backend DTOs.
+   - Step 2: Run the zero-leak scan **outside** `mocks/` and `tests/` for `MOCK_ONLY`, `fixtures`, `handlers`, `scenarios`, fake demo emails/phones, `?? 'Demo`, and hardcoded entity dropdown arrays — expect **0 matches**.
+   - Step 3: Optionally keep `mocks/` solely for offline Jest unit/integration tests (zero runtime reachability), OR delete `{submodule}/mocks/` cleanly with zero broken app imports.
 
 ### Mock Scenarios Registry (`mocks/scenarios/[role]_[submodule].scenarios.ts`)
 
@@ -1591,63 +1626,65 @@ Standard mandatory scenario keys:
 
 ```typescript
 // Example: mocks/scenarios/manager_members_directory.scenarios.ts
+import { StatusCodes } from 'http-status-codes';
+
 export const MANAGER_MEMBERS_DIRECTORY_SCENARIOS = {
   ACTIVE_RECORDS: {
-    status: 200,
+    status: StatusCodes.OK,
     envelope: {
       success: true,
       message: "OK",
       data: memberFixtures,
       meta: mockPaginationMeta,
       requestId: "req-mock-active-01",
-      statusCode: 200,
+      statusCode: StatusCodes.OK,
     }
   },
   EMPTY_DATA: {
-    status: 200,
+    status: StatusCodes.OK,
     envelope: {
       success: true,
       message: "No members found",
       data: [],
       meta: { total: 0, page: 1, limit: 10, totalPages: 0, hasNextPage: false, hasPrevPage: false },
       requestId: "req-mock-empty-01",
-      statusCode: 200,
+      statusCode: StatusCodes.OK,
     }
   },
   SERVER_500_ERROR: {
-    status: 500,
+    status: StatusCodes.INTERNAL_SERVER_ERROR,
     envelope: {
       success: false,
       message: "Internal server error occurred",
       data: null,
       error: "INTERNAL_SERVER_ERROR",
       errorCode: "ERR_INTERNAL_500",
-      statusCode: 500,
+      statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
       requestId: "req-mock-err-500",
     }
   },
   NETWORK_TIMEOUT: {
     delayMs: 15000,
-    status: 504,
+    status: StatusCodes.GATEWAY_TIMEOUT,
     envelope: {
       success: false,
       message: "Gateway timeout",
       data: null,
       error: "GATEWAY_TIMEOUT",
       errorCode: "ERR_TIMEOUT",
-      statusCode: 504,
+      statusCode: StatusCodes.GATEWAY_TIMEOUT,
       requestId: "req-mock-err-504",
     }
   },
   UNAUTHORIZED_401: {
-    status: 401,
+    status: StatusCodes.UNAUTHORIZED,
     envelope: {
       success: false,
       message: "Session expired",
       data: null,
       error: "UNAUTHORIZED",
       errorCode: "ERR_UNAUTHORIZED",
-      statusCode: 401,
+      statusCode: StatusCodes.UNAUTHORIZED,
       requestId: "req-mock-err-401",
     }
   }
@@ -1659,7 +1696,7 @@ export const MANAGER_MEMBERS_DIRECTORY_SCENARIOS = {
 To guarantee absolute **Feature ZIP Portability**, every mobile sub-module MUST include a self-contained mounting harness located inside `tests/harness/` (e.g., `ManagerMembersDirectoryHarness.tsx` or `bootstrap.ts`).
 
 The Harness MUST:
-1. Initialize the module's MSW worker with the active scenario;
+1. Activate the scenario via **MSW v2 `setupServer`** in Jest/Node integration tests, OR via the `__DEV__`-only mock adapter inside `src/core/network/networkClient.ts` (`ENABLE_DEV_MOCKS === true`) when previewing in the Bare-Metal RN Dev Client (never run browser Service Worker `setupWorker` inside Hermes!);
 2. Wrap the primary screen/component with necessary zero-business providers (`QueryClientProvider`, `SafeAreaProvider`, `NavigationContainer`, mock theme tokens);
 3. Allow standalone rendering of the feature inside the Bare-Metal React Native Dev Client / Storybook (zero Expo / Expo Go dependencies) in total isolation from the rest of the application.
 
@@ -1711,51 +1748,13 @@ HttpResponse.json({
   data: memberData,
   meta: paginationMeta,
   requestId: 'req-mock-123',
-  statusCode: 200,
+  statusCode: StatusCodes.OK,
 })
 ```
 
 ### Mandatory Mobile API Response Envelope Contract (`ApiResponse<T>`)
 
-Every mobile API service function (`api/*.api.ts`), custom query/mutation hook, central network client (`networkClient.ts`), and MSW mock handler MUST consume and return this exact discriminated union:
-
-```typescript
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-
-export interface ApiSuccess<T> {
-  success: true;
-  message: string;
-  data: T;
-  meta?: PaginationMeta;
-  requestId: string;
-  statusCode?: number;
-}
-
-export interface ApiFailure {
-  success: false;
-  message: string;
-  data: null;
-  error: string;
-  errorCode: string;
-  statusCode: number;
-  requestId: string;
-  validationErrors?: ValidationErrorItem[];
-}
-
-export interface ValidationErrorItem {
-  field: string;
-  message: string;
-}
-
-export interface PaginationMeta {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-}
-```
+Every mobile API service function (`api/*.api.ts`), custom query/mutation hook, central network client (`networkClient.ts`), and MSW handler MUST consume and return the canonical **`ApiResponse<T>` (`ApiSuccess<T> | ApiFailure`)** discriminated union defined authoritatively in **Rule 7** (along with `PaginationMeta` from Rule 33 and `ValidationErrorItem` from Rule 48 — zero duplicate re-definitions per the Canonical Rule Reference Policy):
 
 This guarantees that:
 1. When checking `if (response.success)`, TypeScript narrows to `ApiSuccess<T>` where `response.data` is guaranteed to exist.
@@ -1825,9 +1824,16 @@ Every autonomous sub-module MUST have exactly one `config/[role]_[submodule].url
 
 This file MUST export:
 1. A typed `[ROLE]_[SUBMODULE]_ROUTES` navigation route constant + `ParamList`.
-2. A typed `[ROLE]_[SUBMODULE]_API` (endpoint path object with `LIST`, `DETAIL`, `CREATE`, `UPDATE`, `DELETE` owned strictly 1:1 by this sub-module's paired backend sub-module controller — NEVER smuggling sibling backend sub-module HTTP routes inside `_API`; composite flows must hit a dedicated endpoint on the paired owning backend sub-module).
+2. A typed `[ROLE]_[SUBMODULE]_API` (endpoint path object owned **strictly 1:1** by this sub-module's paired backend sub-module controller).
 3. NO hardcoded base URLs — only paths relative to the API base.
 4. NO business logic — only URL/route constant definitions.
+
+> ⛔ **STRICT 1:1 BACKEND SUB-MODULE ENDPOINT OWNERSHIP (ZERO CROSS-SUBMODULE HTTP CALLS):**
+> Every HTTP endpoint declared inside `[ROLE]_[SUBMODULE]_API` (and every call inside `*.api.ts` / `mocks/*.handlers.ts`) MUST target **ONLY** this sub-module's 1:1 paired backend sub-module controller (or explicitly documented platform-wide shared lookup contracts).
+> - ❌ **FORBIDDEN (Cross-Submodule HTTP Smuggling):** Mobile `superadmin_dashboard/dashboard_overview` calling `/api/v1/superadmin/plans/...` (owned by `plans` sub-module), OR `superadmin_tenants/tenants_directory` calling `/api/v1/superadmin/users/...` directly!
+> - ✅ **REQUIRED:** If `dashboard_overview` needs plans KPIs/summary or a composite dropdown/action, its paired backend `dashboard_overview` sub-module exposes that dedicated endpoint itself (e.g., `/api/v1/superadmin/dashboard/overview/plans-summary`)!
+> - **Rule 0A.3 / Backend Parity:** Violating 1:1 endpoint ownership is a **P0 ARCHITECTURE FAILURE** — even if zero TypeScript files are imported across sibling folders.
+> - **If Backend Does Not Expose It Yet (Phase-1 Web-First):** Do NOT smuggle a sibling endpoint. Declare the paired sub-module's target endpoint contract in `[ROLE]_[SUBMODULE]_API`, flag it `CONTRACT_PENDING_BACKEND_VERIFICATION` in `[role]_[submodule]_features.md`, and verify/align during the 1:1 Mobile + Backend integration pass.
 
 Example export shape:
 ```typescript
@@ -1925,7 +1931,7 @@ Cross-reference: Rule 60 (cache invalidation), Rule 7C (query key registry).
 
 ### Rule 8A — Virtualization Threshold & List Performance (> 20 Items)
 - Any list rendering more than 20 items MUST use a virtualization-aware list component.
-- For collections with **> 20 items**, Shopify's `@shopify/flash-list` (or optimized `FlatList` with `windowSize={5}`, `initialNumToRender={10}`, and `removeClippedSubviews={true}`) is **MANDATORY**.
+- For collections with **> 20 items**, Shopify's `@shopify/flash-list` (v2+ drops `estimatedItemSize`) is strongly preferred — or an optimized `FlatList` (`windowSize={5}`, `initialNumToRender={10}`; enable `removeClippedSubviews` only after verifying zero clipping/blank-cell glitches on Fabric/Android).
 - Naively mapping arrays inside a `ScrollView` or wrapping hundreds of dynamic items in raw `<View>` containers is STRICTLY FORBIDDEN (causes memory bloat and frame drops).
 - List item components must be render-stable (memoized with `React.memo` or `useMemo`) with stable `keyExtractor={(item) => item.id}` to avoid unnecessary re-renders.
 
@@ -1976,7 +1982,7 @@ import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 ```
 
 Rules:
-- `KeyboardAvoidingView` with `behavior={Platform.OS === 'ios' ? 'padding' : 'height'}` is MANDATORY on every screen/sheet containing form inputs.
+- `KeyboardAvoidingView` with `behavior={Platform.OS === 'ios' ? 'padding' : 'height'}` — OR `react-native-keyboard-controller` (`KeyboardAwareScrollView` / `KeyboardAvoidingView`) when installed for smoother Android 15/16 edge-to-edge animations — is MANDATORY on every screen/sheet containing form inputs.
 - `ScrollView` wrapping form content MUST have `keyboardShouldPersistTaps="handled"` so tapping outside an input dismisses the keyboard without losing the tap event.
 - Never use a plain `<View>` as the root of a form screen — it will cause the keyboard to cover the Submit button on small screens.
 
@@ -2011,10 +2017,10 @@ Rules:
   non-essential animations when the user has that setting enabled.
 - Centralize reusable animation presets (durations, easing curves, spring
   configs) in one shared module — never redefine the same values per screen.
-- **Haptic Feedback (Premium Feel):** To achieve a world-class SaaS feel, critical interactions MUST be accompanied by appropriate haptic feedback using `react-native-haptic-feedback` (NOT expo-haptics).
-  - Use light impact for minor state changes (e.g., toggling a switch).
-  - Use success notifications for successful mutations (e.g., saving a form).
-  - Use error notifications for destructive actions or validation failures.
+- **Haptic Feedback (Progressive Enhancement — aligned with `MOBILE_UI_UX_DESIGN.md §20`):** Trigger optional haptics solely through `src/core/interaction/haptics.ts` (`react-native-haptic-feedback`, NOT `expo-haptics`) for approved high-value state transitions; unsupported devices or disabled settings MUST safely no-op without blocking the action:
+  - Light impact for meaningful selection/toggle state changes (NEVER on ordinary navigation, tab switches, or scrolling).
+  - Success notification for committed mutations (e.g., saving a form, completing a wizard).
+  - Error notification for destructive confirmations or validation failures.
 
 ## Rule 12 — Charts & Data Visualization
 
@@ -2150,8 +2156,7 @@ For API-driven features, tests MUST verify:
    where applicable (verify the outgoing request, not just the rendered result).
 7. Mutation success updates the UI only according to the feature's mutation
    policy (pessimistic — wait for 2xx, per Rule 4).
-8. Backend `response.message` is surfaced for all user-facing API errors and
-   successes — no hardcoded strings (Rule 7).
+8. User-facing API errors and successes follow Rule 7 / Rule 61: display backend `response.message` directly only when guaranteed user-safe and localized; otherwise map structured `errorCode` or transport failures to localized `t('...')` fallbacks — never raw server prose or hardcoded UI strings.
 9. Critical user flows (add, edit, delete, renewal, payment) are covered by
    integration or E2E tests with a real app process.
 
@@ -2269,8 +2274,10 @@ Every pull request affecting mobile code MUST run and pass:
 12. Secret scan
 13. Dependency vulnerability scan (SCA)
 14. Documentation-trio presence and freshness check
-15. Feature API/query-key/url-config presence check
+15. Feature API/query-key/url-config presence & **1:1 backend sub-module endpoint ownership check** (zero sibling-submodule HTTP endpoint smuggling inside `[ROLE]_[SUBMODULE]_API`, `*.api.ts`, or `mocks/*.handlers.ts`)
 16. UTF-8 (no BOM) & zero mojibake scan across `.ts`/`.tsx`/`.json` source and `_locales/` files (reject escaped mojibake: `\u00E2\u20AC`, `\u00E2\u2212`, `\u00E2\u2020`, `\u00C2\u00B7`, `\uFFFD`)
+17. Host-stub parity check confirming `contracts/host-stubs.d.ts` matches real host `src/core/*` public signatures 1:1 (zero `any` leaks, zero double-wrapped `ApiResponse<ApiResponse<...>>`)
+18. Production mock-leak & deprecated-API guard: zero `MOCK_ONLY` / `fixtures` / `handlers` / `scenarios` imports outside `mocks/` & `tests/`, `ENABLE_DEV_MOCKS === false` in Release builds, zero `import { SafeAreaView } from 'react-native'`, zero `react-native link` usage, and zero `msw` `setupWorker` imports in RN runtime files
 
 ### Required CI Script Contract
 
@@ -2502,6 +2509,7 @@ Generic phrases like "handles X operations" are forbidden.]
 | `schemas/` | Zod validation schemas for forms and payloads | `manager_members_directory.schemas.ts` |
 | `state/` | Feature-scoped Zustand store for transient UI state (≤180 lines) | `useManagerMembersDirectoryStore.ts` |
 | `config/` | Sub-module route constants and URL definitions | `manager_members_directory.url_config.ts` |
+| `contracts/` | Ambient `src/core/*` stubs for standalone ZIP `tsc --noEmit` | `host-stubs.d.ts` |
 | `utils/` | Feature-local currency/date formatters (Strict WET) | `managerMembersDirectoryFormatCurrency.ts` |
 | `_locales/` | Co-located i18n JSON files (`en`, `hi`) | `manager_members_directory_en.json`, `manager_members_directory_hi.json` |
 | `mocks/` | MSW handlers, fixtures, and 5 canonical scenarios | `manager_members_directory.handlers.ts`, `manager_members_directory.fixtures.ts`, `scenarios/manager_members_directory.scenarios.ts` |
@@ -2517,7 +2525,7 @@ Generic phrases like "handles X operations" are forbidden.]
 - Host Session Context — `interface ExpectedAuthUser { id: string; role: Role; branchId: string; }`
 
 Business Feature Dependencies:
-- None (STRICTLY FORBIDDEN under Strict WET Principal)
+- None (STRICTLY FORBIDDEN under Strict WET Principle)
 
 Role-Level Business Dependencies:
 - None
@@ -2560,8 +2568,8 @@ export type ManagerMembersDirectoryParamList = {
 2. `ManagerMembersDirectoryAdd` screen/sheet pushes onto stack
 3. 3-step form: Personal Info → Plan Selection (fetches live plans) → Payment
 4. On submit: `createMember(dto, idempotencyKey)` called with `Idempotency-Key: UUIDv4`
-5. On success: query cache invalidated, sheet dismisses, toast shows backend message
-6. On error: form preserves entered data, inline error displayed from `response.validationErrors` or `response.message`
+5. On success: query cache invalidated, sheet dismisses, toast displays user-safe message per Rule 7 / Rule 61
+6. On error: form preserves entered data, inline error displayed from `response.validationErrors` or localized `errorCode` / safe `response.message` per Rule 7 / Rule 61
 
 ### Flow 2: View & Renew Member
 1. User taps member card in list → `navigation.navigate(MANAGER_MEMBERS_DIRECTORY_ROUTES.DETAIL, { memberId })`
@@ -2713,7 +2721,7 @@ MSW Handlers / Fixtures (Dev/Test) OR Real Backend API (Prod)
 - **Co-located Unit Tests:** `utils/managerMembersDirectoryFormatCurrency.test.ts`, `hooks/useManagerMembersDirectoryList.test.ts`
 - **Maestro E2E Flows:** `mobile_e2e/frontend_manager_e2e/manager_members/members_directory/manager_members_directory.yaml`
 - **Mock Scenarios Registry:** `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401` in `mocks/scenarios/`
-- **Stress Datasets:** Tier 1 (10), Tier 2 (100), Tier 3 (500+) records in `mocks/fixtures/`
+- **Lean Minimal Fixtures (Rule 7A.1):** 1 record for single-entity/auth/form flows, max 3–5 records for list flows in `mocks/fixtures.ts` (`// MOCK_ONLY` header); dynamic `Array.from(...)` stress data strictly inside `tests/` only when testing virtualization/pagination
 
 ## 17. Architecture Exceptions (ADRs)
 | Decision / Parameter | Chosen Approach | Rationale / Trade-Off | Date / Approver |
@@ -2736,7 +2744,7 @@ None
 - [ ] Rule 5: Forms use form library + schema validator (React Hook Form + Zod)
 - [ ] Rule 6: Auth tokens in hardware-backed secure storage only (`react-native-keychain`)
 - [ ] Rule 7 (API): All API calls through central `networkClient`, typed verb contract, `ApiResponse<T>` envelope
-- [ ] Rule 7 (messages): API error/mutation outcomes display backend `response.message`; transport/timeout fallbacks and static UI use localized `t('...')` keys — never hardcoded UI strings
+- [ ] Rule 7 (messages): API error/mutation outcomes follow Rule 7 / Rule 61 (backend `response.message` only when guaranteed user-safe & localized; otherwise `errorCode` / `t('...')` fallback) — never raw JS errors or hardcoded UI strings
 - [ ] Rule 7A: API/mock response covers ALL UI fields — no missing card fields, KPI fields, chart series, or filters
 - [ ] Rule 8A: Lists use virtualized component (`FlashList` / optimized `FlatList`) for > 20 items
 - [ ] Rule 8B: Search/filter inputs debounced — minimum 300ms before API call
@@ -2897,7 +2905,7 @@ artificially duplicating mandatory application infrastructure.
 
 A common architectural antipattern is attempting to resolve cross-module needs by creating a `shared/` or `common/` dumping ground (e.g. `shared/ui/`, `shared/hooks/`, `shared/utils/`).
 - **THE TRAP:** Within weeks, developers and AI agents place business cards, attendance filters, status badges, and domain hooks into `shared/`. Then, modifying a component to satisfy Feature A silently breaks Feature B and Feature C.
-- **THE LAW:** Generic zero-business infrastructure belongs in `src/core/` ONLY. Any component, hook, utility, or type containing a business noun, domain status, or business rule MUST remain strictly feature-local. If two features require similar business UI or logic, DUPLICATE IT LOCALLY under the Strict WET Principal. Creating `shared/` directories for business logic is STRICTLY FORBIDDEN.
+- **THE LAW:** Generic zero-business infrastructure belongs in `src/core/` ONLY. Any component, hook, utility, or type containing a business noun, domain status, or business rule MUST remain strictly feature-local. If two features require similar business UI or logic, DUPLICATE IT LOCALLY under the Strict WET Principle. Creating `shared/` directories for business logic is STRICTLY FORBIDDEN.
 
 ### The Feature ZIP Guarantee (Self-Sufficiency Invariant)
 
@@ -2940,6 +2948,7 @@ feature with CRUD operations.
 # [role]_[submodule] — Forbidden Patterns
 
 - NEVER import from any sibling sub-module (e.g., attendance_dashboard must NEVER import from attendance_history) — zero cross-sub-module imports, Rule 28
+- NEVER call a sibling backend sub-module's HTTP endpoint (e.g., dashboard_overview MUST NEVER put `/api/v1/.../plans/...` inside its `_API` config or `*.api.ts`) — strict 1:1 backend sub-module endpoint ownership, Rule 7B
 - NEVER create or import from parent shared folders (e.g., attendance/common/ or attendance/components/ are strictly forbidden) — strict WET principle
 - NEVER share React Context or Zustand stores between sub-modules — communicate exclusively via route navigation with typed params
 - NEVER import from any other feature or role folder (`frontend_admin/admin_members/members_directory/`, `frontend_trainer/trainer_members/members_directory/`, etc.) — zero cross-feature imports, Rule 28
@@ -3009,8 +3018,7 @@ payment, payroll processing):
 - The UI (list, store, cache) MUST only update AFTER receiving a `2xx` response.
 - Optimistic updates (updating the UI before server confirmation) are **completely
   forbidden** for these action types.
-- On error: restore the previous UI state, show the backend `message` field in a
-  toast or inline error — never a hardcoded string.
+- On error: restore the previous UI state, follow the Rule 7 / Rule 61 user-message rule (display `response.message` only when guaranteed user-safe and localized; otherwise map structured `errorCode` / fallback to `t('...')`) — never a hardcoded string or raw JS error.
 
 Pessimistic UI is the mandatory default for ALL mutations. If optimistic updates are used for non-destructive, non-financial mutations, the hook MUST implement `onError` rollback AND MUST reconcile the cache with the authoritative server response on `onSuccess`. Optimistic updates are STRICTLY FORBIDDEN for any financial or destructive mutation.
 
@@ -3074,7 +3082,7 @@ Every status, type, or category field on a mobile type/model MUST be a TypeScrip
 enum or a `const` object with `as const` — never a raw string literal scattered
 across components and API calls.
 
-Define enums in the feature's `*.types.ts` file:
+Define enums in the feature's `types/` file (`[role]_[submodule].types.ts`); optional static presentation label/badge-token lookup maps live in `config/[role]_[submodule].constants.ts` (matching `MOBILE_UI_UX_DESIGN.md §8`):
 
 ```typescript
 // ❌ BAD — magic strings everywhere
@@ -3155,7 +3163,7 @@ Cross-reference: Rule 2 (navigation), Rule 7B (`url_config.ts`), Rule 28 (zero c
 Any import that brings in ONLY a TypeScript type, interface, or type-only enum annotation (no runtime
 value) MUST use `import type`. Conversely, `enum` symbols accessed as runtime values (e.g., `MemberStatus.ACTIVE`, `z.nativeEnum(MemberStatus)`) MUST use a standard value `import` so `TS1361` does not occur. Enforced by ESLint (`@typescript-eslint/consistent-type-imports`).
 
-## Rule 37 — Currency and Number Formatting Utility
+## Rule 37 — Number and Percentage Formatting Utility (Currency → Rule 63)
 
 All generic numeric and percentage formatting MUST go through the central zero-business formatter utility at `src/core/utils/formatNumber.ts` (importing `displayValue` from `@/core/utils/displayValue`).
 Do not use raw `.toFixed()` or inline `new Intl.NumberFormat` anywhere in JSX/components.
@@ -3247,9 +3255,16 @@ touch targets.
 // ❌ BAD — width collapses to spinner size
 {isLoading ? <ActivityIndicator /> : <Text>Save Member</Text>}
 
-// ✅ GOOD — fixed minimum width, content swaps in place
-<TouchableOpacity
-  style={[styles.button, { minWidth: tokens.layout.buttonMinWidth, opacity: isPending ? tokens.opacity.loading : 1 }]}
+// ✅ GOOD — modern <Pressable>, fixed minimum width, opaque pressed/semantic fill (preserves >= 4.5:1 WCAG AA contrast per MOBILE_UI_UX_DESIGN.md §18)
+<Pressable
+  style={({ pressed }) => [
+    styles.button,
+    {
+      minWidth: tokens.layout.buttonMinWidth,
+      backgroundColor: isPending || pressed ? tokens.color.primaryPressed : tokens.color.primary,
+    },
+  ]}
+  android_ripple={{ color: tokens.color.surfacePressed }}
   disabled={isPending}
   accessibilityRole="button"
   accessibilityState={{ disabled: isPending, busy: isPending }}
@@ -3257,7 +3272,7 @@ touch targets.
 >
   {isPending ? <ActivityIndicator color={tokens.color.onPrimary} size="small" /> : null}
   <Text style={styles.buttonText}>{isPending ? t('manager_members_directory.SAVING') : t('manager_members_directory.SAVE_MEMBER')}</Text>
-</TouchableOpacity>
+</Pressable>
 ```
 
 Rules:
@@ -3266,8 +3281,7 @@ Rules:
 - The button MUST be `disabled` while loading to prevent double-submission
   (Rule 31 and Rule 32 already mandate this for destructive actions — this rule
   extends it to ALL async-submit buttons).
-- React Native: wrap `TouchableOpacity/Pressable` in a `View` with a fixed width,
-  or apply `minWidth` via style.
+- React Native: wrap `Pressable` (legacy `TouchableOpacity` avoided for new code) in a container with `minWidth`, or apply `minWidth` directly via style.
 
 Cross-reference: Rule 31 (loading state on confirm button).
 
@@ -3408,14 +3422,16 @@ explaining WHY each dependency is listed — or explicitly why the array is empt
 ```typescript
 // ❌ BAD — silent dependency array; future AI/developer cannot reason about it
 useEffect(() => {
-  fetchMemberById(memberId);
-}, [memberId]);
+  const sub = BackHandler.addEventListener('hardwareBackPress', handleBack);
+  return () => sub.remove();
+}, [handleBack]);
 
-// ✅ GOOD — intent is explicit
+// ✅ GOOD — intent is explicit (never fetch server data in useEffect — use TanStack Query per Rule 4/45)
 useEffect(() => {
-  fetchMemberById(memberId);
-  // memberId: re-fetch whenever the target member changes (e.g. deep-link navigation)
-}, [memberId]);
+  const sub = BackHandler.addEventListener('hardwareBackPress', handleBack);
+  return () => sub.remove();
+  // handleBack: re-subscribe whenever the active sheet/dirty-form guard callback changes
+}, [handleBack]);
 
 // ✅ GOOD — empty array is also documented
 useEffect(() => {
@@ -3763,15 +3779,18 @@ export async function copyToClipboard(
 // ❌ BAD — ID displayed as plain text; user cannot copy it on mobile
 <Text>{member.id}</Text>
 
-// ✅ GOOD — tap to copy with feedback
-<TouchableOpacity onPress={() => copyToClipboard(
-  member.id,
-  t('manager_members_directory.COPIED_MEMBER_ID'),
-  toastKey('manager', 'members_directory', 'copy_id', member.id),
-)}>
+// ✅ GOOD — modern <Pressable> tap-to-copy with feedback
+<Pressable
+  accessibilityRole="button"
+  onPress={() => copyToClipboard(
+    member.id,
+    t('manager_members_directory.COPIED_MEMBER_ID'),
+    toastKey('manager', 'members_directory', 'copy_id', member.id),
+  )}
+>
   <Text>{member.id}</Text>
   <CopyIcon size={tokens.icon.sm} />
-</TouchableOpacity>
+</Pressable>
 ```
 
 Applies to: member IDs, transaction IDs, invoice numbers, payment references,
@@ -3882,25 +3901,21 @@ Every mutating API call (POST, PUT, PATCH, DELETE) MUST generate an `Idempotency
 
 ```typescript
 // features/frontend_manager/manager_billing/billing_payments/api/manager_billing_payments.api.ts
-export interface ProcessPaymentRequest {
+export interface ProcessPaymentDto {
   memberId: string;
   amountMinor: number;
   paymentMethodId: string;
-  idempotencyKey: string;
 }
 
-export async function processPaymentApi(
-  req: ProcessPaymentRequest
+export async function processPayment(
+  dto: ProcessPaymentDto,
+  idempotencyKey: string,
 ): Promise<ApiResponse<ProcessPaymentResponse>> {
-  return await networkClient.post<ProcessPaymentResponse>(MANAGER_BILLING_PAYMENTS_API.PROCESS, {
-    memberId: req.memberId,
-    amountMinor: req.amountMinor,
-    paymentMethodId: req.paymentMethodId,
-  }, {
-    headers: {
-      'Idempotency-Key': req.idempotencyKey,
-    }
-  });
+  return await networkClient.post<ProcessPaymentResponse>(
+    MANAGER_BILLING_PAYMENTS_API.PROCESS,
+    dto,
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  );
 }
 ```
 
@@ -4027,7 +4042,7 @@ For sensitive screens:
    - App foreground resume triggers the exact notification-recovery endpoint from the feature API contract? (Rule 58A)
    - Role-masked fields typed as optional in interfaces/schemas; UI handles `undefined` gracefully? (Rule 59)
    - Every dedicated mutation hook invalidates affected TanStack Query keys inside `useMutation({ onSuccess })` per Rule 60? (Rule 60)
-   - All client-authored/static user-visible strings use `t('namespace.KEY')` — no hardcoded UI text in components; backend-supplied `response.message` values are displayed as supplied by the API and are NOT passed through `t()` (Rule 61)
+   - All client-authored/static user-visible strings use `t('namespace.KEY')` — no hardcoded UI text in components; backend `response.message` displayed directly ONLY when guaranteed user-safe & localized per Rule 7 / Rule 61 (otherwise `errorCode` / `t('...')` fallback)
    - Locale files named `[role]_[submodule]_{lang}.json` and co-located in sub-module `_locales/`? (Rule 61)
    - `Accept-Language` header attached automatically by central network client? (Rule 61)
    - Feature flags accessed via `useFeatureFlag()` — no raw build/env reads in components? (Rule 62)
@@ -4308,9 +4323,9 @@ Examples:
 Gesture-driven surfaces MUST expose a `testID` on the view that receives
 the gesture interaction.
 
-### Rule 66 — Component-Level AI Docstrings (JSDoc / Doc)
-* **The Problem:** The `[role]_[submodule]_features.md` file provides module-level context, but AI agents also need granular, file-level context when editing a specific controller, hook, or widget.
-* **The Rule:** Every custom hook, complex React Native component, and State Store MUST have an exhaustive docstring block directly above its declaration.
+### Rule 66 — Component & Store AI Docstrings (JSDoc — Hooks/Utils → Rule 43)
+* **The Problem:** The `[role]_[submodule]_features.md` file provides module-level context, but AI agents also need granular, file-level context when editing a specific component or store.
+* **The Rule:** Every complex React Native component and Zustand state store MUST have an exhaustive docstring block directly above its declaration *(hooks and exported utilities are governed identically by Rule 43)*.
 * **What to include:** Explain the business intent, state dependencies, and explicit edge cases. Example: `/** ... */ Manages local wizard state for Member Creation. @edge-case Resets to step 1 if the API throws 409 Conflict.`
 
 
@@ -4727,7 +4742,7 @@ Before any code change:
 Strict file creation order:
 1. Types (`types/*.types.ts`);
 2. Schemas (`schemas/*.schemas.ts`);
-3. Config (`config/*.url_config.ts`, `api/*.query_keys.ts`);
+3. Config (`config/*.url_config.ts`, `api/*.query_keys.ts`, `contracts/host-stubs.d.ts`);
 4. API service (`api/*.api.ts`);
 5. Hooks & Mutations (`hooks/use*.ts`);
 6. State store (`state/use*Store.ts` — only if shared UI state);
@@ -4837,6 +4852,7 @@ Every feature's `[role]_[submodule]_features.md` MUST include this Edge Case Mat
 | 1:1 Primary Nav Mapping | Primary Bottom Tabs / Drawer map 1:1 to Tier 3 Domain Containers (`src/features/frontend_{role}/{role}_{domain}/`) | Physical directory tree | PASS |
 | Zero Flat Submodule Dumping | No granular screens or submodules dumped into primary navigation | Navigation config inspection | PASS |
 | Anti-Action Nano-Module Ban | No `*_add` or `*_create` submodules; action sheets in `components/` via `@gorhom/bottom-sheet` | File/folder scan | PASS |
+| 1:1 Backend Sub-Module Endpoint Ownership | Every `_API` entry & `*.api.ts` call targets ONLY this sub-module's paired backend sub-module controller (zero cross-submodule HTTP smuggling) | Audit `config/*.url_config.ts` & `api/*.api.ts` | PASS |
 | Hardware Secure Storage | Auth tokens, refresh tokens, biometric keys stored in Keychain / Keystore; zero in AsyncStorage | Code grep `AsyncStorage` | PASS |
 | Design System Semantic Tokens | Zero raw hex/rgb colors or raw dp sizes; 100% semantic theme token hooks | Grep `#`, `rgb(`, raw sizes | PASS |
 | TanStack Query & Cache Invalidation | Query keys in `query_keys.ts`; screens not calling `useMutation` directly; `invalidateQueries` in `onSuccess` | File inspection | PASS |
@@ -4854,13 +4870,13 @@ Before generating any release ZIP archive, the AI MUST execute and attest to thi
 ### Mobile Build and Release Baseline
 
 The mobile application release pipeline enforces:
-- Supported React Native version: Bare-Metal New Architecture (Fabric + TurboModules);
-- Supported iOS deployment target: iOS 15.0+;
-- Supported Android SDK: Min SDK 24 (Android 7.0), Target SDK 34 (Android 14);
+- Supported React Native version: Bare-Metal New Architecture mandatory (Fabric + TurboModules; RN `0.82+` ignores `newArchEnabled=false` — existing repo `package.json` governs version);
+- Supported iOS deployment target: iOS 15.1+ (aligned with Nitro Modules / MMKV v4 & Keychain v11);
+- Supported Android SDK: Min SDK 24 (Android 7.0), Target SDK 36 (Android 16 — current Google Play policy; enforced Edge-to-Edge, Predictive Back, and large-screen/foldable `>=600dp` dynamic resizing mandatory);
 - Node.js runtime: LTS;
 - Package manager: npm with locked `package-lock.json`;
 - JavaScript engine: Hermes enabled by default on iOS and Android;
-- Debug vs Release: Debug builds enable MSW mocks and developer menus; Release builds strip logs and use production networkClient;
+- Debug vs Release: Debug builds allow `__DEV__ && ENABLE_DEV_MOCKS` adapter in `networkClient.ts` (never `setupWorker` in Hermes) and developer menus; Release builds force `ENABLE_DEV_MOCKS = false`, strip logs/mocks, and hit production `networkClient`;
 - Crash reporting: Source-map upload to Sentry required on release builds;
 - Signing Security: Keystores, signing certificates, and provisioning profiles MUST NEVER be committed to the repository;
 - Build Versioning: Deterministic `version` (semver), `buildNumber` (iOS integer), and `versionCode` (Android integer);
@@ -4904,7 +4920,7 @@ Requirements:
 | **Gate 3** | Design Token & Accessibility Mapping Verified | `useThemeTokens()`, `getShadowStyle()`, `getMinTouchTarget()` (44pt/48dp), `accessibilityLabel`/`Role`/`State`, and `testID` verified; zero static token imports or hardcoded dp | **STOP.** Unstyled, inaccessible, or untestable component |
 | **Gate 4** | Zero Hardcoded Colors or Insets | Grep for hex `#`, `rgb(`, raw sizes without `// design-exception: <reason>` | **STOP.** Hardcoded style = REJECTED DELIVERY |
 | **Gate 5** | Hardware-Backed Secure Storage & Upgrade Safety (Rule 68) | Verify auth tokens, refresh tokens, and biometric keys use `react-native-keychain` / Keystore (zero `AsyncStorage`); MMKV cache keys versioned (`Rule 68`) | **STOP.** Insecure storage or upgrade crash |
-| **Gate 6** | Centralized URL Config Present | `config/[role]_[submodule].url_config.ts` present, exports `[ROLE]_[SUBMODULE]_ROUTES` & `_API` with real paths (zero placeholders) | **STOP.** Missing config = REJECTED DELIVERY |
+| **Gate 6** | Centralized URL Config & 1:1 Endpoint Ownership | `config/[role]_[submodule].url_config.ts` present, exports `[ROLE]_[SUBMODULE]_ROUTES` & `_API` with real 1:1 paired backend sub-module paths (zero sibling-submodule HTTP endpoint smuggling, zero placeholders) | **STOP.** Missing config or cross-submodule HTTP coupling = REJECTED DELIVERY |
 | **Gate 7** | Feature Map Non-Generic | `[role]_[submodule]_features.md` complete with all 22 mandatory sections (no TBDs or boilerplate) | **STOP.** Generic doc = INCOMPLETE MODULE |
 | **Gate 8** | TanStack Query & Hook Architecture | Query keys registered in `api/[role]_[submodule].query_keys.ts` with resource identity & `QueryTenantScope`; screens NOT calling `useMutation` directly; cache invalidation via `useMutation({ onSuccess })` per Rule 60 | **STOP.** Broken server state / crash |
 | **Gate 9** | Form Architecture Compliance | React Hook Form + Zod validator class/schema; zero Yup/Joi; controlled inputs | **STOP.** Broken form validation |
@@ -4932,13 +4948,13 @@ Requirements:
 - [ ] **Zero Cross-Feature Imports:** Zero imports from sibling feature modules (Rule 28). — *STOP if `import ... from '../sibling'` found.*
 - [ ] **Screen Thinness:** All screen files in `screens/` ≤ 80 lines; compose components only; zero business logic. — *STOP if screen exceeds 80 lines.*
 - [ ] **Feature Documentation Trio:** `[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, and `[role]_[submodule]_theme_contract.md` present and populated inside Tier-4 sub-module (zero barrels `index.ts`). — *STOP if any documentation artifact is missing or barrel files exist.*
-- [ ] **URL Config Centralization:** `config/[role]_[submodule].url_config.ts` present and consumed by all API and navigation call sites. — *STOP if raw endpoint strings exist in code.*
+- [ ] **URL Config & 1:1 Endpoint Ownership:** `config/[role]_[submodule].url_config.ts` present, consumed by all API and navigation call sites, and contains **ONLY** 1:1 paired backend sub-module endpoints (zero cross-submodule HTTP smuggling, Rule 7B). — *STOP if raw endpoint strings or sibling-submodule API paths exist in code.*
 
 ### 2. State & Data Contract Gate
 - [ ] **Server State & Tenant Cache Isolation:** Server data managed via TanStack Query; keys in `api/[role]_[submodule].query_keys.ts` include `QueryTenantScope`; logout/tenant switch executes `queryClient.clear()`; cached MMKV data follows `Rule 68` schema versioning & backward compatibility. — *STOP if API data duplicated in Zustand or cross-tenant cache leaks.*
 - [ ] **Client UI State via Feature-Scoped Store:** Module-scoped Zustand store for shared client UI state; hard ceiling 180 lines. — *STOP if single global store used.*
 - [ ] **Pessimistic UI Updates:** Destructive and financial mutations wait for authoritative server response before updating UI (Rule 32). — *STOP if premature optimistic update.*
-- [ ] **MSW / Mock Completeness (Rule 7A):** MSW handlers and fixtures cover 100% of UI fields, card fields, KPI metrics, chart series, and filters. — *STOP if empty card fields.*
+- [ ] **Lean Minimal Mocks & Zero-Leak Quarantine (Rules 7A & 7A.1):** `mocks/` holds lean minimal seed fixtures (1 single-entity / max 3–5 list records with `// MOCK_ONLY` header), covers 100% of rendered UI fields & 5 canonical scenarios, and zero mock data leaks into `screens/`, `components/`, `hooks/`, `api/`, `constants/`, or Release builds (`ENABLE_DEV_MOCKS = false`). — *STOP if bloated hardcoded arrays or leaked mock fallbacks exist.*
 
 ### 3. Security & Safety Gate
 - [ ] **Hardware Secure Storage:** Auth tokens and sensitive credentials stored in iOS Keychain / Android Keystore via `react-native-keychain`. — *STOP if tokens in AsyncStorage.*
@@ -4947,7 +4963,7 @@ Requirements:
 - [ ] **Mutational Idempotency (Rule 53):** All mutating API calls (POST/PATCH/PUT/DELETE) require `idempotencyKey` and inject `Idempotency-Key` header. — *STOP if missing idempotency key.*
 
 ### 4. Error Handling & Feedback Gate
-- [ ] **Backend-Driven Messages:** User-facing success and error messages display `response.message`. Localized fallback strings used for network failures. — *STOP if raw JS error shown.*
+- [ ] **User-Safe API Messages (Rules 7 & 61):** Backend `response.message` displayed directly only when guaranteed user-safe and localized; otherwise structured `errorCode` / transport failures map to localized `t('...')` fallbacks. — *STOP if raw JS error or unvalidated server prose shown.*
 - [ ] **Structured Validation Mapping (Rule 48):** 400 validation error dictionaries mapped directly to form fields via `handleValidationErrors()`. — *STOP if generic error toast replaces field errors.*
 - [ ] **Toast Deduplication (Rule 40):** Stable `dedupKey` (`toastKey(...)`) passed to all emitted `showToast()` calls. Identical error notifications do not stack. — *STOP if duplicate toasts flood screen.*
 
@@ -4965,10 +4981,10 @@ Requirements:
 - [ ] **Navigation Conventions:** Native stack swipe-back on iOS and Android hardware back button handler wired correctly. — *STOP if Android back button breaks.*
 - [ ] **Safe Area Insets:** Screen roots use `<SafeAreaView>` from `react-native-safe-area-context` or `useSafeAreaInsets()`. Zero hardcoded padding offsets. — *STOP if content clips notch.*
 - [ ] **Native Pickers & Bottom Sheets:** Platform-native date/time pickers and `@gorhom/bottom-sheet` used for contextual selection. — *STOP if custom web dropdown used.*
-- [ ] **Haptic Feedback (Rule 11):** Haptic feedback paired with switches, form completions, and destructive actions. — *STOP if significant action lacks haptic.*
+- [ ] **Haptic Feedback (Progressive Enhancement — Rule 11 & UI/UX §20):** Where supported and enabled, optional haptics fire only on approved committed state transitions via `src/core/interaction/haptics.ts` (never on navigation/tab switches/scrolling) and safely no-op on failure. — *STOP if haptic failure blocks an action or fires on navigation/scrolling.*
 
 ### 8. Localization Gate
-- [ ] **Zero Hardcoded Strings (Rule 61):** All user-facing text uses `t('namespace.KEY')`. Backend `response.message` displayed directly. — *STOP if hardcoded English string in JSX.*
+- [ ] **Zero Hardcoded Strings (Rule 61):** All client-authored UI text uses `t('namespace.KEY')`; API messages obey Rule 7 / Rule 61 user-safe policy. — *STOP if hardcoded English string in JSX.*
 - [ ] **Locale-Aware Currency (Rule 63; Numbers Rule 37):** Currency formatted via feature-local `[role][Submodule]FormatCurrency()` using integer minor units (Strict WET). Division in JSX forbidden. — *STOP if raw minor units rendered.*
 - [ ] **En-Dash Nullable Fallback (Rule 38):** All nullable/optional fields rendered via `displayValue()`. Zero blank cells or raw "N/A". — *STOP if raw null renders blank.*
 

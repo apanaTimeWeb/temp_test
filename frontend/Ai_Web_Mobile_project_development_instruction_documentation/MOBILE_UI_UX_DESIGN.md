@@ -360,7 +360,7 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 | `destructive` | `#B91C1C` | `#DC2626` | Errors, delete actions (`on-destructive` white >=4.5:1; `#DC2626` readable on dark surface) |
 | `border` | `#E4E4E7` | `#27272A` | Decorative card strokes, dividers |
 | `border-input` | `#71717A` | `#71717A` | Interactive input/control borders & focus boundaries (WCAG 1.4.11 >=3:1 Light & Dark) |
-| `border-focus` | `#854D0E` | `#FACC15` | Input border on focus (>=3:1 Light & Dark) |
+| `border-focus` | `#A16207` | `#FACC15` | Input border on focus (>=3:1 Light & Dark; synced with Web) |
 | `muted` | `#52525B` | `#A1A1AA` | Secondary/disabled text, placeholders |
 | `on-primary` | `#111111` | `#111111` | Text/icon on primary fill |
 | `on-destructive` | `#FFFFFF` | `#FFFFFF` | Text/icon on destructive fill |
@@ -370,7 +370,7 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 | `on-success` | `#FFFFFF` | `#FFFFFF` | Text/icon on `success` fill |
 | `on-info` | `#FFFFFF` | `#FFFFFF` | Text/icon on `info` fill |
 | `on-warning` | `#111111` | `#111111` | Text/icon on `warning` fill |
-| `focus-ring` | `#854D0E` | `#FACC15` | Input focus and keyboard focus ring |
+| `focus-ring` | `#A16207` | `#FACC15` | Input focus and keyboard focus ring (synced with Web) |
 | `skeleton-base` | `#D4D4D8` | `#27272A` | Skeleton shimmer base (perceptible in both Light & Dark) |
 | `skeleton-highlight` | `#E4E4E7` | `#3F3F46` | Skeleton shimmer highlight (shimmer step) |
 | `surface-pressed` | `rgba(234,179,8,0.08)` | `rgba(250,204,21,0.08)` | List item pressed-state highlight |
@@ -413,7 +413,7 @@ All typography values MUST be expressed as explicit React Native unit properties
 
 **Font family contract:**
 - Default: System UI font stack (`System` — resolves to San Francisco on iOS, Roboto on Android).
-- Custom fonts: Must be linked via React Native's native font linking mechanism (`react-native link` or manual native project configuration). Never use `expo-font`.
+- Custom fonts: Declare in `react-native.config.js` (`assets: [...]`) and link with `npx react-native-asset` (native modules use automatic autolinking; legacy `react-native link` is removed and `expo-font` is forbidden).
 - Fallback: If a custom font fails to load, always fall back to the system default.
 
 **Truncation behavior:**
@@ -673,7 +673,7 @@ values inline. Global design defines only semantic visual meaning such as succes
 | `status-purple-text` | `#581C87` | `#C084FC` |
 | `status-purple-bg` | `#F3E8FF` | `#3B0764` |
 
-**Rule:** Each sub-module owns its own status-to-semantic-token mapping inside its canonical `config/` sub-folder (e.g., `src/features/frontend_manager/manager_members/members_directory/config/manager_members_directory.constants.ts`). Do NOT make global design responsible for feature business-status mapping (like `Active`, `Paid`, `Pending`).
+**Rule:** Each sub-module owns its own status-to-semantic-token mapping inside its canonical `types/` enum registry (per Mobile Architecture Rule 34) with optional static presentation labels in `config/[role]_[submodule].constants.ts`. Do NOT make global design responsible for feature business-status mapping (like `Active`, `Paid`, `Pending`).
 
 ## 8a. Payment Mode Color Tokens
 
@@ -689,6 +689,17 @@ Payment mode colors are separated from status colors to avoid visual collision. 
 | `pay-card-bg` | `#F1F5F9` | `#1E293B` |
 | `pay-bank-text` | `#0369A1` | `#7DD3FC` |
 | `pay-bank-bg` | `#E0F2FE` | `#0C4A6E` |
+
+## 8b. Social Integration Brand Tokens (Web Parity)
+
+Official brand colors for external social integrations MUST be preserved in their native hues and never tinted to match the ERP theme.
+
+| Token | Light | Dark | Contrast Pairing & Usage |
+|---|---|---|---|
+| `social-whatsapp` | `#16A34A` | `#25D366` | Pair with `on-primary` (`#111111`) — 5.73:1 Light / 9.52:1 Dark (never `#FFFFFF`) |
+| `social-facebook` | `#1877F2` | `#1877F2` | Pair with `on-info` (`#FFFFFF`) — use icon + bold/large label (>= 3:1 graphical/large-text) |
+| `social-youtube` | `#DC2626` | `#FF0000` | Pair with `on-destructive` (`#FFFFFF`) — use icon + bold/large label in Dark mode |
+| `social-instagram` | `#DB2777` | `#E4405F` | Pair with `on-destructive` (`#FFFFFF`) — use icon + bold/large label in Dark mode |
 
 ## 9. Chart Palette
 Series color order (applied consistently across every chart in the app). Charts in feature UI must consume only these semantic tokens.
@@ -792,7 +803,7 @@ Every state MUST be deterministically testable via the module's `mocks/scenarios
 Mobile screens have physical obstructions (notch, Dynamic Island, home indicator, status bar).
 Every screen MUST account for safe areas — never let interactive content sit under them.
 
-- Screen roots MUST use `SafeAreaView` from `react-native-safe-area-context`.
+- Screen roots MUST use `SafeAreaView` (with explicit `edges`) or `useSafeAreaInsets()` from `react-native-safe-area-context`. Core `SafeAreaView` from `'react-native'` is **DEPRECATED** and strictly forbidden (especially under Android 15/16 enforced edge-to-edge).
 - Bottom tab bars and FABs MUST account for bottom safe-area insets.
 - Full-screen modals and bottom sheets MUST account for top safe-area insets.
 - Never hardcode inset values.
@@ -871,7 +882,7 @@ Every bottom sheet must:
 - Announce opening context to screen readers via `AccessibilityInfo.announceForAccessibility()`.
 - Prevent interaction with obscured background content while visible (backdrop absorbs taps).
 - Restore focus to the triggering control after dismissal where supported.
-- Handle keyboard appearance for form sheets via `<KeyboardAvoidingView>` + `keyboardShouldPersistTaps="handled"` + `BottomSheetScrollView` (Rule 10A).
+- Handle keyboard appearance for form sheets via `<KeyboardAvoidingView>` (or `react-native-keyboard-controller` when installed for smoother Android edge-to-edge keyboard tracking) + `keyboardShouldPersistTaps="handled"` + `BottomSheetScrollView` (Rule 10A).
 - Avoid nested bottom sheets: close the parent before opening a replacement sheet.
 - Disable duplicate confirmation presses while the mutation is pending (`disabled={isPending}`).
 - Distinguish swipe-to-dismiss from confirmed destructive action (swipe dismiss = cancel).
@@ -1014,6 +1025,11 @@ export interface Tokens {
     payCardBg:           string,
     payBankText:         string,
     payBankBg:           string,
+    // Social integration brand tokens (Section 8b)
+    socialWhatsapp:      string,
+    socialFacebook:      string,
+    socialYoutube:       string,
+    socialInstagram:     string,
     // Chart tokens (Section 9)
     chartPrimary:        string,
     chartSuccess:        string,
@@ -1284,11 +1300,11 @@ When a custom Android `BackHandler` is required:
 - Present date pickers in a bottom sheet on Android (system default) and as an inline or modal picker on iOS (context-dependent).
 
 ### Haptics
-- Pair significant UI state changes with appropriate haptic feedback using `react-native-haptic-feedback` (NOT expo-haptics):
-  - Light impact — minor UI interactions (tab switch, toggle)
-  - Success notification — form submit, payment success
-  - Error notification — validation failure, destructive action
-- Never trigger haptics for purely visual/decorative events.
+- Progressive enhancement only via `src/core/interaction/haptics.ts` (`react-native-haptic-feedback`, NOT `expo-haptics`). Unsupported devices or disabled settings safely no-op without blocking the action (authoritative rule: §20).
+  - Light impact — meaningful selection/toggle state changes (NOT ordinary navigation or tab switches)
+  - Success notification — committed form submit, confirmation, payment success
+  - Error notification — validation failure, destructive action confirmation
+- Never trigger haptics for navigation, tab switches, scrolling, passive card taps, auto-refresh, or decorative events.
 
 ### Permissions Prompts
 - Always request permissions with `react-native-permissions` at the time of use, never at app launch.
@@ -1301,10 +1317,10 @@ When a custom Android `BackHandler` is required:
 - Always pair icon-only controls with `accessibilityLabel`.
 
 ### Status Bar
-- Status bar style MUST be set per-screen using React Native's built-in `StatusBar` component. Never hardcode a single global style.
+- Status bar style MUST be set per-screen using React Native's built-in `StatusBar` component (`barStyle` only). On Android 15/16 enforced edge-to-edge, `StatusBar`'s `backgroundColor` prop is deprecated/ignored — paint system-bar backgrounds via safe-area inset views (or `react-native-edge-to-edge` if approved in host `package.json`). Never hardcode a single global style.
 - Full-screen modals MUST account for top safe area inset.
 - Bottom tab bars MUST account for home indicator safe area.
-- Use `react-native-safe-area-context` `<SafeAreaView>` at screen roots. Never hardcode inset values.
+- Use `react-native-safe-area-context` `<SafeAreaView>` / `useSafeAreaInsets()` at screen roots (never core `SafeAreaView` from `'react-native'`). Never hardcode inset values.
 
 ---
 
@@ -1329,10 +1345,10 @@ When a custom Android `BackHandler` is required:
 - [ ] **Loading / Skeleton State:** Mimics exact layout of real content (`[Role][Submodule]Skeleton.tsx`); never a full-screen spinner. — *STOP if full-screen spinner used.*
 - [ ] **Empty State:** `[Role][Submodule]EmptyState.tsx` rendered with icon, message, and CTA where applicable. — *STOP if blank screen shown on empty list.*
 - [ ] **Error State:** `[Role][Submodule]ErrorFallback.tsx` rendered with retry button and user-friendly message. — *STOP if raw JavaScript exception shown to user.*
-- [ ] **Large List Virtualization:** Any collection with potential > 20 items uses `FlashList` or optimized `FlatList` with `windowSize={5}` (matching Mobile Architecture Rule 8A). — *STOP if plain ScrollView or un-virtualized View used.*
+- [ ] **Large List Virtualization:** Any collection with potential > 20 items uses `@shopify/flash-list` (v2 drops `estimatedItemSize`) or optimized `FlatList` with `windowSize={5}` (matching Mobile Architecture Rule 8A). — *STOP if plain ScrollView or un-virtualized View used.*
 - [ ] **Permission Denied State:** `[Role][Submodule]PermissionDenied.tsx` rendered with clear rationale and settings deep link. — *STOP if feature silently fails when permission denied.*
 - [ ] **Offline State:** Non-blocking banner displayed if feature declares offline support. — *STOP if app crashes or locks up when offline.*
-- [ ] **Mock Scenario Validation:** All 5 canonical scenarios (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`) plus the offline harness toggle (`OFFLINE_DISCONNECTED` for `OfflineBanner`/`OfflineBlocker`) validated against the UI using the standalone `bootstrap.ts` harness. — *STOP if any scenario fails to render or crashes.*
+- [ ] **Mock Scenario Validation (Lean Minimal Mocks — Rule 7A.1):** Minimal seed fixtures (`1` single-entity / max `3–5` list records inside `mocks/` with `// MOCK_ONLY` header) cover all 5 canonical scenarios (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`) plus the offline harness toggle (`OFFLINE_DISCONNECTED`) via Jest MSW `setupServer` / `__DEV__` `ENABLE_DEV_MOCKS` adapter (never `setupWorker` in Hermes). — *STOP if bloated mock arrays, leaked mock fallbacks, or failing scenario renders exist.*
 
 ### 3. Accessibility Gate (Section 1C)
 - [ ] **Interactive Labels (§1C):** Icon-only and ambiguous controls expose explicit localized `accessibilityLabel`; text-labelled native controls use clear visible localized text as their accessible name. — *STOP if icon-only or ambiguous control lacks accessible name.*
@@ -1355,8 +1371,8 @@ When a custom Android `BackHandler` is required:
 
 ### 5. Platform Conventions Gate (Section 21)
 - [ ] **Back Navigation:** Back navigation works correctly on both iOS (native swipe) and Android (hardware back). — *STOP if Android back button exits app unexpectedly.*
-- [ ] **Safe Area Handling:** Safe area insets handled at screen root via `SafeAreaView` / `useSafeAreaInsets()`. — *STOP if content clips notch, dynamic island, or home bar.*
-- [ ] **Status Bar Styling:** Status bar style set per-screen (light/dark content) matching background contrast. — *STOP if white status icons on white background.*
+- [ ] **Safe Area Handling:** Screen roots use `<SafeAreaView>` / `useSafeAreaInsets()` from `react-native-safe-area-context` (never deprecated core `SafeAreaView` from `'react-native'`). — *STOP if content clips notch, dynamic island, or home bar.*
+- [ ] **Status Bar Styling:** Status bar style set per-screen (`barStyle` only — Android 15/16 edge-to-edge ignores `backgroundColor` prop) matching background contrast. — *STOP if white status icons on white background.*
 - [ ] **Native Pickers & Sheets:** Platform-native date/time pickers and bottom sheets (`@gorhom/bottom-sheet`) used. — *STOP if custom web select dropdown used.*
 - [ ] **Haptic Feedback (Progressive Enhancement, §20):** Where supported and enabled, optional haptics fire only on approved high-value state transitions via `src/core/interaction/haptics.ts` (never on ordinary navigation/passive taps) and safely no-op on failure. — *STOP if haptic failure blocks an action or fires on navigation/scrolling.*
 - [ ] **Just-In-Time Permissions:** Permission prompts requested at time of use with clear in-app rationale. — *STOP if permission requested on app launch.*
