@@ -19,5 +19,7 @@ export const MANAGER_MEMBERS_NEW_ADMISSION_API = {
   VALIDATE_COUPON: (branchId: string, code: string, amountMinor: number) =>
     `/api/v1/manager/members/new-admission/coupons/validate?branchId=${encodeURIComponent(branchId)}&code=${encodeURIComponent(code)}&amountMinor=${Math.max(0, Math.round(amountMinor))}`,
   CREATE: '/api/v1/manager/members/new-admission',
+  UPLOAD_PHOTO: (memberId: string) => `/api/v1/manager/members/new-admission/${encodeURIComponent(memberId)}/photo`,
+  UPLOAD_DOCUMENT: (memberId: string) => `/api/v1/manager/members/new-admission/${encodeURIComponent(memberId)}/documents`,
 } as const;
 

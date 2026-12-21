@@ -9,6 +9,13 @@ import {
   MANAGER_RENEWALS_MESSAGES,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import { ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+import {
+  dispatchRenewalsBulkNotifyTx,
+  importRenewalsCsvTx,
+  parseRenewalsCsvBuffer,
+  type RenewalBulkNotifyResult,
+  type RenewalCsvImportResult,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-bulk.helper.js';
 import { ManagerFinanceRenewalsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-read.repository.js';
 import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals.repository.js';
 import {
@@ -32,6 +39,7 @@ import type {
   ManagerFinanceRenewalRowDomain,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
 import type {
+  BulkNotifyManagerRenewalsDto,
   ManagerFinanceRenewalsListQueryDto,
   RenewManagerMemberDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
@@ -177,6 +185,47 @@ export class ManagerFinanceRenewalsService {
         return this.repository.autoReleaseSeats(em, validLibraryId, businessDate, scopedActor);
       });
       return { success: true, message: MANAGER_RENEWALS_MESSAGES.SEATS_AUTO_RELEASED, data, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
+    });
+  }
+
+  /** Imports a bounded CSV file of renewal updates atomically within branch scope. */
+  async importCsv(
+    libraryId: string | undefined,
+    file: { buffer?: Buffer; size?: number } | undefined,
+    actor: ManagerRenewalsActorContext = {},
+  ): Promise<ApiSuccess<RenewalCsvImportResult>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const scopedActor: ManagerRenewalsActorContext = { ...actor, actorBranchId: resolveScopedRenewalsBranch(undefined, actor) };
+    const rows = parseRenewalsCsvBuffer(file?.buffer);
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return importRenewalsCsvTx(em, validLibraryId, businessDate, rows, scopedActor);
+      });
+      return { success: true, message: MANAGER_RENEWALS_MESSAGES.RENEWALS_IMPORTED, data, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
+    });
+  }
+
+  /** Queues bulk SMS or Email renewal notices into persistent notifications and outbox. */
+  async bulkNotify(
+    libraryId: string | undefined,
+    dto: BulkNotifyManagerRenewalsDto,
+    actor: ManagerRenewalsActorContext = {},
+  ): Promise<ApiSuccess<RenewalBulkNotifyResult>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const scopedActor: ManagerRenewalsActorContext = { ...actor, actorBranchId: resolveScopedRenewalsBranch(undefined, actor) };
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      const data = await ds.transaction((em) =>
+        dispatchRenewalsBulkNotifyTx(em, validLibraryId, {
+          channel: dto.channel,
+          memberIds: dto.memberIds,
+          subject: sanitizeRenewalsText(dto.subject, MANAGER_RENEWALS_LIMITS.NOTIF_TITLE_MAX),
+          message: sanitizeRenewalsText(dto.message, MANAGER_RENEWALS_LIMITS.NOTIF_BODY_MAX),
+        }, scopedActor),
+      );
+      return { success: true, message: MANAGER_RENEWALS_MESSAGES.BULK_NOTIFY_QUEUED, data, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
     });
   }
 }

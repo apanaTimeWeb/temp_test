@@ -12,6 +12,10 @@ import {
   ManagerFinanceSubscriptionsNotFoundException,
   ManagerFinanceSubscriptionsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
+import {
+  dispatchSubscriptionsBulkNotifyTx,
+  type SubscriptionBulkNotifyResult,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-notify.helper.js';
 import { ManagerFinanceSubscriptionsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-read.repository.js';
 import { ManagerFinanceSubscriptionsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions.repository.js';
 import {
@@ -31,6 +35,7 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
 import type {
+  BulkNotifyManagerSubscriptionsDto,
   CancelManagerSubscriptionDto,
   ManagerFinanceSubscriptionsQueryDto,
   RenewManagerSubscriptionDto,
@@ -194,6 +199,27 @@ export class ManagerFinanceSubscriptionsService {
         }, scopedActor);
       });
       return { success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_UPGRADED, data, requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK };
+    });
+  }
+
+  async bulkNotify(
+    libraryId: string | undefined,
+    dto: BulkNotifyManagerSubscriptionsDto,
+    actor: ManagerSubscriptionActorContext = {},
+  ): Promise<ApiSuccess<SubscriptionBulkNotifyResult>> {
+    const validLibraryId = assertSubUuid(libraryId, 'libraryId');
+    const scopedActor: ManagerSubscriptionActorContext = { ...actor, actorBranchId: resolveScopedSubBranch(undefined, actor) };
+    const ds = assertSubDb(this.dataSource);
+    return runSubOp(async () => {
+      const data = await ds.transaction((em) =>
+        dispatchSubscriptionsBulkNotifyTx(em, validLibraryId, {
+          channel: dto.channel,
+          subscriptionIds: dto.subscriptionIds,
+          subject: sanitizeSubText(dto.subject, MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_TITLE_MAX),
+          message: sanitizeSubText(dto.message, MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_BODY_MAX),
+        }, scopedActor),
+      );
+      return { success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.BULK_NOTIFY_QUEUED, data, requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK };
     });
   }
 }

@@ -1,8 +1,15 @@
 // RESPONSIBILITY: Thin command controller for new member admission with verified actor, idempotency, and Swagger.
 // FLOW: HTTP POST -> ManagerMembersNewAdmissionCommandController -> ManagerMembersNewAdmissionService
 
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import {
+  MAX_MEMBER_DOC_BYTES,
+  MAX_MEMBER_PHOTO_BYTES,
+  type UploadedAdmissionFileLike,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-upload.helper.js';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
@@ -13,7 +20,10 @@ import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/mana
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_NEW_ADMISSION_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
-import { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
+import {
+  CreateManagerNewAdmissionDto,
+  UploadMemberDocumentMetaDto,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 import { ManagerMembersNewAdmissionService } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -57,5 +67,38 @@ export class ManagerMembersNewAdmissionCommandController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerNewAdmissionMemberDomain>> {
     return this.service.admitMember(libraryId, dto, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_PHOTO_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @Post(':memberId/photo')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Upload member avatar photo (PNG/JPG/WEBP, max 2 MB)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Photo metadata envelope' })
+  uploadMemberPhoto(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('memberId', new ParseUUIDPipe()) memberId: string,
+    @UploadedFile() file: UploadedAdmissionFileLike | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<{ memberId: string; storageKey: string; mimeType: string; sizeBytes: number }>> {
+    return this.service.uploadMemberPhoto(libraryId, memberId, file, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_DOC_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @Post(':memberId/documents')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Upload member KYC document binary (PDF/PNG/JPG/WEBP, max 5 MB)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Document metadata envelope' })
+  uploadMemberDocument(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('memberId', new ParseUUIDPipe()) memberId: string,
+    @UploadedFile() file: UploadedAdmissionFileLike | undefined,
+    @Body() body: UploadMemberDocumentMetaDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<{ memberId: string; document: Record<string, string | number> }>> {
+    return this.service.uploadMemberDocument(libraryId, memberId, file, body ?? {}, extractVerifiedActor(req));
   }
 }

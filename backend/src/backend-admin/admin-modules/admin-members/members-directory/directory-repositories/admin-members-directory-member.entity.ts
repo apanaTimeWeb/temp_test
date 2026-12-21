@@ -86,6 +86,12 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
   declare admissionGroupId: string | null;
   @Column({ name: 'documents', type: 'jsonb', default: () => "'[]'", comment: 'KYC & photo document metadata snapshots.' })
   declare documents: Array<Record<string, string>>;
+  @Column({ name: 'photo_storage_key', type: 'varchar', length: 128, nullable: true, comment: 'Private disk key for member avatar image.' })
+  declare photoStorageKey: string | null;
+  @Column({ name: 'photo_mime', type: 'varchar', length: 64, nullable: true, comment: 'Validated MIME type for member avatar image.' })
+  declare photoMime: string | null;
+  @Column({ name: 'photo_size_bytes', type: 'integer', nullable: true, comment: 'Byte size of stored member avatar image.' })
+  declare photoSizeBytes: number | null;
   @Column({ name: 'enquiry_id', type: 'uuid', nullable: true, comment: 'Optional originating enquiry FK when converted.' })
   declare enquiryId: string | null;
 }

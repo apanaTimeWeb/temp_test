@@ -51,7 +51,11 @@ export async function recordSubscriptionAuditAndOutbox(
   manager: EntityManager,
   input: {
     readonly actor: ManagerSubscriptionActorContext; readonly libraryId: string; readonly resourceId: string;
-    readonly operation: 'FINANCE_SUBSCRIPTION_CANCELLED' | 'FINANCE_SUBSCRIPTION_RENEWED' | 'FINANCE_SUBSCRIPTION_UPGRADED';
+    readonly operation:
+      | 'FINANCE_SUBSCRIPTION_CANCELLED'
+      | 'FINANCE_SUBSCRIPTION_RENEWED'
+      | 'FINANCE_SUBSCRIPTION_UPGRADED'
+      | 'FINANCE_SUBSCRIPTION_BULK_NOTIFY';
     readonly detail: string; readonly oldValue: Readonly<Record<string, unknown>>; readonly newValue: Readonly<Record<string, unknown>>;
     readonly outboxEvents: ReadonlyArray<Readonly<{ eventType: string; aggregateId: string; payload: Readonly<Record<string, unknown>> }>>;
   },

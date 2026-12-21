@@ -116,6 +116,7 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       const data = await admitMutation.mutateAsync(payload).catch(() => null);
       if (!data) return null;
       return {
+        memberId: String(data.id ?? ''),
         fullName: values.fullName, phone: values.phone, smartId: String(data.smartId ?? data.memberCode ?? data.id ?? ''),
         seat: values.seat || 'General Study', shift: values.shift, plan: values.plan, paymentMode: values.paymentMode,
         amountPaid: values.amountPaid, totalPayable: String(params.finalPayable), balanceDue: String(params.balanceDue),

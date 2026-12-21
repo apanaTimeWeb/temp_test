@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface AdmittedStudentInfo {
+  memberId?: string;
   fullName: string;
   phone: string;
   smartId: string;

@@ -16,20 +16,41 @@ export interface ManagerMembersDirectoryEditFormTabsProps {
   errorId?: string;
 }
 
-const SHIFT_OPTIONS = [
-  { id: 'Morning', label: 'Morning Shift', hours: '06:00 AM – 02:00 PM', badge: '8 Hrs', fullName: 'Morning (06:00 AM – 02:00 PM)' },
-  { id: 'Afternoon', label: 'Afternoon Shift', hours: '11:00 AM – 04:00 PM', badge: '5 Hrs', fullName: 'Afternoon (11:00 AM – 04:00 PM)' },
-  { id: 'Evening', label: 'Evening Shift', hours: '02:00 PM – 10:00 PM', badge: '8 Hrs', fullName: 'Evening (02:00 PM – 10:00 PM)' },
-  { id: 'Night', label: 'Night Shift', hours: '10:00 PM – 06:00 AM', badge: '8 Hrs', fullName: 'Night (10:00 PM – 06:00 AM)' },
-  { id: 'Full Day', label: 'Full Day Access', hours: '06:00 AM – 10:00 PM', badge: '16 Hrs', fullName: 'Full Day (06:00 AM – 10:00 PM)' },
-];
-
 const GOALS = ['UPSC Civil Services', 'State PSC', 'SSC CGL / CHSL', 'Banking / IBPS / SBI', 'NEET (Medical)', 'JEE (Engineering)', 'CA / CS / Commerce', 'General Studies & Research'];
 const INPUT_CLS = 'mgr-input w-full focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none';
+
+function formatShiftTimeLabel(startTime?: string | null, endTime?: string | null): string {
+  const s = (startTime ?? '').trim().slice(0, 5);
+  const e = (endTime ?? '').trim().slice(0, 5);
+  if (s && e) return `${s} – ${e}`;
+  return 'Configured Shift';
+}
 
 export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onChange, errorId }: ManagerMembersDirectoryEditFormTabsProps) {
   const editOptions = useManagerMembersDirectoryAllEditOptions();
   const planOptions = editOptions.plans;
+  const liveShifts = useMemo(() => {
+    const dbShifts = (editOptions.shifts ?? [])
+      .filter((s) => Boolean(s?.name?.trim()))
+      .map((s) => ({
+        id: s.name.trim(),
+        label: s.name.trim(),
+        hours: formatShiftTimeLabel(s.startTime, s.endTime),
+      }));
+    const existingNames = (formData.shift ?? '')
+      .split('+')
+      .map((part) => part.replace(/\(.*\)/, '').trim())
+      .filter(Boolean);
+    const seen = new Set(dbShifts.map((s) => s.id.toLowerCase()));
+    const merged = [...dbShifts];
+    for (const name of existingNames) {
+      if (!seen.has(name.toLowerCase())) {
+        seen.add(name.toLowerCase());
+        merged.push({ id: name, label: name, hours: 'Current Assignment' });
+      }
+    }
+    return merged;
+  }, [editOptions.shifts, formData.shift]);
   const livePlans = useMemo(
     () => Array.from(new Set(planOptions.map((p) => String(p?.name ?? '').trim()).filter(Boolean))),
     [planOptions],
@@ -102,16 +123,11 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
     const currentShiftStr = formData.shift || '';
     const isShiftActive = (shiftId: string) => currentShiftStr.toLowerCase().includes(shiftId.toLowerCase());
     const toggleShift = (shiftId: string) => {
-      let nextShifts: string[];
-      const activeIds = SHIFT_OPTIONS.filter((s) => isShiftActive(s.id)).map((s) => s.id);
-      if (shiftId === 'Full Day') {
-        nextShifts = activeIds.includes('Full Day') ? [] : ['Full Day'];
-      } else {
-        const withoutFull = activeIds.filter((s) => s !== 'Full Day');
-        nextShifts = withoutFull.includes(shiftId) ? withoutFull.filter((s) => s !== shiftId) : [...withoutFull, shiftId];
-      }
-      const consolidated = nextShifts.map((id) => SHIFT_OPTIONS.find((s) => s.id === id)?.fullName || id).join(' + ');
-      onChange('shift', consolidated);
+      const activeIds = liveShifts.filter((s) => isShiftActive(s.id)).map((s) => s.id);
+      const nextShifts = activeIds.includes(shiftId)
+        ? activeIds.filter((s) => s !== shiftId)
+        : [...activeIds, shiftId];
+      onChange('shift', nextShifts.join(' + '));
     };
 
     const allSeats = liveSeats;
@@ -124,33 +140,36 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
             <label className="block text-xs font-semibold text-text-secondary">Shift Timing (Select Multiple Shifts) *</label>
             <span className="text-xs text-info font-medium">{formData.shift ? 'Multi-Shift Active' : 'Select at least 1 shift'}</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {SHIFT_OPTIONS.map((shift) => {
-              const isSelected = isShiftActive(shift.id);
-              return (
-                <button
-                  type="button"
-                  key={shift.id}
-                  onClick={() => toggleShift(shift.id)}
-                  aria-pressed={isSelected}
-                  className={`p-2.5 rounded-xl border text-left flex items-center justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none cursor-pointer ${
-                    isSelected ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring text-primary' : 'border-border bg-card hover:bg-surface-hover text-text-secondary'
-                  }`}
-                >
-                  <div>
-                    <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                      {isSelected ? <Check size={13} className="text-primary" /> : null}
-                      {shift.label}
-                    </p>
-                    <p className="text-xs text-text-secondary mt-0.5">{shift.hours}</p>
-                  </div>
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isSelected ? 'bg-primary text-on-primary' : 'bg-surface border border-border'}`}>
-                    {shift.badge}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {liveShifts.length === 0 ? (
+            <p className="text-xs text-text-secondary p-3 rounded-xl border border-border bg-card">
+              No active branch shifts loaded yet.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {liveShifts.map((shift) => {
+                const isSelected = isShiftActive(shift.id);
+                return (
+                  <button
+                    type="button"
+                    key={shift.id}
+                    onClick={() => toggleShift(shift.id)}
+                    aria-pressed={isSelected}
+                    className={`p-2.5 rounded-xl border text-left flex items-center justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none cursor-pointer ${
+                      isSelected ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring text-primary' : 'border-border bg-card hover:bg-surface-hover text-text-secondary'
+                    }`}
+                  >
+                    <div>
+                      <p className="text-xs font-bold text-primary flex items-center gap-1.5">
+                        {isSelected ? <Check size={13} className="text-primary" /> : null}
+                        {shift.label}
+                      </p>
+                      <p className="text-xs text-text-secondary mt-0.5">{shift.hours}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {formData.shift && (
             <p className="text-xs text-text-secondary mt-1.5 bg-surface-highlight p-2 rounded-lg border border-border font-mono">
               Selected: <span className="font-semibold text-primary">{formData.shift}</span>

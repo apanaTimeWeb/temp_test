@@ -58,7 +58,13 @@ export async function recordRenewalAuditAndOutbox(
     readonly libraryId: string;
     readonly resourceType: 'admin_members' | 'admin_notifications' | 'admin_seats';
     readonly resourceId: string;
-    readonly operation: 'FINANCE_MEMBER_RENEWED' | 'FINANCE_RENEWAL_REMINDER' | 'FINANCE_SEAT_RELEASED' | 'FINANCE_SEATS_AUTO_RELEASED';
+    readonly operation:
+      | 'FINANCE_MEMBER_RENEWED'
+      | 'FINANCE_RENEWAL_REMINDER'
+      | 'FINANCE_SEAT_RELEASED'
+      | 'FINANCE_SEATS_AUTO_RELEASED'
+      | 'FINANCE_RENEWAL_BULK_IMPORT'
+      | 'FINANCE_RENEWAL_BULK_NOTIFY';
     readonly detail: string;
     readonly oldValue: Readonly<Record<string, unknown>>;
     readonly newValue: Readonly<Record<string, unknown>>;

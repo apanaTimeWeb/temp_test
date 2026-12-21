@@ -5,7 +5,11 @@ import type { ManagerMembersNewAdmissionAdmissionPersonalSectionProps } from '@/
 import { Camera, Mail, Phone, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+
+const ALLOWED_PHOTO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 export type { ManagerMembersNewAdmissionAdmissionPersonalSectionProps };
 
@@ -16,6 +20,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
   watch,
   branchName,
   referrerOptions,
+  onPhotoFileChange,
 }: ManagerMembersNewAdmissionAdmissionPersonalSectionProps) {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -24,16 +29,33 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
   const watchedPrep = watch ? watch('preparationFor') : '';
   const watchedBloodGroup = watch ? watch('bloodGroup') : '';
 
+  useEffect(() => {
+    return () => {
+      if (photoPreview && photoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const res = event.target?.result as string;
-      setPhotoPreview(res);
-      setValue?.('photoUrl', res, { shouldDirty: true, shouldValidate: true });
-    };
-    reader.readAsDataURL(file);
+    if (!ALLOWED_PHOTO_TYPES.has(file.type)) {
+      toast.error('Only JPG, PNG, and WEBP photos are allowed (SVG not permitted).', { id: 'admission-photo-type-err' });
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      toast.error('Photo exceeds maximum size of 2 MB.', { id: 'admission-photo-size-err' });
+      return;
+    }
+    const nextUrl = URL.createObjectURL(file);
+    setPhotoPreview((prev) => {
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return nextUrl;
+    });
+    onPhotoFileChange?.(file);
+    setValue?.('photoUrl', file.name, { shouldDirty: true, shouldValidate: false });
   };
 
   return (
@@ -58,7 +80,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             <label className="mgr-btn-ghost mgr-btn-sm inline-flex items-center gap-2 cursor-pointer">
               <Camera size={14} />
               <span>{photoPreview ? 'Change Photo' : 'Upload Photo'}</span>
-              <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoUpload} />
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={handlePhotoUpload} />
             </label>
           </div>
         </div>

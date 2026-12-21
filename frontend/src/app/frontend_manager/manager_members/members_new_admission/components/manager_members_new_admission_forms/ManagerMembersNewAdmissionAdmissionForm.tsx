@@ -2,6 +2,10 @@
 // RESPONSIBILITY: Render the members new admission admission form component with dynamic shift & tenure pricing.
 import { useTranslations } from 'next-intl';
 
+import {
+  uploadManagerNewAdmissionDocument,
+  uploadManagerNewAdmissionPhoto,
+} from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { ManagerMembersNewAdmissionPageHeader } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_forms/ManagerMembersNewAdmissionPageHeader';
 import { ManagerMembersNewAdmissionAdmissionDocumentSection } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionAdmissionDocumentSection';
 import { ManagerMembersNewAdmissionAdmissionEnrollmentSection } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionAdmissionEnrollmentSection';
@@ -29,6 +33,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const [admittedStudent, setAdmittedStudent] = useState<AdmittedStudentInfo | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [kycDocFile, setKycDocFile] = useState<File | null>(null);
 
   const { register, watch, setValue, reset, formState: { errors, isDirty, isValid } } = form;
   const router = useRouter();
@@ -153,6 +159,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const handleResetAdmission = () => {
     reset();
     resetCouponState();
+    setPhotoFile(null);
+    setKycDocFile(null);
     setAdmittedStudent(null);
     setDraftFeedback(null);
   };
@@ -182,13 +190,34 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
       });
       setIsSubmitting(false);
       if (!studentData) return;
+      const uploadWarnings: string[] = [];
+      if (studentData.memberId && UUID_REGEX.test(studentData.memberId)) {
+        if (photoFile) {
+          const photoRes = await uploadManagerNewAdmissionPhoto(studentData.memberId, photoFile);
+          if (!photoRes.success) uploadWarnings.push('member photo');
+        }
+        if (kycDocFile) {
+          const primaryDoc = values.documents?.[0];
+          const docRes = await uploadManagerNewAdmissionDocument(studentData.memberId, kycDocFile, {
+            id: primaryDoc?.id,
+            type: primaryDoc?.type,
+            number: primaryDoc?.number,
+          });
+          if (!docRes.success) uploadWarnings.push('KYC document');
+        }
+      }
+      setPhotoFile(null);
+      setKycDocFile(null);
       setAdmittedStudent(studentData);
-      setDraftFeedback(
-        isPartial
-          ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
-          : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`,
-      );
-      toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
+      const baseMsg = isPartial
+        ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
+        : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`;
+      setDraftFeedback(uploadWarnings.length > 0 ? `${baseMsg} (Note: failed to upload ${uploadWarnings.join(' and ')}; please retry from profile.)` : baseMsg);
+      if (uploadWarnings.length > 0) {
+        toast.warning(`Member admitted, but ${uploadWarnings.join(' & ')} upload failed.`, { id: 'new-admission-upload-warning' });
+      } else {
+        toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
+      }
     },
     (validationErrors) => {
       const firstValidation = Object.values(validationErrors).find((item) => Boolean(item?.message));
@@ -239,6 +268,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 watch={watch}
                 branchName={liveBranchName}
                 referrerOptions={referrerOptions}
+                onPhotoFileChange={setPhotoFile}
               />
               <ManagerMembersNewAdmissionAdmissionEnrollmentSection
                 register={register}
@@ -254,7 +284,11 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 seatOptions={seatOptions}
                 lockerOptions={lockerOptions}
               />
-              <ManagerMembersNewAdmissionAdmissionDocumentSection setValue={setValue} watch={watch} />
+              <ManagerMembersNewAdmissionAdmissionDocumentSection
+                setValue={setValue}
+                watch={watch}
+                onDocumentFileChange={setKycDocFile}
+              />
               <ManagerMembersNewAdmissionAdmissionPaymentSection
                 register={register}
                 errors={errors}

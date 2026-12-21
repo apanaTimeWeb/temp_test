@@ -4,7 +4,6 @@ import { ManagerMembersAlumniAddFormFields } from '@/app/frontend_manager/manage
 import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniDepositClearanceBox';
 import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
 import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
-import { checkMemberDepositSettlement } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
@@ -79,10 +78,16 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     setName(found.name);
     setPhone(found.phone.replace(/\D/g, '').slice(0, 10));
     if (found.department || found.preparationFor) setExam(found.department || found.preparationFor || '');
-    const dep = checkMemberDepositSettlement(found);
-    if (dep.hasHeldDeposit) { setHasHeldDeposit(true); setDepositAmount(dep.amount); setDepositSettlementStatus('Refunded'); }
-    else if (dep.status === 'Refunded') { setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded'); }
-    else { setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('No Deposit'); }
+    const heldAmt = typeof found.securityDeposit === 'number' && found.securityDeposit > 0 ? found.securityDeposit : 0;
+    if (heldAmt > 0) {
+      setHasHeldDeposit(true);
+      setDepositAmount(heldAmt);
+      setDepositSettlementStatus('Refunded');
+    } else {
+      setHasHeldDeposit(false);
+      setDepositAmount(0);
+      setDepositSettlementStatus('No Deposit');
+    }
   };
 
   const handleClearSelectedStudent = () => {

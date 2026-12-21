@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Thin query controller for new admission with verified actor, Swagger, and envelope RAG.
 // FLOW: HTTP GET -> ManagerMembersNewAdmissionQueryController -> ManagerMembersNewAdmissionService
 
-import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, Res, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
@@ -90,5 +91,40 @@ export class ManagerMembersNewAdmissionQueryController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerNewAdmissionCouponValidationDomain>> {
     return this.service.validateCoupon(libraryId, query, extractVerifiedActor(req));
+  }
+
+  @Get(':memberId/photo')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Download private member avatar photo' })
+  async downloadMemberPhoto(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('memberId', new ParseUUIDPipe()) memberId: string,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadMemberPhoto(libraryId, memberId, extractVerifiedActor(req));
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `inline; filename="${file.fileName}"`);
+    res.send(file.buffer);
+  }
+
+  @Get(':memberId/documents/:docId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Download private member KYC document' })
+  async downloadMemberDocument(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('memberId', new ParseUUIDPipe()) memberId: string,
+    @Param('docId') docId: string,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadMemberDocument(libraryId, memberId, docId, extractVerifiedActor(req));
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
+    res.send(file.buffer);
   }
 }

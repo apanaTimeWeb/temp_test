@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import {
   MANAGER_SUBSCRIPTION_MODE_ALIASES,
@@ -139,4 +139,32 @@ export class UpgradeManagerSubscriptionDto {
   @IsOptional()
   @IsIn(MANAGER_SUBSCRIPTION_PAYMENT_MODES)
   paymentMode?: ManagerSubscriptionPaymentMode;
+}
+
+export class BulkNotifyManagerSubscriptionsDto {
+  @ApiProperty({ enum: ['SMS', 'EMAIL'] })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @IsIn(['SMS', 'EMAIL'])
+  channel!: 'SMS' | 'EMAIL';
+
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MANAGER_SUBSCRIPTIONS_LIMITS.BULK_NOTIFY_MAX_RECIPIENTS)
+  @IsUUID(undefined, { each: true })
+  subscriptionIds!: string[];
+
+  @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_TITLE_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_TITLE_MAX)
+  subject?: string;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_BODY_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_BODY_MAX)
+  message?: string;
 }

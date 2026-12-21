@@ -5,14 +5,20 @@ import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/fronte
 import { CheckCircle2,FileText,Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { UseFormSetValue,UseFormWatch } from 'react-hook-form';
+import { toast } from 'sonner';
+
+const ALLOWED_DOC_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
+const MAX_DOC_BYTES = 5 * 1024 * 1024;
 
 export interface ManagerMembersNewAdmissionAdmissionDocumentSectionProps {
   setValue?: UseFormSetValue<ManagerMembersNewAdmissionAdmissionFormValues>;
   watch?: UseFormWatch<ManagerMembersNewAdmissionAdmissionFormValues>;
+  onDocumentFileChange?: (file: File | null) => void;
 }
 
 export function ManagerMembersNewAdmissionAdmissionDocumentSection({
   setValue,
+  onDocumentFileChange,
 }: ManagerMembersNewAdmissionAdmissionDocumentSectionProps = {}) {
   const [docType, setDocType] = useState('Aadhaar Card');
   const [docNumber, setDocNumber] = useState('');
@@ -48,10 +54,19 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFileName(file.name);
-      syncDocumentToForm(docType, docNumber, file.name);
+    e.target.value = '';
+    if (!file) return;
+    if (!ALLOWED_DOC_TYPES.has(file.type)) {
+      toast.error('Only PDF, JPG, PNG, and WEBP documents are allowed.', { id: 'admission-doc-type-err' });
+      return;
     }
+    if (file.size > MAX_DOC_BYTES) {
+      toast.error('KYC document exceeds maximum size of 5 MB.', { id: 'admission-doc-size-err' });
+      return;
+    }
+    setSelectedFileName(file.name);
+    onDocumentFileChange?.(file);
+    syncDocumentToForm(docType, docNumber, file.name);
   };
 
   const handleDocNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,7 +156,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
               <input
                 id="admission-doc-file"
                 type="file"
-                accept=".pdf,.png,.jpg,.jpeg"
+                accept=".pdf,.png,.jpg,.jpeg,.webp"
                 onChange={handleFileChange}
                 className="sr-only"
               />

@@ -14,10 +14,12 @@ import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manage
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_SUBSCRIPTIONS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 import {
+  BulkNotifyManagerSubscriptionsDto,
   CancelManagerSubscriptionDto,
   RenewManagerSubscriptionDto,
   UpgradeManagerSubscriptionDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
+import type { SubscriptionBulkNotifyResult } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-notify.helper.js';
 import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -97,5 +99,20 @@ export class ManagerFinanceSubscriptionsCommandController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
     return this.service.upgradeSubscription(libraryId, id, dto, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post('bulk-notify')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Queue bulk SMS or Email notices for selected subscriptions into notifications and outbox' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Bulk notification queue summary' })
+  bulkNotify(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: BulkNotifyManagerSubscriptionsDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<SubscriptionBulkNotifyResult>> {
+    return this.service.bulkNotify(libraryId, dto, extractVerifiedActor(req));
   }
 }

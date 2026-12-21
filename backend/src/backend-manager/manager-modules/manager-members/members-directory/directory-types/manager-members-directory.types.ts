@@ -47,7 +47,7 @@ export interface ManagerDirectorySqlRow {
 
 export interface ManagerDirectoryEditOptions {
   readonly plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
-  readonly shifts: Array<{ id: string; name: string }>;
+  readonly shifts: Array<{ id: string; name: string; startTime?: string | null; endTime?: string | null }>;
   readonly availableSeats: Array<{ id: string; seatCode: string }>;
   readonly availableLockers: Array<{ id: string; lockerCode: string }>;
 }

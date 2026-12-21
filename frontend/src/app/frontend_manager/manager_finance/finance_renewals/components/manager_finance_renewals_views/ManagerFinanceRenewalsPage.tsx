@@ -1,8 +1,10 @@
 'use client';
 
+import { importManagerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { ManagerFinanceRenewalsLoadingState } from '@/app/frontend_manager/manager_finance/finance_renewals/components/ManagerFinanceRenewalsLoadingState';
 import ManagerFinanceRenewalsNativeTable from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_table_parts/ManagerFinanceRenewalsNativeTable';
 import ManagerFinanceRenewalsAlertBanner from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsAlertBanner';
+import { ManagerFinanceRenewalsBulkNotifyModal } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkNotifyModal';
 import { ManagerFinanceRenewalsBulkWhatsAppModal } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
 import ManagerFinanceRenewalsFilterBar from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsFilterBar';
 import ManagerFinanceRenewalsHeader from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsHeader';
@@ -31,6 +33,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [bulkWhatsAppScope, setBulkWhatsAppScope] = useState<typeof renewalsList>([]);
+  const [bulkNotifyChannel, setBulkNotifyChannel] = useState<'SMS' | 'EMAIL' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [shiftFilter, setShiftFilter] = useState('all');
   const [planFilter, setPlanFilter] = useState('all');
@@ -128,29 +131,31 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setFeedbackMsg(tManagerUi('csv_import_unavailable_notice'));
-      e.target.value = '';
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setFeedbackMsg('CSV file exceeds maximum size of 2 MB.');
+      return;
     }
+    const res = await importManagerRenewalsCsv(file);
+    if (!res.success) {
+      setFeedbackMsg(res.message || 'Bulk CSV renewal import failed.');
+      return;
+    }
+    await refetch();
+    setFeedbackMsg(
+      `CSV import complete: ${res.data.renewedCount} renewed, ${res.data.skippedCount} skipped out of ${res.data.processedCount} rows.`,
+    );
   };
 
   const handleEmailAll = () => {
-    setFeedbackMsg(tManagerUi('bulk_email_unavailable_notice'));
+    setBulkNotifyChannel('EMAIL');
   };
 
-  const handleRemindAll = async () => {
-    const ok = await confirm(
-      tManagerUi('bulk_sms_unavailable_confirm'),
-      tManagerUi('use_whatsapp_instead'),
-      tManagerUi('dismiss_label'),
-    );
-    if (!ok) {
-      handleWhatsAppAll();
-      return;
-    }
-    setFeedbackMsg(tManagerUi('bulk_sms_unavailable_notice'));
+  const handleRemindAll = () => {
+    setBulkNotifyChannel('SMS');
   };
 
   const colDefs = useMemo(
@@ -272,6 +277,19 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         renewals={bulkWhatsAppScope.length > 0 ? bulkWhatsAppScope : searchedRenewals}
         onComplete={() => setIsBulkWhatsAppOpen(false)}
       />
+
+      {bulkNotifyChannel && (
+        <ManagerFinanceRenewalsBulkNotifyModal
+          isOpen={Boolean(bulkNotifyChannel)}
+          channel={bulkNotifyChannel}
+          renewals={searchedRenewals}
+          onClose={() => setBulkNotifyChannel(null)}
+          onDispatched={(res) => {
+            const modeLabel = res.deliveryMode === 'provider_configured_queued' ? 'provider queued' : 'outbox queued (configure SMTP/SMS gateway env to deliver externally)';
+            setFeedbackMsg(`${res.channel} dispatch: ${res.queuedCount} queued, ${res.skippedCount} skipped — ${modeLabel}.`);
+          }}
+        />
+      )}
     </div>
     </>
   );

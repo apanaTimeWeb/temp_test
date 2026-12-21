@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import {
   MANAGER_RENEWALS_FILTERS,
@@ -96,4 +96,32 @@ export class RenewManagerMemberDto {
   @IsString()
   @MaxLength(MANAGER_RENEWALS_LIMITS.REMARK_MAX)
   remark?: string;
+}
+
+export class BulkNotifyManagerRenewalsDto {
+  @ApiProperty({ enum: ['SMS', 'EMAIL'] })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @IsIn(['SMS', 'EMAIL'])
+  channel!: 'SMS' | 'EMAIL';
+
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MANAGER_RENEWALS_LIMITS.BULK_NOTIFY_MAX_RECIPIENTS)
+  @IsUUID(undefined, { each: true })
+  memberIds!: string[];
+
+  @ApiPropertyOptional({ maxLength: MANAGER_RENEWALS_LIMITS.NOTIF_TITLE_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(MANAGER_RENEWALS_LIMITS.NOTIF_TITLE_MAX)
+  subject?: string;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_RENEWALS_LIMITS.NOTIF_BODY_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(MANAGER_RENEWALS_LIMITS.NOTIF_BODY_MAX)
+  message?: string;
 }

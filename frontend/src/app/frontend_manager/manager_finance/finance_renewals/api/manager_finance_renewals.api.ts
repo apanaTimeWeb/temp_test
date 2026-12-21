@@ -135,3 +135,43 @@ export async function exportManagerRenewalsReport(
   }
   return { ...res, data: parsed.data };
 }
+
+export interface ManagerRenewalsCsvImportResult {
+  processedCount: number;
+  renewedCount: number;
+  skippedCount: number;
+  errors: Array<{ row: number; smartId: string; reason: string }>;
+}
+
+export async function importManagerRenewalsCsv(
+  file: File,
+): Promise<ApiResponse<ManagerRenewalsCsvImportResult>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await apiFetch<ManagerRenewalsCsvImportResult>(MANAGER_FINANCE_RENEWALS_API.IMPORT_CSV, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.success) return res;
+  return res;
+}
+
+export interface ManagerRenewalsBulkNotifyResult {
+  channel: 'SMS' | 'EMAIL';
+  queuedCount: number;
+  skippedCount: number;
+  skipped: Array<{ memberId: string; name: string; reason: string }>;
+  deliveryMode: 'queued_outbox' | 'provider_configured_queued';
+  notificationIds: string[];
+}
+
+export async function dispatchManagerRenewalsBulkNotify(
+  body: { channel: 'SMS' | 'EMAIL'; memberIds: string[]; subject?: string; message?: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerRenewalsBulkNotifyResult>> {
+  return apiFetch<ManagerRenewalsBulkNotifyResult>(MANAGER_FINANCE_RENEWALS_API.BULK_NOTIFY, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}

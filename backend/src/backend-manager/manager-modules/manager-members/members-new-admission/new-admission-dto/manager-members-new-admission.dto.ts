@@ -13,9 +13,12 @@ import {
   MANAGER_NEW_ADMISSION_LIMITS,
   MANAGER_NEW_ADMISSION_PAYMENT_MODES,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
-import { ManagerAdmissionDocumentDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission-base.dto.js';
+import {
+  ManagerAdmissionDocumentDto,
+  UploadMemberDocumentMetaDto,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission-base.dto.js';
 
-export { ManagerAdmissionDocumentDto };
+export { ManagerAdmissionDocumentDto, UploadMemberDocumentMetaDto };
 
 function sanitizeOptional(value: unknown): unknown {
   if (typeof value !== 'string') return value;

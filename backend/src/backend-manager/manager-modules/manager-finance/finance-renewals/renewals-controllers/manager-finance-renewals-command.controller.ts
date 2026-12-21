@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Thin command controller for renewals with verified actor context and idempotency (Rule 48, 103).
 // FLOW: HTTP POST -> ManagerFinanceRenewalsCommandController -> ManagerFinanceRenewalsService -> ApiSuccess envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
@@ -12,8 +13,18 @@ import {
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import { MANAGER_RENEWALS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
-import { RenewManagerMemberDto } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
+import {
+  MANAGER_RENEWALS_LIMITS,
+  MANAGER_RENEWALS_RATE_TIERS,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
+import {
+  BulkNotifyManagerRenewalsDto,
+  RenewManagerMemberDto,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
+import type {
+  RenewalBulkNotifyResult,
+  RenewalCsvImportResult,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-bulk.helper.js';
 import { ManagerFinanceRenewalsService } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -108,5 +119,35 @@ export class ManagerFinanceRenewalsCommandController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ memberId: string; sent: boolean }>> {
     return this.service.sendReminder(libraryId, id, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MANAGER_RENEWALS_LIMITS.IMPORT_MAX_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @Post('import-csv')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Bulk import renewal updates via CSV (max 2 MB, 500 rows)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'CSV import summary envelope' })
+  importCsv(
+    @ManagerTenantId() libraryId: string | undefined,
+    @UploadedFile() file: { buffer?: Buffer; size?: number } | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<RenewalCsvImportResult>> {
+    return this.service.importCsv(libraryId, file, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post('bulk-notify')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Queue bulk SMS or Email renewal notices into notifications and outbox' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Bulk notification queue summary' })
+  bulkNotify(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: BulkNotifyManagerRenewalsDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<RenewalBulkNotifyResult>> {
+    return this.service.bulkNotify(libraryId, dto, extractVerifiedActor(req));
   }
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagerFinanceSubscriptionsLoadingState } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_empty_states/ManagerFinanceSubscriptionsLoadingState';
+import { ManagerFinanceSubscriptionsBulkNotifyModal } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsBulkNotifyModal';
 import ManagerFinanceSubscriptionsDetailModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsDetailModal';
 import ManagerFinanceSubscriptionsHeader from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsHeader';
 import ManagerFinanceSubscriptionsKpiGrid from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsKpiGrid';
@@ -47,6 +48,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const [selectedSub, setSelectedSub] = useState<(typeof rows)[0] | null>(null);
   const [renewingSub, setRenewingSub] = useState<(typeof rows)[0] | null>(null);
   const [upgradingSub, setUpgradingSub] = useState<(typeof rows)[0] | null>(null);
+  const [bulkNotifyChannel, setBulkNotifyChannel] = useState<'SMS' | 'EMAIL' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -134,8 +136,8 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
           }
           setActionFeedback(tManagerUi('whatsapp_broadcast_opened'));
         }}
-        onSms={() => setActionFeedback(tManagerUi('sms_unavailable_notice'))}
-        onEmail={() => setActionFeedback(tManagerUi('email_unavailable_notice'))}
+        onSms={() => setBulkNotifyChannel('SMS')}
+        onEmail={() => setBulkNotifyChannel('EMAIL')}
       />
 
       {actionFeedback ? (
@@ -235,6 +237,18 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
           setActionFeedback(`Subscription upgraded to ${newShift} (${newPlanName}) successfully.`);
         }}
       />
+      {bulkNotifyChannel && (
+        <ManagerFinanceSubscriptionsBulkNotifyModal
+          isOpen={Boolean(bulkNotifyChannel)}
+          channel={bulkNotifyChannel}
+          subscriptions={filteredRows}
+          onClose={() => setBulkNotifyChannel(null)}
+          onDispatched={(res) => {
+            const modeLabel = res.deliveryMode === 'provider_configured_queued' ? 'provider queued' : 'outbox queued (configure SMTP/SMS gateway env to deliver externally)';
+            setActionFeedback(`${res.channel} dispatch: ${res.queuedCount} queued, ${res.skippedCount} skipped — ${modeLabel}.`);
+          }}
+        />
+      )}
     </div>
   );
 }

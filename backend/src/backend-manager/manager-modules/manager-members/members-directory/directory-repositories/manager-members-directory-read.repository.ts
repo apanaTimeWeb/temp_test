@@ -118,9 +118,9 @@ export class ManagerMembersDirectoryReadRepository {
       [libraryId],
     )) as Array<{ id: string; name: string; priceMinorText: string; durationDays: number }>;
     const shifts = (await manager.query(
-      `SELECT id, name FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC, id ASC LIMIT 100`,
+      `SELECT id, name, start_time::text AS "startTime", end_time::text AS "endTime" FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC, id ASC LIMIT 100`,
       branchParams,
-    )) as Array<{ id: string; name: string }>;
+    )) as Array<{ id: string; name: string; startTime?: string | null; endTime?: string | null }>;
     const availableSeats = (await manager.query(
       `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchClause} ORDER BY seat_code ASC, id ASC LIMIT 500`,
       branchParams,

@@ -42,7 +42,7 @@ Source: `manager-members-alumni-query.controller.ts` & `manager-members-alumni-c
 
 ## 5. Exports, Deposits & Known Caveat
 - CSV export writes UTF-8 BOM (`\uFEFF`) with `manager_alumni_directory_<YYYY-MM-DD>.csv` and formula injection neutralization (`\t`, `\r`, `\n`, `\u0000-\u0020`, `\uFEFF`).
-- **Deposit Settlement Caveat (`CONTRACT_GAP` / cross-domain read):** `utils/ManagerMembersAlumniDepositSettlement.ts` retains `checkMemberDepositSettlement` / `settleAndRefundDepositInLedger` reading `browserStorage` for backwards compatibility with `tests/ManagerMembersAlumniDepositSettlement.test.ts`; live deposit mutation belongs to `manager_finance/finance_security_deposits` (linked via `getDepositSettlementFinanceUrl`). Production UI does NOT write to `browserStorage`.
+- **Deposit Settlement Caveat (`CONTRACT_GAP` / cross-domain read):** `utils/ManagerMembersAlumniDepositSettlement.ts` retains `checkMemberDepositSettlement` / `settleAndRefundDepositInLedger` solely for backwards compatibility with `tests/ManagerMembersAlumniDepositSettlement.test.ts`; live deposit mutation belongs to `manager_finance/finance_security_deposits` (linked via `getDepositSettlementFinanceUrl`). Production UI (including `ManagerMembersAlumniAddModal.tsx`) does NOT read or write `browserStorage`.
 
 ## 6. Localization & Accessibility
 - Namespace: `manager.manager_alumni.{ui,errors}` synced with `src/lib/locales/manager_merged_{en,hi}.json` (0 Arabic leaks).

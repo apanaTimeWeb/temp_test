@@ -9,6 +9,13 @@ import {
   MANAGER_NEW_ADMISSION_MESSAGES,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import { ManagerNewAdmissionValidationException } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+import {
+  readMemberDocumentFile,
+  readMemberPhotoFile,
+  saveMemberDocumentTx,
+  saveMemberPhotoTx,
+  type UploadedAdmissionFileLike,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-upload.helper.js';
 import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
 import {
   assertAdmDb,
@@ -132,5 +139,58 @@ export class ManagerMembersNewAdmissionService {
       data: await this.repository.getBranchContext(ds.manager, validLibraryId, scopedActor),
       requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.OK,
     }));
+  }
+
+  async uploadMemberPhoto(
+    libraryId: string | undefined,
+    memberId: string,
+    file: UploadedAdmissionFileLike | undefined,
+    actor: ManagerAdmissionActorContext = {},
+  ): Promise<ApiSuccess<{ memberId: string; storageKey: string; mimeType: string; sizeBytes: number }>> {
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const validMemberId = assertAdmUuid(memberId, 'memberId');
+    const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(async () => ({
+      success: true, message: MANAGER_NEW_ADMISSION_MESSAGES.PHOTO_UPLOADED,
+      data: await ds.transaction((em) => saveMemberPhotoTx(em, validLibraryId, validMemberId, file, scopedActor)),
+      requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
+
+  async uploadMemberDocument(
+    libraryId: string | undefined,
+    memberId: string,
+    file: UploadedAdmissionFileLike | undefined,
+    meta: { readonly id?: string; readonly type?: string; readonly number?: string },
+    actor: ManagerAdmissionActorContext = {},
+  ): Promise<ApiSuccess<{ memberId: string; document: Record<string, string | number> }>> {
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const validMemberId = assertAdmUuid(memberId, 'memberId');
+    const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(async () => ({
+      success: true, message: MANAGER_NEW_ADMISSION_MESSAGES.DOCUMENT_UPLOADED,
+      data: await ds.transaction((em) => saveMemberDocumentTx(em, validLibraryId, validMemberId, file, meta, scopedActor)),
+      requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
+
+  async downloadMemberPhoto(libraryId: string | undefined, memberId: string, actor: ManagerAdmissionActorContext = {}) {
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const validMemberId = assertAdmUuid(memberId, 'memberId');
+    const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(() => readMemberPhotoFile(ds.manager, validLibraryId, validMemberId, scopedActor));
+  }
+
+  async downloadMemberDocument(libraryId: string | undefined, memberId: string, docId: string, actor: ManagerAdmissionActorContext = {}) {
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const validMemberId = assertAdmUuid(memberId, 'memberId');
+    const safeDocId = sanitizeAdmText(docId, 64);
+    if (!safeDocId) throw new ManagerNewAdmissionValidationException('Valid docId is required');
+    const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(() => readMemberDocumentFile(ds.manager, validLibraryId, validMemberId, safeDocId, scopedActor));
   }
 }
