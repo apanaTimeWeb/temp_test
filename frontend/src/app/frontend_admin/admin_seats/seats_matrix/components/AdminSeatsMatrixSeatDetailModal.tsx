@@ -10,8 +10,6 @@ import { addDays, format } from 'date-fns';
 import { Armchair, Building2, CheckCircle2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-const DEFAULT_SHIFT_OPTIONS = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] as const;
-
 export interface SeatAllocationInput {
   student: string;
   smartId: string;
@@ -42,16 +40,14 @@ export function AdminSeatsMatrixSeatDetailModal({
   onQuickShiftChange,
 }: AdminSeatsMatrixSeatDetailModalProps) {
   const optionsQuery = useAdminSeatMatrixOptions(selectedSeat?.branchId);
-  const shiftChoices = (optionsQuery.data?.shifts ?? []).length > 0
-    ? optionsQuery.data!.shifts.map((s) => s.name)
-    : [...DEFAULT_SHIFT_OPTIONS];
+  const shiftChoices = (optionsQuery.data?.shifts ?? []).map((s) => s.name);
   const planChoices = (optionsQuery.data?.plans ?? []).map((p) => p.name);
   const lockerChoices = (optionsQuery.data?.lockers ?? []).map((l) => l.lockerCode);
 
   const [assignStudent, setAssignStudent] = useState('');
   const [assignSmartId, setAssignSmartId] = useState('');
   const [assignPhone, setAssignPhone] = useState('');
-  const [assignShift, setAssignShift] = useState<string>(DEFAULT_SHIFT_OPTIONS[4]);
+  const [assignShift, setAssignShift] = useState<string>('');
   const [assignPlan, setAssignPlan] = useState('');
   const [assignLocker, setAssignLocker] = useState('');
   const [assignExpiry, setAssignExpiry] = useState(() => format(addDays(new Date(), 30), 'yyyy-MM-dd'));
@@ -61,7 +57,7 @@ export function AdminSeatsMatrixSeatDetailModal({
       setAssignStudent('');
       setAssignSmartId('');
       setAssignPhone('');
-      setAssignShift(shiftChoices[0] ?? 'Full Day');
+      setAssignShift(shiftChoices[0] ?? '');
       setAssignPlan(planChoices[0] ?? '');
       setAssignLocker('');
       setAssignExpiry(format(addDays(new Date(), 30), 'yyyy-MM-dd'));

@@ -111,11 +111,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
       await handleAddFollowUp({ date: todayStr, remark: remarkText });
       setCurrentStatus('Lost');
       setLostInfo({ reason, date: todayStr });
-      try {
-        writeBrowserSessionStorageItem(`manager_crm_lost_${id}`, JSON.stringify({ reason, notes, date: todayStr }));
-      } catch {
-        // Storage fallback
-      }
     }
   };
 

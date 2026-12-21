@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Comprehensive test verifying 100% adherence to all 12 KPI cards, 14 operational sections, and multi-dimensional filters.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_DASHBOARD_INITIAL_DATA } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewData';
+import { SUPERADMIN_DASHBOARD_INITIAL_DATA } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/tests/SuperadminDashboardOverviewData';
 import { SUPERADMIN_DASHBOARD_12_KPIS } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewKpiData';
 import {
   SUPERADMIN_DASHBOARD_PENDING_BRANCHES,
@@ -11,7 +11,7 @@ import {
 import {
   SUPERADMIN_DASHBOARD_ADMIN_LOGINS,
   SUPERADMIN_DASHBOARD_SUPERADMIN_ACTIVITIES,
-} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewOperationalActivityData';
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/tests/SuperadminDashboardOverviewOperationalActivityData';
 import {
   SUPERADMIN_DASHBOARD_RECENT_BRANCHES,
   SUPERADMIN_DASHBOARD_OPEN_TICKETS,

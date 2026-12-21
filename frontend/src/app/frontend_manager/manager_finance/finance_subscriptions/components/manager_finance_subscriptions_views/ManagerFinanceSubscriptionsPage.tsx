@@ -18,8 +18,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 const URL_FILTERS = {
   status: { defaultValue: 'all', allowedValues: ['all', 'active', 'expired', 'suspended', 'cancelled'] },
-  plan: { defaultValue: 'all', allowedValues: ['all', 'Basic Plan', 'Premium Plan'] },
-  shift: { defaultValue: 'all', allowedValues: ['all', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] },
+  plan: { defaultValue: 'all' },
+  shift: { defaultValue: 'all' },
 } as const;
 
 type SubSortField = 'studentName' | 'smartId' | 'plan' | 'startDate' | 'endDate' | 'daysLeft' | 'total' | 'due' | 'status';
@@ -57,6 +57,15 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   useEffect(() => {
     setPage(0);
   }, [statusFilter, planFilter, shiftFilter]);
+
+  const planOptions = useMemo(
+    () => Array.from(new Set(rows.map((r) => r.plan).filter((p): p is string => Boolean(p && p.trim())))).sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
+  const shiftOptions = useMemo(
+    () => Array.from(new Set(rows.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
 
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -161,16 +170,15 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
         </select>
         <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={planFilter} onChange={(e) => setUrlFilter('plan', e.target.value)} aria-label={tManagerUi('all_plans')}>
           <option value="all">{tManagerUi('all_plans')}</option>
-          <option value="Basic Plan">{tManagerUi('basic_plan')}</option>
-          <option value="Premium Plan">{tManagerUi('premium_plan')}</option>
+          {planOptions.map((plan) => (
+            <option key={plan} value={plan}>{displayPlan(plan)}</option>
+          ))}
         </select>
         <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={shiftFilter} onChange={(e) => setUrlFilter('shift', e.target.value)} aria-label={tManagerUi('all_shifts')}>
           <option value="all">{tManagerUi('all_shifts')}</option>
-          <option value="Morning">{tManagerUi('morning')}</option>
-          <option value="Afternoon">{tManagerUi('afternoon')}</option>
-          <option value="Evening">{tManagerUi('evening')}</option>
-          <option value="Night">{tManagerUi('night')}</option>
-          <option value="Full Day">{tManagerUi('full_day')}</option>
+          {shiftOptions.map((shift) => (
+            <option key={shift} value={shift}>{shift}</option>
+          ))}
         </select>
         {(statusFilter !== 'all' || planFilter !== 'all' || shiftFilter !== 'all' || searchQuery.trim() !== '') && (
           <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setUrlFilter('plan', 'all'); setUrlFilter('shift', 'all'); setPage(0); }} className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer">

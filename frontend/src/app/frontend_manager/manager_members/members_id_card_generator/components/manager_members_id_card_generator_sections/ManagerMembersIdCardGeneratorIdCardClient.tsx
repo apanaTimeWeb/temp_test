@@ -9,7 +9,7 @@ import {
   type IdCardPlanTheme,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorCardRenderer';
 import type { IdCardData, IdCardSide } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCard';
-import { MANAGER_STUDENT_SHIFTS, MANAGER_STUDENT_STATUS_ACTIVE, MANAGER_STUDENT_STATUS_SUSPENDED, MANAGER_STUDENT_STATUSES } from '@/app/frontend_manager/manager_members/members_id_card_generator/constants/ManagerMembersIdCardGeneratorConstants';
+import { MANAGER_STUDENT_STATUS_ACTIVE, MANAGER_STUDENT_STATUS_SUSPENDED, MANAGER_STUDENT_STATUSES } from '@/app/frontend_manager/manager_members/members_id_card_generator/constants/ManagerMembersIdCardGeneratorConstants';
 import { useManagerIdCardGenerator } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGenerator';
 import { useManagerIdCardGeneratorFormatting } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGeneratorFormatting';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
@@ -58,6 +58,11 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
     const timeout = window.setTimeout(() => { setDebouncedSearch(search); setPage(0); }, 300);
     return () => window.clearTimeout(timeout);
   }, [search]);
+
+  const shiftOptions = useMemo(
+    () => Array.from(new Set(students.map((s) => s.shift).filter((sh): sh is string => Boolean(sh && sh.trim())))).sort((a, b) => a.localeCompare(b)),
+    [students],
+  );
 
   const shiftLabels: Record<string, string> = useMemo(() => ({
     Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'), Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day'),
@@ -141,7 +146,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 mb-3">
               <select aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" value={shiftFilter} onChange={(e) => { setShiftFilter(e.target.value); setPage(0); }} className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary font-medium">
                 <option value="All">{tManagerUi('all_shifts')}</option>
-                {MANAGER_STUDENT_SHIFTS.map((shift) => <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>)}
+                {shiftOptions.map((shift) => <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>)}
               </select>
               <select aria-label="Filter by Status" data-testid="manager-id-card-status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary font-medium">
                 <option value="All">{tManagerUi('all_status')}</option>

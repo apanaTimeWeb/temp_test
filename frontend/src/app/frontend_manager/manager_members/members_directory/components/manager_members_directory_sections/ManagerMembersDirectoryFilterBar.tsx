@@ -47,9 +47,7 @@ export function ManagerMembersDirectoryFilterBar({
   shiftOptions,
 }: ManagerMembersDirectoryFilterBarProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
-  const resolvedShiftOptions = shiftOptions && shiftOptions.length > 0
-    ? shiftOptions
-    : ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'];
+  const resolvedShiftOptions = shiftOptions && shiftOptions.length > 0 ? shiftOptions : [];
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 mb-5 p-3 rounded-xl bg-surface border border-border w-full max-w-full min-w-0">

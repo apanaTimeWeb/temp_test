@@ -222,6 +222,7 @@ export function ManagerSeatsMatrixClient() {
           onSelectSeat={setSelectedSeat}
           shiftLabel={shiftLabel}
           searchQuery={searchQuery}
+          shifts={branchShifts}
         />
       ) : (
         <ManagerSeatsMatrixTableView

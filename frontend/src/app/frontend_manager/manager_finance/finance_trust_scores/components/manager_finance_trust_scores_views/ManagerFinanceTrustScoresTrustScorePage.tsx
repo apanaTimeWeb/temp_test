@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 
 const URL_FILTERS = {
   level: { defaultValue: 'all', allowedValues: ['all', 'reliable', 'moderate', 'low'] },
-  shift: { defaultValue: 'all', allowedValues: ['all', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] },
+  shift: { defaultValue: 'all' },
 } as const;
 
 export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: ManagerFinanceTrustScoresRouteQueryProps) {
@@ -56,6 +56,11 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
       setSortDirection('asc');
     }
   };
+
+  const shiftOptions = useMemo(
+    () => Array.from(new Set(students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b)),
+    [students],
+  );
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -219,11 +224,9 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
           aria-label={tManagerUi('all_shifts')}
         >
           <option value="all">{tManagerUi('all_shifts')}</option>
-          <option value="Morning">{tManagerUi('morning')}</option>
-          <option value="Afternoon">{tManagerUi('afternoon')}</option>
-          <option value="Evening">{tManagerUi('evening')}</option>
-          <option value="Night">{tManagerUi('night')}</option>
-          <option value="Full Day">{tManagerUi('full_day')}</option>
+          {shiftOptions.map((shift) => (
+            <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>
+          ))}
         </select>
         {(levelFilter !== 'all' || shiftFilter !== 'all' || searchQuery.trim() !== '') && (
           <button

@@ -1,10 +1,7 @@
 'use client';
 // RESPONSIBILITY: Date navigator, debounced search, shift filter, status badges, and CSV export trigger.
 
-import {
-  DAILY_SHIFT_KEYS,
-  MANAGER_ATTENDANCE_DAILY_LIMITS,
-} from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
+import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
 import { Calendar, Download, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -17,6 +14,7 @@ interface ManagerAttendanceDailyToolbarProps {
   setSearchQuery: (q: string) => void;
   shift: string;
   setShift: (s: string) => void;
+  shiftOptions?: string[];
   present: number;
   absent: number;
   late: number;
@@ -36,6 +34,7 @@ export function ManagerAttendanceDailyToolbar({
   setSearchQuery,
   shift,
   setShift,
+  shiftOptions = [],
   present,
   absent,
   late,
@@ -165,7 +164,7 @@ export function ManagerAttendanceDailyToolbar({
                 onResetPage();
               }}
             >
-              {DAILY_SHIFT_KEYS.map((key) => (
+              {['All', ...shiftOptions.filter((opt) => opt !== 'All')].map((key) => (
                 <option key={key} value={key}>
                   {shiftLabel(key)}
                 </option>

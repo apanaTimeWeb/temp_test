@@ -172,6 +172,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
             <ManagerAttendanceDailyToolbar
               date={date} setDate={setDate} todayStr={todayStr} yesterdayStr={yesterdayStr}
               searchQuery={searchQuery} setSearchQuery={setSearchQuery} shift={shift} setShift={setShift}
+              shiftOptions={Array.from(new Set(data.students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b))}
               present={present} absent={absent} late={late} startItem={startItem} endItem={endItem} totalRows={totalRows}
               onExportCsv={handleExportCsv} onResetPage={() => setPage(0)}
             />

@@ -2,15 +2,15 @@
 // RESPONSIBILITY: AdminAccountingSeatGapFilterSection component owned by admin_accounting; responsibility folder: admin_accounting_components_forms.
 import {
   ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS,
-  ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS,
 } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
 import { Download, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function AdminAccountingSeatGapFilterSection({
-  shift, status, search = '', onSearchChange, onFilterChange, onExport, canExport, exportBlockedLabel, labels,
+  shift, shiftOptions = [], status, search = '', onSearchChange, onFilterChange, onExport, canExport, exportBlockedLabel, labels,
 }: {
-  shift: (typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number];
+  shift: string;
+  shiftOptions?: string[];
   status: (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number];
   search?: string;
   onSearchChange?: (val: string) => void;
@@ -51,10 +51,14 @@ export default function AdminAccountingSeatGapFilterSection({
           onChange={(event) => onFilterChange('shift', event.target.value)}
         >
           <option value="all">{labels.allShifts}</option>
-          <option value="Morning">{labels.morning}</option>
-          <option value="Afternoon">{labels.afternoon}</option>
-          <option value="Night">{labels.night}</option>
-          <option value="24-Hour">{labels.twentyFourHour}</option>
+          {shiftOptions.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt === 'Morning' ? labels.morning : opt === 'Afternoon' ? labels.afternoon : opt === 'Night' ? labels.night : opt === '24-Hour' ? labels.twentyFourHour : opt}
+            </option>
+          ))}
+          {shift !== 'all' && !shiftOptions.includes(shift) && (
+            <option value={shift}>{shift}</option>
+          )}
         </select>
       </div>
       <div>

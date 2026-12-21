@@ -1,6 +1,5 @@
 import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
-import { writeBrowserSessionStorageItem } from '@/lib/browserStorage';
 
 export type ManagerCrmTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -77,10 +76,6 @@ export function computeEnquiryStats(filtered: ManagerMembersEnquiriesEnquiry[]) 
   return { total, newLeads, visited, interested, converted, lost, activePipeline, conversionRate };
 }
 
-export function persistEnquiryLostState(id: string, reason: string, notes?: string): string {
-  const todayStr = formatEnquiriesLocalIsoDate();
-  try {
-    writeBrowserSessionStorageItem(`manager_crm_lost_${id}`, JSON.stringify({ reason, notes, date: todayStr }));
-  } catch { /* Storage fallback */ }
-  return todayStr;
+export function persistEnquiryLostState(_id: string, _reason: string, _notes?: string): string {
+  return formatEnquiriesLocalIsoDate();
 }

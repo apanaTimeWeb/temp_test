@@ -198,7 +198,9 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
 
       <ManagerAttendanceAbsenteeSectionErrorBoundary sectionName="toolbar" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
         <ManagerAttendanceAbsenteeToolbar
-          shift={filters.shift} onShiftChange={filters.setShift}
+          shift={filters.shift}
+          shiftOptions={Array.from(new Set(data.rowsList.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b))}
+          onShiftChange={filters.setShift}
           alertStatusFilter={filters.alertStatusFilter} onAlertStatusChange={filters.setAlertStatusFilter}
           leaveStatusFilter={filters.leaveStatusFilter} onLeaveStatusChange={filters.setLeaveStatusFilter}
           searchQuery={filters.searchQuery} onSearchChange={filters.setSearchQuery}

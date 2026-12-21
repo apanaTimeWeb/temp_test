@@ -8,7 +8,7 @@ import {
 AdminAccountsSeatGapReportTimeHorizonBar,
 type AdminAccountsSeatGapTimeHorizon,
 } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/components/AdminAccountsSeatGapReportTimeHorizonBar';
-import { ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS, ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
+import { ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
 import { useAdminAccountsSeatGapReportData } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/hooks/useAdminAccountsSeatGapReportData';
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { buildAdminAccountsSeatGapReportCsv,downloadAdminAccountingCsv } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
@@ -35,11 +35,7 @@ export function AdminAccountsSeatGapReportPage() {
   const searchParams = useSearchParams();
   const initialShift = searchParams.get('shift');
   const initialStatus = searchParams.get('status');
-  const [shiftFilter, setShiftFilter] = useState<(typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number]>(
-    ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS.includes(initialShift as (typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number])
-      ? (initialShift as (typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number])
-      : 'all'
-  );
+  const [shiftFilter, setShiftFilter] = useState<string>(initialShift?.trim() || 'all');
   const [statusFilter, setStatusFilter] = useState<(typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number]>(
     ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS.includes(initialStatus as (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number])
       ? (initialStatus as (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number])
@@ -100,20 +96,22 @@ export function AdminAccountsSeatGapReportPage() {
   }, [timeRange, t]);
 
   useEffect(() => {
-    const nextShift = searchParams.get('shift');
-    const normalizedShift = ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS.includes(nextShift as (typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number])
-      ? (nextShift as (typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number])
-      : 'all';
+    const nextShift = searchParams.get('shift')?.trim() || 'all';
     const nextStatus = searchParams.get('status');
     const normalizedStatus = ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS.includes(nextStatus as (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number])
       ? (nextStatus as (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number])
       : 'all';
-    if (normalizedShift !== shiftFilter) setShiftFilter(normalizedShift);
+    if (nextShift !== shiftFilter) setShiftFilter(nextShift);
     if (normalizedStatus !== statusFilter) setStatusFilter(normalizedStatus);
   }, [searchParams, shiftFilter, statusFilter]);
 
+  const shiftOptions = useMemo(
+    () => Array.from(new Set(sourceRows.map((row) => row.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b)),
+    [sourceRows],
+  );
+
   const updateFilter = (key: 'shift' | 'status', value: string) => {
-    if (key === 'shift') setShiftFilter(value as (typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number]);
+    if (key === 'shift') setShiftFilter(value || 'all');
     else setStatusFilter(value as (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number]);
     const params = new URLSearchParams(searchParams.toString());
     if (value === 'all') params.delete(key);
@@ -258,6 +256,7 @@ export function AdminAccountsSeatGapReportPage() {
       />
       <AdminAccountingSeatGapFilterSection
         shift={shiftFilter}
+        shiftOptions={shiftOptions}
         status={statusFilter}
         search={search}
         onSearchChange={setSearch}

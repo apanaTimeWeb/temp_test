@@ -4,7 +4,6 @@
 import {
   ABSENTEE_ALERT_FILTER_KEYS,
   ABSENTEE_LEAVE_FILTER_KEYS,
-  ABSENTEE_SHIFT_KEYS,
   ABSENTEE_THRESHOLD_KEYS,
   MANAGER_ATTENDANCE_ABSENTEE_LIMITS,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/constants/ManagerAttendanceAbsenteeReportConstants';
@@ -13,6 +12,7 @@ import { useTranslations } from 'next-intl';
 
 interface ManagerAttendanceAbsenteeToolbarProps {
   shift: string;
+  shiftOptions?: string[];
   onShiftChange: (value: string) => void;
   alertStatusFilter: 'all' | 'pending' | 'notified';
   onAlertStatusChange: (value: 'all' | 'pending' | 'notified') => void;
@@ -30,6 +30,7 @@ interface ManagerAttendanceAbsenteeToolbarProps {
 
 export function ManagerAttendanceAbsenteeToolbar({
   shift,
+  shiftOptions = [],
   onShiftChange,
   alertStatusFilter,
   onAlertStatusChange,
@@ -91,7 +92,7 @@ export function ManagerAttendanceAbsenteeToolbar({
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0">
           <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">{tUi('filter_shift_label')}</span>
-          {ABSENTEE_SHIFT_KEYS.map((id) => {
+          {['All', ...shiftOptions.filter((opt) => opt !== 'All')].map((id) => {
             const isActive = shift === id;
             return (
               <button

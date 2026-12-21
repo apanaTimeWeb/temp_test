@@ -1,7 +1,8 @@
 'use client';
 
 import { ManagerSeatsMatrixGridLegend } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridLegend';
-import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { matchesSeatShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
 import { Armchair, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -12,36 +13,7 @@ interface ManagerSeatsMatrixGridViewProps {
   onSelectSeat: (seat: SeatData) => void;
   shiftLabel: (val?: string) => string;
   searchQuery?: string;
-}
-
-interface ShiftOccupancy {
-  morning: boolean;
-  afternoon: boolean;
-  evening: boolean;
-  night: boolean;
-}
-
-function computeShiftOccupancy(seat: SeatData): ShiftOccupancy {
-  if ((seat.status !== 'occupied' && seat.status !== 'expiring') || !seat.student) {
-    return { morning: false, afternoon: false, evening: false, night: false };
-  }
-
-  const shiftStr = (seat.shift || '').toLowerCase();
-  if (shiftStr.includes('full') || !seat.shift) {
-    return { morning: true, afternoon: true, evening: true, night: true };
-  }
-
-  const m = shiftStr.includes('morning');
-  const a = shiftStr.includes('afternoon');
-  const e = shiftStr.includes('evening');
-  const n = shiftStr.includes('night');
-
-  return {
-    morning: m || (!a && !e && !n),
-    afternoon: a,
-    evening: e,
-    night: n,
-  };
+  shifts?: SeatMatrixBranchShift[];
 }
 
 export function ManagerSeatsMatrixGridView({
@@ -50,6 +22,7 @@ export function ManagerSeatsMatrixGridView({
   onSelectSeat,
   shiftLabel,
   searchQuery = '',
+  shifts = [],
 }: ManagerSeatsMatrixGridViewProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
   const query = searchQuery.trim().toLowerCase();
@@ -121,7 +94,6 @@ export function ManagerSeatsMatrixGridView({
         ) : (
           <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2.5 sm:gap-3">
             {visibleGridSeats.map((seat) => {
-              const shiftDots = computeShiftOccupancy(seat);
               const isMatch =
                 query &&
                 (seat.id.toLowerCase().includes(query) ||
@@ -184,41 +156,45 @@ export function ManagerSeatsMatrixGridView({
                   )}
 
                   <div className="flex items-center justify-center gap-1 w-full pt-1 border-t border-border">
-                    {(['morning', 'afternoon', 'evening', 'night'] as const).map((shiftKey) => {
-                      const letter = shiftKey[0].toUpperCase();
-                      const isBooked = shiftDots[shiftKey];
-                      const isMaint = seat.status === 'maintenance';
-                      const shiftTitleName =
-                        shiftKey === 'morning'
-                          ? 'Morning (06:00-12:00)'
-                          : shiftKey === 'afternoon'
-                            ? 'Afternoon (12:00-16:00)'
-                            : shiftKey === 'evening'
-                              ? 'Evening (16:00-20:00)'
-                              : 'Night (20:00-06:00)';
+                    {shifts.length > 0 ? (
+                      shifts.slice(0, 4).map((branchShift) => {
+                        const letter = (branchShift.name.trim()[0] || '?').toUpperCase();
+                        const isMaint = seat.status === 'maintenance';
+                        const isBooked =
+                          (seat.status === 'occupied' || seat.status === 'expiring') &&
+                          matchesSeatShift(seat, branchShift.name);
+                        const titleTime =
+                          branchShift.startTime && branchShift.endTime
+                            ? `${branchShift.name} (${branchShift.startTime}–${branchShift.endTime})`
+                            : branchShift.name;
 
-                      return (
-                        <span
-                          key={shiftKey}
-                          title={
-                            isMaint
-                              ? `${shiftTitleName}: Seat Under Maintenance`
-                              : isBooked
-                                ? `${shiftTitleName}: Booked (Occupied)`
-                                : `${shiftTitleName}: Vacant (Available to book)`
-                          }
-                          className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
-                            isMaint
-                              ? 'bg-surface text-text-secondary border border-border opacity-50'
-                              : isBooked
-                                ? 'bg-danger text-on-danger'
-                                : 'bg-success text-on-success'
-                          }`}
-                        >
-                          {letter}
-                        </span>
-                      );
-                    })}
+                        return (
+                          <span
+                            key={branchShift.id}
+                            title={
+                              isMaint
+                                ? `${titleTime}: Seat Under Maintenance`
+                                : isBooked
+                                  ? `${titleTime}: Booked (Occupied)`
+                                  : `${titleTime}: Vacant (Available to book)`
+                            }
+                            className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
+                              isMaint
+                                ? 'bg-surface text-text-secondary border border-border opacity-50'
+                                : isBooked
+                                  ? 'bg-danger text-on-danger'
+                                  : 'bg-success text-on-success'
+                            }`}
+                          >
+                            {letter}
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span className="text-xs font-medium text-text-secondary truncate max-w-full">
+                        {seat.shift ? shiftLabel(seat.shift) : '—'}
+                      </span>
+                    )}
                   </div>
                 </button>
               );

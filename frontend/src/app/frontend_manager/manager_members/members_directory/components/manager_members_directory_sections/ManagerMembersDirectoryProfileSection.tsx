@@ -19,7 +19,6 @@ import type { ManagerMembersDirectoryProfileSectionProps } from '@/app/frontend_
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { graduateMemberToAlumni } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryGraduateAlumni';
-import { writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { AlertTriangle, ArrowLeft, CheckCircle, Clock, GraduationCap, IndianRupee, MessageCircle, PauseCircle, Pencil, PlayCircle, Search, Users, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -49,23 +48,6 @@ export function ManagerMembersDirectoryProfileSection({
 
   const handleCollectFee = () => {
     if (!member) return;
-    const prefillData = {
-      memberId: member.id,
-      memberName: member.name,
-      phone: member.phone,
-      seat: member.seat || '',
-      shift: member.shift || '',
-      plan: member.type || '',
-      expiryDate: member.expiryDate || '',
-    };
-    try {
-      const payload = JSON.stringify(prefillData);
-      writeBrowserSessionStorageItem('manager_pending_fee_collection', payload);
-      writeBrowserSessionStorageItem('enquiry_conversion_prefill', payload);
-      writeBrowserStorageItem('manager_pending_fee_collection', payload);
-    } catch {
-      // storage unavailable
-    }
     const params = new URLSearchParams({
       studentId: member.id,
       name: member.name,

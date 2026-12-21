@@ -3,8 +3,6 @@
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import { CheckCircle2, Wrench } from 'lucide-react';
 
-const DEFAULT_SHIFT_OPTIONS = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] as const;
-
 interface AdminSeatsMatrixOccupiedPanelProps {
   selectedSeat: AdminSeatMatrixSeatMatrixViewModel;
   shiftOptions?: readonly string[];
@@ -24,7 +22,7 @@ export function AdminSeatsMatrixOccupiedPanel({
   onToggleMaintenance,
   onQuickShiftChange,
 }: AdminSeatsMatrixOccupiedPanelProps) {
-  const effectiveShiftOptions = shiftOptions && shiftOptions.length > 0 ? shiftOptions : [...DEFAULT_SHIFT_OPTIONS];
+  const effectiveShiftOptions = shiftOptions && shiftOptions.length > 0 ? shiftOptions : [];
   const selectValue = selectedSeat.shift || effectiveShiftOptions[0] || '';
   const allShiftChoices = selectValue && !effectiveShiftOptions.includes(selectValue)
     ? [selectValue, ...effectiveShiftOptions]
