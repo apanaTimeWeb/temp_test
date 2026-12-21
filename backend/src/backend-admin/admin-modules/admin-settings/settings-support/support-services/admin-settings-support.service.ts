@@ -169,11 +169,11 @@ export class AdminSettingsSupportService {
     }
   }
 
-  /** Lists active platform announcements published for tenant admins. */
+  /** Lists active platform announcements published for this tenant library. */
   async listAnnouncements(libraryId?: string): Promise<ApiSuccess<AdminSettingsSupportAnnouncementDomain[]>> {
-    this.assertUuid(libraryId, 'libraryId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     try {
-      const items = await this.readRepository.listAnnouncements(this.assertDb().manager, 25);
+      const items = await this.readRepository.listAnnouncements(this.assertDb().manager, validLibraryId, 25);
       return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.ANNOUNCEMENTS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapPgError(err);

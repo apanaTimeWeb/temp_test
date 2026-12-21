@@ -1,16 +1,14 @@
 'use client';
 // RESPONSIBILITY: Render localized seat/location tag quick-picks and priority toggle fields for Add Complaint modal.
 
-import {
-  MANAGER_COMMUNICATION_COMPLAINTS_LIMITS,
-  MANAGER_COMPLAINT_QUICK_LOCATION_TAGS,
-} from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
+import { MANAGER_COMMUNICATION_COMPLAINTS_LIMITS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import { Armchair } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerCommunicationComplaintsLocationPriorityFieldsProps {
   seatTag: string;
   onSeatTagChange: (value: string) => void;
+  quickLocationTags?: string[];
   priority: 'Normal' | 'Urgent';
   onPriorityChange: (value: 'Normal' | 'Urgent') => void;
 }
@@ -18,6 +16,7 @@ interface ManagerCommunicationComplaintsLocationPriorityFieldsProps {
 export function ManagerCommunicationComplaintsLocationPriorityFields({
   seatTag,
   onSeatTagChange,
+  quickLocationTags = [],
   priority,
   onPriorityChange,
 }: ManagerCommunicationComplaintsLocationPriorityFieldsProps) {
@@ -42,23 +41,25 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
           value={seatTag}
           onChange={(e) => onSeatTagChange(e.target.value)}
         />
-        <div className="flex flex-wrap gap-1.5 pt-0.5">
-          <span className="text-xs text-text-secondary self-center mr-1">{tUi('quick_tag_label')}</span>
-          {MANAGER_COMPLAINT_QUICK_LOCATION_TAGS.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => onSeatTagChange(tag)}
-              className={`min-h-9 text-xs px-2.5 py-1 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
-                seatTag === tag
-                  ? 'bg-card text-warning-text border-warning font-bold'
-                  : 'bg-card text-text-secondary border-border hover:border-warning hover:text-text-primary'
-              }`}
-            >
-              + {tag}
-            </button>
-          ))}
-        </div>
+        {quickLocationTags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            <span className="text-xs text-text-secondary self-center mr-1">{tUi('quick_tag_label')}</span>
+            {quickLocationTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => onSeatTagChange(tag)}
+                className={`min-h-9 text-xs px-2.5 py-1 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
+                  seatTag === tag
+                    ? 'bg-card text-warning-text border-warning font-bold'
+                    : 'bg-card text-text-secondary border-border hover:border-warning hover:text-text-primary'
+                }`}
+              >
+                + {tag}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="space-y-1.5">

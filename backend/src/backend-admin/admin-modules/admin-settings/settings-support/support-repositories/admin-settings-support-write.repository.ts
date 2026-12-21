@@ -26,19 +26,48 @@ import type {
 export class AdminSettingsSupportWriteRepository {
   constructor(private readonly mapper: AdminSettingsSupportMapper) {}
 
-  /** [Scope: TENANT_DB] Creates a support ticket with explicit PG enum casts matching live schema. */
+  /** [Scope: TENANT_DB] Creates a support ticket and mirrors it to Superadmin support inbox atomically. */
   async createTicket(manager: EntityManager, input: CreateSupportTicketInput): Promise<AdminSettingsSupportTicketDomain> {
+    const ticketId = randomUUID();
+    const superadminTicketId = randomUUID();
     const ticketCode = `SUP-${randomBytes(3).toString('hex').toUpperCase()}`;
     const upper = input.priority.toUpperCase();
     const normalizedPriority = upper === 'CRITICAL' ? 'URGENT' : upper;
+    const saPriority =
+      normalizedPriority === 'URGENT'
+        ? 'Critical'
+        : normalizedPriority === 'HIGH'
+          ? 'High'
+          : normalizedPriority === 'LOW'
+            ? 'Low'
+            : 'Medium';
+
+    const libRows = (await manager.query(
+      `SELECT name FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [input.libraryId],
+    )) as Array<{ name?: string }>;
+    const tenantName = String(libRows[0]?.name ?? '').trim() || 'Library Tenant';
+
+    await manager.query(
+      `INSERT INTO public.superadmin_support_tickets_records (
+         id, library_id, tenant_name, category, priority, subject, description,
+         contact, status, assigned_to, replies, has_attachment, sla_breach, created_at, updated_at, deleted_at
+       ) VALUES (
+         $1, $2, $3, $4, $5, $6, $7,
+         $8, 'Open', '', 0, false, false, NOW(), NOW(), NULL
+       )
+       ON CONFLICT (id) DO NOTHING`,
+      [superadminTicketId, input.libraryId, tenantName, input.category, saPriority, input.subject, input.description, ticketCode],
+    );
+
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_support_tickets
-        (id, library_id, branch_id, ticket_code, category, subject, description, priority, status, replies_count)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::text::public.admin_support_tickets_priority_enum, 'OPEN'::public.admin_support_tickets_status_enum, 0)
+        (id, library_id, branch_id, superadmin_ticket_id, ticket_code, category, subject, description, priority, status, replies_count)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, $9::text::public.admin_support_tickets_priority_enum, 'OPEN'::public.admin_support_tickets_status_enum, 0)
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
                  replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, created_at`,
-      [randomUUID(), input.libraryId, input.branchId, ticketCode, input.category, input.subject, input.description, normalizedPriority],
+      [ticketId, input.libraryId, input.branchId, superadminTicketId, ticketCode, input.category, input.subject, input.description, normalizedPriority],
     )) as AdminSupportTicketDbRow[];
 
     if (!rows[0]) throw new AdminSettingsSupportTransactionFailedException();

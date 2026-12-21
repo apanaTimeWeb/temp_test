@@ -1,4 +1,7 @@
-import { createManagerHelpSupportTicket } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
+import {
+  createManagerHelpSupportTicket,
+  uploadManagerHelpSupportAttachment,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
 import { MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.query_keys';
 import type { ManagerSettingsHelpSupportTicketDraft } from '@/app/frontend_manager/manager_settings/settings_help_support/schemas/ManagerSettingsHelpSupportTicketDraftSchema';
 import {
@@ -23,7 +26,7 @@ export function useManagerSettingsHelpSupportTicketSubmit(
   const submitKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const mutation = useMutation({
-    mutationFn: async (data: ManagerSettingsHelpSupportTicketDraft) => {
+    mutationFn: async ({ data, attachment }: { data: ManagerSettingsHelpSupportTicketDraft; attachment?: File | null }) => {
       const body = {
         ...(libraryId ? { branchId: libraryId } : {}),
         category: data.category,
@@ -36,9 +39,19 @@ export function useManagerSettingsHelpSupportTicketSubmit(
         logger.warn('Support ticket submission failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         throw new HelpSupportApiError('Failed to submit support ticket', res.statusCode, res.errorCode);
       }
-      return { resData: res.data, subject: data.subject };
+
+      let attachmentFailed = false;
+      const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id ?? '') : '';
+      if (attachment && createdId) {
+        const uploadRes = await uploadManagerHelpSupportAttachment(createdId, attachment, createIdempotencyKey());
+        if (!uploadRes.success) {
+          attachmentFailed = true;
+          logger.warn('Support ticket attachment upload failed', { errorCode: uploadRes.errorCode, statusCode: uploadRes.statusCode, requestId: uploadRes.requestId });
+        }
+      }
+      return { resData: res.data, subject: data.subject, attachmentUploaded: Boolean(attachment && createdId && !attachmentFailed), attachmentFailed };
     },
-    onSuccess: ({ resData, subject }) => {
+    onSuccess: ({ resData, subject, attachmentUploaded, attachmentFailed }) => {
       submitKeyRef.current = null;
       void queryClient.invalidateQueries({
         queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.all,
@@ -52,10 +65,17 @@ export function useManagerSettingsHelpSupportTicketSubmit(
                 fallbackCode,
             )
           : fallbackCode;
-      toast.success(
-        `Support ticket "${subject}" submitted successfully. Ticket ID: ${ticketCode}`,
-        { id: 'manager-support-ticket-submit' },
-      );
+      if (attachmentFailed) {
+        toast.warning(
+          `Ticket "${subject}" (${ticketCode}) saved, but the attachment could not be uploaded.`,
+          { id: 'manager-support-ticket-submit' },
+        );
+      } else {
+        toast.success(
+          `Support ticket "${subject}" submitted successfully${attachmentUploaded ? ' with attachment' : ''}. Ticket ID: ${ticketCode}`,
+          { id: 'manager-support-ticket-submit' },
+        );
+      }
       onSuccess();
     },
     onError: (err) => {
@@ -67,10 +87,10 @@ export function useManagerSettingsHelpSupportTicketSubmit(
   });
 
   return useCallback(
-    async (data: ManagerSettingsHelpSupportTicketDraft) => {
+    async (data: ManagerSettingsHelpSupportTicketDraft, attachment?: File | null) => {
       if (mutation.isPending) return;
       try {
-        await mutation.mutateAsync(data);
+        await mutation.mutateAsync({ data, attachment });
       } catch {
         // Error surfaced via onError toast
       }

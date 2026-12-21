@@ -1,8 +1,14 @@
 // RESPONSIBILITY: Thin command controller for manager help & support with verified actor and idempotency (Rule 48).
 // FLOW: HTTP POST -> ManagerSettingsHelpSupportCommandController -> ManagerSettingsHelpSupportService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import {
+  MAX_SUPPORT_ATTACHMENT_BYTES,
+  type UploadedSupportFileLike,
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support-attachment.helper.js';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
@@ -57,5 +63,21 @@ export class ManagerSettingsHelpSupportCommandController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
     return this.service.createTicket(libraryId, dto, extractActor(req));
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_SUPPORT_ATTACHMENT_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @Post('tickets/:id/attachment')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Upload an image or PDF attachment (max 5 MB) to an existing support ticket' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Updated support ticket with attachment metadata' })
+  uploadTicketAttachment(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @UploadedFile() file: UploadedSupportFileLike | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
+    return this.service.uploadTicketAttachment(libraryId, id, file, extractActor(req));
   }
 }

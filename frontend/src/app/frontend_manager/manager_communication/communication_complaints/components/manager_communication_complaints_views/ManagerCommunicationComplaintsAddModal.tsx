@@ -64,6 +64,15 @@ export default function ManagerCommunicationComplaintsAddModal({
     [membersSource],
   );
 
+  const quickLocationTags = useMemo(() => {
+    const selectedMember = membersSource.find((s) => s.id === selectedStudentId);
+    const ordered = [
+      ...(selectedMember?.seat ? [selectedMember.seat.trim()] : []),
+      ...membersSource.map((s) => (s.seat ?? '').trim()),
+    ].filter(Boolean);
+    return Array.from(new Set(ordered)).slice(0, 6);
+  }, [membersSource, selectedStudentId]);
+
   const handleSelectStudent = (studentId: string) => {
     setSelectedStudentId(studentId);
     const found = membersSource.find((s) => s.id === studentId);
@@ -198,6 +207,7 @@ export default function ManagerCommunicationComplaintsAddModal({
           <ManagerCommunicationComplaintsLocationPriorityFields
             seatTag={seatTag}
             onSeatTagChange={setSeatTag}
+            quickLocationTags={quickLocationTags}
             priority={priority}
             onPriorityChange={setPriority}
           />

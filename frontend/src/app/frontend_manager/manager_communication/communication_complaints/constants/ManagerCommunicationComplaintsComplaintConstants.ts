@@ -64,15 +64,6 @@ export const MANAGER_COMPLAINT_CATEGORY_FILTERS = [
   { value: 'Lighting', labelKey: 'cat_filter_lighting' },
 ] as const;
 
-export const MANAGER_COMPLAINT_QUICK_LOCATION_TAGS = [
-  'Seat S-14 (Hall A)',
-  'Discussion Room 2',
-  'Silent Zone (Row 3)',
-  'AC Duct Area (Desk S-08)',
-  'Cabin B',
-  'Reading Cubicle 5',
-] as const;
-
 export const MANAGER_COMPLAINT_PAGE_SIZES = [5, 10, 20, 50] as const;
 
 export const MANAGER_COMPLAINT_UUID_REGEX =

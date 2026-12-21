@@ -77,17 +77,25 @@ export class AdminSettingsSupportReadRepository {
     return Boolean(rows[0]);
   }
 
-  /** [Scope: MASTER_DB] Lists active platform announcements filtered in SQL with deterministic ordering. */
-  async listAnnouncements(manager: EntityManager, limit = 25): Promise<AdminSettingsSupportAnnouncementDomain[]> {
+  /** [Scope: MASTER_DB] Lists active platform announcements targeted to this library. */
+  async listAnnouncements(
+    manager: EntityManager,
+    libraryId: string,
+    limit = 25,
+  ): Promise<AdminSettingsSupportAnnouncementDomain[]> {
     const safeLimit = Math.min(50, Math.max(1, limit));
     const rows = (await manager.query(
       `SELECT id, title, message, valid_till, status, priority, category, created_at, updated_at
        FROM public.superadmin_communication_notices_records
        WHERE deleted_at IS NULL
          AND UPPER(COALESCE(status, 'ACTIVE')) NOT IN ('ARCHIVED', 'DELETED', 'DRAFT')
+         AND (
+           COALESCE(audience_scope, 'ALL_LIBRARIES') = 'ALL_LIBRARIES'
+           OR COALESCE(target_library_ids, '[]'::jsonb) @> jsonb_build_array($2::text)
+         )
        ORDER BY updated_at DESC, id DESC
        LIMIT $1`,
-      [safeLimit],
+      [safeLimit, libraryId],
     )) as AdminSupportAnnouncementDbRow[];
     return rows.map((row) => this.mapper.toAnnouncementDomain(row));
   }

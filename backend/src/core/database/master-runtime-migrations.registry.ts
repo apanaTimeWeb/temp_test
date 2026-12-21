@@ -172,6 +172,7 @@ import { ManagerCoreReconcileFreshSchemaDrift1796600000050 } from '@/backend-man
 import { CoreIdempotencyAllowAnonymousActor1796600000060 } from '@/core/idempotency/migrations/master/1796600000060-CoreIdempotency-AllowAnonymousActor.js';
 import { PublicAuthPasswordRecoveryEnsureDeletedAt1796600000061 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-migrations/1796600000061-PublicAuthPasswordRecovery-EnsureDeletedAt.js';
 import { SuperadminCommunicationNoticesAddAudienceColumns1796600000062 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000062-SuperadminCommunicationNotices-AddAudienceColumns.js';
+import { AdminSettingsSupportAddAttachmentColumns1796600000063 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796600000063-AdminSettingsSupport-AddAttachmentColumns.js';
 import { SuperadminBranchesOverviewEnsureStateColumn1796600000030 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000030-SuperadminBranchesOverview-EnsureStateColumn.js';
 import { AdminCoreDropDuplicateIndexes1796600000040 } from '@/backend-admin/admin-core/admin-migrations/1796600000040-AdminCore-DropDuplicateIndexes.js';
 import { AdminCoreSyncEnumAndPartialIndexes1796600000041 } from '@/backend-admin/admin-core/admin-migrations/1796600000041-AdminCore-SyncEnumAndPartialIndexes.js';
@@ -351,4 +352,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdempotencyAllowAnonymousActor1796600000060,
   PublicAuthPasswordRecoveryEnsureDeletedAt1796600000061,
   SuperadminCommunicationNoticesAddAudienceColumns1796600000062,
+  AdminSettingsSupportAddAttachmentColumns1796600000063,
 ] as const;

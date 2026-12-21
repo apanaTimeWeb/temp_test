@@ -12,6 +12,12 @@ export interface ManagerSystemStatusProbePort {
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 import { ManagerSettingsHelpSupportRepository } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support.repository.js';
 import {
+  deleteSupportAttachmentQuietly,
+  readSupportAttachmentBuffer,
+  saveValidatedSupportAttachment,
+  type UploadedSupportFileLike,
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support-attachment.helper.js';
+import {
   assertSupportDb,
   assertSupportUuid,
   resolveScopedSupportBranch,
@@ -109,6 +115,57 @@ export class ManagerSettingsHelpSupportService {
         requestId: resolveSupportRequestId(actor),
         statusCode: HttpStatus.CREATED,
       };
+    });
+  }
+
+  async uploadTicketAttachment(
+    libraryId: string | undefined,
+    ticketId: string,
+    file: UploadedSupportFileLike | undefined,
+    actor: ManagerHelpSupportActorContext = {},
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
+    const validLibraryId = assertSupportUuid(libraryId, 'libraryId');
+    const validTicketId = assertSupportUuid(ticketId, 'ticketId');
+    const scopedBranchId = resolveScopedSupportBranch(undefined, actor);
+    const ds = assertSupportDb(this.dataSource);
+
+    const savedMeta = await saveValidatedSupportAttachment(file);
+    try {
+      const result = await runSupportOp(() =>
+        ds.transaction((em) =>
+          this.repository.attachFileToTicket(em, validLibraryId, validTicketId, scopedBranchId, savedMeta),
+        ),
+      );
+      if (result.previousStorageKey) {
+        await deleteSupportAttachmentQuietly(result.previousStorageKey);
+      }
+      return {
+        success: true,
+        message: 'MANAGER.SUPPORT.ATTACHMENT_UPLOADED',
+        data: result.ticket,
+        requestId: resolveSupportRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      await deleteSupportAttachmentQuietly(savedMeta.storageKey);
+      throw err;
+    }
+  }
+
+  async downloadTicketAttachment(
+    libraryId: string | undefined,
+    ticketId: string,
+    actor: ManagerHelpSupportActorContext = {},
+  ): Promise<{ buffer: Buffer; displayName: string; mimeType: string; sizeBytes: number }> {
+    const validLibraryId = assertSupportUuid(libraryId, 'libraryId');
+    const validTicketId = assertSupportUuid(ticketId, 'ticketId');
+    const scopedBranchId = resolveScopedSupportBranch(undefined, actor);
+    const ds = assertSupportDb(this.dataSource);
+
+    return runSupportOp(async () => {
+      const meta = await this.repository.getTicketAttachmentMeta(ds.manager, validLibraryId, validTicketId, scopedBranchId);
+      const buffer = await readSupportAttachmentBuffer(meta.storageKey);
+      return { buffer, displayName: meta.displayName, mimeType: meta.mimeType, sizeBytes: meta.sizeBytes };
     });
   }
 

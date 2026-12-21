@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Thin query controller for manager help & support with verified actor and envelope RAG (Rule 48).
 // FLOW: HTTP GET -> ManagerSettingsHelpSupportQueryController -> ManagerSettingsHelpSupportService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, Res, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import type { Response } from 'express';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
@@ -73,6 +75,25 @@ export class ManagerSettingsHelpSupportQueryController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
     return this.service.getTicketById(libraryId, id, extractActor(req));
+  }
+
+  @Get('tickets/:id/attachment')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Download verified attachment for a support ticket' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Binary attachment stream' })
+  async downloadTicketAttachment(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadTicketAttachment(libraryId, id, extractActor(req));
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Length', String(file.buffer.length));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.displayName.replaceAll('"', '')}"`);
+    res.end(file.buffer);
   }
 
   @Get('announcements')

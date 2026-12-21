@@ -17,6 +17,10 @@ import {
   type CommunicationNoticeRow,
   type QueryRunnerLike,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-overview-helpers.js';
+import {
+  softDeleteSyncedAdminNoticesAsync,
+  syncNoticeToAdminNoticesAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-sync.helper.js';
 import type {
   CommunicationNoticeAuditContext,
   CommunicationNoticeRecord,
@@ -89,6 +93,9 @@ export class SuperadminCommunicationNoticesOverviewRepository {
           ? (result[0] as Array<{ id: string }>)
           : (result as Array<{ id: string }>);
         const deleted = updatedRows.length > 0;
+        if (deleted) {
+          await softDeleteSyncedAdminNoticesAsync(executor, id.trim());
+        }
         if (deleted && audit) {
           await writeNoticeAuditAndOutboxAsync(executor, id.trim(), audit);
         }
@@ -182,6 +189,7 @@ export class SuperadminCommunicationNoticesOverviewRepository {
           throw new SuperadminCommunicationNoticesNotFoundException(record.id);
         }
         const saved = mapNoticeRow(rows[0]);
+        await syncNoticeToAdminNoticesAsync(executor, saved);
         if (audit) {
           await writeNoticeAuditAndOutboxAsync(executor, saved.id, audit);
         }
