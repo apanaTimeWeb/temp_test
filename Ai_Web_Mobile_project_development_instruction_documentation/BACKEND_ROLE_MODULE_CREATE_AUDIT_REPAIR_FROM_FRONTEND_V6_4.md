@@ -6726,7 +6726,8 @@ Verify:
 - tested on BOTH fresh empty DB and upgraded previous schema (zero manual/runtime `ALTER TABLE` hotfixes or regex DDL rewriting; static SQL/entity/migration parity passes per Rule 90 Gate 5);
 - **Explicit Ordered Registry (Rule 24A):** single explicit ordered registry file per DB target (e.g., `master-runtime-migrations.registry.ts` — NO wildcard globs), same-PR registration of every new timestamped migration, non-migration helper/evidence scripts excluded from execution, and one CLI command (`npm run db:migrate`) able to build from 0 to latest (plus non-mutating `--list` dry check);
 - **Read-Only Snapshot & Doc Truth (Rule 24B):** NEVER collapse history into 1 giant editable migration; use live `\d+` / DB IDE or auto-generated read-only `pg_dump --schema-only` snapshot for full-schema viewing, and ensure proposed design docs (`database-architecture/*.md`) carry a `PROPOSED — NOT DEPLOYED` banner and are never used for SQL `JOIN`s;
-- **Orphan-Migration & DB-Boundary Parity (Rule 24C):** automated check verifies zero timestamped migration files sit unregistered on disk and tracks `MASTER_DB` vs `TENANT_DB` registry separation explicitly (never silently claim full separation if temporarily converged).
+- **Orphan-Migration & DB-Boundary Parity (Rule 24C):** automated check verifies zero timestamped migration files sit unregistered on disk and tracks `MASTER_DB` vs `TENANT_DB` registry separation explicitly (never silently claim full separation if temporarily converged);
+- **Two-Tier Schema Verification Split (Rule 24C #4):** keep **Tier A** fast static parity (`sql-schema-parity-audit`, pre-commit ~2–3s, no DB) separate from **Tier B** real PostgreSQL schema integration test (CI/Docker/staging, separate file `database-schema.integration.test.*` booting an empty Postgres DB, running `0 → latest`, and diffing `information_schema`/`pg_catalog` vs ORM metadata for **types, `NOT NULL`, defaults, FKs, unique constraints, and indexes** — never cram brittle type/FK/index regexes into the static parser).
 
 ---
 
@@ -7922,7 +7923,7 @@ Inspect CI config for:
 - `tsc --noEmit` (NestJS) or `mypy --strict` (Django);
 - blocking behavior for critical/high findings;
 - no bypass path;
-- static SQL/entity/migration parity (Gate 5 — MUST be a **dynamic self-updating** parser scanning migrations, entities, and raw SQL on every run with zero hardcoded table/column allowlists), frontend `url_config` ↔ backend route+method parity (Gate 6), and UTF-8 no-BOM/mojibake + `core-contracts.stub.ts` ↔ `src/core/*` signature parity (Gate 7);
+- static SQL/entity/migration parity (Gate 5 — MUST be a **dynamic self-updating** parser scanning migrations, entities, and raw SQL on every run with zero hardcoded table/column allowlists; MUST use **balanced-paren** decorator parsing covering unquoted `name:`, JSON-quoted `"name":` / spreads `...{"name":"..."}`, AND truly implicit `@Column()` property-name fallback; MUST replay migrations in **chronological timestamp order** parsing **`up()`-only** — NEVER `down()` — handling `DROP COLUMN` / `RENAME COLUMN`; NEVER blindly enforce reverse `Migration → Entity` diffs on intentionally raw-SQL/internal columns; verify types/nullability/defaults/FKs/indexes via Tier B real PostgreSQL integration test per Rule 24C #4), frontend `url_config` ↔ backend route+method parity (Gate 6), and UTF-8 no-BOM/mojibake + `core-contracts.stub.ts` ↔ `src/core/*` signature parity (Gate 7);
 - **committed CI workflow file exists** (e.g., `.github/workflows/*.yml`, `.gitlab-ci.yml`) — a test script sitting unused inside `package.json` without CI or pre-commit invocation MUST be reported as `NOT_ENFORCED_IN_CI`, never `COMPLIANT`.
 
 ---
