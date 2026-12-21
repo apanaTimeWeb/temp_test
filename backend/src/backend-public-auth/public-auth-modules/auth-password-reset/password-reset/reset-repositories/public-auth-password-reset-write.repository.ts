@@ -54,7 +54,11 @@ export class PublicAuthPasswordResetWriteRepository {
        SET attempt_count = attempt_count + 1, updated_at = CURRENT_TIMESTAMP
        WHERE id = (
          SELECT id FROM public.password_reset_otps
-         WHERE user_id = $1::uuid AND consumed_at IS NULL AND revoked_at IS NULL AND deleted_at IS NULL
+         WHERE user_id = $1::uuid
+           AND consumed_at IS NULL
+           AND revoked_at IS NULL
+           AND deleted_at IS NULL
+           AND attempt_count < max_attempts
          ORDER BY created_at DESC
          LIMIT 1
        )`,

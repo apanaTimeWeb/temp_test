@@ -31,7 +31,7 @@ portability_score: "10/10"
 | `reset-constants/public-auth-password-reset.constants.ts` | Constants | Rate tier, tx timeout (10s), audit action, error registry |
 | `reset-constants/public-auth-password-reset-events.constants.ts` | Event Constants | Local `COMPLETED` & `SESSIONS_REVOKED` event names |
 | `reset-exceptions/public-auth-password-reset.exceptions.ts` | Exceptions | Typed `HttpException` subclasses with `errorCode`, `messageKey`, and `validationErrors[]` |
-| `reset-locales/{en,hi}.json` | Locales | EN/HI translations incl. `PASSWORD_RESET_TRANSACTION_FAILED` |
+| `reset-locales/{en,hi}/public-auth-password-reset-{errors,messages}.json` | Locales | EN/HI translations incl. `PASSWORD_RESET_TRANSACTION_FAILED` (Rule 107) |
 | `reset-tests/{unit,fixtures,harness}/` | Tests & Harness | Unit tests, 8-state mock catalog, standalone harness & seed |
 
 ## 3. Controller & Endpoint Inventory
@@ -106,7 +106,7 @@ portability_score: "10/10"
 ## 19. Rule Compliance Checklist
 - [x] Rules 0A.2, 0H (`password-reset.module.ts`), 0I (depth=1, 13 TS source files)
 - [x] Rules 3, 5, 6, 7, 9, 14, 28, 29, 30, 35, 36, 37, 39A, 41, 46, 48, 50, 52, 64, 70, 75, 76, 79, 80, 82, 82A, 89, 97, 98, 103, 106, 107, 115, 116
-- [ ] Rule 26 (`/api/v1` prefix): Host-level decision (`ADR-002`)
+- [x] Rule 26 (`/api/v1` prefix): Mounts `@Controller(['api/v1/auth', 'auth'])` (`ADR-002` resolved)
 - [ ] Rule 117 (`?format=rag`): `NOT_APPLICABLE` (`ADR-003`)
 
 ## 20. Standalone Run, Mock & Test Harness
@@ -124,3 +124,4 @@ portability_score: "10/10"
 ## 22. Deliverables & Version History
 - `1.0.0` (`2026-12-07`): Initial layered refactor + harness + 8-state mocks + doc trio.
 - `1.1.0` (`2026-12-21`): Registered both outbox events in `event-registry.constants.ts`; added `deleted_at IS NULL` across OTP read/consume/increment queries; added `$1/$2 <> ''` identity guards; canonical phone/email + `sha256(newPassword)` fingerprint; sorted 64-bit advisory locks + `SET LOCAL statement_timeout`; async `scrypt`; safe post-commit `invalidateUser`; `X-Cache: IDEMPOTENCY_HIT`; `audit_logs.request_id`; header conflict/blank checks; `Logger`; `messageKey` & `validationErrors[]`; EN/HI `PASSWORD_RESET_TRANSACTION_FAILED`; Rule 0H rename; manifest `4/7`; `FORBIDDEN` mock `403`; docs/stubs/collection parity; disposable PG18 concurrent reset race test.
+- `1.1.1` (`2026-12-21`): Added `tenant_scope_key = 'MASTER'` to `findIdempotencyRecord`, capped `incrementFailedOtpAttempts` with `AND attempt_count < max_attempts`, aligned `SERVER_500` mock errorCode to `AUTH.PASSWORD_RESET.TRANSACTION_FAILED`, and updated Rule 49 dependency docs & Rule 26/107 feature-doc entries.

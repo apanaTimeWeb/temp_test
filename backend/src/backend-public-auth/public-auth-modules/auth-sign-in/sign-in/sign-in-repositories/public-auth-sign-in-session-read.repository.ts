@@ -86,7 +86,8 @@ export class PublicAuthSignInSessionReadRepository {
               response_status,
               response_payload
        FROM public.idempotency_keys
-       WHERE endpoint_key = $2
+       WHERE tenant_scope_key = 'MASTER'
+         AND endpoint_key = $2
          AND idempotency_key = $1::uuid
          AND (expires_at IS NULL OR expires_at > clock_timestamp())
        LIMIT 1`,

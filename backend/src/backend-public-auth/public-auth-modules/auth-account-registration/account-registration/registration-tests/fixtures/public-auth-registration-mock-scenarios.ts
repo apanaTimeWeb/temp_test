@@ -90,7 +90,7 @@ export const PUBLIC_AUTH_REGISTRATION_MOCK_SCENARIOS = {
       message: 'Internal server error',
       data: null,
       error: 'INTERNAL_SERVER_ERROR',
-      errorCode: 'AUTH.REGISTRATION.INTERNAL_ERROR',
+      errorCode: 'AUTH.REGISTRATION.TRANSACTION_FAILED',
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       requestId: '11111111-1111-4111-8111-111111111207',
     },

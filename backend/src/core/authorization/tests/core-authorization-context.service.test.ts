@@ -148,7 +148,7 @@ test('SuperadminJwtAuthGuard resolves permissions from cache/PostgreSQL and inva
   const { state, dataSource } = createFakeAuthDb();
   const cache = new InMemoryAuthCacheAdapter();
   const authContext = new CoreAuthorizationContextService(dataSource, cache);
-  const guard = new SuperadminJwtAuthGuard({ get: () => SECRET } as unknown as ConfigService, authContext);
+  const guard = new SuperadminJwtAuthGuard({ get: (k: string) => (k === 'JWT_SECRET' ? SECRET : undefined) } as unknown as ConfigService, authContext);
 
   const compactJwt = signCompactJwt({
     sub: USER_ID,
@@ -201,8 +201,8 @@ test('Admin and Manager guards enforce multi-tenant library & branch isolation a
 
   const cache = new InMemoryAuthCacheAdapter();
   const authContext = new CoreAuthorizationContextService(dataSource, cache);
-  const managerGuard = new ManagerJwtAuthGuard({ get: () => SECRET } as unknown as ConfigService, authContext);
-  const adminGuard = new AdminCoreJwtAuthGuard({ get: () => SECRET } as unknown as ConfigService, dataSource, authContext);
+  const managerGuard = new ManagerJwtAuthGuard({ get: (k: string) => (k === 'JWT_SECRET' ? SECRET : undefined) } as unknown as ConfigService, authContext);
+  const adminGuard = new AdminCoreJwtAuthGuard({ get: (k: string) => (k === 'JWT_SECRET' ? SECRET : undefined) } as unknown as ConfigService, dataSource, authContext);
 
   // Manager assigned to LIB_A + BRANCH_1 succeeds for LIB_A + BRANCH_1
   const validManagerToken = signCompactJwt({
@@ -305,4 +305,50 @@ test('createCoreAuthCacheAdapter selects Redis when ready and InMemory fallback 
     () => noDbContext.authorizeRequest({ actorId: USER_ID, sessionId: SESSION_ID, role: 'SUPERADMIN' }),
     (err: unknown) => err instanceof UnauthorizedException,
   );
+  // Reject unsafe role keys containing ':' or spaces to prevent cache-key collisions
+  await assert.rejects(
+    () => noDbContext.authorizeRequest({ actorId: USER_ID, sessionId: SESSION_ID, role: 'admin:superadmin' }),
+    (err: unknown) => err instanceof ForbiddenException,
+  );
+  // Expired session must NOT be warmed into cache
+  const freshCache = new InMemoryAuthCacheAdapter();
+  const warmCtx = new CoreAuthorizationContextService(undefined, freshCache);
+  await warmCtx.warmAfterLogin({
+    actorId: USER_ID,
+    sessionId: SESSION_ID,
+    role: 'ADMIN',
+    expiresAtMs: Date.now() - 1000,
+    libraryId: LIB_A,
+    permissions: ['admin.dashboard.view'],
+  });
+  assert.equal(await freshCache.getJson(`session:${USER_ID}:${SESSION_ID}`), null);
+});
+
+test('tenant permission query strictly isolates library_id and branch_ref_id (no NULL platform grant leak)', async () => {
+  const capturedSql: string[] = [];
+  const ds = {
+    isInitialized: true,
+    query: async (sql: string) => {
+      capturedSql.push(sql);
+      if (sql.includes('FROM public.users u')) {
+        return [{ user_status: 'ACTIVE', session_status: 'ACTIVE', revoked_at: null, expires_at: new Date(Date.now() + 3600_000) }];
+      }
+      if (sql.includes('FROM public.libraries')) return [{ id: LIB_A }];
+      if (sql.includes('FROM public.role_user_assignments rua') && !sql.includes('permission_role_assignments')) {
+        return [{ library_id: LIB_A, branch_id: BRANCH_1 }];
+      }
+      if (sql.includes('INNER JOIN public.permission_role_assignments pa')) {
+        return [{ permission_key: 'manager.dashboard.view' }];
+      }
+      return [];
+    },
+  } as unknown as DataSource;
+
+  const ctx = new CoreAuthorizationContextService(ds, new InMemoryAuthCacheAdapter());
+  const out = await ctx.authorizeRequest({ actorId: USER_ID, sessionId: SESSION_ID, role: 'MANAGER', libraryId: LIB_A, branchId: BRANCH_1 });
+  assert.deepEqual(out.permissions, ['manager.dashboard.view']);
+  const permSql = capturedSql.find((s) => s.includes('INNER JOIN public.permission_role_assignments pa')) ?? '';
+  assert.ok(!permSql.includes('OR rua.library_id IS NULL'), 'tenant permission query must not include platform NULL grants');
+  assert.match(permSql, /rua\.library_id = \$3::uuid/);
+  assert.match(permSql, /rua\.branch_ref_id = \$4::uuid/);
 });

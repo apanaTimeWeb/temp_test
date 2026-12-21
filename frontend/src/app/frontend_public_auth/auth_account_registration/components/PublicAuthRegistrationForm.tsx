@@ -131,7 +131,11 @@ export default function PublicAuthRegistrationForm({
             {...register('phone', {
               onChange: (event) => {
                 const raw = String(event.target.value ?? '');
-                event.target.value = raw.replace(/[^\d+\s]/g, '').slice(0, PUBLIC_AUTH_REGISTRATION_FIELD_LIMITS.PHONE_MAX);
+                const cleaned = raw.replace(/[^\d+\s]/g, '');
+                const hasLeadingPlus = cleaned.trimStart().startsWith('+');
+                const normalized = (hasLeadingPlus ? `+${cleaned.replace(/\+/g, '').trimStart()}` : cleaned.replace(/\+/g, ''))
+                  .replace(/\s+/g, ' ');
+                event.target.value = normalized.slice(0, PUBLIC_AUTH_REGISTRATION_FIELD_LIMITS.PHONE_MAX);
               },
             })}
             aria-invalid={Boolean(errors.phone)}

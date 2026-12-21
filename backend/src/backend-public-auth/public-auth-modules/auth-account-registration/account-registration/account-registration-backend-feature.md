@@ -33,7 +33,7 @@ portability_score: "10/10"
 | `registration-constants/public-auth-registration-events.constants.ts` | Event Constants | Local `PUBLIC_AUTH_REGISTRATION_EVENTS.CREATED` constant |
 | `registration-exceptions/public-auth-registration.exceptions.ts` | Exceptions | Typed `HttpException` subclasses with `errorCode`, `messageKey`, and canonical `validationErrors` |
 | `registration-migrations/1796600000001-PublicAuthAccountRegistration-CreateTable.ts` | Migration | Owned MASTER_DB migration creating `public.public_auth_registrations` |
-| `registration-locales/{en,hi}.json` | Locales | EN/HI message translations incl. `REGISTRATION_TRANSACTION_FAILED` |
+| `registration-locales/{en,hi}/public-auth-account-registration-{errors,messages}.json` | Locales | EN/HI error & message translations (Rule 107) |
 | `registration-tests/{unit,fixtures,harness}/` | Tests & Harness | Unit tests, 8-state mock catalog, standalone harness & seed |
 
 ## 3. Controller & Endpoint Inventory
@@ -118,8 +118,9 @@ portability_score: "10/10"
 ## 19. Rule Compliance Checklist
 - [x] Rules 0A.2, 0H (`account-registration.module.ts`), 0I (depth=1, 15 TS source files)
 - [x] Rules 3, 5, 6, 7, 9, 14, 28, 30, 35, 36, 37, 39A, 39B, 41, 46, 48, 50, 64, 75, 76, 79, 80, 82, 82A, 89, 95, 97, 98, 100, 103, 107, 115, 116
-- [ ] Rule 26 (`/api/v1` prefix): Host-level decision (`ADR-002`)
+- [x] Rule 26 (`/api/v1` prefix): Mounts `@Controller(['api/v1/auth', 'auth'])` (`ADR-002` resolved)
 - [ ] Rule 117 (`?format=rag`): `NOT_APPLICABLE` (zero `GET` endpoints — `ADR-004`)
+- [ ] Rule 103 error code string: `AUTH.REGISTRATION.IDEMPOTENCY_CONFLICT` retained pending coordinated FE+BE rename (`ADR-003`)
 
 ## 20. Standalone Run, Mock & Test Harness
 - **Harness**: `registration-tests/harness/account-registration.harness.ts`

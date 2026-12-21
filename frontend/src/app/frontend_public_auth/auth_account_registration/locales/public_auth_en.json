@@ -45,7 +45,7 @@
         "ownerName": "Enter owner full name",
         "libraryName": "e.g. Apex Study Library",
         "email": "admin@yourlibrary.com",
-        "phone": "+91 98765 43210",
+        "phone": "+91 9876543210",
         "password": "Create password",
         "confirmPassword": "Confirm password"
       }

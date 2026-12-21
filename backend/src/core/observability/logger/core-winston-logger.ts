@@ -10,17 +10,35 @@ import path from 'node:path';
 const SENSITIVE_KEYS = new Set([
   'password',
   'passwordhash',
+  'newpassword',
+  'oldpassword',
   'authorization',
   'token',
   'accesstoken',
   'refreshtoken',
+  'sessiontoken',
   'secret',
   'otp',
   'apikey',
+  'xapikey',
   'privatekey',
   'jwt',
   'cookie',
+  'setcookie',
+  'cvv',
+  'cardnumber',
+  'ssn',
+  'aadhaar',
+  'aadhar',
+  'passport',
+  'email',
+  'phone',
+  'mobile',
 ]);
+
+function isSensitiveKey(key: string): boolean {
+  return SENSITIVE_KEYS.has(key.toLowerCase().replace(/[_-]/g, ''));
+}
 
 function redactSensitiveValue(value: unknown, depth = 0): unknown {
   if (depth > 6 || value === null || value === undefined) return value;
@@ -28,7 +46,7 @@ function redactSensitiveValue(value: unknown, depth = 0): unknown {
   if (typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (SENSITIVE_KEYS.has(k.toLowerCase())) {
+      if (isSensitiveKey(k)) {
         out[k] = '[REDACTED]';
       } else {
         out[k] = redactSensitiveValue(v, depth + 1);
@@ -59,7 +77,7 @@ const suppressNestBootNoiseFormat = winston.format(info => {
 
 const redactFormat = winston.format(info => {
   for (const [k, v] of Object.entries(info)) {
-    if (SENSITIVE_KEYS.has(k.toLowerCase())) {
+    if (isSensitiveKey(k)) {
       info[k] = '[REDACTED]';
     } else if (v !== null && typeof v === 'object') {
       info[k] = redactSensitiveValue(v, 1);

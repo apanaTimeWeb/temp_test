@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { compileAuditProjection } from '@/core/audit/domain/core-audit-projection.domain.js';
 import { CoreAuditAppendRepository, type AuditChange, type AuditTransaction } from '@/core/audit/repositories/core-audit-append.repository.js';
 import { CoreAuditAddChangeEvidence1796478000000 } from '@/core/audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.js';
+import { CoreAuditAddDeviceAndDetail1796479600002 } from '@/core/audit/migrations/master/1796479600002-CoreAudit-AddDeviceAndDetail.js';
+import { CoreAuditAddQueryIndexes1796479600012 } from '@/core/audit/migrations/master/1796479600012-CoreAudit-AddQueryIndexes.js';
 import { assertRegisteredEvent, isCanonicalEventName, EVENT_REGISTRY } from '@/core/event-registry.constants.js';
 const actor='11111111-1111-4111-8111-111111111111',resource='22222222-2222-4222-8222-222222222222',request='33333333-3333-4333-8333-333333333333';
 const policy={active:'boolean',amountMinor:'uint63',revision:'int32',status:['ACTIVE','INACTIVE']} as const;
@@ -14,7 +16,7 @@ test('only reviewed fields are captured; unknown secret getter is not invoked',(
  assert.deepEqual({...value},{active:true,amountMinor:'9223372036854775807',revision:1,status:'ACTIVE'});assert.ok(Object.isFrozen(value));
 });
 test('unsafe policy keys and arbitrary free text are denied',()=>{
- for(const key of ['passwordHash','email','accessToken','cardNumber','actorName','constructor'])assert.throws(()=>compileAuditProjection({[key]:'int32'}),/INVALID/);
+ for(const key of ['passwordHash','email','accessToken','cardNumber','actorName','mobile','apiKey','passport','iban','ssn','salt','pinCode','constructor'])assert.throws(()=>compileAuditProjection({[key]:'int32'}),/INVALID/);
  assert.throws(()=>compileAuditProjection({description:[]}),/INVALID/);assert.throws(()=>compileAuditProjection(policy)({...snapshot(),status:'private@example.invalid'}),/INVALID/);
 });
 test('invalid numeric precision, missing fields, accessors and nested payloads fail closed',()=>{
@@ -36,3 +38,24 @@ test('transaction termination before write fails closed',async()=>{const f=fixtu
 test('additive migration never updates historical rows; rollback locks then guards',async()=>{const sql:string[]=[];const runner={isTransactionActive:true,async query(s:string){sql.push(s);}};const migration=new CoreAuditAddChangeEvidence1796478000000();await migration.up(runner as never);await migration.down(runner as never);assert.equal(sql.length,4);assert.match(sql[0],/ADD COLUMN "actor_role" text.*"old_value" jsonb.*"new_value" jsonb.*"ip_address" inet/);assert.match(sql[1],/ACCESS EXCLUSIVE/);assert.match(sql[2],/Refusing to drop nonempty/);assert.match(sql[3],/DROP COLUMN/);assert.ok(!sql.some(s=>/\bUPDATE\b|\bDELETE FROM\b/.test(s)));});
 test('migration aborts inactive transaction and guarded rollback stops before drop',async()=>{const migration=new CoreAuditAddChangeEvidence1796478000000();let calls=0;const inactive={isTransactionActive:false,async query(){calls++;}};await assert.rejects(migration.up(inactive as never),/TRANSACTION/);await assert.rejects(migration.down(inactive as never),/TRANSACTION/);assert.equal(calls,0);const runner={isTransactionActive:true,async query(){if(++calls===2)throw Error('Refusing to drop nonempty');}};await assert.rejects(migration.down(runner as never),/Refusing/);assert.equal(calls,2);});
 test('canonical registry rejects malformed and unapproved event names/versions',()=>{assert.ok(Object.isFrozen(EVENT_REGISTRY));assert.equal(isCanonicalEventName('PLANS.PLAN.UPDATED'),true);for(const name of ['PLAN_UPDATED','PLANS.UPDATED','plans.plan.updated','A.B.C.D'])assert.throws(()=>assertRegisteredEvent(name,1),/CONTRACT.INVALID/);for(const version of [0,1.5,'1',2147483648])assert.throws(()=>assertRegisteredEvent('PLANS.PLAN.UPDATED',version),/CONTRACT.INVALID/);assert.throws(()=>assertRegisteredEvent('PLANS.PLAN.UPDATED',1),/NOT_REGISTERED/);});
+test('device/detail and query index migrations enforce transaction guards and additive DDL',async()=>{
+ const inactive={isTransactionActive:false,async query(){throw Error('should not query');}};
+ const deviceMig=new CoreAuditAddDeviceAndDetail1796479600002();
+ const idxMig=new CoreAuditAddQueryIndexes1796479600012();
+ await assert.rejects(deviceMig.up(inactive as never),/TRANSACTION/);
+ await assert.rejects(deviceMig.down(inactive as never),/TRANSACTION/);
+ await assert.rejects(idxMig.up(inactive as never),/TRANSACTION/);
+ await assert.rejects(idxMig.down(inactive as never),/TRANSACTION/);
+ const dSql:string[]=[];
+ const dRunner={isTransactionActive:true,async query(s:string){dSql.push(s);}};
+ await deviceMig.up(dRunner as never);await deviceMig.down(dRunner as never);
+ assert.equal(dSql.length,4);
+ assert.match(dSql[0],/ADD COLUMN "device" text, ADD COLUMN "detail" text/);
+ assert.match(dSql[2],/Refusing to drop nonempty audit device or detail/);
+ const iSql:string[]=[];
+ const iRunner={isTransactionActive:true,async query(s:string){iSql.push(s);}};
+ await idxMig.up(iRunner as never);await idxMig.down(iRunner as never);
+ assert.equal(iSql.length,6);
+ assert.ok(iSql.slice(0,3).every(s=>s.includes('CREATE INDEX IF NOT EXISTS')));
+ assert.ok(iSql.slice(3).every(s=>s.includes('DROP INDEX IF EXISTS')));
+});

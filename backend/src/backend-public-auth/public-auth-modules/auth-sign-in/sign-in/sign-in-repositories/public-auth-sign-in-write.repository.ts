@@ -19,6 +19,14 @@ import type {
   SignInOutboxEventInput,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
+function extractReturningRows<T>(raw: unknown): T[] {
+  if (!Array.isArray(raw)) return [];
+  if (raw.length === 2 && Array.isArray(raw[0]) && typeof raw[1] === 'number') {
+    return raw[0] as T[];
+  }
+  return raw as T[];
+}
+
 /**
  * Parameterized write repository persisting login attempts, user sessions,
  * idempotency records, outbox events, and immutable audit logs.
@@ -57,7 +65,7 @@ export class PublicAuthSignInWriteRepository {
 
   /** Rotates the persistent session's refresh token hash and slides its expiry atomically. */
   async rotateSessionToken(manager: EntityManager, input: RotateSessionTokenInput): Promise<boolean> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows<{ id: string }>(await manager.query(
       `UPDATE public.user_sessions
        SET session_token_hash = $1,
            expires_at = $2::timestamptz,
@@ -67,16 +75,17 @@ export class PublicAuthSignInWriteRepository {
        WHERE id = $3::uuid
          AND user_id = $4::uuid
          AND deleted_at IS NULL
+         AND revoked_at IS NULL
          AND status = 'ACTIVE'
        RETURNING id::text AS id`,
       [input.newSessionTokenHash, input.newExpiresAtIso, input.sessionId, input.userId],
-    )) as Array<{ id: string }>;
-    return Array.isArray(rows) ? rows.length > 0 : true;
+    ));
+    return rows.length > 0;
   }
 
   /** Revokes an active user session immediately; returns true when an active row transitioned to REVOKED. */
   async revokeSessionById(manager: EntityManager, sessionId: string, userId: string): Promise<boolean> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows<{ id: string }>(await manager.query(
       `UPDATE public.user_sessions
        SET status = 'REVOKED',
            revoked_at = COALESCE(revoked_at, clock_timestamp()),
@@ -88,8 +97,8 @@ export class PublicAuthSignInWriteRepository {
          AND status <> 'REVOKED'
        RETURNING id::text AS id`,
       [sessionId, userId],
-    )) as Array<{ id: string }>;
-    return Array.isArray(rows) ? rows.length > 0 : false;
+    ));
+    return rows.length > 0;
   }
 
   /** [Scope: MASTER_DB] Stores a committed idempotency response bound to `request_fingerprint`. */
@@ -142,7 +151,7 @@ export class PublicAuthSignInWriteRepository {
     await manager.query(
       `INSERT INTO public.audit_logs
         (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, detail, new_value, created_at)
-       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7, $8, $9::jsonb, clock_timestamp())`,
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7::uuid, $8, $9::jsonb, clock_timestamp())`,
       [
         randomUUID(),
         input.actorId,

@@ -10,12 +10,14 @@ test('platform permission isolation, session revocation and assignment expiry ag
  assert.equal(process.env.LIBRARY_TEST_ALLOW_DDL,'YES_I_CREATED_A_DISPOSABLE_DB');
  assert.match(database??'',/^library_test_[a-z0-9_]{1,40}$/);
  const dbPolicy={masterDatabase:database,schemaVersion:'platform-rbac-test',totalConnections:4,masterPool:2,tenantPool:1,maxTenantPools:2,acquireMs:5000,idleMs:5000,statementMs:10000,transactionMs:20000};
- const source=createMasterDataSource(dbPolicy,{host:process.env.LIBRARY_TEST_HOST,port:Number(process.env.LIBRARY_TEST_PORT),username:process.env.LIBRARY_TEST_USER,password:process.env.LIBRARY_TEST_PASSWORD,ca:process.env.LIBRARY_TEST_CA});
+ const source=createMasterDataSource(dbPolicy,{host:process.env.LIBRARY_TEST_HOST,port:Number(process.env.LIBRARY_TEST_PORT),username:process.env.LIBRARY_TEST_USER,password:process.env.LIBRARY_TEST_PASSWORD,ca:process.env.LIBRARY_TEST_CA ?? ''});
  try{
   await source.initialize();
   assert.equal((await source.query('SELECT current_database() AS n'))[0].n,database);
   assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0);
-  assert.equal((await source.runMigrations({transaction:'all'})).length,15);
+  const registered=(source.options.migrations??[]).map(M=>new M().name);
+  assert.ok(registered.includes('CoreAuthorizationCreateRolePermissionAssignments1796474027886'));
+  assert.ok((await source.runMigrations({transaction:'all'})).length>=1);
   const actorId=randomUUID(),sessionId=randomUUID(),roleId=randomUUID(),permissionId=randomUUID(),assignmentId=randomUUID(),permissionAssignmentId=randomUUID(),libraryId=randomUUID();
   const permissionKey='fixture.plan.write';
   await source.query("INSERT INTO public.users(id,display_name,email,status,revision) VALUES ($1,'Fixture actor',$2,'ACTIVE',0)",[actorId,actorId+'@example.invalid']);

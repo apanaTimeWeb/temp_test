@@ -125,3 +125,4 @@ All 12 typed subclasses include `errorCode`, `messageKey`, and canonical `valida
 ## 22. Deliverables & Version History
 - `1.0.0` (`2026-12-07`): Initial layered refactor.
 - `1.1.0` (`2026-12-21`): Full rule audit & fixes (registered 2 missing events, Rule 75 splits, ConfigService migration, async scrypt, active-library login check, password-bound idempotency fingerprint, advisory locks + tx timeout, post-commit cache warm, reuse/logout audit+outbox, PII-scrubbed `LOGIN_FAILED`, `sign-in.module.ts` rename, stubs/mocks/docs/tests).
+- `1.1.1` (`2026-12-21`): Normalized TypeORM `[rows, rowCount]` `RETURNING` tuples via `extractReturningRows()` in `rotateSessionToken` (plus `AND revoked_at IS NULL`) and `revokeSessionById`, added `tenant_scope_key = 'MASTER'` to `findIdempotencyRecord`, cast `audit_logs.request_id` with `::uuid`, and updated Rule 49 dependency docs.

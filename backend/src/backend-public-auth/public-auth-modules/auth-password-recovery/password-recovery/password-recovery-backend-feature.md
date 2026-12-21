@@ -12,7 +12,7 @@ portability_score: "10/10"
 # Public Auth Password Recovery Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: Accepts `{ identity }` (email or phone), acquires sorted 64-bit advisory locks per canonical identity/key, revokes prior active (`deleted_at IS NULL`) unconsumed OTPs for matched active users, issues a SHA-256 hashed 6-digit OTP (15-min TTL, max 5 attempts), writes durable `outbox_events` (`AUTH.PASSWORD_RECOVERY.OTP_ISSUED`), `audit_logs` (with `request_id`), and `idempotency_keys` (matched accounts only), and returns an identical enumeration-safe `200 OK` envelope.
+- **In-Scope**: Accepts `{ identity }` (email or phone), acquires sorted 64-bit advisory locks per canonical identity/key, revokes prior active (`deleted_at IS NULL`) unconsumed OTPs for matched active users, issues a SHA-256 hashed 6-digit OTP (15-min TTL, max 5 attempts), writes durable `outbox_events` (`AUTH.PASSWORD_RECOVERY.OTP_ISSUED`), `audit_logs` (with `request_id`), and `idempotency_keys` (both matched and unmatched accounts with `actor_id = NULL` via `1796600000060`), and returns an identical enumeration-safe `200 OK` envelope.
 - **Non-Scope / Delegated**: OTP verification & password update (`auth-password-reset`), SMS/email dispatch worker consuming `AUTH.PASSWORD_RECOVERY.OTP_ISSUED`, core identity/audit/outbox/idempotency DDL (`src/core/*`), and frontend proxy rewrite (`frontend/next.config.mjs`).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -33,7 +33,8 @@ portability_score: "10/10"
 | `recovery-constants/public-auth-password-recovery-events.constants.ts` | Event Constants | Local `PUBLIC_AUTH_PASSWORD_RECOVERY_EVENTS.OTP_ISSUED` constant |
 | `recovery-exceptions/public-auth-password-recovery.exceptions.ts` | Exceptions | Typed `HttpException` subclasses with `errorCode`, `messageKey`, and `validationErrors[]` |
 | `recovery-migrations/1796600000002-PublicAuthPasswordRecovery-CreateOtpsTable.ts` | Migration | Owned MASTER_DB migration creating `public.password_reset_otps` |
-| `recovery-locales/{en,hi}.json` | Locales | EN/HI translations incl. `PASSWORD_RECOVERY_TRANSACTION_FAILED` |
+| `recovery-migrations/1796600000061-PublicAuthPasswordRecovery-EnsureDeletedAt.ts` | Migration | Forward additive migration ensuring `deleted_at` exists on legacy `public.password_reset_otps` tables |
+| `recovery-locales/{en,hi}/public-auth-password-recovery-{errors,messages}.json` | Locales | EN/HI error & message translations (Rule 107) |
 | `recovery-tests/{unit,fixtures,harness}/` | Tests & Harness | Unit tests, 8-state mock catalog, standalone harness & seed |
 
 ## 3. Controller & Endpoint Inventory
@@ -55,7 +56,7 @@ portability_score: "10/10"
 3. Canonicalizes `identity`: lowercase trimmed email if `@` present, otherwise whitespace-stripped phone; computes SHA-256 fingerprint from canonical identity.
 4. Inside `MASTER_DB` transaction: sets `SET LOCAL statement_timeout = 10000`, acquires sorted 64-bit `pg_advisory_xact_lock` on canonical identity (and key if supplied).
 5. Replays matching `idempotency_keys` with `X-Cache: IDEMPOTENCY_HIT`; rejects altered canonical identity with `409`.
-6. Matches active user (`deleted_at IS NULL`, `$2 <> ''` NULL-phone guard); if matched, revokes active non-deleted OTPs, inserts SHA-256 hashed OTP, appends `outbox_events`, `audit_logs` (with `request_id`), and `idempotency_keys`.
+6. Matches active user (`deleted_at IS NULL`, `$2 <> ''` NULL-phone guard); if matched, revokes active non-deleted OTPs, inserts SHA-256 hashed OTP, appends `outbox_events` and `audit_logs` (with `request_id`). Persists `idempotency_keys` for both matched (`actor_id = userId`) and unmatched (`actor_id = NULL`) requests.
 7. Always returns `{ accepted: true }` regardless of account existence.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
@@ -107,9 +108,9 @@ portability_score: "10/10"
 - **ADR-005 (Resolved — Rule 107 Locale Layout)**: Migrated to `recovery-locales/{en,hi}/public-auth-password-recovery-{errors,messages}.json`.
 
 ## 19. Rule Compliance Checklist
-- [x] Rules 0A.2, 0H (`password-recovery.module.ts`), 0I (depth=1, 15 TS source files)
+- [x] Rules 0A.2, 0H (`password-recovery.module.ts`), 0I (depth=1, 16 TS source files)
 - [x] Rules 3, 5, 6, 7, 9, 14, 28, 29, 30, 35, 36, 37, 39A, 39B, 41, 46, 48, 50, 64, 75, 76, 79, 80, 82, 82A, 89, 95, 97, 98, 100, 103, 107, 115, 116
-- [ ] Rule 26 (`/api/v1` prefix): Host-level decision (`ADR-002`)
+- [x] Rule 26 (`/api/v1` prefix): Mounts `@Controller(['api/v1/auth', 'auth'])` (`ADR-002` resolved)
 - [ ] Rule 117 (`?format=rag`): `NOT_APPLICABLE` (zero `GET` endpoints — `ADR-004`)
 
 ## 20. Standalone Run, Mock & Test Harness
@@ -127,3 +128,4 @@ portability_score: "10/10"
 ## 22. Deliverables & Version History
 - `1.0.0` (`2026-12-07`): Initial layered refactor + harness + 8-state mocks + doc trio.
 - `1.1.0` (`2026-12-21`): Canonical phone/email fingerprint & 64-bit sorted advisory locks, `SET LOCAL statement_timeout`, `deleted_at IS NULL` in OTP revocation, `$2 <> ''` NULL-phone guard, `X-Cache: IDEMPOTENCY_HIT`, `audit_logs.request_id`, header mismatch/blank rejection, `Logger`, `messageKey` & `validationErrors[]`, EN/HI `PASSWORD_RECOVERY_TRANSACTION_FAILED`, Rule 0H module rename, `FORBIDDEN` mock `403`, docs/stubs/collection parity, and disposable PG18 concurrent OTP test.
+- `1.1.1` (`2026-12-21`): Forward additive migration `1796600000061-PublicAuthPasswordRecovery-EnsureDeletedAt` (reconciles missing `deleted_at` on legacy `password_reset_otps`), `tenant_scope_key = 'MASTER'` in idempotency lookup, `SERVER_500` mock errorCode aligned to `AUTH.PASSWORD_RECOVERY.TRANSACTION_FAILED`, and Rule 49 dependency docs updated.

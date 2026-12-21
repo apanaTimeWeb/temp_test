@@ -99,7 +99,8 @@ export class PublicAuthRegistrationReadRepository {
               response_status,
               response_payload
        FROM public.idempotency_keys
-       WHERE endpoint_key = 'POST:/auth/signup'
+       WHERE tenant_scope_key = 'MASTER'
+         AND endpoint_key = 'POST:/auth/signup'
          AND idempotency_key = $1::uuid
          AND (expires_at IS NULL OR expires_at > clock_timestamp())
        LIMIT 1`,
