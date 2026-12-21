@@ -8,8 +8,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Check, Loader2, PlusCircle, X } from 'lucide-react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
-import type { SubscriptionPlanCatalogItem } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
+import type {
+  SubscriptionLibraryCatalogItem,
+  SubscriptionPlanCatalogItem,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
 import { useSuperadminSubscriptionsOverviewNewModal } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewNewModal';
+import SuperadminSubscriptionsOverviewLibraryField from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewLibraryField';
 import SuperadminSubscriptionsOverviewPromoField from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewPromoField';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/superadmin_subscriptions_overview.schema';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
@@ -22,6 +26,9 @@ interface SuperadminSubscriptionsOverviewNewModalProps {
   planCatalog?: SubscriptionPlanCatalogItem[];
   plansLoading?: boolean;
   plansError?: boolean;
+  libraryCatalog?: SubscriptionLibraryCatalogItem[];
+  librariesLoading?: boolean;
+  librariesError?: boolean;
 }
 
 export default function SuperadminSubscriptionsOverviewNewModal({
@@ -32,6 +39,9 @@ export default function SuperadminSubscriptionsOverviewNewModal({
   planCatalog = [],
   plansLoading = false,
   plansError = false,
+  libraryCatalog = [],
+  librariesLoading = false,
+  librariesError = false,
 }: SuperadminSubscriptionsOverviewNewModalProps) {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const locale = useLocale();
@@ -50,6 +60,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
   const {
     register,
     control,
+    getValues,
     setValue,
     watch,
     formState: { errors },
@@ -99,27 +110,15 @@ export default function SuperadminSubscriptionsOverviewNewModal({
         </div>
 
         <form onSubmit={submitForm} noValidate className="space-y-4 text-xs">
-          <div>
-            <label htmlFor="new-sub-tenant-name" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
-              {t('COPY.NEW_MODAL_TENANT_LABEL')} *
-            </label>
-            <input
-              id="new-sub-tenant-name"
-              type="text"
-              maxLength={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_TENANT_LENGTH}
-              required
-              placeholder={t('COPY.NEW_MODAL_TENANT_PLACEHOLDER')}
-              aria-invalid={Boolean(errors.tenant)}
-              aria-describedby={errors.tenant ? 'new-sub-tenant-name-error' : undefined}
-              {...register('tenant')}
-              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.tenant ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
-            />
-            {errors.tenant && (
-              <p id="new-sub-tenant-name-error" role="alert" className="text-danger-text text-xs mt-1">
-                {errors.tenant.message}
-              </p>
-            )}
-          </div>
+          <SuperadminSubscriptionsOverviewLibraryField
+            control={control}
+            errors={errors}
+            getValues={getValues}
+            setValue={setValue}
+            libraryCatalog={libraryCatalog}
+            librariesLoading={librariesLoading}
+            librariesError={librariesError}
+          />
 
           <div>
             <label htmlFor="new-sub-admin-email" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
@@ -166,6 +165,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                       field.onChange(val);
                       const found = planCatalog.find((p) => p.name === val);
                       if (found) {
+                        if (found.id) setValue('planId', found.id, { shouldDirty: true });
                         setValue('customPrice', found.price, { shouldDirty: true });
                         setValue('branchesCount', found.branches, { shouldDirty: true });
                       }

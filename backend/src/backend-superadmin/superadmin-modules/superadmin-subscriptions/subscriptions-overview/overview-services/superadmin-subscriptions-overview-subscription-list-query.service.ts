@@ -111,6 +111,22 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
     };
   }
 
+  async listLibraries(actor: SuperadminActorContext): Promise<{
+    success: true;
+    data: readonly Record<string, unknown>[];
+    message: string;
+  }> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW);
+    const data = this.repository.listLibrariesCatalogAsync
+      ? await this.repository.listLibrariesCatalogAsync()
+      : [];
+    return {
+      success: true,
+      data,
+      message: 'Libraries retrieved successfully',
+    };
+  }
+
   async validatePromotion(
     actor: SuperadminActorContext,
     code: string,

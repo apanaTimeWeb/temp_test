@@ -31,6 +31,7 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
   update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}`,
   actions: '/api/v1/superadmin/subscriptions/overview/actions',
   plansCatalog: '/api/v1/superadmin/subscriptions/overview/plans',
+  librariesCatalog: '/api/v1/superadmin/subscriptions/overview/libraries',
   validatePromotion: (code: string, amount?: number) => {
     const qs = new URLSearchParams({ code: code.trim().toUpperCase() });
     if (typeof amount === 'number' && Number.isFinite(amount)) {

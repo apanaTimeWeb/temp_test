@@ -11,6 +11,9 @@
       "STUDENT_NAME_MUST_BE_120_CHARACTERS_OR_FEWER": "Student name must be 120 characters or fewer",
       "TITLE_MUST_BE_120_CHARACTERS_OR_FEWER": "Title must be 120 characters or fewer",
       "ENTER_A_REAL_CALENDAR_DATE": "Enter a real calendar date",
+      "SELECT_AT_LEAST_ONE_LIBRARY": "Select at least one target library",
+      "SELECT_AT_LEAST_ONE_ROLE": "Select at least one recipient role",
+      "SELECT_AT_LEAST_ONE_CHANNEL": "Select at least one delivery channel",
       "PROVIDE_VALID_FORM_DATA": "Provide valid form data.",
       "ENTER_A_VALID_TEXT_VALUE": "Enter a valid text value.",
       "CHOOSE_A_VALID_BOOLEAN_VALUE": "Choose a valid yes/no value.",
@@ -286,7 +289,26 @@
       "NOTICES_BROADCAST_COST_LABEL": "Cost Protection Notice:",
       "NOTICES_BROADCAST_COST_BODY": "Server API broadcast triggers third-party paid gateway SMS/WhatsApp. For routine announcements, use Free WhatsApp Web (Zero API Cost).",
       "NOTICES_SHARE_WHATSAPP_FREE": "Share via WhatsApp Web (Free)",
-      "NOTICES_BROADCASTING": "Broadcasting…"
+      "NOTICES_BROADCASTING": "Broadcasting…",
+      "NOTICES_AUDIENCE_SECTION_TITLE": "In-App Notice Recipients & Delivery",
+      "NOTICES_AUDIENCE_SCOPE_LABEL": "Target audience scope",
+      "NOTICES_AUDIENCE_ALL_LIBRARIES": "All Registered Libraries",
+      "NOTICES_AUDIENCE_SPECIFIC_LIBRARIES": "Specific Libraries",
+      "NOTICES_AUDIENCE_ALL_SHORT": "All Libraries",
+      "NOTICES_AUDIENCE_COLUMN": "Audience",
+      "NOTICES_LIBRARIES_SHORT": "Libraries",
+      "NOTICES_SELECT_LIBRARIES_LABEL": "Select Target Libraries",
+      "NOTICES_SELECTED_COUNT": "{count} selected",
+      "NOTICES_SEARCH_LIBRARIES_PLACEHOLDER": "Search libraries by name, code, or city…",
+      "NOTICES_LIBRARIES_LOADING": "Loading registered libraries…",
+      "NOTICES_LIBRARIES_ERROR": "Could not load registered libraries.",
+      "NOTICES_LIBRARIES_EMPTY": "No matching libraries found.",
+      "NOTICES_TARGET_ROLES_LABEL": "Recipient Portal Roles",
+      "NOTICES_ROLE_ADMIN": "Library Admins",
+      "NOTICES_ROLE_MANAGER": "Branch Managers",
+      "NOTICES_DELIVERY_CHANNELS_LABEL": "Delivery Channels",
+      "NOTICES_CHANNEL_IN_APP": "In-App Notice",
+      "NOTICES_CHANNEL_WHATSAPP": "WhatsApp Broadcast"
     }
   }
 }

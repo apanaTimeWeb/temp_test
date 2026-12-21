@@ -15,7 +15,10 @@ import {
   SuperadminCommunicationNoticesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-exceptions/superadmin-communication-notices-exceptions.js';
 import { SuperadminCommunicationNoticesOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-overview.repository.js';
-import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
+import type {
+  CommunicationNoticeRecord,
+  CommunicationNoticeTargetLibrary,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
 
 export type { CommunicationNoticeRecord };
 
@@ -28,6 +31,10 @@ function isStrictIsoCalendarDate(value: string): boolean {
   }
 }
 
+const NoticeAudienceScopeSchema = z.enum(['ALL_LIBRARIES', 'SPECIFIC_LIBRARIES']);
+const NoticeTargetRoleSchema = z.enum(['ADMIN', 'MANAGER']);
+const NoticeDeliveryChannelSchema = z.enum(['IN_APP', 'WHATSAPP']);
+
 export const SuperadminCommunicationNoticeCreateSchema = z
   .object({
     title: z.string().trim().min(3).max(120),
@@ -37,8 +44,21 @@ export const SuperadminCommunicationNoticeCreateSchema = z
       .regex(/^\d{4}-\d{2}-\d{2}$/)
       .refine(isStrictIsoCalendarDate, { message: 'validTill must be a valid calendar YYYY-MM-DD date' }),
     targetLibrariesCount: z.coerce.number().int().min(1).default(1),
+    audienceScope: NoticeAudienceScopeSchema.default('ALL_LIBRARIES'),
+    targetLibraryIds: z.array(z.string().uuid()).max(200).default([]),
+    targetRoles: z.array(NoticeTargetRoleSchema).min(1).default(['ADMIN', 'MANAGER']),
+    deliveryChannels: z.array(NoticeDeliveryChannelSchema).min(1).default(['IN_APP']),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.audienceScope === 'SPECIFIC_LIBRARIES' && data.targetLibraryIds.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['targetLibraryIds'],
+        message: 'Select at least one target library when audienceScope is SPECIFIC_LIBRARIES',
+      });
+    }
+  });
 
 export const SuperadminCommunicationNoticeUpdateSchema = z
   .object({
@@ -50,6 +70,10 @@ export const SuperadminCommunicationNoticeUpdateSchema = z
       .refine(isStrictIsoCalendarDate, { message: 'validTill must be a valid calendar YYYY-MM-DD date' })
       .optional(),
     targetLibrariesCount: z.coerce.number().int().min(1).optional(),
+    audienceScope: NoticeAudienceScopeSchema.optional(),
+    targetLibraryIds: z.array(z.string().uuid()).max(200).optional(),
+    targetRoles: z.array(NoticeTargetRoleSchema).min(1).optional(),
+    deliveryChannels: z.array(NoticeDeliveryChannelSchema).min(1).optional(),
   })
   .strict();
 
@@ -130,6 +154,17 @@ export class SuperadminCommunicationNoticesService {
   }
 
   /**
+   * Lists registered libraries selectable as in-app notice recipients.
+   */
+  async listTargetLibraries(
+    actor: SuperadminCommunicationNoticesActor,
+  ): Promise<{ total: number; items: CommunicationNoticeTargetLibrary[] }> {
+    this.assertAuth(actor, 'superadmin.communication.notices.view');
+    const items = await this.assertRepository().listTargetLibrariesAsync();
+    return { total: items.length, items };
+  }
+
+  /**
    * Publishes a new communication notice with PostgreSQL + audit/outbox persistence.
    */
   async publish(actor: SuperadminCommunicationNoticesActor, rawInput: unknown): Promise<CommunicationNoticeRecord> {
@@ -138,9 +173,23 @@ export class SuperadminCommunicationNoticesService {
     if (!parsed.success) {
       throw new SuperadminCommunicationNoticesValidationException(formatValidationIssues(parsed.error.issues));
     }
+    const dedupedLibraryIds =
+      parsed.data.audienceScope === 'SPECIFIC_LIBRARIES'
+        ? Array.from(new Set(parsed.data.targetLibraryIds))
+        : [];
+    const dedupedRoles = Array.from(new Set(parsed.data.targetRoles));
+    const dedupedChannels = Array.from(new Set(parsed.data.deliveryChannels));
+    const resolvedTargetCount =
+      parsed.data.audienceScope === 'SPECIFIC_LIBRARIES'
+        ? dedupedLibraryIds.length
+        : Math.max(1, parsed.data.targetLibrariesCount);
     const notice: CommunicationNoticeRecord = {
       id: randomUUID(),
       ...parsed.data,
+      targetLibraryIds: dedupedLibraryIds,
+      targetRoles: dedupedRoles,
+      deliveryChannels: dedupedChannels,
+      targetLibrariesCount: resolvedTargetCount,
       postedBy: actor.actorId,
       status: this.resolveStatus(parsed.data.validTill),
       createdAt: new Date().toISOString(),
@@ -178,9 +227,27 @@ export class SuperadminCommunicationNoticesService {
       throw new SuperadminCommunicationNoticesNotFoundException(id);
     }
     const nextValidTill = parsed.data.validTill ?? existing.validTill;
+    const nextScope = parsed.data.audienceScope ?? existing.audienceScope;
+    const nextLibraryIds =
+      nextScope === 'SPECIFIC_LIBRARIES'
+        ? Array.from(new Set(parsed.data.targetLibraryIds ?? existing.targetLibraryIds))
+        : [];
+    if (nextScope === 'SPECIFIC_LIBRARIES' && nextLibraryIds.length === 0) {
+      throw new SuperadminCommunicationNoticesValidationException(
+        'Select at least one target library when audienceScope is SPECIFIC_LIBRARIES',
+      );
+    }
     const updated: CommunicationNoticeRecord = {
       ...existing,
       ...parsed.data,
+      audienceScope: nextScope,
+      targetLibraryIds: nextLibraryIds,
+      targetRoles: Array.from(new Set(parsed.data.targetRoles ?? existing.targetRoles)),
+      deliveryChannels: Array.from(new Set(parsed.data.deliveryChannels ?? existing.deliveryChannels)),
+      targetLibrariesCount:
+        nextScope === 'SPECIFIC_LIBRARIES'
+          ? nextLibraryIds.length
+          : Math.max(1, parsed.data.targetLibrariesCount ?? existing.targetLibrariesCount),
       status: this.resolveStatus(nextValidTill),
     };
     const saved = await repo.saveAsync(updated, {

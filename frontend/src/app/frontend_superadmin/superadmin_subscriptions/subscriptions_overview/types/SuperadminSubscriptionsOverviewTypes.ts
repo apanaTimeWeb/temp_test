@@ -25,6 +25,8 @@ export interface SuperadminSubscriptionAuditEntry {
  */
 export interface SuperadminSubscriptionRecord {
   id: string;
+  libraryId?: string;
+  planId?: string;
   tenant: string;
   plan: string;
   cycle: 'Monthly' | 'Yearly';

@@ -37,10 +37,12 @@ export const SUPERADMIN_SUBSCRIPTION_ACTION_SCHEMA = z.object({
 });
 
 export const SUPERADMIN_NEW_SUBSCRIPTION_SCHEMA = z.object({
+  libraryId: z.string().uuid('Please select a registered library').optional(),
+  planId: z.string().uuid().optional(),
   tenant: z
     .string()
     .trim()
-    .min(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MIN_TENANT_LENGTH, 'Tenant/Library name must be at least 2 characters')
+    .min(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MIN_TENANT_LENGTH, 'Please select a registered library')
     .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_TENANT_LENGTH),
   email: z
     .string()

@@ -145,5 +145,6 @@ export interface OverviewQueryStoragePort {
   findById(id: string): Promise<SuperadminSubscriptionViewRecord | null>;
   listHistory(subscriptionId: string, limit: number): Promise<readonly SuperadminSubscriptionHistoryEntry[]>;
   listPlansCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
+  listLibrariesCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
   validatePromotionAsync?(code: string, basePriceMajor?: number): Promise<SuperadminSubscriptionPromotionQuote>;
 }

@@ -29,7 +29,7 @@ export function useSuperadminSubscriptionsOverview() {
     };
   }, []);
 
-  const { listQuery, plansQuery } = useSuperadminSubscriptionsOverviewQueries(
+  const { listQuery, plansQuery, librariesQuery } = useSuperadminSubscriptionsOverviewQueries(
     {
       search: urlState.debouncedSearch || undefined,
       status: urlState.statusFilter !== 'all' ? urlState.statusFilter : undefined,
@@ -123,6 +123,9 @@ export function useSuperadminSubscriptionsOverview() {
     planCatalog: plansQuery.data ?? [],
     plansLoading: plansQuery.isPending,
     plansError: plansQuery.isError,
+    libraryCatalog: librariesQuery.data ?? [],
+    librariesLoading: librariesQuery.isPending,
+    librariesError: librariesQuery.isError,
     isCreating: createMutation.isPending,
     isUpdating: actionMutation.isPending,
     showToast,

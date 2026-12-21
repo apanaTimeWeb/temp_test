@@ -33,4 +33,14 @@ export class SuperadminCommunicationNoticesQueryController {
   ) {
     return this.service.list(resolveVerifiedSuperadminActor(req), format);
   }
+
+  @ApiOperation({ summary: 'GET communication-notices/libraries' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Registered libraries available for in-app notice targeting.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @Get('libraries')
+  listTargetLibraries(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+  ) {
+    return this.service.listTargetLibraries(resolveVerifiedSuperadminActor(req));
+  }
 }

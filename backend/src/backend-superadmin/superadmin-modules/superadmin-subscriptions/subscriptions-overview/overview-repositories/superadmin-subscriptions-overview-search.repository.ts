@@ -10,7 +10,11 @@ import {
   SuperadminSubscriptionsOverviewConflictException,
   SuperadminSubscriptionsOverviewInternalException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
-import { queryPlansCatalogAsync, queryValidatePromotionAsync } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-catalog.repository.js';
+import {
+  queryLibrariesCatalogAsync,
+  queryPlansCatalogAsync,
+  queryValidatePromotionAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-catalog.repository.js';
 import {
   HISTORY_SELECT_COLUMNS,
   SUBSCRIPTION_SELECT_COLUMNS,
@@ -183,6 +187,10 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
 
   listPlansCatalogAsync(): Promise<readonly Record<string, unknown>[]> {
     return queryPlansCatalogAsync(this.assertReadableSource());
+  }
+
+  listLibrariesCatalogAsync(): Promise<readonly Record<string, unknown>[]> {
+    return queryLibrariesCatalogAsync(this.assertReadableSource());
   }
 
   validatePromotionAsync(rawCode: string, basePriceMajor = 0): Promise<SuperadminSubscriptionPromotionQuote> {

@@ -63,5 +63,7 @@ export function buildSubscriptionCreatePayload(newSub: SuperadminSubscriptionRec
     ),
     isTrial: newSub.status === 'Trial',
     ...(rawCoupon ? { couponCode: rawCoupon } : {}),
+    ...(typeof newSub.libraryId === 'string' && newSub.libraryId.trim() ? { libraryId: newSub.libraryId.trim() } : {}),
+    ...(typeof newSub.planId === 'string' && newSub.planId.trim() ? { planId: newSub.planId.trim() } : {}),
   };
 }

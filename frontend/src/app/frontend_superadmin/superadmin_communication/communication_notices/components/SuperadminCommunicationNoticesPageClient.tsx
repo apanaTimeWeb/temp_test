@@ -14,6 +14,7 @@ import { useSuperadminCommunicationNoticesUnsavedChangesGuard } from '@/app/fron
 import {
   useSuperadminCommunicationNoticesQuery,
   useSuperadminCommunicationNoticesMutations,
+  useSuperadminCommunicationTargetLibrariesQuery,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesQueries';
 import {
   SuperadminCommunicationNoticeSchema,
@@ -54,10 +55,22 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'Expired'>('All');
+  const targetLibrariesQuery = useSuperadminCommunicationTargetLibrariesQuery(showAdd);
+  const targetLibraries = useMemo(() => targetLibrariesQuery.data ?? [], [targetLibrariesQuery.data]);
+
+  const emptyDefaults: SuperadminCommunicationNoticeFormValues = {
+    title: '',
+    message: '',
+    validTill: '',
+    audienceScope: 'ALL_LIBRARIES',
+    targetLibraryIds: [],
+    targetRoles: ['ADMIN', 'MANAGER'],
+    deliveryChannels: ['IN_APP'],
+  };
 
   const form = useForm<SuperadminCommunicationNoticeFormValues>({
     resolver: zodResolver(SuperadminCommunicationNoticeSchema),
-    defaultValues: { title: '', message: '', validTill: '' },
+    defaultValues: emptyDefaults,
   });
 
   const { reset, formState: { isDirty } } = form;
@@ -66,7 +79,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
 
   const requestCloseAdd = async () => {
     if (isDirty && !(await confirm(tCopy('COPY.UNSAVED_CHANGES_WARNING')))) return;
-    reset({ title: '', message: '', validTill: '' });
+    reset(emptyDefaults);
     setEditItem(null);
     setShowAdd(false);
   };
@@ -76,13 +89,21 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   };
 
   const openAdd = () => {
-    reset({ title: '', message: '', validTill: '' });
+    reset(emptyDefaults);
     setEditItem(null);
     setShowAdd(true);
   };
 
   const openEdit = (n: Notice) => {
-    reset({ title: n.title, message: n.message, validTill: n.validTill });
+    reset({
+      title: n.title,
+      message: n.message,
+      validTill: n.validTill,
+      audienceScope: n.audienceScope ?? 'ALL_LIBRARIES',
+      targetLibraryIds: n.targetLibraryIds ?? [],
+      targetRoles: n.targetRoles && n.targetRoles.length > 0 ? n.targetRoles : ['ADMIN', 'MANAGER'],
+      deliveryChannels: n.deliveryChannels && n.deliveryChannels.length > 0 ? n.deliveryChannels : ['IN_APP'],
+    });
     setEditItem(n);
     setShowAdd(true);
   };
@@ -91,16 +112,29 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
     try {
       const title = values.title.trim();
       const message = values.message.trim();
+      const audienceScope = values.audienceScope ?? 'ALL_LIBRARIES';
+      const targetLibraryIds = audienceScope === 'SPECIFIC_LIBRARIES' ? values.targetLibraryIds : [];
+      const targetLibrariesCount =
+        audienceScope === 'SPECIFIC_LIBRARIES'
+          ? targetLibraryIds.length
+          : Math.max(1, targetLibraries.length);
+      const audiencePayload = {
+        audienceScope,
+        targetLibraryIds,
+        targetRoles: values.targetRoles,
+        deliveryChannels: values.deliveryChannels,
+        targetLibrariesCount,
+      };
       if (editItem) {
-        const res = await updateNotice(editItem.id, { title, message, validTill: values.validTill });
+        const res = await updateNotice(editItem.id, { title, message, validTill: values.validTill, ...audiencePayload });
         if (!(res as { success?: boolean })?.success) throw new Error('SAVE_FAILED');
         showToast(tCopy('COPY.NOTICES_TOAST_UPDATED', { title }));
       } else {
-        const res = await createNotice({ title, message, validTill: values.validTill, targetLibrariesCount: 1 });
+        const res = await createNotice({ title, message, validTill: values.validTill, ...audiencePayload });
         if (!(res as { success?: boolean })?.success) throw new Error('SAVE_FAILED');
         showToast(tCopy('COPY.NOTICES_TOAST_PUBLISHED', { title }));
       }
-      reset({ title: '', message: '', validTill: '' });
+      reset(emptyDefaults);
       setEditItem(null);
       setShowAdd(false);
     } catch {
@@ -265,6 +299,9 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
         broadcastItem={broadcastItem}
         isDeleting={isDeleting}
         isBroadcasting={isBroadcasting}
+        targetLibraries={targetLibraries}
+        librariesLoading={targetLibrariesQuery.isPending}
+        librariesError={targetLibrariesQuery.isError}
         form={form}
         onCloseAdd={requestCloseAdd}
         onSave={handleSave}

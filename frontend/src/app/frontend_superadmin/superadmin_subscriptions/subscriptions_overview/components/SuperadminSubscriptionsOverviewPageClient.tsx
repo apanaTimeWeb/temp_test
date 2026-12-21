@@ -59,6 +59,9 @@ export default function SuperadminSubscriptionsOverviewPageClient({
     planCatalog,
     plansLoading,
     plansError,
+    libraryCatalog,
+    librariesLoading,
+    librariesError,
     isCreating,
     isUpdating,
     showToast,
@@ -204,6 +207,9 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         planCatalog={planCatalog}
         plansLoading={plansLoading}
         plansError={plansError}
+        libraryCatalog={libraryCatalog}
+        librariesLoading={librariesLoading}
+        librariesError={librariesError}
         isHistoryModalOpen={isHistoryModalOpen}
         onCloseHistoryModal={() => setIsHistoryModalOpen(false)}
       />

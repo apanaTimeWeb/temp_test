@@ -6,6 +6,10 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
+import {
+  isValidBranchWeeklyHolidays,
+  isValidBranchWorkingHours,
+} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-schedule.utils.js';
 
 export const BranchUpdateRequestSchema = z
   .object({
@@ -19,8 +23,25 @@ export const BranchUpdateRequestSchema = z
     email: z.string().trim().email().max(254).optional(),
     capacity: z.number().int().min(1).max(10000).optional(),
     shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS).optional(),
-    workingHours: z.string().trim().max(120).optional(),
-    weeklyHolidays: z.string().trim().max(120).optional(),
+    workingHours: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .refine(
+        isValidBranchWorkingHours,
+        'workingHours must be 24x7 or a valid time range (e.g. "06:00 AM - 10:00 PM" or "06:00 - 22:00")',
+      )
+      .optional(),
+    weeklyHolidays: z
+      .string()
+      .trim()
+      .max(80)
+      .refine(
+        isValidBranchWeeklyHolidays,
+        'weeklyHolidays must be "None" or 1–6 unique weekday names (e.g. "Sunday" or "Saturday, Sunday")',
+      )
+      .optional(),
     allowedModules: z.union([z.record(z.string(), z.boolean()), z.array(z.string().trim().min(1))]).optional(),
   })
   .strict();

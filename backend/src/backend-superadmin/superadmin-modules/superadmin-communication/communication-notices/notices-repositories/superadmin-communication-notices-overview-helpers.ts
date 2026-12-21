@@ -4,14 +4,17 @@
 import { randomUUID } from 'node:crypto';
 
 import type {
+  CommunicationNoticeAudienceScope,
   CommunicationNoticeAuditContext,
+  CommunicationNoticeDeliveryChannel,
   CommunicationNoticeRecord,
+  CommunicationNoticeTargetRole,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
 
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const NOTICE_SELECT_COLUMNS =
-  'id, title, message, valid_till, target_libraries_count, status, posted_by, created_at, last_broadcast_at';
+  'id, title, message, valid_till, target_libraries_count, audience_scope, target_library_ids, target_roles, delivery_channels, status, posted_by, created_at, last_broadcast_at';
 
 export interface CommunicationNoticeRow {
   readonly id: string;
@@ -19,6 +22,10 @@ export interface CommunicationNoticeRow {
   readonly message: string;
   readonly valid_till: string;
   readonly target_libraries_count: number;
+  readonly audience_scope?: CommunicationNoticeAudienceScope | null;
+  readonly target_library_ids?: unknown;
+  readonly target_roles?: unknown;
+  readonly delivery_channels?: unknown;
   readonly status: CommunicationNoticeRecord['status'];
   readonly posted_by: string | null;
   readonly created_at: Date | string;
@@ -38,14 +45,39 @@ function toIsoStringOptional(value: Date | string | null | undefined): string | 
   return value instanceof Date ? value.toISOString() : String(value);
 }
 
+function toStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 export function mapNoticeRow(row: CommunicationNoticeRow): CommunicationNoticeRecord {
   const lastBroadcastAt = toIsoStringOptional(row.last_broadcast_at);
+  const audienceScope: CommunicationNoticeAudienceScope =
+    row.audience_scope === 'SPECIFIC_LIBRARIES' ? 'SPECIFIC_LIBRARIES' : 'ALL_LIBRARIES';
+  const rawRoles = toStringArray(row.target_roles).filter(
+    (r): r is CommunicationNoticeTargetRole => r === 'ADMIN' || r === 'MANAGER',
+  );
+  const rawChannels = toStringArray(row.delivery_channels).filter(
+    (c): c is CommunicationNoticeDeliveryChannel => c === 'IN_APP' || c === 'WHATSAPP',
+  );
   return {
     id: row.id,
     title: row.title,
     message: row.message,
     validTill: row.valid_till,
     targetLibrariesCount: Number(row.target_libraries_count ?? 0),
+    audienceScope,
+    targetLibraryIds: toStringArray(row.target_library_ids),
+    targetRoles: rawRoles.length > 0 ? rawRoles : ['ADMIN', 'MANAGER'],
+    deliveryChannels: rawChannels.length > 0 ? rawChannels : ['IN_APP'],
     status: row.status,
     ...(row.posted_by != null ? { postedBy: row.posted_by } : {}),
     createdAt: toIsoStringRequired(row.created_at),

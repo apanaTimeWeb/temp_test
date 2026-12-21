@@ -20,6 +20,18 @@ export const SuperadminCommunicationNoticeSchema = z.object({
     invalid_type_error: "SUPERADMIN_COMMUNICATION.VALIDATION.ENTER_A_VALID_TEXT_VALUE"
   }).trim().min(5, "SUPERADMIN_COMMUNICATION.VALIDATION.ENTER_A_NOTICE_MESSAGE_WITH_AT_LEAST_5_CHARACTERS").max(4000, "SUPERADMIN_COMMUNICATION.VALIDATION.MESSAGE_MUST_BE_4_000_CHARACTERS_OR_FEWER"),
   validTill: SuperadminCommunicationIsoDateSchema,
+  audienceScope: z.enum(['ALL_LIBRARIES', 'SPECIFIC_LIBRARIES']).default('ALL_LIBRARIES'),
+  targetLibraryIds: z.array(z.string().uuid()).max(200).default([]),
+  targetRoles: z.array(z.enum(['ADMIN', 'MANAGER'])).min(1, "SUPERADMIN_COMMUNICATION.VALIDATION.SELECT_AT_LEAST_ONE_ROLE").default(['ADMIN', 'MANAGER']),
+  deliveryChannels: z.array(z.enum(['IN_APP', 'WHATSAPP'])).min(1, "SUPERADMIN_COMMUNICATION.VALIDATION.SELECT_AT_LEAST_ONE_CHANNEL").default(['IN_APP']),
+}).superRefine((data, ctx) => {
+  if (data.audienceScope === 'SPECIFIC_LIBRARIES' && data.targetLibraryIds.length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['targetLibraryIds'],
+      message: "SUPERADMIN_COMMUNICATION.VALIDATION.SELECT_AT_LEAST_ONE_LIBRARY",
+    });
+  }
 });
 /**
  * Defines the public SuperadminCommunicationNoticeFormValues contract for communication notices. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.

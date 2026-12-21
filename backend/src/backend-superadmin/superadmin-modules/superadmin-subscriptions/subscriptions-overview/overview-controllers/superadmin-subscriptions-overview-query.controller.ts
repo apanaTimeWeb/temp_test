@@ -111,6 +111,15 @@ export class SuperadminSubscriptionsOverviewQueryController {
     return this.listQueryService.listPlans(this.extractActor(req));
   }
 
+  @ApiOperation({ summary: 'List registered libraries for subscription creation dropdown' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Registered libraries retrieved.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @Get('libraries')
+  libraries(@Req() req: OverviewReq) {
+    return this.listQueryService.listLibraries(this.extractActor(req));
+  }
+
   @ApiOperation({ summary: 'Validate a SaaS promotion code and compute discount quote' })
   @ApiQuery({ name: 'code', required: true, type: String })
   @ApiQuery({ name: 'amount', required: false, type: Number })

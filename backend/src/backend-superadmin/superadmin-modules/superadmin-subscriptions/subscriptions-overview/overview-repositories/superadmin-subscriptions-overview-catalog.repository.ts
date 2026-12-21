@@ -43,6 +43,28 @@ export async function queryPlansCatalogAsync(ds: DataSource): Promise<readonly R
   }
 }
 
+export async function queryLibrariesCatalogAsync(ds: DataSource): Promise<readonly Record<string, unknown>[]> {
+  try {
+    const rows = (await ds.query(
+      `SELECT id::text AS id, name, code, city, contact_email, status
+       FROM public.libraries
+       WHERE deleted_at IS NULL
+       ORDER BY name ASC, id ASC
+       LIMIT 200`,
+    )) as Array<Record<string, unknown>>;
+    return rows.map((row) => ({
+      id: String(row.id ?? ''),
+      name: String(row.name ?? ''),
+      code: String(row.code ?? ''),
+      city: String(row.city ?? ''),
+      contactEmail: typeof row.contact_email === 'string' ? row.contact_email : null,
+      status: String(row.status ?? 'ACTIVE'),
+    }));
+  } catch (err) {
+    mapOverviewPgError(err, 'SUBSCRIPTIONS.OVERVIEW.LIBRARIES_QUERY_FAILED');
+  }
+}
+
 export async function queryValidatePromotionAsync(
   ds: DataSource,
   rawCode: string,

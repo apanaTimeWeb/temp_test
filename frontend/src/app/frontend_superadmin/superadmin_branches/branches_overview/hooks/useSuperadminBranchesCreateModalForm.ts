@@ -5,6 +5,10 @@
 import { useState, useEffect, useMemo, type FormEvent } from 'react';
 import type { ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import type { SuperadminBranchRecord, SuperadminLibraryOption } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
+import {
+  isValidBranchWeeklyHolidays,
+  isValidBranchWorkingHours,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_schedule_utils';
 
 interface UseSuperadminBranchesCreateModalFormParams {
   availableLibraries: SuperadminLibraryOption[];
@@ -102,6 +106,16 @@ export function useSuperadminBranchesCreateModalForm({
       return;
     }
     const resolvedManagerPhone = rawManagerPhone.length >= 10 ? rawManagerPhone : resolvedPhone;
+    const normalizedWorkingHours = workingHours.trim();
+    const normalizedWeeklyHolidays = weeklyHolidays.trim() || 'None';
+    if (!isValidBranchWorkingHours(normalizedWorkingHours)) {
+      setErrorMsg('Working Hours must be 24x7 or a valid time range (e.g. 06:00 AM - 10:00 PM) with different start and end times.');
+      return;
+    }
+    if (!isValidBranchWeeklyHolidays(normalizedWeeklyHolidays)) {
+      setErrorMsg('Weekly Holidays must be "None" or 1–6 unique weekday names.');
+      return;
+    }
 
     const res = await onSubmit({
       libraryId,
@@ -120,8 +134,8 @@ export function useSuperadminBranchesCreateModalForm({
       adminName: 'Organization Admin',
       adminEmail: 'admin@libraryos.io',
       openingDate: new Date().toISOString().split('T')[0],
-      workingHours,
-      weeklyHolidays,
+      workingHours: normalizedWorkingHours,
+      weeklyHolidays: normalizedWeeklyHolidays,
       capacity,
       activeMembers: 0,
       physicalBooks: 0,

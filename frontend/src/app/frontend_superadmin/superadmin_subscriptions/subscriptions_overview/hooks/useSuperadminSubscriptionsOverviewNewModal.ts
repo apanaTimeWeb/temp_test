@@ -16,6 +16,8 @@ import { useSuperadminSubscriptionsOverviewPromo } from '@/app/frontend_superadm
 import type { SubscriptionPlanCatalogItem } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
 
 const EMPTY_DEFAULTS: SuperadminNewSubscriptionValues = {
+  libraryId: undefined,
+  planId: undefined,
   tenant: '',
   email: '',
   plan: '',
@@ -72,6 +74,7 @@ export function useSuperadminSubscriptionsOverviewNewModal({
     const firstPlan = planCatalog[0];
     if (!firstPlan || getValues('plan')) return;
     setValue('plan', firstPlan.name, { shouldDirty: false });
+    if (firstPlan.id) setValue('planId', firstPlan.id, { shouldDirty: false });
     setValue('customPrice', firstPlan.price, { shouldDirty: false });
     setValue('branchesCount', firstPlan.branches, { shouldDirty: false });
   }, [isOpen, planCatalog, getValues, setValue]);
@@ -103,6 +106,8 @@ export function useSuperadminSubscriptionsOverviewNewModal({
     const normalizedCoupon = promo.appliedPromo?.code || (values.couponCode?.trim() ? values.couponCode.trim().toUpperCase() : undefined);
     onCreate({
       id: '',
+      ...(values.libraryId ? { libraryId: values.libraryId } : {}),
+      ...(values.planId ? { planId: values.planId } : {}),
       tenant: values.tenant.trim(),
       plan: values.plan,
       cycle: values.cycle,

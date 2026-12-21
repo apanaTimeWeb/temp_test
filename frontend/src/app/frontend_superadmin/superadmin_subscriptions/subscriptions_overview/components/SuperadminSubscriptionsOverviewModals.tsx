@@ -2,7 +2,10 @@
 'use client';
 
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
-import type { SubscriptionPlanCatalogItem } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
+import type {
+  SubscriptionLibraryCatalogItem,
+  SubscriptionPlanCatalogItem,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
 import SuperadminSubscriptionsOverviewActionModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewActionModal';
 import SuperadminSubscriptionsOverviewNewModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewNewModal';
 import SuperadminSubscriptionsOverviewHistoryModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewHistoryModal';
@@ -20,6 +23,9 @@ export interface SuperadminSubscriptionsOverviewModalsProps {
   planCatalog?: SubscriptionPlanCatalogItem[];
   plansLoading?: boolean;
   plansError?: boolean;
+  libraryCatalog?: SubscriptionLibraryCatalogItem[];
+  librariesLoading?: boolean;
+  librariesError?: boolean;
   isHistoryModalOpen: boolean;
   onCloseHistoryModal: () => void;
 }
@@ -37,6 +43,9 @@ export default function SuperadminSubscriptionsOverviewModals({
   planCatalog = [],
   plansLoading = false,
   plansError = false,
+  libraryCatalog = [],
+  librariesLoading = false,
+  librariesError = false,
   isHistoryModalOpen,
   onCloseHistoryModal,
 }: SuperadminSubscriptionsOverviewModalsProps) {
@@ -58,6 +67,9 @@ export default function SuperadminSubscriptionsOverviewModals({
         planCatalog={planCatalog}
         plansLoading={plansLoading}
         plansError={plansError}
+        libraryCatalog={libraryCatalog}
+        librariesLoading={librariesLoading}
+        librariesError={librariesError}
       />
       <SuperadminSubscriptionsOverviewHistoryModal
         subscription={selectedSub}

@@ -20,6 +20,7 @@ import {
 import type {
   CommunicationNoticeAuditContext,
   CommunicationNoticeRecord,
+  CommunicationNoticeTargetLibrary,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
 
 /**
@@ -104,6 +105,32 @@ export class SuperadminCommunicationNoticesOverviewRepository {
   }
 
   /**
+   * Lists registered libraries available for notice audience targeting (read-only lookup against public.libraries).
+   */
+  async listTargetLibrariesAsync(): Promise<CommunicationNoticeTargetLibrary[]> {
+    const ds = this.assertReady();
+    try {
+      const rows = (await ds.query(
+        `SELECT id::text AS id, name, code, city, status
+         FROM public.libraries
+         WHERE deleted_at IS NULL
+         ORDER BY name ASC, id ASC
+         LIMIT 200`,
+      )) as Array<Record<string, unknown>>;
+      return rows.map((row) => ({
+        id: String(row.id ?? ''),
+        name: String(row.name ?? ''),
+        code: String(row.code ?? ''),
+        city: String(row.city ?? ''),
+        status: String(row.status ?? 'ACTIVE'),
+      }));
+    } catch (error: unknown) {
+      if (error instanceof SuperadminCommunicationNoticesInternalException) throw error;
+      throw new SuperadminCommunicationNoticesInternalException('Failed to query target libraries from PostgreSQL');
+    }
+  }
+
+  /**
    * Inserts or updates an active notice without resurrecting soft-deleted rows; commits audit/outbox atomically.
    */
   async saveAsync(
@@ -115,15 +142,20 @@ export class SuperadminCommunicationNoticesOverviewRepository {
       const executeSave = async (executor: QueryRunnerLike): Promise<CommunicationNoticeRecord> => {
         const rows = (await executor.query(
           `INSERT INTO public.superadmin_communication_notices_records (
-             id, title, message, valid_till, target_libraries_count, status,
-             posted_by, created_at, last_broadcast_at, updated_at
+             id, title, message, valid_till, target_libraries_count,
+             audience_scope, target_library_ids, target_roles, delivery_channels,
+             status, posted_by, created_at, last_broadcast_at, updated_at
            )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::timestamptz, NOW())
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10, $11, $12::timestamptz, $13::timestamptz, NOW())
            ON CONFLICT (id) DO UPDATE SET
              title = EXCLUDED.title,
              message = EXCLUDED.message,
              valid_till = EXCLUDED.valid_till,
              target_libraries_count = EXCLUDED.target_libraries_count,
+             audience_scope = EXCLUDED.audience_scope,
+             target_library_ids = EXCLUDED.target_library_ids,
+             target_roles = EXCLUDED.target_roles,
+             delivery_channels = EXCLUDED.delivery_channels,
              status = EXCLUDED.status,
              posted_by = EXCLUDED.posted_by,
              last_broadcast_at = EXCLUDED.last_broadcast_at,
@@ -136,6 +168,10 @@ export class SuperadminCommunicationNoticesOverviewRepository {
             record.message,
             record.validTill,
             Number(record.targetLibrariesCount ?? 0),
+            record.audienceScope,
+            JSON.stringify(record.targetLibraryIds ?? []),
+            JSON.stringify(record.targetRoles ?? ['ADMIN', 'MANAGER']),
+            JSON.stringify(record.deliveryChannels ?? ['IN_APP']),
             record.status,
             record.postedBy ?? null,
             record.createdAt,

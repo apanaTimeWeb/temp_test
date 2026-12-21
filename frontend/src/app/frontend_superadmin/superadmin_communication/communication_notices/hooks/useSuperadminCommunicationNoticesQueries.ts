@@ -7,10 +7,12 @@ import { SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS } from '@/app/frontend_supe
 import { readCommunicationNoticesScope } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesEnvelope';
 import {
   fetchSuperadminCommunicationNotices,
+  fetchSuperadminCommunicationTargetLibraries,
   createSuperadminCommunicationNotice,
   updateSuperadminCommunicationNotice,
   deleteSuperadminCommunicationNotice,
   broadcastSuperadminCommunicationNotice,
+  type SuperadminCommunicationNoticeMutationPayload,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api';
 
 export function useSuperadminCommunicationNoticesQuery() {
@@ -18,6 +20,16 @@ export function useSuperadminCommunicationNoticesQuery() {
   return useQuery({
     queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.scopedLists(scope),
     queryFn: fetchSuperadminCommunicationNotices,
+  });
+}
+
+export function useSuperadminCommunicationTargetLibrariesQuery(enabled: boolean) {
+  const scope = useMemo(() => readCommunicationNoticesScope(), []);
+  return useQuery({
+    queryKey: [...SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.scopedLists(scope), 'target-libraries'],
+    queryFn: fetchSuperadminCommunicationTargetLibraries,
+    enabled,
+    staleTime: 60_000,
   });
 }
 
@@ -40,7 +52,7 @@ export function useSuperadminCommunicationNoticesMutations() {
   );
 
   const createMutation = useMutation({
-    mutationFn: async (payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number }) => {
+    mutationFn: async (payload: SuperadminCommunicationNoticeMutationPayload & { title: string; message: string; validTill: string }) => {
       const intent = `create:${JSON.stringify(payload)}`;
       const res = await createSuperadminCommunicationNotice(payload, keyFor(intent));
       intentKeysRef.current.delete(intent);
@@ -50,7 +62,7 @@ export function useSuperadminCommunicationNoticesMutations() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, payload }: { id: string; payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number } }) => {
+    mutationFn: async ({ id, payload }: { id: string; payload: SuperadminCommunicationNoticeMutationPayload }) => {
       const intent = `update:${id}:${JSON.stringify(payload)}`;
       const res = await updateSuperadminCommunicationNotice(id, payload, keyFor(intent));
       intentKeysRef.current.delete(intent);
@@ -81,8 +93,8 @@ export function useSuperadminCommunicationNoticesMutations() {
 
   return {
     invalidateNotices,
-    createNotice: useCallback((p: { title: string; message: string; validTill: string; targetLibrariesCount?: number }) => createMutation.mutateAsync(p), [createMutation]),
-    updateNotice: useCallback((id: string, p: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number }) => updateMutation.mutateAsync({ id, payload: p }), [updateMutation]),
+    createNotice: useCallback((p: SuperadminCommunicationNoticeMutationPayload & { title: string; message: string; validTill: string }) => createMutation.mutateAsync(p), [createMutation]),
+    updateNotice: useCallback((id: string, p: SuperadminCommunicationNoticeMutationPayload) => updateMutation.mutateAsync({ id, payload: p }), [updateMutation]),
     deleteNotice: useCallback((id: string) => deleteMutation.mutateAsync(id), [deleteMutation]),
     broadcastNotice: useCallback((id: string) => broadcastMutation.mutateAsync(id), [broadcastMutation]),
     isSaving: createMutation.isPending || updateMutation.isPending,

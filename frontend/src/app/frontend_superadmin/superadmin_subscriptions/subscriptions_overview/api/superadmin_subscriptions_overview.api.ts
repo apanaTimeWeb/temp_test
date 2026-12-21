@@ -43,6 +43,10 @@ export async function fetchSubscriptionPlansCatalog(): Promise<ApiResponse<unkno
   return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.plansCatalog, { method: 'GET' });
 }
 
+export async function fetchSubscriptionLibrariesCatalog(): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.librariesCatalog, { method: 'GET' });
+}
+
 export async function validateSubscriptionPromotion(
   code: string,
   amount?: number,

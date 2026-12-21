@@ -11,6 +11,9 @@
       "STUDENT_NAME_MUST_BE_120_CHARACTERS_OR_FEWER": "विद्यार्थी का नाम 120 वर्णों या उससे कम होना चाहिए।",
       "TITLE_MUST_BE_120_CHARACTERS_OR_FEWER": "शीर्षक 120 वर्णों या उससे कम होना चाहिए।",
       "ENTER_A_REAL_CALENDAR_DATE": "वास्तविक कैलेंडर तारीख दर्ज करें।",
+      "SELECT_AT_LEAST_ONE_LIBRARY": "कम से कम एक लक्ष्य लाइब्रेरी चुनें।",
+      "SELECT_AT_LEAST_ONE_ROLE": "कम से कम एक प्राप्तकर्ता भूमिका चुनें।",
+      "SELECT_AT_LEAST_ONE_CHANNEL": "कम से कम एक डिलीवरी चैनल चुनें।",
       "PROVIDE_VALID_FORM_DATA": "कृपया मान्य फ़ॉर्म डेटा प्रदान करें।",
       "ENTER_A_VALID_TEXT_VALUE": "कृपया मान्य पाठ दर्ज करें।",
       "CHOOSE_A_VALID_BOOLEAN_VALUE": "कृपया मान्य हाँ/नहीं विकल्प चुनें।",
@@ -286,7 +289,26 @@
       "NOTICES_BROADCAST_COST_LABEL": "लागत सुरक्षा सूचना:",
       "NOTICES_BROADCAST_COST_BODY": "सर्वर API प्रसारण सशुल्क SMS/WhatsApp गेटवे ट्रिगर करता है। नियमित घोषणाओं के लिए निःशुल्क WhatsApp Web (शून्य API लागत) का उपयोग करें।",
       "NOTICES_SHARE_WHATSAPP_FREE": "WhatsApp Web से साझा करें (निःशुल्क)",
-      "NOTICES_BROADCASTING": "प्रसारण जारी है…"
+      "NOTICES_BROADCASTING": "प्रसारण जारी है…",
+      "NOTICES_AUDIENCE_SECTION_TITLE": "इन-ऐप सूचना प्राप्तकर्ता और डिलीवरी",
+      "NOTICES_AUDIENCE_SCOPE_LABEL": "लक्ष्य दर्शक दायरा",
+      "NOTICES_AUDIENCE_ALL_LIBRARIES": "सभी पंजीकृत लाइब्रेरी",
+      "NOTICES_AUDIENCE_SPECIFIC_LIBRARIES": "चुनी हुई लाइब्रेरी",
+      "NOTICES_AUDIENCE_ALL_SHORT": "सभी लाइब्रेरी",
+      "NOTICES_AUDIENCE_COLUMN": "प्राप्तकर्ता",
+      "NOTICES_LIBRARIES_SHORT": "लाइब्रेरी",
+      "NOTICES_SELECT_LIBRARIES_LABEL": "लक्ष्य लाइब्रेरी चुनें",
+      "NOTICES_SELECTED_COUNT": "{count} चयनित",
+      "NOTICES_SEARCH_LIBRARIES_PLACEHOLDER": "नाम, कोड या शहर से लाइब्रेरी खोजें…",
+      "NOTICES_LIBRARIES_LOADING": "पंजीकृत लाइब्रेरी लोड हो रही हैं…",
+      "NOTICES_LIBRARIES_ERROR": "पंजीकृत लाइब्रेरी लोड नहीं हो सकीं।",
+      "NOTICES_LIBRARIES_EMPTY": "कोई मेल खाने वाली लाइब्रेरी नहीं मिली।",
+      "NOTICES_TARGET_ROLES_LABEL": "प्राप्तकर्ता पोर्टल भूमिकाएँ",
+      "NOTICES_ROLE_ADMIN": "लाइब्रेरी एडमिन",
+      "NOTICES_ROLE_MANAGER": "ब्रांच मैनेजर",
+      "NOTICES_DELIVERY_CHANNELS_LABEL": "डिलीवरी चैनल",
+      "NOTICES_CHANNEL_IN_APP": "इन-ऐप सूचना",
+      "NOTICES_CHANNEL_WHATSAPP": "WhatsApp प्रसारण"
     }
   }
 }

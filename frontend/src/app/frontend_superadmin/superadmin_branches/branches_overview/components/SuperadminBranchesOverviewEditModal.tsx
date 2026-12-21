@@ -5,6 +5,10 @@ import { createPortal } from 'react-dom';
 import { X, Edit2, Check } from 'lucide-react';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import SuperadminBranchesOverviewEditModalFields from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewEditModalFields';
+import {
+  isValidBranchWeeklyHolidays,
+  isValidBranchWorkingHours,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_schedule_utils';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 interface SuperadminBranchesOverviewEditModalProps {
@@ -80,6 +84,11 @@ export default function SuperadminBranchesOverviewEditModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !city.trim() || !managerName.trim()) return;
+    const normalizedWorkingHours = workingHours.trim();
+    const normalizedWeeklyHolidays = weeklyHolidays.trim() || 'None';
+    if (!isValidBranchWorkingHours(normalizedWorkingHours) || !isValidBranchWeeklyHolidays(normalizedWeeklyHolidays)) {
+      return;
+    }
 
     onSave(branch.id, {
       name: name.trim(),
@@ -93,8 +102,8 @@ export default function SuperadminBranchesOverviewEditModal({
       managerEmail: managerEmail.trim(),
       managerPhone: managerPhone.trim(),
       capacity,
-      workingHours,
-      weeklyHolidays,
+      workingHours: normalizedWorkingHours,
+      weeklyHolidays: normalizedWeeklyHolidays,
       allowedModules: modules,
     });
     onClose();

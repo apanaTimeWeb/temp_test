@@ -4,6 +4,7 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
+  fetchSubscriptionLibrariesCatalog,
   fetchSubscriptionPlansCatalog,
   fetchSubscriptionsOverview,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
@@ -19,9 +20,19 @@ import {
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewEnvelope';
 
 export interface SubscriptionPlanCatalogItem {
+  id?: string;
   name: string;
   price: number;
   branches: number;
+}
+
+export interface SubscriptionLibraryCatalogItem {
+  id: string;
+  name: string;
+  code: string;
+  city: string;
+  contactEmail: string | null;
+  status: string;
 }
 
 export interface SubscriptionsOverviewListParams {
@@ -106,7 +117,9 @@ export function useSuperadminSubscriptionsOverviewQueries(
               ? Math.round(rec.monthlyPriceMinor / 100)
               : Number(rec.monthlyPrice ?? rec.price ?? 0);
           const branches = Number(rec.maxBranches ?? rec.branchLimit ?? rec.branches ?? 1);
+          const id = typeof rec.id === 'string' && rec.id.trim() ? rec.id.trim() : undefined;
           return {
+            ...(id ? { id } : {}),
             name,
             price: Number.isFinite(price) ? price : 0,
             branches: Number.isFinite(branches) && branches > 0 ? branches : 1,
@@ -118,5 +131,34 @@ export function useSuperadminSubscriptionsOverviewQueries(
     staleTime: 120_000,
   });
 
-  return { listQuery, plansQuery };
+  const librariesQuery = useQuery({
+    queryKey: [...SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all, 'libraries'],
+    queryFn: async (): Promise<SubscriptionLibraryCatalogItem[]> => {
+      const res = await fetchSubscriptionLibrariesCatalog();
+      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+        throw new Error('LIBRARIES_LOAD_FAILED');
+      }
+      const raw = unwrapSubscriptionArray(res) ?? [];
+      return raw
+        .map((item) => {
+          const rec = (item ?? {}) as Record<string, unknown>;
+          const id = String(rec.id ?? '').trim();
+          const name = String(rec.name ?? '').trim();
+          if (!id || !name) return null;
+          return {
+            id,
+            name,
+            code: String(rec.code ?? ''),
+            city: String(rec.city ?? ''),
+            contactEmail: typeof rec.contactEmail === 'string' ? rec.contactEmail : null,
+            status: String(rec.status ?? 'ACTIVE'),
+          };
+        })
+        .filter((l): l is SubscriptionLibraryCatalogItem => l !== null);
+    },
+    enabled: shouldLoadPlans,
+    staleTime: 60_000,
+  });
+
+  return { listQuery, plansQuery, librariesQuery };
 }

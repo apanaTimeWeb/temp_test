@@ -16,7 +16,22 @@ export const SuperadminCommunicationNoticeResponseSchema = z.object({
   createdAt: z.string().optional(),
   validTill: z.string().optional(),
   lastBroadcastAt: z.string().optional(),
+  targetLibrariesCount: z.number().optional(),
+  audienceScope: z.enum(['ALL_LIBRARIES', 'SPECIFIC_LIBRARIES']).optional(),
+  targetLibraryIds: z.array(z.string()).optional(),
+  targetRoles: z.array(z.enum(['ADMIN', 'MANAGER'])).optional(),
+  deliveryChannels: z.array(z.enum(['IN_APP', 'WHATSAPP'])).optional(),
 }).passthrough();
+
+export const SuperadminCommunicationTargetLibrariesResponseSchema = z.array(
+  z.object({
+    id: SuperadminCommunicationIdentifierSchema,
+    name: z.string(),
+    code: z.string().optional(),
+    city: z.string().optional(),
+    status: z.string().optional(),
+  }).passthrough(),
+);
 
 export const SuperadminCommunicationNoticesResponseSchema = z.array(SuperadminCommunicationNoticeResponseSchema);
 
