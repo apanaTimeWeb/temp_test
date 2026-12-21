@@ -6057,7 +6057,7 @@ Do not fail the implementation solely because AI cannot run the application. Dis
 
 ### Dashboard / UI Data APIs
 
-Verify complex dashboards are not implemented as a forbidden Mega API when the architecture requires widget/feature-sliced APIs.
+Verify complex dashboards are NOT implemented as a forbidden single Mega API **and** NOT over-fragmented into `15–20+` single-card micro-APIs. Expect **`3–6` balanced, parallel, domain-section APIs** (group fast same-cadence KPIs together; split heavy charts/feeds/occupancy; if an aggregator endpoint is contract-required, verify `Promise.allSettled` partial responses per V1 Rule 114).
 
 ---
 
@@ -6325,6 +6325,7 @@ Verify `{role}-core/` contains ONLY:
 - pipes
 - middleware
 - the role's root module file & cross-cutting framework plumbing explicitly permitted by architecture (e.g., `{role}-core-feature-flag.service.ts` per Rule 108 — zero domain business logic)
+- **Conditional `{role}-migrations/` exception (Rule 24):** permitted ONLY for multi-table forward index/enum cleanup or role-core-only infra tables (e.g., `{role}_idempotency_keys`); omit when unused (do NOT create an empty folder — e.g., `superadmin-core/` omits it). Single-table feature DDL stays in `{submodule}-migrations/`; global platform tables stay in `src/core/*/migrations/`.
 
 Flag as Architecture Violation if `{role}-core/` contains ANY of:
 
@@ -6349,7 +6350,7 @@ Verify the feature uses `module-scoped` ORM registration (`TypeOrmModule.forFeat
 Verify against `V1` non-numbered gates:
 - **0F (Anti-Double-Prefixing):** Artifact subfolders use capability stem (`{capability}-{artifact}/`, never `{role}-{domain}-{artifact}/`), while implementation files use `[role]-[submodule]-[desc].[type].ts`.
 - **0G (P0 Multi-Tenancy):** JWT payload is sole `gymId`/`branchId` source; every `TENANT_DB` query filters `gymId` (+ `branchId` when `BRANCH_SCOPED`); `MASTER_GLOBAL`/`PLATFORM_SCOPED` in `MASTER_DB` exempt.
-- **0G-A..D (Approved Stack, Seeds, Redis, Placement):** Packages match Rule 0G-A (`typeorm`, `pg`/`pg-mem`, NO SQLite/Prisma/RabbitMQ/Kafka); idempotent transactional seeds live in `{submodule}-seeds/` or `{submodule}-tests/harness/`; Redis usages obey Rule 0G-C (Streams vs Pub/Sub vs BullMQ); zero loose implementation `.ts` files outside `{capability}-{artifact}/`.
+- **0G-A..D (Approved Stack, Seeds, Redis, Placement):** Packages match Rule 0G-A (`typeorm`, `pg`/`pg-mem`, NO SQLite/Prisma/RabbitMQ/Kafka); idempotent transactional seeds live in `{submodule}-seeds/` or `{submodule}-tests/harness/`; Redis usages obey Rule 0G-C (Streams vs Pub/Sub vs BullMQ; explicitly distinguish Redis infra plumbing from opt-in read-through `GET` caching `X-Cache: HIT|MISS|BYPASS` vs mutating `X-Cache: IDEMPOTENCY_HIT`; production `rediss://` must fail fast rather than silently falling back to noop); zero loose implementation `.ts` files outside `{capability}-{artifact}/`.
 - **0H & 0I (SSOT Naming & Depth = 1):** Hierarchy stops strictly at Tier-4 `{submodule}/` (exempting only `{submodule}-tests/{unit,fixtures,harness}`, `{submodule}-locales/`, `contracts/`).
 
 ---
@@ -6380,7 +6381,7 @@ Verify ALL of:
 - file and class names remain collision-resistant for AI context;
 - every backend role container contains EXACTLY the two mandatory top-level directories: `{role}-core/` and `{role}-modules/` — any feature module placed directly under `backend-{role}/` is a Rule 2 Architecture Violation;
 - under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), all feature artifact sub-folders MUST live inside `{submodule}/` and follow the canonical `{capability}-{artifact}/` naming table (`{submodule}-services/`, `{submodule}-controllers/`, `{submodule}-repositories/`, `{submodule}-dto/`, `{submodule}-mappers/`, `{submodule}-domain/`, `{submodule}-types/`, `{submodule}-constants/`, `{submodule}-exceptions/`, `{submodule}-tests/`, `contracts/`, plus conditional `{submodule}-locales/`, `{submodule}-jobs/`, `{submodule}-adapters/`, `{submodule}-migrations/`, `{submodule}-seeds/`) — unprefixed alternatives (`services/`, `dto/`, `mappers/`, etc.) or placing artifact folders directly under `{role}-{domain}/` (violating Domain Quarantine) are Critical Architecture Violations;
-- `{role}-core/` contains ONLY framework infrastructure (guards, decorators, interceptors, pipes, middleware, root module, `{role}-core-feature-flag.service.ts` per Rule 108) — business logic in `{role}-core/` is an Architecture Violation.
+- `{role}-core/` contains ONLY framework infrastructure (guards, decorators, interceptors, pipes, middleware, root module, `{role}-core-feature-flag.service.ts` per Rule 108, and conditional `{role}-migrations/` ONLY for multi-table cleanup/enum sync or role-core infra tables — omit when unused) — business logic in `{role}-core/` is an Architecture Violation.
 
 IMPORTANT:
 
@@ -6533,7 +6534,8 @@ Verify:
 - required values fail startup;
 - types are validated;
 - secret/config lookup is centralized;
-- production secrets are not hardcoded.
+- production secrets are not hardcoded;
+- **CLI & `.env.example` key parity (P1 `CONFIG_DRIFT`):** standalone CLI scripts (migration runners, seeds, workers) read the exact same canonical env var names as the app config schema & single committed `.env.example` (never e.g. `DB_USER` in runner vs `DB_USERNAME` in `.env`), with zero duplicate active env files confusing deployments.
 
 ---
 
@@ -6721,7 +6723,10 @@ Verify:
 - no unsafe drop + required-column replacement in one step;
 - legacy clients remain compatible during migration where required;
 - dangerous migrations are human-reviewed where required;
-- tested on BOTH fresh empty DB and upgraded previous schema (zero manual/runtime `ALTER TABLE` hotfixes or regex DDL rewriting; static SQL/entity/migration parity passes per Rule 90 Gate 5).
+- tested on BOTH fresh empty DB and upgraded previous schema (zero manual/runtime `ALTER TABLE` hotfixes or regex DDL rewriting; static SQL/entity/migration parity passes per Rule 90 Gate 5);
+- **Explicit Ordered Registry (Rule 24A):** single explicit ordered registry file per DB target (e.g., `master-runtime-migrations.registry.ts` — NO wildcard globs), same-PR registration of every new timestamped migration, non-migration helper/evidence scripts excluded from execution, and one CLI command (`npm run db:migrate`) able to build from 0 to latest (plus non-mutating `--list` dry check);
+- **Read-Only Snapshot & Doc Truth (Rule 24B):** NEVER collapse history into 1 giant editable migration; use live `\d+` / DB IDE or auto-generated read-only `pg_dump --schema-only` snapshot for full-schema viewing, and ensure proposed design docs (`database-architecture/*.md`) carry a `PROPOSED — NOT DEPLOYED` banner and are never used for SQL `JOIN`s;
+- **Orphan-Migration & DB-Boundary Parity (Rule 24C):** automated check verifies zero timestamped migration files sit unregistered on disk and tracks `MASTER_DB` vs `TENANT_DB` registry separation explicitly (never silently claim full separation if temporarily converged).
 
 ---
 
@@ -7917,7 +7922,8 @@ Inspect CI config for:
 - `tsc --noEmit` (NestJS) or `mypy --strict` (Django);
 - blocking behavior for critical/high findings;
 - no bypass path;
-- static SQL/entity/migration parity (Gate 5), frontend `url_config` ↔ backend route+method parity (Gate 6), and UTF-8 no-BOM/mojibake + `core-contracts.stub.ts` ↔ `src/core/*` signature parity (Gate 7).
+- static SQL/entity/migration parity (Gate 5 — MUST be a **dynamic self-updating** parser scanning migrations, entities, and raw SQL on every run with zero hardcoded table/column allowlists), frontend `url_config` ↔ backend route+method parity (Gate 6), and UTF-8 no-BOM/mojibake + `core-contracts.stub.ts` ↔ `src/core/*` signature parity (Gate 7);
+- **committed CI workflow file exists** (e.g., `.github/workflows/*.yml`, `.gitlab-ci.yml`) — a test script sitting unused inside `package.json` without CI or pre-commit invocation MUST be reported as `NOT_ENFORCED_IN_CI`, never `COMPLIANT`.
 
 ---
 
@@ -7931,12 +7937,13 @@ Verify:
 - ESLint (NestJS) or Ruff/lint check (Django);
 - Prettier (NestJS) or formatting check (Django);
 - Gitleaks;
+- static SQL schema parity check (`npm run test:sql-parity` — **MANDATORY** whenever the repository contains raw SQL or migrations; do NOT treat as optional) & UTF-8 no-BOM / mojibake scan;
 - staged-files execution;
 - blocking behavior.
 
 ---
 
-## RULE 92 — ORM RAW INPUT INJECTION
+## RULE 92 — ORM RAW INPUT INJECTION & CROSS-MODULE RAW SQL VERIFICATION
 
 Search for:
 
@@ -7944,7 +7951,10 @@ Search for:
 - dynamic raw `ORDER BY`;
 - unallowlisted sort fields;
 - user-controlled column names;
-- unsafe raw query fragments.
+- unsafe raw query fragments;
+- **guessed cross-module raw SQL columns/enums (WET Safety Protocol):** verify every raw SQL table, column, and explicit PostgreSQL enum cast (`::public.<table>_<col>_enum`) was derived from the owning module's **latest** `*-migrations/*.ts` (incl. `Add*`/`Alter*`/`Reconcile*`, never only `CreateTable`) + `*.entity.ts` + live `\d+` (never from frontend labels, memory, or `PROPOSED` design docs);
+- **cross-module write boundary (Rule 39A):** flag direct cross-module raw SQL `INSERT`/`UPDATE`/`DELETE` against another module's owned table as `NON_COMPLIANT` unless backed by an approved contract, UnitOfWork/Saga, or recorded decision (prefer outbox/events);
+- verify `npm run test:sql-parity` passes with zero violations after any raw SQL or migration change.
 
 Verify allowlists live in module constants.
 
@@ -8386,19 +8396,21 @@ Never claim runtime verification unless actually executed.
 
 ---
 
-## RULE 114 - NO MEGA API
+## RULE 114 - BALANCED DASHBOARD APIS (NO MEGA API / NO MICRO-API FLOOD)
 
-For dashboards verify widget/feature-sliced APIs.
+For dashboards verify **`3–6` balanced, parallel, domain-section APIs**.
 
 Map:
 
 ```text
-Widget
-→ Dedicated API
+Dashboard Section (KPIs / Charts / Occupancy / Recent Activity)
+→ Dedicated section API (3–6 parallel calls)
 → Dedicated query/service
 ```
 
-Flag endpoints that combine unrelated KPI/chart/table workloads when the architecture forbids such aggregation.
+Flag BOTH:
+- **1 giant Mega API** combining unrelated KPI/chart/table workloads (unless contract-required AND using `Promise.allSettled` partial-result error payloads);
+- **`15–20+` single-card micro-APIs** (HTTP/1.1 ~6-conn browser queueing, multiplied auth/rate-limit/DB-pool overhead, cross-card timestamp mismatch).
 
 ---
 
@@ -10504,7 +10516,7 @@ Before producing the final verdict, verify:
 [ ] Rule 111 (Persistent WebSockets & Outbox) — Persistent WebSockets for notifications; Transactional outbox/relay; offline recovery via REST
 [ ] Rule 112 (E2E & Selenium Isolation) — E2E and Selenium tests are completely isolated; no cross-module test imports
 [ ] Rule 113 (AI Runtime Verification) — No AI runtime verification requirement violated
-[ ] Rule 114 (No Mega API) — No Mega API; dashboard APIs are decomposed
+[ ] Rule 114 (Balanced Dashboard APIs) — 3–6 parallel domain-section APIs (no 1 giant Mega API without `Promise.allSettled`, no 15–20+ single-card micro-API flood)
 [ ] Rule 115 (Exhaustive Documentation) — Exhaustive framework-appropriate documentation for classes/methods/DTOs/controllers/services (TypeScript/JavaScript: JSDoc; Python/Django: Python docstrings), database columns (@Column/schema/help_text), and config variables (.env), including Intent + Edge Cases + Side Effects + AI Notes
 [ ] Rule 116 (OpenAPI Annotations) — Endpoints, DTOs, and Response objects/schemas are annotated and strictly typed with OpenAPI
 [ ] Rule 117 (Universal RAG Projections) — Universal `?format=rag` support on all GET query endpoints with token-optimized markdown representation and automated sensitive field masking

@@ -2778,10 +2778,12 @@ Each Redis responsibility MUST remain strictly segregated. Verify:
 [ ] Redis Streams is used ONLY for DURABLE domain events — NOT replaced by Redis Pub/Sub
 [ ] Redis Pub/Sub is used ONLY for real-time horizontal fan-out — NOT as a durable event store
 [ ] Redis distributed locks are used ONLY for distributed locking
+[ ] Infra plumbing vs read-through `GET` caching explicitly distinguished (`X-Cache: HIT | MISS | BYPASS` vs mutating `X-Cache: IDEMPOTENCY_HIT`); local `REDIS_ENABLED=false` noop adapters prohibited in production (`rediss://` + auth/TLS fail-fast required)
 
 CRITICAL VIOLATION: Redis Pub/Sub used as a durable replacement for Redis Streams = P0 FAIL
 CRITICAL VIOLATION: BullMQ used for real-time fan-out instead of Redis Pub/Sub = P1 FAIL
 CRITICAL VIOLATION: Redis cache used as job queue = P1 FAIL
+CRITICAL VIOLATION: Claiming GET API response caching is active when only Redis infra/idempotency is wired = P1 EVIDENCE FAIL
 ```
 
 ### EVENT REGISTRY PATTERN AUDIT (NestJS)
@@ -3436,7 +3438,7 @@ If the target is Backend (NestJS / Django / TypeScript / Python), inspect ALL of
 - **Top-Level Role Canonical Structure:** Every backend role MUST contain exactly:
   ```text
   backend-{role}/
-  ├── {role}-core/
+  ├── {role}-core/      (framework plumbing only; conditional {role}-migrations/ ONLY for multi-table cleanup/enum sync or role-core infra tables — omit when unused, e.g. superadmin-core/)
   └── {role}-modules/
   ```
 - **Domain Container:** MUST be `{role}-modules/{role}-{domain}/` (e.g., `manager-modules/manager-attendance/`).
@@ -3490,7 +3492,11 @@ If the target is Backend (NestJS / Django / TypeScript / Python), inspect ALL of
 ### 7. Safe Migration Recovery & Soft-Deletes (Rule 24, Rule 29, Rule 34)
 - NestJS MUST use TypeORM migrations with `synchronize: false` in production/staging. Automatic schema sync is BANNED.
 - Every migration MUST follow **Safe Migration Recovery (Rule 24)**: `ADDITIVE`/reversible schema changes implement accurate `down()`, while `DATA_TRANSFORMING`/irreversible changes MUST classify recovery strategy and avoid destructive `down()` rollbacks in favor of guarded/forward-fix migrations. Verify migrations cleanly against **both** a fresh empty DB and an upgraded previous-schema snapshot; flag manual/runtime `ALTER TABLE` hotfixes or regex DDL rewriting in the runner as `NON_COMPLIANT`.
-- **SQL, Route & Stub Parity + Encoding Gates (Rule 90 Gates 5–7):** Verify static SQL/entity/migration schema parity (`sql-parity`), frontend `url_config` ↔ backend `@Controller` HTTP method+path parity (`route-parity`), `contracts/core-contracts.stub.ts` ↔ host `src/core/*` 1:1 signature parity, and UTF-8 without BOM / zero mojibake across `.ts`, `.json`, `.sql`, and `.md`.
+- **SQL, Route & Stub Parity + Encoding Gates (Rule 90 Gates 5–7 & Rule 91):** Verify static SQL/entity/migration schema parity via a **dynamic self-updating** script (`npm run test:sql-parity` — zero hardcoded table/column allowlists), frontend `url_config` ↔ backend `@Controller` HTTP method+path parity (`route-parity`), `contracts/core-contracts.stub.ts` ↔ host `src/core/*` 1:1 signature parity, and UTF-8 without BOM / zero mojibake across `.ts`, `.json`, `.sql`, and `.md`. Require `test:sql-parity` inside Husky/pre-commit (**mandatory** whenever raw SQL or migrations exist — never *"where configured"*) AND a committed CI workflow file (`.github/workflows/*.yml`, etc.); an uninvoked script in `package.json` = `NOT_ENFORCED_IN_CI`.
+- **Explicit Migration Registry, Snapshot & Orphan Checks (Rule 24A/24B/24C):** Verify one explicit ordered registry file per DB target (no wildcard globs; helper/evidence scripts excluded; same-PR registration; `npm run db:migrate` builds 0→latest + `--list` dry check). Ban 1 giant editable migration — use live `\d+` / read-only `pg_dump --schema-only` snapshots, and require `PROPOSED — NOT DEPLOYED` banners on proposed schema docs (`database-architecture/*.md`) so they are never used for SQL `JOIN`s. Flag unregistered timestamped migration files (orphans) and track `MASTER_DB` vs `TENANT_DB` registry separation honestly.
+- **CLI & `.env.example` Key Parity (Rule 13):** Verify standalone CLI scripts (migration runners, seeds, workers) read the exact same env var names as app config and the single committed `.env.example` (flag e.g. `DB_USER` vs `DB_USERNAME` as P1 `CONFIG_DRIFT`; flag duplicate active env files).
+- **Cross-Module Raw SQL Discovery & Ownership (Rule 92 / Rule 39A):** In WET monoliths where raw parameterized SQL touches another module's table, verify zero guessed column/enum names (checked against owning module's **latest** `*-migrations/*.ts` incl. `Add*`/`Reconcile*` + `*.entity.ts` + `\d+`), explicit PG enum casts, and flag unapproved direct cross-module SQL `INSERT`/`UPDATE`/`DELETE` writes as `NON_COMPLIANT`.
+- **Balanced Dashboard Slicing (Rule 114):** Audit dashboard endpoints for **`3–6` parallel domain-section APIs** — flag both `1` giant Mega API (unless contract-required using `Promise.allSettled`) and `15–20+` single-card micro-API floods.
 - Soft-deletes MUST use `@DeleteDateColumn()` at the repository layer. Direct destructive SQL `DELETE` is FORBIDDEN on operational data (except append-only event logs / ledger rows).
 - N+1 Prevention: All queries fetching related entities MUST use eager loading or `leftJoinAndSelect`.
 
@@ -6118,9 +6124,10 @@ The audit is complete only when ALL of the following are true:
 [ ] — Backend: Orchestrator-owns-transactions check done (atomic single-DB multi-table writes managed by workflow orchestrator)
 [ ] — Backend: ApiResponse<T> Envelope checked (requestId, success, mandatory ApiFailure.error, errorCode, statusCode, message, data, optional meta/validationErrors)
 [ ] — Backend: Multi-Tenancy JWT Isolation, Compact Access JWT (no huge perm arrays — Rules 52/83), DB/Redis permission lookup & idempotent permission-catalog sync (Rule 0G-B #7) checked (gymId/branchId authoritatively resolved from JWT context, never trusted from body/query/raw headers)
-[ ] — Backend: Safe Migration Recovery & Parity checked (Rule 24: synchronize: false, fresh DB + upgraded snapshot test, zero runtime `ALTER TABLE`/regex DDL rewriting, reversible ADDITIVE down() vs guarded forward-fix recovery; Rule 95 `::enum_type` SQL casts; Rule 70 `extractReturningRows()`; Rule 41 `0`-row `409` vs `404`; Rule 90 Gates 5–7 `sql-parity`, `route-parity`, UTF-8/mojibake & `core-contracts.stub.ts` parity)
+[ ] — Backend: Safe Migration Recovery, Registry & Parity checked (Rule 24/24A–C: synchronize: false, explicit ordered registry with zero globs/orphans, read-only snapshot vs `PROPOSED` docs, fresh DB + upgraded snapshot test, zero runtime `ALTER TABLE`/regex DDL rewriting, reversible ADDITIVE down() vs guarded forward-fix recovery; Rule 13 CLI + single `.env.example` key parity; Rule 92 zero guessed cross-module SQL columns/enums & write boundary; Rule 95 `::enum_type` SQL casts; Rule 70 `extractReturningRows()`; Rule 41 `0`-row `409` vs `404`; Rule 90 Gates 5–7 dynamic `sql-parity` enforced in pre-commit/CI or marked `NOT_ENFORCED_IN_CI`, `route-parity`, UTF-8/mojibake & `core-contracts.stub.ts` parity)
 [ ] — Backend: Soft-Deletes checked (@DeleteDateColumn() in repository layer, no hard DELETE)
-[ ] — Backend: Redis Responsibility Segregation checked
+[ ] — Backend: Redis Responsibility Segregation checked (infra plumbing vs opt-in GET `X-Cache: HIT|MISS|BYPASS` vs `IDEMPOTENCY_HIT`; no prod noop fallback)
+[ ] — Backend: Rule 114 Balanced Dashboard APIs checked (3–6 parallel section APIs; no 1 Mega API without `Promise.allSettled`, no 15–20+ micro-API flood)
 [ ] — Backend: Event Registry & Rule 118 Immutable Analytics checked (`events_log` append-only event log, Redis Streams durability, Analytics Metric Provenance in `{submodule}-backend-feature.md`)
 [ ] — Backend: Rule 109 Minor-Unit Currency & Rule 119 Immutable Double-Entry Ledger checked (no direct balance UPDATEs)
 [ ] Applicable API E2E and Selenium suite isolation checked independently under Sections 11 and 51B.
