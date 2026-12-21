@@ -107,18 +107,45 @@ export async function apiFetch<T = any>(endpoint: string | URL | Request, option
 export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<ApiFetchResult<T> | Response> {
   const urlString = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
 
-  // Public auth transport returns the raw Response (with parsed JSON props attached)
+  // Public auth transport returns the raw Response (with parsed JSON props attached safely)
   // so PublicAuth*Api clients can inspect status codes & validationErrors directly.
   if (urlString.includes('/api/auth/')) {
+    const authMethod = (init?.method ?? 'GET').toUpperCase();
+    const authHeaders = new Headers(init?.headers);
+    if (!authHeaders.has('Accept-Language')) {
+      authHeaders.set('Accept-Language', resolveRequestLocale(init?.locale));
+    }
+    if (MUTATING_METHODS.has(authMethod) && !authHeaders.has('X-CSRF-Token')) {
+      const csrfToken = readCsrfCookieToken();
+      if (csrfToken) authHeaders.set('X-CSRF-Token', csrfToken);
+    }
+    const authIdempotencyKey = init?.idempotencyKey?.trim();
+    if (authIdempotencyKey && !authHeaders.has('Idempotency-Key')) {
+      authHeaders.set('Idempotency-Key', authIdempotencyKey);
+    }
+    const { idempotencyKey: _authIdempotencyKey, locale: _authLocale, ...authRequestInit } = init || {};
+
     try {
-      const res = await fetch(input, { ...init, credentials: init?.credentials ?? 'include' });
+      const res = await fetch(input, {
+        ...authRequestInit,
+        credentials: authRequestInit.credentials ?? 'include',
+        method: authMethod,
+        headers: authHeaders,
+      });
       const contentType = res.headers.get('content-type') ?? '';
       if (contentType.includes('application/json')) {
         try {
           const text = await res.clone().text();
-          const parsed = text ? JSON.parse(text) : null;
+          const parsed: unknown = text ? JSON.parse(text) : null;
           if (parsed && typeof parsed === 'object') {
-            Object.assign(res, parsed);
+            for (const [key, val] of Object.entries(parsed)) {
+              if (key in res) continue;
+              try {
+                (res as unknown as Record<string, unknown>)[key] = val;
+              } catch {
+                // Ignore read-only Response properties
+              }
+            }
           }
         } catch {
           // Leave res as-is for caller to handle invalid JSON

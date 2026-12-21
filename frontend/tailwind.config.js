@@ -15,7 +15,10 @@ module.exports = {
         input: 'var(--color-bg-input, #1A1A1A)',
         floating: 'var(--color-bg-floating, #1A1A1A)',
         border: 'var(--color-border, #27272A)',
+        'border-input': 'var(--color-border-input, #71717A)',
         'border-focus': 'var(--color-border-focus, #FACC15)',
+        'focus-ring': 'var(--color-focus-ring, #FACC15)',
+        'social-whatsapp': 'var(--color-social-whatsapp, #25D366)',
         popover: 'var(--color-bg-popover, #2E2E2E)',
         primary: {
           DEFAULT: 'var(--color-primary, #FACC15)',

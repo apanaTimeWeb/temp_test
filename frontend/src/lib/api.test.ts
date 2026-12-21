@@ -116,4 +116,36 @@ describe('Host apiFetch role scoping and silent auto-refresh', () => {
     document.cookie = 'csrf_token=; max-age=0';
     document.documentElement.lang = 'en';
   });
+
+  it('attaches credentials include, Accept-Language, and X-CSRF-Token on /api/auth/ mutations without clobbering Response', async () => {
+    document.cookie = 'csrf_token=csrf-auth-456';
+    document.documentElement.lang = 'hi';
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
+      success: true,
+      message: 'Accepted',
+      data: { role: 'admin' },
+      status: 'should-not-overwrite-response-status',
+    }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': '550e8400-e29b-41d4-a716-446655440000' },
+      body: JSON.stringify({ email: 'a@example.invalid', password: 'SyntheticPassword1' }),
+    });
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    const headers = new Headers(init?.headers);
+    expect(init?.credentials).toBe('include');
+    expect(headers.get('Accept-Language')).toBe('hi');
+    expect(headers.get('X-CSRF-Token')).toBe('csrf-auth-456');
+    expect(headers.get('Idempotency-Key')).toBe('550e8400-e29b-41d4-a716-446655440000');
+    expect(res.status).toBe(200);
+    expect((res as unknown as { success?: boolean }).success).toBe(true);
+    document.cookie = 'csrf_token=; max-age=0';
+    document.documentElement.lang = 'en';
+  });
 });

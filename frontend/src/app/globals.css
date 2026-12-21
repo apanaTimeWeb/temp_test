@@ -24,7 +24,9 @@ html.dark,
   --color-overlay-backdrop: rgba(0, 0, 0, 0.6);
   --color-focus-ring: #FACC15;
   --color-border: #27272A;
+  --color-border-input: #71717A;
   --color-border-focus: #FACC15;
+  --color-social-whatsapp: #25D366;
   --color-text-primary: #FFFFFF;
   --color-text-secondary: #A1A1AA;
   --color-text-disabled: #52525B;
@@ -105,7 +107,9 @@ html:not(.dark) {
   --color-overlay-backdrop: rgba(0, 0, 0, 0.4);
   --color-focus-ring: #A16207;
   --color-border: #E4E4E7;
+  --color-border-input: #71717A;
   --color-border-focus: #A16207;
+  --color-social-whatsapp: #16A34A;
   --color-text-primary: #000000;
   --color-text-secondary: #52525B;
   --color-text-disabled: #A1A1AA;

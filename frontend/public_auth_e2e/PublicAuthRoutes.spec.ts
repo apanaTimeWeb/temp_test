@@ -136,10 +136,10 @@ test.describe('Public Auth interactive E2E & routing suite', () => {
   });
 
   test('legacy dispatcher handles default, empty, allowlisted views, and rejects prototype keys safely', async ({ page }) => {
-    await expectPublicAuthRouteClean(page, '/frontend_public/public_auth');
+    await expectPublicAuthRouteClean(page, '/frontend_public_auth');
     await expect(page.getByTestId('auth-login-form')).toBeVisible();
 
-    await page.goto('/frontend_public/public_auth?view=');
+    await page.goto('/frontend_public_auth?view=');
     await expect(page.getByTestId('auth-login-form')).toBeVisible();
 
     const legacyViewCases = [
@@ -150,12 +150,12 @@ test.describe('Public Auth interactive E2E & routing suite', () => {
     ] as const;
 
     for (const { view, form } of legacyViewCases) {
-      await page.goto(`/frontend_public/public_auth?view=${encodeURIComponent(view)}`);
+      await page.goto(`/frontend_public_auth?view=${encodeURIComponent(view)}`);
       await expect(page.getByTestId(form)).toBeVisible();
     }
 
     for (const view of ['unknown', 'constructor', 'toString', '__proto__']) {
-      await page.goto(`/frontend_public/public_auth?view=${encodeURIComponent(view)}`);
+      await page.goto(`/frontend_public_auth?view=${encodeURIComponent(view)}`);
       await expect(page.getByTestId('public-auth-unknown-view')).toBeVisible();
       await expect(page.getByRole('heading', { name: /authentication page not found/i })).toBeVisible();
       await expect(page.locator('a[href="/auth/login"]')).toBeVisible();
