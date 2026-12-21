@@ -105,7 +105,7 @@ Assess each applicable item against existing work at intake and recheck all appl
 |---|---|---|
 | **Role Container & Canonical Path** | Must be `src/features/frontend_{role}/` (e.g., `src/features/frontend_admin/`), containing `{role}_{domain}/{domain}_{capability}/`. React Native mobile modules reside strictly under `src/features/frontend_{role}/`, NEVER under `src/app/mobile_{role}/` or root `src/screens/`. | Unprefixed role container or wrong root path = ARCHITECTURE VIOLATION. In repair: move to canonical prefix in RBG 1. |
 | **Canonical Feature Domain Container** | Must be `src/features/frontend_{role}/{role}_{domain}/` (e.g., `src/features/frontend_manager/manager_members/`) containing autonomous `{domain}_{capability}/` sub-modules — path MUST start with `src/features/` and domain MUST be prefixed with role name | Unprefixed or wrong-path placement = NON_COMPLIANT. In repair: relocate and rename in RBG 1. |
-| **Thin Screen Composition** | Screens in `screens/` MUST only compose components; hard ceiling **80 lines** (zero exceptions); ZERO business logic, state calculations, or direct API calls. Screen renders `<SafeAreaView>`, `<StatusBar>`, extracts route params, and renders ONE `[Role][Submodule][Screen]MainView.tsx` component. | Heavy screen or logic in screen = ARCHITECTURE VIOLATION. In repair: extract to MainView component in RBG 1. |
+| **Thin Screen Composition** | Screens in `screens/` MUST only compose components within **80 physical lines** (zero exceptions). Allow ZERO business logic, state calculations, or direct API calls. Screen respects the single inset and status-bar owners under Rule 1 and UI §§14 and 21, extracts route params and renders ONE `[Role][Submodule][Screen]MainView.tsx` component. | Heavy screen or logic in screen = ARCHITECTURE VIOLATION. In repair: extract to MainView component in RBG 1. |
 | **Prefixed Component Files** | Components in `components/` MUST use PascalCase with **Role+Submodule** prefix (e.g., `ManagerMembersDirectoryCard.tsx`, NOT `DirectoryCard.tsx` or `MemberCard.tsx`). Hard ceiling **200 lines** (exceeding requires `// architecture-exception: <reason>` and entry in `[role]_[submodule]_features.md`). | Unprefixed component or undocumented >200 lines = NON_COMPLIANT. In repair: rename to Role+Submodule prefixed in RBG 1. |
 | **Feature Custom Hooks** | Hooks in `hooks/` MUST use camelCase with `use` + **Role+Submodule** name (e.g., `useManagerMembersDirectoryList.ts`, `useManagerMembersDirectoryFilters.ts`). Hard ceiling **150 lines** (exceeding requires `// architecture-exception: <reason>` and entry in `[role]_[submodule]_features.md`). | Generic hook name or undocumented >150 lines = NON_COMPLIANT. In repair: rename to Role+Submodule hook in RBG 1. |
 | **Root Quarantine** | Feature domain root (`src/features/frontend_{role}/{role}_{domain}/`) contains ONLY `screens/[Role][Domain]Navigator.tsx` (pure navigation shell), optional domain master doc trio (`[role]_[domain]_*.md`), and autonomous sub-module directories `{domain}_{capability}/`. 100% of feature business code lives inside autonomous sub-modules. Inside each autonomous sub-module, the sub-module root contains ONLY canonical subfolders (`screens/`, `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/`, `_locales/`, `config/`, `contracts/`) and the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`). Route screens live strictly inside `screens/`, never loose at sub-module root. | Any business code in domain root or loose screen/code file at sub-module root = NON_COMPLIANT. In repair: move to correct subfolder in RBG 1. |
@@ -209,7 +209,7 @@ Any package not in the locked registry requires:
 A `[role]_[submodule]_features.md` justification alone does NOT authorize a dependency.
 
 > ⛔ **FORBIDDEN / DEPRECATED packages & APIs (common AI hallucination traps):**
-> `expo-font`, `expo-status-bar`, `expo-haptics`, `expo-permissions`, `expo-date-picker`, `@expo/vector-icons`, `react-native-vector-icons` (use `lucide-react-native`), `react-native-elements`, `native-base`, `react-native` core `SafeAreaView` (use `react-native-safe-area-context`), `react-native link` (use autolinking + `npx react-native-asset`), legacy `TouchableOpacity` (prefer `Pressable`), `StatusBar` `backgroundColor` prop on Android 15/16 edge-to-edge, `msw` browser `setupWorker` inside Hermes native runtime.
+> `expo-font`, `expo-status-bar`, `expo-haptics`, `expo-permissions`, `expo-date-picker`, `@expo/vector-icons`, `react-native-vector-icons` (use `lucide-react-native`), `react-native-elements`, `native-base`, `react-native` core `SafeAreaView` (use `react-native-safe-area-context`), `react-native link` (use approved native autolinking where applicable and follow the verified host font workflow), legacy `TouchableOpacity` (prefer `Pressable`), `StatusBar` `backgroundColor` prop on Android 15/16 edge-to-edge, `msw` browser `setupWorker` inside Hermes native runtime.
 
 ### Package Version Authority & Dependency Precedence Hierarchy
 
@@ -856,7 +856,7 @@ Use the approved leaf and read-only evidence under Rule 0A.2. Keep domain and ho
 
 The following are hard architectural ceilings and decomposition limits:
 
-- **Screens (≤80 lines — HARD CEILING, ZERO EXCEPTIONS):** Screen files in `screens/` MUST NOT contain direct API calls, state management, or business/state calculation beyond route-param extraction. They render `<SafeAreaView>`, `<StatusBar>`, and compose the single `[Role][Submodule][Screen]MainView.tsx` component.
+- **Screens (≤80 lines — HARD CEILING, ZERO EXCEPTIONS):** Screen files in `screens/` MUST NOT contain direct API calls, state management, or business/state calculation beyond route-param extraction. Use react-native-safe-area-context SafeAreaView with explicit edges or useSafeAreaInsets() for unowned edges only. Honor the host shell. Apply per-screen StatusBar policy through one owner. Examples below assume screen ownership. Compose the single `[Role][Submodule][Screen]MainView.tsx` component.
 - **Components (≤200 lines — HARD CEILING):** Presentational widgets and bottom sheets in `components/`. If a component exceeds 200 lines, it MUST be decomposed into sub-components unless granted a documented exception (`// architecture-exception: <reason>`) and cataloged in Section 17 of `[role]_[submodule]_features.md`.
 - **Hooks & API Modules (≤150 lines — HARD CEILING):** Custom hooks and API service files. Exceeding 150 lines requires splitting query, mutation, and UI state concerns unless covered by a documented exception.
 - **State Stores (≤180 lines — HARD CEILING):** Zustand stores in `state/`. Monolithic stores are banned; stores must be decomposed into atomic domain slices.
@@ -1226,7 +1226,7 @@ Use the status flags exposed by the installed and approved TanStack Query v5 ver
 | `keepPreviousData: true` | Only consider `placeholderData` for compatible adjacent pages of the same list, identity and security scope. Mark stale and disable actions requiring current results. |
 | `cacheTime` | `gcTime` |
 
-Do not create parallel `isLoading` booleans in Zustand or local state for server requests. A local variable named `isLoading` is permitted only when it derives directly from the query/mutation result (e.g., `const isLoading = query.isPending || mutation.isPending;`) and does not become a second source of truth.
+Do not mirror server flags into local or shared state. Derive initial loading only after eligibility checks, with no usable data and both query.isPending and query.isFetching. Keep background refresh, paused or disabled queries and mutation progress separate. Never drive a list skeleton from a mutation flag.
 
 **Two state ownership categories exist: Server State and Client State.**
 Client state may be further subdivided into shared or local depending on scope.
@@ -1245,7 +1245,7 @@ State Ownership
 
 | State Type | Category | Rule |
 |---|---|---|
-| Anything from an API (lists, details, counts, status) | **Server state** | Managed by TanStack Query v5 for React Native. Never duplicated into a separate "client" state container. **AI BAN:** Query/mutation property `.isLoading` is banned (use `.isPending` combined with `fetchStatus`/disabled checks per the Query Status Standard above; only a local derived alias like `const isLoading = q.isFetching \|\| m.isPending` is allowed). `onSuccess` inside `useQuery` is banned. For `useMutation`, invalidate affected owned keys inside `onSuccess` ONLY after rejecting `ApiFailure` inside `mutationFn` and verifying terminal success & active session generation (see Rules 7 and 60). |
+| Anything from an API (lists, details, counts, status) | **Server state** | Use TanStack Query v5 only. No duplicate store, query/mutation .isLoading property or useQuery success callbacks. Follow the Query Status Standard above. Reject ApiFailure in the query or mutation function. Apply success effects only to verified terminal results in the active session under Rules 7 and 60, including any separately confirmed asynchronous completion. |
 | UI-only state shared across 2+ components in one feature | **Client state (shared)** | A lightweight, feature-scoped state container (e.g. Zustand). One container per feature — never one giant global store. |
 | UI-only state used by exactly one component | **Client state (local)** | Local component state (`useState`/`useReducer` equivalent, or `React Component` local fields). |
 | Data that must survive app restart offline | **Server state — persisted** | Only when explicitly required — server-state cache persisted to local storage. Must be documented in the feature's `[role]_[submodule]_features.md` (Rule 24), including conflict-resolution strategy. Persistence does not make this a new category; it is still server state, stored locally. |
@@ -1330,18 +1330,23 @@ At the queryFn and mutationFn boundary, convert every ApiFailure into a rejected
 
 Only an outcome confirmed by the contract may update authoritative data, show success, navigate or invalidate affected owner keys as a success effect. Handle validation errors through an allowlist of valid field paths. Unknown paths get a localized form-level error. Do not cast arbitrary backend strings into Path<T> or show unsafe messages.
 
-Use the verified normalized error type below. Validate the error before mapping it. Treat 202 as accepted or pending according to the contract and 204 as bodyless. Never fabricate an envelope to bridge a missing adapter. Map expected 409/412 conflicts to an approved reload or merge path without overwriting the user’s draft.
+Validate wire data before normalization. Preserve 202 acceptance as pending, 204 as bodyless and the approved 409/412 recovery without discarding a draft. Keep the verified JSON service envelope below unchanged. Never synthesize it for an absent or malformed response. Use a discriminated client error type consistent with the approved host adapter. The following proposed shape illustrates the required distinctions. Use the approved validation item type. If the installed host contract differs, record the gap and seek an authorized host change before integration.
+
 ```typescript
-export interface NormalizedApiError {
-  code: string; // mapped from ApiFailure.errorCode (or transport fallback)
-  error: string; // mapped from ApiFailure.error
-  message: string; // mapped from ApiFailure.message
-  validationErrors?: ValidationErrorItem[]; // preserved 1:1 from ApiFailure.validationErrors
-  statusCode: number;
+type ErrorBase = {
+  code: string;
   retryable: boolean;
-  requestId: string;
-}
+};
+
+export type NormalizedApiError = ErrorBase & (
+  | { kind: 'api'; statusCode: number; requestId: string; error: string; message: string; validationErrors?: ValidationErrorItem[] }
+  | { kind: 'http' | 'invalid-response'; statusCode: number; requestId?: string }
+  | { kind: 'transport'; reason: 'offline' | 'timeout' | 'network'; statusCode?: never; requestId?: never }
+  | { kind: 'cancelled'; retryable: false; statusCode?: never; requestId?: never }
+);
 ```
+
+Use the api branch only for validated ApiFailure. Preserve actual HTTP metadata separately from any business status. Use the http or invalid-response branch only when a response exists. Only a verified server identifier may populate requestId. Keep local correlation IDs separate. Apply the user-message and cancellation rules below. A retryable flag never authorizes replay.
 
 Features MUST NOT parse raw Axios/fetch error objects directly inside screen components.
 
@@ -1666,12 +1671,12 @@ Cross-reference: Rule 60 (cache invalidation), Rule 7C (query key registry).
 - Firing an API request or cache invalidation on every single keystroke is STRICTLY FORBIDDEN (prevents mobile battery drain, UI stutter, and backend request flooding).
 
 ```typescript
-// ✅ REQUIRED — Canonical search debounce pattern in mobile hooks/screens
+// Example inside the owning hook or MainView. Use the verified scope and pagination contract. The page number below is illustrative.
 const [rawSearchQuery, setRawSearchQuery] = useState('');
 const debouncedSearch = useDebounce(rawSearchQuery, 300);
 
 // TanStack Query consumes the debounced value only
-const { data, isPending } = useManagerMembersDirectoryList({ search: debouncedSearch, page: 1 });
+const query = useManagerMembersDirectoryList(tenantScope, { ...params, search: debouncedSearch, page: 1 });
 ```
 
 ## Rule 9 — Images & Media Assets
@@ -1698,20 +1703,11 @@ Check active focus, scroll behavior, keyboard tap handling and native resize mod
 
 Every user-browsable list (`FlatList` / `FlashList`) that displays server-fetched data MUST implement pull-to-refresh.
 
-```typescript
-// ✅ REQUIRED — every server-backed FlatList/FlashList
-const { data, isPending, isRefetching, refetch } = useManagerMembersDirectoryList(params);
+Use the same verified hook signature as Rule 43, e.g. `useManagerMembersDirectoryList(tenantScope, params)` for that example. Use the current host and leaf contracts in real code. Keep the list and refresh logic out of the thin Screen.
 
-<FlashList
-  data={data?.data ?? []}
-  refreshing={isRefetching}
-  onRefresh={refetch}
-/>
-```
-
-Rules:
-- `refreshing={isRefetching}` — use TanStack Query's `isRefetching` (not a manual boolean state).
-- `onRefresh={refetch}` — calls TanStack Query's `refetch` directly.
+- Bind refreshing to the eligible query's isRefetching. Expose a named guarded refresh action and an accessible equivalent. Do not bind raw refetch to UI.
+- Before manual refresh, retry, pagination or resume, recheck the current session generation, authorization, required inputs, operation owner and applicable connectivity policy. Block ineligible attempts and coalesce overlapping requests. Keep the final dispatch guard in the approved adapter.
+- Preserve authorized cached rows while refreshing. A missing result, denied scope or failed schema must never render as a successful empty list. Use Rule 8A for the list component.
 - Pull-to-refresh MUST be wired on every list that a user would expect to refresh (members, attendance, payments, etc.).
 - Static/configuration lists (e.g., plan type dropdowns) are exempt.
 
@@ -2227,9 +2223,7 @@ future AI agents.
 - Minimum touch target: 44×44pt (iOS) / 48×48dp (Android) — enforced via the
   shared minimum-touch-target token in `MOBILE_UI_UX_DESIGN.md`, not
   per-component guesses.
-- Respect system font-scaling accessibility settings — never disable dynamic
-  text scaling unless a specific pixel-perfect element requires it, and
-  document why when it does.
+- Keep allowFontScaling enabled for Text and TextInput. Reflow at maximum supported text size. Only the documented secondary-content cap in UI §§1C and 3 is permitted. Pixel-perfect alignment never justifies disabling scaling.
 - Use `accessible={false}` on purely decorative elements to exclude them from the screen reader traversal order.
 - Follow UI §1C. Hide a subtree from assistive technology only if every descendant is decorative or deliberately inactive while obscured. Never hide meaningful labels or controls merely because a parent is non-interactive.
 
@@ -2404,9 +2398,7 @@ payment, payroll processing):
 - Update authoritative business state only after verified terminal success under Rule 7. A 2xx response alone is insufficient.
 - Optimistic updates (updating the UI before server confirmation) are **completely
   forbidden** for these action types.
-- On error: restore the previous UI state, follow the Rule 7 / Rule 61 user-message rule (display `response.message` only when guaranteed user-safe and localized; otherwise map structured `errorCode` / fallback to `t('...')`) — never a hardcoded string or raw JS error.
-
-Pessimistic UI is the mandatory default for ALL mutations. If optimistic updates are used for non-destructive, non-financial mutations, the hook MUST implement `onError` rollback AND MUST reconcile the cache with the authoritative server response on `onSuccess`. Optimistic updates are STRICTLY FORBIDDEN for any financial or destructive mutation.
+- Restore the permitted editable state only after a definitive rejection or proof of no dispatch. Use safe localized feedback under Rules 7 and 61. For acceptance, timeout, cancellation after possible dispatch or another uncertain outcome, preserve the intent and block repeat submission until Rule 53 reconciliation. A transport failure cannot prove rollback. Use pessimistic updates by default. All restricted actions in Rule 7 require them. Only an explicitly allowed low-risk operation may use a documented optimistic change with rollback on definitive rejection and reconciliation against the verified terminal result. Apply Rule 60 to all success effects.
 
 ### Search and Filter Input Debouncing
 
@@ -3039,12 +3031,11 @@ export async function processPayment(
 For every POST/PATCH/PUT/DELETE/domain mutation:
 - Create one idempotency key per user intent (generated via `generateIdempotencyKey()`).
 - Retain that key for retry of the same intent.
-- Disable the initiating control while pending (`disabled={isPending}`).
+- Disable the initiating and confirmation controls while the intent lock is held, the request is pending, or the outcome is accepted or unresolved. A request flag alone cannot release the lock. Keep a safe status or recovery path available.
 - Show an in-place loading state with width locking (`minWidth: tokens.layout.buttonMinWidth`).
 - Prevent duplicate navigation or repeated haptics while in-flight.
-- Invalidate or update every affected query key after confirmed success.
-- Use pessimistic updates by default for financial, destructive, permission, and role-sensitive actions.
-- Optimistic updates require explicit rollback logic and must be documented in `[role]_[submodule]_features.md`.
+- After confirmed terminal success in the active session, update or invalidate only affected owned keys under Rule 60. No sibling imports or sibling cache writes.
+- Apply Rules 7 and 32. Restricted actions are always pessimistic. Document any permitted low-risk optimistic update, rollback and reconciliation in the feature document.
 - Map server validation errors to form fields where applicable via `handleValidationErrors()`.
 - Announce success/error accessibly.
 - Ensure repeated API completion callbacks cannot produce duplicate toast or navigation.
@@ -3669,7 +3660,7 @@ Every feature's `[role]_[submodule]_features.md` MUST include this Edge Case Mat
 | **Forms** | Keyboard overlap, dirty exit guard, validation error mapping to fields, date/time timezone handling |
 | **Permissions** | Denied once, denied permanently (link to Settings), partial capability |
 | **Offline** | No cache (`OfflineBlocker`), cached data exists (`OfflineBanner`), tenant switch, logout cache wipe |
-| **Accessibility** | 1.5x font scaling, reduced motion active, screen reader announcements |
+| **Accessibility** | 1.5x and maximum supported font scaling, LTR and RTL order, reduced motion, screen-reader labels, focus and announcements under UI §§1C and 5D |
 | **Security** | PII masking in lists, clipboard restrictions, no credentials in logs/breadcrumbs, session expiration |
 | **Platform** | UI §5D matrix, Android Back and iOS dismissal, safe areas, app suspension, process restart, unchanged intent across resize, focus and draft continuity, permission changes and session fences |
 
@@ -3748,7 +3739,7 @@ Tier B release requires all applicable gates, all scoped requirements and approv
 |---|---|---|---|
 | **Gate 1** | No critical findings open | Verify scoped flows, authorization, data integrity, traceability and identity. | Any unresolved critical finding prevents release. Partial reports must state the affected path clearly. |
 | **Gate 2** | No Major Architecture Violations | Verify state ownership, zero cross-feature imports via Rule 28, strict feature naming, Rule 0A.3 1:1 primary navigation to feature folder mapping | **STOP.** Sibling import = REJECTED DELIVERY |
-| **Gate 3** | Design Token & Accessibility Mapping Verified | `useThemeTokens()`, `getShadowStyle()`, `getMinTouchTarget()` (44pt/48dp), `accessibilityLabel`/`Role`/`State`, and `testID` verified; zero static token imports or hardcoded dp | **STOP.** Unstyled, inaccessible, or untestable component |
+| **Gate 3** | Design Token & Accessibility Mapping Verified | `useThemeTokens()`, `getShadowStyle()`, `getMinTouchTarget()` (44pt/48dp), accessible name, explicit label where UI §1C requires it, role, applicable state, and `testID` verified. Reject static token imports or hardcoded dp | **STOP.** Unstyled, inaccessible, or untestable component |
 | **Gate 4** | No inline style objects, raw visual constants or duplicate inset ownership | AST lint plus token, portal, light/dark, layout and contrast tests per UI §§5D and 19 | Fail the affected gate for any violation. |
 | **Gate 5** | Secure storage and upgrade | Verify approved adapter, hardware security policy, backup, migration and device purge proof at the appropriate level. | Unverified device claims prevent release. |
 | **Gate 6** | Typed routes and owner | Check Rule 7B independently for every expected and observed operation. Include negative tests, mocks, dynamic paths, lookups, transfers and events. | Guessed, missing or foreign operations fail integration. |
@@ -3818,4 +3809,4 @@ Keep failures open until rechecked in the correct mode. For Gate 14 distinguish 
 
 ### 9. Accessibility & Design Token Gate (Rules 3, 25, 52A, 65)
 - [ ] **Dynamic Theme & Shadow Helpers:** Styles consume `useThemeTokens()`, `tokens.space[N]`, and `getShadowStyle()` — zero static `tokenDefinitions.ts`/`lightTheme.ts` imports or manual shadow composition. — *STOP if theme switching breaks.*
-- [ ] **WCAG / Native Accessibility & `testID` (Rule 25, 65):** Interactive elements expose localized `accessibilityLabel`, `accessibilityRole`, `accessibilityState`, `getMinTouchTarget()` (44pt iOS / 48dp Android) + `hitSlop`, `allowFontScaling={true}` on `<Text>`/`<TextInput>` text elements, reduced-motion compliance, and `[role]_[submodule]-[component]-[action/state]` `testID` attributes. — *STOP if screen reader or E2E selector contract fails.*
+- [ ] Verify localized accessible names, explicit labels where required by UI §1C, roles, relevant states, getMinTouchTarget() (44pt iOS and 48dp Android), and hitSlop only where needed without overlap or clipping. Verify enabled scaling for Text and TextInput, reduced motion and `[role]_[submodule]-[component]-[action/state]` testIDs. Stop on failed accessibility or E2E checks.

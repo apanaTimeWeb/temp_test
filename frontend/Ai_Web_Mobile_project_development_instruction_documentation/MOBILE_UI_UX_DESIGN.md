@@ -247,7 +247,7 @@ All screens and components MUST meet these mobile accessibility standards:
 - Use `accessibilityValue` for progress, sliders, and stepped controls.
 - Use `accessible={false}` on purely decorative elements to exclude them from the screen reader traversal order.
 - Use `importantForAccessibility="no-hide-descendants"` only to hide an entire intentionally inactive or decorative subtree. Preserve informative children and interactive descendants of ordinary wrappers. Verify on both platforms.
-- Logical focus/traversal order MUST follow the visual reading order top-to-bottom, left-to-right.
+- Match the logical task order and active reading direction. Use a meaningful start-to-end sequence for LTR and RTL. Test focus order after resize, pane changes and overlay dismissal.
 
 ### Touch Targets
 - Every tappable element MUST meet the platform minimum: **44pt on iOS, 48dp on Android**.
@@ -366,7 +366,7 @@ All typography values MUST be expressed as explicit React Native unit properties
 
 **Font family contract:**
 - Default: System UI font stack (`System` — resolves to San Francisco on iOS, Roboto on Android).
-- Custom fonts: Declare in `react-native.config.js` (`assets: [...]`) and link with `npx react-native-asset` (native modules use automatic autolinking; legacy `react-native link` is removed and `expo-font` is forbidden).
+- Custom fonts use only the host-approved, installed and pinned build workflow under the Architecture registry and native project boundary. Verify actual linked fonts on both platforms. Without it, use the system fallback and report the gap. Do not run an unpinned CLI, use Expo or edit native files in leaf-only work.
 - Fallback: If a custom font fails to load, always fall back to the system default.
 
 **Truncation behavior:**
@@ -376,7 +376,7 @@ All typography values MUST be expressed as explicit React Native unit properties
 
 **Font Scaling — Dynamic Type (iOS) and Font Size (Android):**
 - The theme MUST handle Dynamic Type and Android font scaling properly.
-- Set `allowFontScaling={true}` (default) on all `<Text>` components unless a specific measured UI element has a documented exception.
+- Keep allowFontScaling enabled on Text and TextInput. Only the limited secondary-content cap below may be considered under §1C. Never disable scaling.
 - Do not apply `maxFontSizeMultiplier` to general body content, form labels,
   validation messages, legal text, or primary action labels by default.
 - A cap may be used only for tightly measured secondary UI such as a compact badge,
@@ -545,7 +545,7 @@ To maintain the Luxury Premium Gold aesthetic across all mobile screens, navigat
 | **Bottom Tab Item** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `tokens.pressScale` |
 | **Bottom Tab Item** | Active / Selected | `transparent` | Top accent dot / pill in `tokens.color.primaryText` (auto-resolves to `#854D0E` Light >=3:1 / `#FACC15` Dark) | `tokens.color.primaryText` | `tokens.color.primaryText` | None by default (§20 — no nav haptics) |
 | **Drawer Nav Item** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `tokens.color.surfacePressed` |
-| **Drawer Nav Item** | Active / Selected | `tokens.color.primarySubtle` | `borderLeftWidth: tokens.space[1]`, `tokens.color.primaryText` | `tokens.color.primaryText` | `tokens.color.primaryText` | None by default (§20 — no nav haptics) |
+| **Drawer Nav Item** | Active / Selected | `tokens.color.primarySubtle` | logical start edge using `tokens.space[1]` in both LTR and RTL, `tokens.color.primaryText` | `tokens.color.primaryText` | `tokens.color.primaryText` | None by default (§20 — no nav haptics) |
 | **Top Tab Segment** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `tokens.pressScale` (`0.96`) |
 | **Top Tab Segment** | Active / Selected | `tokens.color.primary` | `borderRadius: tokens.radius.full` | `tokens.color.onPrimary` | `tokens.color.onPrimary` | Spring slide animation |
 | **Floating Action Button** | Default | `tokens.color.primary` | `getShadowStyle('xl')` | — | `tokens.color.onPrimary` | `tokens.pressScale` (`0.96`; haptics only on committed actions per §20) |
@@ -642,7 +642,7 @@ values inline. Global design defines only semantic visual meaning such as succes
 | `status-purple-text` | `#581C87` | `#C084FC` |
 | `status-purple-bg` | `#F3E8FF` | `#3B0764` |
 
-**Rule:** Each sub-module owns its own status-to-semantic-token mapping inside its canonical `types/` enum registry (per Mobile Architecture Rule 34) with optional static presentation labels in `config/[role]_[submodule].constants.ts`. Do NOT make global design responsible for feature business-status mapping (like `Active`, `Paid`, `Pending`).
+**Rule.** Follow Architecture Rule 34. Keep wire enums or const definitions in the owning leaf’s types file. Put static status-to-semantic-token and translation-key lookup maps, when used, only in `config/[role]_[submodule].constants.ts`. Resolve semantic names through the active theme. No raw colors, duplicated maps or global business statuses.
 
 ## 8a. Payment Mode Color Tokens
 
@@ -844,7 +844,7 @@ Every bottom sheet must:
 - Restore focus to the triggering control after dismissal where supported.
 - Follow Architecture Rule 10A. Give the sheet or screen one keyboard offset owner. Test the last field, keyboard and submit with maximum supported text scaling.
 - Avoid nested bottom sheets: close the parent before opening a replacement sheet.
-- Disable duplicate confirmation presses while the mutation is pending (`disabled={isPending}`).
+- Apply the full Architecture Rule 53 intent lock to confirm and re-entry paths. Closing or reopening a sheet cannot reset an unresolved operation.
 - Distinguish swipe-to-dismiss from confirmed destructive action (swipe dismiss = cancel).
 
 ---
@@ -870,7 +870,8 @@ When any button triggers an async action it MUST transition to a loading state i
 | Default | Label text, `primary` fill |
 | Loading | Reserve spinner and translated label space in both states. Preserve accessible name, busy state, opaque fill and correct on-color. Use token minimum width with wrapping or stacking. |
 | Success | **Conditional — context-sensitive only:** Brief checkmark flash (`duration-fast`) is used ONLY when ALL of the following are true: (1) the user remains on the same screen, (2) a visible completion state is meaningful to the user, (3) the operation has confirmed final completion (not eventual consistency), (4) the action is NOT destructive, (5) navigation does NOT immediately follow. Skip the checkmark for: immediate navigation after submit, destructive operations (deletion, suspension), background/long-running operations, and operations with eventual consistency where the server response doesn't confirm final state. |
-| Error | Revert to default state — error shown in toast or inline field |
+| Definitive rejection or proven no dispatch | Restore only permitted actions. Show a localized error or inline correction. |
+| Accepted or uncertain write | Preserve the intent lock. Show accessible pending or unresolved feedback and a verified recovery path under Architecture Rule 53. Never offer blind resubmission. |
 
 **Token:** `<ActivityIndicator size="small" color={tokens.color.onPrimary} />` (or `tokens.color.onDestructive` on destructive fill buttons).
 
@@ -1252,7 +1253,7 @@ When a custom Android `BackHandler` is required:
 - Always pair icon-only controls with `accessibilityLabel`.
 
 ### Status Bar
-- Status bar style MUST be set per-screen using React Native's built-in `StatusBar` component (`barStyle` only). On Android 15/16 enforced edge-to-edge, `StatusBar`'s `backgroundColor` prop is deprecated/ignored — paint system-bar backgrounds via safe-area inset views (or `react-native-edge-to-edge` if approved in host `package.json`). Never hardcode a single global style.
+- Define barStyle per focused screen through one approved StatusBar owner. If the host already owns it, use its verified configuration path and avoid duplicate declarations. On Android 15/16 enforced edge-to-edge, `StatusBar`'s `backgroundColor` prop is deprecated/ignored — paint system-bar backgrounds via safe-area inset views (or `react-native-edge-to-edge` if approved in host `package.json`). Never hardcode a single global style.
 - Full-screen modals MUST account for top safe area inset.
 - Bottom tab bars MUST account for home indicator safe area.
 - Use `react-native-safe-area-context` `<SafeAreaView>` / `useSafeAreaInsets()` at screen roots (never core `SafeAreaView` from `'react-native'`). Never hardcode inset values.
