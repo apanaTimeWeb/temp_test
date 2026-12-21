@@ -99,7 +99,7 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
     const trimmedVoucher = data.voucherNo?.trim() ?? '';
     const newExpense: Expense = {
       id: Date.now(),
-      date: new Date().toISOString().slice(0, 10),
+      date: new Intl.DateTimeFormat('en-CA').format(new Date()),
       category: data.category,
       description: data.description.trim(),
       amount: Math.round(amt * 100),

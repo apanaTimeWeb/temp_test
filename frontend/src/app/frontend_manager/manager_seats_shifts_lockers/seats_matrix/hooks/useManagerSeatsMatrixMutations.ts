@@ -8,114 +8,105 @@ import {
   updateManagerMatrixSeat,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.api';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import {
+  nextMatrixIdempotencyKey,
+  resolveMatrixErrorKey,
+  SeatsMatrixApiError,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from 'sonner';
 
-/** DATA FLOW: useManagerSeatsMatrix -> retry-safe Idempotency-Key mutations -> seats_matrix.api -> backend. */
+/** DATA FLOW: useManagerSeatsMatrix -> retry-safe fp Idempotency-Key mutations -> seats_matrix.api -> backend. */
 export function useManagerSeatsMatrixMutations(
   resolveSeatUuid: (seatIdOrCode: string) => string,
   onReconcile: () => Promise<void>,
 ) {
-  const releaseKeyRef = useRef<string | null>(null);
-  const allocateKeyRef = useRef<string | null>(null);
-  const createKeyRef = useRef<string | null>(null);
-  const updateKeyRef = useRef<string | null>(null);
-  const swapKeyRef = useRef<string | null>(null);
+  const tErrors = useTranslations('manager.manager_seat_matrix.errors');
+  const releaseKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const allocateKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const createKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const updateKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const swapKeyRef = useRef<{ fp: string; key: string } | null>(null);
+
+  const showErr = (err: unknown, id: string) => {
+    const e = err instanceof SeatsMatrixApiError ? err : undefined;
+    toast.error(tErrors(resolveMatrixErrorKey(e?.statusCode, e?.errorCode)), { id });
+  };
 
   const createMutation = useMutation({
     mutationFn: async (newSeat: SeatData) => {
-      const key = (createKeyRef.current ??= createIdempotencyKey());
-      const res = await createManagerMatrixSeat(
-        { seatCode: newSeat.id, wing: newSeat.wing, status: newSeat.status === 'maintenance' ? 'MAINTENANCE' : 'FREE' },
-        key,
-      );
+      const body = { seatCode: newSeat.id, wing: newSeat.wing, status: (newSeat.status === 'maintenance' ? 'MAINTENANCE' : 'FREE') as 'FREE' | 'MAINTENANCE' };
+      const res = await createManagerMatrixSeat(body, nextMatrixIdempotencyKey(createKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat create failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error(`Failed to create seat ${newSeat.id}`);
+        throw new SeatsMatrixApiError('Seat create failed', res.statusCode, res.errorCode);
       }
       return res.data;
     },
     onSuccess: () => { createKeyRef.current = null; void onReconcile(); },
-    onError: (_err, vars) => {
-      toast.error(`Failed to create seat ${vars.id}. Please try again.`, { id: `seat-create-error-${vars.id}` });
-    },
+    onError: (err, vars) => showErr(err, `seat-create-error-${vars.id}`),
   });
 
   const releaseMutation = useMutation({
     mutationFn: async (seatIdOrCode: string) => {
-      const key = (releaseKeyRef.current ??= createIdempotencyKey());
-      const res = await releaseManagerMatrixSeat(resolveSeatUuid(seatIdOrCode), key);
+      const res = await releaseManagerMatrixSeat(resolveSeatUuid(seatIdOrCode), nextMatrixIdempotencyKey(releaseKeyRef, seatIdOrCode, createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat release failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error(`Failed to release seat ${seatIdOrCode}`);
+        throw new SeatsMatrixApiError('Seat release failed', res.statusCode, res.errorCode);
       }
       return seatIdOrCode;
     },
     onSuccess: () => { releaseKeyRef.current = null; void onReconcile(); },
-    onError: (_err, seatId) => {
-      toast.error(`Failed to release seat ${seatId}. Please try again.`, { id: `seat-release-error-${seatId}` });
-    },
+    onError: (err, seatId) => showErr(err, `seat-release-error-${seatId}`),
   });
 
   const allocateMutation = useMutation({
     mutationFn: async (vars: { seatId: string; memberId: string; shiftName?: string }) => {
-      const key = (allocateKeyRef.current ??= createIdempotencyKey());
-      const res = await allocateManagerMatrixSeat(
-        { seatId: resolveSeatUuid(vars.seatId), memberId: vars.memberId, ...(vars.shiftName ? { shiftName: vars.shiftName } : {}) },
-        key,
-      );
+      const body = { seatId: resolveSeatUuid(vars.seatId), memberId: vars.memberId, ...(vars.shiftName ? { shiftName: vars.shiftName } : {}) };
+      const res = await allocateManagerMatrixSeat(body, nextMatrixIdempotencyKey(allocateKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat allocate failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error(`Failed to allocate seat ${vars.seatId}`);
+        throw new SeatsMatrixApiError('Seat allocate failed', res.statusCode, res.errorCode);
       }
       return vars.seatId;
     },
     onSuccess: () => { allocateKeyRef.current = null; void onReconcile(); },
-    onError: (_err, vars) => {
-      toast.error(`Failed to allocate seat ${vars.seatId}. Please try again.`, { id: `seat-alloc-error-${vars.seatId}` });
-    },
+    onError: (err, vars) => showErr(err, `seat-alloc-error-${vars.seatId}`),
   });
 
   const updateSeatMutation = useMutation({
     mutationFn: async (vars: { seatId: string; updates: Partial<SeatData> }) => {
-      const key = (updateKeyRef.current ??= createIdempotencyKey());
       const payload: { status?: 'FREE' | 'MAINTENANCE'; wing?: string } = {};
       if (vars.updates.status === 'maintenance') payload.status = 'MAINTENANCE';
       else if (vars.updates.status === 'free') payload.status = 'FREE';
       if (vars.updates.wing) payload.wing = vars.updates.wing;
-      const res = await updateManagerMatrixSeat(resolveSeatUuid(vars.seatId), payload, key);
+      const res = await updateManagerMatrixSeat(resolveSeatUuid(vars.seatId), payload, nextMatrixIdempotencyKey(updateKeyRef, JSON.stringify({ id: vars.seatId, ...payload }), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat update failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error(`Failed to update seat ${vars.seatId}`);
+        throw new SeatsMatrixApiError('Seat update failed', res.statusCode, res.errorCode);
       }
       return res.data;
     },
     onSuccess: () => { updateKeyRef.current = null; void onReconcile(); },
-    onError: (_err, vars) => {
-      toast.error(`Failed to update seat ${vars.seatId}. Please try again.`, { id: `seat-update-error-${vars.seatId}` });
-    },
+    onError: (err, vars) => showErr(err, `seat-update-error-${vars.seatId}`),
   });
 
   const swapMutation = useMutation({
     mutationFn: async (vars: { sourceSeatId: string; targetSeatId: string; reason?: string }) => {
-      const key = (swapKeyRef.current ??= createIdempotencyKey());
-      const res = await swapManagerMatrixSeats(
-        { sourceSeatId: resolveSeatUuid(vars.sourceSeatId), targetSeatId: resolveSeatUuid(vars.targetSeatId), ...(vars.reason ? { reason: vars.reason } : {}) },
-        key,
-      );
+      const body = { sourceSeatId: resolveSeatUuid(vars.sourceSeatId), targetSeatId: resolveSeatUuid(vars.targetSeatId), ...(vars.reason ? { reason: vars.reason } : {}) };
+      const res = await swapManagerMatrixSeats(body, nextMatrixIdempotencyKey(swapKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat swap failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error('Failed to swap seats');
+        throw new SeatsMatrixApiError('Seat swap failed', res.statusCode, res.errorCode);
       }
       return res.data;
     },
     onSuccess: () => { swapKeyRef.current = null; void onReconcile(); },
-    onError: () => {
-      toast.error('Failed to swap seats. Please try again.', { id: 'seat-swap-error' });
-    },
+    onError: (err) => showErr(err, 'seat-swap-error'),
   });
 
   return { createMutation, releaseMutation, allocateMutation, updateSeatMutation, swapMutation };

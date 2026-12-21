@@ -21,17 +21,17 @@
   border-color: var(--color-primary);
 }
 
-.mref-kpi-indigo { border-color: var(--color-border); background: var(--color-info-bg); box-shadow: var(--shadow-card); }
+.mref-kpi-indigo { border-color: var(--color-border); background: var(--color-info-bg); box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05)); }
 .mref-kpi-indigo:hover { border-color: var(--color-primary); }
 .mref-kpi-indigo-active { border: 2px solid var(--color-primary); background: var(--color-info-bg); box-shadow: var(--shadow-dialog); }
 .mref-bar-indigo { background-color: var(--color-primary); }
 
-.mref-kpi-amber { border-color: var(--color-border); background: var(--color-warning-bg); box-shadow: var(--shadow-card); }
+.mref-kpi-amber { border-color: var(--color-border); background: var(--color-warning-bg); box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05)); }
 .mref-kpi-amber:hover { border-color: var(--color-warning); }
 .mref-kpi-amber-active { border: 2px solid var(--color-warning); background: var(--color-warning-bg); box-shadow: var(--shadow-dialog); }
 .mref-bar-amber { background-color: var(--color-warning); }
 
-.mref-kpi-emerald { border-color: var(--color-border); background: var(--color-success-bg); box-shadow: var(--shadow-card); }
+.mref-kpi-emerald { border-color: var(--color-border); background: var(--color-success-bg); box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05)); }
 .mref-kpi-emerald:hover { border-color: var(--color-success); }
 .mref-kpi-emerald-active { border: 2px solid var(--color-success); background: var(--color-success-bg); box-shadow: var(--shadow-dialog); }
 .mref-bar-emerald { background-color: var(--color-success); }

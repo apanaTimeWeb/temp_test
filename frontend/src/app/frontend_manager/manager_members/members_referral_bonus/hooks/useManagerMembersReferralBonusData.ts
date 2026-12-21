@@ -11,6 +11,10 @@ import type {
   ManagerMembersReferralBonusTenantScope,
   ReferralRow,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
+import {
+  nextReferralIdempotencyKey,
+  resolveReferralErrorKey,
+} from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +23,10 @@ import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 /** DATA FLOW: Tenant scope -> TanStack Query v5 referrals list -> retry-safe approve/create/delete mutations. */
+const EMPTY_REFERRALS: ReferralRow[] = [];
+
+interface RefRequestError { status?: number; code?: string }
+const makeRefErr = (status?: number, code?: string) => Object.assign(new Error(code ?? 'REQUEST_FAILED'), { status, code });
 
 function parseArrayPayload(data: unknown): unknown[] {
   if (Array.isArray(data)) return data;
@@ -29,9 +37,7 @@ function parseArrayPayload(data: unknown): unknown[] {
 }
 
 function toBonusMinor(row: ReferralRow): number {
-  if (typeof row.bonusMinor === 'number' && Number.isFinite(row.bonusMinor)) {
-    return Math.max(100, Math.round(row.bonusMinor));
-  }
+  if (typeof row.bonusMinor === 'number' && Number.isFinite(row.bonusMinor)) return Math.max(100, Math.round(row.bonusMinor));
   const parsedRupees = parseFloat(String(row.bonus ?? '').replace(/[^0-9.]/g, ''));
   return Math.max(100, Math.round((Number.isFinite(parsedRupees) ? parsedRupees : 500) * 100));
 }
@@ -40,9 +46,9 @@ function toBonusMinor(row: ReferralRow): number {
 export function useManagerMembersReferralBonusData(scope: ManagerMembersReferralBonusTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_referral_bonus.errors');
   const queryClient = useQueryClient();
-  const approveKeyRef = useRef<string | null>(null);
-  const createKeyRef = useRef<string | null>(null);
-  const deleteKeyRef = useRef<string | null>(null);
+  const approveKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const createKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const deleteKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
     [scope.tenantId, scope.branchId, scope.userId],
@@ -56,8 +62,8 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
       const res = await fetchManagerReferralBonuses();
       if (!res.success) {
         logger.warn('Failed to load referral bonus records', { status: res.statusCode, code: res.errorCode });
-        toast.error(tErrors('LOAD_FAILED'), { id: 'referral-load-error' });
-        throw Object.assign(new Error('LOAD_FAILED'), { status: res.statusCode });
+        toast.error(tErrors(resolveReferralErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')), { id: 'referral-load-error' });
+        throw makeRefErr(res.statusCode, res.errorCode);
       }
       return parseArrayPayload(res.data) as ReferralRow[];
     },
@@ -65,25 +71,23 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
 
   const updateRecords = useCallback(
     (updater: SetStateAction<ReferralRow[]>) => {
-      queryClient.setQueryData<ReferralRow[]>(listKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
+      queryClient.setQueryData<ReferralRow[]>(listKey, (prev = EMPTY_REFERRALS) => (typeof updater === 'function' ? updater(prev) : updater));
     },
     [queryClient, listKey],
   );
 
-  const onMutationError = (err: unknown, context: string, key: 'APPROVE_FAILED' | 'CREATE_FAILED' | 'DELETE_FAILED', id: string) => {
-    const status = typeof err === 'object' && err !== null && 'status' in err ? err.status : undefined;
-    logger.warn(context, { status });
-    toast.error(tErrors(key), { id });
+  const onMutationError = (err: unknown, context: string, fallback: 'APPROVE_FAILED' | 'CREATE_FAILED' | 'DELETE_FAILED', id: string) => {
+    const { status, code } = (typeof err === 'object' && err !== null ? err : {}) as RefRequestError;
+    logger.warn(context, { status, code });
+    toast.error(tErrors(resolveReferralErrorKey(status, code, fallback)), { id });
   };
 
   const approveMutation = useMutation({
     mutationFn: async (input: { id: string; redeemAmountMinor?: number; method?: string; notes?: string }) => {
-      const res = await approveManagerReferralBonus(input.id, (approveKeyRef.current ??= createIdempotencyKey()), {
-        redeemAmountMinor: input.redeemAmountMinor,
-        method: input.method,
-        notes: input.notes,
+      const res = await approveManagerReferralBonus(input.id, nextReferralIdempotencyKey(approveKeyRef, JSON.stringify(input), createIdempotencyKey), {
+        redeemAmountMinor: input.redeemAmountMinor, method: input.method, notes: input.notes,
       });
-      if (!res.success) throw Object.assign(new Error('APPROVE_FAILED'), { status: res.statusCode });
+      if (!res.success) throw makeRefErr(res.statusCode, res.errorCode);
       return res.data;
     },
     onSuccess: async () => { approveKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: listKey }); },
@@ -92,12 +96,10 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
 
   const createMutation = useMutation({
     mutationFn: async (newRow: ReferralRow) => {
-      const res = await createManagerReferralBonus(
-        { referrerMemberId: newRow.referrerMemberId ?? newRow.referrer, referredMemberName: newRow.referred, bonusMinor: toBonusMinor(newRow) },
-        (createKeyRef.current ??= createIdempotencyKey()),
-      );
+      const body = { referrerMemberId: newRow.referrerMemberId ?? newRow.referrer, referredMemberName: newRow.referred, bonusMinor: toBonusMinor(newRow) };
+      const res = await createManagerReferralBonus(body, nextReferralIdempotencyKey(createKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success || !res.data || typeof res.data !== 'object' || !('id' in res.data)) {
-        throw Object.assign(new Error('CREATE_FAILED'), { status: !res.success ? res.statusCode : undefined });
+        throw makeRefErr(!res.success ? res.statusCode : undefined, !res.success ? res.errorCode : undefined);
       }
       return String(res.data.id);
     },
@@ -107,8 +109,8 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const res = await deleteManagerReferralBonus(id, (deleteKeyRef.current ??= createIdempotencyKey()));
-      if (!res.success) throw Object.assign(new Error('DELETE_FAILED'), { status: res.statusCode });
+      const res = await deleteManagerReferralBonus(id, nextReferralIdempotencyKey(deleteKeyRef, id, createIdempotencyKey));
+      if (!res.success) throw makeRefErr(res.statusCode, res.errorCode);
       return res.data;
     },
     onSuccess: async () => { deleteKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: listKey }); },
@@ -120,28 +122,20 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
       approveMutation.mutateAsync({ id, ...payload }).then(() => true).catch(() => false),
     [approveMutation],
   );
-
   const createReferral = useCallback(
     async (newRow: ReferralRow): Promise<{ ok: boolean; createdId?: string }> =>
       createMutation.mutateAsync(newRow).then((createdId) => ({ ok: true, createdId })).catch(() => ({ ok: false })),
     [createMutation],
   );
-
   const deleteReferral = useCallback(
     async (id: string): Promise<boolean> => deleteMutation.mutateAsync(id).then(() => true).catch(() => false),
     [deleteMutation],
   );
 
   return {
-    records: referralsQuery.data ?? [],
-    updateRecords,
-    setRecords: updateRecords,
-    approveReferral,
-    createReferral,
-    deleteReferral,
-    isLoading: referralsQuery.isPending,
-    isError: referralsQuery.isError,
-    refetch: referralsQuery.refetch,
+    records: referralsQuery.data ?? EMPTY_REFERRALS, updateRecords, setRecords: updateRecords,
+    approveReferral, createReferral, deleteReferral,
+    isLoading: referralsQuery.isPending, isError: referralsQuery.isError, refetch: referralsQuery.refetch,
     isMutating: approveMutation.isPending || createMutation.isPending || deleteMutation.isPending,
   };
 }

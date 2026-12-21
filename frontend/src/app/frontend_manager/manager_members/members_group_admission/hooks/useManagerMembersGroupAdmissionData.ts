@@ -10,6 +10,11 @@ import {
 import { MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.query_keys';
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
 import type { ManagerMembersGroupAdmissionTenantScope } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionTypes';
+import {
+  extractGroupErrorMeta,
+  nextGroupIdempotencyKey,
+  resolveGroupErrorKey,
+} from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,34 +22,21 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
-/** DATA FLOW: Tenant scope -> TanStack Query v5 batches + options queries -> idempotent POST mutation -> invalidated cache. */
+type GroupBatchList = Awaited<ReturnType<typeof fetchManagerGroupAdmissionBatches>>;
+const EMPTY_GROUPS: GroupBatchList = [];
 
-/** Manages group admission batches, branch options, and idempotent batch creation. */
+/** DATA FLOW: Tenant scope -> TanStack Query v5 batches + options queries -> idempotent POST mutation -> invalidated cache. */
 export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAdmissionTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_group_admission.errors');
   const queryClient = useQueryClient();
-  const batchKeyRef = useRef<string | null>(null);
-
-  const tenantScope = useMemo(
-    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
-    [scope.tenantId, scope.branchId, scope.userId],
-  );
-
-  const batchesQuery = useQuery({
-    queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.batches(tenantScope),
-    queryFn: fetchManagerGroupAdmissionBatches,
-    staleTime: 30_000,
-  });
-
-  const optionsQuery = useQuery({
-    queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.options(tenantScope),
-    queryFn: fetchManagerGroupAdmissionOptions,
-    staleTime: 60_000,
-  });
+  const batchKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const tenantScope = useMemo(() => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }), [scope.tenantId, scope.branchId, scope.userId]);
+  const batchesQuery = useQuery({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.batches(tenantScope), queryFn: fetchManagerGroupAdmissionBatches, staleTime: 30_000 });
+  const optionsQuery = useQuery({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.options(tenantScope), queryFn: fetchManagerGroupAdmissionOptions, staleTime: 60_000 });
 
   const createBatchMutation = useMutation({
     mutationFn: async (payload: CreateManagerGroupAdmissionPayload) => {
-      const key = (batchKeyRef.current ??= createIdempotencyKey());
+      const key = nextGroupIdempotencyKey(batchKeyRef, JSON.stringify(payload), createIdempotencyKey);
       return createManagerGroupAdmissionBatch(payload, key);
     },
     onSuccess: async () => {
@@ -52,13 +44,13 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
       await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
-      const status = typeof err === 'object' && err !== null && 'status' in err ? err.status : undefined;
-      logger.warn('Failed to create group admission batch', { status });
-      toast.error(tErrors('CREATE_FAILED'), { id: 'group-manual-error' });
+      const meta = extractGroupErrorMeta(err);
+      logger.warn('Failed to create group admission batch', meta);
+      toast.error(tErrors(resolveGroupErrorKey(meta.statusCode, meta.errorCode)), { id: 'group-manual-error' });
     },
   });
 
-  const recentGroups = batchesQuery.data ?? [];
+  const recentGroups = batchesQuery.data ?? EMPTY_GROUPS;
   const admissionOptions: GroupAdmissionOptionsPayload | null = optionsQuery.data ?? null;
 
   const submitManualBatch = useCallback(

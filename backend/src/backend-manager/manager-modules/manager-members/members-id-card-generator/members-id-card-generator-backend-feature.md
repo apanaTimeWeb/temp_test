@@ -86,6 +86,7 @@ Every non-test `.ts` file starts with `// RESPONSIBILITY:` / `// FLOW:` and stay
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
 - **ADR-001 (Migration `1796600000027`, Registry & Events)**: Live PG uses `manager_member_id_cards_status_enum` with NO `revision` column (migration had `varchar(32)` + `revision`). Tables absent from read-only `data-architecture-registry.json`. No `MEMBER.ID_CARD.*` event registered in `event-registry.constants.ts`. Applied migration NOT rewritten.
 - **ADR-002 (Shared `manager-core`)**: `IdempotencyInterceptor` and `JwtAuthGuard` hardening belong to `manager-core`.
+- **ADR-003 (Unit 28 Live DB Parity & Timezone Fallback — 2026-12-21)**: Verified `public.manager_member_id_cards` columns and `manager_member_id_cards_status_enum` (`ACTIVE|EXPIRED|REVOKED`) match 1:1 between `library_os_master` and `library_os_test` (zero `test` drift on this table). Replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate()` with `Asia/Kolkata` `en-CA`.
 
 ## 19. Rule Compliance Checklist
 Verified via `tsc --noEmit`, behavioral unit tests, live read-only PG integration test, `npm run test:sql-parity`, and static hygiene scan (`BACKEND_MANAGER_RULE_CHECKLIST.md` Unit 29).

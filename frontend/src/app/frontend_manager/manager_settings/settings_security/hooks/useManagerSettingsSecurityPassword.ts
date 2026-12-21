@@ -2,17 +2,25 @@
 
 import { changeManagerPassword } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
+import {
+  SecurityApiError,
+  fingerprintSecurityPayload,
+  nextSecurityIdempotencyKey,
+  resolveSecurityErrorKey,
+} from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { clearMustChangePassword } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
 /** DATA FLOW: PasswordForm -> useManagerSettingsSecurityPassword (TanStack Query v5) -> changeManagerPassword API. */
 export function useManagerSettingsSecurityPassword() {
+  const tErr = useTranslations('manager.manager_settings_security.errors');
   const queryClient = useQueryClient();
-  const passwordKeyRef = useRef<string | null>(null);
+  const passwordKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const mutation = useMutation({
     mutationFn: async (body: {
@@ -20,11 +28,13 @@ export function useManagerSettingsSecurityPassword() {
       newPassword: string;
       confirmPassword: string;
     }) => {
-      const key = (passwordKeyRef.current ??= createIdempotencyKey());
-      const res = await changeManagerPassword(body, key);
+      const fp = fingerprintSecurityPayload(`${body.currentPassword}\0${body.newPassword}\0${body.confirmPassword}`);
+      const slot = nextSecurityIdempotencyKey(passwordKeyRef.current, fp, createIdempotencyKey);
+      passwordKeyRef.current = slot;
+      const res = await changeManagerPassword(body, slot.key);
       if (!res.success) {
         logger.warn('Manager password change failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error('Unable to update password.');
+        throw new SecurityApiError('Unable to update password.', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -36,8 +46,8 @@ export function useManagerSettingsSecurityPassword() {
         id: 'manager-security-password-updated',
       });
     },
-    onError: () => {
-      toast.error('Unable to update password. Please verify your current password and try again.', {
+    onError: (err) => {
+      toast.error(tErr(resolveSecurityErrorKey(err)), {
         id: 'manager-security-password-error',
       });
     },
@@ -45,15 +55,15 @@ export function useManagerSettingsSecurityPassword() {
 
   const submitPasswordChange = useCallback(
     async (body: { currentPassword: string; newPassword: string; confirmPassword: string }) => {
-      if (mutation.isPending) return { ok: false as const, error: 'Request already in progress.' };
+      if (mutation.isPending) return { ok: false as const, error: tErr('ERR_CONFLICT') };
       try {
         await mutation.mutateAsync(body);
         return { ok: true as const };
-      } catch {
-        return { ok: false as const, error: 'Unable to update password. Please verify your current password and try again.' };
+      } catch (err) {
+        return { ok: false as const, error: tErr(resolveSecurityErrorKey(err)) };
       }
     },
-    [mutation],
+    [mutation, tErr],
   );
 
   return { submitPasswordChange, isPending: mutation.isPending };

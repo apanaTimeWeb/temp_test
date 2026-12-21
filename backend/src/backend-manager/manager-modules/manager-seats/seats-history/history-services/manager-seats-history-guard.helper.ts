@@ -73,6 +73,9 @@ export async function runHistOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const code = (err as { code?: string; driverError?: { code?: string } })?.code
+      ?? (err as { driverError?: { code?: string } })?.driverError?.code;
+    if (code === '22P02') throw new ManagerSeatsHistoryValidationException('Invalid identifier or enum value');
     throw new ManagerSeatsHistoryTransactionFailedException();
   }
 }

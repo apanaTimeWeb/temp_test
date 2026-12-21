@@ -1,7 +1,7 @@
 'use client';
 
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
-import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { formatAdmissionInr, formatAdmissionLocalIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { AlertCircle, Calendar, IndianRupee, Info, MessageSquare, ShieldCheck, Tag } from 'lucide-react';
 import type { UseFormRegister, UseFormSetValue } from 'react-hook-form';
 
@@ -135,7 +135,7 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
             setValue?.('amountPaid', defaultPaid, { shouldValidate: true, shouldDirty: true });
             const nextWeek = new Date();
             nextWeek.setDate(nextWeek.getDate() + 7);
-            setValue?.('promiseDueDate', nextWeek.toISOString().slice(0, 10), { shouldDirty: true });
+            setValue?.('promiseDueDate', formatAdmissionLocalIsoDate(nextWeek), { shouldDirty: true });
             setValue?.('promiseRemarks', 'Balance token payment commitment recorded at admission.', { shouldDirty: true });
           }}
           className={`flex items-start gap-3 p-3.5 rounded-xl border text-left motion-safe:transition-all cursor-pointer ${
@@ -182,7 +182,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
   const setDaysOffset = (days: number | 'monthEnd') => {
     const now = new Date();
     const target = days === 'monthEnd' ? new Date(now.getFullYear(), now.getMonth() + 1, 0) : new Date(now.getTime() + days * 24 * 3600 * 1000);
-    setValue?.('promiseDueDate', target.toISOString().slice(0, 10), { shouldDirty: true });
+    setValue?.('promiseDueDate', formatAdmissionLocalIsoDate(target), { shouldDirty: true });
   };
 
   return (

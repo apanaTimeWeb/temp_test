@@ -140,7 +140,7 @@ export class ManagerNavigationShellService {
         RETURNING id::text AS id`,
       [validLibraryId, validId, validBranchId],
     );
-    const rows = (Array.isArray(rowsRaw[0]) ? rowsRaw[0] : rowsRaw) as Array<{ id: string }>;
+    const rows = (Array.isArray(rowsRaw) && Array.isArray(rowsRaw[0]) ? rowsRaw[0] : Array.isArray(rowsRaw) ? rowsRaw : []) as Array<{ id: string }>;
     if (!rows[0]) throw new NotFoundException('MANAGER.NAVIGATION.NOTIFICATION_NOT_FOUND');
 
     return {
@@ -171,7 +171,7 @@ export class ManagerNavigationShellService {
         RETURNING id::text AS id`,
       [validLibraryId, validBranchId],
     );
-    const rows = (Array.isArray(rowsRaw[0]) ? rowsRaw[0] : rowsRaw) as Array<{ id: string }>;
+    const rows = (Array.isArray(rowsRaw) && Array.isArray(rowsRaw[0]) ? rowsRaw[0] : Array.isArray(rowsRaw) ? rowsRaw : []) as Array<{ id: string }>;
 
     return {
       success: true,

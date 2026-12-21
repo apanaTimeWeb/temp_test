@@ -14,6 +14,7 @@ export default defineConfig({
       'src/app/frontend_admin/**/*.{test,spec}.{ts,tsx}',
       'src/app/frontend_superadmin/**/*.{test,spec}.{ts,tsx}',
       'src/components/**/*.{test,spec}.{ts,tsx}',
+      'src/lib/**/*.{test,spec}.{ts,tsx}',
     ],
   },
   resolve: {

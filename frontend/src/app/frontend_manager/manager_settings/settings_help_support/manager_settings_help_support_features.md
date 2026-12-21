@@ -251,4 +251,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 36):** Extracted `ManagerSettingsHelpSupportFormatting.ts` (`HelpSupportApiError`, `formatHelpSupportLocalIsoDate()`, `resolveHelpSupportErrorKey()`, `nextHelpSupportIdempotencyKey()`), replaced all 3 raw `throw new Error` calls across both hooks, upgraded submit idempotency ref to payload-fingerprinted reuse, removed unused `AlertCircle` import & hardened CSV formula regex + local ISO filename in `Page.tsx`, added 6 symmetric EN/HI error keys (`91/91`), added helper regression assertions, and documented `ADR-003` (4 drifted `text` cols on `library_os_test`). Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

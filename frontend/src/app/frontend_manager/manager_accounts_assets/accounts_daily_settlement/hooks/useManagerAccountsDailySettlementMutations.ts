@@ -52,7 +52,7 @@ export function useManagerAccountsDailySettlementMutations(
       );
       const payload = {
         branchId,
-        settlementDate: targetEntry?.settlementDate || settlementDate || new Date().toISOString().slice(0, 10),
+        settlementDate: targetEntry?.settlementDate || settlementDate || new Intl.DateTimeFormat('en-CA').format(new Date()),
         actualHandoverCashMinor: options?.actualHandoverCashMinor ?? expectedCash,
         openingCashMinor: targetEntry?.openingBalance,
         managerName: options?.managerName,

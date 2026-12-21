@@ -83,4 +83,5 @@ Reads and updates branch operational timings, support contact information, and b
 
 ## 22. Open Risks & Shared Follow-Ups
 - `ADR-001` / `02`: `admin_branch_settings` absent from read-only `data-architecture-registry.json`.
+- **ADR-003 (Unit 35 Live `library_os_test` Drift & Hardening — 2026-12-21)**: All 5 referenced tables (`admin_branch_settings`, `branches`, `libraries`, `audit_logs`, `outbox_events`) exist on both `library_os_master` and `library_os_test`. `library_os_test` has `text` drift on `admin_branch_settings.status` (enum on `master`) and lacks `branches.logo_url` (present on `master.branches`); TX tests align both strictly inside rolled-back `BEGIN ... ROLLBACK` transactions (`status_type=text temp_logo_left=0` post-rollback). Hardened `updatedRaw` tuple unwrap guard in `updateBranchInfo()`; confirmed `wifiPassword` plaintext is never written to `audit_logs` or `outbox_events`.
 - Shared `manager-core`: `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, host `outbox_events` relay worker, global exception filter / HTTP write E2E, CI scanners, and smoke/load checks remain outside unit writable scope.

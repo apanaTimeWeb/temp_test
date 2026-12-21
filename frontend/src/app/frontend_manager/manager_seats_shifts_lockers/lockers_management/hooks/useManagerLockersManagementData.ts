@@ -10,6 +10,10 @@ import {
   reportManagerLockerLostKey,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/api/manager_lockers_management.api';
 import { MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/api/manager_lockers_management.query_keys';
+import {
+  nextLockerIdempotencyKey,
+  resolveLockerErrorKey,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,14 +21,19 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
+const EMPTY_LOCKERS: NonNullable<Awaited<ReturnType<typeof fetchManagerLockers>>['data']> = [];
+const EMPTY_STUDENTS: NonNullable<Awaited<ReturnType<typeof fetchManagerLockerMemberOptions>>['data']> = [];
+interface LockerReqError { status?: number; code?: string }
+const makeLockerErr = (status?: number, code?: string) => Object.assign(new Error(code ?? 'LOCKER_REQ_FAILED'), { status, code });
+
 export function useManagerLockersManagementData(libraryId?: string) {
   const tErrors = useTranslations('manager.manager_lockers.errors');
   const queryClient = useQueryClient();
   const listKey = MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.list(libraryId);
-  const assignKeyRef = useRef<string | null>(null);
-  const lostKeyRef = useRef<string | null>(null);
-  const vacateKeyRef = useRef<string | null>(null);
-  const createKeyRef = useRef<string | null>(null);
+  const assignKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const lostKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const vacateKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const createKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const query = useQuery({
     queryKey: listKey,
@@ -32,7 +41,7 @@ export function useManagerLockersManagementData(libraryId?: string) {
       const res = await fetchManagerLockers();
       if (!res.success) {
         logger.warn('Failed to load lockers', { status: res.statusCode, code: res.errorCode });
-        throw Object.assign(new Error('LOCKERS_LOAD_FAILED'), { status: res.statusCode });
+        throw makeLockerErr(res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -42,37 +51,36 @@ export function useManagerLockersManagementData(libraryId?: string) {
     queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.memberOptions(libraryId),
     queryFn: async () => {
       const res = await fetchManagerLockerMemberOptions();
-      return res.success ? res.data : [];
+      return res.success ? res.data : EMPTY_STUDENTS;
     },
     staleTime: 30_000,
   });
 
   useEffect(() => {
-    if (query.isError) toast.error(tErrors('GENERIC_BODY'), { id: 'lockers-fetch-error' });
-  }, [query.isError, tErrors]);
+    if (!query.isError) return;
+    const { status, code } = (query.error ?? {}) as LockerReqError;
+    toast.error(tErrors(resolveLockerErrorKey(status, code)), { id: 'lockers-fetch-error' });
+  }, [query.isError, query.error, tErrors]);
 
   const resolveLockerUuid = useCallback(
     (lockerId: string) => {
-      const target = (query.data ?? []).find((l) => l.id === lockerId || l.lockerId === lockerId || l.backendId === lockerId);
+      const target = (query.data ?? EMPTY_LOCKERS).find((l) => l.id === lockerId || l.lockerId === lockerId || l.backendId === lockerId);
       return target?.backendId ?? lockerId;
     },
     [query.data],
   );
 
   const onMutError = (err: unknown, context: string, toastId: string) => {
-    const status = typeof err === 'object' && err !== null && 'status' in err ? err.status : undefined;
-    logger.warn(context, { status });
-    toast.error(tErrors('GENERIC_BODY'), { id: toastId });
+    const { status, code } = (typeof err === 'object' && err !== null ? err : {}) as LockerReqError;
+    logger.warn(context, { status, code });
+    toast.error(tErrors(resolveLockerErrorKey(status, code)), { id: toastId });
   };
 
   const assignMutation = useMutation({
     mutationFn: async (vars: { lockerId: string; studentId: string; keyNumber?: string; expiryDate?: string }) => {
-      const res = await allotManagerLocker(
-        resolveLockerUuid(vars.lockerId),
-        { memberId: vars.studentId, expiryDate: vars.expiryDate || undefined, keyNumber: vars.keyNumber || undefined },
-        (assignKeyRef.current ??= createIdempotencyKey()),
-      );
-      if (!res.success) throw Object.assign(new Error('LOCKER_ALLOT_FAILED'), { status: res.statusCode });
+      const body = { memberId: vars.studentId, expiryDate: vars.expiryDate || undefined, keyNumber: vars.keyNumber || undefined };
+      const res = await allotManagerLocker(resolveLockerUuid(vars.lockerId), body, nextLockerIdempotencyKey(assignKeyRef, JSON.stringify({ id: vars.lockerId, ...body }), createIdempotencyKey));
+      if (!res.success) throw makeLockerErr(res.statusCode, res.errorCode);
       return res.data;
     },
     onSuccess: () => { assignKeyRef.current = null; void queryClient.invalidateQueries({ queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.all }); },
@@ -81,13 +89,9 @@ export function useManagerLockersManagementData(libraryId?: string) {
 
   const lostKeyMutation = useMutation({
     mutationFn: async (vars: { lockerId: string; fineAmount: number; deductFromDeposit?: boolean; vacateNow?: boolean }) => {
-      const res = await reportManagerLockerLostKey(
-        resolveLockerUuid(vars.lockerId),
-        Math.max(0, Math.round(Number(vars.fineAmount || 0) * 100)),
-        (lostKeyRef.current ??= createIdempotencyKey()),
-        { deductFromDeposit: vars.deductFromDeposit, vacateNow: vars.vacateNow },
-      );
-      if (!res.success) throw Object.assign(new Error('LOCKER_LOST_KEY_FAILED'), { status: res.statusCode });
+      const fineMinor = Math.max(0, Math.round(Number(vars.fineAmount || 0) * 100));
+      const res = await reportManagerLockerLostKey(resolveLockerUuid(vars.lockerId), fineMinor, nextLockerIdempotencyKey(lostKeyRef, JSON.stringify({ ...vars, fineMinor }), createIdempotencyKey), { deductFromDeposit: vars.deductFromDeposit, vacateNow: vars.vacateNow });
+      if (!res.success) throw makeLockerErr(res.statusCode, res.errorCode);
       return res.data;
     },
     onSuccess: () => { lostKeyRef.current = null; void queryClient.invalidateQueries({ queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.all }); },
@@ -96,8 +100,8 @@ export function useManagerLockersManagementData(libraryId?: string) {
 
   const vacateMutation = useMutation({
     mutationFn: async (lockerId: string) => {
-      const res = await releaseManagerLocker(resolveLockerUuid(lockerId), (vacateKeyRef.current ??= createIdempotencyKey()));
-      if (!res.success) throw Object.assign(new Error('LOCKER_RELEASE_FAILED'), { status: res.statusCode });
+      const res = await releaseManagerLocker(resolveLockerUuid(lockerId), nextLockerIdempotencyKey(vacateKeyRef, lockerId, createIdempotencyKey));
+      if (!res.success) throw makeLockerErr(res.statusCode, res.errorCode);
       return res.data;
     },
     onSuccess: () => { vacateKeyRef.current = null; void queryClient.invalidateQueries({ queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.all }); },
@@ -106,8 +110,8 @@ export function useManagerLockersManagementData(libraryId?: string) {
 
   const createMutation = useMutation({
     mutationFn: async (vars: { lockerCode: string; keyNumber?: string }) => {
-      const res = await createManagerLocker({ lockerCode: vars.lockerCode, keyNumber: vars.keyNumber }, (createKeyRef.current ??= createIdempotencyKey()));
-      if (!res.success) throw Object.assign(new Error('LOCKER_CREATE_FAILED'), { status: res.statusCode });
+      const res = await createManagerLocker({ lockerCode: vars.lockerCode, keyNumber: vars.keyNumber }, nextLockerIdempotencyKey(createKeyRef, JSON.stringify(vars), createIdempotencyKey));
+      if (!res.success) throw makeLockerErr(res.statusCode, res.errorCode);
       return res.data;
     },
     onSuccess: () => { createKeyRef.current = null; void queryClient.invalidateQueries({ queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.all }); },
@@ -124,14 +128,8 @@ export function useManagerLockersManagementData(libraryId?: string) {
     createMutation.mutateAsync({ lockerCode, keyNumber }).then(() => true).catch(() => false), [createMutation]);
 
   return {
-    lockers: query.data ?? [],
-    assignableStudents: membersQuery.data ?? [],
-    isLoading: query.isPending,
-    isError: query.isError,
-    refetch: query.refetch,
-    assignLocker,
-    reportLostKey,
-    vacateLocker,
-    createLocker,
+    lockers: query.data ?? EMPTY_LOCKERS, assignableStudents: membersQuery.data ?? EMPTY_STUDENTS,
+    isLoading: query.isPending, isError: query.isError, refetch: query.refetch,
+    assignLocker, reportLostKey, vacateLocker, createLocker,
   };
 }

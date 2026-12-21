@@ -1,5 +1,6 @@
 import { MANAGER_SEATS_HISTORY_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/config/manager_seats_history.url_config';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
+import { SeatsHistoryApiError } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { z } from 'zod';
@@ -8,7 +9,7 @@ const recordSchema = z.record(z.string(), z.unknown());
 const recordArraySchema = z.array(recordSchema);
 function requiredString(record: Record<string, unknown>, ...keys: string[]): string {
   for (const key of keys) { const value = record[key]; if (typeof value === 'string' && value.trim()) return value; }
-  throw new Error(`Invalid seats history response: missing ${keys.join(' or ')}.`);
+  throw new SeatsHistoryApiError(`Invalid seats history response: missing ${keys.join(' or ')}.`, 502, 'INVALID_RESPONSE_SCHEMA');
 }
 function optionalString(record: Record<string, unknown>, ...keys: string[]): string | undefined {
   for (const key of keys) { const value = record[key]; if (typeof value === 'string' && value.trim()) return value; }
@@ -28,13 +29,13 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
         statusCode: envelope.statusCode,
         requestId: envelope.requestId,
       });
-      throw new Error('Unable to load seats history data.');
+      throw new SeatsHistoryApiError('Unable to load seats history data.', envelope.statusCode, envelope.errorCode);
     }
     if ('data' in response) {
       return recordArraySchema.parse(envelope.data);
     }
   }
-  throw new Error('Unable to load seats history data.');
+  throw new SeatsHistoryApiError('Unable to load seats history data.', 502, 'INVALID_RESPONSE_SCHEMA');
 }
 
 function normalizeHistoryReason(raw: unknown): ManagerSeatsHistoryRow['reason'] {

@@ -14,10 +14,18 @@ import { ManagerSeatsHistoryToolbar } from '@/app/frontend_manager/manager_seats
 import { useManagerSeatsHistory } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/hooks/useManagerSeatsHistoryTables';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 import { sanitizeManagerSeatHistoryCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryCsv';
+import {
+  formatHistoryLocalIsoDate,
+  resolveHistoryErrorKey,
+  SeatsHistoryApiError,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 
 // RESPONSIBILITY: Renders read-only seat history filters, pagination and table using module-owned Query server state.
+const EMPTY_HISTORY: ManagerSeatsHistoryRow[] = [];
+
 export function ManagerSeatsHistoryClient() {
   const tManagerUi = useTranslations('manager.manager_seat_history.ui');
+  const tErrors = useTranslations('manager.manager_seat_history.errors');
   const locale = useLocale();
   const [seatFilter, setSeatFilter] = useState('all');
   const [shiftFilter, setShiftFilter] = useState('all');
@@ -37,7 +45,7 @@ export function ManagerSeatsHistoryClient() {
   }, [search]);
 
   const historyQuery = useManagerSeatsHistory();
-  const seatHistoryData: ManagerSeatsHistoryRow[] = historyQuery.data ?? [];
+  const seatHistoryData: ManagerSeatsHistoryRow[] = historyQuery.data ?? EMPTY_HISTORY;
   const seatOptions: string[] = Array.from(
     new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.seatNo))
   ).sort((a, b) => a.localeCompare(b));
@@ -54,7 +62,7 @@ export function ManagerSeatsHistoryClient() {
     if (timeHorizon === 'all') return null;
     const now = new Date();
     const days = timeHorizon === '7days' ? 7 : timeHorizon === '30days' ? 30 : 90;
-    return new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    return formatHistoryLocalIsoDate(new Date(now.getTime() - days * 24 * 60 * 60 * 1000));
   }, [timeHorizon]);
 
   const hasActiveFilters =
@@ -89,7 +97,7 @@ export function ManagerSeatsHistoryClient() {
         }
       }
 
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = formatHistoryLocalIsoDate();
       const effectiveTill = h.occupiedTill === 'Present' ? todayIso : h.occupiedTill;
       const matchHorizon =
         !cutoffDateStr || effectiveTill >= cutoffDateStr || h.occupiedFrom >= cutoffDateStr;
@@ -133,7 +141,7 @@ export function ManagerSeatsHistoryClient() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `seat_history_export_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `seat_history_export_${formatHistoryLocalIsoDate()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -193,7 +201,9 @@ export function ManagerSeatsHistoryClient() {
       {historyQuery.isError ? (
         <div className="ss-empty-state p-8 rounded-2xl bg-card border border-border text-center">
           <p className="ss-empty-state__title text-danger font-semibold">
-            {tManagerUi('unable_to_load_seat_history')}
+            {historyQuery.error instanceof SeatsHistoryApiError
+              ? tErrors(resolveHistoryErrorKey(historyQuery.error.statusCode, historyQuery.error.errorCode))
+              : tManagerUi('unable_to_load_seat_history')}
           </p>
           <button
             type="button"

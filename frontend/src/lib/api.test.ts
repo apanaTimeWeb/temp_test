@@ -92,4 +92,28 @@ describe('Host apiFetch role scoping and silent auto-refresh', () => {
     expect(apiCallCount).toBe(2);
     expect(window.localStorage.getItem('auth_token_superadmin')).toBe(freshSa);
   });
+
+  it('sends credentials include, Accept-Language, and X-CSRF-Token on mutating requests', async () => {
+    document.cookie = 'csrf_token=csrf-test-123';
+    document.documentElement.lang = 'hi';
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ success: true, data: { ok: true } }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await apiFetch('/api/v1/manager/settings/security', {
+      method: 'PATCH',
+      body: JSON.stringify({ mfaRequired: true }),
+    });
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    const headers = new Headers(init?.headers);
+    expect(init?.credentials).toBe('include');
+    expect(headers.get('Accept-Language')).toBe('hi');
+    expect(headers.get('X-CSRF-Token')).toBe('csrf-test-123');
+    expect(headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/i);
+    document.cookie = 'csrf_token=; max-age=0';
+    document.documentElement.lang = 'en';
+  });
 });

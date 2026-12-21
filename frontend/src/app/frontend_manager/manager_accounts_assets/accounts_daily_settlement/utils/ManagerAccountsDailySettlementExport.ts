@@ -54,6 +54,6 @@ export function exportDailySettlementsCsv(entries: Entry[], dateScopeLabel: stri
     .join('\r\n');
 
   const safeScope = dateScopeLabel.toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
-  const filename = `daily_settlement_${safeScope}_${new Date().toISOString().slice(0, 10)}.csv`;
+  const filename = `daily_settlement_${safeScope}_${new Intl.DateTimeFormat('en-CA').format(new Date())}.csv`;
   downloadServerSettlementCsv(filename, `${headers}\r\n${rows}`);
 }

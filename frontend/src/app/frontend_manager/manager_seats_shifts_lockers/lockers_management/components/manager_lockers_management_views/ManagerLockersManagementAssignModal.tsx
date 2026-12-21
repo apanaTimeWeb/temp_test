@@ -6,6 +6,7 @@ import {
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementStudentDropdown';
 import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
+import { formatLockerLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { DoorClosed, Key, ShieldCheck, UserPlus, X } from 'lucide-react';
 import React, { useState } from 'react';
 
@@ -29,7 +30,7 @@ export function ManagerLockersManagementAssignModal({
   const [expiryDate, setExpiryDate] = useState<string>(() => {
     const d = new Date();
     d.setMonth(d.getMonth() + 1);
-    return d.toISOString().slice(0, 10);
+    return formatLockerLocalIsoDate(d);
   });
   const [depositCollected, setDepositCollected] = useState(true);
   const [keyHandedOver, setKeyHandedOver] = useState(true);

@@ -1,3 +1,4 @@
+import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 
 const INR_FMT = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -45,7 +46,7 @@ export function parseReferrerInfo(
     seat: candidate?.seat ?? '',
     currentPlan: candidate ? 'Monthly Plan' : '',
     monthlyFee: candidate ? (candidate.monthlyFee ?? 1800) : 0,
-    nextRenewalDate: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
+    nextRenewalDate: formatReferralLocalIsoDate(new Date(Date.now() + 15 * 86400000)),
   };
 }
 
@@ -72,7 +73,7 @@ export function applyReferralBonusToNextRenewal(
         id: `RNW-ADJ-${Date.now().toString().slice(-4)}`,
         referralId, referrerName: referrerDetails.name, referrerSmartId: referrerDetails.smartId,
         referredStudent: referred, standardFee, discountAmount, netFee,
-        appliedDate: new Date().toISOString().slice(0, 10), status: 'Adjusted in Renewal',
+        appliedDate: formatReferralLocalIsoDate(), status: 'Adjusted in Renewal',
       };
       writeBrowserStorageItem('manager_referral_renewals_ledger', JSON.stringify([newEntry, ...(Array.isArray(ledger) ? ledger : [])]));
 

@@ -63,10 +63,9 @@ export class ManagerSeatsMatrixRepository extends ManagerSeatsMatrixRepositoryBa
       `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
       [libraryId, seat.branch_id, seatId],
     );
-    const freedMembers = (await manager.query(
-      `UPDATE public.admin_members SET seat_id = NULL, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id = $3::uuid AND deleted_at IS NULL RETURNING id`,
-      [libraryId, seat.branch_id, seatId],
-    )) as Array<{ id: string }>;
+    const rawFreed: unknown = await manager.query(
+      `UPDATE public.admin_members SET seat_id = NULL, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id = $3::uuid AND deleted_at IS NULL RETURNING id`, [libraryId, seat.branch_id, seatId]);
+    const freedMembers = (Array.isArray(rawFreed) && Array.isArray(rawFreed[0]) ? rawFreed[0] : Array.isArray(rawFreed) ? rawFreed : []) as Array<{ id: string }>;
     await manager.query(
       `UPDATE public.manager_seat_allocation_history SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum, occupied_till = $4::date, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id = $3::uuid AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
       [libraryId, seat.branch_id, seatId, businessDate],

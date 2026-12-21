@@ -276,4 +276,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 29):** Fixed `validateCoupon()` success message (was `tErrors('GENERIC_TITLE')`), replaced UTC `toISOString().slice(0, 10)` defaults with `formatAdmissionLocalIsoDate()`, added full-payload fingerprint reuse via `nextAdmissionIdempotencyKey()`, added localized `resolveAdmissionErrorKey()` with 6 symmetric EN/HI keys (`UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `SERVER_ERROR`), hardened BE `SQL_QUERY_3` tuple unwrap and `Asia/Kolkata` fallback (`ADR-003`), and added helper regression assertions. Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

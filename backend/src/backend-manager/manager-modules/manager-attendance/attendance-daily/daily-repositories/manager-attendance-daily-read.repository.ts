@@ -42,7 +42,7 @@ export class ManagerAttendanceDailyReadRepository {
     )) as Array<{ businessDate?: string; businessTime?: string }>;
     const now = new Date();
     return {
-      businessDate: rows[0]?.businessDate ?? now.toISOString().slice(0, 10),
+      businessDate: rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now),
       businessTime: rows[0]?.businessTime ?? now.toISOString().slice(11, 16),
     };
   }

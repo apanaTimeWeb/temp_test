@@ -87,4 +87,5 @@ Handles branch manager support ticket listing, detail retrieval, ticket creation
 
 ## 22. Open Risks & Shared Follow-Ups
 - `ADR-001` / `02`: `admin_support_tickets` and `admin_notices` absent from read-only `data-architecture-registry.json`.
+- **ADR-003 (Unit 36 Live `library_os_test` Drift — 2026-12-21)**: All 7 referenced tables (`admin_support_tickets`, `admin_notices`, `admin_branch_settings`, `branches`, `libraries`, `audit_logs`, `outbox_events`) exist on both `library_os_master` and `library_os_test`. `library_os_test` has `text` drift on `admin_branch_settings.status`, `admin_notices.priority`, and `admin_support_tickets.{priority,status}` (all real PG enums on `master`). Runtime SQL preserves `master` enum casts; TX tests align those 4 columns strictly inside rolled-back `BEGIN ... ROLLBACK` transactions (`non_text=0` post-rollback).
 - Shared `manager-core`: `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, host `outbox_events` relay worker, dedicated subsystem health probes, global exception filter / HTTP write E2E, CI scanners, and smoke/load checks remain outside unit writable scope.

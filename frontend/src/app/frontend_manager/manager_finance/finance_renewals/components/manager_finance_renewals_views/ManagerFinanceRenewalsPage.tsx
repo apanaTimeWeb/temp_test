@@ -17,7 +17,7 @@ import type { FilterType, ManagerFinanceRenewalsRouteQueryProps } from '@/app/fr
 import { exportManagerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
 import { CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 const URL_FILTERS = { filter: { defaultValue: 'expiring_7', allowedValues: ['expired', 'expiring_7', 'expiring_15'] } } as const;
 
@@ -87,8 +87,14 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     filter !== 'expiring_7'
   );
 
-  const translateShift = (v: string) => v === 'Morning' ? tManagerUi('morning') : v === 'Evening' ? tManagerUi('evening') : v === 'Full Day' ? tManagerUi('full_day') : v;
-  const translatePlanTier = (v: string) => v === 'Basic' ? tManagerUi('basic_tier') : v === 'Premium' ? tManagerUi('premium_tier') : v === 'Elite' ? tManagerUi('elite_tier') : v;
+  const translateShift = useCallback(
+    (v: string) => (v === 'Morning' ? tManagerUi('morning') : v === 'Evening' ? tManagerUi('evening') : v === 'Full Day' ? tManagerUi('full_day') : v),
+    [tManagerUi],
+  );
+  const translatePlanTier = useCallback(
+    (v: string) => (v === 'Basic' ? tManagerUi('basic_tier') : v === 'Premium' ? tManagerUi('premium_tier') : v === 'Elite' ? tManagerUi('elite_tier') : v),
+    [tManagerUi],
+  );
 
   const handleExportCsv = () => {
     exportManagerRenewalsCsv(visible, filter);
@@ -159,7 +165,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         onRemindStudent: handleRemindStudent,
         onReleaseSeat: handleReleaseSingleSeat,
       }),
-    [tManagerUi, formatDate, formatCurrency]
+    [tManagerUi, translateShift, translatePlanTier, formatDate, formatCurrency, handleRenewStudent, handleRemindStudent, handleReleaseSingleSeat]
   );
 
   if (isLoading && renewalsList.length === 0) {

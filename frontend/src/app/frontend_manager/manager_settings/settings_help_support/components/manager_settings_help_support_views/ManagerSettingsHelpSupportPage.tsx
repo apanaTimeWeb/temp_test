@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Provide the page/orchestration entry component for the components feature. It does not own backend persistence or cross-feature business logic.
 
-import { AlertCircle,ArrowLeft,LifeBuoy,Plus } from 'lucide-react';
+import { ArrowLeft,LifeBuoy,Plus } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
 import { toast } from 'sonner';
@@ -15,6 +15,7 @@ import {
 } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportTicketsTable';
 import { MANAGER_HELP_SUPPORT_TABS } from '@/app/frontend_manager/manager_settings/settings_help_support/constants/ManagerSettingsHelpSupportConstants';
 import { useManagerHelpSupportPageState } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportPageState';
+import { formatHelpSupportLocalIsoDate } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
 
 export default function ManagerSettingsHelpSupportPage() {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
@@ -96,7 +97,7 @@ export default function ManagerSettingsHelpSupportPage() {
   const handleExportCsv = () => {
     const escapeCsvCell = (value: unknown): string => {
       const text = String(value ?? '');
-      const safeText = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+      const safeText = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
       return `"${safeText.replace(/"/g, '""')}"`;
     };
     const headers = ['Ticket ID', 'Subject', 'Category', 'Priority', 'Status', 'Date'].map(escapeCsvCell).join(',') + '\n';
@@ -107,7 +108,7 @@ export default function ManagerSettingsHelpSupportPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `support_tickets_${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `support_tickets_${formatHelpSupportLocalIsoDate()}.csv`;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast.success('Support tickets exported to CSV successfully', { id: 'manager-support-tickets-export' });

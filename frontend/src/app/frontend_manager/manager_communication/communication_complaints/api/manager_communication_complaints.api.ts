@@ -96,7 +96,7 @@ function toValidatedCalendarDate(value: string): string {
       'INVALID_DATE',
     );
   }
-  return date.toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA').format(date);
 }
 
 export async function fetchManagerCommunicationComplaints(

@@ -8,15 +8,21 @@ import {
   managerBranchInfoDraftSchema,
   type ManagerSettingsBranchInfoDraft,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
+import {
+  BranchInfoApiError,
+  resolveBranchInfoErrorKey,
+} from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { logger } from '@/lib/logger';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 /** Encapsulates the branch info form, live backend loading, and validation state. */
 export function useManagerBranchInfoForm(libraryId?: string) {
+  const tErrors = useTranslations('manager.manager_branch_info.errors');
   const [isDraftValidated, setIsDraftValidated] = useState(false);
 
   const {
@@ -38,7 +44,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
       const res = await fetchManagerBranchInfo();
       if (!res.success) {
         logger.warn('Branch settings fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error('Failed to load branch settings');
+        throw new BranchInfoApiError('Failed to load branch settings', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -51,10 +57,10 @@ export function useManagerBranchInfoForm(libraryId?: string) {
   }, [query.data, reset]);
 
   useEffect(() => {
-    if (query.isError) {
-      toast.error('Failed to load branch settings. Please try again.', { id: 'branch-info-fetch-error' });
-    }
-  }, [query.isError]);
+    if (!query.isError) return;
+    const e = query.error instanceof BranchInfoApiError ? query.error : undefined;
+    toast.error(tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode)), { id: 'branch-info-fetch-error' });
+  }, [query.isError, query.error, tErrors]);
 
   const loadedBranchId = (query.data as { branchId?: string } | undefined)?.branchId ?? libraryId;
   const { updateMutation, wifiMutation } = useManagerBranchInfoMutations(

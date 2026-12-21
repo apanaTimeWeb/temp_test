@@ -289,4 +289,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 32):** Extracted `ManagerLockersManagementFormatting.ts` (`formatLockerLocalIsoDate()`, `resolveLockerErrorKey()`, `nextLockerIdempotencyKey()`), removed both FE UTC slices (`AssignModal`, CSV filename), added `EMPTY_LOCKERS`/`EMPTY_STUDENTS` stable refs + 6 symmetric EN/HI error keys (`351/351`), added helper regression assertions, hardened BE `Asia/Kolkata` fallback + `23505`/`22P02` PG mapping in `runLockerOp()`, and recorded `ADR-002` (5 drifted `text` cols on `library_os_test`). Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

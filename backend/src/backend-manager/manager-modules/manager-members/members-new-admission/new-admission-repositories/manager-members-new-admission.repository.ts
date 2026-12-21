@@ -146,7 +146,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.COUPON_UPDATED, aggregateId: validated.couponId, payload: { couponId: validated.couponId, branchId: dto.branchId } });
     }
 
-    const insertedRows = (await manager.query(SQL_QUERY_3, [
+    const rawInserted: unknown = await manager.query(SQL_QUERY_3, [
       memberId, libraryId, dto.branchId, memberCode, dto.fullName.trim(),
       dto.email?.trim().toLowerCase() || `${memberCode.toLowerCase()}@member.local`, dto.phone.trim(),
       dto.planId, dto.shiftId, dto.seatId, dto.lockerId ?? null, feeStatus, joinDate, expiryDate,
@@ -154,7 +154,8 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       dto.department?.trim() || null, dto.address?.trim() || null, dto.dob || null, dto.gender?.trim() || null,
       dto.parentPhone?.trim() || null, dto.parentEmail?.trim().toLowerCase() || null,
       resolvedReferrerId, admissionGroupId ?? null, JSON.stringify(dto.documents ?? []), dto.enquiryId ?? null,
-    ])) as InsertedMemberRow[];
+    ]);
+    const insertedRows = (Array.isArray(rawInserted) && Array.isArray(rawInserted[0]) ? rawInserted[0] : Array.isArray(rawInserted) ? rawInserted : []) as InsertedMemberRow[];
 
     await manager.query(SQL_OCCUPY_SEAT, [libraryId, dto.branchId, dto.seatId]);
     outboxEvents.push({ eventType: MANAGER_NEW_ADMISSION_EVENTS.MEMBER_CREATED, aggregateId: memberId, payload: { memberId, branchId: dto.branchId, seatId: dto.seatId, shiftId: dto.shiftId } });

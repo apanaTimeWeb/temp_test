@@ -1,4 +1,9 @@
 import { createManagerMembersReferralBonusHandlers } from '@/app/frontend_manager/manager_members/members_referral_bonus/mocks/manager_members_referral_bonus_handlers/ManagerMembersReferralBonusHandlers';
+import {
+  formatReferralLocalIsoDate,
+  nextReferralIdempotencyKey,
+  resolveReferralErrorKey,
+} from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -121,5 +126,25 @@ describe('ManagerMembersReferralBonus MSW v2 Handlers (all 6 verified endpoints)
     await expect(callEndpoint('/api/v1/manager/members/referral-bonus/export-csv')).rejects.toMatchObject({
       statusCode: 504,
     });
+  });
+
+  it('formats local ISO dates, maps localized error keys, and reuses idempotency keys by payload fingerprint', () => {
+    expect(formatReferralLocalIsoDate(new Date(2026, 0, 5, 0, 15, 0))).toBe('2026-01-05');
+    expect(formatReferralLocalIsoDate(new Date(2026, 11, 21, 23, 55, 0))).toBe('2026-12-21');
+
+    expect(resolveReferralErrorKey(401, undefined, 'LOAD_FAILED')).toBe('UNAUTHORIZED');
+    expect(resolveReferralErrorKey(403, undefined, 'APPROVE_FAILED')).toBe('FORBIDDEN');
+    expect(resolveReferralErrorKey(404, undefined, 'DELETE_FAILED')).toBe('NOT_FOUND');
+    expect(resolveReferralErrorKey(409, undefined, 'CREATE_FAILED')).toBe('CONFLICT');
+    expect(resolveReferralErrorKey(429, undefined, 'CREATE_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveReferralErrorKey(503, 'DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveReferralErrorKey(400, 'BAD_REQUEST', 'APPROVE_FAILED')).toBe('APPROVE_FAILED');
+
+    const ref: { current: { fp: string; key: string } | null } = { current: null };
+    let seq = 0;
+    const mint = () => `idem-${++seq}`;
+    expect(nextReferralIdempotencyKey(ref, 'fp-a', mint)).toBe('idem-1');
+    expect(nextReferralIdempotencyKey(ref, 'fp-a', mint)).toBe('idem-1');
+    expect(nextReferralIdempotencyKey(ref, 'fp-b', mint)).toBe('idem-2');
   });
 });

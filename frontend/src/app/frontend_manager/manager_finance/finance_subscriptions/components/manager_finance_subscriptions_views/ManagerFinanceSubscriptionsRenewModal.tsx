@@ -33,7 +33,7 @@ function addMonthsToDate(dateStr: string, months: number): string {
   const base = isNaN(d.getTime()) ? new Date() : d;
   const result = new Date(base.getTime());
   result.setMonth(result.getMonth() + months);
-  return result.toISOString().split('T')[0];
+  return new Intl.DateTimeFormat('en-CA').format(result);
 }
 
 /** Accessible renewal dialog with duration selector, discount preview, and idempotent submit. */
@@ -80,7 +80,7 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   if (!subscription) return null;
 
   const isExpired = subscription.daysLeft <= 0;
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = new Intl.DateTimeFormat('en-CA').format(new Date());
   const newStartDate = isExpired ? todayStr : subscription.endDate;
   const newEndDate = addMonthsToDate(newStartDate, selectedMonths);
   const daysAdded = selectedMonths * 30;

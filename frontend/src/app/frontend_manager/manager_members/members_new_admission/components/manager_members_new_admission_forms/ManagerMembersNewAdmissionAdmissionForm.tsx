@@ -15,7 +15,7 @@ import { useManagerMembersNewAdmissionCoupon } from '@/app/frontend_manager/mana
 import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
 import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
-import { consumeEnquiryConversionPrefill, formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { consumeEnquiryConversionPrefill, formatAdmissionInr, formatAdmissionLocalIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -165,7 +165,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
       const balanceDue = Math.max(0, finalPayable - amountPaidNum);
       const isPartial = balanceDue > 0;
       const secDepositNum = Number(values.securityDeposit) || 0;
-      const expectedDueDate = values.promiseDueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+      const expectedDueDate = values.promiseDueDate || formatAdmissionLocalIsoDate(new Date(Date.now() + 7 * 24 * 3600 * 1000));
 
       const studentData = await submitLiveAdmission(values, {
         selectedShifts,

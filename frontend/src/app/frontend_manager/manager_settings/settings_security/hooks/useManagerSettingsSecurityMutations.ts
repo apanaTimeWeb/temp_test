@@ -6,9 +6,16 @@ import {
   updateManagerSecuritySettings,
 } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
+import {
+  SecurityApiError,
+  fingerprintSecurityPayload,
+  nextSecurityIdempotencyKey,
+  resolveSecurityErrorKey,
+} from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from 'sonner';
 
@@ -17,18 +24,20 @@ export function useManagerSettingsSecurityMutations(
   onSessionRevoked: (sessionId: string) => void,
   onOthersRevoked: () => void,
 ) {
+  const tErr = useTranslations('manager.manager_settings_security.errors');
   const queryClient = useQueryClient();
-  const mfaKeyRef = useRef<string | null>(null);
-  const revokeKeyRef = useRef<string | null>(null);
-  const logoutAllKeyRef = useRef<string | null>(null);
+  const mfaKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const revokeKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const logoutAllKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const mfaMutation = useMutation({
     mutationFn: async (enabled: boolean) => {
-      const key = (mfaKeyRef.current ??= createIdempotencyKey());
-      const res = await updateManagerSecuritySettings({ mfaRequired: enabled }, key);
+      const slot = nextSecurityIdempotencyKey(mfaKeyRef.current, fingerprintSecurityPayload(String(enabled)), createIdempotencyKey);
+      mfaKeyRef.current = slot;
+      const res = await updateManagerSecuritySettings({ mfaRequired: enabled }, slot.key);
       if (!res.success) {
         logger.warn('Security policy update failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error('Failed to update security policy');
+        throw new SecurityApiError('Failed to update security policy', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -37,18 +46,19 @@ export function useManagerSettingsSecurityMutations(
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
       toast.success('Security policy updated.', { id: 'manager-security-policy-updated' });
     },
-    onError: () => {
-      toast.error('Failed to update security policy. Please try again.', { id: 'manager-security-policy-error' });
+    onError: (err) => {
+      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-policy-error' });
     },
   });
 
   const revokeSessionMutation = useMutation({
     mutationFn: async (sessionId: string) => {
-      const key = (revokeKeyRef.current ??= createIdempotencyKey());
-      const res = await revokeManagerSecuritySession(sessionId, key);
+      const slot = nextSecurityIdempotencyKey(revokeKeyRef.current, fingerprintSecurityPayload(sessionId), createIdempotencyKey);
+      revokeKeyRef.current = slot;
+      const res = await revokeManagerSecuritySession(sessionId, slot.key);
       if (!res.success) {
         logger.warn('Security session revoke failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error('Failed to revoke session');
+        throw new SecurityApiError('Failed to revoke session', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -57,18 +67,19 @@ export function useManagerSettingsSecurityMutations(
       onSessionRevoked(sessionId);
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
-    onError: () => {
-      toast.error('Failed to revoke session. Please try again.', { id: 'manager-security-revoke-session-error' });
+    onError: (err) => {
+      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-revoke-session-error' });
     },
   });
 
   const logoutAllMutation = useMutation({
     mutationFn: async () => {
-      const key = (logoutAllKeyRef.current ??= createIdempotencyKey());
-      const res = await revokeOtherManagerSecuritySessions(key);
+      const slot = nextSecurityIdempotencyKey(logoutAllKeyRef.current, 'revoke-others', createIdempotencyKey);
+      logoutAllKeyRef.current = slot;
+      const res = await revokeOtherManagerSecuritySessions(slot.key);
       if (!res.success) {
         logger.warn('Security revoke other sessions failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error('Failed to terminate other sessions');
+        throw new SecurityApiError('Failed to terminate other sessions', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -77,8 +88,8 @@ export function useManagerSettingsSecurityMutations(
       onOthersRevoked();
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
-    onError: () => {
-      toast.error('Failed to terminate other sessions. Please try again.', { id: 'manager-security-logout-all-error' });
+    onError: (err) => {
+      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-logout-all-error' });
     },
   });
 

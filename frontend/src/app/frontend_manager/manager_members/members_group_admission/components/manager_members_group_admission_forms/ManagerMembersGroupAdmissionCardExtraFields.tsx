@@ -19,7 +19,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
           <input
             maxLength={100}
             type="date"
-            max={new Date().toISOString().split('T')[0]}
+            max={new Intl.DateTimeFormat('en-CA').format(new Date())}
             min="1950-01-01"
             className="mgr-input mgr-input-with-icon text-xs"
             value={row.dob || ''}

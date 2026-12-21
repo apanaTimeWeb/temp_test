@@ -80,6 +80,7 @@ Every non-test `.ts` file starts with `// RESPONSIBILITY:` / `// FLOW:` and stay
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
 - **ADR-001 (Migration `1796600000028` & Registry Drift)**: Applied migration declares `status varchar(32)` + `revision integer`, whereas live PG uses `manager_seat_allocation_history_status_enum` with NO `revision`. Table absent from read-only `data-architecture-registry.json`. Applied migration NOT rewritten.
 - **ADR-002 (Shared `manager-core`)**: `JwtAuthGuard` hardening belongs to `manager-core`.
+- **ADR-003 (Unit 33 Live `library_os_test` Column Drift & Hardening — 2026-12-21)**: All 5 referenced tables exist on both `library_os_master` and `library_os_test`, and `manager_seat_allocation_history.status` enum matches 1:1. `library_os_test` has `text` drift on `admin_members.{fee_status,status}` and `admin_seats.status`. Runtime SQL preserves `master` enum casts; TX tests align those 3 columns strictly inside rolled-back `BEGIN ... ROLLBACK` transactions. Added PG `22P02` (`400`) mapping in `runHistOp()`.
 
 ## 19. Rule Compliance Checklist
 Verified via `tsc --noEmit`, behavioral unit tests, live read-only PG integration test, `npm run test:sql-parity`, and static hygiene scan (`BACKEND_MANAGER_RULE_CHECKLIST.md` Unit 32).

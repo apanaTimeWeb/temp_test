@@ -8,6 +8,10 @@ import {
   updateManagerEnquiriesEnquiryStatus,
 } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import { createManagerMembersEnquiriesHandlers } from '@/app/frontend_manager/manager_members/members_enquiries/mocks/manager_members_enquiries_handlers/ManagerMembersEnquiriesHandlers';
+import {
+  formatEnquiriesLocalIsoDate,
+  resolveEnquiriesErrorKey,
+} from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -80,5 +84,16 @@ describe('ManagerMembersEnquiries MSW handlers', () => {
     } finally {
       server.events.removeListener('request:start', onRequest);
     }
+  });
+
+  it('formats local ISO dates and maps backend status/error codes to localized keys', () => {
+    expect(formatEnquiriesLocalIsoDate(new Date(2026, 11, 21, 0, 30))).toBe('2026-12-21');
+    expect(resolveEnquiriesErrorKey(401, undefined, 'LOAD_FAILED')).toBe('UNAUTHORIZED');
+    expect(resolveEnquiriesErrorKey(403, 'MANAGER.ENQUIRIES.FORBIDDEN', 'UPDATE_FAILED')).toBe('FORBIDDEN');
+    expect(resolveEnquiriesErrorKey(404, 'MANAGER.ENQUIRIES.NOT_FOUND', 'DELETE_FAILED')).toBe('NOT_FOUND');
+    expect(resolveEnquiriesErrorKey(409, undefined, 'CREATE_FAILED')).toBe('CONFLICT');
+    expect(resolveEnquiriesErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveEnquiriesErrorKey(503, 'MANAGER.ENQUIRIES.DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveEnquiriesErrorKey(400, 'MANAGER.ENQUIRIES.VALIDATION_FAILED', 'CREATE_FAILED')).toBe('CREATE_FAILED');
   });
 });

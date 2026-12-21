@@ -15,6 +15,7 @@ import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manage
 import { managerCrmFollowUpDraftSchema,type ManagerMembersEnquiriesFollowUpFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesDetailPageProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { getManagerEnquiriesDemoPassWhatsAppUrl,getManagerEnquiriesLocalDateInputMinimum,getManagerEnquiriesLocationWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { readBrowserSessionStorageItem, writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -101,7 +102,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   };
 
   const handleConfirmLost = async (reason: string, notes?: string) => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = formatEnquiriesLocalIsoDate();
     const remarkText = notes
       ? `Marked as Lost | Reason: ${reason} | Note: ${notes}`
       : `Marked as Lost | Reason: ${reason}`;

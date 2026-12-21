@@ -125,7 +125,7 @@ export class ManagerSettingsBranchInfoRepository {
         wifiSsid, wifiPassword, wifiSecurity, wifiFrequency, wifiInstructions,
       ],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string; revision: number }>;
+    const updated = (Array.isArray(updatedRaw) && Array.isArray(updatedRaw[0]) ? updatedRaw[0] : Array.isArray(updatedRaw) ? updatedRaw : []) as Array<{ id: string; revision: number }>;
     if (!updated[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
 
     const actorId = toBranchUuidOrNull(actor.actorId);

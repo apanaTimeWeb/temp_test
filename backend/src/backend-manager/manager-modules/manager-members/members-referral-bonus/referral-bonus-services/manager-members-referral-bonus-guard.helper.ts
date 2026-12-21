@@ -52,7 +52,7 @@ export function sanitizeRefText(raw: string | undefined, maxLen: number): string
 }
 
 export function escapeRefCsvCell(raw: string): string {
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const safe = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 

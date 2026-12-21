@@ -116,10 +116,11 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
     const expiryDate = addUtcDaysIso(joinDate, durationDays);
     const actorUuid = toGrpUuidOrNull(actor.actorId);
 
-    const insertedGroupRows = (await manager.query(SQL_QUERY_4, [
+    const rawInserted: unknown = await manager.query(SQL_QUERY_4, [
       groupId, libraryId, input.branchId, input.groupName, input.organizationName, input.coordinatorName,
       input.coordinatorPhone, input.planId, input.members.length, String(input.discountMinor), String(input.amountPaidMinor), currency,
-    ])) as ManagerGroupSqlRow[];
+    ]);
+    const insertedGroupRows = (Array.isArray(rawInserted) && Array.isArray(rawInserted[0]) ? rawInserted[0] : Array.isArray(rawInserted) ? rawInserted : []) as ManagerGroupSqlRow[];
 
     const shares = splitAmountMinorBigInt(input.amountPaidMinor, input.members.length);
     const enrolledMembers: ManagerGroupAdmissionMemberSummary[] = [];

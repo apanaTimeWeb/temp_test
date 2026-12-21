@@ -26,7 +26,7 @@ export abstract class ManagerAttendanceQrScannerRepositoryBase {
       [libraryId, MANAGER_QR_SCANNER_DEFAULT_TIMEZONE],
     )) as Array<{ businessDate?: string; businessTime?: string }>;
     const now = new Date();
-    const businessDate = rows[0]?.businessDate ?? now.toISOString().slice(0, 10);
+    const businessDate = rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now);
     const businessTime = rows[0]?.businessTime ?? now.toISOString().slice(11, 16);
     const [hh, mm] = businessTime.split(':').map(Number);
     const businessMinutes = Number.isFinite(hh) && Number.isFinite(mm) ? hh * 60 + mm : 0;

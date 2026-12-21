@@ -16,7 +16,7 @@ export function buildInitialDemoExpenses(mockRows: Expense[]): Expense[] {
   return mockRows.map((exp, idx) => {
     const d = new Date(today);
     d.setDate(d.getDate() - (offsets[idx] ?? 25));
-    return { ...exp, date: d.toISOString().slice(0, 10) };
+    return { ...exp, date: new Intl.DateTimeFormat('en-CA').format(d) };
   });
 }
 
@@ -112,5 +112,5 @@ export function exportExpensesToCsv(expenses: Expense[], timeHorizonLabel: strin
     ].map(escapeExpensesCsvCell).join(','))
     .join('\r\n');
   const slug = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`${header}\r\n${rows}`, `expenses_ledger_${slug}_${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerCsvDownload(`${header}\r\n${rows}`, `expenses_ledger_${slug}_${new Intl.DateTimeFormat('en-CA').format(new Date())}.csv`);
 }

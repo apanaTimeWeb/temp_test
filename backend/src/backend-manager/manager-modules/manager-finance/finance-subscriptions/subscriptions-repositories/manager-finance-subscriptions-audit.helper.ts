@@ -50,19 +50,14 @@ function toUuidOrNull(value: string | undefined): string | null {
 export async function recordSubscriptionAuditAndOutbox(
   manager: EntityManager,
   input: {
-    readonly actor: ManagerSubscriptionActorContext;
-    readonly libraryId: string;
-    readonly resourceId: string;
+    readonly actor: ManagerSubscriptionActorContext; readonly libraryId: string; readonly resourceId: string;
     readonly operation: 'FINANCE_SUBSCRIPTION_CANCELLED' | 'FINANCE_SUBSCRIPTION_RENEWED' | 'FINANCE_SUBSCRIPTION_UPGRADED';
-    readonly detail: string;
-    readonly oldValue: Readonly<Record<string, unknown>>;
-    readonly newValue: Readonly<Record<string, unknown>>;
+    readonly detail: string; readonly oldValue: Readonly<Record<string, unknown>>; readonly newValue: Readonly<Record<string, unknown>>;
     readonly outboxEvents: ReadonlyArray<Readonly<{ eventType: string; aggregateId: string; payload: Readonly<Record<string, unknown>> }>>;
   },
 ): Promise<void> {
   const actorId = toUuidOrNull(input.actor.actorId);
   const requestId = toUuidOrNull(input.actor.requestId);
-
   await manager.query(
     `INSERT INTO public.audit_logs (
        id, actor_id, actor_role, operation, occurred_at, outcome,
@@ -71,33 +66,13 @@ export async function recordSubscriptionAuditAndOutbox(
        $1::uuid, $2::uuid, $3, $4, NOW(), 'SUCCESS',
        'manager_member_subscriptions', $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
      )`,
-    [
-      randomUUID(),
-      actorId,
-      input.actor.actorRole ?? null,
-      input.operation,
-      input.resourceId,
-      requestId,
-      input.libraryId,
-      JSON.stringify(input.oldValue),
-      JSON.stringify(input.newValue),
-      input.detail.slice(0, 255),
-    ],
+    [randomUUID(), actorId, input.actor.actorRole ?? null, input.operation, input.resourceId, requestId, input.libraryId, JSON.stringify(input.oldValue), JSON.stringify(input.newValue), input.detail.slice(0, 255)],
   );
-
   for (const evt of input.outboxEvents) {
     await manager.query(
-      `INSERT INTO public.outbox_events (
-         id, event_id, event_type, aggregate_id, payload, schema_version,
-         available_at, attempt_count, status
-       ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-      [
-        randomUUID(),
-        randomUUID(),
-        evt.eventType,
-        evt.aggregateId,
-        JSON.stringify({ libraryId: input.libraryId, actorId, requestId, ...evt.payload }),
-      ],
+      `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
+      [randomUUID(), randomUUID(), evt.eventType, evt.aggregateId, JSON.stringify({ libraryId: input.libraryId, actorId, requestId, ...evt.payload })],
     );
   }
 }
@@ -105,17 +80,10 @@ export async function recordSubscriptionAuditAndOutbox(
 export async function insertSubscriptionPayment(
   manager: EntityManager,
   input: {
-    readonly libraryId: string;
-    readonly branchId: string;
-    readonly memberId: string;
-    readonly prefix: 'RCP-SUB' | 'RCP-UPG';
-    readonly businessDate: string;
-    readonly amountMinorText: string;
-    readonly currency: string;
-    readonly mode: ManagerSubscriptionPaymentMode;
-    readonly referenceNo: string | null;
-    readonly receivedBy: string;
-    readonly remark: string;
+    readonly libraryId: string; readonly branchId: string; readonly memberId: string;
+    readonly prefix: 'RCP-SUB' | 'RCP-UPG'; readonly businessDate: string; readonly amountMinorText: string;
+    readonly currency: string; readonly mode: ManagerSubscriptionPaymentMode; readonly referenceNo: string | null;
+    readonly receivedBy: string; readonly remark: string;
   },
 ): Promise<{ paymentId: string; receiptNumber: string }> {
   const paymentId = randomUUID();
@@ -126,10 +94,7 @@ export async function insertSubscriptionPayment(
        late_fee_minor, currency, mode, txn_id, received_by, status, remark
      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8,
        $9::public.admin_payments_mode_enum, $10, $11, 'PAID'::public.admin_payments_status_enum, $12)`,
-    [
-      paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.businessDate,
-      input.amountMinorText, input.currency, input.mode, input.referenceNo, input.receivedBy, input.remark.slice(0, 255),
-    ],
+    [paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.businessDate, input.amountMinorText, input.currency, input.mode, input.referenceNo, input.receivedBy, input.remark.slice(0, 255)],
   );
   return { paymentId, receiptNumber };
 }

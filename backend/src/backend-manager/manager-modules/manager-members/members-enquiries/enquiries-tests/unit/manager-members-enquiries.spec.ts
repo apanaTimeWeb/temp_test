@@ -167,5 +167,18 @@ describe('ManagerMembersEnquiries unit suite', () => {
       () => service.bulkDeleteEnquiries(LIB_ID, [ENQ_ID], { actorId: ACTOR_ID, actorBranchId: BRANCH_B }),
       ManagerMembersEnquiriesForbiddenException,
     );
+
+    // Regression: TypeORM returns [rows, affectedCount] tuple for UPDATE ... RETURNING.
+    const delMock = makeMockDb((sql) => {
+      if (sql.includes('FOR UPDATE')) return [{ id: ENQ_ID, branch_id: BRANCH_A }];
+      if (sql.includes('RETURNING id')) return [[{ id: ENQ_ID }], 1];
+      return [];
+    });
+    const delRes = await new ManagerMembersEnquiriesService(delMock.ds, repo).bulkDeleteEnquiries(
+      LIB_ID, [ENQ_ID], { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID },
+    );
+    assert.deepEqual(delRes.data, { deletedIds: [ENQ_ID], count: 1 });
+    const fuUpdate = delMock.calls.find((c) => c.sql.includes('UPDATE public.admin_enquiry_follow_ups'));
+    assert.deepEqual(fuUpdate?.params[1], [ENQ_ID]);
   });
 });

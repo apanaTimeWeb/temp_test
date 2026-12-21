@@ -29,26 +29,12 @@ export function toAdmUuidOrNull(value: string | undefined): string | null {
 export async function insertAdmissionFinancialsAndEnquiry(
   manager: EntityManager,
   input: {
-    readonly libraryId: string;
-    readonly branchId: string;
-    readonly memberId: string;
-    readonly planId: string;
-    readonly shiftId: string;
-    readonly seatCode: string | null;
-    readonly joinDate: string;
-    readonly expiryDate: string;
-    readonly amountPaidMinor: bigint;
-    readonly dueMinor: bigint;
-    readonly discountMinor: bigint;
-    readonly securityDepositMinor: bigint;
-    readonly currency: string;
-    readonly paymentMode: string;
-    readonly appliedCouponId: string | null;
-    readonly promiseDueDate?: string;
-    readonly promiseRemarks: string | null;
-    readonly enquiryId?: string;
-    readonly actorId: string | null;
-    readonly outboxEvents: AdmissionOutboxEventItem[];
+    readonly libraryId: string; readonly branchId: string; readonly memberId: string; readonly planId: string;
+    readonly shiftId: string; readonly seatCode: string | null; readonly joinDate: string; readonly expiryDate: string;
+    readonly amountPaidMinor: bigint; readonly dueMinor: bigint; readonly discountMinor: bigint; readonly securityDepositMinor: bigint;
+    readonly currency: string; readonly paymentMode: string; readonly appliedCouponId: string | null;
+    readonly promiseDueDate?: string; readonly promiseRemarks: string | null; readonly enquiryId?: string;
+    readonly actorId: string | null; readonly outboxEvents: AdmissionOutboxEventItem[];
   },
 ): Promise<{ receiptNumber: string }> {
   const totalMinor = input.amountPaidMinor + input.dueMinor;

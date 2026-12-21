@@ -133,20 +133,8 @@ export function useManagerAccountsExpensesMutations({ sessionScope, liveBranchId
   );
 
   const exportServerCsv = useCallback(async (): Promise<boolean> => {
-    try {
-      await exportCsvMutation.mutateAsync();
-      return true;
-    } catch {
-      return false;
-    }
+    try { await exportCsvMutation.mutateAsync(); return true; } catch { return false; }
   }, [exportCsvMutation]);
 
-  return {
-    addExpense,
-    removeExpense,
-    exportServerCsv,
-    isCreating: addMutation.isPending,
-    isDeleting: deleteMutation.isPending,
-    isExportingCsv: exportCsvMutation.isPending,
-  };
+  return { addExpense, removeExpense, exportServerCsv, isCreating: addMutation.isPending, isDeleting: deleteMutation.isPending, isExportingCsv: exportCsvMutation.isPending };
 }

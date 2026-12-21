@@ -13,6 +13,8 @@ import { ShieldCheck } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+const VALID_SECURITY_TABS: ManagerSecurityTab[] = ['password', '2fa', 'sessions', 'history'];
+
 interface ManagerSettingsSecurityMainProps {
   initialTab?: ManagerSecurityTab;
 }
@@ -21,12 +23,11 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
   const searchParams = useSearchParams();
 
   const tabFromQuery = searchParams?.get('tab') as ManagerSecurityTab | null;
-  const validTabs: ManagerSecurityTab[] = ['password', '2fa', 'sessions', 'history'];
 
   const initialResolvedTab: ManagerSecurityTab =
-    initialTab && validTabs.includes(initialTab)
+    initialTab && VALID_SECURITY_TABS.includes(initialTab)
       ? initialTab
-      : tabFromQuery && validTabs.includes(tabFromQuery)
+      : tabFromQuery && VALID_SECURITY_TABS.includes(tabFromQuery)
       ? tabFromQuery
       : 'password';
 
@@ -44,7 +45,7 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
   } = useManagerSettingsSecurityData();
 
   useEffect(() => {
-    if (tabFromQuery && validTabs.includes(tabFromQuery)) {
+    if (tabFromQuery && VALID_SECURITY_TABS.includes(tabFromQuery)) {
       setActiveTab(tabFromQuery);
     }
   }, [tabFromQuery]);

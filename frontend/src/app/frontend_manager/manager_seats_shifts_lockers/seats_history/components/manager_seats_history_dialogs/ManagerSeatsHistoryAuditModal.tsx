@@ -4,6 +4,7 @@ import { Calendar,Check,Clock,Copy,Filter,Search,ShieldAlert,User,X } from 'luci
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
+import { formatHistoryLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface ManagerSeatsHistoryAuditModalProps {
@@ -74,7 +75,7 @@ export function ManagerSeatsHistoryAuditModal({
       cutoffDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
     }
 
-    const cutoffStr = cutoffDate ? cutoffDate.toISOString().slice(0, 10) : null;
+    const cutoffStr = cutoffDate ? formatHistoryLocalIsoDate(cutoffDate) : null;
     const q = studentSearch.trim().toLowerCase();
 
     return historyData

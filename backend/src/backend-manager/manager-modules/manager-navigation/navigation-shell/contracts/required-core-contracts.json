@@ -1,0 +1,27 @@
+{
+  "submodule": "navigation-shell",
+  "role": "manager",
+  "domain": "manager-navigation",
+  "externalDependencyBudget": 6,
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "JwtAuthGuard",
+    "RolesGuard",
+    "ManagerTenantId",
+    "resolveVerifiedBranchId",
+    "IdempotencyInterceptor",
+    "TypeORM DataSource"
+  ],
+  "contracts": [
+    { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
+    { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
+    { "name": "resolveVerifiedBranchId", "source": "@/backend-manager/manager-core/manager-decorators/manager-branch-id.decorator.js", "required": true },
+    { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
+    { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
+}

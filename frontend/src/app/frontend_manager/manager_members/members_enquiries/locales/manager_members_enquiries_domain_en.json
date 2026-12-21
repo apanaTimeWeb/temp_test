@@ -143,7 +143,18 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "CRM Module Error"
+        "MODULE_ERROR_TITLE": "CRM Module Error",
+        "LOAD_FAILED": "Unable to load CRM enquiries. Please try again.",
+        "CREATE_FAILED": "Unable to create CRM enquiry. Please try again.",
+        "UPDATE_FAILED": "Unable to update CRM enquiry. Please try again.",
+        "DELETE_FAILED": "Unable to delete selected enquiries. Please try again.",
+        "BRANCH_REQUIRED": "Select an active branch before creating an enquiry.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage enquiries for this branch.",
+        "NOT_FOUND": "The requested enquiry record was not found.",
+        "CONFLICT": "This enquiry conflicts with the latest data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while processing enquiries. Please try again."
       }
     }
   }

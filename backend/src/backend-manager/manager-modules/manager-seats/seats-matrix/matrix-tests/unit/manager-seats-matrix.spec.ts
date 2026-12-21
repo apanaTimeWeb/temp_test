@@ -160,4 +160,28 @@ describe('ManagerSeatsMatrix behavioral unit suite', () => {
     assert.equal(res.meta?.totalPages, 0);
     assert.equal(res.data.length, 0);
   });
+
+  it('unwraps TypeORM [rows, count] tuple in releaseSeat so outbox receives member UUID instead of undefined', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const repo = new ManagerSeatsMatrixRepository();
+    const fakeEm = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM public.admin_seats') && sql.includes('FOR UPDATE')) return [{ id: SEAT_1, branch_id: BR_A, status: 'OCCUPIED' }];
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('UPDATE public.admin_members') && sql.includes('RETURNING id')) return [[{ id: MEM_1 }], 1];
+        if (sql.includes('SELECT') && sql.includes('s.seat_code')) {
+          return [{ uuid: SEAT_1, seat_code: 'A-1', status: 'FREE', zone_label: 'Hall A', student_name: null, student_gender: null, smart_id: null, shift_name: null, expiry_date: null, is_expiring: false }];
+        }
+        return [];
+      },
+    };
+    const released = await repo.releaseSeat(fakeEm as never, LIB_ID, SEAT_1, BR_A, { actorId: ACTOR_ID });
+    assert.equal(released.status, 'free');
+    const outboxCalls = queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    assert.equal(outboxCalls.length, 2);
+    assert.equal(outboxCalls[0].params[3], SEAT_1);
+    assert.equal(outboxCalls[1].params[3], MEM_1);
+    assert.ok(String(outboxCalls[0].params[4]).includes('"releasedMemberCount":1'));
+  });
 });

@@ -8,6 +8,7 @@ import { ManagerMembersReferralBonusDeleteModal } from '@/app/frontend_manager/m
 import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHorizon } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTimeHorizonBar';
 import { exportManagerReferralBonusCsv } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { useManagerMembersReferralBonusData } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusData';
+import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -56,14 +57,14 @@ export function ManagerMembersReferralBonusReferralsClient() {
     return records.filter((r) => {
       const recDate = new Date(r.date);
       if (isNaN(recDate.getTime())) return true;
-      if (timeHorizon === 'today') return recDate.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
+      if (timeHorizon === 'today') return formatReferralLocalIsoDate(recDate) === formatReferralLocalIsoDate(now);
       if (timeHorizon === 'this_week') {
         const diffDays = (now.getTime() - recDate.getTime()) / (1000 * 3600 * 24);
         return diffDays >= 0 && diffDays <= 7;
       }
       if (timeHorizon === 'this_month') return recDate.getFullYear() === now.getFullYear() && recDate.getMonth() === now.getMonth();
       if (timeHorizon === 'custom') {
-        const dateStr = recDate.toISOString().slice(0, 10);
+        const dateStr = formatReferralLocalIsoDate(recDate);
         if (customStartDate && dateStr < customStartDate) return false;
         if (customEndDate && dateStr > customEndDate) return false;
         return true;
@@ -120,13 +121,14 @@ export function ManagerMembersReferralBonusReferralsClient() {
   };
 
   const handleRenewalApplied = async (updatedRow: ReferralRow) => {
-    updateRecords((prev) => prev.map((r) => (r.id === updatedRow.id ? updatedRow : r)));
     const redeemMinor = Math.max(100, Math.round((updatedRow.appliedDiscountAmount ?? 500) * 100));
-    await approveReferral(updatedRow.id, {
+    const ok = await approveReferral(updatedRow.id, {
       redeemAmountMinor: redeemMinor,
       method: 'FEE_ADJUSTMENT',
       notes: 'Adjusted in next renewal',
     });
+    if (!ok) return;
+    updateRecords((prev) => prev.map((r) => (r.id === updatedRow.id ? updatedRow : r)));
     showTempToastMsg(`Referral ${updatedRow.id} bonus applied to ${updatedRow.referrer}'s next renewal!`);
   };
 
@@ -141,7 +143,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
 
   const escapeCsvCell = (val: unknown) => {
     let str = String(val ?? '');
-    if (/^[\u0000-\u0020]*[=+\-@]/.test(str)) str = `'${str}`;
+    if (/^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(str)) str = `'${str}`;
     return `"${str.replace(/"/g, '""')}"`;
   };
 
@@ -158,7 +160,7 @@ export function ManagerMembersReferralBonusReferralsClient() {
     const filename =
       liveExport.success && liveExport.data?.filename
         ? liveExport.data.filename
-        : `referrals_${new Date().toISOString().slice(0, 10)}.csv`;
+        : `referrals_${formatReferralLocalIsoDate()}.csv`;
     const url = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -170,11 +172,12 @@ export function ManagerMembersReferralBonusReferralsClient() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const handleAddReferral = async (newRow: ReferralRow) => {
+  const handleAddReferral = async (newRow: ReferralRow): Promise<boolean> => {
     const result = await createReferral(newRow);
-    if (!result.ok || !result.createdId) return;
+    if (!result.ok || !result.createdId) return false;
     toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });
     showTempToastMsg(`Referral ${result.createdId} created successfully.`);
+    return true;
   };
 
   return (

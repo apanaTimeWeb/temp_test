@@ -5,6 +5,7 @@
 import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
 import { useManagerMembersEnquiriesUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesUnsavedChangesGuard';
 import type { ManagerMembersEnquiriesFollowUpFormPanelProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
+import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { CalendarDays,Edit2,Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -47,7 +48,7 @@ export function ManagerMembersEnquiriesFollowUpFormPanel({
       form.setError('remark', { message: 'Follow-up remark is required.' });
       return;
     }
-    const targetDate = dateVal && dateVal.trim() ? dateVal : new Date().toISOString().slice(0, 10);
+    const targetDate = dateVal && dateVal.trim() ? dateVal : formatEnquiriesLocalIsoDate();
     onAddFollowUp?.({ date: targetDate, remark: remarkVal.trim() });
     form.reset({ date: '', remark: '' });
   };

@@ -30,7 +30,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
             number: sanitizedNum,
             fileName: fileName || `${type.toLowerCase().replace(/\s+/g, '_')}.pdf`,
             status: 'Verified',
-            uploadDate: new Date().toISOString().split('T')[0],
+            uploadDate: new Intl.DateTimeFormat('en-CA').format(new Date()),
           },
         ],
         { shouldValidate: true, shouldDirty: true }

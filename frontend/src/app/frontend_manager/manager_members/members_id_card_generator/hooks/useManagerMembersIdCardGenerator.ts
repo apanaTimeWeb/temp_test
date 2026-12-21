@@ -7,6 +7,12 @@ import {
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/api/manager_members_id_card_generator.api';
 import { MANAGER_STUDENTS_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_id_card_generator/api/manager_members_id_card_generator.query_keys';
 import type { ManagerMembersIdCardGeneratorTenantScope } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
+import {
+  extractIdCardErrorMeta,
+  IdCardRequestError,
+  nextIdCardIdempotencyKey,
+  resolveIdCardErrorKey,
+} from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,8 +25,8 @@ import { toast } from 'sonner';
 export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_id_card_generator.errors');
   const queryClient = useQueryClient();
-  const issueKeyRef = useRef<string | null>(null);
-  const printKeyRef = useRef<string | null>(null);
+  const issueKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const printKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
     [scope.tenantId, scope.branchId, scope.userId],
@@ -35,16 +41,11 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
     mutationFn: async (vars: { memberId: string; cardId?: string; templateCode?: string }) => {
       let targetCardId = vars.cardId;
       if (!targetCardId) {
-        const issueKey = (issueKeyRef.current ??= createIdempotencyKey());
-        const genRes = await generateManagerIdCard(
-          { memberId: vars.memberId, templateCode: vars.templateCode ?? 'STANDARD_QR' },
-          issueKey,
-        );
+        const templateCode = vars.templateCode ?? 'STANDARD_QR';
+        const issueKey = nextIdCardIdempotencyKey(issueKeyRef, JSON.stringify({ memberId: vars.memberId, templateCode }), createIdempotencyKey);
+        const genRes = await generateManagerIdCard({ memberId: vars.memberId, templateCode }, issueKey);
         if (!genRes.success) {
-          throw Object.assign(new Error('ID_CARD_GENERATE_FAILED'), {
-            code: genRes.errorCode,
-            status: genRes.statusCode,
-          });
+          throw new IdCardRequestError('ID_CARD_GENERATE_FAILED', genRes.statusCode, genRes.errorCode);
         }
         issueKeyRef.current = null;
         if (genRes.data && typeof genRes.data === 'object' && 'id' in genRes.data) {
@@ -52,13 +53,10 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
         }
       }
       if (targetCardId) {
-        const printKey = (printKeyRef.current ??= createIdempotencyKey());
+        const printKey = nextIdCardIdempotencyKey(printKeyRef, targetCardId, createIdempotencyKey);
         const printRes = await recordManagerIdCardPrint(targetCardId, printKey);
         if (!printRes.success) {
-          throw Object.assign(new Error('ID_CARD_PRINT_FAILED'), {
-            code: printRes.errorCode,
-            status: printRes.statusCode,
-          });
+          throw new IdCardRequestError('ID_CARD_PRINT_FAILED', printRes.statusCode, printRes.errorCode);
         }
       }
     },
@@ -68,9 +66,9 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
       void queryClient.invalidateQueries({ queryKey: MANAGER_STUDENTS_QUERY_KEYS.list(tenantScope) });
     },
     onError: (err) => {
-      const status = typeof err === 'object' && err !== null && 'status' in err ? err.status : undefined;
-      logger.warn('Failed to record ID card print activity', { status });
-      toast.error(tErrors('GENERIC_BODY'), { id: 'idcard-print-error' });
+      const meta = extractIdCardErrorMeta(err);
+      logger.warn('Failed to record ID card print activity', meta);
+      toast.error(tErrors(resolveIdCardErrorKey(meta.statusCode, meta.errorCode)), { id: 'idcard-print-error' });
     },
   });
 

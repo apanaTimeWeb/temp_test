@@ -337,7 +337,13 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error"
+        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to view seat history for this branch.",
+        "NOT_FOUND": "The requested seat history record was not found.",
+        "CONFLICT": "Seat history request conflicted with updated data.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Seat history service is temporarily unavailable. Please try again."
       }
     }
   }

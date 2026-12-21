@@ -36,7 +36,9 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
       [libraryId],
     )) as Array<{ businessDate?: string }>;
     const raw = rows[0]?.businessDate;
-    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 10);
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)
+      ? raw
+      : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   }
 
   async validateCoupon(

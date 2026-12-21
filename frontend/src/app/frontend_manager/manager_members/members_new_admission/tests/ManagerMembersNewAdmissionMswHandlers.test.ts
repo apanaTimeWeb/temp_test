@@ -1,4 +1,9 @@
 import { createManagerMembersNewAdmissionHandlers } from '@/app/frontend_manager/manager_members/members_new_admission/mocks/manager_members_new_admission_handlers/ManagerMembersNewAdmissionHandlers';
+import {
+  formatAdmissionLocalIsoDate,
+  nextAdmissionIdempotencyKey,
+  resolveAdmissionErrorKey,
+} from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -108,5 +113,25 @@ describe('ManagerMembersNewAdmission MSW v2 Handlers (all 4 verified endpoints)'
     await expect(callEndpoint('/api/v1/manager/members/new-admission/options')).rejects.toMatchObject({
       statusCode: 504,
     });
+  });
+
+  it('formats local ISO dates, maps localized error keys, and reuses idempotency keys by payload fingerprint', () => {
+    expect(formatAdmissionLocalIsoDate(new Date(2026, 0, 5, 0, 15, 0))).toBe('2026-01-05');
+    expect(formatAdmissionLocalIsoDate(new Date(2026, 11, 21, 23, 55, 0))).toBe('2026-12-21');
+
+    expect(resolveAdmissionErrorKey(401, undefined, 'LOAD_FAILED')).toBe('UNAUTHORIZED');
+    expect(resolveAdmissionErrorKey(403, undefined, 'SUBMIT_FAILED')).toBe('FORBIDDEN');
+    expect(resolveAdmissionErrorKey(404, undefined, 'LOAD_FAILED')).toBe('NOT_FOUND');
+    expect(resolveAdmissionErrorKey(409, undefined, 'SUBMIT_FAILED')).toBe('CONFLICT');
+    expect(resolveAdmissionErrorKey(429, undefined, 'SUBMIT_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveAdmissionErrorKey(503, 'DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveAdmissionErrorKey(400, 'BAD_REQUEST', 'SUBMIT_FAILED')).toBe('SUBMIT_FAILED');
+
+    const ref: { current: { fp: string; key: string } | null } = { current: null };
+    let seq = 0;
+    const mint = () => `idem-${++seq}`;
+    expect(nextAdmissionIdempotencyKey(ref, 'fp-a', mint)).toBe('idem-1');
+    expect(nextAdmissionIdempotencyKey(ref, 'fp-a', mint)).toBe('idem-1');
+    expect(nextAdmissionIdempotencyKey(ref, 'fp-b', mint)).toBe('idem-2');
   });
 });

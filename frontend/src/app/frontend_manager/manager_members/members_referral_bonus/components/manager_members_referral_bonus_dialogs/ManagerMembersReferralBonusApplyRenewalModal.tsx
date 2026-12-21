@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
+import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import {
   applyReferralBonusToNextRenewal,
   formatReferralInr,
@@ -86,7 +87,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
       method: 'Fee Discount',
       bonus: formatReferralInr(discountAmount),
       appliedDiscountAmount: discountAmount,
-      appliedRenewalDate: new Date().toISOString().slice(0, 10),
+      appliedRenewalDate: formatReferralLocalIsoDate(),
     };
 
     onApplied(updatedReferral);

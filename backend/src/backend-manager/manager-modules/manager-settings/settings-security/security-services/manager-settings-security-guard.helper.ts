@@ -38,9 +38,7 @@ export const ManagerChangePasswordSchema = z
 export function generateRandomBase32TotpSecret(): string {
   const bytes = randomBytes(20);
   let output = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    output += BASE32_ALPHABET[bytes[i] % BASE32_ALPHABET.length];
-  }
+  for (let i = 0; i < bytes.length; i += 1) output += BASE32_ALPHABET[bytes[i] % BASE32_ALPHABET.length];
   return output;
 }
 
@@ -59,9 +57,7 @@ export function hashScryptPassword(raw: string): string {
 
 export function assertSecurityUuid(val: string | undefined, field: string): string {
   const trimmed = val?.trim().toLowerCase();
-  if (!trimmed || !UUID_RE.test(trimmed)) {
-    throw new ManagerSettingsSecurityValidationException(`Valid ${field} UUID is required`);
-  }
+  if (!trimmed || !UUID_RE.test(trimmed)) throw new ManagerSettingsSecurityValidationException(`Valid ${field} UUID is required`);
   return trimmed;
 }
 
@@ -71,21 +67,14 @@ export function toSecurityUuidOrNull(val: string | undefined): string | null {
 }
 
 export function assertSecurityDb(dataSource: DataSource | undefined): DataSource {
-  if (!dataSource || !dataSource.isInitialized) {
-    throw new ManagerSettingsSecurityDatabaseUnavailableException();
-  }
+  if (!dataSource || !dataSource.isInitialized) throw new ManagerSettingsSecurityDatabaseUnavailableException();
   return dataSource;
 }
 
-export function resolveScopedSecurityBranch(
-  requestedBranchId: string | undefined,
-  actor: ManagerSecurityActorContext,
-): string | undefined {
+export function resolveScopedSecurityBranch(requestedBranchId: string | undefined, actor: ManagerSecurityActorContext): string | undefined {
   const validReq = requestedBranchId?.trim() ? assertSecurityUuid(requestedBranchId, 'branchId') : undefined;
   const validActor = actor.actorBranchId?.trim() ? assertSecurityUuid(actor.actorBranchId, 'actorBranchId') : undefined;
-  if (validActor && validReq && validActor !== validReq) {
-    throw new ManagerSettingsSecurityForbiddenException('Cross-branch access denied');
-  }
+  if (validActor && validReq && validActor !== validReq) throw new ManagerSettingsSecurityForbiddenException('Cross-branch access denied');
   return validActor ?? validReq;
 }
 
@@ -93,11 +82,7 @@ export function resolveSecurityRequestId(actor: ManagerSecurityActorContext): st
   return actor.requestId?.trim() || randomUUID();
 }
 
-export async function assertSecurityBranchBelongsToLibrary(
-  manager: EntityManager,
-  libraryId: string,
-  branchId: string,
-): Promise<void> {
+export async function assertSecurityBranchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<void> {
   const rows = (await manager.query(
     `SELECT id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
     [libraryId, branchId],
@@ -110,12 +95,9 @@ export async function runSecurityOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
-    const code = (err as { code?: string; driverError?: { code?: string } } | null)?.driverError?.code
-      ?? (err as { code?: string } | null)?.code;
+    const code = (err as { code?: string; driverError?: { code?: string } } | null)?.driverError?.code ?? (err as { code?: string } | null)?.code;
     if (code === '23505') throw new ManagerSettingsSecurityConflictException('Security record conflict');
-    if (code === '22P02' || code === '22001' || code === '23503') {
-      throw new ManagerSettingsSecurityValidationException('Invalid security input');
-    }
+    if (code === '22P02' || code === '22001' || code === '23503') throw new ManagerSettingsSecurityValidationException('Invalid security input');
     throw new ManagerSettingsSecurityTransactionFailedException();
   }
 }

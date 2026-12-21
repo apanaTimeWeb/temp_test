@@ -278,4 +278,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 33):** Extracted `ManagerSeatsHistoryFormatting.ts` (`SeatsHistoryApiError`, `formatHistoryLocalIsoDate()`, `resolveHistoryErrorKey()`), replaced all 3 raw `throw new Error` calls in `manager_seats_history.api.ts`, removed all 4 FE UTC slices (`AuditModal`, `Client`), added 6 symmetric EN/HI error keys (`340/340`), wired localized error rendering in `Client.tsx`, added helper regression assertions, and hardened BE `runHistOp()` (`22P02` → `400`) + `ADR-003`. Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

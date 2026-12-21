@@ -12,14 +12,16 @@ import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 import type { ManagerMembersNewAdmissionTenantScope } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionTypes';
 import { buildLiveAdmissionPayload, type LiveAdmissionSubmitParams } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPayloadBuilder';
+import {
+  nextAdmissionIdempotencyKey,
+  resolveAdmissionErrorKey,
+} from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
-
-/** DATA FLOW: Tenant scope -> TanStack Query v5 branch-info + options queries -> retry-safe POST mutation. */
 
 export interface LiveAdmissionOptionsState {
   plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
@@ -30,20 +32,14 @@ export interface LiveAdmissionOptionsState {
   lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
   pricingRules?: { multiShiftDiscountPercent: number; durationTiers: Array<{ id: string; name: string; months: number; discountPercent: number }>; reservedSeatMonthlyFee: number; defaultRegistrationFee: number; defaultSecurityDeposit: number; lockerMonthlyFee: number } | null;
 }
+const EMPTY_OPTIONS: LiveAdmissionOptionsState = { plans: [], shifts: [], availableSeats: [], availableLockers: [], referrers: [], lockerPolicy: null, pricingRules: null };
 
-const EMPTY_OPTIONS: LiveAdmissionOptionsState = {
-  plans: [], shifts: [], availableSeats: [], availableLockers: [], referrers: [], lockerPolicy: null, pricingRules: null,
-};
-
-/** Manages live branch options via TanStack Query v5 and idempotent new-admission submission. */
+/** DATA FLOW: Tenant scope -> TanStack Query v5 branch-info + options queries -> retry-safe POST mutation. */
 export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAdmissionTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_new_admission.errors');
   const queryClient = useQueryClient();
-  const submitKeyRef = useRef<string | null>(null);
-  const tenantScope = useMemo(
-    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
-    [scope.tenantId, scope.branchId, scope.userId],
-  );
+  const submitKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const tenantScope = useMemo(() => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }), [scope.tenantId, scope.branchId, scope.userId]);
 
   const branchQuery = useQuery({
     queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.branchInfo(tenantScope),
@@ -52,8 +48,8 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       const res = await fetchManagerNewAdmissionBranchInfo();
       if (!res.success) {
         logger.warn('Failed to load branch context', { status: res.statusCode, code: res.errorCode });
-        toast.error(tErrors('LOAD_FAILED'), { id: 'new-admission-options-error' });
-        throw Object.assign(new Error('LOAD_FAILED'), { status: res.statusCode });
+        toast.error(tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED')), { id: 'new-admission-options-error' });
+        throw Object.assign(new Error('LOAD_FAILED'), { status: res.statusCode, code: res.errorCode });
       }
       return { branchId: res.data.branchId, branchName: res.data.branchName ?? '' };
     },
@@ -70,8 +66,8 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       const optRes = await fetchManagerNewAdmissionOptions(liveBranchId);
       if (!optRes.success) {
         logger.warn('Failed to load admission options', { status: optRes.statusCode, code: optRes.errorCode });
-        toast.error(tErrors('LOAD_FAILED'), { id: 'new-admission-options-error' });
-        throw Object.assign(new Error('LOAD_FAILED'), { status: optRes.statusCode });
+        toast.error(tErrors(resolveAdmissionErrorKey(optRes.statusCode, optRes.errorCode, 'LOAD_FAILED')), { id: 'new-admission-options-error' });
+        throw Object.assign(new Error('LOAD_FAILED'), { status: optRes.statusCode, code: optRes.errorCode });
       }
       return {
         plans: optRes.data.plans, shifts: optRes.data.shifts, availableSeats: optRes.data.availableSeats,
@@ -85,18 +81,16 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
 
   const admitMutation = useMutation({
     mutationFn: async (payload: Record<string, unknown>) => {
-      const res = await submitManagerNewAdmission(payload, (submitKeyRef.current ??= createIdempotencyKey()));
+      const res = await submitManagerNewAdmission(payload, nextAdmissionIdempotencyKey(submitKeyRef, JSON.stringify(payload), createIdempotencyKey));
       if (!res.success) throw Object.assign(new Error('SUBMIT_FAILED'), { status: res.statusCode, code: res.errorCode });
       return res.data;
     },
-    onSuccess: async () => {
-      submitKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(tenantScope) });
-    },
+    onSuccess: async () => { submitKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(tenantScope) }); },
     onError: (err) => {
-      const status = typeof err === 'object' && err !== null && 'status' in err ? err.status : undefined;
-      logger.warn('Failed to submit new admission', { status });
-      toast.error(tErrors('SUBMIT_FAILED'), { id: 'new-admission-submit-error' });
+      const status = typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number' ? err.status : undefined;
+      const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : undefined;
+      logger.warn('Failed to submit new admission', { status, code });
+      toast.error(tErrors(resolveAdmissionErrorKey(status, code, 'SUBMIT_FAILED')), { id: 'new-admission-submit-error' });
     },
   });
 
@@ -108,9 +102,9 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       const res = await validateManagerNewAdmissionCoupon({ branchId: liveBranchId, code: code.trim().toUpperCase(), amountMinor: Math.max(0, Math.round(amountMinor)) });
       if (!res.success) {
         logger.warn('Coupon validation failed', { status: res.statusCode, code: res.errorCode });
-        return { success: false, message: tErrors('SUBMIT_FAILED') };
+        return { success: false, message: tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'SUBMIT_FAILED')) };
       }
-      return { success: true, data: res.data, message: tErrors('GENERIC_TITLE') };
+      return { success: true, data: res.data, message: `Coupon ${res.data.code} validated.` };
     },
     [liveBranchId, tErrors],
   );
@@ -118,20 +112,16 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
   const submitLiveAdmission = useCallback(
     async (values: ManagerMembersNewAdmissionAdmissionFormValues, params: LiveAdmissionSubmitParams): Promise<AdmittedStudentInfo | null> => {
       const payload = buildLiveAdmissionPayload(liveBranchId, liveOptions, values, params);
-      if (!payload) {
-        toast.error(tErrors('OPTIONS_MISSING'), { id: 'new-admission-options-missing' });
-        return null;
-      }
-    const data = await admitMutation.mutateAsync(payload).catch(() => null);
-    if (!data) return null;
-    return {
-      fullName: values.fullName, phone: values.phone, smartId: String(data.smartId ?? data.memberCode ?? data.id ?? ''),
-      seat: values.seat || 'General Study', shift: values.shift, plan: values.plan, paymentMode: values.paymentMode,
-      amountPaid: values.amountPaid, totalPayable: String(params.finalPayable), balanceDue: String(params.balanceDue),
-      isPartialPayment: params.isPartial,
-      promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
-      securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,
-    };
+      if (!payload) { toast.error(tErrors('OPTIONS_MISSING'), { id: 'new-admission-options-missing' }); return null; }
+      const data = await admitMutation.mutateAsync(payload).catch(() => null);
+      if (!data) return null;
+      return {
+        fullName: values.fullName, phone: values.phone, smartId: String(data.smartId ?? data.memberCode ?? data.id ?? ''),
+        seat: values.seat || 'General Study', shift: values.shift, plan: values.plan, paymentMode: values.paymentMode,
+        amountPaid: values.amountPaid, totalPayable: String(params.finalPayable), balanceDue: String(params.balanceDue),
+        isPartialPayment: params.isPartial, promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
+        securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,
+      };
     },
     [admitMutation, liveBranchId, liveOptions, tErrors],
   );

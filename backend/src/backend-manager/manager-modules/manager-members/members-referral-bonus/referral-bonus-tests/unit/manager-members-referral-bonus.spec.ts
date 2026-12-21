@@ -60,6 +60,7 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     assert.equal(createManagerMembersReferralBonusHarness().buildMeta(0, 1, 25).totalPages, 0);
     assert.equal(minorToRoundedMajorBigInt('25050'), 251n);
     assert.equal(escapeRefCsvCell('=CMD("calc")'), `"'=CMD(""calc"")"`);
+    assert.equal(escapeRefCsvCell(' \uFEFF+1+1'), `"' \uFEFF+1+1"`);
     assert.throws(() => resolveScopedRefBranch(BRANCH_B, { actorBranchId: BRANCH_A }), ManagerMembersReferralBonusForbiddenException);
     assert.equal(new ManagerMembersReferralBonusValidationException().errorCode, MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.VALIDATION_FAILED.errorCode);
     assert.equal(new ManagerMembersReferralBonusForbiddenException().getStatus(), 403);

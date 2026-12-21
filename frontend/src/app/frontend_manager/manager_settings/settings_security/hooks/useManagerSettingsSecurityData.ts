@@ -4,15 +4,18 @@ import { fetchManagerSecuritySettings } from '@/app/frontend_manager/manager_set
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
 import { EMPTY_MANAGER_PROFILE, EMPTY_TWO_FACTOR_CONFIG } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
 import { useManagerSettingsSecurityMutations } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityMutations';
+import { SecurityApiError, resolveSecurityErrorKey } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo, ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 /** DATA FLOW: ManagerSettingsSecurityMain -> useManagerSettingsSecurityData (TanStack Query v5) -> settings_security API. */
 export function useManagerSettingsSecurityData(libraryId?: string) {
+  const tErr = useTranslations('manager.manager_settings_security.errors');
   const [profile, setProfile] = useState<ManagerProfileInfo>(EMPTY_MANAGER_PROFILE);
   const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(EMPTY_TWO_FACTOR_CONFIG);
   const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>([]);
@@ -51,7 +54,7 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
       const res = await fetchManagerSecuritySettings();
       if (!res.success) {
         logger.warn('Security settings fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new Error('Failed to load security settings');
+        throw new SecurityApiError('Failed to load security settings', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -63,9 +66,9 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
 
   useEffect(() => {
     if (query.isError) {
-      toast.error('Failed to load security settings. Please try again.', { id: 'manager-security-fetch-error' });
+      toast.error(tErr(resolveSecurityErrorKey(query.error)), { id: 'manager-security-fetch-error' });
     }
-  }, [query.isError]);
+  }, [query.isError, query.error, tErr]);
 
   const { mfaMutation, revokeSessionMutation, logoutAllMutation } = useManagerSettingsSecurityMutations(
     useCallback((sessionId: string) => setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId)), []),

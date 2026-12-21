@@ -40,7 +40,7 @@ export class ManagerAssetsMaintenanceReadRepository {
        ))::date::text AS "businessDate"`,
       [libraryId, MANAGER_ASSETS_MAINTENANCE_DEFAULT_TIMEZONE],
     )) as Array<{ businessDate?: string }>;
-    return rows[0]?.businessDate ?? new Date().toISOString().slice(0, 10);
+    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   }
 
   /**

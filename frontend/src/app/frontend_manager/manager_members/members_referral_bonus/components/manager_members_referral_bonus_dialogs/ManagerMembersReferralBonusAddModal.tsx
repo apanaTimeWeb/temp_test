@@ -2,6 +2,7 @@
 
 import { useManagerMembersReferralBonusCandidates } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusCandidates';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
+import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 import { formatReferralInr } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
 import { SearchableCombobox,type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle, CheckCircle2, Gift, IndianRupee, Info } from 'lucide-react';
@@ -11,7 +12,7 @@ import { toast } from 'sonner';
 interface ManagerMembersReferralBonusAddModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddReferral: (newRecord: ReferralRow) => void;
+  onAddReferral: (newRecord: ReferralRow) => Promise<boolean> | boolean | void;
   nextId: string;
 }
 
@@ -54,7 +55,7 @@ export function ManagerMembersReferralBonusAddModal({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!referrer.trim()) {
       const msg = 'Please select the Referrer Student.';
@@ -84,14 +85,14 @@ export function ManagerMembersReferralBonusAddModal({
       referrerMemberId: matchedReferrer?.memberUuid || matchedReferrer?.id || undefined,
       referrer: referrer.trim(),
       referred: referred.trim(),
-      date: new Date().toISOString().slice(0, 10),
+      date: formatReferralLocalIsoDate(),
       status: 'Pending',
       bonus: formatReferralInr(cleanBonus),
       bonusMinor: cleanBonus * 100,
       method,
     };
-    onAddReferral(newRecord);
-    toast.success(`Referral recorded: ${referrer} referred ${referred}!`, { id: 'referral-add-recorded' });
+    const ok = await onAddReferral(newRecord);
+    if (ok === false) return;
     setReferrer('');
     setReferred('');
     onClose();

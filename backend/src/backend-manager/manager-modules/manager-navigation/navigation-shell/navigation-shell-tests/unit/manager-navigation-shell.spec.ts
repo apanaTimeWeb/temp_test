@@ -29,4 +29,29 @@ describe('ManagerNavigationShellService unit suite', () => {
     await assert.rejects(() => svc.markNotificationRead(LIB_A, NOTIF, BR_A), NotFoundException);
     assert.equal(queries.some((q) => q.sql.includes('revision = revision + 1')), true);
   });
+
+  it('unwraps TypeORM [rows, count] tuples for read/clear-all and returns verified header profile', async () => {
+    const USER_A = '77777777-7777-4777-8777-777777777777';
+    const fakeDs = {
+      isInitialized: true,
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('is_read = false')) return [[{ id: NOTIF }, { id: '88888888-8888-4888-8888-888888888888' }], 2];
+        if (sql.includes('UPDATE public.admin_notifications')) return [[{ id: String(params[1]) }], 1];
+        if (sql.includes('FROM public.users')) {
+          return [{ display_name: 'Asha Manager', email: 'asha@example.com', branch_label: 'Main Branch' }];
+        }
+        return [];
+      },
+    };
+    const svc = new ManagerNavigationShellService(fakeDs as never);
+    const readRes = await svc.markNotificationRead(LIB_A, NOTIF, BR_A);
+    assert.equal(readRes.data.id, NOTIF);
+    const clearRes = await svc.markAllNotificationsRead(LIB_A, BR_A);
+    assert.equal(clearRes.data.updatedCount, 2);
+    const profileRes = await svc.getHeaderProfile(LIB_A, USER_A, BR_A);
+    assert.equal(profileRes.data.userName, 'Asha Manager');
+    assert.equal(profileRes.data.branchLabel, 'Main Branch');
+    assert.equal(profileRes.data.tenantId, LIB_A);
+    assert.equal(profileRes.data.branchId, BR_A);
+  });
 });

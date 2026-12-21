@@ -10,6 +10,7 @@ import {
   type ManagerLockerLiveStatus,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
 import {
+  ManagerLockersManagementConflictException,
   ManagerLockersManagementDatabaseUnavailableException,
   ManagerLockersManagementForbiddenException,
   ManagerLockersManagementTransactionFailedException,
@@ -94,6 +95,10 @@ export async function runLockerOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const code = (err as { code?: string; driverError?: { code?: string } })?.code
+      ?? (err as { driverError?: { code?: string } })?.driverError?.code;
+    if (code === '23505') throw new ManagerLockersManagementConflictException('Duplicate locker record');
+    if (code === '22P02') throw new ManagerLockersManagementValidationException('Invalid identifier or enum value');
     throw new ManagerLockersManagementTransactionFailedException();
   }
 }

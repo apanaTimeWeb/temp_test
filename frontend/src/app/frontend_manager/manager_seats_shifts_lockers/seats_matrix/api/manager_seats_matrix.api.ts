@@ -2,8 +2,10 @@ import { MANAGER_SEATS_MATRIX_API } from '@/app/frontend_manager/manager_seats_s
 import type { ManagerSeatsMatrixAllocationRow, RegisteredStudentCandidate, SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
+import { SeatsMatrixApiError } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
 import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
+import { z } from 'zod';
 
 export async function releaseManagerMatrixSeat(seatId: string, idempotencyKey: string) {
   return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_RELEASE(seatId), {
@@ -62,13 +64,12 @@ export async function allocateManagerMatrixSeat(
     body: JSON.stringify(body),
   });
 }
-import { z } from 'zod';
 
 const recordSchema = z.record(z.string(), z.unknown());
 const recordArraySchema = z.array(recordSchema);
 function requiredString(record: Record<string, unknown>, ...keys: string[]): string {
   for (const key of keys) { const value = record[key]; if (typeof value === 'string' && value.trim()) return value; }
-  throw new Error(`Invalid seats/shifts/lockers response: missing ${keys.join(' or ')}.`);
+  throw new SeatsMatrixApiError(`Invalid seats/shifts/lockers response: missing ${keys.join(' or ')}.`, 502, 'INVALID_RESPONSE_SCHEMA');
 }
 function optionalString(record: Record<string, unknown>, ...keys: string[]): string | undefined {
   for (const key of keys) { const value = record[key]; if (typeof value === 'string' && value.trim()) return value; }
@@ -76,7 +77,7 @@ function optionalString(record: Record<string, unknown>, ...keys: string[]): str
 }
 function requiredFiniteNumber(record: Record<string, unknown>, ...keys: string[]): number {
   for (const key of keys) { const value = record[key]; if (typeof value === 'number' && Number.isFinite(value)) return value; }
-  throw new Error(`Invalid seats/shifts/lockers response: missing finite numeric field ${keys.join(' or ')}.`);
+  throw new SeatsMatrixApiError(`Invalid seats/shifts/lockers response: missing finite numeric field ${keys.join(' or ')}.`, 502, 'INVALID_RESPONSE_SCHEMA');
 }
 function statusLabel(value: unknown): string {
   if (typeof value !== 'string' || !value.trim()) return 'unknown';
@@ -96,13 +97,13 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
         statusCode: envelope.statusCode,
         requestId: envelope.requestId,
       });
-      throw new Error('Unable to load seats/shifts/lockers data.');
+      throw new SeatsMatrixApiError('Unable to load seats/shifts/lockers data.', envelope.statusCode, envelope.errorCode);
     }
     if ('data' in response) {
       return recordArraySchema.parse(envelope.data);
     }
   }
-  throw new Error('Unable to load seats/shifts/lockers data.');
+  throw new SeatsMatrixApiError('Unable to load seats/shifts/lockers data.', 502, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {

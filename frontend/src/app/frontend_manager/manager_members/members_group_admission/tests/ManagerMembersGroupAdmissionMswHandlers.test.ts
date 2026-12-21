@@ -1,4 +1,8 @@
 import { createManagerMembersGroupAdmissionHandlers } from '@/app/frontend_manager/manager_members/members_group_admission/mocks/manager_members_group_admission_handlers/ManagerMembersGroupAdmissionHandlers';
+import {
+  formatGroupLocalIsoDate,
+  resolveGroupErrorKey,
+} from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -110,5 +114,16 @@ describe('ManagerMembersGroupAdmission MSW v2 Handlers (all 5 verified endpoints
     await expect(callEndpoint('/api/v1/manager/members/group-admission/branch-context')).rejects.toMatchObject({
       statusCode: 504,
     });
+  });
+
+  it('formats local ISO dates and maps backend status/error codes to localized keys', () => {
+    expect(formatGroupLocalIsoDate(new Date(2026, 11, 21, 0, 30))).toBe('2026-12-21');
+    expect(resolveGroupErrorKey(401)).toBe('UNAUTHORIZED');
+    expect(resolveGroupErrorKey(403, 'MANAGER.GROUP_ADMISSION.FORBIDDEN')).toBe('FORBIDDEN');
+    expect(resolveGroupErrorKey(404, 'MANAGER.GROUP_ADMISSION.NOT_FOUND')).toBe('NOT_FOUND');
+    expect(resolveGroupErrorKey(409, 'MANAGER.GROUP_ADMISSION.CONFLICT')).toBe('CONFLICT');
+    expect(resolveGroupErrorKey(429)).toBe('RATE_LIMITED');
+    expect(resolveGroupErrorKey(503, 'MANAGER.GROUP_ADMISSION.DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
+    expect(resolveGroupErrorKey(400, 'MANAGER.GROUP_ADMISSION.VALIDATION_FAILED')).toBe('CREATE_FAILED');
   });
 });

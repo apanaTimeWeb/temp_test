@@ -39,3 +39,11 @@ Sources: `manager-members-enquiries-query.controller.ts` & `manager-members-enqu
 ## 5. Verification & Tests
 - MSW v2 handlers: `mocks/manager_members_enquiries_handlers/ManagerMembersEnquiriesHandlers.ts` (8/8 endpoints).
 - Live browser/API runtime: `DEFERRED_TO_HOST_RUNTIME` (waived by user).
+
+## 6. Combined Audit Revision (Unit 26 r2 — 2026-12-21)
+- `utils/ManagerMembersEnquiriesFormatting.ts`: added `formatEnquiriesLocalIsoDate()`, `resolveEnquiriesErrorKey()`, `extractEnquiriesErrorMeta()`, `EnquiriesRequestError`, and `nextEnquiriesIdempotencyKey()`.
+- `api/manager_members_enquiries.api.ts`: replaced raw `throw new Error` with `EnquiriesRequestError` (`502 INVALID_RESPONSE_SCHEMA`).
+- `hooks/useManagerMembersEnquiriesEnquiries.ts` & `hooks/useManagerMembersEnquiriesDetailAndAdd.ts`: added `EMPTY_ENQUIRIES`, replaced raw throws/hardcoded error toasts with localized `MANAGER.ENQUIRIES.*`/HTTP mapping, upgraded all 5 mutation key refs to full-payload/ID fingerprint reuse.
+- `PipelineHelpers.ts`, `FollowUpFormPanel.tsx`, `Client.tsx`, `DetailPage.tsx`: replaced all 4 UTC `toISOString().slice(0,10)` calls with `formatEnquiriesLocalIsoDate()`.
+- `Toolbar.tsx`: upgraded clear-search button to `h-11 w-11` (`!pr-11`) with `aria-label`.
+- `locales/manager_members_enquiries_domain_{en,hi}.json`: added 11 symmetric error keys (`LOAD_FAILED`..`SERVER_ERROR`).

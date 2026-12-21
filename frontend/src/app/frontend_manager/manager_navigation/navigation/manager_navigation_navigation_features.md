@@ -220,3 +220,4 @@ Source-backed contract: this shell provides navigation chrome and route links; i
 - Documentation trio: complete at submodule root.
 - Portability score: **NOT_VERIFIED** until host package/provider/locale-loader integration is run. Do not claim 8/8 runtime portability from static source checks.
 - Version history: v39 frozen input baseline → v40 source-level repair candidate; host integration remains unverified.
+- **Combined Audit r2 (Unit 31):** Added `--shadow-card` fallback at line 77 of `ManagerNavigationNavigationManager_navigation.css`, added `EMPTY_NOTIFICATIONS` stable ref + `getNavErrorKey()` status mapping (`401/403/404/409/429/5xx`) with 6 symmetric EN/HI error keys (`118/118`), hardened BE `[rows, count]` tuple unwrap guards on `markNotificationRead`/`markAllNotificationsRead`, and expanded BE unit + live PG TX tests (`BEGIN ... ROLLBACK`). Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.

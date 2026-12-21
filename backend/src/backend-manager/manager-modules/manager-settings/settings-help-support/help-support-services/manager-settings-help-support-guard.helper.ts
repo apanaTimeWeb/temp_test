@@ -89,20 +89,12 @@ export function resolveSupportRequestId(actor: ManagerHelpSupportActorContext): 
   return actor.requestId?.trim() || randomUUID();
 }
 
-export async function assertSupportBranchBelongsToLibrary(
-  manager: EntityManager,
-  libraryId: string,
-  branchId: string,
-): Promise<void> {
+export async function assertSupportBranchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<void> {
   const rows = (await manager.query(
-    `SELECT id FROM public.branches
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-      LIMIT 1`,
+    `SELECT id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
     [libraryId, branchId],
   )) as Array<{ id: string }>;
-  if (!rows[0]) {
-    throw new ManagerSettingsHelpSupportNotFoundException('Branch not found in library');
-  }
+  if (!rows[0]) throw new ManagerSettingsHelpSupportNotFoundException('Branch not found in library');
 }
 
 export async function runSupportOp<T>(fn: () => Promise<T>): Promise<T> {
@@ -110,12 +102,9 @@ export async function runSupportOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
-    const code = (err as { code?: string; driverError?: { code?: string } } | null)?.driverError?.code
-      ?? (err as { code?: string } | null)?.code;
+    const code = (err as { code?: string; driverError?: { code?: string } } | null)?.driverError?.code ?? (err as { code?: string } | null)?.code;
     if (code === '23505') throw new ManagerSettingsHelpSupportConflictException('Support ticket conflict');
-    if (code === '22P02' || code === '22001' || code === '23503') {
-      throw new ManagerSettingsHelpSupportValidationException('Invalid support ticket input');
-    }
+    if (code === '22P02' || code === '22001' || code === '23503') throw new ManagerSettingsHelpSupportValidationException('Invalid support ticket input');
     throw new ManagerSettingsHelpSupportTransactionFailedException();
   }
 }

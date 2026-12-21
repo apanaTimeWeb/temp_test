@@ -209,7 +209,7 @@ export class ManagerAccountingDailySettlementService {
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS);
-      const businessDate = (await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId)) || new Date().toISOString().slice(0, 10);
+      const businessDate = (await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId)) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
       const header = [
         'Date',
         'Shift',

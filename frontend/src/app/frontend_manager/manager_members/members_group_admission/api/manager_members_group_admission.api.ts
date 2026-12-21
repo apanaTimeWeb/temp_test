@@ -9,6 +9,7 @@ import {
   ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_group_admission/schemas/ManagerMembersGroupAdmissionSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionTypes';
+import { formatGroupLocalIsoDate } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
@@ -60,7 +61,7 @@ export async function fetchManagerGroupAdmissionBatches() {
     return {
       batchId: String(r.batchId ?? r.id ?? ''),
       batchName: String(r.groupName ?? r.batchName ?? 'Group Batch'),
-      date: String(r.createdAt ?? r.date ?? new Date().toISOString()).slice(0, 10),
+      date: String(r.createdAt ?? r.date ?? formatGroupLocalIsoDate()).slice(0, 10),
       count: Number(r.memberCount ?? r.count ?? 0),
       shift: String(r.shiftName ?? r.shift ?? 'Full Day'),
       status: rawStatus === 'processed' ? ('Processed' as const) : ('Active' as const),

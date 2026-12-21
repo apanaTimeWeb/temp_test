@@ -161,15 +161,17 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
     }
     const params: unknown[] = actor.actorBranchId ? [libraryId, ids, actor.actorBranchId] : [libraryId, ids];
     const branchFilter = actor.actorBranchId ? ' AND branch_id = $3::uuid' : '';
-    const rows = (await manager.query(
+    const rawRows: unknown = await manager.query(
       `UPDATE public.admin_enquiries
           SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = ANY($2::uuid[])${branchFilter} AND deleted_at IS NULL
         RETURNING id`,
       params,
-    )) as Array<{ id: string }>;
-    if (rows.length === 0) return { deletedIds: [], count: 0 };
-    const deletedIds = rows.map((r) => r.id);
+    );
+    // TypeORM PostgresQueryRunner returns [rows, affectedCount] for UPDATE ... RETURNING.
+    const rows = (Array.isArray(rawRows) && Array.isArray(rawRows[0]) ? rawRows[0] : Array.isArray(rawRows) ? rawRows : []) as Array<{ id?: string }>;
+    const deletedIds = rows.map((r) => r?.id).filter((id): id is string => typeof id === 'string' && id.length > 0);
+    if (deletedIds.length === 0) return { deletedIds: [], count: 0 };
     const fuParams: unknown[] = actor.actorBranchId ? [libraryId, deletedIds, actor.actorBranchId] : [libraryId, deletedIds];
     await manager.query(
       `UPDATE public.admin_enquiry_follow_ups

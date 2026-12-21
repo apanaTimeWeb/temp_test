@@ -174,7 +174,7 @@ export class ManagerAccountingExpensesService {
       const bounded = rows.slice(0, MANAGER_EXPENSES_MAX_EXPORT_ROWS);
       const businessDate =
         (await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId)) ||
-        new Date().toISOString().slice(0, 10);
+        new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
       const header = ['Date', 'Category', 'Description', 'Amount (Paise)', 'Mode', 'Vendor', 'Status'].join(',');
       const lines = bounded.map((r) =>
         [

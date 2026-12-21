@@ -14,6 +14,7 @@ import {
 useManagerMembersEnquiries,
 type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesEnquiries';
+import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { getManagerEnquiriesDemoPassWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
@@ -96,7 +97,7 @@ export function ManagerMembersEnquiriesClient() {
     const url = URL.createObjectURL(blob);
     const anchor = Object.assign(document.createElement('a'), {
       href: url,
-      download: `manager_enquiries_${horizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`,
+      download: `manager_enquiries_${horizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${formatEnquiriesLocalIsoDate()}.csv`,
       hidden: true,
     });
     document.body.appendChild(anchor);
