@@ -53,7 +53,7 @@ export function resolveMasterMigrationConfig(env: Readonly<Record<string, string
   const host = (env.DB_HOST ?? json.host ?? '').trim();
   const port = Number(env.DB_PORT ?? json.port ?? 5432);
   const database = (env.DB_NAME ?? json.database ?? '').trim();
-  const username = (env.DB_USER ?? json.username ?? '').trim();
+  const username = (env.DB_USERNAME ?? env.DB_USER ?? json.username ?? '').trim();
   const password = env.DB_PASSWORD ?? json.password ?? '';
   const ca = env.DB_CA ?? json.ca ?? '';
 

@@ -37,18 +37,29 @@ test('MASTER_RUNTIME_MIGRATIONS covers all 173 migrations with unique class name
   }
 });
 
-test('resolveMasterMigrationConfig resolves DB_* and validates required fields', () => {
-  const cfg = resolveMasterMigrationConfig({
+test('resolveMasterMigrationConfig resolves DB_USERNAME (and legacy DB_USER) and validates required fields', () => {
+  const cfgCanonical = resolveMasterMigrationConfig({
     DB_HOST: '127.0.0.1',
     DB_PORT: '5432',
     DB_NAME: 'library_os_master',
-    DB_USER: 'postgres',
+    DB_USERNAME: 'postgres',
     DB_PASSWORD: 'secret',
     DB_SSL: 'false',
   });
-  assert.equal(cfg.host, '127.0.0.1');
-  assert.equal(cfg.port, 5432);
-  assert.equal(cfg.database, 'library_os_master');
-  assert.equal(cfg.ssl, false);
+  assert.equal(cfgCanonical.host, '127.0.0.1');
+  assert.equal(cfgCanonical.port, 5432);
+  assert.equal(cfgCanonical.database, 'library_os_master');
+  assert.equal(cfgCanonical.username, 'postgres');
+  assert.equal(cfgCanonical.ssl, false);
+
+  const cfgLegacy = resolveMasterMigrationConfig({
+    DB_HOST: '127.0.0.1',
+    DB_PORT: '5432',
+    DB_NAME: 'library_os_master',
+    DB_USER: 'legacy_user',
+    DB_PASSWORD: 'secret',
+    DB_SSL: 'false',
+  });
+  assert.equal(cfgLegacy.username, 'legacy_user');
   assert.throws(() => resolveMasterMigrationConfig({}), /CONFIG_INVALID/);
 });
