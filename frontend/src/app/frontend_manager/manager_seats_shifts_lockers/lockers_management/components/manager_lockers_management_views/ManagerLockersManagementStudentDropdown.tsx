@@ -11,21 +11,6 @@ export interface LockerAssignableStudent {
   plan: string;
 }
 
-export const LOCKER_ASSIGNABLE_STUDENTS: LockerAssignableStudent[] = [
-  { name: 'Aarav Sharma', smartId: 'LIB-101', exam: 'UPSC CSE', plan: 'Full Day' },
-  { name: 'Ananya Patel', smartId: 'LIB-102', exam: 'NEET Pre-Med', plan: 'Morning Shift' },
-  { name: 'Rohan Verma', smartId: 'LIB-103', exam: 'JEE Advanced', plan: 'Evening Shift' },
-  { name: 'Priya Singh', smartId: 'LIB-104', exam: 'CA Finalist', plan: 'Full Day' },
-  { name: 'Rahul Gupta', smartId: 'LIB-105', exam: 'GATE CS', plan: 'Morning Shift' },
-  { name: 'Sneha Joshi', smartId: 'LIB-106', exam: 'SSC CGL', plan: 'Evening Shift' },
-  { name: 'Vikram Malhotra', smartId: 'LIB-107', exam: 'State PSC', plan: 'Full Day' },
-  { name: 'Neha Choudhary', smartId: 'LIB-108', exam: 'CLAT Pre-Law', plan: 'Morning Shift' },
-  { name: 'Aditya Nair', smartId: 'LIB-109', exam: 'CAT / MBA', plan: 'Evening Shift' },
-  { name: 'Kavita Reddy', smartId: 'LIB-110', exam: 'Banking PO', plan: 'Full Day' },
-  { name: 'Manish Tiwari', smartId: 'LIB-111', exam: 'UPSC CSE', plan: 'Morning Shift' },
-  { name: 'Pooja Deshmukh', smartId: 'LIB-112', exam: 'CDS / NDA', plan: 'Full Day' },
-];
-
 interface ManagerLockersManagementStudentDropdownProps {
   selectedStudent: LockerAssignableStudent | null;
   onSelectStudent: (student: LockerAssignableStudent | null) => void;
@@ -35,7 +20,7 @@ interface ManagerLockersManagementStudentDropdownProps {
 export function ManagerLockersManagementStudentDropdown({
   selectedStudent,
   onSelectStudent,
-  students,
+  students = [],
 }: ManagerLockersManagementStudentDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -51,8 +36,7 @@ export function ManagerLockersManagementStudentDropdown({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const candidatePool = students !== undefined ? students : LOCKER_ASSIGNABLE_STUDENTS;
-  const filteredStudents = candidatePool.filter(
+  const filteredStudents = students.filter(
     (s) =>
       s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.smartId.toLowerCase().includes(searchTerm.toLowerCase()) ||

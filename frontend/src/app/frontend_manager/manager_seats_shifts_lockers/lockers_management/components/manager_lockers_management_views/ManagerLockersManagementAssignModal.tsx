@@ -4,7 +4,10 @@ import {
   ManagerLockersManagementStudentDropdown,
   type LockerAssignableStudent,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementStudentDropdown';
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import type {
+  ManagerLockerPolicy,
+  ManagerLockersManagementSampleLocker as Locker,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { formatLockerLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { DoorClosed, Key, ShieldCheck, UserPlus, X } from 'lucide-react';
@@ -14,6 +17,7 @@ export interface ManagerLockersManagementAssignModalProps {
   locker: Locker;
   dialogRef: React.Ref<HTMLDivElement>;
   students?: LockerAssignableStudent[];
+  policy?: ManagerLockerPolicy | null;
   onClose: () => void;
   onAssign: (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => void;
 }
@@ -22,9 +26,11 @@ export function ManagerLockersManagementAssignModal({
   locker,
   dialogRef,
   students,
+  policy = null,
   onClose,
   onAssign,
 }: ManagerLockersManagementAssignModalProps) {
+  const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
   const [selectedStudent, setSelectedStudent] = useState<LockerAssignableStudent | null>(null);
   const [keyNumber, setKeyNumber] = useState<string>(locker.keyNumber || `KEY-${locker.lockerId}`);
   const [expiryDate, setExpiryDate] = useState<string>(() => {
@@ -103,7 +109,7 @@ export function ManagerLockersManagementAssignModal({
             <span className="text-xs text-text-secondary uppercase font-semibold">Deposit</span>
             <div className="font-bold text-success flex items-center gap-1">
               <ShieldCheck size={13} className="text-success" />
-              <span>{formatManagerLockerInr(500, true)}</span>
+              <span>{depositAmount !== null ? formatManagerLockerInr(depositAmount, true) : 'Not configured'}</span>
             </div>
           </div>
         </div>
@@ -163,7 +169,9 @@ export function ManagerLockersManagementAssignModal({
                 className="rounded border-border text-text-primary focus:ring-primary w-4 h-4 cursor-pointer"
               />
               <span className="text-text-primary font-medium">
-                Collect {formatManagerLockerInr(500)} refundable security deposit (Recorded in Escrow)
+                {depositAmount !== null
+                  ? `Collect ${formatManagerLockerInr(depositAmount)} refundable security deposit (Recorded in Escrow)`
+                  : 'Security deposit policy not configured yet (confirm manually if collected)'}
               </span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">

@@ -45,7 +45,7 @@ export function useManagerAttendanceDailyMutations(
   );
 
   const singleMarkMutation = useMutation({
-    mutationFn: async (vars: { memberId: string; status: string; outTime?: string; isOverstay?: boolean }) => {
+    mutationFn: async (vars: { memberId: string; status: string; inTime?: string; outTime?: string; isOverstay?: boolean }) => {
       const tag = JSON.stringify({ ...vars, date });
       if (!markKeyRef.current || markKeyRef.current.keyTag !== tag) {
         markKeyRef.current = { keyTag: tag, key: createIdempotencyKey() };
@@ -55,6 +55,7 @@ export function useManagerAttendanceDailyMutations(
           memberId: vars.memberId,
           date,
           status: vars.status,
+          ...(vars.inTime !== undefined ? { inTime: vars.inTime } : {}),
           ...(vars.outTime !== undefined ? { outTime: vars.outTime } : {}),
           ...(vars.isOverstay !== undefined ? { isOverstay: vars.isOverstay } : {}),
         },
@@ -69,6 +70,10 @@ export function useManagerAttendanceDailyMutations(
     },
     onError: (err) => toast.error(errMsg(err), { id: 'attendance-daily-mark-error' }),
   });
+
+  const markStudentSingle = useCallback(async (vars: { memberId: string; status: string; inTime?: string; outTime?: string; isOverstay?: boolean }) => {
+    try { await singleMarkMutation.mutateAsync(vars); return true; } catch { return false; }
+  }, [singleMarkMutation]);
 
   const bulkSaveMutation = useMutation({
     mutationFn: async (records: unknown[]) => {
@@ -130,7 +135,7 @@ export function useManagerAttendanceDailyMutations(
   }, [bulkSaveMutation, date, students, tUi]);
 
   return {
-    evictOverstay, updateTurnoverRecord, saveAttendance, exportServerCsv,
+    evictOverstay, updateTurnoverRecord, saveAttendance, exportServerCsv, markStudentSingle,
     isSaving: bulkSaveMutation.isPending,
     isMarking: singleMarkMutation.isPending,
     isExportingCsv,

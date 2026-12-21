@@ -1,32 +1,41 @@
 'use client';
+// RESPONSIBILITY: Dynamic branch shift sharing roster for a seat using live DB shifts and case-insensitive matching.
 
-import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type {
+  SeatData,
+  SeatMatrixBranchShift,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { Layers } from 'lucide-react';
 
-interface ShiftDefinition {
-  key: 'Morning' | 'Afternoon' | 'Evening' | 'Night';
-  label: string;
-  dotClass: string;
+interface ManagerSeatsMatrixShiftRosterProps {
+  selectedSeat: SeatData;
+  shifts?: SeatMatrixBranchShift[];
 }
 
-const SHIFT_ROSTER_ITEMS: ShiftDefinition[] = [
-  { key: 'Morning', label: 'Morning (06:00 AM – 02:00 PM)', dotClass: 'bg-warning' },
-  { key: 'Afternoon', label: 'Afternoon (11:00 AM – 04:00 PM)', dotClass: 'bg-info' },
-  { key: 'Evening', label: 'Evening (02:00 PM – 10:00 PM)', dotClass: 'bg-primary' },
-  { key: 'Night', label: 'Night (10:00 PM – 06:00 AM)', dotClass: 'bg-accent' },
-];
+/** Renders the configured branch shift availability breakdown for a seat. */
+export function ManagerSeatsMatrixShiftRoster({
+  selectedSeat,
+  shifts = [],
+}: ManagerSeatsMatrixShiftRosterProps) {
+  const shiftItems = shifts.length > 0
+    ? shifts
+    : selectedSeat.shift
+      ? [{ id: 'current', name: selectedSeat.shift, startTime: '', endTime: '', capacity: 0, active: true }]
+      : [];
 
-/** Renders the 4-shift availability breakdown for an occupied or expiring seat. */
-export function ManagerSeatsMatrixShiftRoster({ selectedSeat }: { selectedSeat: SeatData }) {
-  const getShiftStatus = (shiftName: 'Morning' | 'Afternoon' | 'Evening' | 'Night') => {
-    const alloc = selectedSeat.shiftAllocations?.[shiftName];
-    if (alloc) {
-      return {
-        isBooked: true,
-        label: alloc.student || 'Occupied',
-      };
+  const getShiftStatus = (shiftName: string) => {
+    const normalized = shiftName.trim().toLowerCase();
+    const allocEntry = Object.entries(selectedSeat.shiftAllocations ?? {}).find(
+      ([k]) => k.trim().toLowerCase() === normalized,
+    );
+    if (allocEntry?.[1]) {
+      return { isBooked: true, label: allocEntry[1].student || 'Occupied' };
     }
-    const isBooked = Boolean(selectedSeat.shift?.includes(shiftName) || selectedSeat.shift === 'Full Day');
+    const seatShift = (selectedSeat.shift ?? '').trim().toLowerCase();
+    const isOccupiedStatus = selectedSeat.status === 'occupied' || selectedSeat.status === 'expiring';
+    const isBooked =
+      isOccupiedStatus &&
+      (seatShift === normalized || seatShift === 'full day' || (Boolean(seatShift) && seatShift.includes(normalized)));
     return {
       isBooked,
       label: isBooked ? (selectedSeat.student || 'Occupied') : 'Available for Booking',
@@ -35,35 +44,42 @@ export function ManagerSeatsMatrixShiftRoster({ selectedSeat }: { selectedSeat: 
 
   return (
     <div className="p-3.5 rounded-xl bg-card border border-border space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
-          <Layers size={13} className="text-text-primary" />
+          <Layers size={13} className="text-text-primary" aria-hidden="true" />
           <span>Shift Sharing Roster (Seat {selectedSeat.id})</span>
         </span>
-        <span className="text-xs font-semibold text-success">Multi-Shift Enabled</span>
+        <span className="text-xs font-semibold text-success">
+          {shiftItems.length > 0 ? `${shiftItems.length} Configured` : 'No Shifts'}
+        </span>
       </div>
-      <div className="space-y-1.5 text-xs">
-        {SHIFT_ROSTER_ITEMS.map(({ key, label, dotClass }) => {
-          const slot = getShiftStatus(key);
-          return (
-            <div key={key} className="flex items-center justify-between p-2 rounded-lg bg-surface border border-border">
-              <div className="flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full ${dotClass} shrink-0`} />
-                <span className="font-semibold text-text-primary">{label}</span>
+      {shiftItems.length === 0 ? (
+        <p className="text-xs text-text-secondary italic py-2">No branch shifts configured yet.</p>
+      ) : (
+        <div className="space-y-1.5 text-xs">
+          {shiftItems.map((sh) => {
+            const slot = getShiftStatus(sh.name);
+            const timeRange = sh.startTime && sh.endTime ? ` (${sh.startTime} – ${sh.endTime})` : '';
+            return (
+              <div key={sh.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface border border-border">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                  <span className="font-semibold text-text-primary truncate">{sh.name}{timeRange}</span>
+                </div>
+                <span
+                  className={`font-mono text-xs px-2 py-0.5 rounded font-semibold shrink-0 ${
+                    slot.isBooked
+                      ? 'bg-danger-bg text-danger border border-danger'
+                      : 'bg-success-bg text-success border border-success'
+                  }`}
+                >
+                  {slot.label}
+                </span>
               </div>
-              <span
-                className={`font-mono text-xs px-2 py-0.5 rounded font-semibold ${
-                  slot.isBooked
-                    ? 'bg-danger-bg text-danger border border-danger'
-                    : 'bg-success-bg text-success border border-success'
-                }`}
-              >
-                {slot.label}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

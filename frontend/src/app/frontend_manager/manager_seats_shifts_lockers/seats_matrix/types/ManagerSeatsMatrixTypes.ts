@@ -1,8 +1,29 @@
 export type SeatStatus = 'free' | 'occupied' | 'expiring' | 'maintenance' | 'unknown';
-export type ShiftType = 'Morning' | 'Afternoon' | 'Evening' | 'Night' | 'Full Day';
+export type ShiftType = string;
 export type LockerCellStatus = 'free' | 'occupied' | 'maintenance' | 'unknown';
 export type AllocationStatus = 'Active' | 'Expired' | 'Suspended' | 'unknown';
 export type SeatHistoryReason = 'Admission' | 'Shift Change' | 'Seat Change' | 'unknown' | (string & {});
+
+export interface SeatMatrixBranchShift {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  active: boolean;
+}
+
+export interface SeatMatrixHistoryEntry {
+  id: string;
+  studentName: string;
+  smartId: string;
+  shiftName: string;
+  occupiedFrom: string;
+  occupiedTill: string | null;
+  durationDays: number;
+  reason: string;
+  status: string;
+}
 
 export interface ShiftAllocationInfo {
   student: string;

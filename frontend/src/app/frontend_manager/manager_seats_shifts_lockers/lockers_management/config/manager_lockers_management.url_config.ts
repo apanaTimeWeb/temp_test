@@ -18,6 +18,7 @@ export const MANAGER_LOCKERS_MANAGEMENT_ROUTES = {
 
 export const MANAGER_LOCKERS_MANAGEMENT_API = {
   LOCKERS: '/api/v1/manager/lockers',
+  POLICY: '/api/v1/manager/lockers/policy',
   MEMBER_OPTIONS: '/api/v1/manager/lockers/member-options',
   LOCKER_ALLOT: (lockerId: string) => `/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/allot`,
   LOCKER_REPORT_LOST_KEY: (lockerId: string) => `/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/report-lost-key`,

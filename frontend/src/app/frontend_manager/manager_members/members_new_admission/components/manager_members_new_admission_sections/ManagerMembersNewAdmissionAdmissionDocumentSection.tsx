@@ -18,9 +18,17 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
   const [docNumber, setDocNumber] = useState('');
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
 
+  const isAadhaar = docType === 'Aadhaar Card';
+  const aadhaarInvalid = isAadhaar && docNumber.length > 0 && docNumber.length !== 12;
+
+  const sanitizeDocNumber = (type: string, raw: string) =>
+    type === 'Aadhaar Card'
+      ? raw.replace(/\D/g, '').slice(0, 12)
+      : raw.replace(/[^a-zA-Z0-9 -]/g, '').slice(0, 30);
+
   const syncDocumentToForm = (type: string, numberVal: string, fileName: string | null) => {
     if (setValue) {
-      const sanitizedNum = numberVal.replace(/[^a-zA-Z0-9 -]/g, '').slice(0, 30);
+      const sanitizedNum = sanitizeDocNumber(type, numberVal);
       setValue(
         'documents',
         [
@@ -47,16 +55,17 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
   };
 
   const handleDocNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // BUG-22: Input sanitization - allow only alphanumeric, spaces, and hyphens up to 30 characters
-    const sanitized = e.target.value.replace(/[^a-zA-Z0-9 -]/g, '').slice(0, 30);
+    const sanitized = sanitizeDocNumber(docType, e.target.value);
     setDocNumber(sanitized);
     syncDocumentToForm(docType, sanitized, selectedFileName);
   };
 
   const handleDocTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newType = e.target.value;
+    const nextNumber = sanitizeDocNumber(newType, docNumber);
     setDocType(newType);
-    syncDocumentToForm(newType, docNumber, selectedFileName);
+    setDocNumber(nextNumber);
+    syncDocumentToForm(newType, nextNumber, selectedFileName);
   };
 
   return (
@@ -92,12 +101,29 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
             <input
               id="admission-doc-number"
               type="text"
+              inputMode={isAadhaar ? 'numeric' : 'text'}
               value={docNumber}
               onChange={handleDocNumberChange}
-              maxLength={100}
-              placeholder={docType === 'Aadhaar Card' ? 'e.g. 5489 1234 5678' : `Enter ${docType} number`}
-              className="mgr-input"
+              maxLength={isAadhaar ? 12 : 30}
+              pattern={isAadhaar ? '^[0-9]{12}$' : undefined}
+              aria-invalid={aadhaarInvalid}
+              aria-describedby={isAadhaar ? 'admission-doc-aadhaar-hint' : undefined}
+              placeholder={isAadhaar ? 'Enter 12-digit Aadhaar (e.g. 548912345678)' : `Enter ${docType} number`}
+              className={`mgr-input ${aadhaarInvalid ? 'border-danger' : ''}`}
             />
+            {isAadhaar && (
+              <p
+                id="admission-doc-aadhaar-hint"
+                role={aadhaarInvalid ? 'alert' : undefined}
+                className={`mt-1 text-xs ${aadhaarInvalid ? 'text-danger font-semibold' : docNumber.length === 12 ? 'text-success font-medium' : 'text-text-secondary'}`}
+              >
+                {aadhaarInvalid
+                  ? `Aadhaar number must be exactly 12 digits (${docNumber.length}/12)`
+                  : docNumber.length === 12
+                    ? 'Valid 12-digit Aadhaar format (12/12)'
+                    : 'Numeric 12 digits only'}
+              </p>
+            )}
           </div>
 
           <div className="mgr-form-field mgr-form-field-full min-w-0">

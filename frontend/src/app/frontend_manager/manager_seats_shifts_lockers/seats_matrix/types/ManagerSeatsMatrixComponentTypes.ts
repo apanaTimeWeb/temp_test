@@ -1,5 +1,5 @@
 /** Module-local component props and UI/state types extracted from component files. */
-import type { RegisteredStudentCandidate, SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import type { ErrorInfo,ReactNode } from 'react';
 export type { SeatData };
 
@@ -7,6 +7,7 @@ export type { SeatData };
 export interface ManagerSeatsMatrixModalProps {
   selectedSeat: SeatData | null;
   candidates?: RegisteredStudentCandidate[];
+  shifts?: SeatMatrixBranchShift[];
   onClose: () => void;
   onUpdateSeat?: (seatId: string, updates: Partial<SeatData>) => void;
   onOpenStudentProfile?: (seat: SeatData) => void;

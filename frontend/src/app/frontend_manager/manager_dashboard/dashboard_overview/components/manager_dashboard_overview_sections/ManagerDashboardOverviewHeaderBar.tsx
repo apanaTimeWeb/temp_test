@@ -5,7 +5,7 @@ import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manage
 import { useManagerDashboardOverviewSessionProfile } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewSessionProfile';
 import type { ManagerDashboardOverviewHeaderBarProps } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
 import { displayValue } from '@/lib/display_value';
-import { CalendarRange, Clock, IndianRupee, Loader2, Plus, QrCode, RotateCw, TrendingUp, UserPlus, Users } from 'lucide-react';
+import { CalendarCheck, CalendarRange, Clock, IndianRupee, Loader2, Plus, QrCode, RotateCw, TrendingUp, UserPlus, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
@@ -110,6 +110,14 @@ export function ManagerDashboardOverviewHeaderBar({
           >
             <IndianRupee size={18} strokeWidth={2} aria-hidden="true" />
             <span>{tManagerUi('collect_fee')}</span>
+          </Link>
+          <Link
+            href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_ATTENDANCE}
+            data-testid="manager_dashboard_overview-quick-attendance"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md bg-warning-bg text-warning-text border border-border hover:bg-surface-hover text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <CalendarCheck size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tManagerUi('daily_attendance_quick')}</span>
           </Link>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_QR_SCANNER}

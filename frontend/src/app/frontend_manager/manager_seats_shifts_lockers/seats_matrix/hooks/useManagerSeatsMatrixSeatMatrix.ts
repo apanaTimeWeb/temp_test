@@ -1,10 +1,16 @@
 'use client';
 
-import { fetchManagerSeatsMatrix } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.api';
+import {
+  fetchManagerSeatMatrixShifts,
+  fetchManagerSeatsMatrix,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.api';
 import { MANAGER_SEATS_MATRIX_QUERY_KEYS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.query_keys';
 import { useManagerSeatsMatrixMutations } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/hooks/useManagerSeatsMatrixMutations';
 import type { RegisteredStudentCandidate, SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { mapSeatForShiftTab } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
+import {
+  mapSeatForShiftTab,
+  matchesSeatShift,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -22,9 +28,21 @@ export function useManagerSeatsMatrix(libraryId?: string) {
     queryFn: fetchManagerSeatsMatrix,
   });
 
+  const shiftsQuery = useQuery({
+    queryKey: MANAGER_SEATS_MATRIX_QUERY_KEYS.shifts(libraryId),
+    queryFn: fetchManagerSeatMatrixShifts,
+    staleTime: 60_000,
+  });
+
   const seats = useMemo(() => query.data ?? [], [query.data]);
+  const branchShifts = useMemo(() => shiftsQuery.data ?? [], [shiftsQuery.data]);
   const visible = useMemo(
-    () => (activeTab === 'All' ? seats : seats.map((seat) => mapSeatForShiftTab(seat, activeTab))),
+    () =>
+      activeTab === 'All'
+        ? seats
+        : seats
+            .filter((seat) => matchesSeatShift(seat, activeTab))
+            .map((seat) => mapSeatForShiftTab(seat, activeTab)),
     [activeTab, seats],
   );
   const freeCount = useMemo(() => visible.filter((seat) => seat.status === 'free').length, [visible]);
@@ -88,5 +106,5 @@ export function useManagerSeatsMatrix(libraryId?: string) {
     return swapMutation.mutateAsync({ sourceSeatId, targetSeatId, reason }).then(() => true).catch(() => false);
   };
 
-  return { ...query, visible, freeCount, activeTab, setActiveTab, selectedSeat, setSelectedSeat, updateSeat, addSeat, swapSeats };
+  return { ...query, visible, branchShifts, freeCount, activeTab, setActiveTab, selectedSeat, setSelectedSeat, updateSeat, addSeat, swapSeats };
 }

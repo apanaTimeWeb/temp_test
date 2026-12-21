@@ -21,6 +21,7 @@ import type { ManagerLockerItemDomain } from '@/backend-manager/manager-modules/
 import type {
   ManagerLockerActorContext,
   ManagerLockerMemberOption,
+  ManagerLockerPolicy,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-types/manager-lockers-management.types.js';
 
 interface AuthenticatedRequest {
@@ -75,5 +76,18 @@ export class ManagerLockersManagementQueryController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerLockerMemberOption[]>> {
     return this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req));
+  }
+
+  @Get('policy')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Fetch active locker deposit and fine policy for the branch or library' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Locker policy envelope (or null when not configured)' })
+  getLockerPolicy(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerLockersListQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerLockerPolicy | null>> {
+    return this.service.getLockerPolicy(libraryId, query.branchId, extractVerifiedActor(req));
   }
 }

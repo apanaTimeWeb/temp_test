@@ -60,6 +60,11 @@ module.exports = {
           bg: 'var(--color-purple-bg, #3B0764)',
           text: 'var(--color-purple-text, #D8B4FE)',
         },
+        female: {
+          bg: 'var(--color-female-bg, #500724)',
+          border: 'var(--color-female-border, #EC4899)',
+          text: 'var(--color-female-text, #F9A8D4)',
+        },
         'pay-cash': {
           bg: 'var(--pay-cash-bg, #134E4A)',
           text: 'var(--pay-cash-text, #5EEAD4)',

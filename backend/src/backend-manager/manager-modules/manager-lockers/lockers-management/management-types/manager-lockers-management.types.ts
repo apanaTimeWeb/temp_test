@@ -48,6 +48,17 @@ export interface ManagerLockerCreateInput {
   readonly status: 'FREE' | 'MAINTENANCE';
 }
 
+export interface ManagerLockerPolicy {
+  readonly id: string;
+  readonly branchId: string | null;
+  readonly source: 'branch' | 'library';
+  readonly monthlyRentMinor: number;
+  readonly securityDepositMinor: number;
+  readonly lostKeyFeeMinor: number;
+  readonly lateFeePerDayMinor: number;
+  readonly currency: string;
+}
+
 export interface ManagerLockerAllotInput {
   readonly memberId: string;
   readonly keyNumber?: string;

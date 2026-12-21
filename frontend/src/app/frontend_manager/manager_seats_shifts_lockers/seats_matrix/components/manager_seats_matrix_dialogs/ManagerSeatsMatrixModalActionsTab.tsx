@@ -4,7 +4,7 @@ import { ManagerSeatsMatrixFreeSeatPanel } from '@/app/frontend_manager/manager_
 import { ManagerSeatsMatrixShiftRoster } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixShiftRoster';
 import { ManagerSeatsMatrixStudentProfileModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentProfileModal';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import type { RegisteredStudentCandidate, SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { ArrowLeftRight, CheckCircle, LogOut, User, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 interface ManagerSeatsMatrixModalActionsTabProps {
   selectedSeat: SeatData;
   candidates?: RegisteredStudentCandidate[];
+  shifts?: SeatMatrixBranchShift[];
   isAssigning: boolean;
   setIsAssigning: (val: boolean) => void;
   studentName: string;
@@ -31,6 +32,7 @@ interface ManagerSeatsMatrixModalActionsTabProps {
 export function ManagerSeatsMatrixModalActionsTab({
   selectedSeat,
   candidates = [],
+  shifts = [],
   isAssigning,
   setIsAssigning,
   studentName,
@@ -54,6 +56,7 @@ export function ManagerSeatsMatrixModalActionsTab({
       <ManagerSeatsMatrixFreeSeatPanel
         selectedSeat={selectedSeat}
         candidates={candidates}
+        shifts={shifts}
         isAssigning={isAssigning}
         setIsAssigning={setIsAssigning}
         studentName={studentName}
@@ -178,7 +181,7 @@ export function ManagerSeatsMatrixModalActionsTab({
         </div>
       </div>
 
-      <ManagerSeatsMatrixShiftRoster selectedSeat={selectedSeat} />
+      <ManagerSeatsMatrixShiftRoster selectedSeat={selectedSeat} shifts={shifts} />
 
       <div className="space-y-2.5 pt-1">
         <div className="flex flex-wrap gap-2">

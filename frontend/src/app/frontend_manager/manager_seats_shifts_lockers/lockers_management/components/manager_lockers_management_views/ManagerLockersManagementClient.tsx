@@ -21,7 +21,7 @@ import { toast } from 'sonner';
 
 export function ManagerLockersManagementClient() {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
-  const { lockers, assignableStudents, isError, refetch, assignLocker, reportLostKey, vacateLocker, createLocker } = useManagerLockersManagementData();
+  const { lockers, assignableStudents, policy, isError, refetch, assignLocker, reportLostKey, vacateLocker, createLocker } = useManagerLockersManagementData();
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedLockerStudent, setSelectedLockerStudent] = useState<Locker | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -82,9 +82,11 @@ export function ManagerLockersManagementClient() {
   const handleConfirmLostKey = async (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => {
     const ok = await reportLostKey(lockerId, fineAmount, vacateNow, deductFromDeposit);
     if (!ok) return;
+    const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
+    const refundSuffix = depositAmount !== null && deductFromDeposit ? ` (Net refund: ${formatManagerLockerInr(Math.max(0, depositAmount - fineAmount))})` : '';
     toast.success(
       vacateNow
-        ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed (Net refund: ${formatManagerLockerInr(500 - fineAmount)}).`
+        ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed${refundSuffix}.`
         : `Lost key penalty of ${formatManagerLockerInr(fineAmount)} recorded on Locker #${lockerId}.`,
       { id: `locker-lost-key-${lockerId}` }
     );
@@ -93,15 +95,20 @@ export function ManagerLockersManagementClient() {
 
   const handleConfirmVacateLocker = async () => {
     if (!freeTarget) return;
+    const configuredFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
+    const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
     const ok =
       keyStatus === 'lost'
-        ? await reportLostKey(freeTarget.lockerId, 150, true, true)
+        ? await reportLostKey(freeTarget.lockerId, configuredFine, true, depositAmount !== null)
         : await vacateLocker(freeTarget.lockerId);
     if (!ok) return;
-    const netRefund = keyStatus === 'lost' ? 350 : 500;
-    toast.success(tManagerUi('vacate_success_toast', { id: freeTarget.lockerId, amount: netRefund }), {
-      id: `locker-vacate-${freeTarget.lockerId}`,
-    });
+    const netRefund = depositAmount !== null ? Math.max(0, depositAmount - (keyStatus === 'lost' ? configuredFine : 0)) : 0;
+    toast.success(
+      depositAmount !== null
+        ? tManagerUi('vacate_success_toast', { id: freeTarget.lockerId, amount: netRefund })
+        : `Locker #${freeTarget.lockerId} vacated successfully.`,
+      { id: `locker-vacate-${freeTarget.lockerId}` },
+    );
     setFreeTarget(null);
     setKeyStatus('returned');
     setRemarks('');
@@ -258,7 +265,8 @@ export function ManagerLockersManagementClient() {
       </div>
 
       <ManagerLockersManagementModals
-        dialogRef={dialogRef} assignableStudents={assignableStudents} showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
+        dialogRef={dialogRef} assignableStudents={assignableStudents} policy={policy}
+        showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
         onLockerIdChange={(val) => setValue('lockerId', val, { shouldDirty: true, shouldValidate: true })}
         onCloseAdd={() => setShowAddModal(false)} onSubmitAdd={handleAddLocker}
         showAssign={showAssign} onCloseAssign={() => setShowAssign(null)} onAssignLocker={handleAssignLocker}

@@ -5,7 +5,7 @@ import { MANAGER_ATTENDANCE_DAILY_ROUTES } from '@/app/frontend_manager/manager_
 import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
 import type { ManagerAttendanceDailyStudentRowProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import { displayValue } from '@/lib/display_value';
-import { AlertTriangle, Bell, Calendar, CheckCircle, Clock } from 'lucide-react';
+import { AlertTriangle, Bell, Calendar, CheckCircle, Clock, LogOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
@@ -13,6 +13,7 @@ export function ManagerAttendanceDailyStudentRow({
   student,
   onStatusChange,
   onFieldChange,
+  onMarkOut,
   onSendAlert,
   onEvictOverstay,
   onViewHistory,
@@ -139,20 +140,29 @@ export function ManagerAttendanceDailyStudentRow({
               onChange={(event) => onFieldChange(student.id, 'inTime', event.target.value)}
             />
           </div>
-          {student.status === 'present' && (
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-text-secondary" htmlFor={`eng-attendance-out-${student.id}`}>
-                {tUi('out')}
-              </label>
-              <input
-                id={`eng-attendance-out-${student.id}`}
-                type="time"
-                className="w-28 min-h-11 px-2.5 py-1.5 rounded-lg text-xs bg-input text-text-primary border border-border focus:outline-none focus:ring-2 focus:ring-border-focus"
-                value={student.outTime === '—' ? '' : student.outTime}
-                aria-label={`${tUi('out')} — ${student.name}`}
-                onChange={(event) => onFieldChange(student.id, 'outTime', event.target.value)}
-              />
-            </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-semibold text-text-secondary" htmlFor={`eng-attendance-out-${student.id}`}>
+              {tUi('out')}
+            </label>
+            <input
+              id={`eng-attendance-out-${student.id}`}
+              type="time"
+              className="w-28 min-h-11 px-2.5 py-1.5 rounded-lg text-xs bg-input text-text-primary border border-border focus:outline-none focus:ring-2 focus:ring-border-focus"
+              value={student.outTime === '—' ? '' : student.outTime}
+              aria-label={`${tUi('out')} — ${student.name}`}
+              onChange={(event) => onFieldChange(student.id, 'outTime', event.target.value)}
+            />
+          </div>
+          {onMarkOut && (
+            <button
+              type="button"
+              onClick={() => onMarkOut(student)}
+              data-testid={`manager_attendance_daily-mark-out-${student.id}`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-info-border bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:bg-surface-hover cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
+              <LogOut size={14} strokeWidth={2} aria-hidden="true" />
+              <span>{student.outTime && student.outTime !== '—' ? 'Update OUT' : 'Mark OUT'}</span>
+            </button>
           )}
         </div>
       )}

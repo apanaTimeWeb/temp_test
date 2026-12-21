@@ -43,7 +43,7 @@ export function ManagerSeatsHistoryToolbar({
   seatFilter,
   setSeatFilter,
   seatOptions,
-  shiftOptions = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
+  shiftOptions = [],
   reasonOptions = ['Admission', 'Shift Change', 'Seat Change'],
   shiftFilter,
   setShiftFilter,

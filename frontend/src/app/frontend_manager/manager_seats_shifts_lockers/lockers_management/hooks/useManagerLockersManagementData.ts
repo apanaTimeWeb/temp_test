@@ -5,6 +5,7 @@ import {
   allotManagerLocker,
   createManagerLocker,
   fetchManagerLockerMemberOptions,
+  fetchManagerLockerPolicy,
   fetchManagerLockers,
   releaseManagerLocker,
   reportManagerLockerLostKey,
@@ -34,6 +35,19 @@ export function useManagerLockersManagementData(libraryId?: string) {
   const lostKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const vacateKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const createKeyRef = useRef<{ fp: string; key: string } | null>(null);
+
+  const policyQuery = useQuery({
+    queryKey: MANAGER_LOCKERS_MANAGEMENT_QUERY_KEYS.policy(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerLockerPolicy();
+      if (!res.success) {
+        logger.warn('Failed to load locker policy', { status: res.statusCode, code: res.errorCode });
+        return null;
+      }
+      return res.data;
+    },
+    staleTime: 60_000,
+  });
 
   const query = useQuery({
     queryKey: listKey,
@@ -128,7 +142,9 @@ export function useManagerLockersManagementData(libraryId?: string) {
     createMutation.mutateAsync({ lockerCode, keyNumber }).then(() => true).catch(() => false), [createMutation]);
 
   return {
-    lockers: query.data ?? EMPTY_LOCKERS, assignableStudents: membersQuery.data ?? EMPTY_STUDENTS,
+    lockers: query.data ?? EMPTY_LOCKERS,
+    assignableStudents: membersQuery.data ?? EMPTY_STUDENTS,
+    policy: policyQuery.data ?? null,
     isLoading: query.isPending, isError: query.isError, refetch: query.refetch,
     assignLocker, reportLostKey, vacateLocker, createLocker,
   };

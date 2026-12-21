@@ -141,7 +141,7 @@ export function mapOnboardingStateRow(row: OnboardingStateDbRow, fallbackLibrary
 
 export async function persistOnboardingAuditAndOutbox(
   runner: QueryRunnerLike,
-  params: { actorId: string; setupId: string; step: number; libraryId: string; requestId?: string },
+  params: { actorId: string; setupId: string; step: number; libraryId: string; fkLibraryId?: string | null; requestId?: string },
 ): Promise<void> {
   let resolvedActorId: string | null = null;
   if (params.actorId && ONBOARDING_UUID_PATTERN.test(params.actorId)) {
@@ -150,7 +150,15 @@ export async function persistOnboardingAuditAndOutbox(
     );
     resolvedActorId = users.length > 0 ? params.actorId : null;
   }
-  const fkLibId = ONBOARDING_UUID_PATTERN.test(params.libraryId) ? params.libraryId : null;
+  let fkLibId: string | null = null;
+  if (params.fkLibraryId !== undefined) {
+    fkLibId = params.fkLibraryId && ONBOARDING_UUID_PATTERN.test(params.fkLibraryId) ? params.fkLibraryId : null;
+  } else if (params.libraryId && ONBOARDING_UUID_PATTERN.test(params.libraryId)) {
+    const libs = extractReturningRows<{ id?: string }>(
+      await runner.query(`SELECT id FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [params.libraryId]),
+    );
+    fkLibId = libs.length > 0 ? params.libraryId : null;
+  }
   const reqUuid = params.requestId && ONBOARDING_UUID_PATTERN.test(params.requestId) ? params.requestId : randomUUID();
   const auditPayload = { step: params.step, libraryId: params.libraryId };
   const eventType =

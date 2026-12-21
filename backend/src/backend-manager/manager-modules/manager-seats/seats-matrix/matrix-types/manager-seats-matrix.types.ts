@@ -49,3 +49,24 @@ export interface SeatMatrixCandidateRow {
   readonly exam: string;
   readonly preferredShift: string;
 }
+
+export interface SeatMatrixShiftRow {
+  readonly id: string;
+  readonly name: string;
+  readonly startTime: string;
+  readonly endTime: string;
+  readonly capacity: number;
+  readonly active: boolean;
+}
+
+export interface SeatMatrixHistoryItem {
+  readonly id: string;
+  readonly studentName: string;
+  readonly smartId: string;
+  readonly shiftName: string;
+  readonly occupiedFrom: string;
+  readonly occupiedTill: string | null;
+  readonly durationDays: number;
+  readonly reason: string;
+  readonly status: string;
+}

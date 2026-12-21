@@ -36,6 +36,7 @@ export interface ManagerAttendanceDailyStudentRowProps {
   student: ManagerAttendanceDailySampleAttendanceStudent;
   onStatusChange: (id: string, status: AttendanceDailyStatus) => void;
   onFieldChange: (id: string, field: AttendanceDailyTimeField, value: string) => void;
+  onMarkOut?: (student: Student) => void;
   onSendAlert?: (student: Student) => void;
   onEvictOverstay?: (student: Student) => void;
   onViewHistory?: (student: Student) => void;

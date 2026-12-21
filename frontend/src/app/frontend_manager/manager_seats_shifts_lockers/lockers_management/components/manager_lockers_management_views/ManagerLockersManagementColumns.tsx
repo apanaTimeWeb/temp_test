@@ -69,7 +69,7 @@ export function KeyNumberCell(props: { data?: Locker }) {
       </span>
       {data.lostKeyReported && (
         <span className="px-1.5 py-0.2 rounded text-xs font-bold bg-danger-bg text-danger border border-danger">
-          Lost (-{formatManagerLockerInr(data.lostKeyFine || 150)})
+          {data.lostKeyFine && data.lostKeyFine > 0 ? `Lost (-${formatManagerLockerInr(data.lostKeyFine)})` : 'Lost Key'}
         </span>
       )}
     </div>

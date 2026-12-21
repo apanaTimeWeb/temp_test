@@ -3765,7 +3765,8 @@
         "recent_enquiries_subtitle": "सीट पूछताछ करने वाले संभावित सदस्य • दायरा: {scope}",
         "filter_time_range": "समय अवधि फ़िल्टर",
         "filter_start_date": "प्रारंभ तिथि",
-        "filter_end_date": "समाप्ति तिथि"
+        "filter_end_date": "समाप्ति तिथि",
+        "daily_attendance_quick": "उपस्थिति"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

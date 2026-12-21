@@ -100,6 +100,9 @@ export function ManagerSeatsMatrixGridView({
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger border border-danger">
               {visibleGridSeats.filter((s) => s.status === 'occupied' || s.status === 'expiring').length} Booked
             </span>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-female-bg text-female-text border border-female-border">
+              {visibleGridSeats.filter((s) => s.status === 'occupied' && s.studentGender === 'Female').length} Female
+            </span>
           </div>
         </div>
 
@@ -140,11 +143,13 @@ export function ManagerSeatsMatrixGridView({
                   } ${
                     seat.status === 'free'
                       ? 'bg-surface border border-success text-success hover:bg-success-bg hover:border-success'
-                      : seat.status === 'occupied'
-                        ? 'bg-surface border border-danger text-danger hover:bg-danger-bg hover:border-danger'
-                        : seat.status === 'expiring'
-                          ? 'bg-surface border border-warning text-warning hover:bg-warning-bg hover:border-warning'
-                          : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
+                      : seat.status === 'occupied' && seat.studentGender === 'Female'
+                        ? 'bg-female-bg border-2 border-female-border text-female-text hover:opacity-90'
+                        : seat.status === 'occupied'
+                          ? 'bg-surface border border-danger text-danger hover:bg-danger-bg hover:border-danger'
+                          : seat.status === 'expiring'
+                            ? 'bg-surface border border-warning text-warning hover:bg-warning-bg hover:border-warning'
+                            : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
                   }`}
                   title={
                     seat.student
@@ -161,7 +166,11 @@ export function ManagerSeatsMatrixGridView({
                   {seat.student ? (
                     <span
                       className={`text-xs truncate max-w-full leading-none px-1 ${
-                        seat.status === 'expiring' ? 'text-warning font-bold' : 'text-text-secondary font-medium'
+                        seat.status === 'expiring'
+                          ? 'text-warning font-bold'
+                          : seat.status === 'occupied' && seat.studentGender === 'Female'
+                            ? 'text-female-text font-semibold'
+                            : 'text-text-secondary font-medium'
                       }`}
                     >
                       {seat.student.split(' ')[0]}

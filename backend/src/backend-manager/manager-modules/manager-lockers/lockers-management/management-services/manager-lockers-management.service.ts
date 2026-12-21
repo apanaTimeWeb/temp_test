@@ -37,6 +37,7 @@ import type {
 import type {
   ManagerLockerActorContext,
   ManagerLockerMemberOption,
+  ManagerLockerPolicy,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-types/manager-lockers-management.types.js';
 
 @Injectable()
@@ -85,6 +86,26 @@ export class ManagerLockersManagementService {
       return {
         success: true, message: MANAGER_LOCKERS_MESSAGES.MEMBER_OPTIONS_LISTED,
         data: await this.repository.listMemberOptions(ds.manager, validLibraryId, scopedBranchId),
+        requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async getLockerPolicy(
+    libraryId: string | undefined,
+    branchId?: string,
+    actor: ManagerLockerActorContext = {},
+  ): Promise<ApiSuccess<ManagerLockerPolicy | null>> {
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedLockerBranch(branchId, actor);
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerLockersManagementNotFoundException('Branch not found');
+      }
+      return {
+        success: true, message: MANAGER_LOCKERS_MESSAGES.POLICY_FETCHED,
+        data: await this.repository.getLockerPolicy(ds.manager, validLibraryId, scopedBranchId),
         requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

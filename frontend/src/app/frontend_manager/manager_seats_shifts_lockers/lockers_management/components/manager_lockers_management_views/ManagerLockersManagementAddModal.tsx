@@ -1,5 +1,6 @@
 'use client';
 
+import type { ManagerLockerPolicy } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { DoorClosed, Key, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -9,6 +10,7 @@ interface ManagerLockersManagementAddModalProps {
   dialogRef: React.Ref<HTMLDivElement>;
   newLockerId: string;
   addError?: string;
+  policy?: ManagerLockerPolicy | null;
   onLockerIdChange: (val: string) => void;
   onClose: () => void;
   onSubmit: () => void;
@@ -18,11 +20,13 @@ export function ManagerLockersManagementAddModal({
   dialogRef,
   newLockerId,
   addError,
+  policy = null,
   onLockerIdChange,
   onClose,
   onSubmit,
 }: ManagerLockersManagementAddModalProps) {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
+  const depositLabel = policy ? formatManagerLockerInr(policy.securityDepositMinor / 100) : null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +102,9 @@ export function ManagerLockersManagementAddModal({
               </p>
             )}
             <p className="text-xs text-text-secondary">
-              A standard physical key tag and {formatManagerLockerInr(500)} security deposit requirement will be initialized for this locker.
+              {depositLabel
+                ? `A standard physical key tag and ${depositLabel} security deposit requirement (from locker policy) will apply.`
+                : 'A standard physical key tag will be initialized. Configure locker deposit/fine policy in Admin settings.'}
             </p>
           </div>
 

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin query controller for manager seats matrix with verified actor and envelope RAG (Rule 48).
 // FLOW: HTTP GET -> ManagerSeatsMatrixQueryController -> ManagerSeatsMatrixService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
@@ -24,6 +24,8 @@ import type {
 import type {
   ManagerSeatsMatrixActorContext,
   SeatMatrixCandidateRow,
+  SeatMatrixHistoryItem,
+  SeatMatrixShiftRow,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-types/manager-seats-matrix.types.js';
 
 interface AuthenticatedRequest {
@@ -89,5 +91,32 @@ export class ManagerSeatsMatrixQueryController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<SeatMatrixCandidateRow[]>> {
     return this.service.listCandidates(libraryId, query.branchId, extractActor(req));
+  }
+
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active configured branch shifts for seat matrix filters and rosters' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active branch shifts envelope' })
+  listBranchShifts(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerSeatsMatrixQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<SeatMatrixShiftRow[]>> {
+    return this.service.listBranchShifts(libraryId, query.branchId, extractActor(req));
+  }
+
+  @Get(':seatId/history')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List real persisted allocation history for a seat' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat allocation history envelope' })
+  listSeatHistory(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('seatId') seatId: string,
+    @Query() query: ManagerSeatsMatrixQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<SeatMatrixHistoryItem[]>> {
+    return this.service.listSeatHistory(libraryId, seatId, query.branchId, extractActor(req));
   }
 }

@@ -76,6 +76,17 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
     fileName: z.string(),
     status: z.enum(['Verified', 'Pending', 'Rejected']).default('Verified'),
     uploadDate: z.string(),
+  }).superRefine((doc, ctx) => {
+    if (doc.type === 'Aadhaar Card' && doc.number && doc.number.trim().length > 0) {
+      const digits = doc.number.replace(/\s+/g, '');
+      if (!/^\d{12}$/.test(digits)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['number'],
+          message: 'Aadhaar number must be exactly 12 digits',
+        });
+      }
+    }
   })).optional(),
 });
 

@@ -1,14 +1,18 @@
 'use client';
 // RESPONSIBILITY: Modal dialog for reporting lost locker keys and imposing fine/penalties, directly resolving situations where students leave seat but keep or lose the locker key.
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import type {
+  ManagerLockerPolicy,
+  ManagerLockersManagementSampleLocker as Locker,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr, getManagerLockerCurrencySymbol } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, KeyRound, X } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export interface ManagerLockersManagementLostKeyModalProps {
   isOpen: boolean;
   onClose: () => void;
   locker: Locker | null;
+  policy?: ManagerLockerPolicy | null;
   dialogRef?: React.Ref<HTMLDivElement>;
   onConfirmLostKey: (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => void;
 }
@@ -17,17 +21,26 @@ export function ManagerLockersManagementLostKeyModal({
   isOpen,
   onClose,
   locker,
+  policy = null,
   dialogRef,
   onConfirmLostKey,
 }: ManagerLockersManagementLostKeyModalProps) {
-  const [fineAmount, setFineAmount] = useState<number>(150);
-  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(true);
+  const defaultFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
+  const depositHeld = policy ? policy.securityDepositMinor / 100 : null;
+  const [fineAmount, setFineAmount] = useState<number>(defaultFine);
+  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(depositHeld !== null);
   const [vacateNow, setVacateNow] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (isOpen) {
+      setFineAmount(policy ? policy.lostKeyFeeMinor / 100 : 0);
+      setDeductFromDeposit(policy !== null);
+    }
+  }, [isOpen, locker?.lockerId, policy]);
 
   if (!isOpen || !locker) return null;
 
-  const depositHeld = 500;
-  const netRefund = deductFromDeposit ? Math.max(0, depositHeld - fineAmount) : depositHeld;
+  const netRefund = depositHeld !== null && deductFromDeposit ? Math.max(0, depositHeld - fineAmount) : depositHeld;
   const keyTag = locker.keyNumber || `KEY-${locker.lockerId}`;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -101,7 +114,7 @@ export function ManagerLockersManagementLostKeyModal({
           </div>
           <div>
             <span className="text-xs text-text-secondary uppercase font-semibold block">Escrow Deposit</span>
-            <span className="font-bold text-success">{formatManagerLockerInr(depositHeld, true)}</span>
+            <span className="font-bold text-success">{depositHeld !== null ? formatManagerLockerInr(depositHeld, true) : 'Not configured'}</span>
           </div>
         </div>
 
@@ -128,7 +141,9 @@ export function ManagerLockersManagementLostKeyModal({
               />
             </div>
             <p className="text-xs text-text-secondary">
-              Standard replacement cylinder and duplicate master key cost is {formatManagerLockerInr(150)}.
+              {policy
+                ? `Configured replacement key fee from locker policy: ${formatManagerLockerInr(defaultFine)}.`
+                : 'No locker policy configured yet. Enter the actual replacement fine amount.'}
             </p>
           </div>
 
@@ -147,10 +162,12 @@ export function ManagerLockersManagementLostKeyModal({
               />
               <div>
                 <span className="font-bold text-text-primary block">
-                  Deduct from Held Security Deposit ({formatManagerLockerInr(depositHeld)} held)
+                  Deduct from Held Security Deposit ({depositHeld !== null ? `${formatManagerLockerInr(depositHeld)} held` : 'policy not set'})
                 </span>
                 <span className="text-xs text-text-secondary">
-                  {formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund, true)}</strong>.
+                  {depositHeld !== null
+                    ? <>{formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund ?? 0, true)}</strong>.</>
+                    : <>Only available when the member has an active HELD security deposit record.</>}
                 </span>
               </div>
             </label>

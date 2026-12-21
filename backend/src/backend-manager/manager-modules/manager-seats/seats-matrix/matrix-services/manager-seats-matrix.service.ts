@@ -30,6 +30,8 @@ import type {
 import type {
   ManagerSeatsMatrixActorContext,
   SeatMatrixCandidateRow,
+  SeatMatrixHistoryItem,
+  SeatMatrixShiftRow,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-types/manager-seats-matrix.types.js';
 
 /** Orchestrates tenant- and branch-scoped seats matrix operations. */
@@ -105,6 +107,48 @@ export class ManagerSeatsMatrixService {
       return {
         success: true,
         message: 'MANAGER.SEATS_MATRIX.CANDIDATES_LISTED',
+        data,
+        requestId: resolveMatRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async listBranchShifts(
+    libraryId?: string,
+    branchId?: string,
+    actor: ManagerSeatsMatrixActorContext = {},
+  ): Promise<ApiSuccess<SeatMatrixShiftRow[]>> {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedMatBranch(branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await this.repository.listBranchShifts(ds.manager, validLibraryId, scopedBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.SEATS_MATRIX.SHIFTS_LISTED',
+        data,
+        requestId: resolveMatRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async listSeatHistory(
+    libraryId: string | undefined,
+    seatId: string,
+    branchId?: string,
+    actor: ManagerSeatsMatrixActorContext = {},
+  ): Promise<ApiSuccess<SeatMatrixHistoryItem[]>> {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const validSeatId = assertMatUuid(seatId, 'seatId');
+    const scopedBranchId = resolveScopedMatBranch(branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await this.repository.listSeatHistory(ds.manager, validLibraryId, validSeatId, scopedBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.SEATS_MATRIX.HISTORY_LISTED',
         data,
         requestId: resolveMatRequestId(actor),
         statusCode: HttpStatus.OK,

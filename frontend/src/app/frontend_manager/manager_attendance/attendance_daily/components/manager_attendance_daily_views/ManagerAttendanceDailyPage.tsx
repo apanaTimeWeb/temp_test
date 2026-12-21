@@ -186,7 +186,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
               filtered={filtered} paginatedStudents={paginatedStudents} shift={shift} shiftLabel={shiftLabel} dateLabel={dateLabel}
               totalRows={totalRows} startItem={startItem} endItem={endItem} pageSize={pageSize} setPageSize={setPageSize}
               page={page} setPage={setPage} pageCount={pageCount} effectivePage={effectivePage}
-              onStatusChange={data.setStatus} onFieldChange={data.setField} onSendAlert={handleSendAlert}
+              onStatusChange={data.setStatus} onFieldChange={data.setField} onMarkOut={data.markOut} onSendAlert={handleSendAlert}
               onEvictOverstay={(student) => void data.evictOverstay(student)}
             />
           </ManagerAttendanceDailySectionErrorBoundary>

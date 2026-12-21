@@ -33,13 +33,21 @@ export class ManagerSeatsMatrixMapper {
     }
   }
 
+  static normalizeGender(raw: string | null | undefined): 'Male' | 'Female' | undefined {
+    const val = (raw ?? '').trim().toLowerCase();
+    if (val === 'female' || val === 'f') return 'Female';
+    if (val === 'male' || val === 'm') return 'Male';
+    return undefined;
+  }
+
   static toSeatMatrixItem(row: SeatMatrixRow): ManagerSeatMatrixItemDomain {
+    const studentGender = ManagerSeatsMatrixMapper.normalizeGender(row.student_gender);
     return {
       uuid: row.uuid,
       id: row.seat_code,
       status: ManagerSeatsMatrixMapper.mapSeatStatus(row.status, Boolean(row.is_expiring)),
       ...(row.student_name ? { student: row.student_name, studentName: row.student_name } : {}),
-      ...(row.student_gender === 'Male' || row.student_gender === 'Female' ? { studentGender: row.student_gender } : {}),
+      ...(studentGender ? { studentGender } : {}),
       ...(row.smart_id ? { smartId: row.smart_id } : {}),
       ...(row.shift_name ? { shift: row.shift_name } : {}),
       ...(row.expiry_date ? { expiry: row.expiry_date } : {}),

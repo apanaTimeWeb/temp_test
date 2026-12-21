@@ -3765,7 +3765,8 @@
         "recent_enquiries_subtitle": "Prospects inquiring for seats • Scope: {scope}",
         "filter_time_range": "Time range filter",
         "filter_start_date": "Start date",
-        "filter_end_date": "End date"
+        "filter_end_date": "End date",
+        "daily_attendance_quick": "Attendance"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

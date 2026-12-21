@@ -25,10 +25,10 @@ export function ManagerSeatsMatrixSwapModal({
   const [swapReason, setSwapReason] = useState<string>(SEAT_SWAP_REASONS[0]);
   const [targetFilter, setTargetFilter] = useState<'all' | 'free' | 'occupied'>('all');
 
-  // Available destination seats excluding the source seat itself
+  // Available destination seats excluding the source seat and maintenance seats
   const candidateSeats = useMemo(() => {
     if (!sourceSeat) return [];
-    return allSeats.filter((s) => s.id !== sourceSeat.id);
+    return allSeats.filter((s) => s.id !== sourceSeat.id && s.status !== 'maintenance');
   }, [allSeats, sourceSeat]);
 
   const filteredCandidates = useMemo(() => {
@@ -46,7 +46,7 @@ export function ManagerSeatsMatrixSwapModal({
   if (!isOpen || !sourceSeat) return null;
 
   const isTargetFree = targetSeat?.status === 'free';
-  const isTargetOccupied = Boolean(targetSeat?.student);
+  const isTargetOccupied = targetSeat?.status === 'occupied' || targetSeat?.status === 'expiring';
 
   const handleConfirm = () => {
     if (!selectedTargetId) return;
@@ -87,8 +87,8 @@ export function ManagerSeatsMatrixSwapModal({
             </div>
             <div className="space-y-1 text-xs">
               <p className="font-bold text-text-primary flex items-center gap-1.5 truncate"><User size={13} className="text-text-primary shrink-0" /><span>{sourceSeat.student || '— No Student Allocated —'}</span></p>
-              <p className="text-text-secondary text-xs">Shift: <strong className="text-text-primary">{sourceSeat.shift || 'Full Day'}</strong> · Smart ID: <span className="font-mono">{sourceSeat.smartId || 'N/A'}</span></p>
-              <p className="text-text-secondary text-xs">Zone: <span className="text-text-primary font-medium">{sourceSeat.wing || 'Reading Hall'}</span></p>
+              <p className="text-text-secondary text-xs">Shift: <strong className="text-text-primary">{sourceSeat.shift || '—'}</strong> · Smart ID: <span className="font-mono">{sourceSeat.smartId || '—'}</span></p>
+              <p className="text-text-secondary text-xs">Zone: <span className="text-text-primary font-medium">{sourceSeat.wing || '—'}</span></p>
             </div>
           </div>
 
@@ -105,12 +105,12 @@ export function ManagerSeatsMatrixSwapModal({
               <div className="space-y-1 text-xs">
                 <p className="font-bold text-text-primary flex items-center gap-1.5 truncate">
                   <User size={13} className={isTargetOccupied ? 'text-danger shrink-0' : 'text-success shrink-0'} />
-                  <span>{targetSeat.student || '🟢 Available / Free Seat'}</span>
+                  <span>{isTargetOccupied ? (targetSeat.student || 'Occupied Seat') : '🟢 Available / Free Seat'}</span>
                 </p>
                 <p className="text-text-secondary text-xs">
-                  Status: <span className={isTargetFree ? 'text-success font-bold' : 'text-danger font-bold'}>{isTargetFree ? 'Free for Move' : `Occupied by ${targetSeat.student}`}</span>
+                  Status: <span className={isTargetFree ? 'text-success font-bold' : 'text-danger font-bold'}>{isTargetFree ? 'Free for Move' : `Occupied${targetSeat.student ? ` by ${targetSeat.student}` : ''}`}</span>
                 </p>
-                <p className="text-text-secondary text-xs">Zone: <span className="text-text-primary font-medium">{targetSeat.wing || 'Reading Hall'}</span></p>
+                <p className="text-text-secondary text-xs">Zone: <span className="text-text-primary font-medium">{targetSeat.wing || '—'}</span></p>
               </div>
             ) : (
               <p className="text-xs text-text-secondary italic py-2">Choose a seat from the selector below to swap or move.</p>

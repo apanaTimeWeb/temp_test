@@ -93,25 +93,80 @@ export function useManagerAttendanceDailyData(
 
   const students = rosterQuery.data ?? [];
 
+  const mutations = useManagerAttendanceDailyMutations(date, students, scope);
+  const { markStudentSingle } = mutations;
+
   const setStatus = useCallback(
     (studentId: string, status: AttStatus) => {
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const current = students.find((s) => s.id === studentId);
+      const nextInTime =
+        status === 'present' || status === 'late'
+          ? (current?.inTime && current.inTime !== '—' ? current.inTime : nowTime)
+          : '';
+      const nextOutTime =
+        status === 'absent'
+          ? ''
+          : (current?.outTime && current.outTime !== '—' ? current.outTime : '');
+      const previous = queryClient.getQueryData<Student[]>(rosterKey);
       queryClient.setQueryData<Student[]>(rosterKey, (prev = []) =>
-        prev.map((s) => (s.id === studentId ? { ...s, status } : s)),
+        prev.map((s) => (s.id === studentId ? { ...s, status, inTime: nextInTime, outTime: nextOutTime } : s)),
       );
+      if (status) {
+        void markStudentSingle({
+          memberId: studentId,
+          status: status.toUpperCase(),
+          ...(nextInTime ? { inTime: nextInTime } : {}),
+          ...(nextOutTime ? { outTime: nextOutTime } : {}),
+        }).then((ok) => {
+          if (!ok && previous) queryClient.setQueryData(rosterKey, previous);
+        });
+      }
     },
-    [queryClient, rosterKey],
+    [markStudentSingle, queryClient, rosterKey, students],
   );
 
   const setField = useCallback(
     (studentId: string, field: ManagerAttendanceDailyTimeField, val: string) => {
+      const current = students.find((s) => s.id === studentId);
       queryClient.setQueryData<Student[]>(rosterKey, (prev = []) =>
         prev.map((s) => (s.id === studentId ? { ...s, [field]: val } : s)),
       );
+      if (current?.status === 'present' || current?.status === 'late') {
+        const nextIn = field === 'inTime' ? val : (current.inTime && current.inTime !== '—' ? current.inTime : '');
+        const nextOut = field === 'outTime' ? val : (current.outTime && current.outTime !== '—' ? current.outTime : '');
+        void markStudentSingle({
+          memberId: studentId,
+          status: current.status.toUpperCase(),
+          ...(nextIn ? { inTime: nextIn } : {}),
+          ...(nextOut ? { outTime: nextOut } : {}),
+        });
+      }
     },
-    [queryClient, rosterKey],
+    [markStudentSingle, queryClient, rosterKey, students],
   );
 
-  const mutations = useManagerAttendanceDailyMutations(date, students, scope);
+  const markOut = useCallback(
+    (student: Student) => {
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const outTime = student.outTime && student.outTime !== '—' ? student.outTime : nowTime;
+      const inTime = student.inTime && student.inTime !== '—' ? student.inTime : nowTime;
+      const previous = queryClient.getQueryData<Student[]>(rosterKey);
+      queryClient.setQueryData<Student[]>(rosterKey, (prev = []) =>
+        prev.map((s) => (s.id === student.id ? { ...s, status: 'present', inTime, outTime, isOverstay: false } : s)),
+      );
+      void markStudentSingle({
+        memberId: student.id,
+        status: 'CHECKED_OUT',
+        inTime,
+        outTime,
+        isOverstay: false,
+      }).then((ok) => {
+        if (!ok && previous) queryClient.setQueryData(rosterKey, previous);
+      });
+    },
+    [markStudentSingle, queryClient, rosterKey],
+  );
 
   const safeError = rosterQuery.isError
     ? resolveDailyAttendanceErrorMessage(rosterQuery.error, (k: DailyAttendanceErrorKey) => tErrors(k))
@@ -121,6 +176,7 @@ export function useManagerAttendanceDailyData(
     students,
     setStatus,
     setField,
+    markOut,
     refetchRoster: rosterQuery.refetch,
     isLoading: rosterQuery.isPending,
     isFetching: rosterQuery.isFetching,

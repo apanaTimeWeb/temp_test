@@ -141,7 +141,7 @@ export function ManagerLockersManagementGridView({
                     </div>
                     {locker.lostKeyReported && (
                       <div className="text-xs font-bold text-danger">
-                        🚨 Key Lost (-{formatManagerLockerInr(locker.lostKeyFine || 150)})
+                        {locker.lostKeyFine && locker.lostKeyFine > 0 ? `Key Lost (-${formatManagerLockerInr(locker.lostKeyFine)})` : 'Key Lost'}
                       </div>
                     )}
                     <div className="pt-1.5 text-xs font-bold text-warning group-hover:underline flex items-center gap-1">
@@ -160,7 +160,7 @@ export function ManagerLockersManagementGridView({
                     </div>
                     {locker.lostKeyReported && (
                       <div className="text-xs font-bold text-danger">
-                        🚨 Key Lost (-{formatManagerLockerInr(locker.lostKeyFine || 150)})
+                        {locker.lostKeyFine && locker.lostKeyFine > 0 ? `Key Lost (-${formatManagerLockerInr(locker.lostKeyFine)})` : 'Key Lost'}
                       </div>
                     )}
                     <div className="pt-1.5 text-xs font-medium text-danger group-hover:underline flex items-center gap-1">

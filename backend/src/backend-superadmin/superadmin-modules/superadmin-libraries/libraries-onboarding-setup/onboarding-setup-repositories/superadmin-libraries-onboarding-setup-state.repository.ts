@@ -109,7 +109,7 @@ export class SuperadminLibrariesOnboardingSetupStateRepository
               'errors.onboarding_draft_conflict',
             );
           }
-          await persistOnboardingAuditAndOutbox(runner, { actorId, setupId: updated[0].id, step: p.step, libraryId: p.libraryId, requestId });
+          await persistOnboardingAuditAndOutbox(runner, { actorId, setupId: updated[0].id, step: p.step, libraryId: p.libraryId, fkLibraryId, requestId });
           return buildSaveResult(updated[0].id, p.libraryId, p.step, updated[0].revision);
         }
 
@@ -159,7 +159,7 @@ export class SuperadminLibrariesOnboardingSetupStateRepository
             'errors.onboarding_persistence_failed',
           );
         }
-        await persistOnboardingAuditAndOutbox(runner, { actorId, setupId: inserted[0].id, step: p.step, libraryId: p.libraryId, requestId });
+        await persistOnboardingAuditAndOutbox(runner, { actorId, setupId: inserted[0].id, step: p.step, libraryId: p.libraryId, fkLibraryId, requestId });
         return buildSaveResult(inserted[0].id, p.libraryId, p.step, inserted[0].revision);
       });
     } catch (error) {

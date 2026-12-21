@@ -6,7 +6,10 @@ import {
   ManagerLockersManagementForbiddenException,
   ManagerLockersManagementNotFoundException,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
-import { ManagerLockersManagementMapper } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management.mapper.js';
+import {
+  ManagerLockersManagementMapper,
+  parseSafeLockerMinor,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management.mapper.js';
 import {
   LOCKER_JOINS_SQL,
   LOCKER_SELECT_SQL,
@@ -18,6 +21,7 @@ import type {
   ManagerLockerActorContext,
   ManagerLockerListFilters,
   ManagerLockerMemberOption,
+  ManagerLockerPolicy,
   ManagerLockerSqlRow,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-types/manager-lockers-management.types.js';
 
@@ -119,5 +123,47 @@ export abstract class ManagerLockersManagementRepositoryBase {
         LIMIT ${MANAGER_LOCKERS_LIMITS.MEMBER_OPTIONS_LIMIT}`,
       params,
     )) as ManagerLockerMemberOption[];
+  }
+
+  async getLockerPolicy(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerLockerPolicy | null> {
+    const rows = (await manager.query(
+      `SELECT id, branch_id,
+              monthly_rent_minor::bigint::text AS monthly_rent_minor_text,
+              security_deposit_minor::bigint::text AS security_deposit_minor_text,
+              lost_key_fee_minor::bigint::text AS lost_key_fee_minor_text,
+              late_fee_per_day_minor::bigint::text AS late_fee_per_day_minor_text,
+              currency
+         FROM public.admin_locker_policies
+        WHERE library_id = $1::uuid
+          AND deleted_at IS NULL
+          AND (branch_id = $2::uuid OR branch_id IS NULL)
+        ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC
+        LIMIT 1`,
+      [libraryId, branchId ?? null],
+    )) as Array<{
+      id: string;
+      branch_id: string | null;
+      monthly_rent_minor_text: string;
+      security_deposit_minor_text: string;
+      lost_key_fee_minor_text: string;
+      late_fee_per_day_minor_text: string;
+      currency: string;
+    }>;
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      id: row.id,
+      branchId: row.branch_id,
+      source: row.branch_id ? 'branch' : 'library',
+      monthlyRentMinor: Number(parseSafeLockerMinor(row.monthly_rent_minor_text, 'monthly_rent_minor')),
+      securityDepositMinor: Number(parseSafeLockerMinor(row.security_deposit_minor_text, 'security_deposit_minor')),
+      lostKeyFeeMinor: Number(parseSafeLockerMinor(row.lost_key_fee_minor_text, 'lost_key_fee_minor')),
+      lateFeePerDayMinor: Number(parseSafeLockerMinor(row.late_fee_per_day_minor_text, 'late_fee_per_day_minor')),
+      currency: row.currency || 'INR',
+    };
   }
 }

@@ -6,12 +6,16 @@ import { ManagerLockersManagementLostKeyModal } from '@/app/frontend_manager/man
 import { ManagerLockersManagementStudentModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementStudentModal';
 import { ManagerLockersManagementVacateModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementVacateModal';
 import type { LockerAssignableStudent } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementStudentDropdown';
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import type {
+  ManagerLockerPolicy,
+  ManagerLockersManagementSampleLocker as Locker,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import type { RefObject } from 'react';
 
 interface ManagerLockersManagementModalsProps {
   dialogRef: RefObject<HTMLDivElement>;
   assignableStudents?: LockerAssignableStudent[];
+  policy?: ManagerLockerPolicy | null;
   showAddModal: boolean;
   newLockerId: string;
   addError?: string;
@@ -40,6 +44,7 @@ interface ManagerLockersManagementModalsProps {
 export function ManagerLockersManagementModals({
   dialogRef,
   assignableStudents,
+  policy = null,
   showAddModal,
   newLockerId,
   addError,
@@ -71,6 +76,7 @@ export function ManagerLockersManagementModals({
           dialogRef={dialogRef}
           newLockerId={newLockerId}
           addError={addError}
+          policy={policy}
           onLockerIdChange={onLockerIdChange}
           onClose={onCloseAdd}
           onSubmit={onSubmitAdd}
@@ -82,6 +88,7 @@ export function ManagerLockersManagementModals({
           locker={showAssign}
           dialogRef={dialogRef}
           students={assignableStudents}
+          policy={policy}
           onClose={onCloseAssign}
           onAssign={onAssignLocker}
         />
@@ -91,6 +98,7 @@ export function ManagerLockersManagementModals({
         <ManagerLockersManagementVacateModal
           freeTarget={freeTarget}
           dialogRef={dialogRef}
+          policy={policy}
           keyStatus={keyStatus}
           setKeyStatus={setKeyStatus}
           remarks={remarks}
@@ -103,6 +111,7 @@ export function ManagerLockersManagementModals({
       {selectedLockerStudent && (
         <ManagerLockersManagementStudentModal
           locker={selectedLockerStudent}
+          policy={policy}
           dialogRef={dialogRef}
           onClose={onCloseStudent}
           onVacate={onTriggerFreeFromStudent}
@@ -114,6 +123,7 @@ export function ManagerLockersManagementModals({
         <ManagerLockersManagementLostKeyModal
           isOpen={Boolean(lostKeyTarget)}
           locker={lostKeyTarget}
+          policy={policy}
           dialogRef={dialogRef}
           onClose={onCloseLostKey}
           onConfirmLostKey={onConfirmLostKey}

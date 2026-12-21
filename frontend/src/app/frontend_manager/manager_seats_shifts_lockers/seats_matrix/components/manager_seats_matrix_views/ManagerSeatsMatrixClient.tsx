@@ -32,6 +32,7 @@ export function ManagerSeatsMatrixClient() {
     isFetching,
     refetch,
     visible,
+    branchShifts,
     freeCount,
     activeTab,
     setActiveTab,
@@ -112,7 +113,7 @@ export function ManagerSeatsMatrixClient() {
     const success = await swapSeats(sourceSeatId, targetSeatId, reason);
     if (success) {
       toast.success(
-        `Seat S-${sourceSeatId} successfully swapped with Seat S-${targetSeatId}${
+        `Seat ${sourceSeatId} successfully swapped with Seat ${targetSeatId}${
           reason ? ` · ${reason}` : ''
         }`,
         { id: 'manager-seat-matrix-swap-success' }
@@ -199,6 +200,8 @@ export function ManagerSeatsMatrixClient() {
           setPage(0);
         }}
         activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setPage(0); }}
+        shiftOptions={branchShifts}
+        zoneOptions={Array.from(new Set(visible.map((s) => s.wing).filter((w): w is string => Boolean(w && w.trim())))).sort((a, b) => a.localeCompare(b))}
         statusFilter={statusFilter} onStatusChange={(val) => { setStatusFilter(val); setPage(0); }}
         genderFilter={genderFilter} onGenderChange={(val) => { setGenderFilter(val); setPage(0); }}
         zoneFilter={zoneFilter} onZoneChange={(val) => { setZoneFilter(val); setPage(0); }}
@@ -234,7 +237,7 @@ export function ManagerSeatsMatrixClient() {
       )}
 
       <ManagerSeatsMatrixModals
-        visible={visible} candidates={candidates} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
+        visible={visible} candidates={candidates} shifts={branchShifts} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
         updateSeat={updateSeat} addSeat={addSeat} isAddModalOpen={isAddModalOpen}
         setIsAddModalOpen={setIsAddModalOpen} isSwapModalOpen={isSwapModalOpen}
         setIsSwapModalOpen={setIsSwapModalOpen} swapSourceSeat={swapSourceSeat}

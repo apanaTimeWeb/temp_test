@@ -63,6 +63,9 @@ html.dark,
   --color-on-danger: #FFFFFF;
   --color-purple-bg: #3B0764;
   --color-purple-text: #C084FC;
+  --color-female-bg: #500724;
+  --color-female-border: #EC4899;
+  --color-female-text: #F9A8D4;
 
   /* Chart Semantic Tokens (WEB_FRONTEND_UI_UX_DESIGN.md Section 10) */
   --chart-primary: #FACC15;
@@ -146,6 +149,9 @@ html:not(.dark) {
   --color-on-danger: #FFFFFF;
   --color-purple-bg: #EDE9FE;
   --color-purple-text: #7E22CE;
+  --color-female-bg: #FCE7F3;
+  --color-female-border: #DB2777;
+  --color-female-text: #9D174D;
 
   /* Chart Semantic Tokens (WEB_FRONTEND_UI_UX_DESIGN.md Section 10) */
   --chart-primary: #EAB308;

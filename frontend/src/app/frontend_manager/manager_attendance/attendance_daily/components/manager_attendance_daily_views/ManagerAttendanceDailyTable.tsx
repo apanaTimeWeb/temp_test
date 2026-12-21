@@ -28,6 +28,7 @@ interface ManagerAttendanceDailyTableProps {
   effectivePage: number;
   onStatusChange: (id: string, status: AttStatus) => void;
   onFieldChange: (id: string, field: ManagerAttendanceDailyTimeField, val: string) => void;
+  onMarkOut?: (student: Student) => void;
   onSendAlert: (student: Student) => void;
   onEvictOverstay?: (student: Student) => void;
   onViewHistory?: (student: Student) => void;
@@ -49,6 +50,7 @@ export function ManagerAttendanceDailyTable({
   effectivePage,
   onStatusChange,
   onFieldChange,
+  onMarkOut,
   onSendAlert,
   onEvictOverstay,
   onViewHistory,
@@ -75,6 +77,7 @@ export function ManagerAttendanceDailyTable({
               student={student}
               onStatusChange={onStatusChange}
               onFieldChange={onFieldChange}
+              onMarkOut={onMarkOut}
               onSendAlert={onSendAlert}
               onEvictOverstay={onEvictOverstay}
               onViewHistory={onViewHistory}

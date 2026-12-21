@@ -1,6 +1,9 @@
 'use client';
 
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import type {
+  ManagerLockerPolicy,
+  ManagerLockersManagementSampleLocker as Locker,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, ArrowRight, Calendar, DoorClosed, Key, KeyRound, ShieldCheck, User, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -8,6 +11,7 @@ import type React from 'react';
 
 export interface ManagerLockersManagementStudentModalProps {
   locker: Locker | null;
+  policy?: ManagerLockerPolicy | null;
   dialogRef?: React.Ref<HTMLDivElement>;
   onClose: () => void;
   onVacate: (locker: Locker) => void;
@@ -16,6 +20,7 @@ export interface ManagerLockersManagementStudentModalProps {
 
 export function ManagerLockersManagementStudentModal({
   locker,
+  policy = null,
   dialogRef,
   onClose,
   onVacate,
@@ -23,6 +28,7 @@ export function ManagerLockersManagementStudentModal({
 }: ManagerLockersManagementStudentModalProps) {
   const router = useRouter();
   if (!locker) return null;
+  const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
 
   const isOccupied = locker.status === 'Occupied' || locker.status === 'Expired';
   const isPlanExpired =
@@ -134,7 +140,9 @@ export function ManagerLockersManagementStudentModal({
                   <ShieldCheck size={13} />
                   <span>Security Deposit</span>
                 </div>
-                <div className="font-semibold text-success">{formatManagerLockerInr(500, true)} (Held)</div>
+                <div className="font-semibold text-success">
+                  {depositAmount !== null ? `${formatManagerLockerInr(depositAmount, true)} (Policy)` : 'Not configured'}
+                </div>
               </div>
 
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
@@ -152,7 +160,9 @@ export function ManagerLockersManagementStudentModal({
             {locker.lostKeyReported && (
               <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger text-xs flex items-center justify-between">
                 <span>🚨 Lost Key Fine Recorded:</span>
-                <strong className="font-mono">{formatManagerLockerInr(locker.lostKeyFine || 150, true)} Penalty</strong>
+                <strong className="font-mono">
+                  {locker.lostKeyFine && locker.lostKeyFine > 0 ? `${formatManagerLockerInr(locker.lostKeyFine, true)} Penalty` : 'Recorded'}
+                </strong>
               </div>
             )}
 
