@@ -4,10 +4,8 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "BASE_URL",
-      "value": "http://localhost:3000"
-    }
+    { "key": "BASE_URL", "value": "http://localhost:3000" },
+    { "key": "REFRESH_TOKEN", "value": "" }
   ],
   "item": [
     {
@@ -15,27 +13,43 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
         ],
-        "url": {
-          "raw": "{{BASE_URL}}/api/v1/auth/login",
-          "host": [
-            "{{BASE_URL}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "auth",
-            "login"
-          ]
-        }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"owner@libraryos.example\",\n  \"password\": \"<replace-with-test-password>\",\n  \"role\": \"admin\"\n}"
+        },
+        "url": { "raw": "{{BASE_URL}}/api/v1/auth/login", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "auth", "login"] }
+      }
+    },
+    {
+      "name": "POST /api/v1/auth/refresh",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{REFRESH_TOKEN}}\"\n}"
+        },
+        "url": { "raw": "{{BASE_URL}}/api/v1/auth/refresh", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "auth", "refresh"] }
+      }
+    },
+    {
+      "name": "POST /api/v1/auth/logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{REFRESH_TOKEN}}\"\n}"
+        },
+        "url": { "raw": "{{BASE_URL}}/api/v1/auth/logout", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "auth", "logout"] }
       }
     }
   ]

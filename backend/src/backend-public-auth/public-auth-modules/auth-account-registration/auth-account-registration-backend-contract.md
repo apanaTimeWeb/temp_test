@@ -1,3 +1,4 @@
 # PublicAuth auth-account-registration Domain Contract Index
 
-- `POST /api/v1/auth/signup` (account-registration/account-registration-backend-contract.md)
+- Backend route: `POST /auth/signup` (`account-registration/account-registration-backend-contract.md`)
+- Frontend proxy rewrite (`frontend/next.config.mjs`): `POST /api/auth/signup` → `${backendUrl}/auth/signup`

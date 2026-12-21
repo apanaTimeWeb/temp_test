@@ -15,8 +15,8 @@ import { BaseMutableEntity } from '@/core/entities/base-mutable.entity.js';
 @Index("IDX_idempotency_keys_actor_id", ["actorId"])
 @Index("IDX_idempotency_keys_expires_at", ["expiresAt"])
 export class CoreIdempotencyKeysEntity extends BaseMutableEntity {
-  @Column({"name":"actor_id","type":"uuid","nullable":false,"comment":"Persisted actor id value for idempotency_keys records."})
-  declare actorId: string;
+  @Column({"name":"actor_id","type":"uuid","nullable":true,"comment":"Persisted actor id value for idempotency_keys records (NULL for anonymous public-auth flows)."})
+  declare actorId: string | null;
 
   @Column({"name":"tenant_scope_key","type":"text","nullable":false,"comment":"Persisted tenant scope key value for idempotency_keys records."})
   declare tenantScopeKey: string;
@@ -42,7 +42,7 @@ export class CoreIdempotencyKeysEntity extends BaseMutableEntity {
   @Column({"name":"expires_at","type":"timestamptz","nullable":true,"comment":"Persisted expires at value for idempotency_keys records."})
   declare expiresAt: Date | null;
 
-  @ManyToOne("CoreUsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "actor_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_idempotency_keys_users_actor_id" })
   declare actorIdRelation: unknown;
 }

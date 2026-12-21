@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Write repository for account registration user, role assignment, and registration row (Rule 7, 99).
-// FLOW: Service -> PublicAuthRegistrationWriteRepository -> Master PostgreSQL
+// RESPONSIBILITY: Write repository for account registration, advisory locks, outbox, audit, and idempotency (Rule 7, 30, 41, 97, 99).
+// FLOW: PublicAuthAccountRegistrationService -> PublicAuthRegistrationWriteRepository -> Master PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
@@ -15,17 +15,47 @@ import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-
 import type {
   CreateRegistrationRecordInput,
   CreateRegistrationUserInput,
+  InsertRegistrationAuditInput,
+  InsertRegistrationOutboxInput,
+  SaveRegistrationIdempotencyInput,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-types/public-auth-registration.types.js';
 
-const PUBLIC_AUTH_SYSTEM_ACTOR_ID = '00000000-0000-0000-0000-000000000000';
-
+/**
+ * [Scope: MASTER_DB] Parameterized transactional writes and concurrency locks for account registration.
+ */
 @Injectable()
 export class PublicAuthRegistrationWriteRepository {
   constructor(private readonly mapper: PublicAuthRegistrationMapper = new PublicAuthRegistrationMapper()) {}
 
   /**
-   * @description Executes createUser operation.
-   * @returns Promise resolving to the operation result.
+   * Bounds query execution time inside the current transaction using `SET LOCAL statement_timeout` (Rule 97).
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param timeoutMs Positive safe integer timeout in milliseconds.
+   */
+  async setTransactionStatementTimeout(manager: EntityManager, timeoutMs: number): Promise<void> {
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 60_000) {
+      throw new InternalServerErrorException('REGISTRATION_TIMEOUT_CONFIG_INVALID');
+    }
+    await manager.query(`SET LOCAL statement_timeout = ${timeoutMs}`);
+  }
+
+  /**
+   * Acquires PostgreSQL transaction-scoped advisory locks in sorted order to serialize duplicate
+   * `idempotency_key`, `email`, and `phone` checks without deadlocks or schema changes (Rule 41).
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param lockKeys Arbitrary key strings scoped to the registration intent.
+   */
+  async acquireAdvisoryLocks(manager: EntityManager, lockKeys: readonly string[]): Promise<void> {
+    const ordered = [...new Set(lockKeys)].sort((a, b) => a.localeCompare(b));
+    for (const lockKey of ordered) {
+      await manager.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [lockKey]);
+    }
+  }
+
+  /**
+   * Inserts a new active owner identity row into `public.users`.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param input Normalized identity payload and scrypt password hash.
    */
   async createUser(manager: EntityManager, input: CreateRegistrationUserInput): Promise<void> {
     await manager.query(
@@ -36,8 +66,10 @@ export class PublicAuthRegistrationWriteRepository {
   }
 
   /**
-   * @description Executes assignRole operation.
-   * @returns Promise resolving to the operation result.
+   * Grants the default initial `admin` role assignment in `public.role_user_assignments`.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param roleId Authoritative `admin` role UUID.
+   * @param userId Newly created owner user UUID.
    */
   async assignRole(manager: EntityManager, roleId: string, userId: string): Promise<void> {
     await manager.query(
@@ -49,7 +81,10 @@ export class PublicAuthRegistrationWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Persists registration metadata row and guards RETURNING result.
+   * Persists the `PENDING_WIZARD` registration metadata row and guards `RETURNING`.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param input Sanitized registration record values.
+   * @returns Mapped `PublicAuthRegistrationDomain`.
    */
   async createRegistration(manager: EntityManager, input: CreateRegistrationRecordInput): Promise<PublicAuthRegistrationDomain> {
     const rows = (await manager.query(
@@ -67,25 +102,21 @@ export class PublicAuthRegistrationWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Saves payload-bound idempotency record for `/auth/signup`.
+   * Persists a durable payload-bound idempotency record for `POST:/auth/signup` (Rule 103).
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param input Key, verified actor UUID (matches `FK_idempotency_keys_users_actor_id`), SHA-256 fingerprint, status, and response payload.
    */
-  async saveIdempotencyRecord(
-    manager: EntityManager,
-    input: {
-      idempotencyKey: string;
-      actorId: string;
-      requestFingerprint: string;
-      responseStatus: number;
-      responsePayload: unknown;
-    },
-  ): Promise<void> {
+  async saveIdempotencyRecord(manager: EntityManager, input: SaveRegistrationIdempotencyInput): Promise<void> {
+    if (!input.actorId || input.actorId.trim().length === 0) {
+      throw new InternalServerErrorException('REGISTRATION_IDEMPOTENCY_ACTOR_REQUIRED');
+    }
     await manager.query(
       `INSERT INTO public.idempotency_keys
         (id, actor_id, tenant_scope_key, endpoint_key, idempotency_key, request_fingerprint, status, response_status, response_payload, expires_at, created_at, updated_at)
        VALUES ($1::uuid, $2::uuid, 'MASTER', 'POST:/auth/signup', $3::uuid, $4, 'COMPLETED', $5, $6::jsonb, clock_timestamp() + interval '24 hours', clock_timestamp(), clock_timestamp())`,
       [
         randomUUID(),
-        input.actorId || PUBLIC_AUTH_SYSTEM_ACTOR_ID,
+        input.actorId,
         input.idempotencyKey,
         input.requestFingerprint,
         input.responseStatus,
@@ -95,12 +126,11 @@ export class PublicAuthRegistrationWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Appends a durable outbox event for account registration.
+   * Appends a durable domain event to `public.outbox_events` inside the same DB transaction (Rule 8 A.1).
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param input Registered event type, aggregate UUID, and PII-minimized payload.
    */
-  async insertOutboxEvent(
-    manager: EntityManager,
-    input: { eventType: string; aggregateId: string; payload: Record<string, unknown> },
-  ): Promise<void> {
+  async insertOutboxEvent(manager: EntityManager, input: InsertRegistrationOutboxInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.outbox_events
         (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status, created_at, updated_at)
@@ -110,24 +140,15 @@ export class PublicAuthRegistrationWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Appends a PII-safe transactional record into `public.audit_logs` (Rule 30).
+   * Appends a PII-safe immutable audit record into `public.audit_logs` linked by `requestId` (Rule 30).
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param input Actor, operation, entity reference, optional correlation UUID, and redacted `newValue`.
    */
-  async insertAuditLog(
-    manager: EntityManager,
-    input: {
-      actorId: string;
-      actorRole: string;
-      operation: string;
-      resourceType: string;
-      resourceId: string;
-      detail: string;
-      newValue: Record<string, unknown>;
-    },
-  ): Promise<void> {
+  async insertAuditLog(manager: EntityManager, input: InsertRegistrationAuditInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.audit_logs
-        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, detail, new_value, created_at)
-       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7, $8::jsonb, clock_timestamp())`,
+        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, detail, new_value, created_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7::uuid, $8, $9::jsonb, clock_timestamp())`,
       [
         randomUUID(),
         input.actorId,
@@ -135,6 +156,7 @@ export class PublicAuthRegistrationWriteRepository {
         input.operation,
         input.resourceType,
         input.resourceId,
+        input.requestId ?? null,
         input.detail,
         JSON.stringify(input.newValue),
       ],

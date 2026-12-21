@@ -3,6 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 /**
@@ -11,6 +12,7 @@ import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 export class PublicAuthRefreshRequestDto {
   /** Signed rotation-tracked refresh token previously issued by login or refresh. */
   @ApiProperty({ description: 'Signed refresh token previously returned by /auth/login or /auth/refresh.' })
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(4096)
@@ -22,6 +24,7 @@ export class PublicAuthRefreshRequestDto {
  */
 export class PublicAuthLogoutRequestDto {
   @ApiPropertyOptional({ description: 'Optional refresh token to identify and revoke the current session.' })
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsOptional()
   @IsString()
   @MaxLength(4096)

@@ -6,10 +6,14 @@
   "consumedHostContracts": [
     "ApiResponse",
     "MasterDataSource",
+    "CoreAuthorizationContextService",
+    "ConfigService",
     "PinoLogger"
   ],
   "emittedEvents": [
     "AUTH.SIGN_IN.SESSION_CREATED",
+    "AUTH.SIGN_IN.SESSION_REFRESHED",
+    "AUTH.SIGN_IN.SESSION_REVOKED",
     "AUTH.SIGN_IN.LOGIN_FAILED"
   ],
   "consumedEvents": [],

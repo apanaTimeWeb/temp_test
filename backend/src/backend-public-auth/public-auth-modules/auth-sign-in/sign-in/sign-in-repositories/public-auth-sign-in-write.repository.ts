@@ -1,28 +1,42 @@
-// RESPONSIBILITY: Write-only repository for public auth sign-in session and attempt persistence (Rule 7, 99).
+// RESPONSIBILITY: Write-only repository for public auth sign-in session, attempt, audit, and outbox persistence (Rule 7, 99).
 // FLOW: PublicAuthSignInService -> PublicAuthSignInWriteRepository -> Master PostgreSQL DataSource
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import {
+  PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
+  PUBLIC_AUTH_SIGN_IN_TX_TIMEOUT_MS,
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+
 import type { EntityManager } from 'typeorm';
 import type {
   CreateSignInSessionInput,
   RecordSignInAttemptInput,
   RotateSessionTokenInput,
+  SignInAuditLogInput,
   SignInOutboxEventInput,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
-const PUBLIC_AUTH_SYSTEM_ACTOR_ID = '00000000-0000-0000-0000-000000000000';
-
 /**
- * Parameterized write repository persisting login attempts and user sessions.
+ * Parameterized write repository persisting login attempts, user sessions,
+ * idempotency records, outbox events, and immutable audit logs.
  */
 @Injectable()
 export class PublicAuthSignInWriteRepository {
-  /**
-   * Inserts an immutable login attempt record into `public.user_login_attempts`.
-   */
+  /** Applies bounded local statement timeout inside the current transaction (Rule 97). */
+  async applyTransactionTimeout(manager: EntityManager, timeoutMs = PUBLIC_AUTH_SIGN_IN_TX_TIMEOUT_MS): Promise<void> {
+    const safeMs = Math.max(1_000, Math.min(30_000, Math.trunc(timeoutMs)));
+    await manager.query(`SET LOCAL statement_timeout = ${safeMs}`);
+  }
+
+  /** Acquires a 64-bit transaction-scoped advisory lock hashed from the supplied key (deadlock-safe when sorted). */
+  async acquireAdvisoryLock(manager: EntityManager, lockKey: string): Promise<void> {
+    await manager.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [lockKey]);
+  }
+
+  /** Inserts an immutable login attempt record into `public.user_login_attempts`. */
   async recordAttempt(manager: EntityManager, input: RecordSignInAttemptInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.user_login_attempts (id, user_id, occurred_at, device, browser, status, failure_reason)
@@ -31,30 +45,19 @@ export class PublicAuthSignInWriteRepository {
     );
   }
 
-  /**
-   * Inserts a new active session record into `public.user_sessions` (storing only the SHA-256 token hash).
-   */
+  /** Inserts a new active session record into `public.user_sessions` (SHA-256 token hash only). */
   async createSession(manager: EntityManager, input: CreateSignInSessionInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.user_sessions
         (id, user_id, device, last_seen_at, status, started_at, expires_at, session_token_hash, revision)
        VALUES ($1::uuid, $2::uuid, $3, clock_timestamp(), $4, clock_timestamp(), $5::timestamptz, $6, 0)`,
-      [
-        input.sessionId,
-        input.userId,
-        'web-public-auth',
-        'ACTIVE',
-        input.expiresAtIso,
-        input.sessionTokenHash,
-      ],
+      [input.sessionId, input.userId, 'web-public-auth', 'ACTIVE', input.expiresAtIso, input.sessionTokenHash],
     );
   }
 
-  /**
-   * Rotates the persistent session's refresh token hash and slides its expiry timestamp atomically.
-   */
-  async rotateSessionToken(manager: EntityManager, input: RotateSessionTokenInput): Promise<void> {
-    await manager.query(
+  /** Rotates the persistent session's refresh token hash and slides its expiry atomically. */
+  async rotateSessionToken(manager: EntityManager, input: RotateSessionTokenInput): Promise<boolean> {
+    const rows = (await manager.query(
       `UPDATE public.user_sessions
        SET session_token_hash = $1,
            expires_at = $2::timestamptz,
@@ -63,16 +66,17 @@ export class PublicAuthSignInWriteRepository {
            updated_at = clock_timestamp()
        WHERE id = $3::uuid
          AND user_id = $4::uuid
-         AND deleted_at IS NULL`,
+         AND deleted_at IS NULL
+         AND status = 'ACTIVE'
+       RETURNING id::text AS id`,
       [input.newSessionTokenHash, input.newExpiresAtIso, input.sessionId, input.userId],
-    );
+    )) as Array<{ id: string }>;
+    return Array.isArray(rows) ? rows.length > 0 : true;
   }
 
-  /**
-   * Revokes a user session immediately (used on logout or refresh-token replay detection).
-   */
-  async revokeSessionById(manager: EntityManager, sessionId: string, userId: string): Promise<void> {
-    await manager.query(
+  /** Revokes an active user session immediately; returns true when an active row transitioned to REVOKED. */
+  async revokeSessionById(manager: EntityManager, sessionId: string, userId: string): Promise<boolean> {
+    const rows = (await manager.query(
       `UPDATE public.user_sessions
        SET status = 'REVOKED',
            revoked_at = COALESCE(revoked_at, clock_timestamp()),
@@ -80,14 +84,15 @@ export class PublicAuthSignInWriteRepository {
            updated_at = clock_timestamp()
        WHERE id = $1::uuid
          AND user_id = $2::uuid
-         AND deleted_at IS NULL`,
+         AND deleted_at IS NULL
+         AND status <> 'REVOKED'
+       RETURNING id::text AS id`,
       [sessionId, userId],
-    );
+    )) as Array<{ id: string }>;
+    return Array.isArray(rows) ? rows.length > 0 : false;
   }
 
-  /**
-   * [Scope: MASTER_DB] Stores a committed idempotency response bound to request_fingerprint.
-   */
+  /** [Scope: MASTER_DB] Stores a committed idempotency response bound to `request_fingerprint`. */
   async saveIdempotencyRecord(
     manager: EntityManager,
     input: {
@@ -116,9 +121,7 @@ export class PublicAuthSignInWriteRepository {
     );
   }
 
-  /**
-   * [Scope: MASTER_DB] Appends a durable domain event to `public.outbox_events`.
-   */
+  /** [Scope: MASTER_DB] Appends a durable domain event to `public.outbox_events` (Rule 50). */
   async insertOutboxEvent(manager: EntityManager, input: SignInOutboxEventInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.outbox_events
@@ -128,31 +131,18 @@ export class PublicAuthSignInWriteRepository {
         randomUUID(),
         randomUUID(),
         input.eventType,
-        input.aggregateId || PUBLIC_AUTH_SYSTEM_ACTOR_ID,
+        input.aggregateId || PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
         JSON.stringify(input.payload),
       ],
     );
   }
 
-  /**
-   * [Scope: MASTER_DB] Appends a PII-safe transactional record into `public.audit_logs` (Rule 30).
-   */
-  async insertAuditLog(
-    manager: EntityManager,
-    input: {
-      actorId: string;
-      actorRole: string;
-      operation: string;
-      resourceType: string;
-      resourceId: string;
-      detail: string;
-      newValue: Record<string, unknown>;
-    },
-  ): Promise<void> {
+  /** [Scope: MASTER_DB] Appends a PII-safe transactional record into `public.audit_logs` (Rule 30). */
+  async insertAuditLog(manager: EntityManager, input: SignInAuditLogInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.audit_logs
-        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, detail, new_value, created_at)
-       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7, $8::jsonb, clock_timestamp())`,
+        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, detail, new_value, created_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7, $8, $9::jsonb, clock_timestamp())`,
       [
         randomUUID(),
         input.actorId,
@@ -160,6 +150,7 @@ export class PublicAuthSignInWriteRepository {
         input.operation,
         input.resourceType,
         input.resourceId,
+        input.requestId ?? null,
         input.detail,
         JSON.stringify(input.newValue),
       ],

@@ -1,7 +1,5 @@
 {
   "AUTH": {
-    "SIGN_IN_SUCCESS": "Signed in successfully.",
-    "SIGN_IN_REPLAYED": "Signed in successfully (idempotent replay).",
     "VALIDATION_FAILED": "Sign-in request validation failed.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
     "ACCOUNT_LOCKED": "Account temporarily locked due to too many failed attempts.",
@@ -9,11 +7,10 @@
     "ROLE_NOT_ASSIGNED": "Requested workspace role is not assigned to this account.",
     "IDEMPOTENCY_CONFLICT": "Idempotency-Key was already used with a different sign-in payload.",
     "DATABASE_UNAVAILABLE": "Authentication service database is unavailable.",
+    "SIGN_IN_TRANSACTION_FAILED": "Unable to complete sign-in right now. Please try again.",
     "REFRESH_TOKEN_INVALID": "Session refresh token is invalid.",
     "REFRESH_TOKEN_EXPIRED": "Session has expired. Please sign in again.",
     "REFRESH_TOKEN_REVOKED": "Session was revoked. Please sign in again.",
-    "REFRESH_TOKEN_REUSED": "Security alert: refresh token reuse detected. Session revoked.",
-    "SESSION_REFRESHED": "Session refreshed successfully.",
-    "SESSION_REVOKED": "Signed out successfully."
+    "REFRESH_TOKEN_REUSED": "Security alert: refresh token reuse detected. Session revoked."
   }
 }

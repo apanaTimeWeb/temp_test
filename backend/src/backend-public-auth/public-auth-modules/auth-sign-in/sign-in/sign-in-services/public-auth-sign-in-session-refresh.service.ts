@@ -1,32 +1,28 @@
 // RESPONSIBILITY: Handles refresh-token verification, rotation, replay revocation, and session logout.
-// FLOW: PublicAuthSignInCommandController -> PublicAuthSignInSessionRefreshService -> Repositories -> Master PostgreSQL
-
-import { createHash, randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+// FLOW: PublicAuthSignInCommandController -> PublicAuthSignInSessionRefreshService -> Repositories -> Master PG
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
-
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
-
 import { PUBLIC_AUTH_SIGN_IN_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in-events.constants.js';
 import {
+  PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS,
   PublicAuthSignInRole,
   type PublicAuthRole,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+import { readSignInRuntimeConfig } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-runtime.helper.js';
+import { issueSessionTokenPair } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-session-pair.helper.js';
+import { hashSessionSecret, timingSafeEqualHex, verifyRefreshJwt } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
+import {
+  resolveSignInRequestId,
+  sortSignInLockKeys,
+  validateSignInDto,
+  validateSignInIdempotencyHeader,
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-validation.helper.js';
 import {
   PublicAuthLogoutRequestDto,
   PublicAuthRefreshRequestDto,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-refresh-request.dto.js';
-import {
-  hashSessionSecret,
-  issueSessionTokenPair,
-  resolveSignInJwtSecret,
-  timingSafeEqualHex,
-  validateSignInDto,
-  validateSignInIdempotencyHeader,
-  verifyRefreshJwt,
-} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
 import {
   PublicAuthSignInAccountInactiveException,
   PublicAuthSignInDatabaseUnavailableException,
@@ -40,231 +36,222 @@ import {
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
 import { PublicAuthSignInMapper } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-mappers/public-auth-sign-in.mapper.js';
 import { PublicAuthSignInReadRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-read.repository.js';
+import { PublicAuthSignInSessionReadRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-session-read.repository.js';
 import { PublicAuthSignInWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-write.repository.js';
-
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-response.dto.js';
+import type { SignInExecutionOptions } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
+
+type WarmCachePayload = { actorId: string; sessionId: string; role: string; expiresAtMs: number; libraryId?: string; branchId?: string; permissions: string[] };
 
 /**
  * Verifies refresh tokens, enforces replay detection + live RBAC/tenant checks, and rotates session secrets.
  */
 @Injectable()
 export class PublicAuthSignInSessionRefreshService {
+  private readonly logger = new Logger(PublicAuthSignInSessionRefreshService.name);
+
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource?: DataSource,
-    @Optional()
-    private readonly readRepository: PublicAuthSignInReadRepository = new PublicAuthSignInReadRepository(),
-    @Optional()
-    private readonly writeRepository: PublicAuthSignInWriteRepository = new PublicAuthSignInWriteRepository(),
-    @Optional()
-    private readonly mapper: PublicAuthSignInMapper = new PublicAuthSignInMapper(),
-    @Optional()
-    private readonly configService?: ConfigService,
-    @Optional()
-    @Inject(CoreAuthorizationContextService)
-    private readonly authContext?: CoreAuthorizationContextService,
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
+    @Optional() private readonly readRepository: PublicAuthSignInReadRepository = new PublicAuthSignInReadRepository(),
+    @Optional() private readonly writeRepository: PublicAuthSignInWriteRepository = new PublicAuthSignInWriteRepository(),
+    @Optional() private readonly mapper: PublicAuthSignInMapper = new PublicAuthSignInMapper(),
+    @Optional() private readonly configService?: ConfigService,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+    @Optional() private readonly sessionReadRepository: PublicAuthSignInSessionReadRepository = new PublicAuthSignInSessionReadRepository(),
   ) {}
 
-  private getJwtSecret(): string {
-    return resolveSignInJwtSecret(
-      this.configService?.get<string>('JWT_SECRET') || this.configService?.get<string>('PUBLIC_AUTH_JWT_SECRET'),
-    );
+  private async handleReuseRevocation(sessionId: string, userId: string, role: string, requestId: string): Promise<void> {
+    if (!this.dataSource || !this.dataSource.isInitialized) return;
+    try {
+      await this.dataSource.transaction(async (manager) => {
+        await this.writeRepository.applyTransactionTimeout(manager);
+        const revoked = await this.writeRepository.revokeSessionById(manager, sessionId, userId);
+        if (revoked) {
+          await this.writeRepository.insertOutboxEvent(manager, {
+            eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_REVOKED,
+            aggregateId: sessionId,
+            payload: { sessionId, userId, reason: 'REFRESH_TOKEN_REUSED', requestId },
+          });
+        }
+        await this.writeRepository.insertAuditLog(manager, {
+          actorId: userId, actorRole: role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.REFRESH_TOKEN_REUSED,
+          resourceType: 'user_session', resourceId: sessionId, requestId,
+          detail: 'Refresh token reuse detected; session revoked', newValue: { sessionId, reason: 'REFRESH_TOKEN_REUSED', revoked },
+        });
+      });
+      await this.authContext?.invalidateSession(userId, sessionId);
+    } catch (err) {
+      this.logger.warn(`SIGN_IN.REUSE_REVOCATION_FAILED requestId=${requestId} type=${err instanceof Error ? err.name : 'UnknownError'}`);
+    }
   }
 
-  /**
-   * Rotates a valid refresh token and returns a fresh short-lived access + refresh token pair.
-   */
-  async refresh(rawInput: unknown, idempotencyKey?: string): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
+  /** Rotates a valid refresh token and returns a fresh short-lived access + refresh token pair. */
+  async refresh(rawInput: unknown, idempotencyKey?: string, options?: SignInExecutionOptions): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
     const trimmedKey = validateSignInIdempotencyHeader(idempotencyKey);
     const dto = validateSignInDto(PublicAuthRefreshRequestDto, rawInput, 'Invalid refresh payload');
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new PublicAuthSignInDatabaseUnavailableException();
 
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new PublicAuthSignInDatabaseUnavailableException();
-    }
-
-    const secret = this.getJwtSecret();
-    const verified = verifyRefreshJwt(dto.refreshToken.trim(), secret);
+    const requestId = resolveSignInRequestId(options?.requestId);
+    const runtimeConfig = readSignInRuntimeConfig(this.configService);
+    const verified = verifyRefreshJwt(dto.refreshToken.trim(), runtimeConfig.jwtSecret);
     if (!verified.valid) {
-      throw verified.reason === 'EXPIRED'
-        ? new PublicAuthSignInRefreshTokenExpiredException()
-        : new PublicAuthSignInRefreshTokenInvalidException();
+      throw verified.reason === 'EXPIRED' ? new PublicAuthSignInRefreshTokenExpiredException() : new PublicAuthSignInRefreshTokenInvalidException();
     }
-
-    const validRoles = new Set<string>([
-      PublicAuthSignInRole.SUPERADMIN,
-      PublicAuthSignInRole.ADMIN,
-      PublicAuthSignInRole.MANAGER,
-    ]);
-    if (!validRoles.has(verified.role)) {
-      throw new PublicAuthSignInRefreshTokenInvalidException();
-    }
+    const validRoles = new Set<string>([PublicAuthSignInRole.SUPERADMIN, PublicAuthSignInRole.ADMIN, PublicAuthSignInRole.MANAGER]);
+    if (!validRoles.has(verified.role)) throw new PublicAuthSignInRefreshTokenInvalidException();
     const role = verified.role as PublicAuthRole;
-    const requestFingerprint = createHash('sha256').update(dto.refreshToken.trim()).digest('hex');
+    const requestFingerprint = hashSessionSecret(dto.refreshToken.trim());
 
     let reuseDetected: { sessionId: string; userId: string } | null = null;
+    let replayed = false;
+    let warmPayload: WarmCachePayload | null = null;
+
     try {
       const result = await this.dataSource.transaction(async (manager) => {
+        await this.writeRepository.applyTransactionTimeout(manager);
+        for (const lockKey of sortSignInLockKeys([...(trimmedKey ? [`auth:refresh:idem:${trimmedKey}`] : []), `auth:session:${verified.sid}`])) {
+          await this.writeRepository.acquireAdvisoryLock(manager, lockKey);
+        }
+
         if (trimmedKey) {
-          const existing = await this.readRepository.findIdempotencyRecord(manager, trimmedKey, 'POST:/auth/refresh');
+          const existing = await this.sessionReadRepository.findIdempotencyRecord(manager, trimmedKey, 'POST:/auth/refresh');
           if (existing) {
-            if (existing.requestFingerprint !== requestFingerprint) {
-              throw new PublicAuthSignInIdempotencyConflictException();
-            }
+            if (existing.requestFingerprint !== requestFingerprint) throw new PublicAuthSignInIdempotencyConflictException();
             if (existing.responsePayload && typeof existing.responsePayload === 'object') {
+              replayed = true;
               return existing.responsePayload as ApiSuccess<PublicAuthSignInResponseDto>;
             }
           }
         }
 
-        const session = await this.readRepository.findSessionForRefresh(manager, verified.sid, verified.sub);
+        const session = await this.sessionReadRepository.findSessionForRefresh(manager, verified.sid, verified.sub);
         if (!session) throw new PublicAuthSignInRefreshTokenInvalidException();
-        if (session.userStatus.toUpperCase() !== 'ACTIVE') {
-          throw new PublicAuthSignInAccountInactiveException(session.userStatus);
-        }
+        if (session.userStatus.toUpperCase() !== 'ACTIVE') throw new PublicAuthSignInAccountInactiveException(session.userStatus);
         if (session.sessionStatus.toUpperCase() !== 'ACTIVE' || (session.revokedAt !== null && session.revokedAt !== undefined)) {
           throw new PublicAuthSignInRefreshTokenRevokedException();
         }
-        const sessionExpMs =
-          session.expiresAt instanceof Date
-            ? session.expiresAt.getTime()
-            : typeof session.expiresAt === 'string'
-              ? Date.parse(session.expiresAt)
-              : 0;
-        if (!Number.isFinite(sessionExpMs) || sessionExpMs <= Date.now()) {
-          throw new PublicAuthSignInRefreshTokenExpiredException();
-        }
+        const sessionExpMs = session.expiresAt instanceof Date ? session.expiresAt.getTime() : typeof session.expiresAt === 'string' ? Date.parse(session.expiresAt) : 0;
+        if (!Number.isFinite(sessionExpMs) || sessionExpMs <= Date.now()) throw new PublicAuthSignInRefreshTokenExpiredException();
 
-        const incomingHash = hashSessionSecret(verified.jti);
-        if (!session.sessionTokenHash || !timingSafeEqualHex(incomingHash, session.sessionTokenHash)) {
+        if (!session.sessionTokenHash || !timingSafeEqualHex(hashSessionSecret(verified.jti), session.sessionTokenHash)) {
           reuseDetected = { sessionId: session.sessionId, userId: session.userId };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
 
         const assignedRoles = await this.readRepository.findAssignedRolesByUserId(manager, session.userId);
-        if (!assignedRoles.includes(role)) {
-          throw new PublicAuthSignInRoleNotAssignedException();
-        }
+        if (!assignedRoles.includes(role)) throw new PublicAuthSignInRoleNotAssignedException();
 
         const authClaims =
           typeof this.readRepository.findAuthorizationClaimsByUserAndRole === 'function'
             ? await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, session.userId, role)
             : { permissions: [] };
-
-        if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId) {
-          const libActive = await this.readRepository.isLibraryActive(manager, authClaims.libraryId);
-          if (!libActive) throw new PublicAuthSignInRoleNotAssignedException();
+        if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && !(await this.readRepository.isLibraryActive(manager, authClaims.libraryId))) {
+          throw new PublicAuthSignInRoleNotAssignedException();
         }
 
         const issued = issueSessionTokenPair(
           {
-            userId: session.userId,
-            sessionId: session.sessionId,
-            email: session.email,
-            displayName: session.displayName,
-            role,
-            libraryId: authClaims.libraryId,
-            branchId: authClaims.branchId,
-            idempotencyKey: trimmedKey,
+            userId: session.userId, sessionId: session.sessionId, email: session.email, displayName: session.displayName, role,
+            libraryId: authClaims.libraryId, branchId: authClaims.branchId, idempotencyKey: trimmedKey,
             mustChangePassword: session.isTemporaryPassword,
           },
-          secret,
+          runtimeConfig,
         );
-
-        await this.writeRepository.rotateSessionToken(manager, {
-          sessionId: session.sessionId,
-          userId: session.userId,
-          newSessionTokenHash: issued.sessionTokenHash,
-          newExpiresAtIso: issued.refreshExpiresAt,
+        const rotated = await this.writeRepository.rotateSessionToken(manager, {
+          sessionId: session.sessionId, userId: session.userId, newSessionTokenHash: issued.sessionTokenHash, newExpiresAtIso: issued.refreshExpiresAt,
         });
-
-        await this.authContext?.warmAfterLogin({
-          actorId: session.userId,
-          sessionId: session.sessionId,
-          role,
-          expiresAtMs: Date.parse(issued.refreshExpiresAt),
-          libraryId: authClaims.libraryId,
-          branchId: authClaims.branchId,
-          permissions: authClaims.permissions,
-        });
+        if (!rotated) throw new PublicAuthSignInRefreshTokenRevokedException();
 
         await this.writeRepository.insertOutboxEvent(manager, {
           eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_REFRESHED,
           aggregateId: session.sessionId,
           payload: { sessionId: session.sessionId, userId: session.userId, role, expiresAt: issued.refreshExpiresAt },
         });
+        await this.writeRepository.insertAuditLog(manager, {
+          actorId: session.userId, actorRole: role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_REFRESHED,
+          resourceType: 'user_session', resourceId: session.sessionId, requestId, detail: 'Session refresh token rotated',
+          newValue: { sessionId: session.sessionId, role, expiresAt: issued.refreshExpiresAt },
+        });
 
         const apiSuccess: ApiSuccess<PublicAuthSignInResponseDto> = {
-          success: true,
-          message: 'AUTH.SESSION_REFRESHED',
-          data: this.mapper.toResponseDto(issued.sessionDomain),
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
+          success: true, message: 'AUTH.SESSION_REFRESHED', data: this.mapper.toResponseDto(issued.sessionDomain),
+          requestId, statusCode: HttpStatus.OK,
         };
-
         if (trimmedKey) {
           await this.writeRepository.saveIdempotencyRecord(manager, {
-            idempotencyKey: trimmedKey,
-            actorId: session.userId,
-            requestFingerprint,
-            responseStatus: HttpStatus.OK,
-            responsePayload: apiSuccess,
-            endpointKey: 'POST:/auth/refresh',
+            idempotencyKey: trimmedKey, actorId: session.userId, requestFingerprint, responseStatus: HttpStatus.OK,
+            responsePayload: apiSuccess, endpointKey: 'POST:/auth/refresh',
           });
         }
-
+        warmPayload = {
+          actorId: session.userId, sessionId: session.sessionId, role, expiresAtMs: Date.parse(issued.refreshExpiresAt),
+          libraryId: authClaims.libraryId, branchId: authClaims.branchId, permissions: authClaims.permissions,
+        };
         return apiSuccess;
       });
 
       if (reuseDetected) {
         const target = reuseDetected as { sessionId: string; userId: string };
-        try {
-          await this.writeRepository.revokeSessionById(this.dataSource.manager, target.sessionId, target.userId);
-          await this.authContext?.invalidateSession(target.userId, target.sessionId);
-        } catch {
-          // Best-effort revocation; still fail closed below.
-        }
+        await this.handleReuseRevocation(target.sessionId, target.userId, role, requestId);
         throw new PublicAuthSignInRefreshTokenReusedException();
       }
-
+      if (replayed) {
+        options?.onReplay?.();
+        return result;
+      }
+      if (warmPayload && this.authContext) {
+        try {
+          await this.authContext.warmAfterLogin(warmPayload);
+        } catch (err) {
+          this.logger.warn(`SIGN_IN.REFRESH_CACHE_WARM_FAILED requestId=${requestId} type=${err instanceof Error ? err.name : 'UnknownError'}`);
+        }
+      }
       return result;
     } catch (err) {
       if (err instanceof HttpException) throw err;
       const pgErr = err as { code?: string; constraint?: string; detail?: string } | null;
-      if (pgErr?.code === '23505') {
-        const meta = `${pgErr.constraint ?? ''} ${pgErr.detail ?? ''}`.toLowerCase();
-        if (meta.includes('idempotency')) {
-          throw new PublicAuthSignInIdempotencyConflictException();
-        }
+      if (pgErr?.code === '23505' && `${pgErr.constraint ?? ''} ${pgErr.detail ?? ''}`.toLowerCase().includes('idempotency')) {
+        throw new PublicAuthSignInIdempotencyConflictException();
       }
+      this.logger.error(`SIGN_IN.REFRESH_TX_FAILED requestId=${requestId} code=${pgErr?.code ?? 'UNKNOWN'} type=${err instanceof Error ? err.name : 'UnknownError'}`);
       throw new PublicAuthSignInTransactionFailedException();
     }
   }
 
-  /**
-   * Revokes the database session referenced by a valid refresh token (best-effort idempotent logout).
-   */
-  async logout(rawInput: unknown): Promise<ApiSuccess<{ signedOut: true }>> {
+  /** Revokes the database session referenced by a valid refresh token (idempotent logout with audit + outbox). */
+  async logout(rawInput: unknown, options?: SignInExecutionOptions): Promise<ApiSuccess<{ signedOut: true }>> {
     const dto = validateSignInDto(PublicAuthLogoutRequestDto, rawInput ?? {}, 'Invalid logout payload');
+    const requestId = resolveSignInRequestId(options?.requestId);
     if (this.dataSource?.isInitialized && dto.refreshToken?.trim()) {
       try {
-        const verified = verifyRefreshJwt(dto.refreshToken.trim(), this.getJwtSecret());
+        const verified = verifyRefreshJwt(dto.refreshToken.trim(), readSignInRuntimeConfig(this.configService).jwtSecret);
         if (verified.valid) {
-          await this.writeRepository.revokeSessionById(this.dataSource.manager, verified.sid, verified.sub);
-          await this.authContext?.invalidateSession(verified.sub, verified.sid);
+          const revoked = await this.dataSource.transaction(async (manager) => {
+            await this.writeRepository.applyTransactionTimeout(manager);
+            await this.writeRepository.acquireAdvisoryLock(manager, `auth:session:${verified.sid}`);
+            const changed = await this.writeRepository.revokeSessionById(manager, verified.sid, verified.sub);
+            if (changed) {
+              await this.writeRepository.insertOutboxEvent(manager, {
+                eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_REVOKED,
+                aggregateId: verified.sid,
+                payload: { sessionId: verified.sid, userId: verified.sub, reason: 'LOGOUT', requestId },
+              });
+              await this.writeRepository.insertAuditLog(manager, {
+                actorId: verified.sub, actorRole: verified.role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_REVOKED,
+                resourceType: 'user_session', resourceId: verified.sid, requestId, detail: 'User session revoked on logout',
+                newValue: { sessionId: verified.sid, reason: 'LOGOUT' },
+              });
+            }
+            return changed;
+          });
+          if (revoked) await this.authContext?.invalidateSession(verified.sub, verified.sid);
         }
-      } catch {
-        // Best-effort revocation during sign-out
+      } catch (err) {
+        this.logger.warn(`SIGN_IN.LOGOUT_REVOKE_FAILED requestId=${requestId} type=${err instanceof Error ? err.name : 'UnknownError'}`);
       }
     }
-    return {
-      success: true,
-      message: 'AUTH.SESSION_REVOKED',
-      data: { signedOut: true },
-      requestId: randomUUID(),
-      statusCode: HttpStatus.OK,
-    };
+    return { success: true, message: 'AUTH.SESSION_REVOKED', data: { signedOut: true }, requestId, statusCode: HttpStatus.OK };
   }
 }

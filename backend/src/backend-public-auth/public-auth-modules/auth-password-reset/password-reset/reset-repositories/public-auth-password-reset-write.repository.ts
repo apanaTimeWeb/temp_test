@@ -1,12 +1,16 @@
-// RESPONSIBILITY: Write repository for atomic OTP consumption, attempt tracking, password hash update, and session revocation (Rule 7, 99).
-// FLOW: Service -> PublicAuthPasswordResetWriteRepository -> Master PostgreSQL
+// RESPONSIBILITY: Write repository for atomic OTP consumption, attempt tracking, password update, locks, and session revocation (Rule 7, 29, 41, 97, 99).
+// FLOW: PublicAuthPasswordResetService -> PublicAuthPasswordResetWriteRepository -> Master PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import type { EntityManager } from 'typeorm';
-import type { ResetOutboxEventInput } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-types/public-auth-password-reset.types.js';
+import type {
+  InsertResetAuditInput,
+  ResetOutboxEventInput,
+  SaveResetIdempotencyInput,
+} from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-types/public-auth-password-reset.types.js';
 
 function extractReturningRows<T>(raw: unknown): T[] {
   if (!Array.isArray(raw)) return [];
@@ -16,17 +20,33 @@ function extractReturningRows<T>(raw: unknown): T[] {
   return raw as T[];
 }
 
+/**
+ * [Scope: MASTER_DB] Parameterized transactional writes and 64-bit advisory locks for password reset.
+ */
 @Injectable()
 export class PublicAuthPasswordResetWriteRepository {
   /**
-   * [Scope: MASTER_DB] Acquires transaction-scoped advisory lock per user credential.
+   * Bounds query execution time inside the current transaction using `SET LOCAL statement_timeout` (Rule 97).
    */
-  async acquireUserLock(manager: EntityManager, userId: string): Promise<void> {
-    await manager.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`user_cred:${userId}`]);
+  async setTransactionStatementTimeout(manager: EntityManager, timeoutMs: number): Promise<void> {
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 60_000) {
+      throw new InternalServerErrorException('RESET_TIMEOUT_CONFIG_INVALID');
+    }
+    await manager.query(`SET LOCAL statement_timeout = ${timeoutMs}`);
   }
 
   /**
-   * [Scope: MASTER_DB] Increments failed attempt count on the latest active OTP for an account (ISSUE-092).
+   * Acquires 64-bit transaction-scoped advisory locks in sorted order to serialize credential mutations (Rule 41).
+   */
+  async acquireAdvisoryLocks(manager: EntityManager, lockKeys: readonly string[]): Promise<void> {
+    const ordered = [...new Set(lockKeys)].sort((a, b) => a.localeCompare(b));
+    for (const lockKey of ordered) {
+      await manager.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [lockKey]);
+    }
+  }
+
+  /**
+   * Increments failed attempt count on the latest active non-deleted OTP for an account (Rule 29).
    */
   async incrementFailedOtpAttempts(manager: EntityManager, userId: string): Promise<void> {
     await manager.query(
@@ -34,7 +54,7 @@ export class PublicAuthPasswordResetWriteRepository {
        SET attempt_count = attempt_count + 1, updated_at = CURRENT_TIMESTAMP
        WHERE id = (
          SELECT id FROM public.password_reset_otps
-         WHERE user_id = $1::uuid AND consumed_at IS NULL AND revoked_at IS NULL
+         WHERE user_id = $1::uuid AND consumed_at IS NULL AND revoked_at IS NULL AND deleted_at IS NULL
          ORDER BY created_at DESC
          LIMIT 1
        )`,
@@ -43,7 +63,7 @@ export class PublicAuthPasswordResetWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Atomically consumes OTP while rechecking attempt_count < max_attempts (ISSUE-093).
+   * Atomically consumes an OTP while verifying unconsumed, unrevoked, non-deleted, unexpired, and attempt bounds.
    */
   async consumeOtp(manager: EntityManager, otpId: string): Promise<boolean> {
     const consumed = extractReturningRows<{ id: string }>(await manager.query(
@@ -52,6 +72,7 @@ export class PublicAuthPasswordResetWriteRepository {
        WHERE id = $1::uuid
          AND consumed_at IS NULL
          AND revoked_at IS NULL
+         AND deleted_at IS NULL
          AND attempt_count < max_attempts
          AND expires_at > clock_timestamp()
        RETURNING id::text AS id`,
@@ -61,7 +82,7 @@ export class PublicAuthPasswordResetWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Updates password hash and returns true only if 1 active user row was updated (ISSUE-094).
+   * Updates `public.users.password_hash` and increments `revision` only for a live user row.
    */
   async updateUserPassword(manager: EntityManager, userId: string, newPasswordHash: string): Promise<boolean> {
     const updated = extractReturningRows<{ id: string }>(await manager.query(
@@ -75,7 +96,7 @@ export class PublicAuthPasswordResetWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Revokes all active sessions for the user.
+   * Revokes all active non-deleted sessions for the user (`Rule 52`).
    */
   async revokeAllActiveSessions(manager: EntityManager, userId: string): Promise<void> {
     await manager.query(
@@ -87,7 +108,7 @@ export class PublicAuthPasswordResetWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Appends durable reset/session-revocation event to `public.outbox_events`.
+   * Appends a durable reset/session-revocation event to `public.outbox_events` (Rule 8 A.1).
    */
   async insertOutboxEvent(manager: EntityManager, input: ResetOutboxEventInput): Promise<void> {
     await manager.query(
@@ -99,18 +120,9 @@ export class PublicAuthPasswordResetWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Saves payload-bound idempotency record for `POST:/auth/reset-password`.
+   * Saves a durable payload-bound idempotency record for `POST:/auth/reset-password` (Rule 103).
    */
-  async saveIdempotencyRecord(
-    manager: EntityManager,
-    input: {
-      idempotencyKey: string;
-      actorId: string;
-      requestFingerprint: string;
-      responseStatus: number;
-      responsePayload: unknown;
-    },
-  ): Promise<void> {
+  async saveIdempotencyRecord(manager: EntityManager, input: SaveResetIdempotencyInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.idempotency_keys
         (id, actor_id, tenant_scope_key, endpoint_key, idempotency_key, request_fingerprint, status, response_status, response_payload, expires_at, created_at, updated_at)
@@ -127,24 +139,13 @@ export class PublicAuthPasswordResetWriteRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Appends a PII-safe transactional record into `public.audit_logs` (Rule 30).
+   * Appends a PII-safe immutable audit record into `public.audit_logs` linked by `requestId` (Rule 30).
    */
-  async insertAuditLog(
-    manager: EntityManager,
-    input: {
-      actorId: string;
-      actorRole: string;
-      operation: string;
-      resourceType: string;
-      resourceId: string;
-      detail: string;
-      newValue: Record<string, unknown>;
-    },
-  ): Promise<void> {
+  async insertAuditLog(manager: EntityManager, input: InsertResetAuditInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.audit_logs
-        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, detail, new_value, created_at)
-       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7, $8::jsonb, clock_timestamp())`,
+        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, detail, new_value, created_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7::uuid, $8, $9::jsonb, clock_timestamp())`,
       [
         randomUUID(),
         input.actorId,
@@ -152,6 +153,7 @@ export class PublicAuthPasswordResetWriteRepository {
         input.operation,
         input.resourceType,
         input.resourceId,
+        input.requestId ?? null,
         input.detail,
         JSON.stringify(input.newValue),
       ],

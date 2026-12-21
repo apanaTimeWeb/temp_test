@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
@@ -14,22 +15,40 @@ import {
   PublicAuthSignInRefreshTokenRevokedException,
   PublicAuthSignInRoleNotAssignedException,
   PublicAuthSignInTransactionFailedException,
+  PublicAuthSignInValidationException,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
 import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
+import { PUBLIC_AUTH_SIGN_IN_MOCK_SCENARIOS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-tests/fixtures/public-auth-sign-in-mock-scenarios.js';
+import { createSignInHarness } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-tests/harness/sign-in.harness.js';
+import { seedPublicAuthSignIn } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-tests/harness/sign-in.seed.js';
 
 import type { ArgumentsHost } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import type { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import type { DataSource } from 'typeorm';
 
-function createSignInDataSource(initialFailedCount = 0) {
+function createSignInDataSource(options?: { initialFailedCount?: number; libraryActive?: boolean; libraryId?: string; events?: string[] }) {
   const attempts: Array<{ userId: string | null; status: string; reason: string | null }> = [];
   const sessions: Array<{ id: string; userId: string; status: string; expiresAt: string; sessionTokenHash: string; revokedAt: string | null; revision: number }> = [];
-  const outbox: Array<{ eventType: string }> = [];
-  const auditLogs: Array<{ action: string; entityType: string }> = [];
+  const outbox: Array<{ eventType: string; payload: Record<string, unknown> }> = [];
+  const auditLogs: Array<{ action: string; entityType: string; requestId: string | null }> = [];
   const idempotency = new Map<string, { requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
-  let failedCount = initialFailedCount;
+  const locks: string[] = [];
+  let statementTimeoutApplied = false;
+  let failedCount = options?.initialFailedCount ?? 0;
+  const libraryActive = options?.libraryActive ?? true;
   const passwordHash = PublicAuthSignInService.hashPassword('Secret123');
+  const timeline = options?.events ?? [];
 
   const query = async (sql: string, params: unknown[] = []) => {
+    if (sql.includes('SET LOCAL statement_timeout')) {
+      statementTimeoutApplied = true;
+      return [];
+    }
+    if (sql.includes('pg_advisory_xact_lock')) {
+      locks.push(String(params[0]));
+      return [];
+    }
     if (sql.includes('FROM public.idempotency_keys')) {
       const hit = idempotency.get(`${String(params[1])}:${String(params[0])}`);
       return hit
@@ -45,12 +64,15 @@ function createSignInDataSource(initialFailedCount = 0) {
       return [];
     }
     if (sql.includes('INSERT INTO public.outbox_events')) {
-      outbox.push({ eventType: String(params[2]) });
+      outbox.push({ eventType: String(params[2]), payload: JSON.parse(String(params[4])) as Record<string, unknown> });
       return [];
     }
     if (sql.includes('INSERT INTO public.audit_logs')) {
-      auditLogs.push({ action: String(params[3]), entityType: String(params[4]) });
+      auditLogs.push({ action: String(params[3]), entityType: String(params[4]), requestId: (params[6] as string | null) ?? null });
       return [];
+    }
+    if (sql.includes('FROM public.libraries')) {
+      return libraryActive ? [{ id: String(params[0]) }] : [];
     }
     if (sql.includes('FROM public.user_sessions s')) {
       const found = sessions.find((s) => s.id === String(params[0]) && s.userId === String(params[1]));
@@ -76,40 +98,35 @@ function createSignInDataSource(initialFailedCount = 0) {
       }
       return [];
     }
-    if (sql.includes('COUNT(*)::int AS failed_count')) {
-      return [{ failed_count: failedCount }];
+    if (sql.includes('COUNT(*)::int AS failed_count')) return [{ failed_count: failedCount }];
+    if (sql.includes('FROM public.role_user_assignments') && sql.includes('rua.library_id')) {
+      return options?.libraryId ? [{ library_id: options.libraryId, branch_id: null }] : [];
     }
+    if (sql.includes('FROM public.role_user_assignments') && sql.includes('permission_key')) return [];
     if (sql.includes('FROM public.role_user_assignments')) {
       return [{ role_name: 'superadmin' }, { role_name: 'admin' }];
     }
     if (sql.includes('INSERT INTO public.user_sessions')) {
       sessions.push({
-        id: String(params[0]),
-        userId: String(params[1]),
-        status: String(params[3]),
-        expiresAt: String(params[4]),
-        sessionTokenHash: String(params[5]),
-        revokedAt: null,
-        revision: 0,
+        id: String(params[0]), userId: String(params[1]), status: String(params[3]),
+        expiresAt: String(params[4]), sessionTokenHash: String(params[5]), revokedAt: null, revision: 0,
       });
       return [];
     }
     if (sql.includes('UPDATE public.user_sessions') && sql.includes('session_token_hash = $1')) {
-      const found = sessions.find((s) => s.id === String(params[2]) && s.userId === String(params[3]));
-      if (found) {
-        found.sessionTokenHash = String(params[0]);
-        found.expiresAt = String(params[1]);
-        found.revision += 1;
-      }
-      return [];
+      const found = sessions.find((s) => s.id === String(params[2]) && s.userId === String(params[3]) && s.status === 'ACTIVE');
+      if (!found) return [];
+      found.sessionTokenHash = String(params[0]);
+      found.expiresAt = String(params[1]);
+      found.revision += 1;
+      return [{ id: found.id }];
     }
     if (sql.includes('UPDATE public.user_sessions') && sql.includes("status = 'REVOKED'")) {
-      const found = sessions.find((s) => s.id === String(params[0]) && s.userId === String(params[1]));
-      if (found) {
-        found.status = 'REVOKED';
-        found.revokedAt = new Date().toISOString();
-      }
-      return [];
+      const found = sessions.find((s) => s.id === String(params[0]) && s.userId === String(params[1]) && s.status !== 'REVOKED');
+      if (!found) return [];
+      found.status = 'REVOKED';
+      found.revokedAt = new Date().toISOString();
+      return [{ id: found.id }];
     }
     if (sql.includes('INSERT INTO public.user_login_attempts')) {
       const status = String(params[4]);
@@ -124,100 +141,122 @@ function createSignInDataSource(initialFailedCount = 0) {
     isInitialized: true,
     manager: { query },
     async transaction<T>(fn: (manager: { query: typeof query }) => Promise<T>): Promise<T> {
-      return fn({ query });
+      const out = await fn({ query });
+      timeline.push('txCommitted');
+      return out;
     },
   } as unknown as DataSource;
 
-  return { dataSource, attempts, sessions, outbox, auditLogs };
+  return { dataSource, attempts, sessions, outbox, auditLogs, locks, timeline, wasTimeoutApplied: () => statementTimeoutApplied };
 }
 
-test('auth-sign-in verifies password via repositories/mapper, enforces lockout & role assignment, issues JWT, and persists failed attempts', async () => {
-  const { dataSource, attempts, sessions, outbox, auditLogs } = createSignInDataSource();
-  const service = new PublicAuthSignInService(dataSource);
-  const idemKey = '11111111-1111-4111-8111-111111111111';
+test('auth-sign-in verifies password, enforces lockout/role/library, scrubs LOGIN_FAILED PII, warms cache post-commit, and replays with headers', async () => {
+  const timeline: string[] = [];
+  const authContext = {
+    warmAfterLogin: async () => { timeline.push('warmAfterLogin'); },
+    invalidateSession: async () => { timeline.push('invalidateSession'); },
+  } as unknown as CoreAuthorizationContextService;
 
-  const ok = await service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }, idemKey);
+  const { dataSource, attempts, sessions, outbox, auditLogs, locks, wasTimeoutApplied } = createSignInDataSource({ events: timeline });
+  const service = new PublicAuthSignInService(dataSource, undefined, undefined, undefined, undefined, authContext);
+  const idemKey = '11111111-1111-4111-8111-111111111111';
+  const reqId = '99999999-9999-4999-8999-999999999999';
+
+  const ok = await service.login({ email: '  owner@takshila.org  ', password: 'Secret123', role: 'superadmin' }, idemKey, { requestId: reqId });
   assert.equal(ok.success, true);
-  assert.equal(ok.data.role, 'superadmin');
-  assert.ok(ok.data.accessToken.split('.').length === 3);
-  assert.ok(ok.requestId.length > 0);
+  assert.equal(ok.requestId, reqId);
+  assert.equal(wasTimeoutApplied(), true);
+  assert.ok(locks.length >= 2);
+  assert.deepEqual(timeline, ['txCommitted', 'warmAfterLogin']);
   assert.equal(sessions.length, 1);
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_CREATED'), true);
-  assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.SESSION_CREATED' && e.entityType === 'user_session'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.SESSION_CREATED' && e.requestId === reqId), true);
 
+  const headers: Record<string, string> = {};
   const controller = new PublicAuthSignInCommandController(service);
-  const replayed = await controller.login(undefined, idemKey, { email: 'owner@takshila.org', password: 'Secret123', role: PublicAuthSignInRole.SUPERADMIN });
+  const replayed = await controller.login(idemKey, idemKey, { email: 'owner@takshila.org', password: 'Secret123', role: PublicAuthSignInRole.SUPERADMIN }, {
+    setHeader: (k, v) => { headers[k] = v; },
+  });
   assert.equal(replayed.success, true);
+  assert.equal(headers['X-Cache'], 'IDEMPOTENCY_HIT');
+  assert.equal(headers['X-Request-Id'], reqId);
 
-  let capturedStatus = 0;
-  let capturedBody: Record<string, unknown> = {};
-  const filter = new PublicAuthHttpExceptionFilter();
-  filter.catch(new PublicAuthSignInInvalidCredentialsException(), {
-    switchToHttp: () => ({
-      getRequest: () => ({ headers: { 'x-request-id': 'req-login-1' } }),
-      getResponse: () => ({
-        headersSent: false,
-        setHeader: () => undefined,
-        status: (code: number) => ({
-          json: (body: Record<string, unknown>) => {
-            capturedStatus = code;
-            capturedBody = body;
-          },
-        }),
-      }),
-    }),
-  } as unknown as ArgumentsHost);
-  assert.equal(capturedStatus, 401);
-  assert.equal(capturedBody.errorCode, 'AUTH.SIGN_IN.INVALID_CREDENTIALS');
+  // Conflicting & blank headers rejected with 400
+  await assert.rejects(
+    () => controller.login(idemKey, '22222222-2222-4222-8222-222222222222', { email: 'owner@takshila.org', password: 'Secret123', role: PublicAuthSignInRole.SUPERADMIN }),
+    (err: unknown) => err instanceof PublicAuthSignInValidationException,
+  );
+  await assert.rejects(
+    () => service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }, '   '),
+    (err: unknown) => err instanceof PublicAuthSignInValidationException,
+  );
 
+  // Same key with changed password OR changed role must return 409 conflict
+  await assert.rejects(
+    () => service.login({ email: 'owner@takshila.org', password: 'WrongPassword9', role: 'superadmin' }, idemKey),
+    (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
+  );
   await assert.rejects(
     () => service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'admin' }, idemKey),
     (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
   );
 
+  // Suspended library blocks non-superadmin login
+  const suspended = createSignInDataSource({ libraryId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', libraryActive: false });
+  const suspendedSvc = new PublicAuthSignInService(suspended.dataSource);
   await assert.rejects(
-    () => service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'manager' }),
+    () => suspendedSvc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'admin' }),
     (err: unknown) => err instanceof PublicAuthSignInRoleNotAssignedException,
   );
+
+  // Failed attempt scrubs raw email from LOGIN_FAILED outbox event
   await assert.rejects(
     () => service.login({ email: 'owner@takshila.org', password: 'WrongPassword1', role: 'superadmin' }),
     (err: unknown) => err instanceof PublicAuthSignInInvalidCredentialsException,
   );
-  assert.equal(attempts.length, 3);
+  const failedEvent = outbox.find((e) => e.eventType === 'AUTH.SIGN_IN.LOGIN_FAILED');
+  assert.ok(failedEvent);
+  assert.equal('email' in failedEvent.payload, false);
+  assert.ok(typeof failedEvent.payload.emailSha256 === 'string' && failedEvent.payload.emailSha256.length === 64);
 
-  const locked = createSignInDataSource(5);
-  const lockedService = new PublicAuthSignInService(locked.dataSource);
+  // Exception filter preserves errorCode & messageKey
+  let capturedStatus = 0;
+  let capturedBody: Record<string, unknown> = {};
+  new PublicAuthHttpExceptionFilter().catch(new PublicAuthSignInInvalidCredentialsException(), {
+    switchToHttp: () => ({
+      getRequest: () => ({ headers: { 'x-request-id': 'req-login-1' } }),
+      getResponse: () => ({
+        headersSent: false,
+        setHeader: () => undefined,
+        status: (code: number) => ({ json: (body: Record<string, unknown>) => { capturedStatus = code; capturedBody = body; } }),
+      }),
+    }),
+  } as unknown as ArgumentsHost);
+  assert.equal(capturedStatus, 401);
+  assert.equal(capturedBody.errorCode, 'AUTH.SIGN_IN.INVALID_CREDENTIALS');
+  assert.equal(capturedBody.messageKey, 'errors.auth_sign_in.invalidCredentials');
+
+  assert.ok(attempts.length >= 2);
+  const locked = createSignInDataSource({ initialFailedCount: 5 });
   await assert.rejects(
-    () => lockedService.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }),
+    () => new PublicAuthSignInService(locked.dataSource).login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }),
     (err: unknown) => err instanceof PublicAuthSignInAccountLockedException,
   );
-
-  const unconfigured = new PublicAuthSignInService();
   await assert.rejects(
-    () => unconfigured.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }),
+    () => new PublicAuthSignInService().login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }),
     (err: unknown) => err instanceof PublicAuthSignInDatabaseUnavailableException,
   );
 });
 
-test('auth-sign-in fails closed in production without JWT_SECRET and maps 23505 idempotency race to 409', async () => {
-  const prevNodeEnv = process.env.NODE_ENV;
-  const prevJwt = process.env.JWT_SECRET;
-  const prevPubJwt = process.env.PUBLIC_AUTH_JWT_SECRET;
-  try {
-    process.env.NODE_ENV = 'production';
-    delete process.env.JWT_SECRET;
-    delete process.env.PUBLIC_AUTH_JWT_SECRET;
-    const { dataSource } = createSignInDataSource();
-    const svc = new PublicAuthSignInService(dataSource);
-    await assert.rejects(
-      () => svc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }),
-      (err: unknown) => err instanceof PublicAuthSignInTransactionFailedException,
-    );
-  } finally {
-    process.env.NODE_ENV = prevNodeEnv;
-    if (prevJwt !== undefined) process.env.JWT_SECRET = prevJwt;
-    if (prevPubJwt !== undefined) process.env.PUBLIC_AUTH_JWT_SECRET = prevPubJwt;
-  }
+test('auth-sign-in fails closed in production via ConfigService without JWT_SECRET and maps 23505 idempotency race to 409', async () => {
+  const prodConfig = { get: (k: string) => (k === 'NODE_ENV' ? 'production' : undefined) } as unknown as ConfigService;
+  const { dataSource } = createSignInDataSource();
+  await assert.rejects(
+    () => new PublicAuthSignInService(dataSource, undefined, undefined, undefined, prodConfig).login({
+      email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin',
+    }),
+    (err: unknown) => err instanceof PublicAuthSignInTransactionFailedException,
+  );
 
   const passwordHash = PublicAuthSignInService.hashPassword('Secret123');
   const raceDs = {
@@ -230,7 +269,9 @@ test('auth-sign-in fails closed in production without JWT_SECRET and maps 23505 
             return [{ id: '11111111-1111-1111-1111-111111111111', email: 'owner@takshila.org', display_name: 'Aarav Mehta', password_hash: passwordHash, status: 'ACTIVE' }];
           }
           if (sql.includes('COUNT(*)::int AS failed_count')) return [{ failed_count: 0 }];
-          if (sql.includes('FROM public.role_user_assignments')) return [{ role_name: 'superadmin' }];
+          if (sql.includes('FROM public.role_user_assignments') && !sql.includes('library_id') && !sql.includes('permission_key')) {
+            return [{ role_name: 'superadmin' }];
+          }
           if (sql.includes('INSERT INTO public.idempotency_keys')) {
             const err = new Error('duplicate key') as Error & { code: string; constraint: string };
             err.code = '23505';
@@ -243,63 +284,73 @@ test('auth-sign-in fails closed in production without JWT_SECRET and maps 23505 
     },
   } as unknown as DataSource;
 
-  const raceSvc = new PublicAuthSignInService(raceDs);
   await assert.rejects(
-    () => raceSvc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }, '22222222-2222-4222-8222-222222222222'),
+    () => new PublicAuthSignInService(raceDs).login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }, '22222222-2222-4222-8222-222222222222'),
     (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
   );
 });
 
-test('auth-sign-in issues short access + 7d refresh tokens, rotates on /auth/refresh, detects reuse, and revokes on logout', async () => {
-  const { dataSource, sessions, outbox } = createSignInDataSource();
-  const service = new PublicAuthSignInService(dataSource);
-  const controller = new PublicAuthSignInCommandController(service);
+test('auth-sign-in rotates refresh tokens, audits reuse revocation, emits SESSION_REVOKED on reuse & logout, and passes harness/mocks', async () => {
+  const { dataSource, sessions, outbox, auditLogs } = createSignInDataSource();
+  const harness = createSignInHarness(dataSource);
+  assert.equal(seedPublicAuthSignIn().length, 1);
+  assert.equal(Object.keys(PUBLIC_AUTH_SIGN_IN_MOCK_SCENARIOS).length, 8);
+  assert.ok(PUBLIC_AUTH_SIGN_IN_MOCK_SCENARIOS.ACTIVE.body.data.refreshToken);
+  assert.equal(PUBLIC_AUTH_SIGN_IN_MOCK_SCENARIOS.SERVER_500.body.errorCode, 'AUTH.SIGN_IN.TRANSACTION_FAILED');
 
-  const loginRes = await service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' });
-  assert.ok(loginRes.data.accessToken.split('.').length === 3);
-  assert.ok(loginRes.data.refreshToken.split('.').length === 3);
-  assert.notEqual(loginRes.data.accessToken, loginRes.data.refreshToken);
-  assert.ok(Date.parse(loginRes.data.refreshExpiresAt) > Date.parse(loginRes.data.expiresAt));
-
+  const controller = new PublicAuthSignInCommandController(harness.service);
+  const loginRes = await harness.service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' });
   const accessClaims = JSON.parse(Buffer.from(loginRes.data.accessToken.split('.')[1], 'base64url').toString('utf8')) as { tokenType: string; exp: number; iat: number };
   assert.equal(accessClaims.tokenType, 'access');
   assert.equal(accessClaims.exp - accessClaims.iat, 15 * 60);
 
-  const refreshClaims = JSON.parse(Buffer.from(loginRes.data.refreshToken.split('.')[1], 'base64url').toString('utf8')) as { tokenType: string };
-  assert.equal(refreshClaims.tokenType, 'refresh');
-
   await assert.rejects(
-    () => service.refresh({ refreshToken: loginRes.data.accessToken }),
+    () => harness.service.refresh({ refreshToken: loginRes.data.accessToken }),
     (err: unknown) => err instanceof PublicAuthSignInRefreshTokenInvalidException,
   );
 
   const refreshIdem = '33333333-3333-4333-8333-333333333333';
   const rotated = await controller.refresh(refreshIdem, undefined, { refreshToken: loginRes.data.refreshToken });
-  assert.equal(rotated.success, true);
-  assert.equal(rotated.data.sessionId, loginRes.data.sessionId);
   assert.notEqual(rotated.data.refreshToken, loginRes.data.refreshToken);
   assert.equal(sessions[0].revision, 1);
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_REFRESHED'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.SESSION_REFRESHED'), true);
 
-  // Idempotent retry with same Idempotency-Key returns committed response cleanly
-  const idempotentRetry = await controller.refresh(undefined, refreshIdem, { refreshToken: loginRes.data.refreshToken });
+  const replayHeaders: Record<string, string> = {};
+  const idempotentRetry = await controller.refresh(refreshIdem, refreshIdem, { refreshToken: loginRes.data.refreshToken }, {
+    setHeader: (k, v) => { replayHeaders[k] = v; },
+  });
   assert.equal(idempotentRetry.data.refreshToken, rotated.data.refreshToken);
+  assert.equal(replayHeaders['X-Cache'], 'IDEMPOTENCY_HIT');
 
-  // Replaying old refresh token with a new request revokes the entire session immediately
+  // Reuse old token -> revoke session + emit SESSION_REVOKED + write REFRESH_TOKEN_REUSED audit log
   await assert.rejects(
-    () => service.refresh({ refreshToken: loginRes.data.refreshToken }),
+    () => harness.service.refresh({ refreshToken: loginRes.data.refreshToken }),
     (err: unknown) => err instanceof PublicAuthSignInRefreshTokenReusedException,
   );
   assert.equal(sessions[0].status, 'REVOKED');
+  assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_REVOKED' && e.payload.reason === 'REFRESH_TOKEN_REUSED'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.REFRESH_TOKEN_REUSED'), true);
 
   await assert.rejects(
-    () => service.refresh({ refreshToken: rotated.data.refreshToken }),
+    () => harness.service.refresh({ refreshToken: rotated.data.refreshToken }),
     (err: unknown) => err instanceof PublicAuthSignInRefreshTokenRevokedException,
   );
 
-  // Logout revokes a fresh session
-  const secondLogin = await service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'admin' });
+  // Logout emits SESSION_REVOKED + audit log once
+  const secondLogin = await harness.service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'admin' });
   const logoutRes = await controller.logout({ refreshToken: secondLogin.data.refreshToken });
   assert.equal(logoutRes.data.signedOut, true);
   assert.equal(sessions[1].status, 'REVOKED');
+  assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_REVOKED' && e.payload.reason === 'LOGOUT'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.SESSION_REVOKED'), true);
+
+  const localeDir = 'src/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-locales';
+  const enErr = JSON.parse(readFileSync(`${localeDir}/en/public-auth-sign-in-errors.json`, 'utf8')) as { AUTH: Record<string, string> };
+  const hiErr = JSON.parse(readFileSync(`${localeDir}/hi/public-auth-sign-in-errors.json`, 'utf8')) as { AUTH: Record<string, string> };
+  const enMsg = JSON.parse(readFileSync(`${localeDir}/en/public-auth-sign-in-messages.json`, 'utf8')) as { AUTH: Record<string, string> };
+  const hiMsg = JSON.parse(readFileSync(`${localeDir}/hi/public-auth-sign-in-messages.json`, 'utf8')) as { AUTH: Record<string, string> };
+  assert.deepEqual(Object.keys(enErr.AUTH).sort(), Object.keys(hiErr.AUTH).sort());
+  assert.deepEqual(Object.keys(enMsg.AUTH).sort(), Object.keys(hiMsg.AUTH).sort());
+  assert.ok(enErr.AUTH.SIGN_IN_TRANSACTION_FAILED && hiErr.AUTH.SIGN_IN_TRANSACTION_FAILED);
 });

@@ -29,11 +29,18 @@ const CATEGORY_BY_STATUS: Readonly<Record<number, string>> = {
   [HttpStatus.UNAUTHORIZED]: 'UNAUTHORIZED',
   [HttpStatus.FORBIDDEN]: 'FORBIDDEN',
   [HttpStatus.NOT_FOUND]: 'NOT_FOUND',
+  [HttpStatus.REQUEST_TIMEOUT]: 'REQUEST_TIMEOUT',
   [HttpStatus.CONFLICT]: 'CONFLICT',
+  [HttpStatus.UNPROCESSABLE_ENTITY]: 'VALIDATION_ERROR',
   [HttpStatus.TOO_MANY_REQUESTS]: 'TOO_MANY_REQUESTS',
   [HttpStatus.INTERNAL_SERVER_ERROR]: 'INTERNAL_SERVER_ERROR',
+  [HttpStatus.BAD_GATEWAY]: 'BAD_GATEWAY',
   [HttpStatus.SERVICE_UNAVAILABLE]: 'SERVICE_UNAVAILABLE',
+  [HttpStatus.GATEWAY_TIMEOUT]: 'GATEWAY_TIMEOUT',
 };
+
+const SAFE_ERROR_CODE_RE = /^[A-Z][A-Z0-9_]{1,63}(?:\.[A-Z][A-Z0-9_]{0,63}){0,4}$/;
+const SAFE_MESSAGE_KEY_RE = /^[a-z0-9_.-]{1,120}$/i;
 
 function toValidationItems(rawResponse: Record<string, unknown>): ValidationErrorItem[] | undefined {
   if (Array.isArray(rawResponse.validationErrors)) {
@@ -92,6 +99,7 @@ export class PublicAuthHttpExceptionFilter implements ExceptionFilter {
     let error = CATEGORY_BY_STATUS[HttpStatus.INTERNAL_SERVER_ERROR] ?? 'INTERNAL_SERVER_ERROR';
     let errorCode = 'SYSTEM.REQUEST.FAILED';
     let message = 'Request could not be completed.';
+    let messageKey: string | undefined;
     let validationErrors: ValidationErrorItem[] | undefined;
 
     if (exception instanceof HttpException) {
@@ -102,24 +110,34 @@ export class PublicAuthHttpExceptionFilter implements ExceptionFilter {
       if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
         const obj = raw as Record<string, unknown>;
         if (typeof obj.error === 'string' && obj.error.trim().length > 0) error = obj.error;
-        if (typeof obj.errorCode === 'string' && obj.errorCode.trim().length > 0) errorCode = obj.errorCode;
+        if (typeof obj.errorCode === 'string' && SAFE_ERROR_CODE_RE.test(obj.errorCode.trim())) errorCode = obj.errorCode.trim();
         else if (statusCode === HttpStatus.BAD_REQUEST) errorCode = 'VALIDATION.DTO.FAILED';
         else if (statusCode === HttpStatus.UNAUTHORIZED) errorCode = 'AUTH.TOKEN.INVALID';
         else if (statusCode === HttpStatus.FORBIDDEN) errorCode = 'AUTH.PLATFORM.FORBIDDEN';
         else if (statusCode === HttpStatus.CONFLICT) errorCode = 'HTTP.RESOURCE.CONFLICT';
         else if (statusCode === HttpStatus.TOO_MANY_REQUESTS) errorCode = 'RATE_LIMIT.REQUEST.EXCEEDED';
 
-        if (typeof obj.message === 'string' && obj.message.trim().length > 0) message = obj.message;
-        else if (statusCode === HttpStatus.BAD_REQUEST) message = 'Validation failed. Please check the highlighted fields.';
+        if (typeof obj.messageKey === 'string' && SAFE_MESSAGE_KEY_RE.test(obj.messageKey.trim())) {
+          messageKey = obj.messageKey.trim();
+        }
+        if (typeof obj.message === 'string' && obj.message.trim().length > 0) {
+          const trimmedMessage = obj.message.trim();
+          message =
+            statusCode >= HttpStatus.INTERNAL_SERVER_ERROR && !SAFE_ERROR_CODE_RE.test(trimmedMessage)
+              ? 'Request could not be completed.'
+              : trimmedMessage;
+        } else if (statusCode === HttpStatus.BAD_REQUEST) {
+          message = 'Validation failed. Please check the highlighted fields.';
+        }
         validationErrors = toValidationItems(obj);
-      } else if (typeof raw === 'string' && raw.trim().length > 0) {
-        errorCode = raw;
+      } else if (typeof raw === 'string' && SAFE_ERROR_CODE_RE.test(raw.trim())) {
+        errorCode = raw.trim();
       }
     } else if (exception instanceof Error) {
       this.logger.error(`[${requestId}] Unhandled exception in public-auth`, exception.stack);
     }
 
-    const body: ApiFailure = {
+    const body: ApiFailure & { readonly messageKey?: string } = {
       success: false,
       message,
       data: null,
@@ -127,6 +145,7 @@ export class PublicAuthHttpExceptionFilter implements ExceptionFilter {
       errorCode,
       statusCode,
       requestId,
+      ...(messageKey ? { messageKey } : {}),
       ...(validationErrors ? { validationErrors } : {}),
     };
 

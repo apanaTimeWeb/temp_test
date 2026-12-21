@@ -169,6 +169,7 @@ import { ManagerMembersIdCardGeneratorCreateTable1796600000027 } from '@/backend
 import { ManagerSeatsHistoryCreateTable1796600000028 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-migrations/1796600000028-ManagerSeatsHistory-CreateTable.js';
 import { ManagerCoreIdempotencyCreateTable1796600000029 } from '@/backend-manager/manager-core/manager-migrations/1796600000029-ManagerCoreIdempotency-CreateTable.js';
 import { ManagerCoreReconcileFreshSchemaDrift1796600000050 } from '@/backend-manager/manager-core/manager-migrations/1796600000050-ManagerCore-ReconcileFreshSchemaDrift.js';
+import { CoreIdempotencyAllowAnonymousActor1796600000060 } from '@/core/idempotency/migrations/master/1796600000060-CoreIdempotency-AllowAnonymousActor.js';
 import { SuperadminBranchesOverviewEnsureStateColumn1796600000030 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000030-SuperadminBranchesOverview-EnsureStateColumn.js';
 import { AdminCoreDropDuplicateIndexes1796600000040 } from '@/backend-admin/admin-core/admin-migrations/1796600000040-AdminCore-DropDuplicateIndexes.js';
 import { AdminCoreSyncEnumAndPartialIndexes1796600000041 } from '@/backend-admin/admin-core/admin-migrations/1796600000041-AdminCore-SyncEnumAndPartialIndexes.js';
@@ -345,4 +346,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminCoreDropDuplicateIndexes1796600000040,
   AdminCoreSyncEnumAndPartialIndexes1796600000041,
   ManagerCoreReconcileFreshSchemaDrift1796600000050,
+  CoreIdempotencyAllowAnonymousActor1796600000060,
 ] as const;

@@ -1,0 +1,6 @@
+{
+  "AUTH": {
+    "REGISTRATION_CREATED": "Account registered successfully.",
+    "REGISTRATION_REPLAYED": "Account registration replayed from idempotency cache."
+  }
+}

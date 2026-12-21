@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Read repository for account registration idempotency and duplicate checks (Rule 7, 39A).
-// FLOW: Service -> PublicAuthRegistrationReadRepository -> Master PostgreSQL
+// RESPONSIBILITY: Read repository for account registration idempotency and duplicate checks (Rule 7, Rule 39A, Rule 80).
+// FLOW: PublicAuthAccountRegistrationService -> PublicAuthRegistrationReadRepository -> Master PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
@@ -12,13 +12,18 @@ import type { EntityManager } from 'typeorm';
 import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
 import type { RegistrationIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-types/public-auth-registration.types.js';
 
+/**
+ * [Scope: MASTER_DB] Parameterized read queries supporting public owner account registration.
+ */
 @Injectable()
 export class PublicAuthRegistrationReadRepository {
   constructor(private readonly mapper: PublicAuthRegistrationMapper = new PublicAuthRegistrationMapper()) {}
 
   /**
-   * @description Executes findByIdempotencyKey operation.
-   * @returns Promise resolving to the operation result.
+   * Finds an active `public.public_auth_registrations` row by its unique `idempotency_key`.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param key Normalized idempotency key string.
+   * @returns Domain registration record if present and not soft-deleted; otherwise `null`.
    */
   async findByIdempotencyKey(manager: EntityManager, key: string): Promise<PublicAuthRegistrationDomain | null> {
     const rows = (await manager.query(
@@ -33,8 +38,10 @@ export class PublicAuthRegistrationReadRepository {
   }
 
   /**
-   * @description Executes existsByEmail operation.
-   * @returns Promise resolving to the operation result.
+   * Checks whether a non-deleted `public.users` row already owns the normalized lowercase email.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param normalizedEmail Trimmed lowercase email address.
+   * @returns `true` if a live user with this email exists.
    */
   async existsByEmail(manager: EntityManager, normalizedEmail: string): Promise<boolean> {
     const rows = (await manager.query(
@@ -47,8 +54,10 @@ export class PublicAuthRegistrationReadRepository {
   }
 
   /**
-   * @description Executes existsByPhone operation.
-   * @returns Promise resolving to the operation result.
+   * Checks whether a non-deleted `public.users` row already owns the whitespace-stripped phone number.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param normalizedPhone Phone number with whitespace removed (`+91XXXXXXXXXX`).
+   * @returns `true` if a live user with this phone exists.
    */
   async existsByPhone(manager: EntityManager, normalizedPhone: string): Promise<boolean> {
     const rows = (await manager.query(
@@ -61,7 +70,9 @@ export class PublicAuthRegistrationReadRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Finds the authoritative `admin` role ID.
+   * Looks up the authoritative non-deleted `admin` role UUID from `public.roles`.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @returns Role UUID string if provisioned; otherwise `null`.
    */
   async findAdminRoleId(manager: EntityManager): Promise<string | null> {
     const rows = (await manager.query(
@@ -73,7 +84,10 @@ export class PublicAuthRegistrationReadRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Looks up an idempotency record bound to `POST:/auth/signup`.
+   * Looks up an unexpired durable idempotency record bound to `POST:/auth/signup`.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param idempotencyKey Client-supplied UUIDv4 idempotency key.
+   * @returns Idempotency record containing SHA-256 fingerprint and cached response, or `null`.
    */
   async findIdempotencyRecord(
     manager: EntityManager,

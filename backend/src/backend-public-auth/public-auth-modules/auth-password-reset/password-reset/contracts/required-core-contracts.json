@@ -6,6 +6,7 @@
   "consumedHostContracts": [
     "ApiResponse",
     "MasterDataSource",
+    "CoreAuthorizationContextService",
     "PinoLogger"
   ],
   "emittedEvents": [

@@ -1,9 +1,10 @@
-// RESPONSIBILITY: Orchestrates payload-bound idempotent account registration, validation, and role assignment.
-// FLOW: PublicAuthAccountRegistrationCommandController -> PublicAuthAccountRegistrationService -> Repositories
+// RESPONSIBILITY: Orchestrates payload-bound idempotent account registration, validation, locks, outbox, and role assignment (Rule 8, 36, 41, 103).
+// FLOW: PublicAuthAccountRegistrationCommandController -> PublicAuthAccountRegistrationService -> Repositories -> Master PostgreSQL
 
-import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scrypt as scryptCallback } from 'node:crypto';
+import { promisify } from 'node:util';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -12,6 +13,8 @@ import { validateSync } from 'class-validator';
 import {
   PUBLIC_AUTH_REGISTRATION_AUDIT_ACTION,
   PUBLIC_AUTH_REGISTRATION_DEFAULT_ACTOR_ROLE,
+  PUBLIC_AUTH_REGISTRATION_LIMITS,
+  PUBLIC_AUTH_REGISTRATION_TX_TIMEOUT_MS,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
 import { PUBLIC_AUTH_REGISTRATION_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration-events.constants.js';
 import { PublicAuthRegistrationRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-request.dto.js';
@@ -32,13 +35,23 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
 
+const scryptAsync = promisify(scryptCallback);
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+/** Options for correlating registration responses and signaling idempotency replays. */
+export interface RegisterAccountOptions {
+  readonly requestId?: string;
+  readonly onReplay?: () => void;
+}
+
 /**
- * public-auth-account-registration.service implementation.
+ * Orchestrates transactional creation of owner accounts (`public.users`), default `admin` role grants,
+ * `public_auth_registrations`, durable `idempotency_keys`, outbox events, and audit logs.
  */
 @Injectable()
 export class PublicAuthAccountRegistrationService {
+  private readonly logger = new Logger(PublicAuthAccountRegistrationService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -51,23 +64,35 @@ export class PublicAuthAccountRegistrationService {
     private readonly mapper: PublicAuthRegistrationMapper = new PublicAuthRegistrationMapper(),
   ) {}
 
-  private static hashPassword(password: string): string {
+  private static async hashPassword(password: string): Promise<string> {
     const salt = randomBytes(16).toString('hex');
-    const derived = scryptSync(password, salt, 64).toString('hex');
-    return `${salt}:${derived}`;
+    const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+    return `${salt}:${derived.toString('hex')}`;
   }
 
   private static sanitizeText(value: string): string {
     return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
   }
 
-  private validateInput(rawInput: unknown, idempotencyKey?: string): PublicAuthRegistrationRequestDto {
-    if (idempotencyKey !== undefined && idempotencyKey.trim() !== '' && !UUID_V4_RE.test(idempotencyKey.trim())) {
+  private static computeFingerprint(ownerName: string, libraryName: string, email: string, phone: string, password: string): string {
+    const passwordDigest = createHash('sha256').update(password).digest('hex');
+    return createHash('sha256')
+      .update(JSON.stringify({ ownerName, libraryName, email, phone, passwordDigest }))
+      .digest('hex');
+  }
+
+  private validateInput(rawInput: unknown, idempotencyKey?: string): {
+    dto: PublicAuthRegistrationRequestDto;
+    ownerName: string;
+    libraryName: string;
+    suppliedKey: string | null;
+  } {
+    const suppliedKey = idempotencyKey === undefined ? null : idempotencyKey.trim();
+    if (suppliedKey !== null && !UUID_V4_RE.test(suppliedKey)) {
       throw new PublicAuthRegistrationValidationException('Idempotency-Key must be a valid UUIDv4', {
         idempotencyKey: ['Idempotency-Key must be a valid UUIDv4'],
       });
     }
-
     if (!rawInput || typeof rawInput !== 'object') {
       throw new PublicAuthRegistrationValidationException('Invalid registration payload');
     }
@@ -76,52 +101,75 @@ export class PublicAuthAccountRegistrationService {
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
     if (errors.length > 0) {
       const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) {
-        fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      }
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
       throw new PublicAuthRegistrationValidationException(
         errors.map((e) => Object.values(e.constraints ?? {}).join(', ')).join('; '),
         fieldErrors,
       );
     }
 
-    if (PublicAuthAccountRegistrationService.sanitizeText(dto.ownerName).length === 0) {
-      throw new PublicAuthRegistrationValidationException('Owner name must not be blank', {
-        ownerName: ['Owner name must not be blank'],
-      });
+    const ownerName = PublicAuthAccountRegistrationService.sanitizeText(dto.ownerName);
+    if (ownerName.length < PUBLIC_AUTH_REGISTRATION_LIMITS.OWNER_NAME_MIN) {
+      throw new PublicAuthRegistrationValidationException(
+        `Owner name must be at least ${PUBLIC_AUTH_REGISTRATION_LIMITS.OWNER_NAME_MIN} characters`,
+        { ownerName: [`Owner name must be at least ${PUBLIC_AUTH_REGISTRATION_LIMITS.OWNER_NAME_MIN} characters`] },
+      );
     }
-    if (PublicAuthAccountRegistrationService.sanitizeText(dto.libraryName).length === 0) {
-      throw new PublicAuthRegistrationValidationException('Library name must not be blank', {
-        libraryName: ['Library name must not be blank'],
-      });
+    const libraryName = PublicAuthAccountRegistrationService.sanitizeText(dto.libraryName);
+    if (libraryName.length < PUBLIC_AUTH_REGISTRATION_LIMITS.LIBRARY_NAME_MIN) {
+      throw new PublicAuthRegistrationValidationException(
+        `Library name must be at least ${PUBLIC_AUTH_REGISTRATION_LIMITS.LIBRARY_NAME_MIN} characters`,
+        { libraryName: [`Library name must be at least ${PUBLIC_AUTH_REGISTRATION_LIMITS.LIBRARY_NAME_MIN} characters`] },
+      );
     }
-
-    return dto;
+    return { dto, ownerName, libraryName, suppliedKey };
   }
 
   /**
-   * @description Executes register operation.
-   * @returns Promise resolving to the operation result.
+   * Registers a new library owner account atomically in MASTER_DB with payload-bound idempotency.
+   * @param rawInput Untrusted HTTP body validated strictly via `PublicAuthRegistrationRequestDto`.
+   * @param idempotencyKey Optional UUIDv4 `Idempotency-Key` / `X-Idempotency-Key` header value.
+   * @param options Optional request correlation UUID and replay callback for setting `X-Cache: IDEMPOTENCY_HIT`.
+   * @returns Canonical `ApiSuccess<PublicAuthRegistrationResponseDto>` envelope (`201 Created`).
+   * @throws PublicAuthRegistrationValidationException On DTO, sanitized-bound, or header violations (400).
+   * @throws PublicAuthRegistrationEmailConflictException When email is already registered (409).
+   * @throws PublicAuthRegistrationPhoneConflictException When phone is already registered (409).
+   * @throws PublicAuthRegistrationIdempotencyConflictException When key is reused with altered payload (409).
+   * @throws PublicAuthRegistrationDatabaseUnavailableException When MASTER_DB is uninitialized (503).
+   * @throws PublicAuthRegistrationRoleProvisioningException When default `admin` role is missing (500).
+   * @throws PublicAuthRegistrationTransactionFailedException On unexpected DB failure (500).
    */
-  async register(rawInput: unknown, idempotencyKey?: string): Promise<ApiSuccess<PublicAuthRegistrationResponseDto>> {
-    const dto = this.validateInput(rawInput, idempotencyKey);
-
+  async register(
+    rawInput: unknown,
+    idempotencyKey?: string,
+    options?: RegisterAccountOptions,
+  ): Promise<ApiSuccess<PublicAuthRegistrationResponseDto>> {
+    const { dto, ownerName, libraryName, suppliedKey } = this.validateInput(rawInput, idempotencyKey);
     if (!this.dataSource || !this.dataSource.isInitialized) {
       throw new PublicAuthRegistrationDatabaseUnavailableException();
     }
 
-    const suppliedKey = idempotencyKey?.trim() || null;
-    const key = suppliedKey || randomUUID();
-    const ownerName = PublicAuthAccountRegistrationService.sanitizeText(dto.ownerName);
-    const libraryName = PublicAuthAccountRegistrationService.sanitizeText(dto.libraryName);
+    const requestId = options?.requestId && UUID_V4_RE.test(options.requestId) ? options.requestId : randomUUID();
+    const key = suppliedKey ?? randomUUID();
     const emailNorm = dto.email.trim().toLowerCase();
     const phoneNorm = dto.phone.replace(/\s+/g, '');
-    const requestFingerprint = createHash('sha256')
-      .update(JSON.stringify({ ownerName, libraryName, email: emailNorm, phone: phoneNorm }))
-      .digest('hex');
+    const requestFingerprint = PublicAuthAccountRegistrationService.computeFingerprint(
+      ownerName,
+      libraryName,
+      emailNorm,
+      phoneNorm,
+      dto.password,
+    );
 
     try {
       return await this.dataSource.transaction(async (manager) => {
+        await this.writeRepository.setTransactionStatementTimeout(manager, PUBLIC_AUTH_REGISTRATION_TX_TIMEOUT_MS);
+        await this.writeRepository.acquireAdvisoryLocks(manager, [
+          `auth:signup:key:${key}`,
+          `auth:signup:email:${emailNorm}`,
+          `auth:signup:phone:${phoneNorm}`,
+        ]);
+
         if (suppliedKey) {
           const existingIdem = await this.readRepository.findIdempotencyRecord(manager, suppliedKey);
           if (existingIdem) {
@@ -129,9 +177,11 @@ export class PublicAuthAccountRegistrationService {
               throw new PublicAuthRegistrationIdempotencyConflictException();
             }
             if (existingIdem.responsePayload && typeof existingIdem.responsePayload === 'object') {
+              options?.onReplay?.();
               return {
                 ...(existingIdem.responsePayload as ApiSuccess<PublicAuthRegistrationResponseDto>),
                 message: 'AUTH.REGISTRATION_REPLAYED',
+                requestId,
               };
             }
           }
@@ -147,11 +197,12 @@ export class PublicAuthAccountRegistrationService {
           ) {
             throw new PublicAuthRegistrationIdempotencyConflictException();
           }
+          options?.onReplay?.();
           return {
             success: true,
             message: 'AUTH.REGISTRATION_REPLAYED',
             data: this.mapper.toResponseDto(existingByKey),
-            requestId: randomUUID(),
+            requestId,
             statusCode: HttpStatus.CREATED,
           };
         }
@@ -159,7 +210,6 @@ export class PublicAuthAccountRegistrationService {
         if (await this.readRepository.existsByEmail(manager, emailNorm)) {
           throw new PublicAuthRegistrationEmailConflictException();
         }
-
         if (await this.readRepository.existsByPhone(manager, phoneNorm)) {
           throw new PublicAuthRegistrationPhoneConflictException();
         }
@@ -171,18 +221,10 @@ export class PublicAuthAccountRegistrationService {
 
         const userId = randomUUID();
         const registrationId = randomUUID();
-        const passwordHash = PublicAuthAccountRegistrationService.hashPassword(dto.password);
+        const passwordHash = await PublicAuthAccountRegistrationService.hashPassword(dto.password);
 
-        await this.writeRepository.createUser(manager, {
-          userId,
-          ownerName,
-          email: emailNorm,
-          phone: phoneNorm,
-          passwordHash,
-        });
-
+        await this.writeRepository.createUser(manager, { userId, ownerName, email: emailNorm, phone: phoneNorm, passwordHash });
         await this.writeRepository.assignRole(manager, adminRoleId, userId);
-
         const created = await this.writeRepository.createRegistration(manager, {
           registrationId,
           userId,
@@ -196,15 +238,15 @@ export class PublicAuthAccountRegistrationService {
         await this.writeRepository.insertOutboxEvent(manager, {
           eventType: PUBLIC_AUTH_REGISTRATION_EVENTS.CREATED,
           aggregateId: registrationId,
-          payload: { registrationId, userId, email: emailNorm, libraryName },
+          payload: { registrationId, userId, libraryName },
         });
-
         await this.writeRepository.insertAuditLog(manager, {
           actorId: userId,
           actorRole: PUBLIC_AUTH_REGISTRATION_DEFAULT_ACTOR_ROLE,
           operation: PUBLIC_AUTH_REGISTRATION_AUDIT_ACTION,
           resourceType: 'public_auth_registration',
           resourceId: registrationId,
+          requestId,
           detail: 'Library owner account registered',
           newValue: { registrationId, libraryName, status: created.status },
         });
@@ -213,7 +255,7 @@ export class PublicAuthAccountRegistrationService {
           success: true,
           message: 'AUTH.REGISTRATION_CREATED',
           data: this.mapper.toResponseDto(created),
-          requestId: randomUUID(),
+          requestId,
           statusCode: HttpStatus.CREATED,
         };
 
@@ -227,6 +269,7 @@ export class PublicAuthAccountRegistrationService {
           });
         }
 
+        this.logger.log(`[${requestId}] Account registration created (${registrationId})`);
         return apiSuccess;
       });
     } catch (err) {
@@ -238,6 +281,7 @@ export class PublicAuthAccountRegistrationService {
         if (meta.includes('phone')) throw new PublicAuthRegistrationPhoneConflictException();
         if (meta.includes('idempotency')) throw new PublicAuthRegistrationIdempotencyConflictException();
       }
+      this.logger.error(`[${requestId}] Account registration transaction failed`, err instanceof Error ? err.stack : undefined);
       throw new PublicAuthRegistrationTransactionFailedException();
     }
   }

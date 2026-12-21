@@ -1,3 +1,4 @@
 # PublicAuth auth-password-recovery Domain Contract Index
 
-- `POST /api/v1/auth/forgot-password` (password-recovery/password-recovery-backend-contract.md)
+- Backend route: `POST /auth/forgot-password` (`password-recovery/password-recovery-backend-contract.md`)
+- Frontend proxy rewrite (`frontend/next.config.mjs`): `POST /api/auth/forgot-password` → `${backendUrl}/auth/forgot-password`

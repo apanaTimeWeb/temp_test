@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Read repository for identity-bound password reset OTP lookup & idempotency (Rule 7, 39A).
-// FLOW: Service -> PublicAuthPasswordResetReadRepository -> Master PostgreSQL
+// RESPONSIBILITY: Read repository for identity-bound password reset OTP lookup & idempotency (Rule 7, Rule 29, Rule 39A, Rule 80).
+// FLOW: PublicAuthPasswordResetService -> PublicAuthPasswordResetReadRepository -> Master PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
@@ -12,12 +12,19 @@ import type { EntityManager } from 'typeorm';
 import type { PublicAuthPasswordResetOtpDomain } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-domain/public-auth-password-reset.domain.js';
 import type { ResetIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-types/public-auth-password-reset.types.js';
 
+/**
+ * [Scope: MASTER_DB] Parameterized read queries supporting password reset verification and idempotency.
+ */
 @Injectable()
 export class PublicAuthPasswordResetReadRepository {
   constructor(private readonly mapper: PublicAuthPasswordResetMapper = new PublicAuthPasswordResetMapper()) {}
 
   /**
-   * [Scope: MASTER_DB] Finds active user ID by normalized email or phone.
+   * Finds an active non-deleted `public.users` UUID by normalized email or non-empty normalized phone.
+   * Guards non-empty params so NULL/blank phone values never match spuriously.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param normalizedEmail Lowercase trimmed email candidate (or `''`).
+   * @param normalizedPhone Whitespace-stripped phone candidate (or `''`).
    */
   async findUserIdByIdentity(
     manager: EntityManager,
@@ -28,7 +35,10 @@ export class PublicAuthPasswordResetReadRepository {
       `SELECT id::text AS id
        FROM public.users
        WHERE deleted_at IS NULL
-         AND (lower(btrim(email)) = $1 OR regexp_replace(btrim(COALESCE(phone, '')), '\\s+', '', 'g') = $2)
+         AND (
+           ($1 <> '' AND lower(btrim(email)) = $1)
+           OR ($2 <> '' AND regexp_replace(btrim(COALESCE(phone, '')), '\\s+', '', 'g') = $2)
+         )
        LIMIT 1`,
       [normalizedEmail, normalizedPhone],
     )) as Array<{ id: string }>;
@@ -36,7 +46,10 @@ export class PublicAuthPasswordResetReadRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Finds active unconsumed OTP scoped to userId (when provided) and OTP digest.
+   * Locks and fetches an active non-deleted, unconsumed, unrevoked, unexpired OTP by SHA-256 digest.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param digest SHA-256 hex digest of the 6-digit OTP.
+   * @param userId Optional matched account UUID restricting lookup to that owner.
    */
   async findActiveOtpByDigest(
     manager: EntityManager,
@@ -51,6 +64,7 @@ export class PublicAuthPasswordResetReadRepository {
              AND otp_digest = $1
              AND consumed_at IS NULL
              AND revoked_at IS NULL
+             AND deleted_at IS NULL
              AND expires_at > clock_timestamp()
            LIMIT 1
            FOR UPDATE`
@@ -59,6 +73,7 @@ export class PublicAuthPasswordResetReadRepository {
            WHERE otp_digest = $1
              AND consumed_at IS NULL
              AND revoked_at IS NULL
+             AND deleted_at IS NULL
              AND expires_at > clock_timestamp()
            LIMIT 1
            FOR UPDATE`,
@@ -69,7 +84,9 @@ export class PublicAuthPasswordResetReadRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Looks up an idempotency record for `POST:/auth/reset-password`.
+   * Looks up an unexpired durable idempotency record bound to `POST:/auth/reset-password`.
+   * @param manager Active transactional MASTER_DB EntityManager.
+   * @param idempotencyKey Client-supplied UUIDv4 idempotency key.
    */
   async findIdempotencyRecord(
     manager: EntityManager,
