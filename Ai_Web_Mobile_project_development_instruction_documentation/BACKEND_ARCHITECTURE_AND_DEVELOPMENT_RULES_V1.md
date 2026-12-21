@@ -974,6 +974,13 @@ Before choosing a Redis mechanism, consult this table:
 
 > **CRITICAL:** Redis Pub/Sub is ephemeral. A message published when there are no active subscribers is permanently lost. NEVER use Pub/Sub for critical business events that must survive a service restart or a subscriber being temporarily offline. Use Redis Streams for durable event delivery.
 
+### Redis Infra vs Business Read-Through `GET` Caching (No-Confusion Rule)
+AI agents and auditors MUST explicitly separate two distinct Redis states (never claim "API caching is enabled" merely because Redis infrastructure is wired):
+1. **Redis Infrastructure Plumbing:** Rate limiting (`429`), auth/RBAC lookup cache, distributed locks (`SETNX`), mutating idempotency replay, and transactional outbox `XADD` workers (`Redis Streams` requires Redis `5.0+` / recommended `7.x`).
+2. **Business `GET` Read-Through Response Caching:** Optional, opt-in per heavy read-only endpoint with explicit TTL, invalidation keys (Rule 106), and response header `X-Cache: HIT | MISS | BYPASS`.
+   - **Header Disambiguation (MANDATORY):** Mutating idempotency replay uses `X-Cache: IDEMPOTENCY_HIT` — NEVER conflate it with `GET` response caching (`HIT`/`MISS`).
+   - **Local Dev vs Production Parity:** When `REDIS_ENABLED=false` in local development, fail-safe noop adapters are permitted *only* outside production; production MUST fail fast if Redis is unreachable or misconfigured (verify TLS `rediss://` + password + CA certificate parity in strict config loaders).
+
 ---
 
 ## 1. Domain-Aligned Feature Decomposition (Micro-Services Over Monoliths)
@@ -1084,6 +1091,7 @@ The `{role}-core/` folder is strictly a **framework infrastructure container**. 
 - Pipes (e.g., validation pipe wrappers)
 - Middleware (e.g., tenant resolution middleware)
 - Framework infrastructure (e.g., the role's root NestJS module file, `{role}-core-feature-flag.service.ts` per Rule 108 — cross-cutting flag resolution plumbing only, zero domain business logic)
+- **Conditional `{role}-migrations/` Exception (Rule 24):** Allowed inside `{role}-core/` **ONLY** for (a) multi-table forward index/enum cleanup across multiple modules of that role, or (b) role-core-only infrastructure tables (e.g., `{role}_idempotency_keys`). If a role has no such cross-table or role-core-only migration, **omit** `{role}-migrations/` (do NOT create an empty folder — e.g., `superadmin-core/` omits it). Single-table feature DDL MUST stay in `{submodule}-migrations/`; global platform tables MUST stay in `src/core/*/migrations/`.
 
 **FORBIDDEN inside `{role}-core/` — Architecture Violation:**
 - Any business logic service (e.g., `admin-members-suspension.service.ts`)
@@ -1489,6 +1497,10 @@ Never put unit or integration tests in a global `tests/` directory separate from
 
 ## 13. Environment & Configuration Management
 * **The Rule:** Never use raw environment variables (e.g., `process.env.XXX` or `os.environ.get()`) directly inside business logic. Always use a centralized, strongly-typed Config Service or Settings class (e.g., `@nestjs/config` in NestJS, `settings.py` with `django-environ` in Django). The configuration service MUST validate all environment variables at application startup using a strict schema (e.g., Zod or `class-validator`). The app must throw a fatal error and refuse to boot if any required environment variable is missing or incorrectly typed.
+* **CLI Scripts & `.env.example` Key-Parity Mandate (Anti-Drift):**
+  1. Standalone CLI tools (migration runners, seed scripts, maintenance workers, smoke tests) MUST read the **exact same canonical environment variable names** as the main application config schema (e.g., never read `DB_USER` in a migration runner while `.env` / app config defines `DB_USERNAME`).
+  2. Maintain exactly **one** committed `.env.example` template per app (`backend/.env.example`) containing 1:1 key parity with all required/optional runtime and CLI variables (placeholder values only — zero real secrets). Never keep duplicate active env files (e.g., both `.env` and `.env.local` in frontend) that confuse developers or deployments.
+  3. Any env-key mismatch between CLI scripts, app config, and `.env.example` is a **P1 defect** (`CONFIG_DRIFT`).
 * **Why:** If the AI needs to add a new third-party API key or change a timeout value, it should only modify the central configuration schema, not hunt for raw env calls scattered across dozens of different services.
 
 ## 14. Standardized Logging & Correlation IDs (nestjs-pino / Python structured logging & OpenTelemetry)
@@ -2046,12 +2058,34 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
 [ ] No column dropped and re-added in the same migration (two-phase rule) — STOP if single-phase destructive change
 [ ] No NOT NULL column added to a non-empty table without a DEFAULT value — STOP if violated (production crash risk)
 [ ] All PK/FK/UQ/IDX/CHK constraint names obey Rule 60 & Rule 100 (<= 63 bytes PostgreSQL limit; zero cross-DB FKs per Rule 39B)
-[ ] NestJS: migration included in migrations array of TypeORM config — STOP if missing registration
+[ ] NestJS: migration included in the explicit ordered registry array (Rule 24A) — STOP if missing registration
 [ ] Django: makemigrations was run and the auto-generated file is committed — STOP if file not committed
 [ ] Tested cleanly against BOTH a fresh empty DB AND an upgraded previous-schema snapshot; ZERO manual/runtime ALTER TABLE hotfixes or regex DDL rewriting in the runner — every schema change ships as a new tracked forward migration
 [ ] Static SQL/entity/migration schema parity passes for all table, alias, INSERT, UPDATE SET, ON CONFLICT, and WHERE columns (Rule 90 Gate 5)
+[ ] Orphan-migration registry check passes: every timestamped `*-migrations/*.ts` file is registered in the ordered registry, and non-migration helper scripts are excluded from execution (Rule 24A / 24C)
 ```
 **Any unchecked item = migration is `NON_COMPLIANT`. Do NOT mark PASS.**
+
+### 24A. Explicit Ordered Migration Registry (MANDATORY for Modular Monoliths)
+* **The Rule:** When migrations are co-located per module (`*-migrations/` and `src/core/*/migrations/`), the backend MUST expose **one explicit ordered registry file** per database target (e.g., `src/core/database/master-runtime-migrations.registry.ts` exporting `MASTER_RUNTIME_MIGRATIONS = [...] as const`, and a separate manifest/registry for `TENANT_DB`).
+  1. **NO Wildcard Globs in Runners:** Never execute migrations via `**/*migrations/*.ts` globs — helper, evidence, or test files co-located in `*-migrations/` could be picked up or executed out of order.
+  2. **Same-PR Registration:** Every newly generated timestamped migration MUST be imported and appended in chronological order inside the registry in the **same commit/PR** (a migration file sitting on disk without registry entry is dead code).
+  3. **One Command Fresh-Boot Guarantee:** Running the documented CLI command (`npm run db:migrate`) against an empty PostgreSQL database MUST build the entire registered schema from 0 to latest (with a non-mutating `--list` dry check). Running against an already-migrated DB MUST skip applied entries tracked in `public.migrations` and apply only pending ones (`transaction: 'each'` or documented transactional mode).
+  4. **Helper Script Exclusion:** Schema evidence or integrity scripts stored inside `*-migrations/` MUST NOT use the timestamped migration filename pattern and MUST NEVER be added to the registry array.
+
+### 24B. Read-Only Schema Snapshot & Source-of-Truth Hierarchy (NO Single Editable Migration)
+* **The Rule:** **NEVER** collapse active schema history into one giant editable migration file (causes team merge conflicts, breaks production `ALTER TABLE` upgrades, and destroys rollback/audit history).
+* When developers or AI agents need a single view of all final tables, columns, types, PKs, FKs, and indexes:
+  1. **Live DB Introspection (`#1 Truth`):** `\dt` / `\d+ table_name` in `psql` or DB IDE (DBeaver / DataGrip / pgAdmin) ER diagram.
+  2. **Auto-Generated Read-Only Snapshot (Recommended CI Artifact):** `pg_dump --schema-only --no-owner --no-privileges -d <db_name> -f schema-snapshot.sql` — generated, read-only, NEVER hand-edited.
+  3. **Repository Code Truth (Offline):** Latest registered `*-migrations/*.ts` (including ALL subsequent `Add*`/`Alter*`/`Reconcile*` drift migrations, NOT just the first `CreateTable`) paired with `*.entity.ts`.
+  4. **Design Docs Warning:** Proposed architecture docs (e.g., `database-architecture/*.md`) MUST carry an explicit top banner (`PROPOSED — NOT DEPLOYED / NOT SOURCE OF TRUTH`) and **MUST NEVER** be trusted by developers or AI agents when writing SQL `JOIN`s, `INSERT`s, or `UPDATE`s.
+
+### 24C. Migration Registry & DB-Boundary Parity Verification
+* Automated tests (e.g., `test:master-migrations` / `test:sql-parity`) MUST verify:
+  1. Every class listed in the registry resolves to an existing file on disk and passes timestamp ordering.
+  2. Every timestamped migration file on disk is accounted for in its target registry (zero orphaned migrations silently skipped).
+  3. `MASTER_DB` vs `TENANT_DB` migration registries remain separated once tenant-DB-per-tenant provisioning is active. If an existing repo temporarily executes both in one runtime registry during early convergence, document that explicitly as tracked architectural debt — NEVER silently claim full separation.
 
 * **Backward Compatibility Requirement:** Existing v1 clients must be supported during DB migrations. Migrations must be strictly backward-compatible. Never drop a column in the same migration that adds a `NOT NULL` replacement. Do it in two phases. Avoid single-step destructive migrations.
 * **Why:** If the AI needs to add a new column to a table, it should generate a explicit migration file. This guarantees that production databases can be safely upgraded (or rolled back) without data loss or rogue schema syncing breaking the app, and ensures no downtime for legacy clients.
@@ -3204,9 +3238,11 @@ All domain models MUST live inside the owning autonomous sub-module's `{submodul
 * **Mandatory Gate 4 — Strict Type Check:**
   - **NestJS:** Run `tsc --noEmit` on every PR. The build must pass with zero type errors — no `@ts-ignore` bypasses allowed (Rule 69).
   - **Django:** Run `mypy --strict` on every PR. The build must pass with zero type errors — no `# type: ignore` bypasses allowed (Rule 69).
-* **Mandatory Gate 5 — Static SQL, Entity & Migration Schema Parity:** For any module executing parameterized SQL or query-builder statements, run an automated parity audit (e.g., `npm run test:sql-parity`) proving every referenced table, alias, `INSERT`, `UPDATE SET`, `ON CONFLICT`, and `WHERE` column exists in registered migrations and entities (zero cross-module guessed columns).
+* **Mandatory Gate 5 — Static SQL, Entity & Migration Schema Parity:** For any repository containing parameterized SQL, query-builder statements, or migrations, run an automated **dynamic** parity audit (e.g., `npm run test:sql-parity`) proving every referenced table, alias, `INSERT`, `UPDATE SET`, `ON CONFLICT`, and `WHERE` column exists in registered migrations and entities (zero cross-module guessed columns).
+  - **Dynamic Self-Updating Standard (Zero Hardcoded Lists):** The parity script MUST dynamically parse all `*-migrations/*.ts`, `*.entity.ts`, and runtime SQL source files on every run — **NEVER** hardcode table or column allowlists that drift silently when developers add new tables/columns.
 * **Mandatory Gate 6 — Route, Method & Contract Parity:** Verify every consuming frontend `url_config` HTTP method + path matches the paired backend `@Controller` / OpenAPI route 1:1 so route/verb drift (e.g., a frontend `PATCH`/`POST` action returning `404`) fails CI before deployment.
 * **Mandatory Gate 7 — Encoding & Host-Contract Stub Parity:** Enforce **UTF-8 without BOM** and zero mojibake sequences (escaped: `\u00E2\u20AC`, `\u00E2\u2212`, `\u00E2\u2020`, `\u00C2\u00B7`, `\uFFFD`) across `.ts`, `.json`, `.sql`, and `.md` files, and verify `contracts/core-contracts.stub.ts` matches real host `src/core/*` public signatures 1:1.
+* **Committed CI Workflow Requirement:** Automated gates exist ONLY when wired into a committed CI workflow file (e.g., `.github/workflows/*.yml`, `.gitlab-ci.yml`). A test script sitting unused inside `package.json` without CI or pre-commit invocation MUST be reported as `NOT_ENFORCED_IN_CI` — NEVER claim `COMPLIANT`.
 * **Why:** The backend requires the same discipline as the frontend but with an added focus on security. An AI writing authentication or payment code must have its output automatically vetted before it reaches production.
 
 ---
@@ -3238,13 +3274,13 @@ If a rule cannot be mechanically enforced, the feature documentation must identi
     2. `eslint --fix` — Auto-fix lint violations; fail if unfixable violations remain.
     3. `prettier --check` — Code format verification.
     4. `gitleaks detect --no-git` — Secret scanning on staged files only (fast).
-    5. Static SQL schema parity check & UTF-8 no-BOM / mojibake scan where configured (Rule 90 Gates 5 & 7).
+    5. Static SQL schema parity check (`npm run test:sql-parity` — **MANDATORY** whenever the repository contains raw SQL or migrations; do NOT treat as optional) & UTF-8 no-BOM / mojibake scan (Rule 90 Gates 5 & 7).
   - **Django implementation:**
     1. `mypy --strict` — Python type check. Zero errors required.
     2. `ruff check --fix` (or equivalent) — Auto-fix lint violations; fail if unfixable violations remain.
     3. `ruff format --check` (or `black --check`) — Code format verification.
     4. `gitleaks detect --no-git` — Secret scanning on staged files only (fast).
-    5. Static SQL schema parity check & UTF-8 no-BOM / mojibake scan where configured (Rule 90 Gates 5 & 7).
+    5. Static SQL schema parity check (**MANDATORY** whenever raw SQL or migrations exist) & UTF-8 no-BOM / mojibake scan (Rule 90 Gates 5 & 7).
 * **Staged Files Only:** Use `lint-staged` (or `pre-commit`) for file-scoped checks; however, strict type checking (`tsc --noEmit` / `mypy`) is intentionally project-wide.
 * **Why:** CI/CD gates (Rule 90) catch issues at the PR stage, which means an AI agent can push broken/insecure code to the remote branch. Pre-commit hooks catch the same issues before the push ever happens, providing instant feedback and preventing noise in the PR history.
 
@@ -3292,6 +3328,17 @@ If a rule cannot be mechanically enforced, the feature documentation must identi
       .getMany();
     ```
 * **Allowlist-First Mandate:** Any query that uses a user-supplied column name, sort field, or filter key MUST validate it against a strict allowlist defined in the module's constants file before passing it to the ORM.
+
+### Cross-Module Raw SQL Column Discovery & Ownership Protocol (WET Safety Rule)
+In a WET modular monolith where sibling TypeScript imports are forbidden (Rule 0A/63), if a module MUST query another module's database table in the same DB using raw parameterized SQL:
+1. **ZERO Guessed Columns or Enums (Anti-Hallucination HARD STOP):** Before writing ANY table, column, or enum cast in raw SQL, the developer or AI agent MUST inspect:
+   - the owning module's **latest** `*-migrations/*.ts` files (including ALL `Add*` / `Alter*` / `Reconcile*` drift migrations — never rely only on the initial `CreateTable` file),
+   - the owning module's `*.entity.ts` file, and
+   - live `\d+ public.<table>` when PostgreSQL is running.
+   **NEVER** derive SQL column names from frontend labels, memory, or `PROPOSED` docs (`database-architecture/*.md`).
+2. **Explicit PostgreSQL Enum Casts:** Cast enum literals/parameters explicitly using the migration-defined enum name (e.g., `'ACTIVE'::public.admin_members_status_enum`) — never assume plain text coercion matches PG enum types.
+3. **Read vs Write Ownership Boundary (Rule 39A):** Same-DB read-only SQL/JOINs on verified tables are permitted when documented in `-dependencies.md`. Direct cross-module raw SQL `INSERT` / `UPDATE` / `DELETE` against another module's owned table is **`NON_COMPLIANT`** unless explicitly approved by an owner contract, shared UnitOfWork/Saga, or recorded architectural decision (prefer transactional outbox/events per Rule 8 Edge Case A.1).
+4. **Mandatory Verification Gate:** After adding or editing ANY raw SQL constant or migration, run `npm run test:sql-parity` (Rule 90 Gate 5 & Rule 91) and verify zero violations before committing.
 * **Why:** ORM query builders that accept raw column name strings for `orderBy`, `select`, and `where` do NOT automatically parameterize field names. An AI will generate dynamic field interpolation as a clean, "logical" pattern without realizing it's an injection vulnerability. This rule makes the safe pattern the only acceptable pattern.
 
 ---
@@ -4323,12 +4370,17 @@ The AI MUST NOT claim `VERIFIED_DELIVERED_ZIP` unless file-writing tool evidence
    - Prioritize complete, compilable production source code + migrations + tests over repetitive ceremony logs.
    - Every completion claim must cite physical file paths, exact symbol names, migration/constraint names, and actual observed command output (or explicit `DEFERRED_TO_HOST_RUNTIME` for unexecuted runtime checks).
 
-## Rule 114 — Dashboard & UI Data APIs (Avoid "Mega APIs")
-* **The Rule:** Never create a single "Mega API" endpoint that fetches an entire dashboard's worth of data (e.g., all KPIs, all charts, and all recent table lists) in one massive response payload. You MUST fragment complex dashboards into **widget-based / feature-sliced APIs** (e.g., `/dashboard/kpis`, `/dashboard/charts`, `/dashboard/recent-members`).
+## Rule 114 — Dashboard & UI Data APIs (Avoid Both "Mega APIs" & Micro-API Floods)
+* **The Rule:** Never create a single "Mega API" endpoint that fetches an entire dashboard's worth of data (e.g., all KPIs, all charts, and all recent table lists) in one massive response payload — **AND** never fragment a dashboard into `15–20+` tiny single-card micro-APIs (e.g., one HTTP call per KPI number). Fragment dashboards into **`3–6` balanced, parallel, domain-section APIs** (e.g., `/dashboard/kpis`, `/dashboard/recent-activity`, `/dashboard/occupancy-summary`, `/dashboard/charts`).
+* **Balanced Slice Criteria:**
+  - **Group together:** Fast, same-domain summary metrics that share the same refresh cadence (e.g., all top KPI cards in one `/kpis` call — avoids inconsistent cross-card timestamps).
+  - **Split apart:** Slow/heavy aggregations, charts, feeds, and sections with different TTL/polling needs (e.g., live occupancy vs hourly revenue chart vs recent activity).
+  - **Aggregator Exception:** If an external/legacy contract mandates a single aggregated overview endpoint, the backend MUST execute section queries via `Promise.allSettled` and return per-section partial data + explicit section error markers so one slow/failing widget never crashes the entire response.
 * **Why:**
   1. **Fault Isolation (Debugging):** If the database query for the revenue chart fails, it should not crash the entire dashboard. The user should still see their KPIs and Tables, with only the chart showing an error state. Mega APIs make identifying the failing query extremely difficult.
   2. **Progressive Rendering:** The frontend should be able to render fast data (KPIs) instantly while displaying skeleton loaders for slower data (complex aggregations/charts). A Mega API forces the frontend to wait for the *slowest* query before rendering *anything*.
   3. **Caching & Scalability:** Widget-based APIs allow you to cache heavy/slow queries (like charts) in Redis for 1 hour, while keeping fast queries (like today's attendance) strictly real-time. Mega APIs force an all-or-nothing caching strategy which does not scale for Enterprise apps.
+  4. **Avoiding Over-Fragmentation (`20+` Micro-APIs):** One-card-per-endpoint causes HTTP/1.1 browser connection queueing (~6 concurrent connections per origin, especially in local/non-HTTP/2 setups), multiplies JWT/auth/rate-limit/DB-pool overhead by 20×, and introduces timing skew where adjacent cards render snapshots from different milliseconds.
 
 
 
