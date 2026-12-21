@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Localized multi-filter toolbar for notification history (search, type, channel, status, reset).
 
-import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import { MANAGER_NOTIFICATION_CENTER_LIMITS } from '@/app/frontend_manager/manager_communication/communication_notification_center/constants/ManagerCommunicationNotificationCenterConstants';
 import { Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -34,16 +33,16 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
   const tUi = useTranslations('manager.manager_notification_center.ui');
 
   const channelButtons = [
-    { id: 'all', label: tUi('all_channels'), activeClass: 'mnc-chip--indigo-sm' },
-    { id: 'WhatsApp', label: tUi('whatsapp'), activeClass: 'mnc-chip--emerald' },
-    { id: 'SMS', label: tUi('sms'), activeClass: 'mnc-chip--amber' },
-    { id: 'Email', label: tUi('email'), activeClass: 'mnc-chip--sky' },
+    { id: 'all', label: tUi('all_channels'), activeClass: 'bg-surface border-border-focus text-text-primary' },
+    { id: 'WhatsApp', label: tUi('whatsapp'), activeClass: 'bg-success-bg border-success text-success-text' },
+    { id: 'SMS', label: tUi('sms'), activeClass: 'bg-warning-bg border-warning text-warning-text' },
+    { id: 'Email', label: tUi('email'), activeClass: 'bg-info-bg border-info text-info-text' },
   ];
 
   const statusButtons = [
-    { id: 'all', label: tUi('all_status'), activeClass: 'mnc-chip--indigo-sm' },
-    { id: 'Delivered', label: tUi('delivered'), activeClass: 'mnc-chip--emerald' },
-    { id: 'Failed', label: tUi('failed'), activeClass: 'mnc-chip--rose' },
+    { id: 'all', label: tUi('all_status'), activeClass: 'bg-surface border-border-focus text-text-primary' },
+    { id: 'Delivered', label: tUi('delivered'), activeClass: 'bg-success-bg border-success text-success-text' },
+    { id: 'Failed', label: tUi('failed'), activeClass: 'bg-danger-bg border-danger text-danger-text' },
   ];
 
   return (
@@ -60,7 +59,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
             type="search"
             aria-label={tUi('search_history_aria')}
             placeholder={tUi('search_history_placeholder')}
-            className="mgr-input mgr-input-with-icon pr-10 text-xs sm:text-sm bg-card"
+            className="w-full min-h-11 py-2 pl-10 pr-11 rounded-xl border border-border text-text-primary outline-none focus:border-border-focus text-xs sm:text-sm bg-card"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -68,7 +67,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
               aria-label={tUi('clear_search')}
             >
               <X size={14} aria-hidden="true" />
@@ -81,7 +80,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
             aria-label={tUi('filter_by_message_type')}
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="mgr-select text-xs sm:text-sm min-w-[160px] bg-card cursor-pointer"
+            className="w-full min-h-11 px-3 py-2 rounded-xl border border-border text-text-primary outline-none focus:border-border-focus text-xs sm:text-sm min-w-[160px] bg-card cursor-pointer"
           >
             <option value="all">{tUi('all_types')}</option>
             <option value="Due reminder">{tUi('due_reminder')}</option>

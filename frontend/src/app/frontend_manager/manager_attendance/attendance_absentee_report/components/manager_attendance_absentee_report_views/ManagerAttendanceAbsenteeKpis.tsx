@@ -27,7 +27,7 @@ export function ManagerAttendanceAbsenteeKpis({
   const cards = [
     {
       id: 'total',
-      surface: 'mgr-absentee-surface--indigo border-primary',
+      surface: 'bg-info-bg border-primary',
       iconWrap: 'bg-primary-subtle text-primary-text border-primary',
       labelClass: 'text-text-secondary',
       valueClass: 'text-text-primary',
@@ -38,7 +38,7 @@ export function ManagerAttendanceAbsenteeKpis({
     },
     {
       id: 'critical',
-      surface: 'mgr-absentee-surface--rose border-danger',
+      surface: 'bg-danger-bg border-danger',
       iconWrap: 'bg-danger-bg text-danger-text border-danger',
       labelClass: 'text-danger-text',
       valueClass: 'text-danger-text',
@@ -49,7 +49,7 @@ export function ManagerAttendanceAbsenteeKpis({
     },
     {
       id: 'moderate',
-      surface: 'mgr-absentee-surface--amber border-warning',
+      surface: 'bg-warning-bg border-warning',
       iconWrap: 'bg-warning-bg text-warning-text border-warning',
       labelClass: 'text-warning-text',
       valueClass: 'text-warning-text',
@@ -60,7 +60,7 @@ export function ManagerAttendanceAbsenteeKpis({
     },
     {
       id: 'leave',
-      surface: 'mgr-absentee-surface--sky border-info',
+      surface: 'bg-info-bg border-info',
       iconWrap: 'bg-info-bg text-info-text border-info',
       labelClass: 'text-info-text',
       valueClass: 'text-info-text',
@@ -71,7 +71,7 @@ export function ManagerAttendanceAbsenteeKpis({
     },
     {
       id: 'notified',
-      surface: 'mgr-absentee-surface--emerald border-success',
+      surface: 'bg-success-bg border-success',
       iconWrap: 'bg-success-bg text-success-text border-success',
       labelClass: 'text-success-text',
       valueClass: 'text-success-text',

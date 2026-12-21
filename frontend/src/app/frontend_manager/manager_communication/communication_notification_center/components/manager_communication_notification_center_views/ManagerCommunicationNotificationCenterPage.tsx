@@ -6,7 +6,6 @@ import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend
 import { ManagerCommunicationNotificationCenterMyNotificationsSection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterMyNotificationsSection';
 import { ManagerCommunicationNotificationCenterNotificationHistorySection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterNotificationHistorySection';
 import { ManagerCommunicationNotificationCenterSectionErrorBoundary } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterSectionErrorBoundary';
-import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import type { ManagerCommunicationNotificationCenterMainProps } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterMainTypes';
 import { Bell, History, Printer, Send } from 'lucide-react';
@@ -39,33 +38,33 @@ export default function ManagerCommunicationNotificationCenterPage({
       labelKey: 'tab_my_notifications',
       icon: Bell,
       badge: String(unreadCount),
-      activeClass: 'mnc-tab--indigo',
+      activeClass: 'bg-surface border-border-focus text-text-primary',
       activeIcon: 'text-text-primary',
-      badgeActiveClass: 'mnc-tab-badge--indigo',
+      badgeActiveClass: 'bg-primary border-primary text-on-primary',
     },
     {
       id: 'member_notifications',
       labelKey: 'tab_member_notifications',
       icon: Send,
       badge: tUi('tab_badge_compose'),
-      activeClass: 'mnc-tab--emerald',
+      activeClass: 'bg-success-bg border-success text-success-text',
       activeIcon: 'text-success-text',
-      badgeActiveClass: 'mnc-tab-badge--emerald',
+      badgeActiveClass: 'bg-card border-success text-success-text',
     },
     {
       id: 'notification_history',
       labelKey: 'tab_notification_history',
       icon: History,
       badge: tUi('tab_badge_logs'),
-      activeClass: 'mnc-tab--cyan',
+      activeClass: 'bg-info-bg border-info text-info-text',
       activeIcon: 'text-info-text',
-      badgeActiveClass: 'mnc-tab-badge--cyan',
+      badgeActiveClass: 'bg-card border-info text-info-text',
     },
   ];
 
   return (
     <div
-      className="mgr-page-animate relative pb-12 space-y-6 max-w-7xl mx-auto"
+      className="relative pb-12 space-y-6 max-w-7xl mx-auto"
       data-route-view={view}
       data-route-id={id}
     >
@@ -86,7 +85,7 @@ export default function ManagerCommunicationNotificationCenterPage({
           <button
             type="button"
             onClick={() => setIsFlyerModalOpen(true)}
-            className="mgr-btn-primary text-xs sm:text-sm shadow-card"
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl font-semibold text-on-primary bg-primary border border-primary hover:opacity-90 cursor-pointer text-xs sm:text-sm shadow-card"
             title={tUi('open_flyer_generator_title')}
           >
             <Printer size={15} aria-hidden="true" />
@@ -139,7 +138,7 @@ export default function ManagerCommunicationNotificationCenterPage({
         })}
       </div>
 
-      <div className="mgr-card p-4 sm:p-6 min-h-96 w-full shadow-card border border-border">
+      <div className="bg-card rounded-2xl p-4 sm:p-6 min-h-96 w-full shadow-card border border-border">
         <ManagerCommunicationNotificationCenterSectionErrorBoundary
           key={activeTab}
           fallbackTitle={tErrors('MODULE_ERROR')}

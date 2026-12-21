@@ -6,7 +6,7 @@ import { ManagerAssetsRegisterValidationException } from '@/backend-manager/mana
 import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-domain/manager-assets-register.domain.js';
 import type { ManagerAssetRegisterRow } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-types/manager-assets-register.types.js';
 
-const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 
 /**
  * Parses PostgreSQL BIGINT values strictly into safe JS integers without float casting.

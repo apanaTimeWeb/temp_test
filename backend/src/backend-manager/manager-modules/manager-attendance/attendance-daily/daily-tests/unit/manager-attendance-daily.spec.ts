@@ -80,8 +80,9 @@ describe('ManagerAttendanceDaily behavioral unit suite', () => {
     assert.equal('libraryId' in rag[0].metadata, false);
   });
 
-  it('enforces leaveReason<=255, enum normalization, HTML sanitize, and CSV formula safety', async () => {
+  it('enforces leaveReason<=255, enum normalization, HTML sanitize, and CSV formula safety (including leading whitespace)', async () => {
     assert.equal(escapeCsvCell('=EVIL()'), `"'=EVIL()"`);
+    assert.equal(escapeCsvCell('  =EVIL()'), `"'  =EVIL()"`);
     const bad = plainToInstance(MarkManagerDailyAttendanceDto, {
       memberId: MEMBER_ID,
       status: 'ON_LEAVE',
@@ -192,7 +193,7 @@ describe('ManagerAttendanceDaily behavioral unit suite', () => {
     );
   });
 
-  it('exports multi-page formula-safe CSV and supports ?format=rag envelope on export', async () => {
+  it('exports multi-page formula-safe CSV with targetDate filename and supports ?format=rag envelope on export', async () => {
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21', businessTime: '09:30' }];
@@ -203,7 +204,8 @@ describe('ManagerAttendanceDaily behavioral unit suite', () => {
       },
     } as unknown as EntityManager;
     const qCtrl = new ManagerAttendanceDailyQueryController(makeService(em));
-    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { count: number; csv: string } };
+    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { filename: string; count: number; csv: string } };
+    assert.equal(csv.data.filename, 'manager-attendance-2026-12-21.csv');
     assert.equal(csv.data.count, 101);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
 

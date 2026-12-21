@@ -4,7 +4,22 @@
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
 import type { StudentMonthlyAttendanceSummary } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
 import { useTranslations } from 'next-intl';
-import type { CSSProperties } from 'react';
+
+function progressWidthClass(pct: number): string {
+  if (pct <= 0) return 'w-0';
+  if (pct <= 10) return 'w-1/12';
+  if (pct <= 20) return 'w-1/6';
+  if (pct <= 30) return 'w-1/4';
+  if (pct <= 38) return 'w-1/3';
+  if (pct <= 46) return 'w-5/12';
+  if (pct <= 54) return 'w-1/2';
+  if (pct <= 62) return 'w-7/12';
+  if (pct <= 70) return 'w-2/3';
+  if (pct <= 79) return 'w-3/4';
+  if (pct <= 87) return 'w-5/6';
+  if (pct <= 95) return 'w-11/12';
+  return 'w-full';
+}
 
 interface ManagerAttendanceMonthlyHistoryMemberKpisProps {
   summary: StudentMonthlyAttendanceSummary;
@@ -30,11 +45,15 @@ export function ManagerAttendanceMonthlyHistoryMemberKpis({
           <div className={`text-2xl font-black font-mono ${rateTextClass}`}>
             {summary.attendanceRate}%
           </div>
-          <div className="w-full bg-surface-highlight rounded-full h-1.5 mt-2 overflow-hidden border border-border">
-            <div
-              className={`h-full rounded-full mgr-att-progress ${rateFillClass}`}
-              style={{ '--mgr-att-progress-width': `${clampedRate}%` } as CSSProperties}
-            />
+          <div
+            className="w-full bg-surface-highlight rounded-full h-1.5 mt-2 overflow-hidden border border-border"
+            role="progressbar"
+            aria-valuenow={clampedRate}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={tUi('modal_kpi_rate')}
+          >
+            <div className={`h-full rounded-full ${progressWidthClass(clampedRate)} ${rateFillClass}`} />
           </div>
         </div>
       </div>

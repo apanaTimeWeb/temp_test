@@ -23,6 +23,13 @@ describe('whatsapp templates MSW handlers & helpers', () => {
     expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(429, 'ERR'))).toBe('RATE_LIMITED');
     expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(500, 'ERR'))).toBe('SERVER_ERROR');
     expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(502, 'INVALID_RESPONSE_SCHEMA'))).toBe('INVALID_RESPONSE_SCHEMA');
+    expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'MANAGER.WA_TPL.FORBIDDEN'))).toBe('FORBIDDEN');
+    expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'MANAGER.WA_TPL.NOT_FOUND'))).toBe('NOT_FOUND');
+    expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'MANAGER.WA_TPL.CONFLICT'))).toBe('CONFLICT');
+    expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'IDEMPOTENCY.KEY_CONFLICT'))).toBe('CONFLICT');
+    expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'IDEMPOTENCY.REQUEST_IN_PROGRESS'))).toBe('CONFLICT');
+    expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'MANAGER.WA_TPL.DATABASE_UNAVAILABLE'))).toBe('SERVER_ERROR');
+    expect(resolveWhatsappTemplatesErrorKey(new WhatsappTemplatesRequestError(400, 'MANAGER.WA_TPL.TRANSACTION_FAILED'))).toBe('SERVER_ERROR');
   });
 
   it('handles populated, empty, 500, 401, 504, preview, PATCH, and test POST routes', async () => {

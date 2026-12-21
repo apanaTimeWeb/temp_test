@@ -139,9 +139,10 @@ export class ManagerAssetsRegisterService {
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_ASSETS_REGISTER_MAX_EXPORT_ROWS);
-      const header = ['Asset Code', 'Name', 'Category', 'Location', 'Cost', 'Vendor', 'Status'].join(',');
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const header = ['Asset Code', 'Name', 'Category', 'Location', 'Cost (Paise)', 'Vendor', 'Status'].join(',');
       const lines = bounded.map((r) => [escapeCsvCell(r.assetCode), escapeCsvCell(r.name), escapeCsvCell(r.category), escapeCsvCell(r.locationWithinBranch ?? ''), String(r.purchaseCostMinor), escapeCsvCell(r.vendorName ?? ''), escapeCsvCell(r.status)].join(','));
-      return { success: true, message: MANAGER_ASSETS_REGISTER_MESSAGES.EXPORTED, data: { filename: `manager-assets-${new Date().toISOString().slice(0, 10)}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: MANAGER_ASSETS_REGISTER_MESSAGES.EXPORTED, data: { filename: `manager-assets-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }

@@ -49,3 +49,4 @@ Controller prefix: `api/v1/manager/finance/renewals` (`@Roles(MANAGER, BRANCH_MA
 - Namespace `manager.manager_renewals` synced to `src/lib/locales/manager_merged_{en,hi}.json` with EN/HI parity; leaked Arabic string in `hi` replaced.
 - Tests: `tests/` (12 files including `ManagerFinanceRenewalsHandlers.test.ts`).
 - Live backend/browser runtime verification: waived by user (`DEFERRED_TO_HOST_RUNTIME`).
+- **Combined Audit r2 (2026-12-21):** Added `formatRenewalsLocalIsoDate()` replacing UTC `toISOString().slice(0,10)` in CSV export; added `resolveRenewalsErrorKey()` mapping `MANAGER.RENEWALS.*` + HTTP statuses with 6 symmetric EN/HI error keys; hardened `renewKeyRef` idempotency fingerprint to full payload (`id|planId|amountPaidMinor|CASH`); switched data hook to TanStack Query v5 `query.isPending` with stable `EMPTY_RENEWALS`; upgraded clear-search button to `min-h-11 min-w-11` (`!pr-11`); added CSS fallbacks for `--shadow-card` & `--color-on-success`.

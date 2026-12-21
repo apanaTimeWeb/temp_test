@@ -152,17 +152,19 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       status = 'CHECKED_IN';
       inTime = clock.businessTime;
       outTime = null;
-      await manager.query(
+      const insRaw = await manager.query(
         `INSERT INTO public.manager_member_attendances (
-          id, library_id, branch_id, member_id, shift_id, seat_id, attendance_date,
-          status, in_time, check_in_method, is_overstay, overstay_minutes, excused
-        ) VALUES (
-          $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date,
-          'PRESENT'::public.manager_member_attendances_status_enum, $8,
-          'QR_SCANNER'::public.manager_member_attendances_check_in_method_enum, false, 0, false
-        )`,
+          id, library_id, branch_id, member_id, shift_id, seat_id, attendance_date, status, in_time, check_in_method, is_overstay, overstay_minutes, excused
+        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, 'PRESENT'::public.manager_member_attendances_status_enum, $8, 'QR_SCANNER'::public.manager_member_attendances_check_in_method_enum, false, 0, false)
+        ON CONFLICT (library_id, member_id, attendance_date) DO UPDATE SET
+          status = 'PRESENT'::public.manager_member_attendances_status_enum, in_time = COALESCE(public.manager_member_attendances.in_time, EXCLUDED.in_time),
+          out_time = NULL, check_in_method = 'QR_SCANNER'::public.manager_member_attendances_check_in_method_enum,
+          is_overstay = false, overstay_minutes = 0, deleted_at = NULL, updated_at = NOW()
+        RETURNING id::text AS id`,
         [attendanceId, libraryId, member.branch_id, member.id, member.shift_id, member.seat_id, clock.businessDate, inTime],
       );
+      const insRows = Array.isArray(insRaw) ? ((Array.isArray(insRaw[0]) ? insRaw[0] : insRaw) as Array<{ id?: string }>) : [];
+      if (insRows[0]?.id) attendanceId = insRows[0].id;
     }
 
     await manager.query(

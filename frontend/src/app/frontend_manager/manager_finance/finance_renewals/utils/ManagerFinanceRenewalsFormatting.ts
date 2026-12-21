@@ -35,3 +35,47 @@ export function formatDateTime(dateStr: string, locale: string): string {
   const date = new Date(dateStr);
   return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(date);
 }
+
+export type RenewalsErrorMessageKey =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'SERVER_ERROR'
+  | 'LOAD_FAILED'
+  | 'RENEW_FAILED'
+  | 'REMINDER_FAILED'
+  | 'RELEASE_SEAT_FAILED'
+  | 'AUTO_RELEASE_FAILED';
+
+const RENEWALS_ERROR_CODE_MAP: Readonly<Record<string, RenewalsErrorMessageKey>> = {
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  RATE_LIMITED: 'RATE_LIMITED',
+  SERVER_ERROR: 'SERVER_ERROR',
+  'MANAGER.RENEWALS.FORBIDDEN': 'FORBIDDEN',
+  'MANAGER.RENEWALS.CONFLICT': 'CONFLICT',
+  'MANAGER.RENEWALS.NOT_FOUND': 'NOT_FOUND',
+  'MANAGER.RENEWALS.DATABASE_UNAVAILABLE': 'SERVER_ERROR',
+  'MANAGER.RENEWALS.TRANSACTION_FAILED': 'SERVER_ERROR',
+};
+
+export function resolveRenewalsErrorKey(
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: 'LOAD_FAILED' | 'RENEW_FAILED' | 'REMINDER_FAILED' | 'RELEASE_SEAT_FAILED' | 'AUTO_RELEASE_FAILED',
+): RenewalsErrorMessageKey {
+  if (errorCode && Object.hasOwn(RENEWALS_ERROR_CODE_MAP, errorCode)) {
+    return RENEWALS_ERROR_CODE_MAP[errorCode] as RenewalsErrorMessageKey;
+  }
+  if (statusCode === 401) return 'UNAUTHORIZED';
+  if (statusCode === 403) return 'FORBIDDEN';
+  if (statusCode === 404) return 'NOT_FOUND';
+  if (statusCode === 409) return 'CONFLICT';
+  if (statusCode === 429) return 'RATE_LIMITED';
+  if (typeof statusCode === 'number' && statusCode >= 500) return 'SERVER_ERROR';
+  return fallback;
+}

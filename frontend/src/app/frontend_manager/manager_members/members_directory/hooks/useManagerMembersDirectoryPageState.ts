@@ -7,6 +7,11 @@ import type {
   ManagerMembersDirectoryTab,
   ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import {
+  DirectoryRequestError,
+  extractDirectoryErrorMeta,
+  resolveDirectoryErrorKey,
+} from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { mapManagerDirectoryRows } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
 import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
@@ -14,6 +19,8 @@ import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+
+const EMPTY_MEMBERS: ReturnType<typeof mapManagerDirectoryRows> = [];
 
 /** DATA FLOW: URL routeIntent + tenant scope -> TanStack Query v5 fetch & mutations -> debounced filters -> page state. */
 
@@ -40,44 +47,27 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const tenantScope: ManagerMembersDirectoryTenantScope = useMemo(
-    () => ({ tenantId: routeIntent.tenantId ?? null, branchId: routeIntent.branchId ?? null, userId: routeIntent.userId ?? null }),
-    [routeIntent.tenantId, routeIntent.branchId, routeIntent.userId],
-  );
-
+  const tenantScope: ManagerMembersDirectoryTenantScope = useMemo(() => ({ tenantId: routeIntent.tenantId ?? null, branchId: routeIntent.branchId ?? null, userId: routeIntent.userId ?? null }), [routeIntent.tenantId, routeIntent.branchId, routeIntent.userId]);
   const hasProfileIntent = routeIntent.view === 'profile' || routeIntent.view === 'edit';
   const [activeTab, setActiveTab] = useState<ManagerMembersDirectoryTab>(hasProfileIntent ? 'Member Profile' : 'All Members');
   const [searchQuery, setSearchQueryState] = useState((routeIntent.seat ?? searchParams?.get('q') ?? '').trim());
   const [profileSearch, setProfileSearch] = useState(hasProfileIntent ? resolveProfileQuery(routeIntent) : '');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
   const [debouncedProfileSearch, setDebouncedProfileSearch] = useState(profileSearch);
-
+  useEffect(() => { const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery), 300); return () => window.clearTimeout(timeout); }, [searchQuery]);
+  useEffect(() => { const timeout = window.setTimeout(() => setDebouncedProfileSearch(profileSearch), 300); return () => window.clearTimeout(timeout); }, [profileSearch]);
   useEffect(() => {
-    const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery), 300);
-    return () => window.clearTimeout(timeout);
-  }, [searchQuery]);
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setDebouncedProfileSearch(profileSearch), 300);
-    return () => window.clearTimeout(timeout);
-  }, [profileSearch]);
-
-  useEffect(() => {
-    if (routeIntent.seat) {
-      setActiveTab('All Members');
-      setSearchQueryState(routeIntent.seat.trim());
-    } else if (routeIntent.view === 'profile' || routeIntent.view === 'edit') {
+    if (routeIntent.seat) { setActiveTab('All Members'); setSearchQueryState(routeIntent.seat.trim()); }
+    else if (routeIntent.view === 'profile' || routeIntent.view === 'edit') {
       setActiveTab('Member Profile');
-      setProfileSearch(resolveProfileQuery(routeIntent));
+      setProfileSearch((routeIntent.id ?? routeIntent.smartId ?? routeIntent.name ?? routeIntent.phone ?? '').trim());
     }
   }, [routeIntent.view, routeIntent.id, routeIntent.name, routeIntent.phone, routeIntent.smartId, routeIntent.seat]);
-
   const setSearchQuery = useCallback((val: string) => {
     setSearchQueryState(val);
     if (!pathname) return;
     const next = new URLSearchParams(searchParams?.toString() ?? '');
-    if (val.trim()) next.set('q', val.trim());
-    else next.delete('q');
+    if (val.trim()) next.set('q', val.trim()); else next.delete('q');
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
@@ -86,25 +76,27 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, {}),
     staleTime: 30_000,
     queryFn: async () => {
-      const safeMsg = tErrors('LOAD_FAILED');
       let res: Awaited<ReturnType<typeof fetchManagerMembersDirectory>>;
       try {
         res = await fetchManagerMembersDirectory();
       } catch (err) {
-        logger.warn('Members directory query threw an error', { isErrorInstance: err instanceof Error });
+        const meta = extractDirectoryErrorMeta(err);
+        const safeMsg = tErrors(resolveDirectoryErrorKey(meta.statusCode, meta.errorCode, 'LOAD_FAILED'));
+        logger.warn('Members directory query threw an error', { isErrorInstance: err instanceof Error, ...meta });
         toast.error(safeMsg, { id: 'members-directory-load-error' });
-        throw new Error(safeMsg);
+        throw new DirectoryRequestError(safeMsg, meta.statusCode, meta.errorCode);
       }
       if (!res.success) {
+        const safeMsg = tErrors(resolveDirectoryErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
         logger.warn('Failed to fetch members directory', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         toast.error(safeMsg, { id: 'members-directory-load-error' });
-        throw new Error(safeMsg);
+        throw new DirectoryRequestError(safeMsg, res.statusCode, res.errorCode);
       }
       return mapManagerDirectoryRows(res.data);
     },
   });
 
-  const members = directoryQuery.data ?? [];
+  const members = directoryQuery.data ?? EMPTY_MEMBERS;
   const { updateMember, updateMemberStatus, graduateMember, isMutating } = useManagerMembersDirectoryMutations(tenantScope);
 
   const filteredMembers = useMemo(() => {
@@ -143,7 +135,8 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
     profileSearch, setProfileSearch, members, filteredMembers, profileMember,
     updateMember, updateMemberStatus, graduateMember, isLoading: directoryQuery.isPending,
-    isError: directoryQuery.isError, error: directoryQuery.isError ? tErrors('LOAD_FAILED') : null,
+    isError: directoryQuery.isError,
+    error: directoryQuery.isError ? (directoryQuery.error instanceof DirectoryRequestError ? directoryQuery.error.message : tErrors('LOAD_FAILED')) : null,
     refetch: directoryQuery.refetch, isMutating,
   };
 }

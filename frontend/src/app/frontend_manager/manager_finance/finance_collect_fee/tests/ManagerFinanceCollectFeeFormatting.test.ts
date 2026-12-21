@@ -1,4 +1,4 @@
-import { formatCurrency,formatDate,formatDateTime,toMinorUnits } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
+import { formatCollectFeeLocalIsoDate,formatCurrency,formatDate,formatDateTime,toMinorUnits } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
 import { describe,expect,it } from 'vitest';
 
 describe('ManagerFinanceCollectFeeFormatting', () => {
@@ -28,5 +28,10 @@ describe('ManagerFinanceCollectFeeFormatting', () => {
   it('formats date-time values with the supplied locale and rejects invalid values', () => {
     expect(formatDateTime('2026-10-17T09:30:00Z', 'en-GB')).toContain('2026');
     expect(formatDateTime('not-a-date', 'en-IN')).toBe('—');
+  });
+
+  it('formats local ISO dates without UTC drift for receipt and payment defaults', () => {
+    expect(formatCollectFeeLocalIsoDate(new Date(2026, 11, 21))).toBe('2026-12-21');
+    expect(formatCollectFeeLocalIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });

@@ -3,6 +3,10 @@
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { maskComplaintPhone } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 
+export function formatComplaintLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function escapeComplaintCsvCell(val: unknown): string {
   let str = String(val ?? '');
   if (/^[\u0000-\u0020]*[=+\-@]/.test(str)) str = `'${str}`;
@@ -44,7 +48,7 @@ export function exportComplaintsToCsv(complaints: ManagerCommunicationComplaints
     )
     .join('\r\n');
   const blob = new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' });
-  triggerBlobDownload(blob, `complaints_${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerBlobDownload(blob, `complaints_${formatComplaintLocalIsoDate(new Date())}.csv`);
 }
 
 export function exportComplaintsToExcel(complaints: ManagerCommunicationComplaintsComplaint[]): void {
@@ -66,5 +70,5 @@ export function exportComplaintsToExcel(complaints: ManagerCommunicationComplain
     .join('');
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta http-equiv="content-type" content="text/html; charset=UTF-8"/></head><body><table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></body></html>`;
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-  triggerBlobDownload(blob, `complaints_${new Date().toISOString().slice(0, 10)}.xls`);
+  triggerBlobDownload(blob, `complaints_${formatComplaintLocalIsoDate(new Date())}.xls`);
 }

@@ -3,7 +3,6 @@
 
 import { ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_dialogs/ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog';
 import { ManagerCommunicationWhatsappLogsLoadingState } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/ManagerCommunicationWhatsappLogsLoadingState';
-import '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_styles/ManagerCommunicationWhatsappLogsManager_whatsapp_logs.css';
 import ManagerCommunicationWhatsappLogsNativeTable from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_table_parts/ManagerCommunicationWhatsappLogsNativeTable';
 import { ManagerCommunicationWhatsappLogsFilterBar } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsFilterBar';
 import { ManagerCommunicationWhatsappLogsKpis } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsKpis';
@@ -55,7 +54,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
       if (typeFilter !== 'All' && l.type !== typeFilter) return false;
       if (statusFilter !== 'All' && l.status !== statusFilter) return false;
       if (channelFilter !== 'All') {
-        const isApi = l.channelType?.includes('API') || l.type === 'receipt' || l.type === 'welcome';
+        const isApi = l.channelType?.toUpperCase().includes('API') || l.type === 'receipt' || l.type === 'welcome';
         if (channelFilter === 'Server API (1x Auto)' && !isApi) return false;
         if (channelFilter === 'WhatsApp Web (Free)' && isApi) return false;
       }
@@ -118,7 +117,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
 
   return (
     <div
-      className="mgr-page-animate space-y-6 max-w-7xl mx-auto pb-12"
+      className="space-y-6 max-w-7xl mx-auto pb-12"
       data-route-view={_routeQuery.view}
       data-route-id={_routeQuery.id}
     >
@@ -149,7 +148,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
           <button
             type="button"
             onClick={handleExportCsv}
-            className="mgr-btn-outline text-xs"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors cursor-pointer"
             title={tManagerUi('export_csv_btn')}
           >
             <Download size={13} className="text-text-secondary" aria-hidden="true" />
@@ -158,7 +157,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
           <button
             type="button"
             onClick={() => window.print()}
-            className="mgr-btn-outline text-xs"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors cursor-pointer"
             title={tManagerUi('print_audit_title')}
           >
             <Printer size={13} className="text-text-secondary" aria-hidden="true" />
@@ -216,7 +215,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
         fallbackTitle={tErrors('MODULE_ERROR')}
         retryLabel={tErrors('RETRY')}
       >
-        <div className="mgr-card overflow-hidden border border-border shadow-card">
+        <div className="rounded-2xl bg-card overflow-hidden border border-border shadow-card">
           {filtered.length === 0 ? (
             <div role="status" aria-live="polite" className="p-8 text-center text-sm text-text-secondary">
               {tManagerUi('no_whatsapp_messages_found')}

@@ -185,7 +185,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             <span>{tUi('message_type')}</span>
             <span className="text-danger-text font-bold" aria-hidden="true">*</span>
           </label>
-          <select id="manager-notification-type" className="mgr-select text-xs sm:text-sm font-medium" {...register('type')} aria-invalid={Boolean(errors.type)} aria-describedby={errors.type ? 'manager-notification-type-error' : undefined}>
+          <select id="manager-notification-type" className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus text-xs sm:text-sm font-medium" {...register('type')} aria-invalid={Boolean(errors.type)} aria-describedby={errors.type ? 'manager-notification-type-error' : undefined}>
             <option value="Due reminder">{tUi('due_reminder')}</option>
             <option value="Overdue reminder">{tUi('overdue_reminder')}</option>
             <option value="Reservation ready">{tUi('reservation_ready')}</option>
@@ -247,7 +247,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             required
             rows={5}
             maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX}
-            className="mgr-input resize-none py-3 text-xs sm:text-sm leading-relaxed"
+            className="w-full min-h-11 px-3 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus resize-none py-3 text-xs sm:text-sm leading-relaxed"
             placeholder={tUi('type_your_message_here')}
             {...register('message')}
             aria-invalid={Boolean(errors.message)}
@@ -264,7 +264,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
                 reset(DEFAULT_DRAFT);
                 toast.info(tUi('toast_form_cleared'), { id: 'manager-notif-draft-clear' });
               }}
-              className="mgr-btn-outline text-xs sm:text-sm flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs sm:text-sm flex-1 sm:flex-initial"
             >
               <RotateCcw size={14} aria-hidden="true" />
               <span>{tUi('clear_btn')}</span>
@@ -280,7 +280,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             </button>
           </div>
 
-          <button type="submit" disabled={sendMutation.isPending} className="mgr-btn-primary text-xs sm:text-sm px-8 w-full sm:w-auto">
+          <button type="submit" disabled={sendMutation.isPending} className="inline-flex items-center justify-center gap-2 min-h-11 py-2.5 rounded-xl font-semibold text-on-primary bg-primary border border-primary hover:opacity-90 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer text-xs sm:text-sm px-8 w-full sm:w-auto">
             <Send size={15} aria-hidden="true" />
             <span>{sendMutation.isPending ? tUi('sending_btn') : tUi('send_notification_btn')}</span>
           </button>

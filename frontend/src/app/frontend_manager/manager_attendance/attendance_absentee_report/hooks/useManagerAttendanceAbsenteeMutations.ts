@@ -35,7 +35,7 @@ export function useManagerAttendanceAbsenteeMutations(
   const { exportServerCsv, isExportingCsv } = useManagerAttendanceAbsenteeExport(scope);
 
   const notifyKeyRef = useRef<TaggedKey | null>(null);
-  const bulkKeyRef = useRef<string | null>(null);
+  const bulkKeyRef = useRef<TaggedKey | null>(null);
   const excusedKeyRef = useRef<TaggedKey | null>(null);
   const errMsg = useCallback(
     (err: unknown) => resolveAbsenteeErrorMessage(err, (k: AbsenteeReportErrorKey) => tErrors(k)),
@@ -62,9 +62,11 @@ export function useManagerAttendanceAbsenteeMutations(
 
   const bulkMutation = useMutation({
     mutationFn: async () => {
-      const key = bulkKeyRef.current ?? createIdempotencyKey();
-      bulkKeyRef.current = key;
-      const res = await sendManagerAbsenteeAlerts(key, scope.branchId ? { branchId: scope.branchId } : undefined);
+      const tag = scope.branchId ?? 'all';
+      if (!bulkKeyRef.current || bulkKeyRef.current.tag !== tag) {
+        bulkKeyRef.current = { tag, key: createIdempotencyKey() };
+      }
+      const res = await sendManagerAbsenteeAlerts(bulkKeyRef.current.key, scope.branchId ? { branchId: scope.branchId } : undefined);
       if (!res.success) throw res;
       return res.data;
     },
@@ -78,7 +80,12 @@ export function useManagerAttendanceAbsenteeMutations(
 
   const excusedMutation = useMutation({
     mutationFn: async (vars: { memberId: string; studentSmartId: string; excused: boolean; reason?: string; duration?: string }) => {
-      const tag = `${vars.memberId}:${vars.excused}`;
+      const tag = JSON.stringify({
+        memberId: vars.memberId,
+        excused: vars.excused,
+        reason: vars.reason ?? null,
+        duration: vars.duration ?? null,
+      });
       if (!excusedKeyRef.current || excusedKeyRef.current.tag !== tag) {
         excusedKeyRef.current = { tag, key: createIdempotencyKey() };
       }

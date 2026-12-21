@@ -124,15 +124,15 @@ export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
               <span>{labels.copy}</span>
             </button>
           </div>
-          <div className="rounded-xl border border-border mwl-wa-canvas p-3.5 sm:p-4">
-            <div className="max-w-md ml-auto mwl-wa-bubble p-3.5 rounded-2xl space-y-1.5 border">
+          <div className="rounded-xl border border-border bg-surface p-3.5 sm:p-4">
+            <div className="max-w-md ml-auto bg-success-bg border-success text-text-primary p-3.5 rounded-2xl space-y-1.5 border">
               <p className="text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed select-text font-normal">
                 {displayValue(log.message)}
               </p>
-              <div className="flex items-center justify-end gap-1 text-xs mwl-wa-meta pt-0.5">
+              <div className="flex items-center justify-end gap-1 text-xs text-text-secondary pt-0.5">
                 <span>{log.dateTime.slice(-8)}</span>
                 {log.status === 'Delivered' ? (
-                  <CheckCheck size={14} className="mwl-wa-read-icon" aria-hidden="true" />
+                  <CheckCheck size={14} className="text-info-text" aria-hidden="true" />
                 ) : log.status === 'Sent' ? (
                   <Check size={14} className="text-text-secondary" aria-hidden="true" />
                 ) : (
@@ -156,13 +156,17 @@ export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
           <button
             type="button"
             onClick={() => window.print()}
-            className="mgr-btn-outline text-xs sm:text-sm w-full sm:w-auto"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors cursor-pointer w-full sm:w-auto"
             title={labels.printTitle}
           >
             <Printer size={14} className="text-text-secondary" aria-hidden="true" />
             <span>{labels.printMessage}</span>
           </button>
-          <button type="button" onClick={onClose} className="mgr-btn-secondary text-xs sm:text-sm w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-11 items-center justify-center px-5 py-2 rounded-xl border border-primary bg-primary text-xs sm:text-sm font-semibold text-on-primary hover:opacity-95 motion-safe:transition-opacity cursor-pointer w-full sm:w-auto"
+          >
             {labels.close}
           </button>
         </div>

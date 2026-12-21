@@ -82,7 +82,7 @@ export function useManagerCommunicationWhatsappTemplatesData(
 
   const saveMutation = useMutation({
     mutationFn: async (input: { id: string; body: string; title?: string }) => {
-      const signature = `${input.id}|${input.body}`;
+      const signature = `${input.id}|${input.title ?? ''}|${input.body}`;
       if (!saveKeyRef.current || saveKeyRef.current.signature !== signature) {
         saveKeyRef.current = { signature, key: createIdempotencyKey() };
       }

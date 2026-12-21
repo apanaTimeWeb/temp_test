@@ -280,7 +280,12 @@
         "TIMEOUT": "The request timed out. Please try again.",
         "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
         "INVALID_RESPONSE": "Received an unexpected response format from the seat gap report service.",
-        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page."
+        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page.",
+        "VALIDATION_FAILED": "Please check your inputs and try again.",
+        "NOT_FOUND": "The requested shift or seat record could not be found.",
+        "SEAT_OCCUPIED": "Occupied or expiring seats cannot be toggled from the seat gap report.",
+        "CONFLICT": "This record was updated elsewhere or conflicts with an active request. Refresh and retry.",
+        "DB_UNAVAILABLE": "The service is temporarily unavailable. Please retry in a moment."
       }
     }
   }

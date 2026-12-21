@@ -1,9 +1,9 @@
 ---
 feature: "manager_assets_register"
 owner_role: "manager"
-module_version: 2
+module_version: 2.1
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-assets/assets-register"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "local-audit-unit-5"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_AND_VITEST_VERIFIED"
@@ -111,6 +111,7 @@ All styling consumes host semantic CSS variables (`--color-text-on-*`, `--shadow
 
 ## 19. Change Log (Unit 5 Audit)
 
+- v2.1 (2026-12-21): Deleted standalone `ManagerAssetsRegisterStyles.css` and migrated all `mar-*` classes across 7 components to Tailwind semantic tokens; aligned `NAME_MAX: 120`, `CATEGORY_MAX: 64`, `LOCATION_MAX: 120` (closing BE ADR-001 width drift); fixed `useManagerAssetsRegisterData` to stop falling back `branchId` to `libraryId`; fingerprinted `createKeyRef` (payload) and `statusKeyRef` (`id + status`); fixed empty-register `disposedPct=100%` KPI bug; mapped all `ASSETS.REGISTER.*` & `IDEMPOTENCY.*` error codes; surfaced non-blocking error banner; switched local CSV filename & `AddModal` default `purchaseDate` to local calendar date.
 - Fixed P0 `Idempotency-Key` bug (`${targetId}:${uuid}` → pure UUIDv4 via `{ id, key }` ref).
 - Fixed wrong `manager.manager_assets` namespace in `error.tsx`, `not-found.tsx`, and locales → dedicated `manager.manager_assets_register`.
 - Fixed CSV formula-escape bug, `ApiResponseError` catch, DTO limits, fake defaults, contrast/CSS vars, undefined Tailwind tokens, missing Server CSV export button, missing dialog a11y/scroll lock, missing mobile card-stack, missing dirty-exit/invalid-focus guards.

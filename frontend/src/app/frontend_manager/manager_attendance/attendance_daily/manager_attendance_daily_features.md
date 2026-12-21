@@ -1,9 +1,9 @@
 ---
 feature: "manager_attendance_daily"
 owner_role: "manager"
-module_version: 2
+module_version: 2.1
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-attendance/attendance-daily"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "local-audit-unit-7"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_AND_VITEST_VERIFIED"
@@ -90,7 +90,7 @@ Route `error.tsx` logs via `@/lib/logger` and reports via `@/lib/errorMonitoring
 
 ## 16. Theme and Token Contract
 
-CSS reduced from **923L** (broken Tailwind v4 `theme(--color-...)` + `rgba()`) to **150L** valid Tailwind v3 CSS variables.
+Standalone module CSS removed completely (`components/manager_attendance_daily_styles/` deleted); `layout.tsx`, `ManagerAttendanceDailyKpis.tsx`, and `ManagerAttendanceDailyStudentRow.tsx` migrated to native Tailwind v3 semantic token classes with zero hex/rgba/`theme(--color-...)` calls.
 
 ## 17. Test Coverage
 
@@ -103,9 +103,18 @@ CSS reduced from **923L** (broken Tailwind v4 `theme(--color-...)` + `rgba()`) t
 
 ## 19. Change Log (Unit 7 Audit)
 
-- Removed `ManagerLoader` import → Lucide `Loader2`.
-- Replaced broken 923L Tailwind v4 CSS with clean Tailwind v3 semantic CSS.
-- Added `exportManagerDailyAttendanceCsv` + **Server CSV** button, `ApiResponseError` catch, `ArrayMaxSize(200)` guard, session/tenant scoping, removed `keepPreviousData`, removed raw `err.message` leaks, removed fake `90m` / `14:00 (2:00 PM)` / `'Unassigned'` / `'Student'` / `'Morning'` defaults, replaced fake absentee alert toast with honest Absentee Report guidance, added `SectionErrorBoundary` & 300ms debounce, synced EN/HI parity, and updated `host-stubs.d.ts`.
+- **v2.1 (2026-12-21 re-audit):**
+  - Removed standalone CSS directory (`ManagerAttendanceDailyManager_attendance.css`) & migrated all custom classes to native Tailwind v3 semantic tokens.
+  - Aligned `LEAVE_REASON_MAX: 500 → 255` (matching BE DTO & live PG `varchar(255)`).
+  - Removed `?? sessionUser?.libraryId` fallback from `branchId` in `useManagerAttendanceDailyData.ts`.
+  - Added `BAD_REQUEST: 400` and mapped `ATTENDANCE.DAILY.*` + `IDEMPOTENCY.*` error codes in `ManagerAttendanceDailyErrorHelpers.ts`.
+  - Fingerprinted `saveKeyRef` (`JSON.stringify(chunk)`) and `markKeyRef` (`JSON.stringify({ ...vars, date })`) in `useManagerAttendanceDailyMutations.ts`.
+  - Added `formatDailyLocalIsoDate()` for local calendar ISO dates in CSV filename and `ManagerAttendanceDailyPage.tsx`; relaxed shift filter matching to case-insensitive `.includes()`; made error banner non-blocking.
+  - Expanded `ManagerAttendanceDailyHelpers.test.ts` with `LEAVE_REASON_MAX`, leading-space CSV formula, local date, domain/idempotency error codes, and HTTP `400`.
+- **v2 (2026-12-19):**
+  - Removed `ManagerLoader` import → Lucide `Loader2`.
+  - Replaced broken 923L Tailwind v4 CSS with clean Tailwind v3 semantic CSS.
+  - Added `exportManagerDailyAttendanceCsv` + **Server CSV** button, `ApiResponseError` catch, `ArrayMaxSize(200)` guard, session/tenant scoping, removed `keepPreviousData`, removed raw `err.message` leaks, removed fake `90m` / `14:00 (2:00 PM)` / `'Unassigned'` / `'Student'` / `'Morning'` defaults, replaced fake absentee alert toast with honest Absentee Report guidance, added `SectionErrorBoundary` & 300ms debounce, synced EN/HI parity, and updated `host-stubs.d.ts`.
 
 ## 20. Standalone Harness
 

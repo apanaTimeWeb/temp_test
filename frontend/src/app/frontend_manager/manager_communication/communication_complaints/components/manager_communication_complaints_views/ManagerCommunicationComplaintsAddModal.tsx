@@ -280,7 +280,11 @@ export default function ManagerCommunicationComplaintsAddModal({
             >
               {tUi('cancel')}
             </button>
-            <button type="submit" disabled={isSubmitting} className="mc-btn-primary">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-xl text-sm font-semibold text-on-primary bg-primary border border-transparent cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
+            >
               {isSubmitting && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
               <span>{tUi('submit_complaint')}</span>
             </button>

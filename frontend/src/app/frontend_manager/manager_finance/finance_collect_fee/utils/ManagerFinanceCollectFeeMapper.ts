@@ -13,10 +13,39 @@ export class CollectFeeRequestError extends Error {
   }
 }
 
-export const KNOWN_COLLECT_FEE_ERROR_CODES = new Set([
-  'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'CONFLICT', 'RATE_LIMITED',
-  'SERVER_ERROR', 'INVALID_RESPONSE_SCHEMA', 'LOAD_FAILED', 'SUBMIT_FAILED',
-]);
+const COLLECT_FEE_ERROR_MAP: Readonly<Record<string, string>> = {
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  'MANAGER.COLLECT_FEE.FORBIDDEN': 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  'MANAGER.COLLECT_FEE.NOT_FOUND': 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  'MANAGER.COLLECT_FEE.CONFLICT': 'CONFLICT',
+  'IDEMPOTENCY.KEY_CONFLICT': 'CONFLICT',
+  'IDEMPOTENCY.REQUEST_IN_PROGRESS': 'CONFLICT',
+  RATE_LIMITED: 'RATE_LIMITED',
+  SERVER_ERROR: 'SERVER_ERROR',
+  'MANAGER.COLLECT_FEE.DATABASE_UNAVAILABLE': 'SERVER_ERROR',
+  'MANAGER.COLLECT_FEE.TRANSACTION_FAILED': 'SERVER_ERROR',
+  INVALID_RESPONSE_SCHEMA: 'INVALID_RESPONSE_SCHEMA',
+  LOAD_FAILED: 'LOAD_FAILED',
+  SUBMIT_FAILED: 'SUBMIT_FAILED',
+};
+
+export const KNOWN_COLLECT_FEE_ERROR_CODES = new Set(Object.keys(COLLECT_FEE_ERROR_MAP));
+
+export function resolveCollectFeeErrorKey(err: unknown, fallback: 'LOAD_FAILED' | 'SUBMIT_FAILED'): string {
+  if (!(err instanceof CollectFeeRequestError)) return fallback;
+  const code = err.errorCode.toUpperCase();
+  if (code in COLLECT_FEE_ERROR_MAP) return COLLECT_FEE_ERROR_MAP[code];
+  if (err.statusCode === 401) return 'UNAUTHORIZED';
+  if (err.statusCode === 403) return 'FORBIDDEN';
+  if (err.statusCode === 404) return 'NOT_FOUND';
+  if (err.statusCode === 409) return 'CONFLICT';
+  if (err.statusCode === 429) return 'RATE_LIMITED';
+  if (err.statusCode >= 500) return 'SERVER_ERROR';
+  return fallback;
+}
 
 export function normalizeCollectFeePhone(rawPhone: string | null | undefined): string | null {
   let clean = (rawPhone || '').replace(/\D/g, '');

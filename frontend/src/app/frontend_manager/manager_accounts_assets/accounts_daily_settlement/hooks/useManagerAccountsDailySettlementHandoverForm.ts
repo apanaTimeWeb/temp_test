@@ -3,7 +3,8 @@
 
 import { ManagerDailySettlementHandoverFormSchema, type ManagerDailySettlementHandoverFormValues } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
 import type { Entry, HandoverConfirmationData } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
-import { buildWhatsAppHandoverSummary, closingBalanceToMajorRupees, type DenominationCounts } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
+import { closingBalanceToMajorRupees, type DenominationCounts } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
+import { buildWhatsAppHandoverSummary } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementWhatsApp';
 import { buildHandoverFormDefaults, computeTotalPhysicalCash } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
@@ -87,7 +88,7 @@ export function useManagerAccountsDailySettlementHandoverForm({
     try {
       await navigator.clipboard.writeText(buildWhatsAppHandoverSummary({
         entry, counts, totalPhysicalCash, expectedCashRupees, discrepancy, handoverAmount,
-        retainedFloat, managerName, ownerName, branchLabel, locale,
+        retainedFloat, managerName, ownerName, branchLabel, locale, t: tUi,
       }));
       setCopied(true);
       toast.success(tUi('toast_copy_success'), { id: 'manager-settlement-copy-wa' });

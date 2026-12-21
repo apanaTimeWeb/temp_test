@@ -23,7 +23,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
   const cards = [
     {
       key: 'enrolled',
-      surface: 'mgr-att-surface--indigo border-primary',
+      surface: 'bg-primary-subtle border-primary',
       labelClass: 'text-text-secondary',
       valueClass: 'text-text-primary',
       label: tUi('kpi_enrolled_label'),
@@ -33,7 +33,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
     },
     {
       key: 'avg',
-      surface: 'mgr-att-surface--emerald border-success',
+      surface: 'bg-success-bg border-success',
       labelClass: 'text-success-text',
       valueClass: 'text-success-text',
       label: tUi('kpi_avg_label'),
@@ -43,7 +43,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
     },
     {
       key: 'high',
-      surface: 'mgr-att-surface--sky border-info',
+      surface: 'bg-info-bg border-info',
       labelClass: 'text-info-text',
       valueClass: 'text-info-text',
       label: tUi('kpi_high_label'),
@@ -53,7 +53,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
     },
     {
       key: 'risk',
-      surface: 'mgr-att-surface--rose border-danger',
+      surface: 'bg-danger-bg border-danger',
       labelClass: 'text-danger-text',
       valueClass: 'text-danger-text',
       label: tUi('kpi_risk_label'),
@@ -63,7 +63,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
     },
     {
       key: 'hours',
-      surface: 'mgr-att-surface--amber border-warning',
+      surface: 'bg-warning-bg border-warning',
       labelClass: 'text-warning-text',
       valueClass: 'text-warning-text',
       label: tUi('kpi_hours_label'),

@@ -110,7 +110,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
           <button
             type="button"
             onClick={() => window.print()}
-            className="mgr-btn-outline text-xs sm:text-sm"
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs sm:text-sm"
             title={tUi('print_history_title')}
           >
             <Printer size={14} className="text-text-secondary" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
           <button
             type="button"
             onClick={handleExportCsv}
-            className="mgr-btn-outline text-xs sm:text-sm"
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs sm:text-sm"
             title={tUi('export_csv_title')}
           >
             <Download size={14} className="text-text-secondary" aria-hidden="true" />

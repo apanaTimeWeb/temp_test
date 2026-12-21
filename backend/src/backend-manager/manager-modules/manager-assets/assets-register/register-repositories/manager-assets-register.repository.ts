@@ -108,24 +108,30 @@ export class ManagerAssetsRegisterRepository {
     const existing = existingRows[0];
     if (!existing) throw new ManagerAssetsRegisterNotFoundException('Asset not found in tenant/branch scope.');
 
+    const setClauses = [
+      `name = COALESCE($3, name)`,
+      `location_within_branch = COALESCE($4, location_within_branch)`,
+      ...(nextStatus !== null ? [`status = $5::public.admin_assets_status_enum`] : []),
+      `notes = COALESCE($${nextStatus !== null ? 6 : 5}, notes)`,
+      `revision = revision + 1`,
+      `updated_at = NOW()`,
+    ];
+    const params: unknown[] = [
+      libraryId,
+      id,
+      dto.name?.trim() ?? null,
+      dto.locationWithinBranch?.trim() ?? null,
+      ...(nextStatus !== null ? [nextStatus] : []),
+      dto.notes?.trim() ?? null,
+      existing.branch_id,
+    ];
+    const branchParamIdx = params.length;
+
     await manager.query(
       `UPDATE public.admin_assets
-          SET name = COALESCE($3, name),
-              location_within_branch = COALESCE($4, location_within_branch),
-              status = COALESCE($5::public.admin_assets_status_enum, status),
-              notes = COALESCE($6, notes),
-              revision = revision + 1,
-              updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $7::uuid AND deleted_at IS NULL`,
-      [
-        libraryId,
-        id,
-        dto.name?.trim() ?? null,
-        dto.locationWithinBranch?.trim() ?? null,
-        nextStatus,
-        dto.notes?.trim() ?? null,
-        existing.branch_id,
-      ],
+          SET ${setClauses.join(', ')}
+        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $${branchParamIdx}::uuid AND deleted_at IS NULL`,
+      params,
     );
 
     const updated = await this.readRepository.findById(manager, libraryId, id, existing.branch_id);

@@ -3,7 +3,7 @@ feature: "manager_dashboard_reports"
 owner_role: "manager"
 module_version: 2
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-controllers/manager-dashboard-reports.controller.ts"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "local-audit-unit-15"
 documentation_status: "current"
 portability_score: "SOURCE_VERIFIED (live runtime waived / DEFERRED_TO_HOST_RUNTIME)"
@@ -143,4 +143,5 @@ Client API module: `api/manager_dashboard_reports.api.ts`:
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Replaced UTC `toISOString().slice(0, 10)` in CSV export filename with `formatManagerReportsLocalIsoDate()` + added unit assertion; wrapped `shiftLabel`/`priorityLabel` in `useCallback` and updated `useMemo` deps in `TablesGrid.tsx` (0 ESLint warnings); verified `ManagerDashboardReportsManager_reports.css` uses valid `--color-*` tokens from `globals.css` (preserved print/reduced-motion/responsive rules).
 - **v2 (2026-12-19, Unit 15 Audit):** Verified backend controller 1:1; converted entire stylesheet from Tailwind v4 `theme(--...)`/hex/`rgba()` to Tailwind v3.4.14 `var(--color-*)`; converted chart theme hook to dynamic CSS var reads (zero hex); fixed `apiFetch<unknown>` double wrap & raw error leak; removed `keepPreviousData`; extracted `ManagerDashboardReportsHeader.tsx` (Page.tsx 301 → <160 lines); fixed duplicate DOM `id` in `NativeTable.tsx` with `useId()`; fixed stale `useMemo` deps in `TablesGrid.tsx`; localized hardcoded strings across Header/Charts/NativeTable/TablesGrid; removed duplicate `loading_reports` locale key; strengthened CSV formula guard + renamed prefix to `manager_report_`; added `logger.error` in `error.tsx`; wired real MSW handler + tests.

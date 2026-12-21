@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Accessible category and initial status pill selectors for the Add Asset modal.
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import type { ManagerAssetsRegisterAssetFormData } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 import { Archive, Armchair, Camera, CheckCircle2, Cpu, Package, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -16,28 +15,28 @@ export const ASSET_CATEGORIES = [
     labelKey: 'category_appliance' as const,
     subKey: 'category_appliance_sub' as const,
     icon: Package,
-    activeClass: 'mar-pill-appliance-active',
+    activeClass: 'shadow-card bg-info border-info text-on-info',
   },
   {
     id: 'Electronics' as const,
     labelKey: 'category_electronics' as const,
     subKey: 'category_electronics_sub' as const,
     icon: Cpu,
-    activeClass: 'mar-pill-electronics-active',
+    activeClass: 'shadow-card bg-purple-bg border-purple-text text-purple-text',
   },
   {
     id: 'Furniture' as const,
     labelKey: 'category_furniture' as const,
     subKey: 'category_furniture_sub' as const,
     icon: Armchair,
-    activeClass: 'mar-pill-furniture-active',
+    activeClass: 'shadow-card bg-warning border-warning text-on-warning',
   },
   {
     id: 'Security' as const,
     labelKey: 'category_security' as const,
     subKey: 'category_security_sub' as const,
     icon: Camera,
-    activeClass: 'mar-pill-security-active',
+    activeClass: 'shadow-card bg-success border-success text-on-success',
   },
 ];
 
@@ -47,21 +46,21 @@ export const ASSET_STATUSES = [
     labelKey: 'status_active' as const,
     subKey: 'status_active_sub' as const,
     icon: CheckCircle2,
-    activeClass: 'mar-pill-active-state',
+    activeClass: 'shadow-card bg-success border-success text-on-success',
   },
   {
     id: 'maintenance' as const,
     labelKey: 'status_maintenance' as const,
     subKey: 'status_maintenance_sub' as const,
     icon: Wrench,
-    activeClass: 'mar-pill-maintenance-state',
+    activeClass: 'shadow-card bg-warning border-warning text-on-warning',
   },
   {
     id: 'disposed' as const,
     labelKey: 'status_disposed' as const,
     subKey: 'status_disposed_sub' as const,
     icon: Archive,
-    activeClass: 'mar-pill-disposed-state',
+    activeClass: 'shadow-card bg-text-secondary border-text-secondary text-on-primary',
   },
 ];
 

@@ -8,7 +8,8 @@
 
 ## Module Stylesheet
 
-- `components/manager_communication_complaints_styles/ManagerCommunicationComplaintsManager_complaints.css`
+- Standalone stylesheet `components/manager_communication_complaints_styles/ManagerCommunicationComplaintsManager_complaints.css` **removed** (zero `.css` files, zero `.communication-theme` / `.mc-*` references).
+- All 7 view components migrated directly to native Tailwind v3 semantic token utilities.
 
 ## Semantic Tokens Consumed
 

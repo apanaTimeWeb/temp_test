@@ -125,7 +125,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay overflow-y-auto no-print"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay overflow-y-auto print:hidden"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -204,7 +204,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
           <button
             type="button"
             onClick={() => void handleCopyNotice()}
-            className="mgr-btn-outline text-xs"
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs"
           >
             {copied ? (
               <Check size={13} className="text-success-text" aria-hidden="true" />
@@ -215,10 +215,10 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
           </button>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={onClose} className="mgr-btn-outline text-xs">
+            <button type="button" onClick={onClose} className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs">
               {tUi('close')}
             </button>
-            <button type="button" onClick={handlePrintFlyer} className="mgr-btn-primary text-xs px-5">
+            <button type="button" onClick={handlePrintFlyer} className="inline-flex items-center justify-center gap-2 min-h-11 py-2.5 rounded-xl font-semibold text-on-primary bg-primary border border-primary hover:opacity-90 cursor-pointer text-xs px-5">
               <Printer size={14} aria-hidden="true" />
               <span>{tUi('flyer_print_btn')}</span>
             </button>

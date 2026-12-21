@@ -74,8 +74,9 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
     assert.equal('libraryId' in rag[0].metadata, false);
   });
 
-  it('sanitizes HTML in DTOs and neutralizes CSV formula injection', async () => {
+  it('sanitizes HTML in DTOs and neutralizes CSV formula injection (including leading whitespace)', async () => {
     assert.equal(escapeCsvCell('=CMD()'), `"'=CMD()"`);
+    assert.equal(escapeCsvCell('  =CMD()'), `"'  =CMD()"`);
     const notify = plainToInstance(NotifyAbsenteeParentDto, { message: '<script>x</script>Call parent' });
     assert.equal(notify.message, 'xCall parent');
     assert.equal((await validate(notify)).length, 0);
@@ -171,9 +172,10 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
     );
   });
 
-  it('exports multi-page formula-safe CSV and supports ?format=rag envelope on export', async () => {
+  it('exports multi-page formula-safe CSV with tenant businessDate filename and supports ?format=rag envelope on export', async () => {
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
         if (sql.includes('COUNT(*)')) return [{ total: 101 }];
         const offset = Number(params[params.length - 1] ?? 0);
         if (offset === 0) return Array.from({ length: 100 }, (_, i) => mockDbRow({ member_id: `m-${i}`, name: i === 0 ? '=EVIL()' : 'Aarav' }));
@@ -181,7 +183,8 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
       },
     } as unknown as EntityManager;
     const qCtrl = new ManagerAttendanceAbsenteeReportQueryController(makeService(em));
-    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { count: number; csv: string } };
+    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { filename: string; count: number; csv: string } };
+    assert.equal(csv.data.filename, 'manager-absentee-report-2026-12-21.csv');
     assert.equal(csv.data.count, 101);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
 

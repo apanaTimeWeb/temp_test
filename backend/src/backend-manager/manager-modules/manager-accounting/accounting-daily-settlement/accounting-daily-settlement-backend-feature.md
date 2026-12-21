@@ -139,4 +139,5 @@ Verified read-only against `frontend/src/app/frontend_manager/manager_accounts_a
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| `1.2.0` | `2026-12-21` | AI Architect | Added explicit `(Paise)` unit labels to CSV export headers and tenant business-date filename resolution; added regression assertions in unit spec. |
 | `1.1.0` | `2026-12-21` | AI Architect | Full Unit 01 audit & repair: fixed PG enum crashes (`PENDING_APPROVAL`/`DISCREPANCY_FLAGGED`, `PAID`/`COMPLETED`), prevented JWT actor/branch spoofing, blocked `APPROVED` overwrites (`409`), switched to `BigInt` minor-unit math + tenant timezone, added atomic `audit_logs` + `outbox_events`, fixed CSV formula injection & pagination bounds, populated EN/HI Roman Hinglish locales, expanded behavioral + live read-only PG tests. |

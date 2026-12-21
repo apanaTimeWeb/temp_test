@@ -20,6 +20,16 @@ export function buildInitialDemoExpenses(mockRows: Expense[]): Expense[] {
   });
 }
 
+function parseLocalCalendarDate(dateStr: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (m) {
+    const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number.isNaN(dt.getTime()) ? null : dt;
+  }
+  const parsed = Date.parse(dateStr);
+  return Number.isNaN(parsed) ? null : new Date(parsed);
+}
+
 export function isExpenseInTimeHorizon(
   dateStr: string,
   timeHorizon: ManagerExpensesTimeHorizon,
@@ -27,9 +37,8 @@ export function isExpenseInTimeHorizon(
   customEndDate: string,
 ): boolean {
   if (timeHorizon === 'all') return true;
-  const parsed = Date.parse(dateStr);
-  if (Number.isNaN(parsed)) return true;
-  const d = new Date(parsed);
+  const d = parseLocalCalendarDate(dateStr);
+  if (!d) return false;
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   if (timeHorizon === 'today') return d.getTime() >= startOfToday && d.getTime() < startOfToday + MS_PER_DAY;

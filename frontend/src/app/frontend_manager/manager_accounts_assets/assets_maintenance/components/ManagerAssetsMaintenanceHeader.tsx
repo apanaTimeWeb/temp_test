@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Page header bar with print, refresh, local CSV, server CSV, and log-request triggers.
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { Download, FileSpreadsheet, Loader2, Plus, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -42,7 +41,7 @@ export function ManagerAssetsMaintenanceHeader({
           {isExportingCsv ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <FileSpreadsheet size={18} strokeWidth={2} aria-hidden="true" />}
           <span>{isExportingCsv ? tUi('exporting_server_csv') : tUi('export_server_csv')}</span>
         </button>
-        <button type="button" onClick={onOpenAdd} className="mm-btn-glow-indigo inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+        <button type="button" onClick={onOpenAdd} className="bg-primary border-primary text-on-primary inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
           <Plus size={18} strokeWidth={2} aria-hidden="true" />
           <span>{tUi('log_maintenance_request')}</span>
         </button>

@@ -133,11 +133,22 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
       />
 
       <ManagerAccountsDailySettlementSectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('KPI_SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        {data.isKpisError ? (
+          <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs text-warning-text">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{data.kpisError || tErrors('KPI_LOAD_FAILED')}</span>
+            </div>
+            <button type="button" onClick={() => { void handleSyncBalances(); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-card px-3 py-1 font-semibold text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <RotateCcw size={18} strokeWidth={2} aria-hidden="true" /><span>{tErrors('RETRY')}</span>
+            </button>
+          </div>
+        ) : null}
         <ManagerAccountsDailySettlementKpis
           totalCash={totalCash} totalUpi={totalUpi} totalExp={totalExp} netSurplus={netSurplus}
           dateScopeLabel={dateScopeLabel} formatCurrency={formatCurrency}
-          pendingCount={!isRangeView && data.kpis?.pendingCount ? data.kpis.pendingCount : pendingCount}
-          settledCount={!isRangeView && data.kpis?.settledCount ? data.kpis.settledCount : settledCount}
+          pendingCount={!isRangeView && data.kpis != null ? data.kpis.pendingCount : pendingCount}
+          settledCount={!isRangeView && data.kpis != null ? data.kpis.settledCount : settledCount}
           activeStatusFilter={filters.statusFilter} onSelectStatusFilter={filters.setStatusFilter}
           labels={{ cashCollected: tUi('cash_collected'), upiCollected: tUi('upi_collected'), expenses: tUi('expenses'), net: tUi('net') }}
         />

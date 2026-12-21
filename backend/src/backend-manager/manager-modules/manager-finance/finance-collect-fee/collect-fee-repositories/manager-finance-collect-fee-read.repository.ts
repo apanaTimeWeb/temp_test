@@ -43,7 +43,13 @@ export class ManagerFinanceCollectFeeReadRepository {
       [libraryId],
     )) as Array<{ businessDate?: string }>;
     const raw = rows[0]?.businessDate;
-    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 10);
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
   }
 
   /** Lists students eligible for fee collection with branch joins, BigInt text casts, COUNT(*), and tie-breaker. */

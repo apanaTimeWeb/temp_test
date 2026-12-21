@@ -22,7 +22,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerFinesActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-types/manager-finance-fines-payments.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@\t\r]/;
 const STATUS_SET = new Set<string>(MANAGER_FINES_STATUSES);
 
 export function assertFinesUuid(val: string | undefined, field: string): string {

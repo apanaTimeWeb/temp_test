@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: KPI summary cards and asset inventory health progress bar.
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import { CheckCircle2, IndianRupee, Package, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -33,7 +32,7 @@ export function ManagerAssetsRegisterKpis({
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="group relative overflow-hidden p-5 rounded-2xl border border-primary mar-kpi-indigo shadow-card motion-safe:transition-all hover:border-primary flex items-center justify-between cursor-default">
+        <div className="group relative overflow-hidden p-5 rounded-2xl border border-primary bg-info-bg shadow-card motion-safe:transition-all hover:border-primary flex items-center justify-between cursor-default">
           <div className="relative z-10 min-w-0">
             <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
               {tUi('kpi_total_assets')}
@@ -48,7 +47,7 @@ export function ManagerAssetsRegisterKpis({
           </div>
         </div>
 
-        <div className="group relative overflow-hidden p-5 rounded-2xl border border-success mar-kpi-emerald shadow-card motion-safe:transition-all hover:border-success flex items-center justify-between cursor-default">
+        <div className="group relative overflow-hidden p-5 rounded-2xl border border-success bg-success-bg shadow-card motion-safe:transition-all hover:border-success flex items-center justify-between cursor-default">
           <div className="relative z-10 min-w-0">
             <p className="text-xs font-semibold text-success-text uppercase tracking-wider">
               {tUi('kpi_operational')}
@@ -65,7 +64,7 @@ export function ManagerAssetsRegisterKpis({
           </div>
         </div>
 
-        <div className="group relative overflow-hidden p-5 rounded-2xl border border-warning mar-kpi-amber shadow-card motion-safe:transition-all hover:border-warning flex items-center justify-between cursor-default">
+        <div className="group relative overflow-hidden p-5 rounded-2xl border border-warning bg-warning-bg shadow-card motion-safe:transition-all hover:border-warning flex items-center justify-between cursor-default">
           <div className="relative z-10 min-w-0">
             <p className="text-xs font-semibold text-warning-text uppercase tracking-wider">
               {tUi('kpi_maintenance')}
@@ -82,7 +81,7 @@ export function ManagerAssetsRegisterKpis({
           </div>
         </div>
 
-        <div className="group relative overflow-hidden p-5 rounded-2xl border border-info mar-kpi-sky shadow-card motion-safe:transition-all hover:border-info flex items-center justify-between cursor-default">
+        <div className="group relative overflow-hidden p-5 rounded-2xl border border-info bg-info-bg shadow-card motion-safe:transition-all hover:border-info flex items-center justify-between cursor-default">
           <div className="relative z-10 min-w-0">
             <p className="text-xs font-semibold text-info-text uppercase tracking-wider">
               {tUi('kpi_book_value')}

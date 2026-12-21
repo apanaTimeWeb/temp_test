@@ -20,7 +20,7 @@ export function ManagerCommunicationComplaintsKpis({ stats }: ManagerCommunicati
   const cards = [
     {
       key: 'total',
-      surface: 'mc-kpi-indigo border-primary',
+      surface: 'bg-primary-subtle border-primary',
       iconWrap: 'bg-card text-primary border-primary',
       textClass: 'text-text-secondary',
       valClass: 'text-text-primary',
@@ -31,7 +31,7 @@ export function ManagerCommunicationComplaintsKpis({ stats }: ManagerCommunicati
     },
     {
       key: 'open',
-      surface: 'mc-kpi-rose border-danger',
+      surface: 'bg-danger-bg border-danger',
       iconWrap: 'bg-card text-danger-text border-danger',
       textClass: 'text-danger-text',
       valClass: 'text-danger-text',
@@ -42,7 +42,7 @@ export function ManagerCommunicationComplaintsKpis({ stats }: ManagerCommunicati
     },
     {
       key: 'in_progress',
-      surface: 'mc-kpi-amber border-warning',
+      surface: 'bg-warning-bg border-warning',
       iconWrap: 'bg-card text-warning-text border-warning',
       textClass: 'text-warning-text',
       valClass: 'text-warning-text',
@@ -53,7 +53,7 @@ export function ManagerCommunicationComplaintsKpis({ stats }: ManagerCommunicati
     },
     {
       key: 'resolved',
-      surface: 'mc-kpi-emerald border-success',
+      surface: 'bg-success-bg border-success',
       iconWrap: 'bg-card text-success-text border-success',
       textClass: 'text-success-text',
       valClass: 'text-success-text',

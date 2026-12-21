@@ -30,6 +30,10 @@ export function formatDate(dateStr: string, locale: string): string {
   return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
 }
 
+export function formatCollectFeeLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function formatDateTime(dateStr: string, locale: string): string {
   if (!dateStr) return '—';
   const date = new Date(dateStr);

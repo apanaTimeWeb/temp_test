@@ -7,7 +7,7 @@ import { ManagerAccountingSeatGapValidationException } from '@/backend-manager/m
 import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
 import type { ShiftGapSqlRow } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-types/manager-accounting-seat-gap-report.types.js';
 
-const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 
 /**
  * Safely parses a BigInt value into a JS safe integer minor-unit amount without float precision drift.

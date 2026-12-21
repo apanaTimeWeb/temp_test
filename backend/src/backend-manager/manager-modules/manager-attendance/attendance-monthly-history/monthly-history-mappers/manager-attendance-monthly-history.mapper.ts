@@ -15,7 +15,7 @@ import type {
   ManagerMonthlyHistoryMemberRow,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-types/manager-attendance-monthly-history.types.js';
 
-const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 const HHMM_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
 /**

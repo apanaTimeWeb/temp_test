@@ -62,7 +62,7 @@ export function ManagerMembersDirectoryFilterBar({
         <input maxLength={100}
           id="manager-members-search"
           type="search"
-          className="mgr-input !pl-10 text-xs w-full"
+          className="mgr-input !pl-10 !pr-11 text-xs w-full"
           placeholder="Search by name, ID, phone, email, seat..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -71,10 +71,11 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5"
+            aria-label="Clear search"
+            className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
             title="Clear search"
           >
-            <X size={13} />
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>

@@ -2,6 +2,10 @@
 
 import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 
+export function formatAbsenteeLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 /** Escapes CSV fields and neutralizes formula triggers inside quotes. */
 export function escapeAbsenteeCsvCell(v: unknown): string {
   const s = String(v ?? '');
@@ -58,7 +62,7 @@ export function exportManagerAbsenteeReportCsv(
     )
     .join('\r\n');
 
-  triggerCsvDownload(`${headerLine}\r\n${rows}`, `absentee_report_${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerCsvDownload(`${headerLine}\r\n${rows}`, `absentee_report_${formatAbsenteeLocalIsoDate(new Date())}.csv`);
 }
 
 export function downloadServerAbsenteeReportCsv(csv: string, filename: string): void {

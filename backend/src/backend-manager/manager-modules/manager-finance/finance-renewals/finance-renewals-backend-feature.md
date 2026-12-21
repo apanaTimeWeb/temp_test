@@ -104,6 +104,7 @@ See `finance-renewals-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Ghost `'RELEASED'` Status Fixed)**: Live PG `public.admin_members_status_enum` contains `ACTIVE`, `EXPIRED`, `SUSPENDED`, `BLOCKED`, `PENDING` — `'RELEASED'` does NOT exist. Fixed reads to `m.seat_id IS NULL` and seat-release writes to `'EXPIRED'::public.admin_members_status_enum`.
+- **ADR-002 (Test DB Enum Drift & Combined Audit Hardening, 2026-12-21)**: `library_os_test` drifted `admin_members.{status,fee_status}`, `admin_payments.{mode,status}`, `admin_seats.status`, and `admin_notifications.priority` to `text` whereas `library_os_master` uses real PG enums. Repository enum casts stay intact to match `master`; live TX rollback test aligns columns strictly inside `BEGIN ... ROLLBACK`. Hardened `FORMULA_PREFIX_RE` to `/^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/` and replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate()` with `Asia/Kolkata` `en-CA`.
 - Host `data-architecture-registry.json` missing `admin_members`, `admin_membership_plans`, `admin_seats`, `admin_payments`, `admin_notifications`, `manager_member_subscriptions` (`⚠️`).
 - Shared `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, outbox relay worker, CI scanners pending (`⚠️`).
 

@@ -2,6 +2,10 @@
 
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 
+export function formatDailyLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function escapeDailyAttendanceCsvCell(val: unknown): string {
   let str = String(val ?? '');
   if (/^[\u0000-\u0020]*[=+\-@\t\r]/.test(str)) str = `'${str}`;
@@ -35,7 +39,7 @@ export function exportManagerAttendanceDailyCsv(
     )
     .join('\r\n');
   const slug = dateLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`${headerLine}\r\n${rows}`, `attendance_register_${slug}_${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerCsvDownload(`${headerLine}\r\n${rows}`, `attendance_register_${slug}_${formatDailyLocalIsoDate(new Date())}.csv`);
 }
 
 export function downloadServerDailyAttendanceCsv(csv: string, filename: string): void {

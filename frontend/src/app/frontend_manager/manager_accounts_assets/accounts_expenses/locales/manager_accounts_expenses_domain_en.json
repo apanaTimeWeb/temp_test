@@ -271,9 +271,9 @@
         "toast_expense_deleted": "Deleted expense \"{description}\".",
         "validation_date_required": "Date is required.",
         "validation_category_required": "Expense category is required.",
-        "validation_category_too_long": "Category name must be 100 characters or fewer.",
+        "validation_category_too_long": "Category name must be 80 characters or fewer.",
         "validation_description_required": "Expense description is required.",
-        "validation_description_too_long": "Description must be 500 characters or fewer.",
+        "validation_description_too_long": "Description must be 255 characters or fewer.",
         "validation_amount_required": "Amount is required.",
         "validation_amount_invalid": "Enter a valid positive amount (up to 2 decimal places).",
         "validation_paid_by_required": "Disbursed by name is required.",
@@ -292,6 +292,10 @@
         "TIMEOUT": "The request timed out. Please try again.",
         "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
         "INVALID_RESPONSE": "Received an unexpected response format from the expenses service.",
+        "VALIDATION_FAILED": "Invalid expense request parameters. Please check your entries.",
+        "NOT_FOUND": "Expense record or active branch was not found.",
+        "CONFLICT": "A conflicting expense or duplicate request already exists. Please refresh and retry.",
+        "DB_UNAVAILABLE": "Database service is temporarily unavailable. Please retry.",
         "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page."
       }
     }

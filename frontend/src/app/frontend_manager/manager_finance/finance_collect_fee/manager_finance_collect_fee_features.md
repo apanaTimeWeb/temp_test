@@ -3,7 +3,7 @@ feature: "manager_finance_collect_fee"
 owner_role: "manager"
 module_version: 2
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-controllers/"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "local-audit-unit-17"
 documentation_status: "current"
 portability_score: "SOURCE_VERIFIED (live runtime waived / DEFERRED_TO_HOST_RUNTIME)"
@@ -125,4 +125,5 @@ Verified 1:1 against `manager-finance-collect-fee-query.controller.ts` & `manage
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Replaced UTC `toISOString().slice(0, 10)` in `Page.tsx` and `ReceiptPreview.tsx` with `formatCollectFeeLocalIsoDate()` + added unit assertion; mapped `MANAGER.COLLECT_FEE.*`, `IDEMPOTENCY.*`, and HTTP `401/403/404/409/429/5xx` via `resolveCollectFeeErrorKey()` in `Mapper.ts` (80L ≤120L) wired from `useData.ts`.
 - **v2 (2026-12-19, Unit 17 Audit):** Verified 5/5 backend endpoints 1:1; replaced 1,531-line Tailwind v4 legacy CSS dump with clean Tailwind v3.4.14 scoped stylesheet; removed `ManagerLoader` parent import; extracted `ManagerFinanceCollectFeeMapper.ts` and `useManagerFinanceCollectFeeCoupon.ts` (bringing both hook & `Page.tsx` under line ceilings); removed stale previous-data retention & raw error leaks; added `logger.error` in `error.tsx`; validated phones in both WA launchers; downgraded PostPaymentModal `z-50 → z-30` with Escape/focus/`min-h-11`; localized UI/modals/toasts with EN/HI parity; added MSW handlers & tests.

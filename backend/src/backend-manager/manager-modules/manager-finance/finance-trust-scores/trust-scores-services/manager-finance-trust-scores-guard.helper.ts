@@ -20,7 +20,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerTrustScoreActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-types/manager-finance-trust-scores.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/;
 const BADGE_SET = new Set<string>(MANAGER_TRUST_BADGES);
 
 export function assertTrustUuid(val: string | undefined, field: string): string {

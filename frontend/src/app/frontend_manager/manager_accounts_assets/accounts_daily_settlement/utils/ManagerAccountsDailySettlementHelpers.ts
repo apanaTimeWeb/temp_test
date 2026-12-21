@@ -8,7 +8,20 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
 import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 
-/** Maps API error codes and HTTP statuses into safe localized translation messages without exposing raw JS errors. */
+const BACKEND_ERROR_CODE_KEYS: Readonly<Record<string, string>> = {
+  'ACCOUNTING.DAILY_SETTLEMENT.ALREADY_APPROVED': 'ALREADY_APPROVED',
+  'ACCOUNTING.DAILY_SETTLEMENT.CONFLICT': 'CONFLICT',
+  'ACCOUNTING.DAILY_SETTLEMENT.NOT_FOUND': 'NOT_FOUND',
+  'ACCOUNTING.DAILY_SETTLEMENT.VALIDATION_FAILED': 'VALIDATION_FAILED',
+  'ACCOUNTING.DAILY_SETTLEMENT.DB_UNAVAILABLE': 'DB_UNAVAILABLE',
+  'ACCOUNTING.DAILY_SETTLEMENT.FORBIDDEN': 'FORBIDDEN',
+  'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH': 'CONFLICT',
+  'IDEMPOTENCY.REQUEST.IN_PROGRESS': 'CONFLICT',
+};
+
+const RAW_KEY_PREFIXES = ['MANAGER.', 'ACCOUNTING.', 'IDEMPOTENCY.', 'errors.', 'messages.'] as const;
+
+/** Maps API error codes and HTTP statuses into safe localized translation messages without exposing raw JS errors or i18n keys. */
 export function resolveSettlementErrorMessage(
   errorCode: string | undefined,
   statusCode: number | undefined,
@@ -21,8 +34,10 @@ export function resolveSettlementErrorMessage(
   if (errorCode === SETTLEMENT_ERROR_CODES.NETWORK_ERROR) return tErrors('NETWORK_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.REQUEST_TIMEOUT) return tErrors('TIMEOUT_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.INVALID_RESPONSE_SCHEMA) return tErrors('INVALID_CONTRACT');
-  if (backendMessage && backendMessage.trim().length > 0 && !backendMessage.startsWith('MANAGER.')) {
-    return backendMessage;
+  if (errorCode && BACKEND_ERROR_CODE_KEYS[errorCode]) return tErrors(BACKEND_ERROR_CODE_KEYS[errorCode]!);
+  const trimmed = backendMessage?.trim() ?? '';
+  if (trimmed.length > 0 && !RAW_KEY_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) {
+    return trimmed;
   }
   return tErrors(fallbackKey);
 }

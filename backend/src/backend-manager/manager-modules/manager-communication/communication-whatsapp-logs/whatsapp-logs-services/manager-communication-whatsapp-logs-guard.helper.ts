@@ -20,7 +20,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerWhatsappLogsActorContext } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 
 export function assertWaUuid(val: string | undefined, field: string): string {
   const trimmed = val?.trim().toLowerCase();

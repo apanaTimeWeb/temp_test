@@ -1,7 +1,7 @@
 ---
 feature: "manager-communication-whatsapp-logs"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.1.1"
 api_contract_source: "communication-whatsapp-logs-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -107,6 +107,7 @@ See `communication-whatsapp-logs-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001**: Split repository into read repo, audit helper, and write repo + service guard helper so every source file remains strictly under Rule 75 limits.
+- **ADR-002**: `library_os_master.admin_whatsapp_logs.status` is `admin_whatsapp_logs_status_enum`, whereas `library_os_test.admin_whatsapp_logs.status` drifts to `text` (causing PG `42883` on enum-cast WHERE filter unless `test` DB column matches `master`). Repository intentionally retains `::public.admin_whatsapp_logs_status_enum` to match `master` and preserve enum index usage; live TX verification aligns the column type strictly inside a rolled-back transaction.
 - **Known Gaps (`⚠️`)**: `admin_whatsapp_logs` absent from host `data-architecture-registry.json`; `manager-core` `IdempotencyInterceptor` & `JwtAuthGuard` host gaps; host `outbox_events` relay worker pending; CI scanners not installed.
 
 ## 19. Rule Compliance Checklist
@@ -137,5 +138,6 @@ See `communication-whatsapp-logs-backend-contract.md`.
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.1 | 2026-12-21 | Backend Audit | Hardened CSV `FORMULA_PREFIX_RE` to block leading spaces/control chars before formula prefixes (`/^[\u0000-\u0020]*[=+\-@]/`), switched `resolveTenantBusinessDate` fallback to `Asia/Kolkata` `en-CA` formatter, expanded CSV injection unit test, verified live PG schema parity (16 cols both DBs) and live PG TX rollback (`library_os_test`). |
 | 1.1.0 | 2026-12-21 | Backend Audit | JWT actor/branch scope, `m.branch_id = w.branch_id` join, status alias map + explicit enum cast, `FOR UPDATE` resend + masked `audit_logs` + registered `COMMUNICATION.WHATSAPP_LOG.DISPATCHED` outbox event, `PaginationMeta` + tie-breaker, bounded multi-page formula-safe CSV with tenant business date, RAG envelope + PII scrubbing, DTO sanitization, EN/HI Roman Hinglish locales, 7/7 contracts manifest, live PG read-only test. |
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static source scan documentation. |

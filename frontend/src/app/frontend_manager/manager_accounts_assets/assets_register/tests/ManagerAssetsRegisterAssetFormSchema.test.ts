@@ -25,7 +25,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
     }
   });
 
-  it('returns localized validation key when asset name is shorter than 2 chars or exceeds 150', () => {
+  it('returns localized validation key when asset name is shorter than 2 chars or exceeds 120', () => {
     const shortRes = managerAssetsRegisterAssetFormSchema.safeParse({
       name: 'A',
       category: 'Furniture',
@@ -39,7 +39,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
     }
 
     const longRes = managerAssetsRegisterAssetFormSchema.safeParse({
-      name: 'A'.repeat(151),
+      name: 'A'.repeat(121),
       category: 'Furniture',
       purchaseValue: '1000',
       location: 'Hall',

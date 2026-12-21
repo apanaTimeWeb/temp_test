@@ -1,7 +1,7 @@
 ---
 feature: "manager-dashboard-reports"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.1.1"
 api_contract_source: "dashboard-reports-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -120,5 +120,6 @@ See `dashboard-reports-backend-contract.md`.
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.1 | 2026-12-21 | Backend Audit | Replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate` with `Asia/Kolkata` `en-CA` formatter; verified live `ManagerDashboardReportsService.getReports` inside `BEGIN READ ONLY` against real seeded `library_os_master` rows (incl. cross-branch `403`). |
 | 1.1.0 | 2026-12-21 | Backend Audit | Fixed ghost PG enums (`PRESENT/LATE`, lockers `OCCUPIED`, maintenance `PENDING`), replaced float math with `BigInt` `minorToMajorRounded`, added tenant business date (`libraries.timezone`) + `Date.UTC` + calendar-date check, JWT actor/branch guard (`403`), `a.branch_id = l.branch_id` join, tie-breakers, recursive absentee PII-scrubbed RAG envelope, `reports-types/`, EN/HI Roman Hinglish locales, 5/7 contracts manifest, live PG read-only test. |
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static source scan documentation. |

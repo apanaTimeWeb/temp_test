@@ -141,7 +141,7 @@ export class ManagerAccountingSeatGapReportService {
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_SEAT_GAP_MAX_EXPORT_ROWS);
-      const header = ['Shift', 'Timing', 'Capacity', 'Occupied', 'Vacant', 'Occupancy %', 'Actual Revenue', 'Potential Revenue', 'Revenue Gap'].join(',');
+      const header = ['Shift', 'Timing', 'Capacity', 'Occupied', 'Vacant', 'Occupancy %', 'Actual Revenue (Paise)', 'Potential Revenue (Paise)', 'Revenue Gap (Paise)'].join(',');
       const lines = bounded.map((r) =>
         [
           escapeCsvCell(r.shiftName),

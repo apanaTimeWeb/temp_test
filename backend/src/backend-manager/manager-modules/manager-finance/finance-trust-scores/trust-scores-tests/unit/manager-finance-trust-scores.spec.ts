@@ -54,6 +54,8 @@ describe('ManagerFinanceTrustScores behavioral suite', () => {
     assert.throws(() => normalizeTrustBadgeFilter('HIGH'), ManagerFinanceTrustScoresValidationException);
     assert.equal(sanitizeTrustText('<b>Ok\u0000</b>', 20), 'Ok');
     assert.equal(escapeTrustCsvCell('=1+1'), `"'=1+1"`);
+    assert.equal(escapeTrustCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeTrustCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
     assert.equal(new ManagerFinanceTrustScoresValidationException().errorCode, 'MANAGER.TRUST_SCORES.VALIDATION_FAILED');
     assert.equal(new ManagerFinanceTrustScoresForbiddenException().getStatus(), 403);
     assert.equal(new ManagerFinanceTrustScoresNotFoundException().getStatus(), 404);

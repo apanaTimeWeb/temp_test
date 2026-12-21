@@ -155,6 +155,7 @@ describe('ManagerAttendanceQrScanner behavioral unit suite', () => {
     assert.equal(scanned.data.overrideApplied, true);
     assert.match(calls.find((c) => c.sql.includes('FROM public.admin_members m'))?.sql ?? '', /FOR UPDATE OF m/);
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.manager_member_attendances'));
+    assert.match(ins?.sql ?? '', /ON CONFLICT \(library_id, member_id, attendance_date\)/);
     assert.match(ins?.sql ?? '', /::public\.manager_member_attendances_status_enum/);
     assert.match(ins?.sql ?? '', /::public\.manager_member_attendances_check_in_method_enum/);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);

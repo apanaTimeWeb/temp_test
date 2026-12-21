@@ -23,8 +23,8 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
 
   const scope = useMemo<ManagerAssetsRegisterQueryTenantScope>(
     () => ({
-      tenantId: sessionUser?.tenantId ?? sessionUser?.libraryId,
-      branchId: libraryId ?? sessionUser?.branchId ?? sessionUser?.libraryId,
+      tenantId: sessionUser?.tenantId ?? sessionUser?.libraryId ?? libraryId,
+      branchId: sessionUser?.branchId ?? undefined,
       userId: sessionUser?.id,
     }),
     [libraryId, sessionUser?.tenantId, sessionUser?.libraryId, sessionUser?.branchId, sessionUser?.id],

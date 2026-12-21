@@ -3,6 +3,7 @@
 import { useMemo,useState } from 'react';
 import type { ManagerMembersTimeHorizon } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryTimeHorizonBar';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 
 export function useManagerMembersDirectoryTimeFilter(
   filteredMembers: ManagerMembersDirectoryRecord[],
@@ -15,24 +16,25 @@ export function useManagerMembersDirectoryTimeFilter(
   const timeFilteredMembers = useMemo(() => {
     if (timeHorizon === 'all') return filteredMembers;
     const now = referenceDate ?? new Date();
+    const todayIso = formatDirectoryLocalIsoDate(now);
     return filteredMembers.filter((m) => {
       const recDate = new Date(m.joinDate);
       if (isNaN(recDate.getTime())) return true;
-      if (timeHorizon === 'today') return recDate.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
+      if (timeHorizon === 'today') return formatDirectoryLocalIsoDate(recDate) === todayIso;
       if (timeHorizon === 'this_week') {
         const diffDays = (now.getTime() - recDate.getTime()) / (1000 * 3600 * 24);
         return diffDays >= 0 && diffDays <= 7;
       }
       if (timeHorizon === 'this_month') return recDate.getFullYear() === now.getFullYear() && recDate.getMonth() === now.getMonth();
       if (timeHorizon === 'custom') {
-        const dateStr = recDate.toISOString().slice(0, 10);
+        const dateStr = formatDirectoryLocalIsoDate(recDate);
         if (customStartDate && dateStr < customStartDate) return false;
         if (customEndDate && dateStr > customEndDate) return false;
         return true;
       }
       return true;
     });
-  }, [filteredMembers, timeHorizon, customStartDate, customEndDate]);
+  }, [filteredMembers, timeHorizon, customStartDate, customEndDate, referenceDate]);
 
   const timeHorizonLabel = useMemo(() => {
     switch (timeHorizon) {

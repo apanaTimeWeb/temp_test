@@ -14,7 +14,10 @@ import { useManagerAttendanceDailyData } from '@/app/frontend_manager/manager_at
 import { useManagerAttendanceDailyDebounce } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyDebounce';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
-import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
+import {
+  exportManagerAttendanceDailyCsv,
+  formatDailyLocalIsoDate,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
 import {
   resolveDailyAttendanceErrorMessage,
   type DailyAttendanceErrorKey,
@@ -25,20 +28,13 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-function toLocalDateInputValue(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 export default function ManagerAttendanceDailyPage({ view, id, name, phone, smartId }: ManagerAttendanceDailyMainProps) {
   const tUi = useTranslations('manager.manager_attendance.ui');
   const tErrors = useTranslations('manager.manager_attendance.errors');
-  const todayStr = toLocalDateInputValue(new Date());
+  const todayStr = formatDailyLocalIsoDate(new Date());
   const yest = new Date();
   yest.setDate(yest.getDate() - 1);
-  const yesterdayStr = toLocalDateInputValue(yest);
+  const yesterdayStr = formatDailyLocalIsoDate(yest);
 
   const [activeTab, setActiveTab] = useState<'roster' | 'turnover'>('roster');
   const [date, setDate] = useState(() => todayStr);
@@ -76,7 +72,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
     return data.students.filter((s) => {
-      const matchShift = shift === 'All' || s.shift === shift;
+      const matchShift = shift === 'All' || s.shift.toLowerCase().includes(shift.toLowerCase());
       const matchSearch = !q || s.name.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return matchShift && matchSearch;
     });
@@ -123,7 +119,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
   return (
     <div className="space-y-6 w-full max-w-full" data-route-view={view} data-route-id={id}>
-      {data.isError && data.students.length === 0 && (
+      {data.isError && (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs font-semibold text-danger-text">{data.error ?? tErrors('LOAD_FAILED')}</span>
           <button type="button" onClick={() => void handleSync()} className="min-h-11 px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">

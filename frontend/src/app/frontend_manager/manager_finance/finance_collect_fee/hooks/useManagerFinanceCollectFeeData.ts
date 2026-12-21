@@ -7,7 +7,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.api';
 import { MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.query_keys';
 import type { ManagerFinanceCollectFeeStudent, ManagerFinanceCollectFeeTenantScope } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
-import { CollectFeeRequestError, KNOWN_COLLECT_FEE_ERROR_CODES, mapCollectFeeStudentRows } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
+import { CollectFeeRequestError, mapCollectFeeStudentRows, resolveCollectFeeErrorKey } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -40,7 +40,7 @@ export function useManagerFinanceCollectFeeData(
   const submitKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const resolveError = useCallback(
     (err: unknown, fallback: 'LOAD_FAILED' | 'SUBMIT_FAILED'): string =>
-      err instanceof CollectFeeRequestError && KNOWN_COLLECT_FEE_ERROR_CODES.has(err.errorCode) ? tErrors(err.errorCode) : tErrors(fallback),
+      tErrors(resolveCollectFeeErrorKey(err, fallback)),
     [tErrors],
   );
   const tenantScope = useMemo(

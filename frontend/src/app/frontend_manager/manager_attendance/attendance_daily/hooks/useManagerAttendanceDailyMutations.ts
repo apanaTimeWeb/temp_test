@@ -37,7 +37,7 @@ export function useManagerAttendanceDailyMutations(
   const queryClient = useQueryClient();
   const { exportServerCsv, isExportingCsv } = useManagerAttendanceDailyExport(date, scope);
 
-  const saveKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<{ tag: string; key: string } | null>(null);
   const markKeyRef = useRef<{ keyTag: string; key: string } | null>(null);
   const errMsg = useCallback(
     (err: unknown) => resolveDailyAttendanceErrorMessage(err, (k: DailyAttendanceErrorKey) => tErrors(k)),
@@ -46,7 +46,7 @@ export function useManagerAttendanceDailyMutations(
 
   const singleMarkMutation = useMutation({
     mutationFn: async (vars: { memberId: string; status: string; outTime?: string; isOverstay?: boolean }) => {
-      const tag = `${vars.memberId}:${vars.status}:${date}`;
+      const tag = JSON.stringify({ ...vars, date });
       if (!markKeyRef.current || markKeyRef.current.keyTag !== tag) {
         markKeyRef.current = { keyTag: tag, key: createIdempotencyKey() };
       }
@@ -72,10 +72,12 @@ export function useManagerAttendanceDailyMutations(
 
   const bulkSaveMutation = useMutation({
     mutationFn: async (records: unknown[]) => {
-      const key = saveKeyRef.current ?? createIdempotencyKey();
-      saveKeyRef.current = key;
       const chunk = records.slice(0, MANAGER_ATTENDANCE_DAILY_LIMITS.BULK_MAX);
-      const res = await bulkMarkManagerDailyAttendance(chunk, key);
+      const tag = JSON.stringify(chunk);
+      if (!saveKeyRef.current || saveKeyRef.current.tag !== tag) {
+        saveKeyRef.current = { tag, key: createIdempotencyKey() };
+      }
+      const res = await bulkMarkManagerDailyAttendance(chunk, saveKeyRef.current.key);
       if (!res.success) throw res;
       return res.data;
     },

@@ -134,4 +134,5 @@ Verified read-only against `frontend/src/app/frontend_manager/manager_accounts_a
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| `1.2.0` | `2026-12-21` | AI Architect | Added explicit `Amount (Paise)` CSV export header + tenant business-date filename resolution; verified 6/6 real PostgreSQL TX/audit/outbox/isolation/delete assertions on `library_os_test`. |
 | `1.1.0` | `2026-12-21` | AI Architect | Full Unit 02 audit & repair: fixed float cast (`::double precision` -> `BigInt`), fixed PG enum crashes (`PAID`/`SETTLED`, lowercase `mode`), matched live PG varchar widths (`80`/`255`), added branch/category ownership checks & branch-scoped soft-delete, replaced `Date.now()` voucher with `randomBytes(3)`, added `PaginationMeta`, atomic `audit_logs` + `outbox_events`, CSV formula safety, EN/HI Roman Hinglish locales, behavioral + live read-only PG tests. |

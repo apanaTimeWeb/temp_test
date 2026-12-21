@@ -153,7 +153,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
   const disposedCount = assets.filter((a) => a.status === 'disposed').length;
   const activePct = Math.round((activeCount / totalCount) * 100);
   const maintenancePct = Math.round((maintenanceCount / totalCount) * 100);
-  const disposedPct = Math.max(0, 100 - activePct - maintenancePct);
+  const disposedPct = assets.length ? Math.max(0, 100 - activePct - maintenancePct) : 0;
   const totalRows = sortedRows.length;
   const pageCount = Math.max(1, Math.ceil(totalRows / filters.pageSize));
   const effectivePage = Math.min(filters.page, pageCount - 1);
@@ -168,7 +168,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
 
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
-      {isError && assets.length === 0 && (
+      {isError && (
         <div
           role="alert"
           className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"

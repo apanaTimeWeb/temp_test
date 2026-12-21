@@ -57,6 +57,8 @@ describe('ManagerFinanceRenewals unit suite', () => {
 
   it('escapes formula CSV cells and strips PII while preserving RAG envelope', () => {
     assert.equal(escapeRenewalsCsvCell('=1+2'), `"'=1+2"`);
+    assert.equal(escapeRenewalsCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeRenewalsCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
     const meta = createManagerFinanceRenewalsHarness().buildMeta(0, 1, 25);
     assert.equal(meta.totalPages, 0);
     const rag = mapManagerFinanceRenewalsListToRag({

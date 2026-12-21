@@ -248,6 +248,7 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
 
     const csv = await svc.exportCsv(LIB_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
+    assert.equal(csv.data.csv.includes('Amount (Paise)'), true);
     assert.equal(csv.data.csv.includes(`"'=CMD()"`), true);
 
     const svcDup = makeService({ query: async () => { throw { code: '23505' }; } } as unknown as EntityManager);

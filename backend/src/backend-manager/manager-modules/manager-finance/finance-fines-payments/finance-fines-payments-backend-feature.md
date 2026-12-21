@@ -104,6 +104,7 @@ See `finance-fines-payments-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Live PG Schema Drift vs Migration/Entity)**: Applied migration `1796600000021` declares `varchar(32)` + `'PARTIAL'` + `revision` column, whereas live PG `public.manager_fines` uses `public.manager_fines_status_enum` (`PENDING`, `PAID`, `WAIVED`, `OVERDUE` — NO `'PARTIAL'`) and has NO `revision` column. Runtime SQL safely targets live PG schema: partial waive/collect preserves existing live status (`PENDING`/`OVERDUE`) and omits `revision`. Applied migration left untouched; forward migration decision pending host team.
+- **ADR-002 (Test DB Enum Drift & Combined Audit Hardening, 2026-12-21)**: `library_os_test.admin_payments.{mode,status}` drifted to `text` whereas `library_os_master` uses `public.admin_payments_mode_enum` and `public.admin_payments_status_enum`. Repository enum casts stay intact to match `master`; live TX rollback test aligns columns strictly inside `BEGIN ... ROLLBACK`. Hardened `FORMULA_PREFIX_RE` to `/^[\u0000-\u0020]*[=+\-@\t\r]/` and replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate()` with `Asia/Kolkata` `en-CA`.
 - Host `data-architecture-registry.json` missing `manager_fines`, `admin_payments`, `admin_members` (`⚠️`).
 - No registered `FINANCE.FINE.WAIVED` event in `src/core/event-registry.constants.ts` (`⚠️`).
 - Shared `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, outbox relay worker, CI scanners pending (`⚠️`).

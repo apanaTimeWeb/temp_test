@@ -41,7 +41,12 @@ export class ManagerCommunicationWhatsappLogsReadRepository {
     )) as Array<{ businessDate?: string }>;
     const raw = rows[0]?.businessDate;
     if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-    return new Date().toISOString().slice(0, 10);
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
   }
 
   private buildWhere(libraryId: string, filters: ManagerWhatsappLogsListFilters): { where: string; params: unknown[] } {

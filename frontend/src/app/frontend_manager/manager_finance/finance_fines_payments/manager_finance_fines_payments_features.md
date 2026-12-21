@@ -3,8 +3,8 @@ feature: "manager_finance_fines_payments"
 owner_role: "manager"
 module_version: 2
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-controllers/"
-last_verified_date: "2026-12-19"
-last_verified_commit: "local-audit-unit-18"
+last_verified_date: "2026-12-21"
+last_verified_commit: "local-audit-unit-18-r2"
 documentation_status: "current"
 portability_score: "SOURCE_VERIFIED (live runtime waived / DEFERRED_TO_HOST_RUNTIME)"
 ---
@@ -37,8 +37,8 @@ Verified 1:1 against `manager-finance-fines-payments-query.controller.ts` & `man
 |---|---|---|---|
 | `LIST` | `GET` | `/api/v1/manager/finance/fines-payments` | `ManagerFinesPaymentsQueryDto` |
 | `EXPORT_CSV` | `GET` | `/api/v1/manager/finance/fines-payments/export-csv` | CSV payload |
-| `WAIVE` | `PATCH` | `/api/v1/manager/finance/fines-payments/:id/waive` | UUIDv4 `Idempotency-Key` + `ParseUUIDPipe('4')` |
-| `COLLECT` | `POST` | `/api/v1/manager/finance/fines-payments/:id/collect` | UUIDv4 `Idempotency-Key` + `ParseUUIDPipe('4')` |
+| `WAIVE` | `PATCH` | `/api/v1/manager/finance/fines-payments/:id/waive` | UUIDv4 `Idempotency-Key` + `ParseUUIDPipe()` |
+| `COLLECT` | `POST` | `/api/v1/manager/finance/fines-payments/:id/collect` | UUIDv4 `Idempotency-Key` + `ParseUUIDPipe()` |
 
 ## 5. Query Key Registry
 
@@ -119,3 +119,4 @@ Verified 1:1 against `manager-finance-fines-payments-query.controller.ts` & `man
 ## 22. Deliverables & Version History
 
 - **v2 (2026-12-19, Unit 18 Audit):** Verified 4/4 backend endpoints 1:1; fixed unescaped CSV export (`exportReceiptsLedgerCsv`) + `\t\r` formula guard + BOM; removed fake SMS dispatch success toast & added phone/email validation; replaced 1,592-line Tailwind v4 legacy CSS dump with Tailwind v3.4.14 scoped stylesheet; removed `keepPreviousData` & raw error leaks; trimmed hook under 150 lines; upgraded `error.tsx` (`logger.error`); downgraded `ReceiptModal` `z-50 → z-30` with Escape/`useId()`/`min-h-11`; fixed `NativeTable` duplicate DOM `id` via `useId()`; localized UI/modal/table/toasts with EN/HI parity; added MSW handlers & tests.
+- **v2.1 (2026-12-21, Unit 18 Combined Audit):** Added `formatFinesLocalIsoDate()` replacing 3 UTC `toISOString().slice(0, 10)` CSV filenames; added `resolveFinesErrorKey()` mapping BE `MANAGER.FINES.*` codes + HTTP status fallback; hardened `waiveKeyRef`/`collectKeyRef` idempotency fingerprints to full payload; switched hook to TanStack Query v5 `query.isPending`; fixed `DashboardTab` missing `.fin-fines-kpi-card` base class & `cyan`/`indigo`→`sky` variant mismatch and replaced hardcoded `62%/26%/12%` payment realization bars with live `<progress>` computed from `receiptRows`; fixed `handleSyncLedger` missing `tManagerUi` dep; upgraded clear-search/receipt-action/clear-date touch targets (`min-h-11 min-w-11` / `min-h-9 min-w-9`) & `aria-label`s; synced `ParseUUIDPipe()` doc text.

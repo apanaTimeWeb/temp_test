@@ -15,6 +15,10 @@ function formatMinorForCsv(amountMinor: number, currencyCode: string, locale: st
   return (amountMinor / 10 ** digits).toFixed(digits);
 }
 
+export function formatAssetsRegisterLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 /** Escapes CSV fields and prefixes spreadsheet formula triggers inside quotes to neutralize formula injection. */
 export function escapeAssetsRegisterCsvCell(v: unknown): string {
   const s = String(v ?? '');
@@ -81,7 +85,7 @@ export function exportAssetsRegisterCsv(
 
   triggerCsvDownload(
     `${headers}\r\n${csvRows}`,
-    `assets_register_${new Date().toISOString().slice(0, 10)}.csv`,
+    `assets_register_${formatAssetsRegisterLocalIsoDate(new Date())}.csv`,
   );
 }
 

@@ -123,9 +123,10 @@ export class ManagerAttendanceAbsenteeReportService {
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_ABSENTEE_REPORT_MAX_EXPORT_ROWS);
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
       const header = ['Smart ID', 'Name', 'Shift', 'Days Absent', 'Last Seen', 'Parent Phone', 'Parent Notified'].join(',');
       const lines = bounded.map((r) => [escapeCsvCell(r.smartId), escapeCsvCell(r.name), escapeCsvCell(r.shift), String(r.daysAbsent), escapeCsvCell(r.lastSeen), escapeCsvCell(r.parentPhone ?? ''), String(r.parentNotified)].join(','));
-      return { success: true, message: MANAGER_ABSENTEE_REPORT_MESSAGES.EXPORTED, data: { filename: `manager-absentee-report-${new Date().toISOString().slice(0, 10)}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: MANAGER_ABSENTEE_REPORT_MESSAGES.EXPORTED, data: { filename: `manager-absentee-report-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }

@@ -69,17 +69,17 @@ export default function ManagerAttendanceQrScannerPage({
 
   if (isLoading && recentScans.length === 0) {
     return (
-      <div className="eng-page" data-route-view={view} data-route-id={id}>
+      <div className="p-4 sm:p-6" data-route-view={view} data-route-id={id}>
         <ManagerAttendanceQrScannerLoadingState />
       </div>
     );
   }
 
   return (
-    <div className="eng-page space-y-6" data-route-view={view} data-route-id={id}>
-      <nav className="eng-breadcrumb" aria-label={tUi('breadcrumb_aria')}>
-        <Link href={MANAGER_ATTENDANCE_QR_SCANNER_ROUTES.attendance}>{tUi('attendance')}</Link>
-        <ChevronRight size={12} className="eng-breadcrumb-sep" aria-hidden="true" />
+    <div className="p-4 sm:p-6 space-y-6" data-route-view={view} data-route-id={id}>
+      <nav className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary uppercase tracking-wider" aria-label={tUi('breadcrumb_aria')}>
+        <Link href={MANAGER_ATTENDANCE_QR_SCANNER_ROUTES.attendance} className="text-text-secondary hover:text-primary no-underline">{tUi('attendance')}</Link>
+        <ChevronRight size={12} className="opacity-60" aria-hidden="true" />
         <span>{tUi('qr_scanner')}</span>
       </nav>
 
@@ -104,8 +104,8 @@ export default function ManagerAttendanceQrScannerPage({
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="eng-page-title">{tUi('qr_scanner')}</h1>
-          <p className="eng-page-subtitle">
+          <h1 className="text-2xl font-extrabold text-text-primary tracking-tight leading-tight m-0">{tUi('qr_scanner')}</h1>
+          <p className="text-sm text-text-secondary mt-1.5">
             {tUi('student_qr_verification_requires_a_real_camera_decoder_i_9222b3')}
           </p>
         </div>

@@ -462,6 +462,12 @@
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "MODULE_ERROR_TITLE": "Finance module error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage security deposits.",
+        "NOT_FOUND": "The requested security deposit record was not found.",
+        "CONFLICT": "This security deposit is already refunded or forfeited. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing security deposits.",
         "LOAD_FAILED": "Unable to load security deposits. Please try again.",
         "REFUND_FAILED": "Unable to refund security deposit. Please try again.",
         "DEDUCT_FAILED": "Unable to record deposit deduction. Please try again."

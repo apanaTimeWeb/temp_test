@@ -92,6 +92,7 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     assert.equal(mapped.revenueGapMinor, 3000000000);
     assert.throws(() => parseSafeMinorBigInt(BigInt('9999999999999999999'), 'revenueGapMinor'), ManagerAccountingSeatGapValidationException);
     assert.equal(escapeCsvCell('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
+    assert.equal(escapeCsvCell('  =1+1'), `"'  =1+1"`);
   });
 
   it('normalizes status DTO via class-validator enum', async () => {
@@ -215,6 +216,7 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
 
     const csv = await svc.exportCsv(LIB_ID, undefined, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
+    assert.equal(csv.data.csv.startsWith('Shift,Timing,Capacity,Occupied,Vacant,Occupancy %,Actual Revenue (Paise),Potential Revenue (Paise),Revenue Gap (Paise)\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
 
     const leads = await svc.listMatchingLeads(LIB_ID, undefined, { page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });

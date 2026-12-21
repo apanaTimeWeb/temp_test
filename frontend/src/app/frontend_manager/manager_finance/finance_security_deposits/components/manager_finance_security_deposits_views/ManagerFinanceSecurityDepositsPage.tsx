@@ -18,6 +18,7 @@ import type {
   ManagerFinanceSecurityDepositsRouteQueryProps,
   ManagerFinanceSecurityDepositsSampleDeposit,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
+import { formatDepositsLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsFormatting';
 import {
   exportSecurityDepositsCsv,
   formatDepositInr,
@@ -81,11 +82,11 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     return depositsList.filter((d) => {
       const recDate = new Date(d.collectedDate);
       if (isNaN(recDate.getTime())) return true;
-      if (timeHorizon === 'today') return recDate.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
+      if (timeHorizon === 'today') return formatDepositsLocalIsoDate(recDate) === formatDepositsLocalIsoDate(now);
       if (timeHorizon === 'this_week') { const diff = (now.getTime() - recDate.getTime()) / (1000 * 3600 * 24); return diff >= 0 && diff <= 7; }
       if (timeHorizon === 'this_month') return recDate.getFullYear() === now.getFullYear() && recDate.getMonth() === now.getMonth();
       if (timeHorizon === 'custom') {
-        const dateStr = recDate.toISOString().slice(0, 10);
+        const dateStr = formatDepositsLocalIsoDate(recDate);
         if (customStartDate && dateStr < customStartDate) return false;
         if (customEndDate && dateStr > customEndDate) return false;
       }
@@ -220,10 +221,10 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} id={searchInputId} name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} id={searchInputId} name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-11 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded-full hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" title="Clear search" aria-label="Clear search">
-              <X size={13} />
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title="Clear search" aria-label="Clear search">
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>

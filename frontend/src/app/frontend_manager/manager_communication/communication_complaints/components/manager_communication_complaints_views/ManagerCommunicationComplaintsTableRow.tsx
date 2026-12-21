@@ -65,8 +65,8 @@ export function ManagerCommunicationComplaintsTableRow({
 
   return (
     <tr className="border-b border-border last:border-0 hover:bg-surface-hover h-12">
-      <td className="mc-td-mono px-3 py-3 align-middle">{rowNumber}</td>
-      <td className="mc-td-bold px-3 py-3 align-middle">
+      <td className="font-mono text-xs text-text-secondary px-3 py-3 align-middle">{rowNumber}</td>
+      <td className="font-semibold px-3 py-3 align-middle">
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span>{displayValue(complaint.title)}</span>
@@ -97,15 +97,15 @@ export function ManagerCommunicationComplaintsTableRow({
             : complaint.description}
         </span>
         {long && (
-          <button type="button" onClick={() => toggleDesc(complaint.id)} className="mc-link-btn ml-1 cursor-pointer">
+          <button type="button" onClick={() => toggleDesc(complaint.id)} className="bg-transparent border-0 text-primary text-xs underline ml-1 cursor-pointer">
             {expanded ? tUi('less') : tUi('more')}
           </button>
         )}
       </td>
       <td className="px-3 py-3 align-middle">{statusBadge(complaint.status)}</td>
-      <td className="mc-td-muted px-3 py-3 align-middle">{formatDate(complaint.date)}</td>
-      <td className="mc-td-muted px-3 py-3 align-middle">{displayValue(complaint.resolvedBy)}</td>
-      <td className="mc-td-muted px-3 py-3 align-middle">
+      <td className="text-text-secondary px-3 py-3 align-middle">{formatDate(complaint.date)}</td>
+      <td className="text-text-secondary px-3 py-3 align-middle">{displayValue(complaint.resolvedBy)}</td>
+      <td className="text-text-secondary px-3 py-3 align-middle">
         {complaint.resolvedDate ? formatDate(complaint.resolvedDate) : '—'}
       </td>
       <td className="px-3 py-3 align-middle">

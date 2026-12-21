@@ -41,6 +41,25 @@ export function formatKnownIsoCalendarDate(value: string, locale: string): strin
   return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
 }
 
+export function formatLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function parseLocalCalendarDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(y, m - 1, d);
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d ? date : null;
+}
+
+export function matchesShiftBucket(shift: string, filter: string): boolean {
+  if (filter === 'all') return true;
+  const s = shift.trim().toLowerCase();
+  const f = filter.trim().toLowerCase();
+  return s === f || s.includes(f);
+}
+
 export function filterGapRowsByTimeHorizon(
   gapList: GapRow[],
   timeHorizon: ManagerSeatGapTimeHorizon,
@@ -49,13 +68,15 @@ export function filterGapRowsByTimeHorizon(
 ): GapRow[] {
   if (timeHorizon === 'all') return gapList;
   const now = new Date();
+  const todayStr = formatLocalIsoDate(now);
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   return gapList.filter((r) => {
-    const recDate = new Date(r.lastOccupied);
+    const recDate = parseLocalCalendarDate(r.lastOccupied) ?? new Date(r.lastOccupied);
     if (Number.isNaN(recDate.getTime())) return true;
-    const dateStr = recDate.toISOString().slice(0, 10);
-    if (timeHorizon === 'today') return dateStr === now.toISOString().slice(0, 10);
+    const dateStr = formatLocalIsoDate(recDate);
+    if (timeHorizon === 'today') return dateStr === todayStr;
     if (timeHorizon === 'this_week') {
-      const diffDays = (now.getTime() - recDate.getTime()) / MS_PER_DAY;
+      const diffDays = (todayStart - new Date(recDate.getFullYear(), recDate.getMonth(), recDate.getDate()).getTime()) / MS_PER_DAY;
       return diffDays >= 0 && diffDays <= 7;
     }
     if (timeHorizon === 'this_month') return recDate.getFullYear() === now.getFullYear() && recDate.getMonth() === now.getMonth();

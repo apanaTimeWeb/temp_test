@@ -28,7 +28,7 @@ export function ManagerDashboardOverviewCashDrawerCard({
   return (
     <section
       aria-labelledby="manager-cash-drawer-heading"
-      className="mgr-cash-drawer-surface group relative overflow-hidden rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base flex flex-col justify-between h-full"
+      className="group relative overflow-hidden rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base flex flex-col justify-between h-full"
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-border">

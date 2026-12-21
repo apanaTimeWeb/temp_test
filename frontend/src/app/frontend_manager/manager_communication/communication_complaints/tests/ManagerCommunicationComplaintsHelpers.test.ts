@@ -1,7 +1,9 @@
+import { MANAGER_COMMUNICATION_COMPLAINTS_LIMITS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import { resolveComplaintsErrorKey } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsErrorHelpers';
 import {
   escapeComplaintCsvCell,
   escapeComplaintHtmlCell,
+  formatComplaintLocalIsoDate,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsExport';
 import {
   buildSafeComplaintWhatsAppUrl,
@@ -38,7 +40,13 @@ describe('manager communication complaints helpers & security', () => {
     );
   });
 
-  it('maps HTTP status codes to localized error keys without leaking raw text', () => {
+  it('aligns subject max width with backend DTO and PG varchar(160) and formats local ISO dates', () => {
+    expect(MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.SUBJECT_MAX).toBe(160);
+    expect(formatComplaintLocalIsoDate(new Date(2026, 11, 21, 0, 5, 0))).toBe('2026-12-21');
+    expect(formatComplaintLocalIsoDate(new Date(2026, 0, 9, 23, 55, 0))).toBe('2026-01-09');
+  });
+
+  it('maps HTTP status codes and domain/idempotency errorCodes to localized error keys without leaking raw text', () => {
     expect(resolveComplaintsErrorKey(401)).toBe('UNAUTHORIZED');
     expect(resolveComplaintsErrorKey(403)).toBe('FORBIDDEN');
     expect(resolveComplaintsErrorKey(404)).toBe('NOT_FOUND');
@@ -46,6 +54,14 @@ describe('manager communication complaints helpers & security', () => {
     expect(resolveComplaintsErrorKey(429)).toBe('RATE_LIMITED');
     expect(resolveComplaintsErrorKey(500)).toBe('SERVER_ERROR');
     expect(resolveComplaintsErrorKey(503)).toBe('SERVER_ERROR');
+    expect(resolveComplaintsErrorKey(undefined, 'LOAD_FAILED', 'COMMUNICATION.COMPLAINT.FORBIDDEN')).toBe('FORBIDDEN');
+    expect(resolveComplaintsErrorKey(undefined, 'LOAD_FAILED', 'COMMUNICATION.COMPLAINT.NOT_FOUND')).toBe('NOT_FOUND');
+    expect(resolveComplaintsErrorKey(undefined, 'LOAD_FAILED', 'COMMUNICATION.COMPLAINT.CONFLICT')).toBe('CONFLICT');
+    expect(resolveComplaintsErrorKey(undefined, 'LOAD_FAILED', 'COMMUNICATION.COMPLAINT.DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
+    expect(resolveComplaintsErrorKey(undefined, 'LOAD_FAILED', 'COMMUNICATION.COMPLAINT.TRANSACTION_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveComplaintsErrorKey(undefined, 'CREATE_FAILED', 'IDEMPOTENCY.KEY_CONFLICT')).toBe('CONFLICT');
+    expect(resolveComplaintsErrorKey(undefined, 'CREATE_FAILED', 'IDEMPOTENCY.REQUEST_IN_PROGRESS')).toBe('CONFLICT');
+    expect(resolveComplaintsErrorKey(400, 'CREATE_FAILED', 'COMMUNICATION.COMPLAINT.VALIDATION_FAILED')).toBe('CREATE_FAILED');
     expect(resolveComplaintsErrorKey(400, 'CREATE_FAILED')).toBe('CREATE_FAILED');
   });
 

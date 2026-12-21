@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Accessible delete confirmation dialog for asset maintenance tickets.
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { useManagerAssetsMaintenanceDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceDialogA11y';
 import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
@@ -52,7 +51,7 @@ export function ManagerAssetsMaintenanceDeleteDialog({
           <button type="button" disabled={isDeleting} onClick={onCancel} className="inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50">
             {tUi('cancel')}
           </button>
-          <button type="button" disabled={isDeleting} onClick={() => onConfirmDelete(pendingDeleteItem.id)} className="mm-btn-glow-danger inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 cursor-pointer disabled:opacity-60">
+          <button type="button" disabled={isDeleting} onClick={() => onConfirmDelete(pendingDeleteItem.id)} className="bg-danger border-danger text-on-danger inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 cursor-pointer disabled:opacity-60">
             {isDeleting && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
             <span>{isDeleting ? tUi('deleting') : tUi('delete_ticket_btn')}</span>
           </button>

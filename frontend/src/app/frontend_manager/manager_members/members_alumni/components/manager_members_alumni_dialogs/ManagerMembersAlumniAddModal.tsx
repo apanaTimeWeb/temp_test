@@ -5,6 +5,7 @@ import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/
 import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
 import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { checkMemberDepositSettlement } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
 import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
@@ -30,20 +31,20 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const [phone, setPhone] = useState('');
   const [exam, setExam] = useState('');
   const [duration, setDuration] = useState('12 Months');
-  const [leftDate, setLeftDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [leftDate, setLeftDate] = useState(() => formatAlumniLocalIsoDate());
   const [currentStatus, setCurrentStatus] = useState<MembersAlumniRow['currentStatus']>('Cleared Exam');
   const [designation, setDesignation] = useState('');
   const [testimonial, setTestimonial] = useState('');
   const [depositSettlementStatus, setDepositSettlementStatus] = useState<MembersAlumniRow['depositSettlementStatus']>('Refunded');
-  const [depositAmount, setDepositAmount] = useState<number>(500);
+  const [depositAmount, setDepositAmount] = useState<number>(0);
   const [hasHeldDeposit, setHasHeldDeposit] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<{ field: 'student' | 'name' | 'phone' | 'exam'; message: string } | null>(null);
 
   const handleResetForm = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam(''); setDuration('12 Months');
-    setLeftDate(new Date().toISOString().slice(0, 10)); setCurrentStatus('Cleared Exam');
-    setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(500); setDepositSettlementStatus('Refunded');
+    setLeftDate(formatAlumniLocalIsoDate()); setCurrentStatus('Cleared Exam');
+    setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded');
     setValidationError(null);
   };
 
@@ -86,7 +87,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
 
   const handleClearSelectedStudent = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam('');
-    setHasHeldDeposit(false); setDepositAmount(500); setDepositSettlementStatus('Refunded');
+    setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded');
   };
 
   const handleClose = () => { handleResetForm(); onClose(); };

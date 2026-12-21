@@ -22,7 +22,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerSubscriptionActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/;
 const STATUS_SET = new Set<string>(MANAGER_SUBSCRIPTION_STATUSES);
 
 export function assertSubUuid(val: string | undefined, field: string): string {

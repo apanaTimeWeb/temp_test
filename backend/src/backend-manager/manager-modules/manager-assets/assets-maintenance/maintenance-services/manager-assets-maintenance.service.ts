@@ -139,9 +139,10 @@ export class ManagerAssetsMaintenanceService {
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_ASSETS_MAINTENANCE_MAX_EXPORT_ROWS);
-      const header = ['Asset Code', 'Asset Name', 'Issue', 'Reported Date', 'Vendor', 'Cost', 'Status'].join(',');
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const header = ['Asset Code', 'Asset Name', 'Issue', 'Reported Date', 'Vendor', 'Cost (Paise)', 'Status'].join(',');
       const lines = bounded.map((r) => [escapeCsvCell(r.assetCode), escapeCsvCell(r.assetName), escapeCsvCell(r.issue), escapeCsvCell(r.reportedDate), escapeCsvCell(r.vendorName ?? ''), String(r.costMinor), escapeCsvCell(r.status)].join(','));
-      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.EXPORTED, data: { filename: `manager-asset-maintenance-${new Date().toISOString().slice(0, 10)}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.EXPORTED, data: { filename: `manager-asset-maintenance-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }

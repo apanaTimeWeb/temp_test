@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: KPI summary cards showing gap seats, revenue loss, average vacancy days, and maintenance count.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css';
 import { AlertTriangle, Clock, IndianRupee, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -28,7 +27,7 @@ export function ManagerAccountsSeatGapReportKpis({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="p-5 rounded-2xl border border-danger sgr-kpi-rose shadow-card flex items-center justify-between gap-3">
+      <div className="p-5 rounded-2xl border border-danger bg-danger-bg shadow-card flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-danger-text uppercase tracking-wider">{labels.totalGapSeats}</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-danger-text mt-1">{visibleCount}</p>
@@ -39,7 +38,7 @@ export function ManagerAccountsSeatGapReportKpis({
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-warning sgr-kpi-amber shadow-card flex items-center justify-between gap-3">
+      <div className="p-5 rounded-2xl border border-warning bg-warning-bg shadow-card flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-warning-text uppercase tracking-wider">{labels.revenueLoss}</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-warning-text font-mono mt-1">{totalLossFormatted}</p>
@@ -50,7 +49,7 @@ export function ManagerAccountsSeatGapReportKpis({
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-info sgr-kpi-cyan shadow-card flex items-center justify-between gap-3">
+      <div className="p-5 rounded-2xl border border-info bg-info-bg shadow-card flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-info-text uppercase tracking-wider">{labels.avgGapDays}</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-info-text mt-1">
@@ -63,7 +62,7 @@ export function ManagerAccountsSeatGapReportKpis({
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-purple-text sgr-kpi-purple shadow-card flex items-center justify-between gap-3">
+      <div className="p-5 rounded-2xl border border-purple-text bg-purple-bg shadow-card flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-purple-text uppercase tracking-wider">{labels.underMaintenance}</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-purple-text mt-1">{maintenanceCount}</p>

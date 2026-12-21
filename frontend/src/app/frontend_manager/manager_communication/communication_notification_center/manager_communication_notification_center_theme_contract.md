@@ -8,7 +8,8 @@
 
 ## Module Stylesheet
 
-- `components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css`
+- Standalone stylesheet `components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css` **removed** (zero `.css` files, zero broken `--bg-card`/`--border` CSS vars, zero `.mnc-*`/`.mgr-*` custom class references).
+- All 10 UI components and `useManagerCommunicationNotificationCenterData.ts` migrated directly to native Tailwind v3 semantic token utilities (`bg-card`, `bg-surface`, `bg-input`, `border-border`, `text-text-primary`, `bg-primary`, `text-on-primary`, `print:hidden`).
 
 ## Semantic Tokens Consumed
 

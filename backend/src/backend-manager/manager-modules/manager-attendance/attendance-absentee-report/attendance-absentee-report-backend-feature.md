@@ -70,7 +70,7 @@ Writes redacted `public.audit_logs` (`resource_type='manager_member_attendances'
 All 3 write routes attach `IdempotencyInterceptor` + Swagger `Idempotency-Key` header. `GET` routes require no key. Shared `manager-idempotency.interceptor.ts` hardening tracked as host follow-up.
 
 ## 17. CSV Export & Formula Neutralization
-Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (RFC 4180 + leading `=+-@\t\r` quote neutralization).
+Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (RFC 4180 + leading-whitespace-aware `^[\u0000-\u0020]*[=+\-@]` quote neutralization) and tenant business-date filename (`manager-absentee-report-{businessDate}.csv` via `resolveTenantBusinessDate`).
 
 ## 18. AI / RAG Projection
 `?format=rag` supported on both `GET /` and `GET /export-csv`, preserving envelope with `format: "rag"` and stripping PII keys (`parentPhone`, `parent_phone`, `parentEmail`, `parent_email`, `email`, `phone`, `mobile`, `libraryId`, `library_id`).
@@ -90,4 +90,5 @@ Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (R
 ## 22. ADR & Known Follow-Ups
 - **ADR-001 (Notification Delivery Authority):** `notify-parent` and `send-alerts` persist durable flags (`parent_notified = true`), redacted `audit_logs`, and metadata outbox event `COMMUNICATION.NOTIFICATION.DISPATCHED`. External WhatsApp/SMS dispatch belongs to host communication relay worker.
 - **ADR-002 (Parent Contact Fields in List Response):** `GET /` and `GET /export-csv` return `parentPhone` / `parentEmail` for authorized manager UI parity (FE contract); stripped completely from `?format=rag`.
+- **Re-Audit (2026-12-21):** Updated `exportCsv` filename to use `resolveTenantBusinessDate(ds.manager, validLibraryId)` instead of UTC `new Date().toISOString()`, hardened `CSV_FORMULA_PREFIX_RE` to catch leading control/whitespace prefixes before `=+-@`, added unit assertions, and verified live PG TX rollback (`library_os_test`, `BEGIN ... ROLLBACK`).
 - **Host Follow-Ups:** `data-architecture-registry.json` missing `manager_member_attendances` (flagged on sibling `attendance-daily`), `manager-jwt-auth.guard.ts` (`alg`/`iss`/`aud`), `manager-idempotency.interceptor.ts` (inline DDL, RAM `Map`, UUIDv4, `X-Cache`, `DELETE`), host outbox relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).

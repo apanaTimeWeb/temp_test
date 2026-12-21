@@ -53,3 +53,11 @@ Source: `backend/src/backend-manager/manager-modules/manager-finance/finance-tru
 - `tests/ManagerFinanceTrustScoresSampleFixtureOwnership.test.ts`
 - `tests/ManagerFinanceTrustScoresUrlFilters.test.ts`
 - Live browser/API runtime: `DEFERRED_TO_HOST_RUNTIME` (waived by user).
+
+## 8. Combined Audit Revision (Unit 23 r2 — 2026-12-21)
+- `hooks/useManagerFinanceTrustScoresData.ts`: switched to `query.isPending`, added stable `EMPTY_STUDENTS` reference, typed `TrustScoresRequestError`, and localized `MANAGER.TRUST_SCORES.*` / HTTP status mapping via `resolveTrustScoresErrorKey()`.
+- `utils/ManagerFinanceTrustScoresHelpers.ts`: added `resolveTrustScoresErrorKey()`.
+- `locales/manager_finance_trust_scores_domain_{en,hi}.json`: added 6 symmetric error keys (`UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `SERVER_ERROR`) → `484/484`.
+- `components/manager_finance_trust_scores_styles/ManagerFinanceTrustScoresManager_trust_scores.css`: added `--shadow-card` fallback across 5 rules.
+- `tests/ManagerFinanceTrustScoresHandlers.test.ts`: added unit assertions for `resolveTrustScoresErrorKey()`.
+- Note: clear-search button in `ManagerFinanceTrustScoresTrustScorePage.tsx` already enforces `h-11 w-11` (`!pr-11`) and zero UTC `toISOString().slice(0, 10)` calls exist in FE.

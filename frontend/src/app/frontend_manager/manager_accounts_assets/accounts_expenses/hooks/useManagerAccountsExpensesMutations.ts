@@ -44,13 +44,17 @@ export function useManagerAccountsExpensesMutations({ sessionScope, liveBranchId
   const tUi = useTranslations('manager.manager_expenses.ui');
   const tErrors = useTranslations('manager.manager_expenses.errors');
   const formatCurrency = useManagerExpensesCurrencyFormatter();
-  const createKeyRef = useRef<string | null>(null);
+  const createKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
 
   const addMutation = useMutation({
     mutationFn: async (newExpense: Expense) => {
-      if (!createKeyRef.current) createKeyRef.current = createIdempotencyKey();
-      const res = await createManagerExpense(toCreatePayload(newExpense, liveBranchId), createKeyRef.current);
+      const payload = toCreatePayload(newExpense, liveBranchId);
+      const fingerprint = JSON.stringify(payload);
+      if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) {
+        createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
+      }
+      const res = await createManagerExpense(payload, createKeyRef.current.key);
       if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode);
       return res.data;
     },

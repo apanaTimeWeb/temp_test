@@ -133,7 +133,7 @@ Verified backend prefix: `/api/v1/manager/communication/notifications` (`@Roles(
 - Rule 11 URL config (`_ROUTES` & `_API` only): **PASS**
 - Strict `@/` imports, zero barrels, zero sibling/cross-role imports: **PASS**
 - Zero raw `fetch`/`axios`, zero `any`, zero `console.*`, zero `TODO`/`FIXME`: **PASS**
-- Tailwind v3.4.14 safe CSS, zero raw hex/`rgba()`, semantic tokens only: **PASS**
+- Tailwind v3.4.14 native semantic utility classes (standalone CSS removed), zero raw hex/`rgba()`: **PASS**
 - Line ceilings (`comp<=300`, `hook<=150`, `util<=120`, `api/type/schema<=200`): **PASS**
 - EN/HI locale parity synced to `manager_merged_{en,hi}.json`: **PASS**
 - Standalone `tsc` (`TSC EXIT: 0`) & Vitest suite: verified per run output.
@@ -152,4 +152,5 @@ Verified backend prefix: `/api/v1/manager/communication/notifications` (`@Roles(
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Removed standalone `ManagerCommunicationNotificationCenterManager_notification_center.css` (which referenced undefined `--bg-card`/`--border` vars) + dir; migrated all 10 components and `useData.ts` to native Tailwind v3 semantic utilities; added `formatNotificationLocalIsoDate()` for CSV filename; mapped `MANAGER.NOTIF.*`, `IDEMPOTENCY.*`, and `BAD_REQUEST` in `resolveNotificationCenterErrorKey`; bumped clear-search button to `min-h-11 min-w-11` (`44px`); expanded `HandlersAndHelpers.test.ts`.
 - v2 (2026-12-19): Full source audit, scoped query keys & `branchId` forwarding, hook/util/type splits, Tailwind v3 CSS rewrite, fake data/action removals, PII masking, CSV formula safety, WCAG 2.2 AA dialogs/cards/forms, EN/HI parity, MSW handlers + Vitest coverage + standalone `tsc` check.

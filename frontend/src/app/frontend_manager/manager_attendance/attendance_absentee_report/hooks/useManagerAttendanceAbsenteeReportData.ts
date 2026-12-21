@@ -56,7 +56,7 @@ export function useManagerAttendanceAbsenteeReportData(
   const scope = useMemo<ManagerAttendanceAbsenteeReportTenantScope>(
     () => ({
       tenantId: scopeOverride?.tenantId ?? sessionUser?.tenantId ?? sessionUser?.libraryId ?? null,
-      branchId: scopeOverride?.branchId ?? sessionUser?.branchId ?? sessionUser?.libraryId ?? null,
+      branchId: scopeOverride?.branchId ?? sessionUser?.branchId ?? null,
       userId: scopeOverride?.userId ?? sessionUser?.id ?? null,
     }),
     [

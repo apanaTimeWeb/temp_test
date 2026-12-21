@@ -369,7 +369,13 @@
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load alumni records. Please try again.",
         "CREATE_FAILED": "Unable to archive alumni record. Please try again.",
-        "DELETE_FAILED": "Unable to remove alumni record. Please try again."
+        "DELETE_FAILED": "Unable to remove alumni record. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage alumni records for this branch.",
+        "NOT_FOUND": "The requested alumni or member record was not found.",
+        "CONFLICT": "This member is already archived or conflicts with the latest data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while processing alumni records. Please try again."
       }
     }
   }

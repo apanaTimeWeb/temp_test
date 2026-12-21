@@ -67,6 +67,7 @@ describe('ManagerFinanceFinesPayments unit suite', () => {
   it('escapes formula-injection CSV cells and strips PII while preserving RAG envelope', () => {
     assert.equal(escapeFinesCsvCell('=CMD()'), `"'=CMD()"`);
     assert.equal(escapeFinesCsvCell('+1+1'), `"'+1+1"`);
+    assert.equal(escapeFinesCsvCell('  =CMD()'), `"'  =CMD()"`);
     const meta = createManagerFinanceFinesPaymentsHarness().buildMeta(25, 1, 25);
     const rag = mapManagerFinanceFinesPaymentsListToRag({
       success: true, meta,

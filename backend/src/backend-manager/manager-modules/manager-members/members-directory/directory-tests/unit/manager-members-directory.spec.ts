@@ -65,6 +65,8 @@ describe('ManagerMembersDirectory behavioral suite', () => {
     assert.throws(() => assertValidDirDate('2026-02-31', 'dob'), ManagerMembersDirectoryValidationException);
     assert.equal(sanitizeDirText('<b>Meera\u0000</b>', 20), 'Meera');
     assert.equal(escapeDirCsvCell('=CMD()'), `"'=CMD()"`);
+    assert.equal(escapeDirCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeDirCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
     assert.equal(parseSafeDirectoryMinor('125000', 'priceMinor'), 125000);
     assert.throws(() => parseSafeDirectoryMinor('12.5', 'priceMinor'), ManagerMembersDirectoryValidationException);
     assert.equal(new ManagerMembersDirectoryValidationException().errorCode, 'MANAGER.MEMBERS_DIR.VALIDATION_FAILED');
@@ -127,5 +129,23 @@ describe('ManagerMembersDirectory behavioral suite', () => {
     await assert.rejects(() => repo.updateMemberProfile(dsBusy.manager, LIB_ID, MEM_ID, { seat: 'A-2' }, { actorBranchId: BR_A }), ManagerMembersDirectoryConflictException);
     const dsCross = makeDs(() => [{ id: MEM_ID, branch_id: BR_B, seat_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }]);
     await assert.rejects(() => repo.updateMemberStatus(dsCross.manager, LIB_ID, MEM_ID, { status: 'SUSPENDED', expiryDate: null, releaseSeat: false }, { actorBranchId: BR_A }), ManagerMembersDirectoryForbiddenException);
+
+    // Regression: TypeORM returns [rows, affectedCount] tuple for UPDATE ... RETURNING.
+    const depId = '88888888-8888-4888-8888-888888888888';
+    const gradQueries: Array<{ sql: string; params?: unknown[] }> = [];
+    const dsGrad = makeDs((sql, params) => {
+      gradQueries.push({ sql, params });
+      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+        return [{ id: MEM_ID, branch_id: BR_A, seat_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }];
+      }
+      if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: depId }], 1];
+      return [sampleRow({ status: 'EXPIRED' })];
+    });
+    await repo.graduateMember(dsGrad.manager, LIB_ID, MEM_ID, {
+      leftDate: '2026-12-21', duration: '12 Months', exam: 'UPSC', alumniStatus: 'CLEARED_EXAM',
+      designation: 'IAS', testimonial: null, depositStatus: 'REFUNDED', depositAmountMinor: 50000, releaseSeat: true,
+    }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    const depOutbox = gradQueries.find((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED);
+    assert.equal(depOutbox?.params?.[3], depId);
   });
 });

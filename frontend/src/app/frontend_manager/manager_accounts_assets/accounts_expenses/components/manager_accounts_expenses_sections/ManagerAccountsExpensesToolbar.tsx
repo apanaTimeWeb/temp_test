@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Mode filter tabs, debounced search input, reset button, and CSV export triggers.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_styles/ManagerAccountsExpensesStyles.css';
 import { MANAGER_EXPENSES_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { Building, CreditCard, Download, FileSpreadsheet, Loader2, RotateCcw, Search, Smartphone, Wallet, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -21,11 +20,11 @@ interface ManagerAccountsExpensesToolbarProps {
 }
 
 const MODE_TABS = [
-  { id: 'all', labelKey: 'all_modes', icon: Wallet, activeClass: 'mex-pill-indigo-active' },
-  { id: 'cash', labelKey: 'mode_cash_counter', icon: Wallet, activeClass: 'mex-mode-cash-active' },
-  { id: 'upi', labelKey: 'mode_upi_qr', icon: Smartphone, activeClass: 'mex-mode-upi-active' },
-  { id: 'card', labelKey: 'mode_card_pos', icon: CreditCard, activeClass: 'mex-mode-card-active' },
-  { id: 'bank', labelKey: 'mode_bank_transfer', icon: Building, activeClass: 'mex-mode-bank-active' },
+  { id: 'all', labelKey: 'all_modes', icon: Wallet, activeClass: 'bg-primary border-primary text-on-primary' },
+  { id: 'cash', labelKey: 'mode_cash_counter', icon: Wallet, activeClass: 'bg-success border-success text-on-success' },
+  { id: 'upi', labelKey: 'mode_upi_qr', icon: Smartphone, activeClass: 'bg-info border-info text-on-info' },
+  { id: 'card', labelKey: 'mode_card_pos', icon: CreditCard, activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  { id: 'bank', labelKey: 'mode_bank_transfer', icon: Building, activeClass: 'bg-warning border-warning text-on-warning' },
 ] as const;
 
 export function ManagerAccountsExpensesToolbar({

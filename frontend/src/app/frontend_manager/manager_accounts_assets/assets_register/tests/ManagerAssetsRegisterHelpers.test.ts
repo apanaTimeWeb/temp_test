@@ -24,6 +24,10 @@ describe('ManagerAssetsRegister helpers', () => {
     expect(resolveAssetRegisterErrorKey({ statusCode: 504 })).toBe('TIMEOUT');
     expect(resolveAssetRegisterErrorKey({ statusCode: 503 })).toBe('NETWORK');
     expect(resolveAssetRegisterErrorKey({ statusCode: 500 })).toBe('SERVER');
+    expect(resolveAssetRegisterErrorKey({ errorCode: 'ASSETS.REGISTER.CONFLICT', statusCode: 409 })).toBe('CONFLICT');
+    expect(resolveAssetRegisterErrorKey({ errorCode: 'ASSETS.REGISTER.VALIDATION_FAILED', statusCode: 400 })).toBe('VALIDATION');
+    expect(resolveAssetRegisterErrorKey({ errorCode: 'ASSETS.REGISTER.DATABASE_UNAVAILABLE', statusCode: 503 })).toBe('NETWORK');
+    expect(resolveAssetRegisterErrorKey({ errorCode: 'IDEMPOTENCY.KEY_CONFLICT', statusCode: 409 })).toBe('CONFLICT');
     expect(resolveAssetRegisterErrorKey(new Error('raw internal stack'))).toBe('GENERIC_BODY');
   });
 });

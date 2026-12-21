@@ -71,6 +71,8 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
     assert.throws(() => normalizeSubPaymentMode('CHEQUE'), ManagerFinanceSubscriptionsValidationException);
     assert.equal(sanitizeSubText('<script>Hi\u0000</script>', 20), 'Hi');
     assert.equal(escapeSubCsvCell('@SUM(1)'), `"'@SUM(1)"`);
+    assert.equal(escapeSubCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeSubCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
     assert.equal(new ManagerFinanceSubscriptionsValidationException().errorCode, 'MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED');
     assert.equal(new ManagerFinanceSubscriptionsForbiddenException().getStatus(), 403);
     assert.equal(new ManagerFinanceSubscriptionsConflictException().getStatus(), 409);

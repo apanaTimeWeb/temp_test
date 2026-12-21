@@ -95,6 +95,7 @@ See `finance-trust-scores-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Migration `1796600000024` vs Live PG Schema Drift)**: Applied migration `1796600000024` declares `badge varchar(32)` + `revision integer NOT NULL DEFAULT 0`, whereas live PG `public.manager_member_trust_scores` has `badge manager_member_trust_scores_badge_enum` (`RELIABLE|MODERATE|LOW`) and NO `revision` column (and `BaseBranchScopedEntity` does not define `revision`). Runtime SQL strictly follows live PG (`::public.manager_member_trust_scores_badge_enum`). Applied migration is NOT rewritten.
+- **ADR-002 (Unit 23 Combined Audit Verification — 2026-12-21)**: Verified `public.manager_member_trust_scores` columns and `manager_member_trust_scores_badge_enum` (`RELIABLE|MODERATE|LOW`) match 1:1 between `library_os_master` and `library_os_test` (no `test` drift on this table). Hardened `FORMULA_PREFIX_RE` to `/^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/` (neutralizes leading spaces/controls/BOM) and replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate()` with `Asia/Kolkata` `en-CA` formatting.
 - Host `data-architecture-registry.json` missing `manager_member_trust_scores`, `admin_members`, `admin_shifts` (`⚠️`).
 - Shared `manager-jwt-auth.guard.ts` and CI scanners pending (`⚠️`).
 

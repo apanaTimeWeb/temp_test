@@ -34,8 +34,8 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
   const queryClient = useQueryClient();
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
   const tErrors = useTranslations('manager.manager_assets_maintenance.errors');
-  const createKeyRef = useRef<string | null>(null);
-  const statusKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const createKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const statusKeyRef = useRef<{ id: string; status: string; key: string } | null>(null);
   const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
 
   const invalidate = () =>
@@ -43,17 +43,18 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
 
   const createMutation = useMutation({
     mutationFn: async (newLog: MaintenanceLogItem) => {
-      if (!createKeyRef.current) createKeyRef.current = createIdempotencyKey();
-      const res = await createManagerAssetsMaintenanceOrder(
-        {
-          assetId: String(newLog.assetId ?? newLog.id),
-          issue: newLog.issue,
-          scheduledDate: newLog.scheduledDate || undefined,
-          vendorName: newLog.vendor || undefined,
-          costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
-        },
-        createKeyRef.current,
-      );
+      const payload = {
+        assetId: String(newLog.assetId ?? newLog.id),
+        issue: newLog.issue,
+        scheduledDate: newLog.scheduledDate || undefined,
+        vendorName: newLog.vendor || undefined,
+        costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
+      };
+      const fingerprint = JSON.stringify(payload);
+      if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) {
+        createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
+      }
+      const res = await createManagerAssetsMaintenanceOrder(payload, createKeyRef.current.key);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       return { newLog, created: res.data };
     },
@@ -71,10 +72,10 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
   const statusMutation = useMutation({
     mutationFn: async (vars: { logItem: MaintenanceLogItem; nextStatus: string }) => {
       const idStr = vars.logItem.backendId ?? String(vars.logItem.id);
-      if (!statusKeyRef.current || statusKeyRef.current.id !== idStr) {
-        statusKeyRef.current = { id: idStr, key: createIdempotencyKey() };
-      }
       const backendStatus = vars.nextStatus === 'completed' ? 'COMPLETED' : vars.nextStatus === 'in-progress' ? 'IN_PROGRESS' : 'PENDING';
+      if (!statusKeyRef.current || statusKeyRef.current.id !== idStr || statusKeyRef.current.status !== backendStatus) {
+        statusKeyRef.current = { id: idStr, status: backendStatus, key: createIdempotencyKey() };
+      }
       const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       return vars;

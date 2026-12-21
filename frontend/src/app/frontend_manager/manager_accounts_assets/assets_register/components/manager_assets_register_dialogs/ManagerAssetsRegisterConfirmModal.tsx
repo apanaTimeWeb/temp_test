@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Confirmation alertdialog before executing asset registration mutation.
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import { useManagerAssetsRegisterDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterDialogA11y';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
@@ -104,7 +103,7 @@ export function ManagerAssetsRegisterConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={isPending}
-            className="mar-pill-active-state inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="shadow-card bg-success border-success text-on-success inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {isPending ? (
               <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />

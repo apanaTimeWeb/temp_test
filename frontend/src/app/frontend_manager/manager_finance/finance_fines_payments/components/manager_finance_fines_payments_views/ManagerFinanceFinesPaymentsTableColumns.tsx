@@ -174,51 +174,56 @@ export function buildReceiptsCols({
     },
     {
       headerName: tManagerUi('actions'),
-      width: 210,
+      width: 260,
       sortable: false,
       cellRenderer: (p: NativeCellParams) => {
         const row = p.data as ManagerReceiptRecord;
         return (
-          <div className="flex items-center gap-1.5 h-full">
+          <div className="flex items-center gap-1 h-full">
             <button
               type="button"
               onClick={() => onSelectReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-on-primary hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              aria-label="View Receipt Details"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-border bg-card hover:bg-primary hover:text-on-primary hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="View Receipt Details"
             >
-              <Eye size={14} />
+              <Eye size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onPrintReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-surface-hover hover:text-text-primary hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              aria-label="Print Receipt"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-border bg-card hover:bg-surface-hover hover:text-text-primary hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="Print Receipt"
             >
-              <Printer size={14} />
+              <Printer size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onShareWhatsApp(row)}
-              className="p-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-on-success hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              aria-label="Share via WhatsApp"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-success bg-success-bg hover:bg-success hover:text-on-success hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="Share via WhatsApp"
             >
-              <MessageSquare size={14} />
+              <MessageSquare size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onShareEmail(row)}
-              className="p-1.5 rounded-lg border border-primary bg-primary-subtle hover:bg-accent hover:text-on-primary hover:border-primary text-primary-text motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              aria-label="Share via Email"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-primary bg-primary-subtle hover:bg-accent hover:text-on-primary hover:border-primary text-primary-text motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="Share via Email"
             >
-              <Mail size={14} />
+              <Mail size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onShareSms(row)}
-              className="p-1.5 rounded-lg border border-info bg-info-bg hover:bg-info hover:text-on-info hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              aria-label="Share via SMS"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-info bg-info-bg hover:bg-info hover:text-on-info hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="Share via SMS"
             >
-              <Smartphone size={14} />
+              <Smartphone size={14} aria-hidden="true" />
             </button>
           </div>
         );

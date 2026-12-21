@@ -17,6 +17,7 @@ import { useManagerFinanceCollectFeeUnsavedChangesGuard } from '@/app/frontend_m
 import { managerFinanceCollectFeeDraftSchema, type ManagerFinanceCollectFeeDraft } from '@/app/frontend_manager/manager_finance/finance_collect_fee/schemas/ManagerFinanceCollectFeeDraftSchema';
 import type { ManagerFinanceCollectFeeRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeComponentTypes';
 import type { ManagerFinanceCollectFeeMode } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
+import { formatCollectFeeLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
 import { computeCollectionReconciliation, INITIAL_COMPOSITE_ITEMS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeReconciliation';
 import { calculateBillingCycleInfo, formatCollectFeeInr, getAvailableBillingMonths, paiseToRupees } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
@@ -42,7 +43,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const modeLabels: Record<ManagerFinanceCollectFeeMode, string> = {
     cash: tManagerUi('cash'), upi: tManagerUi('upi'), card: tManagerUi('card'), bank: tManagerUi('bank_transfer'),
   };
-  const todayDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayDateStr = useMemo(() => formatCollectFeeLocalIsoDate(new Date()), []);
   const currentYearMonth = useMemo(() => `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`, []);
   const availableMonths = useMemo(() => getAvailableBillingMonths(6), []);
   const [search, setSearch] = useState(''); const [debouncedSearch, setDebouncedSearch] = useState(search);

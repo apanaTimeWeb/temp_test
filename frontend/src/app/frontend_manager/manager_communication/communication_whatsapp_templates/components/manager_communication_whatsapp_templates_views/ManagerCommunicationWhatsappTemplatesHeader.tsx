@@ -39,7 +39,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
           <button
             type="button"
             onClick={onOpenTestModal}
-            className="mgr-btn-outline text-xs sm:text-sm hover:bg-success-bg hover:text-success-text hover:border-success flex-1 sm:flex-initial"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-text-primary hover:bg-success-bg hover:text-success-text hover:border-success motion-safe:transition-colors cursor-pointer flex-1 sm:flex-initial"
           >
             <Send size={14} className="text-success-text" aria-hidden="true" />
             <span>{tUi('send_test')}</span>
@@ -48,7 +48,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
             type="button"
             disabled={isSaving}
             onClick={onSave}
-            className="mgr-btn-primary text-xs sm:text-sm flex-1 sm:flex-initial"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2 rounded-xl border border-primary bg-primary text-xs sm:text-sm font-semibold text-on-primary hover:opacity-95 disabled:opacity-55 disabled:cursor-not-allowed motion-safe:transition-opacity cursor-pointer flex-1 sm:flex-initial"
           >
             <Save size={14} aria-hidden="true" />
             <span>{isSaving ? tUi('saving_btn') : tUi('save_template_btn')}</span>

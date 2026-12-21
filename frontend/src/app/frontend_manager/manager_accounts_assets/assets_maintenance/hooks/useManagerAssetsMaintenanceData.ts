@@ -21,10 +21,10 @@ import { useMemo } from 'react';
 
 function useMaintenanceSessionScope(libraryId?: string): ManagerAssetsMaintenanceQueryTenantScope {
   return useMemo(() => {
-    const user = getCurrentUser();
+    const user = getCurrentUser('manager');
     return {
       tenantId: user?.tenantId ?? user?.libraryId ?? libraryId,
-      branchId: user?.branchId ?? libraryId,
+      branchId: user?.branchId ?? undefined,
       userId: user?.id ?? user?.userId,
     };
   }, [libraryId]);
@@ -58,17 +58,24 @@ export function useManagerAssetsMaintenanceData(libraryId?: string) {
   };
 }
 
-export function useManagerMaintenanceAssetOptions(isOpen: boolean, libraryId?: string): MaintenanceAssetOption[] {
+export function useManagerMaintenanceAssetOptions(isOpen: boolean, libraryId?: string) {
+  const tErrors = useTranslations('manager.manager_assets_maintenance.errors');
   const sessionScope = useMaintenanceSessionScope(libraryId);
   const query = useQuery({
     queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedAssets(sessionScope),
     enabled: isOpen,
     staleTime: 60_000,
-    queryFn: async () => {
+    queryFn: async (): Promise<MaintenanceAssetOption[]> => {
       const res = await fetchManagerMaintenanceAssets(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       return res.data;
     },
   });
-  return query.data ?? [];
+  return {
+    options: query.data ?? [],
+    isPending: query.isPending,
+    isError: query.isError,
+    error: query.isError ? resolveMaintenanceErrorMessage(query.error, tErrors) : null,
+    refetch: query.refetch,
+  };
 }

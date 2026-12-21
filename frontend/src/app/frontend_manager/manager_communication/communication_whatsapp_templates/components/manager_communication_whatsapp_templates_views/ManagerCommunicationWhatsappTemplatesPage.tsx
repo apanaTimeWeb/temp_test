@@ -2,7 +2,6 @@
 // RESPONSIBILITY: Top-level WhatsApp templates workspace coordinating scoped queries, editor card, preview, and test modal.
 
 import { ManagerCommunicationWhatsappTemplatesLoadingState } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/ManagerCommunicationWhatsappTemplatesLoadingState';
-import '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_styles/ManagerCommunicationWhatsappTemplatesManager_whatsapp_templates.css';
 import { TEMPLATE_CONFIGS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesConfig';
 import { ManagerCommunicationWhatsappTemplatesEditorCard } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesEditorCard';
 import { ManagerCommunicationWhatsappTemplatesHeader } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesHeader';
@@ -142,7 +141,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   if (errorKey && templates.length === 0) {
     return (
-      <div className="mgr-page-animate relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
         <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
             <AlertCircle size={16} aria-hidden="true" />
@@ -158,7 +157,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   if (!active) {
     return (
-      <div className="mgr-page-animate relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
         <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-text-secondary">
           {tUi('empty_templates')}
         </div>
@@ -167,7 +166,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   }
 
   return (
-    <div className="mgr-page-animate relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+    <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
       <ManagerCommunicationWhatsappTemplatesHeader
         toastFeedback={toastFeedback}
         onOpenTestModal={() => setShowTest(true)}

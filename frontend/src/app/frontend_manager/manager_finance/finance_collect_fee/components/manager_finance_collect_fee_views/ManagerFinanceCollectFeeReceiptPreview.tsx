@@ -4,6 +4,7 @@
 import { useManagerCollectFeeFormatting } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/ManagerFinanceCollectFeeFormattingHook';
 import type { ManagerFinanceCollectFeeReceiptPreviewProps } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
+import { formatCollectFeeLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
 import { formatCollectFeeInr, maskManagerCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { AlertCircle, BookOpen, CheckCircle, Loader2, MessageSquare, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -92,7 +93,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             </div>
             <div className="space-y-2.5 text-left mb-6 text-xs">
               {[
-                { label: tManagerUi('date'), value: paymentDate ? formatDate(paymentDate) : formatDate(new Date().toISOString().slice(0, 10)) },
+                { label: tManagerUi('date'), value: paymentDate ? formatDate(paymentDate) : formatDate(formatCollectFeeLocalIsoDate(new Date())) },
                 { label: tManagerUi('student'), value: selectedStudent?.name || '—' },
                 { label: tManagerUi('smart_id'), value: selectedStudent?.smartId || '—' },
                 { label: tManagerUi('phone_label'), value: selectedStudent ? `+91-${maskManagerCollectFeePhone(selectedStudent.phone)}` : '—' },

@@ -213,8 +213,8 @@ export function ManagerCommunicationComplaintsResolveModal({
               <span>{tUi('resolve_send_wa_checkbox')}</span>
             </label>
           </div>
-          <div className="mc-whatsapp-preview-box rounded-xl border border-success p-3 text-xs text-text-primary space-y-1 font-sans">
-            <p className="mc-whatsapp-bubble whitespace-pre-wrap leading-relaxed p-2.5 rounded-lg border">
+          <div className="bg-card rounded-xl border border-success p-3 text-xs text-text-primary space-y-1 font-sans">
+            <p className="bg-success-bg border-success text-text-primary whitespace-pre-wrap leading-relaxed p-2.5 rounded-lg border">
               {previewMessage}
             </p>
           </div>

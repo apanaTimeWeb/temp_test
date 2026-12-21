@@ -21,7 +21,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerRenewalsActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-types/manager-finance-renewals.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/;
 const FILTER_SET = new Set<string>(MANAGER_RENEWALS_FILTERS);
 
 export function assertRenewalsUuid(val: string | undefined, field: string): string {

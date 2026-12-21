@@ -1,7 +1,7 @@
 ---
 feature: "manager-accounting-seat-gap-report"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "accounting-seat-gap-report-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -130,4 +130,5 @@ Verified read-only against `ManagerAccountsSeatGapReportApiSchema.ts`:
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| `1.2.0` | `2026-12-21` | AI Architect | Unit 03 re-audit & polish: labeled `exportCsv` minor-unit headers with `(Paise)`, aligned `CSV_FORMULA_PREFIX_RE` with FE leading-whitespace neutralization, added regression assertions, and ran live PG TX rollback verification. |
 | `1.1.0` | `2026-12-21` | AI Architect | Full Unit 03 audit & repair: closed cross-branch `admin_members` join, added branch-scoped `FOR UPDATE` + `OCCUPIED`/`EXPIRING` `409` guard + explicit `::admin_seats_status_enum` cast, switched revenue math to `BigInt`, added `PaginationMeta` + deterministic tie-breakers, bounded formula-safe CSV export, atomic `audit_logs` + registered `outbox_events`, `?format=rag` on all 3 GET routes (+ `phone`/`libraryId` strip), EN/HI Roman Hinglish locales, behavioral + live read-only PG tests. |

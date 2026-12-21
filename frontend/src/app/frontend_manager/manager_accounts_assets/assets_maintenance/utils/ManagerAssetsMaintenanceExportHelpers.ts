@@ -12,6 +12,10 @@ export function formatMaintenanceMinorInr(minorAmount: number): string {
   return formatMaintenanceInrRupees(Math.round(minorAmount / 100));
 }
 
+export function formatMaintenanceLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export const MAINTENANCE_CURRENCY_SYMBOL = INR_RUPEES_FORMATTER.format(0).replace(/[0-9.,\s]/g, '');
 
 /** Escapes CSV cells; spreadsheet formula apostrophe is placed INSIDE quotes. */
@@ -58,5 +62,5 @@ export function exportMaintenanceLogsCsv(rows: MaintenanceLogItem[]): void {
       l.status,
     ].map(escapeMaintenanceCsvCell).join(','))
     .join('\r\n');
-  triggerCsvDownload(`${headers}\r\n${csvRows}`, `asset_maintenance_${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerCsvDownload(`${headers}\r\n${csvRows}`, `asset_maintenance_${formatMaintenanceLocalIsoDate(new Date())}.csv`);
 }

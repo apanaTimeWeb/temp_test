@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: KPI cards and status-resolution progress bar for manager assets_maintenance.
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { CheckCircle2, Clock, Layers, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -25,7 +24,7 @@ export function ManagerAssetsMaintenanceKpis({
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-info mm-kpi-indigo shadow-card flex items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl border border-info bg-info-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-info-text uppercase tracking-wider">{tUi('kpi_total_orders')}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-text-primary mt-1">{totalLogs}</p>
@@ -36,7 +35,7 @@ export function ManagerAssetsMaintenanceKpis({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-warning mm-kpi-amber shadow-card flex items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl border border-warning bg-warning-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-warning-text uppercase tracking-wider">{labels.pending}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-warning-text mt-1">{pendingCount}</p>
@@ -47,7 +46,7 @@ export function ManagerAssetsMaintenanceKpis({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-info mm-kpi-sky shadow-card flex items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl border border-info bg-info-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-info-text uppercase tracking-wider">{labels.inProgress}</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-info-text mt-1">{inProgressCount}</p>
@@ -58,7 +57,7 @@ export function ManagerAssetsMaintenanceKpis({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-success mm-kpi-emerald shadow-card flex items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl border border-success bg-success-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-success-text uppercase tracking-wider">{labels.completed} ({completedCount})</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-success-text mt-1 font-mono">{totalCostFormatted}</p>

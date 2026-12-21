@@ -137,7 +137,7 @@ Client file: `api/manager_communication_complaints.api.ts`. Uses `@/lib/api` `ap
 - Rule 11 URL config (`_ROUTES` & `_API` only): **PASS**
 - Strict `@/` absolute imports, zero barrels, zero sibling/cross-role imports: **PASS**
 - Zero raw `fetch`/`axios`, zero `any`, zero `console.*`, zero `TODO`/`FIXME`: **PASS**
-- Tailwind v3.4.14 safe CSS, zero raw hex/`rgba()`, semantic tokens only: **PASS**
+- Tailwind v3.4.14 native semantic utility classes (standalone CSS removed), zero raw hex/`rgba()`: **PASS**
 - Line ceilings (`components<=300`, `hooks<=150`, `utils<=120`, `api/schemas/types<=200`): **PASS**
 - EN/HI locale parity (`ui=296, errors=14`) synced to `manager_merged_{en,hi}.json`: **PASS**
 - Standalone `tsc` (`TSC EXIT: 0`) & Vitest suite: verified per run output.
@@ -156,4 +156,5 @@ Client file: `api/manager_communication_complaints.api.ts`. Uses `@/lib/api` `ap
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Deleted standalone `ManagerCommunicationComplaintsManager_complaints.css` + dir and migrated 7 view components to native Tailwind v3 semantic utilities; aligned `SUBJECT_MAX: 200 → 160` (matching BE DTO & live PG `varchar(160)`); added `formatComplaintLocalIsoDate()` for CSV/Excel export filenames; mapped `COMMUNICATION.COMPLAINT.*`, `IDEMPOTENCY.*`, `BAD_REQUEST`, and `INVALID_RESPONSE_SCHEMA` in `ErrorHelpers.ts` and wired `errorCode` from hooks; added non-blocking error banner when stale complaints are cached; bumped clear-search button to `min-h-11 min-w-11`; expanded `Helpers.test.ts`.
 - v2 (2026-12-19): Full source audit, strict Rule 11 URL config, XSS/CSV/PII/WA safety fixes, server-confirmed resolve flow, Tailwind v3 CSS rewrite, line-ceiling splits (`Helpers.ts`, `AddMemberFields.tsx`), EN/HI parity, MSW handlers + Vitest coverage + standalone `tsc` check.

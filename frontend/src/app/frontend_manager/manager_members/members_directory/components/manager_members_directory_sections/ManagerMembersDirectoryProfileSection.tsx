@@ -17,6 +17,7 @@ import '@/app/frontend_manager/manager_members/members_directory/components/mana
 import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import type { ManagerMembersDirectoryProfileSectionProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { graduateMemberToAlumni } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryGraduateAlumni';
 import { writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { AlertTriangle, ArrowLeft, CheckCircle, Clock, GraduationCap, IndianRupee, MessageCircle, PauseCircle, Pencil, PlayCircle, Search, Users, X } from 'lucide-react';
@@ -83,7 +84,7 @@ export function ManagerMembersDirectoryProfileSection({
       const cur = new Date(member.expiryDate);
       if (!isNaN(cur.getTime())) {
         cur.setDate(cur.getDate() + details.days);
-        newExpiry = cur.toISOString().slice(0, 10);
+        newExpiry = formatDirectoryLocalIsoDate(cur);
       }
     }
     if (onUpdateStatus) {

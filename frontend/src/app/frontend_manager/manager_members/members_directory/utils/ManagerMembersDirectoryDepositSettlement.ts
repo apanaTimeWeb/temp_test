@@ -1,3 +1,4 @@
+import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 
 export interface MemberDepositSettlementInfo {
@@ -64,7 +65,7 @@ export function settleAndRefundDepositInLedger(
   const cleanPhone = cleanDigits(student.phone);
   const targetId = student.id || student.smartId || `STU-${Date.now().toString().slice(-4)}`;
   const targetName = student.name.trim();
-  const effectiveRefundDate = refundDate || new Date().toISOString().slice(0, 10);
+  const effectiveRefundDate = refundDate || formatDirectoryLocalIsoDate();
 
   try {
     const raw = readBrowserStorageItem('manager_finance_security_deposits_records');

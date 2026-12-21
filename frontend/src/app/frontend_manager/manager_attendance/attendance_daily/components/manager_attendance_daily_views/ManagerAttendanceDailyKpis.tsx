@@ -37,7 +37,7 @@ export function ManagerAttendanceDailyKpis({
   const cards = [
     {
       id: 'total',
-      surface: 'mgr-att-surface--indigo border-primary',
+      surface: 'bg-info-bg border-primary',
       tone: 'border-primary bg-primary-subtle text-primary-text',
       badge: tUi('kpi_enrolled_badge'),
       title: tUi('total_students'),
@@ -48,7 +48,7 @@ export function ManagerAttendanceDailyKpis({
     },
     {
       id: 'present',
-      surface: 'mgr-att-surface--emerald border-success',
+      surface: 'bg-success-bg border-success',
       tone: 'border-success bg-success-bg text-success-text',
       badge: tUi('kpi_present_badge'),
       title: tUi('present'),
@@ -59,7 +59,7 @@ export function ManagerAttendanceDailyKpis({
     },
     {
       id: 'absent',
-      surface: 'mgr-att-surface--rose border-danger',
+      surface: 'bg-danger-bg border-danger',
       tone: 'border-danger bg-danger-bg text-danger-text',
       badge: tUi('kpi_absent_badge'),
       title: tUi('absent'),
@@ -70,7 +70,7 @@ export function ManagerAttendanceDailyKpis({
     },
     {
       id: 'late',
-      surface: 'mgr-att-surface--amber border-warning',
+      surface: 'bg-warning-bg border-warning',
       tone: 'border-warning bg-warning-bg text-warning-text',
       badge: tUi('kpi_late_badge'),
       title: tUi('late'),
@@ -81,7 +81,7 @@ export function ManagerAttendanceDailyKpis({
     },
     {
       id: 'overstay',
-      surface: overstayCount > 0 ? 'mgr-att-surface--rose-alert border-danger' : 'mgr-att-surface--purple border-primary',
+      surface: overstayCount > 0 ? 'bg-danger-bg border-danger' : 'bg-info-bg border-primary',
       tone: overstayCount > 0 ? 'border-danger bg-danger-bg text-danger-text' : 'border-primary bg-primary-subtle text-primary-text',
       badge: tUi('kpi_overstay_badge'),
       title: tUi('kpi_overstay_title'),

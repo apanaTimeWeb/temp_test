@@ -94,12 +94,18 @@ export function useManagerCommunicationWhatsappLogsData(
 
   const refreshLogs = useCallback(async () => {
     try {
-      await invalidateAll();
+      const result = await query.refetch();
+      if (result.isError) {
+        toast.error(tErrors(resolveWhatsappLogsErrorKey(result.error, 'REFRESH_FAILED')), {
+          id: 'manager-wa-logs-refresh-err',
+        });
+        return;
+      }
       toast.success(tUi('toast_refresh_success'), { id: 'manager-wa-logs-refresh' });
     } catch {
       toast.error(tErrors('REFRESH_FAILED'), { id: 'manager-wa-logs-refresh-err' });
     }
-  }, [invalidateAll, tErrors, tUi]);
+  }, [query, tErrors, tUi]);
 
   return {
     logs: query.data ?? [],

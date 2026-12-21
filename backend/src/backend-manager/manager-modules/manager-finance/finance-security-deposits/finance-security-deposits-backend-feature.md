@@ -100,6 +100,7 @@ See `finance-security-deposits-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Ghost `'PARTIAL_DEDUCTED'` Status Fixed)**: Live PG `public.admin_security_deposits_status_enum` contains only `HELD`, `REFUNDED`, `FORFEITED`. Old `buildWhere()` queried `IN ('HELD', 'PARTIAL_DEDUCTED')`, causing a guaranteed live PG `22P02` crash. Removed ghost value; partial deductions remain `HELD` with updated `deduction_amount_minor`.
+- **ADR-002 (Test DB Enum Drift & Combined Audit Hardening, 2026-12-21)**: `library_os_test.admin_security_deposits.status` and `admin_refunds.status` drifted to `text` whereas `library_os_master` uses real PG enums. Repository enum casts stay intact to match `master`; live TX rollback test aligns columns strictly inside `BEGIN ... ROLLBACK`. Hardened `FORMULA_PREFIX_RE` to `/^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/` and replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate()` with `Asia/Kolkata` `en-CA`.
 - Host `data-architecture-registry.json` missing `admin_security_deposits`, `admin_refunds`, `admin_members` (`⚠️`).
 - Shared `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, outbox relay worker, and CI scanners pending (`⚠️`).
 

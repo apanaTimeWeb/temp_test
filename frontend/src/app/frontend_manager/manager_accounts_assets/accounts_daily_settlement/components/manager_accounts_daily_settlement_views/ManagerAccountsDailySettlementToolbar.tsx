@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Renders status filter tabs, debounced search input, shift filter select, and CSV export trigger.
 
-import '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_styles/ManagerAccountsDailySettlementStyles.css';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -59,28 +58,28 @@ export function ManagerAccountsDailySettlementToolbar({
       label: tUi('tab_all_shifts'),
       count: counts ? counts.all : totalCount,
       icon: Layers,
-      activeClass: 'mds-pill-indigo-active',
+      activeClass: 'bg-primary border-primary text-on-primary shadow-card',
     },
     {
       id: 'settled',
       label: tUi('tab_settled_verified'),
       count: counts ? counts.settled : 0,
       icon: CheckCircle2,
-      activeClass: 'mds-pill-emerald-active',
+      activeClass: 'bg-success border-success text-on-success shadow-card',
     },
     {
       id: 'pending',
       label: tUi('tab_pending_verification'),
       count: counts ? counts.pending : 0,
       icon: Clock,
-      activeClass: 'mds-pill-amber-active',
+      activeClass: 'bg-warning border-warning text-on-warning shadow-card',
     },
     {
       id: 'variance',
       label: tUi('tab_variance'),
       count: counts?.variance ?? 0,
       icon: AlertTriangle,
-      activeClass: 'mds-pill-purple-active',
+      activeClass: 'bg-purple-bg border-purple-text text-purple-text shadow-card',
     },
   ];
 

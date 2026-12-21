@@ -9,6 +9,10 @@ import {
 import { createManagerFinancePaymentPromisesHandlers } from '@/app/frontend_manager/manager_finance/finance_payment_promises/mocks/manager_finance_payment_promises_handlers/ManagerFinancePaymentPromisesHandlers';
 import { sanitizeManagerPaymentPromisesCsvCell } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesCsv';
 import {
+  formatPaymentPromisesLocalIsoDate,
+  resolvePaymentPromisesErrorKey,
+} from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
+import {
   dispatchBulkPromiseWhatsApp,
   openPromiseWhatsAppReminder,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
@@ -133,5 +137,12 @@ describe('ManagerFinancePaymentPromises MSW handlers and helper safety', () => {
 
     expect(sanitizeManagerPaymentPromisesCsvCell('\r=1+1')).toBe('"\'\r=1+1"');
     expect(sanitizeManagerPaymentPromisesCsvCell('\t+CMD')).toBe('"\'\t+CMD"');
+    expect(formatPaymentPromisesLocalIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05');
+    expect(resolvePaymentPromisesErrorKey(403, 'MANAGER.PTP.FORBIDDEN', 'LOAD_FAILED')).toBe('FORBIDDEN');
+    expect(resolvePaymentPromisesErrorKey(409, 'MANAGER.PTP.CONFLICT', 'UPDATE_FAILED')).toBe('CONFLICT');
+    expect(resolvePaymentPromisesErrorKey(404, 'MANAGER.PTP.NOT_FOUND', 'MARK_PAID_FAILED')).toBe('NOT_FOUND');
+    expect(resolvePaymentPromisesErrorKey(503, 'MANAGER.PTP.DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolvePaymentPromisesErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
+    expect(resolvePaymentPromisesErrorKey(400, 'MANAGER.PTP.VALIDATION_FAILED', 'CREATE_FAILED')).toBe('CREATE_FAILED');
   });
 });

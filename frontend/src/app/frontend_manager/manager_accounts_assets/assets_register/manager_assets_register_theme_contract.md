@@ -2,7 +2,7 @@
 
 ## Module Stylesheet Inventory
 
-- `components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css`
+- Zero standalone CSS stylesheets. All KPI cards, buttons, and active filter pills consume native host Tailwind semantic classes (`bg-info-bg`, `bg-success-bg`, `bg-warning-bg`, `bg-purple-bg`, `bg-primary`, `bg-info`, `bg-warning`, `bg-success`, `bg-danger`, `bg-text-secondary`, `border-purple-text`, `text-purple-text`, `text-on-*`, `shadow-card`).
 
 ## Semantic Token References Used
 

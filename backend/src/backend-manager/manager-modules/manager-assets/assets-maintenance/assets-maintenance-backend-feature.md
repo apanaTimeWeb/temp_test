@@ -1,7 +1,7 @@
 ---
 feature: "manager-assets-maintenance"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.2.0"
 api_contract_source: "assets-maintenance-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -111,7 +111,7 @@ Verified read-only against `ManagerAssetsMaintenanceApiSchema.ts`: `id`, `branch
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Migration vs Live PG Drift)**: Applied migration `1796600000001` declares `varchar(32)` + `revision`; live PG has `manager_asset_maintenance_logs_status_enum` and no `revision`. Runtime SQL strictly matches live PG without rewriting historical migration.
-- **Frontend Width Gap (read-only)**: FE `MANAGER_MAINTENANCE_LIMITS.ISSUE_MAX` is `500`, while live PG is `varchar(255)`; backend enforces `255` to prevent `22001` 500 crashes.
+- **Frontend Width Gap (closed in FE v2.1)**: FE `MANAGER_MAINTENANCE_LIMITS.ISSUE_MAX` aligned from `500` to `255` matching BE DTO & live PG `varchar(255)`.
 - **Host/Core Follow-Ups**: `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, host outbox relay worker, CI scanners (`eslint`/SAST/SCA/`gitleaks`).
 
 ## 19. Rule Compliance Checklist
@@ -132,4 +132,5 @@ Verified read-only against `ManagerAssetsMaintenanceApiSchema.ts`: `id`, `branch
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| `1.2.0` | `2026-12-21` | AI Architect | Unit 04 re-audit & polish: labeled `exportCsv` minor-unit header `Cost (Paise)` and used `resolveTenantBusinessDate` for CSV filename, aligned `CSV_FORMULA_PREFIX_RE` with FE leading-whitespace neutralization, added regression assertions, closed FE `ISSUE_MAX=255` gap, and ran live PG TX rollback verification. |
 | `1.1.0` | `2026-12-21` | AI Architect | Full Unit 04 audit & repair: fixed 3 guaranteed PG enum 500 crashes (`UNDER_MAINTENANCE -> UNDER_REPAIR`, `WORKING -> OPERATIONAL`, `OPEN -> PENDING`), matched `issue <= 255` live width, removed `::double precision` cast (`BigInt`), added branch-scoped `FOR UPDATE` + `RETIRED`/`DISPOSED` & `COMPLETED` `409` guards, safe auto-expense insert w/ voucher & enum casts, `PaginationMeta`, bounded formula-safe CSV export, atomic `audit_logs` + registered `outbox_events`, EN/HI Roman Hinglish locales, behavioral + live read-only PG tests. |

@@ -3,7 +3,7 @@ feature: "manager_finance_auto_suspend"
 owner_role: "manager"
 module_version: 2
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-controllers/"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "local-audit-unit-16"
 documentation_status: "current"
 portability_score: "SOURCE_VERIFIED (live runtime waived / DEFERRED_TO_HOST_RUNTIME)"
@@ -130,4 +130,5 @@ Verified 1:1 against read-only backend controllers (`manager-finance-auto-suspen
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Replaced UTC `toISOString().slice(0, 10)` in CSV filename with `formatAutoSuspendLocalIsoDate()`; fixed `suspendMutation` idempotency fingerprint to include `vars.reason ?? ''`; mapped `MANAGER.AUTO_SUSPEND.*`, `IDEMPOTENCY.*`, and HTTP `401/403/404/409/429/5xx` inside `useData.ts` (148L ≤150L); preserved valid `--color-*` CSS asserted by `LoadingAndTheme.test.ts`; expanded `Handlers.test.ts`.
 - **v2 (2026-12-19, Unit 16 Audit):** Verified both backend controllers 1:1; replaced 1,572-line Tailwind v4 legacy CSS dump with clean Tailwind v3.4.14 scoped stylesheet; removed fake `'9876543210'` phone fallbacks & fixed CSV formula quoting bug; replaced fake bulk WA `setTimeout` loop with honest single-safe launch + skipped count; removed stale previous-data retention & raw error leaks; added `logger.error` in `error.tsx`; localized all UI components/modals/toasts with EN/HI parity; downgraded modals `z-50 → z-30` with Escape/focus/touch targets; fixed `useId()` in Table & modals; trimmed `Page.tsx` & hook under line ceilings; added MSW handler & tests.

@@ -24,11 +24,11 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
   const tErrors = useTranslations('manager.manager_expenses.errors');
 
   const sessionScope: ManagerAccountsExpensesQueryTenantScope = useMemo(() => {
-    const user = getCurrentUser();
+    const user = getCurrentUser('manager');
     return {
       tenantId: user?.tenantId ?? user?.libraryId ?? libraryId,
-      branchId: user?.branchId ?? libraryId,
-      userId: user?.id,
+      branchId: user?.branchId ?? undefined,
+      userId: user?.id ?? user?.userId,
     };
   }, [libraryId]);
 

@@ -17,7 +17,10 @@ import { useManagerAttendanceAbsenteeFilters } from '@/app/frontend_manager/mana
 import { useManagerAttendanceAbsenteeReportData } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeReportData';
 import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportMainTypes';
-import { exportManagerAbsenteeReportCsv } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
+import {
+  exportManagerAbsenteeReportCsv,
+  formatAbsenteeLocalIsoDate,
+} from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
 import { buildSafeWhatsAppUrl, maskAbsenteePhone } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportPhone';
 import { CheckCircle2, Eye, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -75,14 +78,16 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
   const timeFilteredRows = useMemo(() => {
     if (filters.timeHorizon === 'all') return data.rowsList;
     const now = new Date();
-    const todayStr = now.toISOString().slice(0, 10);
+    const todayStr = formatAbsenteeLocalIsoDate(now);
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     return data.rowsList.filter((r) => {
-      const recDate = new Date(r.lastSeen);
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(r.lastSeen.trim());
+      const recDate = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(r.lastSeen);
       if (Number.isNaN(recDate.getTime())) return true;
-      const dateStr = recDate.toISOString().slice(0, 10);
+      const dateStr = formatAbsenteeLocalIsoDate(recDate);
       if (filters.timeHorizon === 'today') return dateStr === todayStr;
       if (filters.timeHorizon === 'this_week') {
-        const diffDays = (now.getTime() - recDate.getTime()) / (1000 * 3600 * 24);
+        const diffDays = (todayStart - new Date(recDate.getFullYear(), recDate.getMonth(), recDate.getDate()).getTime()) / (1000 * 3600 * 24);
         return diffDays >= 0 && diffDays <= 7;
       }
       if (filters.timeHorizon === 'this_month') {
@@ -99,7 +104,7 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
     const thr = filters.threshold === 'all' ? 0 : Number.parseInt(filters.threshold, 10);
     return timeFilteredRows.filter((r) => {
       if (r.daysAbsent < thr) return false;
-      if (filters.shift !== 'All' && r.shift !== filters.shift) return false;
+      if (filters.shift !== 'All' && !r.shift.toLowerCase().includes(filters.shift.toLowerCase())) return false;
       if (filters.alertStatusFilter === 'notified' && !r.notified) return false;
       if (filters.alertStatusFilter === 'pending' && r.notified) return false;
       if (filters.leaveStatusFilter === 'unexcused_risk' && r.excused) return false;
@@ -161,7 +166,7 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
 
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
-      {data.isError && data.rowsList.length === 0 && (
+      {data.isError && (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs font-semibold text-danger-text">{data.error ?? tErrors('LOAD_FAILED')}</span>
           <button type="button" onClick={() => void data.refetchReport()} className="min-h-11 px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">

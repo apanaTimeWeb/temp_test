@@ -6,6 +6,10 @@ import {
 } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
 import { createManagerMembersAlumniHandlers } from '@/app/frontend_manager/manager_members/members_alumni/mocks/manager_members_alumni_handlers/ManagerMembersAlumniHandlers';
 import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
+import {
+  formatAlumniLocalIsoDate,
+  resolveAlumniErrorKey,
+} from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -86,5 +90,16 @@ describe('ManagerMembersAlumni MSW handlers and CSV safety', () => {
     expect(sanitizeManagerAlumniCsvCell('\t+CMD')).toBe('"\'\t+CMD"');
     expect(sanitizeManagerAlumniCsvCell('\n-2+3')).toBe('"\'\n-2+3"');
     expect(sanitizeManagerAlumniCsvCell('\uFEFF@SUM(A1)')).toBe('"\'\uFEFF@SUM(A1)"');
+  });
+
+  it('formats local ISO dates and maps backend status/error codes to localized keys', () => {
+    expect(formatAlumniLocalIsoDate(new Date(2026, 11, 21, 0, 30))).toBe('2026-12-21');
+    expect(resolveAlumniErrorKey(401, undefined, 'LOAD_FAILED')).toBe('UNAUTHORIZED');
+    expect(resolveAlumniErrorKey(403, 'MANAGER.ALUMNI.FORBIDDEN', 'CREATE_FAILED')).toBe('FORBIDDEN');
+    expect(resolveAlumniErrorKey(404, 'MANAGER.ALUMNI.NOT_FOUND', 'DELETE_FAILED')).toBe('NOT_FOUND');
+    expect(resolveAlumniErrorKey(409, 'MANAGER.ALUMNI.CONFLICT', 'CREATE_FAILED')).toBe('CONFLICT');
+    expect(resolveAlumniErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveAlumniErrorKey(503, 'MANAGER.ALUMNI.DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveAlumniErrorKey(400, 'MANAGER.ALUMNI.VALIDATION_FAILED', 'CREATE_FAILED')).toBe('CREATE_FAILED');
   });
 });

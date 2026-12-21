@@ -18,6 +18,16 @@ export class ExpensesDomainError extends Error {
 
 export type ExpensesErrorTranslator = (key: string) => string;
 
+const BACKEND_ERROR_CODE_KEYS: Readonly<Record<string, string>> = {
+  'ACCOUNTING.EXPENSE.VALIDATION_FAILED': 'VALIDATION_FAILED',
+  'ACCOUNTING.EXPENSE.FORBIDDEN': 'FORBIDDEN',
+  'ACCOUNTING.EXPENSE.NOT_FOUND': 'NOT_FOUND',
+  'ACCOUNTING.EXPENSE.CONFLICT': 'CONFLICT',
+  'ACCOUNTING.EXPENSE.DB_UNAVAILABLE': 'DB_UNAVAILABLE',
+  'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH': 'CONFLICT',
+  'IDEMPOTENCY.REQUEST.IN_PROGRESS': 'CONFLICT',
+};
+
 export function resolveExpensesErrorMessage(
   error: unknown,
   tErrors: ExpensesErrorTranslator,
@@ -43,6 +53,10 @@ export function resolveExpensesErrorMessage(
     }
     if (error.errorCode === MANAGER_EXPENSES_ERROR_CODES.INVALID_RESPONSE_SCHEMA) {
       return tErrors('INVALID_RESPONSE');
+    }
+    const mapped = BACKEND_ERROR_CODE_KEYS[error.errorCode];
+    if (mapped) {
+      return tErrors(mapped);
     }
   }
   return tErrors('GENERIC_BODY');

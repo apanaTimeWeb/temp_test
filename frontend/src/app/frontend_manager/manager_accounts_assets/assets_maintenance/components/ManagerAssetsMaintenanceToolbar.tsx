@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Status tabs, debounced search input, priority/type selects, and reset control.
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { MANAGER_MAINTENANCE_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/constants/ManagerAssetsMaintenanceConstants';
 import { CheckCircle2, Clock, ListFilter, RotateCcw, Search, Wrench, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -26,10 +25,10 @@ export function ManagerAssetsMaintenanceToolbar({
   const isFiltered = statusFilter !== 'all' || searchQuery.trim() !== '' || priorityFilter !== 'all' || typeFilter !== 'all';
 
   const statusTabs = [
-    { id: 'all', label: tUi('all_tickets'), count: counts.all, icon: ListFilter, activeClass: 'mm-pill-indigo-active' },
-    { id: 'pending', label: tUi('pending'), count: counts.pending, icon: Clock, activeClass: 'mm-pill-urgent-active' },
-    { id: 'in-progress', label: tUi('in_progress'), count: counts.inProgress, icon: Wrench, activeClass: 'mm-pill-preventive-active' },
-    { id: 'completed', label: tUi('completed'), count: counts.completed, icon: CheckCircle2, activeClass: 'mm-pill-routine-active' },
+    { id: 'all', label: tUi('all_tickets'), count: counts.all, icon: ListFilter, activeClass: 'bg-primary border-primary text-on-primary' },
+    { id: 'pending', label: tUi('pending'), count: counts.pending, icon: Clock, activeClass: 'bg-warning border-warning text-on-warning' },
+    { id: 'in-progress', label: tUi('in_progress'), count: counts.inProgress, icon: Wrench, activeClass: 'bg-info border-info text-on-info' },
+    { id: 'completed', label: tUi('completed'), count: counts.completed, icon: CheckCircle2, activeClass: 'bg-success border-success text-on-success' },
   ];
 
   return (

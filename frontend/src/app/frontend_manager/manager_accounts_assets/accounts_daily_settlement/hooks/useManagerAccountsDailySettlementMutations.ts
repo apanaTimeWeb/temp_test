@@ -39,33 +39,35 @@ export function useManagerAccountsDailySettlementMutations(
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
   const tErrors = useTranslations('manager.manager_daily_settlement.errors');
   const queryClient = useQueryClient();
-  const settleKeyRef = useRef<{ shift: string; key: string } | null>(null);
+  const settleKeyRef = useRef<{ shift: string; fingerprint: string; key: string } | null>(null);
 
   const settleMutation = useMutation({
     mutationFn: async (input: { shiftToSettle: string; options?: SettleShiftOptions }) => {
       const { shiftToSettle, options } = input;
-      if (!settleKeyRef.current || settleKeyRef.current.shift !== shiftToSettle) {
-        settleKeyRef.current = { shift: shiftToSettle, key: createIdempotencyKey() };
-      }
       const targetEntry = entries.find((e) => e.shift === shiftToSettle);
       const branchId = targetEntry?.branchId ?? scope.branchId ?? undefined;
       const expectedCash = Math.max(
         0,
         Math.round(Number(targetEntry?.closingBalance ?? targetEntry?.cashCollected ?? 0)),
       );
-      const res = await settleManagerDailyShift(
-        shiftToSettle,
-        {
-          branchId,
-          settlementDate: targetEntry?.settlementDate || settlementDate || new Date().toISOString().slice(0, 10),
-          actualHandoverCashMinor: options?.actualHandoverCashMinor ?? expectedCash,
-          openingCashMinor: targetEntry?.openingBalance,
-          managerName: options?.managerName,
-          managerNotes: options?.managerNotes,
-          bankReferenceNumber: options?.bankReferenceNumber,
-        },
-        settleKeyRef.current.key,
-      );
+      const payload = {
+        branchId,
+        settlementDate: targetEntry?.settlementDate || settlementDate || new Date().toISOString().slice(0, 10),
+        actualHandoverCashMinor: options?.actualHandoverCashMinor ?? expectedCash,
+        openingCashMinor: targetEntry?.openingBalance,
+        managerName: options?.managerName,
+        managerNotes: options?.managerNotes,
+        bankReferenceNumber: options?.bankReferenceNumber,
+      };
+      const fingerprint = JSON.stringify(payload);
+      if (
+        !settleKeyRef.current ||
+        settleKeyRef.current.shift !== shiftToSettle ||
+        settleKeyRef.current.fingerprint !== fingerprint
+      ) {
+        settleKeyRef.current = { shift: shiftToSettle, fingerprint, key: createIdempotencyKey() };
+      }
+      const res = await settleManagerDailyShift(shiftToSettle, payload, settleKeyRef.current.key);
       if (!res.success) {
         throw new Error(resolveSettlementErrorMessage(res.errorCode, res.statusCode, res.message, tErrors, 'SETTLE_FAILED'));
       }
@@ -96,8 +98,9 @@ export function useManagerAccountsDailySettlementMutations(
       downloadServerSettlementCsv(data.filename, data.csv);
       toast.success(tUi('toast_export_success'), { id: 'manager-settlement-export-csv' });
     },
-    onError: () => {
-      toast.error(tErrors('EXPORT_FAILED'), { id: 'manager-settlement-export-error' });
+    onError: (err) => {
+      const safeMessage = err instanceof Error && err.message.trim().length > 0 ? err.message : tErrors('EXPORT_FAILED');
+      toast.error(safeMessage, { id: 'manager-settlement-export-error' });
     },
   });
 
@@ -106,8 +109,9 @@ export function useManagerAccountsDailySettlementMutations(
       try {
         const res = await settleMutation.mutateAsync({ shiftToSettle, options });
         return res.data;
-      } catch {
-        toast.error(tErrors('SETTLE_FAILED'), {
+      } catch (err) {
+        const safeMessage = err instanceof Error && err.message.trim().length > 0 ? err.message : tErrors('SETTLE_FAILED');
+        toast.error(safeMessage, {
           id: `manager-settlement-confirm-error-${shiftToSettle}`,
         });
         return null;

@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Segmented time horizon filter bar with custom date range validation.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_styles/ManagerAccountsExpensesStyles.css';
 import type { ManagerExpensesTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { Calendar, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -16,11 +15,11 @@ interface ManagerAccountsExpensesTimeHorizonBarProps {
 }
 
 const HORIZON_ACTIVE_CLASSES: Record<ManagerExpensesTimeHorizon, string> = {
-  all: 'mex-pill-indigo-active',
-  today: 'mex-mode-cash-active',
-  this_week: 'mex-mode-upi-active',
-  this_month: 'mex-mode-bank-active',
-  custom: 'mex-mode-card-active',
+  all: 'bg-primary border-primary text-on-primary',
+  today: 'bg-success border-success text-on-success',
+  this_week: 'bg-info border-info text-on-info',
+  this_month: 'bg-warning border-warning text-on-warning',
+  custom: 'bg-purple-bg border-purple-text text-purple-text',
 };
 
 export function ManagerAccountsExpensesTimeHorizonBar({

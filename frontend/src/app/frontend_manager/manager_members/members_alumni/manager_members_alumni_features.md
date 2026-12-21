@@ -52,3 +52,13 @@ Source: `manager-members-alumni-query.controller.ts` & `manager-members-alumni-c
 - MSW v2 handlers: `mocks/manager_members_alumni_handlers/ManagerMembersAlumniHandlers.ts` (4/4 endpoints).
 - Tests: `ApiContract`, `AdmissionContractGuard`, `AuditRegression`, `ConfirmLocale`, `Csv`, `DepositSettlement`, `Fixtures`, `Handlers`, `QueryKeys`, `ShellPrintBoundary`, `UnsavedConfirmGuard`.
 - Live browser/API runtime: `DEFERRED_TO_HOST_RUNTIME` (waived by user).
+
+## 8. Combined Audit Revision (Unit 24 r2 — 2026-12-21)
+- `utils/ManagerMembersAlumniFormatting.ts`: added `formatAlumniLocalIsoDate()`, `resolveAlumniErrorKey()`, `extractAlumniErrorMeta()`, and `AlumniRequestError` (keeps `DepositSettlement.ts` ≤120L).
+- `hooks/useManagerMembersAlumniData.ts` & `hooks/useManagerMembersAlumniActiveMembers.ts`: replaced raw `throw new Error` with `AlumniRequestError` + localized `MANAGER.ALUMNI.*`/HTTP mapping, added stable `EMPTY_RECORDS`/`EMPTY_MEMBERS`, and upgraded `createKeyRef`/`deleteKeyRef` to full-payload/ID fingerprint reuse.
+- `components/manager_members_alumni_dialogs/ManagerMembersAlumniAddModal.tsx`: replaced 2 UTC `toISOString().slice(0,10)` calls with `formatAlumniLocalIsoDate()` and cleared hardcoded `depositAmount` default `500` → `0`.
+- `components/manager_members_alumni_views/ManagerMembersAlumniClient.tsx` & `utils/ManagerMembersAlumniDepositSettlement.ts`: replaced UTC date slices with `formatAlumniLocalIsoDate()`.
+- `components/manager_members_alumni_styles/ManagerMembersAlumniManager_alumni.css`: added `--shadow-card` fallback across 5 rules.
+- `locales/manager_members_alumni_domain_{en,hi}.json`: added 6 symmetric error keys (`UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `SERVER_ERROR`).
+- `tests/ManagerMembersAlumniHandlers.test.ts` & `tests/ManagerMembersAlumniDepositSettlement.test.ts`: added error-key/local-date tests and aligned refundedDate assertion.
+- Note: clear-search button in `ManagerMembersAlumniTable.tsx` already enforces `h-11 w-11` (`!pr-11`), and `useManagerMembersAlumniData.ts` already uses `recordsQuery.isPending`.

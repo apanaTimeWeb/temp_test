@@ -54,7 +54,7 @@ Owns `public.manager_member_attendances` (`status` enum `PRESENT, ABSENT, LATE, 
 Maps FE legacy statuses (`ON_LEAVE -> EXCUSED`, `CHECKED_IN -> PRESENT`, `CHECKED_OUT -> PRESENT` + clears overstay, `OVERSTAY -> PRESENT` + sets `is_overstay=true`) and methods (`QR`/`QR_SCAN -> QR_SCANNER`). Prevents double-incrementing `consecutive_absent_days` on same-day unexcused `ABSENT` re-marks.
 
 ## 12. Transactions, Locking & Concurrency
-All writes execute inside `ds.transaction(async (em) => ...)`. Both `admin_members` and existing `manager_member_attendances` rows are locked `FOR UPDATE`.
+All writes execute inside `ds.transaction(async (em) => ...)`. Both `admin_members` and existing `manager_member_attendances` rows are locked `FOR UPDATE`, and the `INSERT` path uses `ON CONFLICT (library_id, member_id, attendance_date) DO UPDATE ... RETURNING id::text AS id` to prevent race-condition `23505` conflicts on concurrent marks.
 
 ## 13. Financial Precision & Minor Units
 Not applicable (no monetary columns or ledger logic).
@@ -69,7 +69,7 @@ Writes redacted `public.audit_logs` (`resource_type='manager_member_attendances'
 Both `POST` routes attach `IdempotencyInterceptor` + Swagger `Idempotency-Key` header. `GET` routes require no key. Shared `manager-idempotency.interceptor.ts` hardening tracked as host follow-up.
 
 ## 17. CSV Export & Formula Neutralization
-Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (RFC 4180 + leading `=+-@\t\r` quote neutralization).
+Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (RFC 4180 + leading-whitespace-aware `^[\u0000-\u0020]*[=+\-@]` quote neutralization) and tenant `targetDate` filename.
 
 ## 18. AI / RAG Projection
 `?format=rag` supported on both `GET /` and `GET /export-csv`, preserving envelope with `format: "rag"` and stripping PII keys (`phone`, `email`, `libraryId`, `library_id`).
@@ -88,5 +88,6 @@ Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (R
 
 ## 22. ADR & Known Follow-Ups
 - **ADR-001 (Migration vs Live PG Drift & Registry):** Applied migration `1796600000020` declares `varchar(32)` + `revision`, while live PG uses `manager_member_attendances_status_enum` + `manager_member_attendances_check_in_method_enum` with no `revision` column (`ATT_ROWS: 3`). Migration is NOT rewritten; runtime SQL avoids `revision`. Host `data-architecture-registry.json` does not list `manager_member_attendances` (`WET_UNIT07_HITS=2`).
-- **ADR-002 (FE `LEAVE_REASON_MAX` Drift):** Read-only FE constant declares `500`, live PG column is `varchar(255)`; backend DTO caps at `255`.
+- **ADR-002 (FE `LEAVE_REASON_MAX` Drift — RESOLVED 2026-12-21):** FE `LEAVE_REASON_MAX` aligned from `500` to `255` matching backend DTO and live PG `varchar(255)`.
+- **Re-Audit (2026-12-21):** Hardened `CSV_FORMULA_PREFIX_RE` for leading whitespace, added `ON CONFLICT (library_id, member_id, attendance_date)` on insert path for concurrent-write safety, added unit assertions, and verified live PG TX rollback (`library_os_test`, `BEGIN ... ROLLBACK`).
 - **Host Follow-Ups:** `event-registry.constants.ts` registration for `attendance.daily.*`, `manager-jwt-auth.guard.ts` (`alg`/`iss`/`aud`), `manager-idempotency.interceptor.ts`, host outbox relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).

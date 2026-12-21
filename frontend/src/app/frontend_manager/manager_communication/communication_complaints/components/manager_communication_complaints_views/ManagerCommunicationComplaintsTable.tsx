@@ -146,8 +146,8 @@ export function ManagerCommunicationComplaintsTable({
         })}
       </div>
 
-      <div className="hidden md:block w-full mc-scroll-x overflow-x-auto max-h-[560px]">
-        <table className="mc-table w-full">
+      <div className="hidden md:block w-full overflow-x-auto max-h-[560px]">
+        <table className="w-full border-collapse text-xs">
           <caption className="sr-only">{tUi('complaints')}</caption>
           <thead className="sticky top-0 z-10 whitespace-nowrap bg-surface-highlight">
             <tr className="border-b border-border text-xs uppercase text-text-secondary font-semibold">

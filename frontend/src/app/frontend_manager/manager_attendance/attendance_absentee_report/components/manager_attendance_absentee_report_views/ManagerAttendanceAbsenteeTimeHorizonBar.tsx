@@ -18,11 +18,11 @@ export interface ManagerAttendanceAbsenteeTimeHorizonBarProps {
 }
 
 const HORIZON_ACTIVE_CLASSES: Record<ManagerAbsenteeTimeHorizon, string> = {
-  all: 'mgr-absentee-horizon--indigo',
-  today: 'mgr-absentee-horizon--emerald',
-  this_week: 'mgr-absentee-horizon--sky',
-  this_month: 'mgr-absentee-horizon--amber',
-  custom: 'mgr-absentee-horizon--purple',
+  all: 'bg-primary border-primary text-on-primary shadow-card',
+  today: 'bg-success border-success text-on-success shadow-card',
+  this_week: 'bg-info border-info text-on-info shadow-card',
+  this_month: 'bg-warning border-warning text-on-warning shadow-card',
+  custom: 'bg-purple-bg border-purple-text text-purple-text shadow-card',
 };
 
 const HORIZON_LABEL_KEYS: Record<ManagerAbsenteeTimeHorizon, string> = {

@@ -20,7 +20,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerAutoSuspendActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-types/manager-finance-auto-suspend.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
 const STATUS_SET = new Set<string>(MANAGER_AUTO_SUSPEND_MEMBER_STATUSES);
 
 export function assertAutoSuspendUuid(val: string | undefined, field: string): string {

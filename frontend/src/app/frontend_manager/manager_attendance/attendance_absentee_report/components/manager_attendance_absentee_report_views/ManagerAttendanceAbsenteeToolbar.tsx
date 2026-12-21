@@ -101,7 +101,7 @@ export function ManagerAttendanceAbsenteeToolbar({
                 onClick={() => onShiftChange(id)}
                 className={`inline-flex min-h-11 items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? 'mgr-absentee-pill--indigo border shadow-card font-bold'
+                    ? 'bg-primary border-primary text-on-primary shadow-card border font-bold'
                     : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
@@ -116,7 +116,11 @@ export function ManagerAttendanceAbsenteeToolbar({
           {ABSENTEE_ALERT_FILTER_KEYS.map((id) => {
             const isActive = alertStatusFilter === id;
             const activePill =
-              id === 'pending' ? 'mgr-absentee-pill--amber' : id === 'notified' ? 'mgr-absentee-pill--emerald' : 'mgr-absentee-pill--indigo';
+              id === 'pending'
+                ? 'bg-warning border-warning text-on-warning shadow-card'
+                : id === 'notified'
+                  ? 'bg-success border-success text-on-success shadow-card'
+                  : 'bg-primary border-primary text-on-primary shadow-card';
             return (
               <button
                 key={id}
@@ -140,7 +144,11 @@ export function ManagerAttendanceAbsenteeToolbar({
           {ABSENTEE_LEAVE_FILTER_KEYS.map((id) => {
             const isActive = leaveStatusFilter === id;
             const activePill =
-              id === 'unexcused_risk' ? 'mgr-absentee-pill--rose' : id === 'on_leave' ? 'mgr-absentee-pill--blue' : 'mgr-absentee-pill--indigo';
+              id === 'unexcused_risk'
+                ? 'bg-danger border-danger text-on-danger shadow-card'
+                : id === 'on_leave'
+                  ? 'bg-info border-info text-on-info shadow-card'
+                  : 'bg-primary border-primary text-on-primary shadow-card';
             return (
               <button
                 key={id}
@@ -187,7 +195,7 @@ export function ManagerAttendanceAbsenteeToolbar({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={tUi('search_placeholder')}
             aria-label={tUi('search_aria')}
-            className="mgr-absentee-search-input w-full min-h-11 text-xs rounded-xl bg-card border border-border py-2 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-primary motion-safe:transition-all"
+            className="pl-10 pr-11 w-full min-h-11 text-xs rounded-xl bg-card border border-border py-2 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-primary motion-safe:transition-all"
           />
           {searchQuery && (
             <button

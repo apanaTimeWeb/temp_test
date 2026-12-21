@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Renders accessible double-verification confirmation dialog before submitting a shift settlement.
 
-import '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_styles/ManagerAccountsDailySettlementStyles.css';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertTriangle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -127,7 +126,7 @@ export function ManagerAccountsDailySettlementConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={isSubmitting}
-            className="mds-btn-glow-emerald inline-flex min-h-11 min-w-40 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 min-w-40 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />

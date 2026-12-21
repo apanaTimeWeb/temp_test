@@ -77,7 +77,7 @@ export class ManagerMembersAlumniRepository {
     ];
 
     if (input.depositSettlementStatus === 'REFUNDED' || input.depositSettlementStatus === 'SETTLED') {
-      const settledDeps = (await manager.query(
+      const rawSettled: unknown = await manager.query(
         `UPDATE public.admin_security_deposits
             SET status = 'REFUNDED'::public.admin_security_deposits_status_enum, refunded_date = $3::date,
                 deduction_reason = COALESCE(deduction_reason, 'Settled upon alumni archival'), revision = revision + 1, updated_at = NOW()
@@ -85,9 +85,13 @@ export class ManagerMembersAlumniRepository {
             AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
           RETURNING id`,
         [libraryId, member.branch_id, input.leftDate, member.id],
-      )) as Array<{ id: string }>;
+      );
+      // TypeORM PostgresQueryRunner returns [rows, affectedCount] for UPDATE ... RETURNING.
+      const settledDeps = (Array.isArray(rawSettled) && Array.isArray(rawSettled[0]) ? rawSettled[0] : Array.isArray(rawSettled) ? rawSettled : []) as Array<{ id?: string }>;
       for (const dep of settledDeps) {
-        outboxEvents.push({ eventType: MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: member.id, branchId: member.branch_id, outcome: 'REFUNDED' } });
+        if (dep?.id) {
+          outboxEvents.push({ eventType: MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: member.id, branchId: member.branch_id, outcome: 'REFUNDED' } });
+        }
       }
     }
 

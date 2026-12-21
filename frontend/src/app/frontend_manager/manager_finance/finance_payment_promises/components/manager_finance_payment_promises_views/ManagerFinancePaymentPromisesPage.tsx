@@ -13,6 +13,7 @@ import { useManagerFinancePaymentPromisesConfirm } from '@/app/frontend_manager/
 import { useManagerFinancePaymentPromisesData } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/useManagerFinancePaymentPromisesData';
 import type { ManagerFinancePaymentPromisesRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesComponentTypes';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
 import { dispatchBulkPromiseWhatsApp, exportPaymentPromisesCsv, getPromiseMajorUnits, openPromiseWhatsAppReminder } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Download, Plus, Printer, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -28,7 +29,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const { confirm, dialog: confirmDialog } = useManagerFinancePaymentPromisesConfirm();
   const searchInputId = useId();
   const statusSelectId = useId();
-  const todayDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayDateStr = useMemo(() => formatPaymentPromisesLocalIsoDate(), []);
   const { promisesList, memberCandidates, markPromisePaid, createPromise, updatePromise, isLoading, isCreating, error, refetch } = useManagerFinancePaymentPromisesData(todayDateStr);
 
   const [statusFilter, setStatusFilter] = useState('all');
@@ -216,10 +217,10 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} id={searchInputId} name="searchQuery" type="text" placeholder={tManagerUi('search_by_name_or_smart_id')} className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} id={searchInputId} name="searchQuery" type="text" placeholder={tManagerUi('search_by_name_or_smart_id')} className="mgr-input !pl-10 !pr-11 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded cursor-pointer" aria-label={tManagerUi('clear_search_label')}>
-              <X size={13} />
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={tManagerUi('clear_search_label')}>
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>

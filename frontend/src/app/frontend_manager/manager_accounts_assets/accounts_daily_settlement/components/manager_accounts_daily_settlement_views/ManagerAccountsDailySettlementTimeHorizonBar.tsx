@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Renders date horizon preset pills and custom settlement date input with semantic tokens and localized copy.
 
-import '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_styles/ManagerAccountsDailySettlementStyles.css';
 import type { ManagerDailySettlementTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import { Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -31,11 +30,11 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
     label: string;
     activeClass: string;
   }> = [
-    { id: 'all', label: tUi('horizon_all'), activeClass: 'mds-pill-indigo-active' },
-    { id: 'today', label: tUi('horizon_today'), activeClass: 'mds-pill-emerald-active' },
-    { id: 'yesterday', label: tUi('horizon_yesterday'), activeClass: 'mds-pill-sky-active' },
-    { id: 'this_week', label: tUi('horizon_this_week'), activeClass: 'mds-pill-amber-active' },
-    { id: 'this_month', label: tUi('horizon_this_month'), activeClass: 'mds-pill-purple-active' },
+    { id: 'all', label: tUi('horizon_all'), activeClass: 'bg-primary border-primary text-on-primary shadow-card' },
+    { id: 'today', label: tUi('horizon_today'), activeClass: 'bg-success border-success text-on-success shadow-card' },
+    { id: 'yesterday', label: tUi('horizon_yesterday'), activeClass: 'bg-info border-info text-on-info shadow-card' },
+    { id: 'this_week', label: tUi('horizon_this_week'), activeClass: 'bg-warning border-warning text-on-warning shadow-card' },
+    { id: 'this_month', label: tUi('horizon_this_month'), activeClass: 'bg-purple-bg border-purple-text text-purple-text shadow-card' },
   ];
 
   const activeLabel =
@@ -84,7 +83,7 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
 
         <div
           className={`flex items-center gap-1.5 p-1 rounded-xl border motion-safe:transition-colors ${
-            isCustomActive ? 'bg-warning-bg mds-date-custom-glow' : 'bg-surface-highlight border-border'
+            isCustomActive ? 'bg-warning-bg border-warning shadow-card' : 'bg-surface-highlight border-border'
           }`}
         >
           <Calendar

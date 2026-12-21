@@ -21,7 +21,7 @@ import type { ManagerPtpActorContext } from '@/backend-manager/manager-modules/m
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/;
 const STATUS_SET = new Set<string>(MANAGER_PAYMENT_PROMISE_STATUSES);
 
 export function assertPtpUuid(val: string | undefined, field: string): string {

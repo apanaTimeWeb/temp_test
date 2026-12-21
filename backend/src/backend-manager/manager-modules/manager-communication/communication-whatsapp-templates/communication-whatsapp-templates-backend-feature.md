@@ -1,7 +1,7 @@
 ---
 feature: "manager-communication-whatsapp-templates"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.1.1"
 api_contract_source: "communication-whatsapp-templates-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -109,6 +109,7 @@ See `communication-whatsapp-templates-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001**: Split repository into read repo, audit helper, and write repo + service guard helper (`over200=[]`).
+- **ADR-002**: `library_os_master` uses enum columns (`admin_whatsapp_templates_dispatch_mode_enum`, `admin_whatsapp_logs_status_enum`), whereas `library_os_test` drifts to `text` on both. Repositories intentionally retain explicit enum casts to match `master`; live PG TX verification aligns both columns strictly inside a rolled-back transaction. Note also BE preview replaces `{{student_name}}`/`{{amount}}` while FE preview helpers support `{name}`/`{amount}` and aliases.
 - **Known Gaps (`⚠️`)**: `POST /:id/test` writes to sibling-owned table `admin_whatsapp_logs`; `admin_whatsapp_templates` & `admin_whatsapp_logs` absent from host `data-architecture-registry.json`; `manager-core` `IdempotencyInterceptor` & `JwtAuthGuard` host gaps; host `outbox_events` relay worker pending; CI scanners not installed.
 
 ## 19. Rule Compliance Checklist
@@ -139,5 +140,6 @@ See `communication-whatsapp-templates-backend-contract.md`.
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.1 | 2026-12-21 | Backend Audit | Re-audit verified live PG schema parity (`admin_whatsapp_templates` 13 cols both DBs), documented ADR-002 (`library_os_test` enum→text drift + preview placeholder convention), and verified 7-assertion live PG TX rollback (`library_os_test`, both registered outbox events emitted). |
 | 1.1.0 | 2026-12-21 | Backend Audit | Fixed command `WRITE` rate tier, JWT actor/branch guard (`403`), explicit enum casts on update & test-log insert, `FOR UPDATE` + `audit_logs` (masked phone) + registered `outbox_events`, `PaginationMeta` + tie-breakers, RAG envelope on both GET routes + PII strip, DTO sanitization, EN/HI Roman Hinglish locales, 7/7 contracts manifest, live PG read-only test. |
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static source scan documentation. |

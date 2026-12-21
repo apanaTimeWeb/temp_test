@@ -39,7 +39,11 @@ export function useManagerCommunicationComplaints(scopeOrLibraryId?: string | Ma
   });
 
   const errorKey: ManagerCommunicationComplaintsErrorKey | null = query.isError
-    ? resolveComplaintsErrorKey(query.error instanceof ComplaintsRequestError ? query.error.statusCode : undefined, 'LOAD_FAILED')
+    ? resolveComplaintsErrorKey(
+        query.error instanceof ComplaintsRequestError ? query.error.statusCode : undefined,
+        'LOAD_FAILED',
+        query.error instanceof ComplaintsRequestError ? query.error.errorCode : undefined,
+      )
     : null;
 
   return { ...query, tenantScope, errorKey, complaints: query.data ?? [] };
@@ -69,7 +73,8 @@ export function useManagerComplaintStatusMutation(scope: ManagerCommunicationCom
     },
     onError: (err) => {
       const status = err instanceof ComplaintsRequestError ? err.statusCode : undefined;
-      toast.error(tErrors(resolveComplaintsErrorKey(status, 'UPDATE_FAILED')), { id: 'manager-complaints-status-error' });
+      const code = err instanceof ComplaintsRequestError ? err.errorCode : undefined;
+      toast.error(tErrors(resolveComplaintsErrorKey(status, 'UPDATE_FAILED', code)), { id: 'manager-complaints-status-error' });
     },
   });
 }
@@ -95,7 +100,8 @@ export function useManagerCreateComplaintMutation(scope: ManagerCommunicationCom
     },
     onError: (err) => {
       const status = err instanceof ComplaintsRequestError ? err.statusCode : undefined;
-      toast.error(tErrors(resolveComplaintsErrorKey(status, 'CREATE_FAILED')), { id: 'manager-complaints-create-error' });
+      const code = err instanceof ComplaintsRequestError ? err.errorCode : undefined;
+      toast.error(tErrors(resolveComplaintsErrorKey(status, 'CREATE_FAILED', code)), { id: 'manager-complaints-create-error' });
     },
   });
 }

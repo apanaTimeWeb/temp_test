@@ -14,7 +14,7 @@ export const managerAssetsMaintenanceOrderSchema = z.object({
     .string()
     .trim()
     .min(MANAGER_MAINTENANCE_LIMITS.ISSUE_MIN, 'Issue description must be at least 3 characters.')
-    .max(MANAGER_MAINTENANCE_LIMITS.ISSUE_MAX, 'Issue description must be 500 characters or fewer.'),
+    .max(MANAGER_MAINTENANCE_LIMITS.ISSUE_MAX, 'Issue description must be 255 characters or fewer.'),
   vendor: z
     .string()
     .trim()

@@ -67,7 +67,7 @@ Not applicable (read-only submodule; no state mutations).
 GET endpoints are naturally idempotent; no `Idempotency-Key` required.
 
 ## 17. CSV Export & Formula Neutralization
-Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (RFC 4180 + leading `=+-@\t\r` quote neutralization).
+Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (RFC 4180 + leading-whitespace-aware `^[\u0000-\u0020]*[=+\-@]` quote neutralization) and tenant `month` filename.
 
 ## 18. AI / RAG Projection
 `?format=rag` supported on both `GET /` and `GET /export-csv`, preserving envelope with `format: "rag"` and stripping PII keys (`libraryId`, `library_id`, `email`, `phone`).
@@ -86,4 +86,5 @@ Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (R
 
 ## 22. ADR & Known Follow-Ups
 - **ADR-001 (Attendance Rate Formula):** Preserves existing contract: `totalWorkingDays = daysInMonth - holidayDays`, `attendanceRate = Math.round(((presentDays + lateDays) / totalWorkingDays) * 100)`.
+- **Re-Audit (2026-12-21):** Hardened `CSV_FORMULA_PREFIX_RE` for leading whitespace, added unit assertion, and verified live PG TX rollback (`library_os_test`, `BEGIN ... ROLLBACK`).
 - **Host Follow-Ups:** `manager-jwt-auth.guard.ts` (`alg`/`iss`/`aud`), host global exception filter E2E, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).

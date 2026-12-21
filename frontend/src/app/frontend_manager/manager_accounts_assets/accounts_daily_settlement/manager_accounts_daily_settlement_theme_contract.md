@@ -4,7 +4,7 @@
 - `WEB_FRONTEND_UI_UX_DESIGN.md` & host `src/app/globals.css` / `tailwind.config.js` (Tailwind CSS v3.4.14).
 
 ## Module Stylesheet Inventory
-- `components/manager_accounts_daily_settlement_styles/ManagerAccountsDailySettlementStyles.css` (uses CSS variables only — zero hardcoded hex or `rgba()` colors).
+- Zero standalone business `*.css` files (removed `ManagerAccountsDailySettlementStyles.css`; all styling now uses host Tailwind semantic design tokens directly).
 
 ## Consumed Semantic Tokens
 - **Brand & Focus:** `--color-primary`, `--color-primary-hover`, `--color-primary-subtle`, `--color-primary-text`, `--color-text-on-primary`, `--color-focus-ring`, `--color-border-focus`

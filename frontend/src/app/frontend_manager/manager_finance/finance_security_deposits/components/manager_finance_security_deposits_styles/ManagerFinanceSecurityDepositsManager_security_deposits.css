@@ -25,7 +25,7 @@
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg, 0.75rem);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 
 .fin-table-header-row th {
@@ -130,7 +130,7 @@
 .fin-deposit-kpi-card--cyan {
   border-color: var(--color-info);
   background-color: var(--color-info-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-deposit-kpi-card--cyan .fin-deposit-kpi-icon {
   background-color: var(--color-card);
@@ -149,7 +149,7 @@
 .fin-deposit-kpi-card--amber {
   border-color: var(--color-warning);
   background-color: var(--color-warning-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-deposit-kpi-card--amber .fin-deposit-kpi-icon {
   background-color: var(--color-card);
@@ -168,7 +168,7 @@
 .fin-deposit-kpi-card--rose {
   border-color: var(--color-danger);
   background-color: var(--color-danger-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-deposit-kpi-card--rose .fin-deposit-kpi-icon {
   background-color: var(--color-card);
@@ -187,7 +187,7 @@
 .fin-deposit-kpi-card--emerald {
   border-color: var(--color-success);
   background-color: var(--color-success-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-deposit-kpi-card--emerald .fin-deposit-kpi-icon {
   background-color: var(--color-card);

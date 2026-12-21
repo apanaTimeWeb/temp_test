@@ -88,9 +88,14 @@ Month-wise member attendance register with KPI summaries, dynamic month selector
 - `src/lib/api.ts` (read-only) does not set `credentials: 'include'`, `X-CSRF-Token`, or auto `Accept-Language`. Logged as read-only host gap.
 
 ## 18. Styling & Theme Tokens
-- Tailwind v3-safe CSS custom properties in `ManagerAttendanceMonthlyHistoryStyles.css`; zero undefined tokens or hardcoded color literals.
+- Standalone CSS removed completely (`components/manager_attendance_monthly_history_styles/` deleted); `layout.tsx`, `Kpis.tsx`, `MemberKpis.tsx`, and `RegisterTable.tsx` migrated to native Tailwind v3 semantic token classes and `role="progressbar"` fractional widths (`w-0`..`w-full`), with zero inline styles and zero hardcoded color literals.
 
 ## 19. Verification Status
+- **2026-12-21 re-audit:**
+  - Deleted standalone `ManagerAttendanceMonthlyHistoryStyles.css` + dir; migrated layout, KPIs, and progress bars to native Tailwind v3 semantic utilities (`role="progressbar"` with fractional widths, zero inline styles).
+  - Mapped `ATTENDANCE.MONTHLY_HISTORY.*`, `BAD_REQUEST (400)`, and `INVALID_RESPONSE_SCHEMA` in `ManagerAttendanceMonthlyHistoryErrorHelpers.ts`, wired `errorCode` from `useData` and `useExport`.
+  - Relaxed shift filter matching in `ManagerAttendanceMonthlyHistoryRegister.tsx` to case-insensitive `.includes()` for real DB shift names (`Morning Shift`).
+  - Expanded `ManagerAttendanceMonthlyHistoryHelpers.test.ts` with leading-space CSV formula and domain `errorCode` assertions.
 - Source audit, forbidden-pattern scan, line-limit check, EN/HI parity, Vitest unit/contract/component tests, and standalone `tsc` verified.
 - Live backend/browser runtime verification: waived by user (`DEFERRED_TO_HOST_RUNTIME`).
 

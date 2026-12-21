@@ -1,9 +1,9 @@
 ---
 feature: "manager_attendance_absentee_report"
 owner_role: "manager"
-module_version: 2
+module_version: 2.1
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-attendance/attendance-absentee-report"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "local-audit-unit-6"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_AND_VITEST_VERIFIED"
@@ -92,7 +92,7 @@ Route `error.tsx` logs via `@/lib/logger` and reports via `@/lib/errorMonitoring
 
 ## 16. Theme and Token Contract
 
-CSS reduced from 990L (broken `theme(--color-...)` + `rgba()`) to 90L pure Tailwind v3-safe CSS variables (`--color-text-on-*`, `--shadow-card`, `--color-border-focus`).
+Standalone module CSS removed completely (`components/manager_attendance_absentee_report_styles/` deleted); components migrated to native Tailwind v3 semantic token classes with zero `mgr-absentee-*` references, zero hex/rgba, and zero `theme(--color-...)` calls.
 
 ## 17. Test Coverage
 
@@ -105,9 +105,16 @@ CSS reduced from 990L (broken `theme(--color-...)` + `rgba()`) to 90L pure Tailw
 
 ## 19. Change Log (Unit 6 Audit)
 
-- Fixed P0 composite `Idempotency-Key` bug (`${targetId}:${uuid}` / `${opTag}:${uuid}` → pure UUIDv4).
-- Fixed invalid Tailwind v4 CSS (`theme()` + `rgba()` in 990L file → 90L semantic CSS).
-- Fixed CSV formula-escape bug, `ApiResponseError` catch, unused `GET /export-csv` (wired **Server CSV**), session scoping + removed `keepPreviousData`, raw error leaks, phone PII masking, hardcoded `'Central Library'` brand, dialog a11y + scroll lock, mobile card-stack, EN/HI parity, and `not-found.tsx`/`error.tsx` recovery.
+- **v2.1 (2026-12-21 re-audit):**
+  - Removed standalone CSS directory & migrated all `mgr-absentee-*` classes to native Tailwind semantic tokens.
+  - Mapped `ATTENDANCE.ABSENTEE.*`, `IDEMPOTENCY.*`, and HTTP `400` in `ManagerAttendanceAbsenteeReportErrorHelpers.ts`.
+  - Removed `?? sessionUser?.libraryId` fallback from `branchId` in `useManagerAttendanceAbsenteeReportData.ts`.
+  - Fingerprinted `bulkKeyRef` (`{ tag, key }`) and `excusedKeyRef` (`JSON.stringify({ memberId, excused, reason, duration })`) in `useManagerAttendanceAbsenteeMutations.ts`.
+  - Added `formatAbsenteeLocalIsoDate()` for local calendar dates in CSV filename and `timeFilteredRows`; relaxed shift filter matching to case-insensitive `.includes()` for real DB shift names (`Morning Shift`); switched error banner to non-blocking.
+  - Expanded `ManagerAttendanceAbsenteeReportHelpers.test.ts` with leading-whitespace CSV formula, local date, domain/idempotency error code, and HTTP `400` assertions.
+- **v2 (2026-12-19):**
+  - Fixed P0 composite `Idempotency-Key` bug (`${targetId}:${uuid}` / `${opTag}:${uuid}` → pure UUIDv4).
+  - Fixed CSV formula-escape bug, `ApiResponseError` catch, unused `GET /export-csv` (wired **Server CSV**), session scoping + removed `keepPreviousData`, raw error leaks, phone PII masking, hardcoded `'Central Library'` brand, dialog a11y + scroll lock, mobile card-stack, EN/HI parity, and `not-found.tsx`/`error.tsx` recovery.
 
 ## 20. Standalone Harness
 

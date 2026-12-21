@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Page header with print, client CSV, server CSV export, and add-asset trigger.
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import { Download, FileSpreadsheet, Loader2, Plus, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -70,7 +69,7 @@ export function ManagerAssetsRegisterHeader({
         <button
           type="button"
           onClick={onOpenAddModal}
-          className="mar-btn-glow-indigo inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="shadow-card bg-primary border-primary text-on-primary inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <Plus size={16} strokeWidth={2} aria-hidden="true" />
           <span>{tUi('add_asset')}</span>

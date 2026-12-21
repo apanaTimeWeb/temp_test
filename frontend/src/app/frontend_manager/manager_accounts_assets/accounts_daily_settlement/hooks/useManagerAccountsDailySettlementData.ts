@@ -106,6 +106,15 @@ export function useManagerAccountsDailySettlementData(settlementDate: string, li
     isFetching: query.isFetching || kpisQuery.isFetching,
     isError: query.isError,
     isKpisError: kpisQuery.isError,
-    error: query.isError ? tErrors('LOAD_FAILED') : null,
+    error: query.isError
+      ? query.error instanceof Error && query.error.message.trim().length > 0
+        ? query.error.message
+        : tErrors('LOAD_FAILED')
+      : null,
+    kpisError: kpisQuery.isError
+      ? kpisQuery.error instanceof Error && kpisQuery.error.message.trim().length > 0
+        ? kpisQuery.error.message
+        : tErrors('KPI_LOAD_FAILED')
+      : null,
   };
 }

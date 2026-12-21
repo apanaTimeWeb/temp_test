@@ -70,7 +70,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
                 type="text"
                 value={customProfile[field.key]}
                 onChange={(e) => setCustomProfile((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                className="mgr-input text-xs bg-surface"
+                className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus"
                 placeholder={field.placeholder}
               />
             </div>

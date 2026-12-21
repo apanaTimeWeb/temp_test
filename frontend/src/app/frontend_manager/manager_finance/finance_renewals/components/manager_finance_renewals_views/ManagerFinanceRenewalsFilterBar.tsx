@@ -67,7 +67,7 @@ export default function ManagerFinanceRenewalsFilterBar({
             aria-label="Search student, smart ID, or plan"
             aria-describedby={countId}
             placeholder="Search student, smart ID, or plan..."
-            className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="mgr-input !pl-10 !pr-11 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
           />
@@ -75,10 +75,11 @@ export default function ManagerFinanceRenewalsFilterBar({
             <button
               type="button"
               onClick={() => onSearchQueryChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer"
+              aria-label="Clear search"
+              className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="Clear search"
             >
-              <X size={13} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>

@@ -72,6 +72,8 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     assert.throws(() => normalizeDepositRefundMode('CHEQUE'), ManagerFinanceSecurityDepositsValidationException);
     assert.equal(sanitizeDepositsText('<b>Hi\u0000</b>', 20), 'Hi');
     assert.equal(escapeDepositsCsvCell('=CMD()'), `"'=CMD()"`);
+    assert.equal(escapeDepositsCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeDepositsCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
 
     assert.equal(new ManagerFinanceSecurityDepositsValidationException().errorCode, 'MANAGER.DEPOSITS.VALIDATION_FAILED');
     assert.equal(new ManagerFinanceSecurityDepositsForbiddenException().getStatus(), 403);

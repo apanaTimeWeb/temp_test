@@ -59,3 +59,4 @@ Controller prefix: `api/v1/manager/finance/payment-promises` (`@Roles(MANAGER, B
 ## 9. Testing & Verification Boundary
 - Unit/contract/MSW suite: `tests/` (12 files including `ManagerFinancePaymentPromisesHandlers.test.ts`).
 - Live backend/browser runtime verification: waived by user (`DEFERRED_TO_HOST_RUNTIME`).
+- **Combined Audit r2 (2026-12-21):** Added `formatPaymentPromisesLocalIsoDate()` replacing 3 UTC `toISOString().slice(0,10)` calls (`AddModal` ×2, `Page` ×1); cleared hardcoded `'1500'` create-form default; added `resolvePaymentPromisesErrorKey()` mapping `MANAGER.PTP.*` + HTTP status codes with symmetric EN/HI error keys; switched hook to TanStack Query v5 `query.isPending` with stable `EMPTY_*` constants; upgraded clear-search button to `min-h-11 min-w-11`; added fallback to `var(--shadow-card, ...)`.

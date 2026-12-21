@@ -3,7 +3,6 @@
 
 import { ManagerCommunicationNotificationCenterLoadingState } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/ManagerCommunicationNotificationCenterLoadingState';
 import { ManagerCommunicationNotificationCenterAlertCard } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
-import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import { AlertCircle, CheckCheck, CheckCircle2, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -58,11 +57,11 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   });
 
   const categoryChips = [
-    { id: 'all', label: tUi('chip_all_alerts'), count: notificationList.length, activeClass: 'mnc-chip--indigo-sm', badgeBorderClass: 'border-border-focus' },
-    { id: 'unread', label: tUi('chip_unread'), count: unreadCount, activeClass: 'mnc-chip--indigo', badgeBorderClass: 'border-border-focus' },
-    { id: 'admissions', label: tUi('chip_admissions'), activeClass: 'mnc-chip--emerald', badgeBorderClass: 'border-success' },
-    { id: 'maintenance', label: tUi('chip_maintenance'), activeClass: 'mnc-chip--amber', badgeBorderClass: 'border-warning' },
-    { id: 'security', label: tUi('chip_security'), activeClass: 'mnc-chip--rose', badgeBorderClass: 'border-danger' },
+    { id: 'all', label: tUi('chip_all_alerts'), count: notificationList.length, activeClass: 'bg-surface border-border-focus text-text-primary', badgeBorderClass: 'border-border-focus' },
+    { id: 'unread', label: tUi('chip_unread'), count: unreadCount, activeClass: 'bg-surface border-border-focus text-text-primary', badgeBorderClass: 'border-border-focus' },
+    { id: 'admissions', label: tUi('chip_admissions'), activeClass: 'bg-success-bg border-success text-success-text', badgeBorderClass: 'border-success' },
+    { id: 'maintenance', label: tUi('chip_maintenance'), activeClass: 'bg-warning-bg border-warning text-warning-text', badgeBorderClass: 'border-warning' },
+    { id: 'security', label: tUi('chip_security'), activeClass: 'bg-danger-bg border-danger text-danger-text', badgeBorderClass: 'border-danger' },
   ];
 
   return (

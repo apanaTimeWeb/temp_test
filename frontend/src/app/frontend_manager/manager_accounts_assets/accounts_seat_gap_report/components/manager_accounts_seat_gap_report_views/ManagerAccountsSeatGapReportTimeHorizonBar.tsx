@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Segmented time horizon selector with custom date range validation.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css';
 import type { ManagerSeatGapTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/constants/ManagerAccountsSeatGapReportConstants';
 import { Calendar, Clock, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -18,11 +17,11 @@ export interface ManagerAccountsSeatGapReportTimeHorizonBarProps {
 }
 
 const HORIZON_OPTIONS: Array<{ id: ManagerSeatGapTimeHorizon; labelKey: string; activeClass: string }> = [
-  { id: 'all', labelKey: 'horizon_all_gap_seats', activeClass: 'sgr-pill-indigo-active' },
-  { id: 'today', labelKey: 'horizon_today', activeClass: 'sgr-pill-emerald-active' },
-  { id: 'this_week', labelKey: 'horizon_this_week', activeClass: 'sgr-pill-sky-active' },
-  { id: 'this_month', labelKey: 'horizon_this_month', activeClass: 'sgr-pill-purple-active' },
-  { id: 'custom', labelKey: 'horizon_custom_range', activeClass: 'sgr-pill-amber-active' },
+  { id: 'all', labelKey: 'horizon_all_gap_seats', activeClass: 'bg-primary border-primary text-on-primary' },
+  { id: 'today', labelKey: 'horizon_today', activeClass: 'bg-success border-success text-on-success' },
+  { id: 'this_week', labelKey: 'horizon_this_week', activeClass: 'bg-info border-info text-on-info' },
+  { id: 'this_month', labelKey: 'horizon_this_month', activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  { id: 'custom', labelKey: 'horizon_custom_range', activeClass: 'bg-warning border-warning text-on-warning' },
 ];
 
 export function ManagerAccountsSeatGapReportTimeHorizonBar({

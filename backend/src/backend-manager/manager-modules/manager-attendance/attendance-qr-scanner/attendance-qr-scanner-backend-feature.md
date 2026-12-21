@@ -53,7 +53,7 @@ Reads/writes `public.manager_member_attendances` (`status` enum `PRESENT, ABSENT
 Uses `parseShiftMinutes()` (`12h` and `24h` formats, strict `1..12`/`0..23` bounds) + tenant `businessMinutes` for 30-min early-shift guard (preserving exact `[EARLY_SHIFT]|...` 409 payload). Derives `action` from `out_time` (not nonexistent DB `'CHECKED_OUT'` enum).
 
 ## 12. Transactions, Locking & Concurrency
-`processScan` executes inside `ds.transaction(async (em) => ...)`. Uses `FOR UPDATE OF m` (avoiding PostgreSQL `0A000` outer-join lock error) and `FOR UPDATE` on existing daily attendance row.
+`processScan` executes inside `ds.transaction(async (em) => ...)`. Uses `FOR UPDATE OF m` (avoiding PostgreSQL `0A000` outer-join lock error), `FOR UPDATE` on existing daily attendance row, and `ON CONFLICT (library_id, member_id, attendance_date) DO UPDATE ... RETURNING id::text AS id` on insert for concurrent-scan safety.
 
 ## 13. Financial Precision & Minor Units
 Not applicable (no monetary columns or ledger logic).
@@ -88,4 +88,5 @@ Not applicable (no CSV export endpoint in this module).
 ## 22. ADR & Known Follow-Ups
 - **ADR-001 (Early Shift Message Format):** Preserves pipe-delimited `[EARLY_SHIFT]|name|code|shift|window|time|hours` 409 message for FE modal compatibility.
 - **ADR-002 (Smart ID Lookup Scope):** Retains `member_code`, `name`, `phone`, and `id::text` lookup inside verified `library_id` + `branch_id` scope so existing QR/manual search tokens continue working.
+- **Re-Audit (2026-12-21):** Added `ON CONFLICT (library_id, member_id, attendance_date)` on insert path for concurrent-scan safety, added unit assertion, and verified live PG TX rollback (`library_os_test`, `BEGIN ... ROLLBACK`).
 - **Host Follow-Ups:** `event-registry.constants.ts` registration for `attendance.qr.*`, `manager-jwt-auth.guard.ts` (`alg`/`iss`/`aud`), `manager-idempotency.interceptor.ts`, host outbox relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).

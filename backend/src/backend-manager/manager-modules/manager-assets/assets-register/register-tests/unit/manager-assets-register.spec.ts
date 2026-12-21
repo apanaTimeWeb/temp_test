@@ -79,6 +79,7 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
 
   it('sanitizes CSV formula injection and parses BigInt minor units safely', () => {
     assert.equal(escapeCsvCell('=SUM(A1)'), `"'=SUM(A1)"`);
+    assert.equal(escapeCsvCell('  =SUM(A1)'), `"'  =SUM(A1)"`);
     assert.equal(parseSafeMinorInt('4500000', 'purchaseCostMinor'), 4500000);
     assert.throws(() => parseSafeMinorInt('999999999999999999999', 'purchaseCostMinor'), ManagerAssetsRegisterValidationException);
   });
@@ -212,6 +213,7 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
   it('exports multi-page formula-safe CSV and supports ?format=rag envelope on export', async () => {
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
         if (sql.includes('COUNT(*)')) return [{ total: 101 }];
         const offset = Number(params[params.length - 1] ?? 0);
         if (offset === 0) return Array.from({ length: 100 }, (_, i) => mockAssetRow({ id: `a-${i}`, name: i === 0 ? '=EVIL()' : 'AC' }));
@@ -219,8 +221,10 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
       },
     } as unknown as EntityManager;
     const qCtrl = new ManagerAssetsRegisterQueryController(makeService(em));
-    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { count: number; csv: string } };
+    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { count: number; filename: string; csv: string } };
     assert.equal(csv.data.count, 101);
+    assert.equal(csv.data.filename, 'manager-assets-2026-12-21.csv');
+    assert.equal(csv.data.csv.startsWith('Asset Code,Name,Category,Location,Cost (Paise),Vendor,Status\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
 
     const rag = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { format: 'rag' })) as { format: string };

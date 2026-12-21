@@ -38,3 +38,12 @@ Sources: `manager-members-directory-query.controller.ts` & `manager-members-dire
 - Modals use Elevation Layer 3 (`z-30`, `bg-page/80`, `bg-overlay`); bulk toolbar uses `z-20`; native `<progress>` bar for WhatsApp queue.
 - MSW v2 handlers: `mocks/manager_members_directory_handlers/ManagerMembersDirectoryHandlers.ts` (7/7 endpoints).
 - Live browser/API runtime: `DEFERRED_TO_HOST_RUNTIME` (waived by user).
+
+## 6. Combined Audit Revision (Unit 25 r2 — 2026-12-21)
+- `utils/ManagerMembersDirectoryDateFormatting.ts`: added `formatDirectoryLocalIsoDate()`, `resolveDirectoryErrorKey()`, `extractDirectoryErrorMeta()`, `DirectoryRequestError`, and `nextDirectoryIdempotencyKey()`.
+- `hooks/useManagerMembersDirectoryMutations.ts` & `hooks/useManagerMembersDirectoryPageState.ts`: replaced raw `throw new Error` with `DirectoryRequestError` + localized `MANAGER.MEMBERS_DIR.*`/HTTP mapping, upgraded all 3 mutation key refs to full-payload/ID fingerprint reuse, added stable `EMPTY_MEMBERS`, kept page-state hook `<=150L`.
+- `hooks/useManagerMembersDirectoryTimeFilter.ts`, `FreezeModal.tsx`, `GraduateAlumniModal.tsx`, `ProfileSection.tsx`, `DepositSettlement.ts`: replaced all 9 UTC `toISOString().slice(0,10)` calls with `formatDirectoryLocalIsoDate()` and added missing `referenceDate` memo dep.
+- `components/manager_members_directory_sections/ManagerMembersDirectoryFilterBar.tsx`: upgraded clear-search button to `h-11 w-11` (`!pr-11`) with `aria-label`.
+- `components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css`: added `--shadow-card` fallback.
+- `locales/manager_members_directory_domain_{en,hi}.json`: added 6 symmetric error keys (`UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `SERVER_ERROR`).
+- `tests/ManagerMembersDirectoryDateFormatting.test.ts`: added local-date and error-key mapping assertions.

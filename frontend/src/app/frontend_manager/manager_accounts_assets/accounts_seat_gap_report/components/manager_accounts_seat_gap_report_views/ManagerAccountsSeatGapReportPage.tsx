@@ -15,7 +15,10 @@ import { useManagerAccountsSeatGapReportFilters } from '@/app/frontend_manager/m
 import type { GapRow, GapSortField } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import type { ManagerAccountsSeatGapReportMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportMainTypes';
 import { exportSeatGapReportCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportCsv';
-import { filterGapRowsByTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
+import {
+  filterGapRowsByTimeHorizon,
+  matchesShiftBucket,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -40,7 +43,8 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const handleToggleSeatStatus = async (seat: GapRow) => {
     const nextStatus = seat.status === 'vacant' ? 'maintenance' : 'vacant';
     const ok = await data.updateSeatStatus(seat, nextStatus);
-    if (ok && selectedSeat && selectedSeat.seatNo === seat.seatNo) {
+    const sameSeat = (a: GapRow, b: GapRow) => (a.id && b.id ? a.id === b.id : a.seatNo === b.seatNo);
+    if (ok && selectedSeat && sameSeat(selectedSeat, seat)) {
       setSelectedSeat({ ...selectedSeat, status: nextStatus });
     }
   };
@@ -59,7 +63,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const visible = useMemo(() => {
     const q = filters.debouncedSearchQuery.trim().toLowerCase();
     return timeFiltered.filter((r) => {
-      const matchShift = filters.shiftFilter === 'all' || r.shift === filters.shiftFilter;
+      const matchShift = matchesShiftBucket(r.shift, filters.shiftFilter);
       const matchStatus = filters.statusFilter === 'all' || r.status === filters.statusFilter;
       const matchFloor = filters.floorFilter === 'all' || r.floor === filters.floorFilter;
       const matchQ = !q || r.seatNo.toLowerCase().includes(q) || r.floor.toLowerCase().includes(q) || r.shift.toLowerCase().includes(q);
@@ -107,7 +111,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
 
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
-      {data.error && data.gapList.length === 0 && (
+      {data.error && (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs font-semibold text-danger-text">{data.error}</span>
           <button
@@ -169,9 +173,9 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
           floors={floors}
           counts={{
             all: data.gapList.length,
-            morning: data.gapList.filter((r) => r.shift === 'Morning').length,
-            afternoon: data.gapList.filter((r) => r.shift === 'Afternoon').length,
-            night: data.gapList.filter((r) => r.shift === 'Night').length,
+            morning: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Morning')).length,
+            afternoon: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Afternoon')).length,
+            night: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Night')).length,
           }}
           onResetFilters={handleResetFilters}
         />

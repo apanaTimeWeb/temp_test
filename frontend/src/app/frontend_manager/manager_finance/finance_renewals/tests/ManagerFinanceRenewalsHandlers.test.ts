@@ -8,7 +8,11 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { createManagerFinanceRenewalsHandlers } from '@/app/frontend_manager/manager_finance/finance_renewals/mocks/manager_finance_renewals_handlers/ManagerFinanceRenewalsHandlers';
 import { openRenewalWhatsAppReminder } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
-import { sanitizeManagerRenewalsCsvCell } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
+import {
+  formatRenewalsLocalIsoDate,
+  sanitizeManagerRenewalsCsvCell,
+} from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
+import { resolveRenewalsErrorKey } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsFormatting';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -101,5 +105,12 @@ describe('ManagerFinanceRenewals MSW handlers and helper safety', () => {
 
     expect(sanitizeManagerRenewalsCsvCell('\r=1+1')).toBe('"\'\r=1+1"');
     expect(sanitizeManagerRenewalsCsvCell('\t+CMD')).toBe('"\'\t+CMD"');
+    expect(formatRenewalsLocalIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05');
+    expect(resolveRenewalsErrorKey(403, 'MANAGER.RENEWALS.FORBIDDEN', 'LOAD_FAILED')).toBe('FORBIDDEN');
+    expect(resolveRenewalsErrorKey(409, 'MANAGER.RENEWALS.CONFLICT', 'RENEW_FAILED')).toBe('CONFLICT');
+    expect(resolveRenewalsErrorKey(404, 'MANAGER.RENEWALS.NOT_FOUND', 'RELEASE_SEAT_FAILED')).toBe('NOT_FOUND');
+    expect(resolveRenewalsErrorKey(503, 'MANAGER.RENEWALS.DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveRenewalsErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveRenewalsErrorKey(400, 'MANAGER.RENEWALS.VALIDATION_FAILED', 'RENEW_FAILED')).toBe('RENEW_FAILED');
   });
 });

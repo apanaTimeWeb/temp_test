@@ -2,6 +2,7 @@
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { Check, Clock, PauseCircle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,8 +30,8 @@ export function ManagerMembersDirectoryFreezeModal({
   onConfirmFreeze,
 }: ManagerMembersDirectoryFreezeModalProps) {
   const [mounted, setMounted] = useState(false);
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const defaultEndStr = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const todayStr = formatDirectoryLocalIsoDate();
+  const defaultEndStr = formatDirectoryLocalIsoDate(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000));
 
   const [startDate, setStartDate] = useState(todayStr);
   const [endDate, setEndDate] = useState(defaultEndStr);

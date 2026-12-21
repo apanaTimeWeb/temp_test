@@ -7,6 +7,8 @@ import { MANAGER_FINANCE_AUTO_SUSPEND_API } from '@/app/frontend_manager/manager
 import { managerFinanceAutoSuspendHandlers } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/mocks/manager_finance_auto_suspend_handlers/ManagerFinanceAutoSuspendHandlers';
 import {
   dispatchBulkSuspendedWhatsApp,
+  escapeAutoSuspendCsvCell,
+  formatAutoSuspendLocalIsoDate,
   normalizeWhatsAppDigits,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
 import { http, HttpResponse } from 'msw';
@@ -95,5 +97,12 @@ describe('ManagerFinanceAutoSuspend MSW handlers and phone safety', () => {
       () => 'test',
     );
     expect(result).toEqual({ opened: false, skippedNoPhone: 1 });
+  });
+
+  it('formats local ISO CSV filenames and neutralizes leading-whitespace formula payloads', () => {
+    expect(formatAutoSuspendLocalIsoDate(new Date(2026, 11, 21))).toBe('2026-12-21');
+    expect(formatAutoSuspendLocalIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05');
+    expect(escapeAutoSuspendCsvCell('  =SUM(A1:A2)')).toBe(`"'  =SUM(A1:A2)"`);
+    expect(escapeAutoSuspendCsvCell('\t@cmd')).toBe(`"'\t@cmd"`);
   });
 });

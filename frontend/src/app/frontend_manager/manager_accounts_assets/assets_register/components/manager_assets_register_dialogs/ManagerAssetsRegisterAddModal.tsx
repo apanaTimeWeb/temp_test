@@ -8,13 +8,13 @@ import {
   type CategoryType,
   type StatusType,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterOptionSelectors';
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import { useManagerAssetsRegisterDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterDialogA11y';
 import {
   managerAssetsRegisterAssetFormSchema,
   type ManagerAssetsRegisterAssetFormData,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import { formatAssetsRegisterLocalIsoDate } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Plus, ShieldCheck, X } from 'lucide-react';
@@ -40,7 +40,7 @@ const DEFAULT_VALUES: () => ManagerAssetsRegisterAssetFormData = () => ({
   category: 'Appliance',
   purchaseValue: 0,
   location: '',
-  purchaseDate: new Date().toISOString().slice(0, 10),
+  purchaseDate: formatAssetsRegisterLocalIsoDate(new Date()),
   status: 'active',
   vendorName: '',
   serialNumber: '',
@@ -234,7 +234,7 @@ export function ManagerAssetsRegisterAddModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mar-btn-glow-indigo inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="shadow-card bg-primary border-primary text-on-primary inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {isSubmitting ? (
                 <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />

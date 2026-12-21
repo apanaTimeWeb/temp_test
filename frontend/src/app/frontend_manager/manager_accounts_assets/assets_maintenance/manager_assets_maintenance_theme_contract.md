@@ -4,7 +4,7 @@
 Uses host Tailwind v3 semantic tokens from `frontend/src/app/globals.css` and `frontend/tailwind.config.js` (`.mgr-theme` dark & light modes).
 
 ## Module Stylesheet
-- `components/ManagerAssetsMaintenanceStyles.css` consumes only verified semantic CSS variables (`--color-info-bg`, `--color-warning-bg`, `--color-success-bg`, `--color-danger`, `--color-primary`, `--color-success`, `--color-warning`, `--color-info`, `--color-purple-bg`, `--color-purple-text`, `--color-text-on-*`). Zero hex values and zero `rgba()` calls.
+- Zero standalone CSS stylesheets. All KPI cards, buttons, and active filter pills consume native host Tailwind semantic classes (`bg-info-bg`, `bg-warning-bg`, `bg-success-bg`, `bg-primary`, `bg-danger`, `bg-success`, `bg-warning`, `bg-info`, `bg-purple-bg`, `border-purple-text`, `text-purple-text`, `text-on-*`). Zero hex values and zero `rgba()` calls.
 
 ## Z-Index, Contrast & Accessibility
 - Sticky table header: `z-10`.

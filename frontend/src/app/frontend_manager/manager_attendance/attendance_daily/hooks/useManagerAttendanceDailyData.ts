@@ -70,7 +70,7 @@ export function useManagerAttendanceDailyData(
   const scope = useMemo<ManagerAttendanceDailyTenantScope>(
     () => ({
       tenantId: scopeOverride?.tenantId ?? sessionUser?.tenantId ?? sessionUser?.libraryId ?? null,
-      branchId: scopeOverride?.branchId ?? sessionUser?.branchId ?? sessionUser?.libraryId ?? null,
+      branchId: scopeOverride?.branchId ?? sessionUser?.branchId ?? null,
       userId: scopeOverride?.userId ?? sessionUser?.id ?? null,
     }),
     [scopeOverride?.tenantId, scopeOverride?.branchId, scopeOverride?.userId, sessionUser?.tenantId, sessionUser?.libraryId, sessionUser?.branchId, sessionUser?.id],

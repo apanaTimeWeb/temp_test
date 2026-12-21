@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Safe RFC-4180 CSV export and formula-injection sanitization for accounts_seat_gap_report.
 import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
+import { formatLocalIsoDate } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 
 const INR_FIXED_TWO = new Intl.NumberFormat('en-IN', {
   minimumFractionDigits: 2,
@@ -45,5 +46,5 @@ export function exportSeatGapReportCsv(rows: GapRow[]): void {
         .join(','),
     )
     .join('\r\n');
-  triggerCsvDownload(`${headers}\r\n${csvRows}`, `seat_gap_report_${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerCsvDownload(`${headers}\r\n${csvRows}`, `seat_gap_report_${formatLocalIsoDate(new Date())}.csv`);
 }

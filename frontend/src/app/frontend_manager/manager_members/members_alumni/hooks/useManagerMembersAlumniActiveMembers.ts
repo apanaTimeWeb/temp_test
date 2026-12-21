@@ -4,11 +4,18 @@ import { fetchManagerAlumniActiveMembers } from '@/app/frontend_manager/manager_
 import { MANAGER_MEMBERS_ALUMNI_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.query_keys';
 import type { AlumniStudentOption } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import type { ManagerMembersAlumniTenantScope } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
+import {
+  AlumniRequestError,
+  extractAlumniErrorMeta,
+  resolveAlumniErrorKey,
+} from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
+
+const EMPTY_MEMBERS: AlumniStudentOption[] = [];
 
 function parseArrayPayload(data: unknown): unknown[] {
   if (Array.isArray(data)) return data;
@@ -31,19 +38,23 @@ export function useManagerMembersAlumniActiveMembers(isOpen: boolean, scope: Man
     enabled: isOpen,
     staleTime: 30_000,
     queryFn: async (): Promise<AlumniStudentOption[]> => {
-      const safeMsg = tErrors('LOAD_FAILED');
       let res: Awaited<ReturnType<typeof fetchManagerAlumniActiveMembers>>;
       try {
         res = await fetchManagerAlumniActiveMembers();
       } catch (err) {
-        logger.warn('Alumni active members query threw an error', { isErrorInstance: err instanceof Error });
+        const meta = extractAlumniErrorMeta(err);
+        const safeMsg = tErrors(resolveAlumniErrorKey(meta.statusCode, meta.errorCode, 'LOAD_FAILED'));
+        logger.warn('Alumni active members query threw an error', { isErrorInstance: err instanceof Error, ...meta });
         toast.error(safeMsg, { id: 'alumni-members-load-error' });
-        throw new Error(safeMsg);
+        throw new AlumniRequestError(safeMsg, meta.statusCode, meta.errorCode);
       }
       if (!res.success || !res.data) {
-        logger.warn('Failed to fetch alumni active members', { errorCode: res.success ? 'EMPTY_DATA' : res.errorCode });
+        const statusCode = res.success ? undefined : res.statusCode;
+        const errorCode = res.success ? 'EMPTY_DATA' : res.errorCode;
+        const safeMsg = tErrors(resolveAlumniErrorKey(statusCode, errorCode, 'LOAD_FAILED'));
+        logger.warn('Failed to fetch alumni active members', { errorCode, statusCode });
         toast.error(safeMsg, { id: 'alumni-members-load-error' });
-        throw new Error(safeMsg);
+        throw new AlumniRequestError(safeMsg, statusCode, errorCode);
       }
       return parseArrayPayload(res.data).map((raw) => {
         const r = raw as Record<string, unknown>;
@@ -61,5 +72,5 @@ export function useManagerMembersAlumniActiveMembers(isOpen: boolean, scope: Man
     },
   });
 
-  return membersQuery.data ?? [];
+  return membersQuery.data ?? EMPTY_MEMBERS;
 }

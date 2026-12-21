@@ -69,7 +69,7 @@ export function buildLogColumns({
       headerName: tManagerUi('dispatch_mode_header'),
       cellRenderer: (p: NativeCellParams) => {
         const row = p.data as WaLog;
-        const isApi = row.channelType?.includes('API') || row.type === 'receipt' || row.type === 'welcome';
+        const isApi = row.channelType?.toUpperCase().includes('API') || row.type === 'receipt' || row.type === 'welcome';
         return (
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${

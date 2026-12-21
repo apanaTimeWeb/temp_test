@@ -2,6 +2,7 @@
 
 import { ManagerMembersDirectoryDepositClearanceCard } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryDepositClearanceCard';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import {
   checkMemberDepositSettlement,
   type MemberDepositSettlementInfo,
@@ -39,7 +40,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
   const [designation, setDesignation] = useState('');
   const [currentStatus, setCurrentStatus] = useState<ManagerGraduateAlumniDetails['currentStatus']>('Cleared Exam');
   const [duration, setDuration] = useState('12 Months');
-  const [leftDate, setLeftDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [leftDate, setLeftDate] = useState(() => formatDirectoryLocalIsoDate());
   const [testimonial, setTestimonial] = useState('');
   const [releaseSeat, setReleaseSeat] = useState(true);
   const [depositInfo, setDepositInfo] = useState<MemberDepositSettlementInfo>({ hasHeldDeposit: false, amount: 0, status: 'No Deposit' });
@@ -51,7 +52,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
       setReleaseSeat(Boolean(member.seat));
       setDesignation('');
       setTestimonial('');
-      setLeftDate(new Date().toISOString().slice(0, 10));
+      setLeftDate(formatDirectoryLocalIsoDate());
       const dep = checkMemberDepositSettlement(member);
       setDepositInfo(dep);
       setDepositAction('refund_now');

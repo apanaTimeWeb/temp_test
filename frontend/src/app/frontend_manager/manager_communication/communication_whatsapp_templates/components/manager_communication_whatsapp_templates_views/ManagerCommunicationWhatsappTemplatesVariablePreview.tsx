@@ -226,8 +226,8 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
         <ManagerCommunicationWhatsappTemplatesCustomPersonaCard customProfile={customProfile} setCustomProfile={setCustomProfile} />
       )}
 
-      <div className="rounded-2xl border border-border mwt-wa-canvas overflow-hidden shadow-card">
-        <div className="mwt-wa-header px-4 py-3 flex items-center justify-between gap-2">
+      <div className="rounded-2xl border border-border bg-surface overflow-hidden shadow-card">
+        <div className="bg-card border-b border-border px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-full bg-success flex items-center justify-center text-on-success font-bold text-xs shrink-0">
               {tUi('preview_avatar_initials')}
@@ -252,12 +252,12 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
           </div>
         </div>
 
-        <div className="p-3 sm:p-5 md:p-6 mwt-wa-canvas min-h-[140px] sm:min-h-[160px] flex flex-col justify-end">
-          <div className="max-w-[92%] sm:max-w-md ml-auto mwt-wa-bubble p-3 sm:p-4 rounded-2xl shadow-card space-y-1.5 border">
+        <div className="p-3 sm:p-5 md:p-6 bg-surface min-h-[140px] sm:min-h-[160px] flex flex-col justify-end">
+          <div className="max-w-[92%] sm:max-w-md ml-auto bg-success-bg border-success text-text-primary p-3 sm:p-4 rounded-2xl shadow-card space-y-1.5 border">
             {renderHighlightedContent()}
-            <div className="flex items-center justify-end gap-1 text-xs mwt-wa-meta pt-0.5">
+            <div className="flex items-center justify-end gap-1 text-xs text-text-secondary pt-0.5">
               <span>{tUi('preview_sample_label')}</span>
-              <CheckCheck size={14} className="mwt-wa-read-icon" aria-hidden="true" />
+              <CheckCheck size={14} className="text-info-text" aria-hidden="true" />
             </div>
           </div>
         </div>

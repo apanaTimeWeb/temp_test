@@ -129,14 +129,18 @@ export class ManagerMembersDirectoryRepository {
       { eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.MEMBER_UPDATED, aggregateId: member.id, payload: { branchId: member.branch_id, status: 'EXPIRED', graduated: true } },
     ];
     if (input.depositStatus === 'REFUNDED' || input.depositStatus === 'SETTLED') {
-      const deps = (await manager.query(
+      const rawDeps: unknown = await manager.query(
         `UPDATE public.admin_security_deposits SET status = 'REFUNDED'::public.admin_security_deposits_status_enum, refunded_date = $3::date,
             deduction_reason = COALESCE(deduction_reason, 'Settled upon member graduation'), revision = revision + 1, updated_at = NOW()
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $4::uuid
             AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL RETURNING id`,
         [libraryId, member.branch_id, input.leftDate, member.id],
-      )) as Array<{ id: string }>;
-      for (const dep of deps) outboxEvents.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: member.id, branchId: member.branch_id, outcome: 'REFUNDED' } });
+      );
+      // TypeORM PostgresQueryRunner returns [rows, affectedCount] for UPDATE ... RETURNING.
+      const deps = (Array.isArray(rawDeps) && Array.isArray(rawDeps[0]) ? rawDeps[0] : Array.isArray(rawDeps) ? rawDeps : []) as Array<{ id?: string }>;
+      for (const dep of deps) {
+        if (dep?.id) outboxEvents.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: member.id, branchId: member.branch_id, outcome: 'REFUNDED' } });
+      }
     }
     if (input.releaseSeat && member.seat_id) {
       await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, member.branch_id, member.seat_id]);

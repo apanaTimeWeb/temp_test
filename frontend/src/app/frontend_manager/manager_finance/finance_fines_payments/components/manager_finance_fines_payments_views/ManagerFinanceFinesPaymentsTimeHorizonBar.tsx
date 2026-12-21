@@ -81,14 +81,15 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
             {(customStartDate || customEndDate) && (
               <button
                 type="button"
+                aria-label="Clear custom dates"
                 onClick={() => {
                   onCustomStartDateChange('');
                   onCustomEndDateChange('');
                 }}
-                className="p-1 text-text-secondary hover:text-danger"
+                className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 title="Clear custom dates"
               >
-                <X size={13} />
+                <X size={14} aria-hidden="true" />
               </button>
             )}
           </div>

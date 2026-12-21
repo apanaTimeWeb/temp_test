@@ -5,6 +5,7 @@
 import { fetchManagerRenewals, type FetchManagerRenewalsParams } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { MANAGER_FINANCE_RENEWALS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.query_keys';
 import type { RenewalListRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsTypes';
+import { resolveRenewalsErrorKey, type RenewalsErrorMessageKey } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsFormatting';
 import { logger } from '@/lib/logger';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -17,9 +18,11 @@ export interface UseManagerFinanceRenewalsDataOptions extends FetchManagerRenewa
   libraryId?: string;
 }
 
+const EMPTY_RENEWALS: RenewalListRecord[] = [];
+
 class RenewalsLoadError extends Error {
-  constructor() {
-    super('LOAD_FAILED');
+  constructor(public readonly code: RenewalsErrorMessageKey) {
+    super(code);
     this.name = 'RenewalsLoadError';
   }
 }
@@ -42,8 +45,9 @@ export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewals
       const res = await fetchManagerRenewals(queryParams);
       if (!res.success) {
         logger.warn('manager_renewals.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
-        toast.error(tErrors('LOAD_FAILED'), { id: 'renewals-load-error' });
-        throw new RenewalsLoadError();
+        const key = resolveRenewalsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
+        toast.error(tErrors(key), { id: 'renewals-load-error' });
+        throw new RenewalsLoadError(key);
       }
       return res.data;
     },
@@ -63,12 +67,12 @@ export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewals
   }, [queryClient]);
 
   return {
-    renewalsList: query.data ?? [],
+    renewalsList: query.data ?? EMPTY_RENEWALS,
     setRenewalsList,
     refreshRenewals,
     refetch: query.refetch,
-    isLoading: query.isLoading,
+    isLoading: query.isPending,
     isFetching: query.isFetching,
-    error: query.error ? tErrors('LOAD_FAILED') : null,
+    error: query.error ? tErrors(query.error instanceof RenewalsLoadError ? query.error.code : 'LOAD_FAILED') : null,
   };
 }

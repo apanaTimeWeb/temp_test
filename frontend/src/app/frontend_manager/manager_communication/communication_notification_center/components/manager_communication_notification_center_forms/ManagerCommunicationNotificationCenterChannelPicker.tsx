@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Accessible localized 3-card delivery channel picker (WhatsApp, SMS, Email).
 
-import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import type { NotificationCenterChannel } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 import { Check, Mail, MessageSquare, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -23,7 +22,7 @@ export const NOTIFICATION_CHANNELS: ReadonlyArray<{
     subtitleKey: 'channel_whatsapp_subtitle',
     badgeKey: 'channel_whatsapp_badge',
     icon: Smartphone,
-    activeGlowClass: 'mnc-channel--emerald',
+    activeGlowClass: 'bg-success-bg border-success',
     activeBox: 'border-success font-bold',
     activeIcon: 'text-success-text',
     badgeColor: 'bg-success-bg text-success-text border-success',
@@ -34,7 +33,7 @@ export const NOTIFICATION_CHANNELS: ReadonlyArray<{
     subtitleKey: 'channel_sms_subtitle',
     badgeKey: 'channel_sms_badge',
     icon: MessageSquare,
-    activeGlowClass: 'mnc-channel--amber',
+    activeGlowClass: 'bg-warning-bg border-warning',
     activeBox: 'border-warning font-bold',
     activeIcon: 'text-warning-text',
     badgeColor: 'bg-warning-bg text-warning-text border-warning',
@@ -45,7 +44,7 @@ export const NOTIFICATION_CHANNELS: ReadonlyArray<{
     subtitleKey: 'channel_email_subtitle',
     badgeKey: 'channel_email_badge',
     icon: Mail,
-    activeGlowClass: 'mnc-channel--sky',
+    activeGlowClass: 'bg-info-bg border-info',
     activeBox: 'border-info font-bold',
     activeIcon: 'text-info-text',
     badgeColor: 'bg-info-bg text-info-text border-info',

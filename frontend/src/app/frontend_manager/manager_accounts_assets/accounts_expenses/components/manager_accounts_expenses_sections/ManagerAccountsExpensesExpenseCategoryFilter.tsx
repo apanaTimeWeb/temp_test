@@ -1,17 +1,16 @@
 'use client';
 // RESPONSIBILITY: Category filter pills and full category dropdown for accounts_expenses.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_styles/ManagerAccountsExpensesStyles.css';
 import type { ManagerAccountsExpensesExpenseCategoryFilterProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import { Tag, TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 const CATEGORY_ACTIVE_CLASSES: Record<string, string> = {
-  all: 'mex-pill-indigo-active',
-  Utilities: 'mex-mode-bank-active',
-  Maintenance: 'mex-mode-cash-active',
-  Internet: 'mex-mode-upi-active',
-  Salary: 'mex-mode-card-active',
-  Electricity: 'mex-pill-yellow-active',
+  all: 'bg-primary border-primary text-on-primary',
+  Utilities: 'bg-warning border-warning text-on-warning',
+  Maintenance: 'bg-success border-success text-on-success',
+  Internet: 'bg-info border-info text-on-info',
+  Salary: 'bg-purple-bg border-purple-text text-purple-text',
+  Electricity: 'bg-primary-hover border-primary text-on-primary',
 };
 
 export default function ManagerAccountsExpensesExpenseCategoryFilter({
@@ -37,7 +36,7 @@ export default function ManagerAccountsExpensesExpenseCategoryFilter({
 
           {topCategories.map((cat) => {
             const isActive = value === cat;
-            const activeClass = CATEGORY_ACTIVE_CLASSES[cat] || 'mex-pill-blue-active';
+            const activeClass = CATEGORY_ACTIVE_CLASSES[cat] || 'bg-info border-info-text text-on-info';
             return (
               <button
                 key={cat}

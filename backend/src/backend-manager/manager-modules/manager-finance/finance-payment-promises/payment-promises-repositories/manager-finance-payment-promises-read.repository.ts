@@ -45,18 +45,21 @@ export class ManagerFinancePaymentPromisesReadRepository {
       [libraryId],
     )) as Array<{ businessDate?: string }>;
     const raw = rows[0]?.businessDate;
-    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 10);
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)
+      ? raw
+      : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   }
 
   private buildWhere(filters: ManagerPtpListFilters, libraryId: string): { where: string; params: unknown[] } {
-    const params: unknown[] = [libraryId, filters.businessDate];
+    const params: unknown[] = [libraryId];
     let where = `p.library_id = $1::uuid AND p.deleted_at IS NULL`;
     if (filters.branchId) {
       params.push(filters.branchId);
       where += ` AND p.branch_id = $${params.length}::uuid`;
     }
     if (filters.status === 'OVERDUE') {
-      where += ` AND ((p.status::text = 'PENDING' AND p.expected_date < $2::date) OR p.status::text = 'OVERDUE')`;
+      params.push(filters.businessDate);
+      where += ` AND ((p.status::text = 'PENDING' AND p.expected_date < $${params.length}::date) OR p.status::text = 'OVERDUE')`;
     } else if (filters.status) {
       params.push(filters.status);
       where += ` AND p.status = $${params.length}::public.manager_payment_promises_status_enum`;
@@ -83,12 +86,15 @@ export class ManagerFinancePaymentPromisesReadRepository {
       params,
     )) as Array<{ total: number | string }>;
 
-    const rowParams = [...params, limit, (page - 1) * limit];
+    const dateIdx = params.length + 1;
+    const limitIdx = params.length + 2;
+    const offsetIdx = params.length + 3;
+    const rowParams = [...params, filters.businessDate, limit, (page - 1) * limit];
     const rows = (await manager.query(
-      `SELECT ${buildPtpSelectSql('$2')} ${PTP_JOINS_SQL}
+      `SELECT ${buildPtpSelectSql(`$${dateIdx}`)} ${PTP_JOINS_SQL}
         WHERE ${where}
         ORDER BY p.expected_date ASC, p.created_at DESC, p.id ASC
-        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+        LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`,
       rowParams,
     )) as ManagerPtpSqlRow[];
 

@@ -1,7 +1,7 @@
 ---
 feature: "manager-dashboard-overview"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.1.1"
 api_contract_source: "dashboard-overview-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -96,6 +96,7 @@ See `dashboard-overview-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001**: Split monolithic 262L repository into `counts.repository.ts` and `repository.ts` (`over200=[]`).
+- **ADR-002**: `library_os_master` uses enum columns on `admin_payments.mode` & `admin_daily_settlements.status` (plus `admin_members`, `admin_seats`, `admin_complaints`), whereas `library_os_test` drifts to `text`. Read repository keeps explicit enum casts to match `master`; live read-only verification runs against seeded `library_os_master` rows inside `BEGIN READ ONLY ... ROLLBACK`.
 - **Known Gaps (`⚠️`)**: `manager_member_attendances` absent from host `data-architecture-registry.json` (previously noted in Unit 07); `manager-core` `JwtAuthGuard` lacks `alg`/`iss`/`aud`; host global exception filter E2E not run here; CI scanners not installed.
 
 ## 19. Rule Compliance Checklist
@@ -124,5 +125,6 @@ See `dashboard-overview-backend-contract.md`.
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.1 | 2026-12-21 | Backend Audit | Switched `resolveTenantBusinessDate` fallback from UTC `toISOString()` to `Asia/Kolkata` `en-CA` formatter, documented ADR-002 (`library_os_test` enum→text drift), and verified live `ManagerDashboardOverviewService.getOverview` inside `BEGIN READ ONLY` against real seeded `library_os_master` rows (incl. cross-branch `403`). |
 | 1.1.0 | 2026-12-21 | Backend Audit | Removed `::double precision` float casts (`::bigint::text` + `BigInt`), fixed live PG enums (`PRESENT/LATE`, `OCCUPIED/EXPIRING`, complaints `is_escalated_to_hq`), replaced all `CURRENT_DATE`/UTC calls with tenant business date (`libraries.timezone`), added calendar-date validation, JWT actor/branch guard (`403`), branch-scoped birthday joins, tie-breakers, recursive PII-scrubbed RAG envelope on all 5 GET routes, split repository (`over200=[]`), `overview-types/`, EN/HI Roman Hinglish locales, 5/7 contracts manifest, live PG read-only test. |
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static source scan documentation. |

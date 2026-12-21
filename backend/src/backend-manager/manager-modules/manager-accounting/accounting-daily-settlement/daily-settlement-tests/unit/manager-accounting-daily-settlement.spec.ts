@@ -284,6 +284,8 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
 
     const csvRes = await service.exportCsv(LIB_ID, { date: '2026-12-21' }, { actorId: ACTOR_ID });
     assert.equal(csvRes.data.count, 101);
+    assert.equal(csvRes.data.csv.includes('Cash Collected (Paise)'), true);
+    assert.equal(csvRes.data.csv.includes('Difference (Paise)'), true);
     assert.equal(csvRes.data.csv.includes(`"'=CMD()"`), true);
   });
 

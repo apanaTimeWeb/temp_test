@@ -209,7 +209,19 @@ export class ManagerAccountingDailySettlementService {
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS);
-      const header = ['Date', 'Shift', 'Manager', 'Cash Collected', 'UPI Collected', 'Expenses', 'Expected', 'Handover', 'Difference', 'Status'].join(',');
+      const businessDate = (await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId)) || new Date().toISOString().slice(0, 10);
+      const header = [
+        'Date',
+        'Shift',
+        'Manager',
+        'Cash Collected (Paise)',
+        'UPI Collected (Paise)',
+        'Expenses (Paise)',
+        'Expected (Paise)',
+        'Handover (Paise)',
+        'Difference (Paise)',
+        'Status',
+      ].join(',');
       const lines = bounded.map((r) =>
         [
           escapeCsvCell(r.settlementDate),
@@ -228,7 +240,7 @@ export class ManagerAccountingDailySettlementService {
         success: true,
         message: MANAGER_DAILY_SETTLEMENT_MESSAGES.EXPORTED,
         data: {
-          filename: `manager-daily-settlements-${new Date().toISOString().slice(0, 10)}.csv`,
+          filename: `manager-daily-settlements-${businessDate}.csv`,
           csv: [header, ...lines].join('\n'),
           count: bounded.length,
         },

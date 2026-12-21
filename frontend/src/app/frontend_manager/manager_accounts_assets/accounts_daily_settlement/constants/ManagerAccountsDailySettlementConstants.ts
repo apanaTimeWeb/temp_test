@@ -2,9 +2,11 @@
 
 /** Backend DTO status allowlist for GET /api/v1/manager/accounts/daily-settlements */
 export const SETTLEMENT_STATUS_VALUES = [
+  'PENDING_APPROVAL',
+  'APPROVED',
+  'DISCREPANCY_FLAGGED',
   'PENDING',
   'SUBMITTED',
-  'APPROVED',
   'SETTLED',
   'VARIANCE',
 ] as const;

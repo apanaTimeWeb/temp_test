@@ -4,7 +4,7 @@
 Uses host Tailwind v3 semantic tokens from `frontend/src/app/globals.css` and `frontend/tailwind.config.js` (`.mgr-theme` dark & light modes).
 
 ## Module Stylesheet
-- `components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css` consumes only semantic CSS custom properties (`--color-danger-bg`, `--color-warning-bg`, `--color-info-bg`, `--color-purple-bg`, `--color-purple-text`, `--color-card`, `--color-border`, `--color-success-bg`, `--color-primary`, `--color-success`, `--color-info`, `--color-warning`, `--color-text-on-*`). Zero hex colors and zero `rgba()` calls.
+- Zero standalone CSS stylesheets. All KPI cards, filter pills, and WhatsApp preview surfaces consume native host Tailwind semantic classes (`bg-danger-bg`, `bg-warning-bg`, `bg-info-bg`, `bg-purple-bg`, `bg-card`, `border-border`, `bg-success-bg`, `bg-primary`, `bg-success`, `bg-info`, `bg-warning`, `text-on-*`). Zero hex colors and zero `rgba()` calls.
 
 ## Z-Index, Contrast & Accessibility
 - Sticky table header: `z-10`.

@@ -20,7 +20,7 @@ Tracks member subscriptions, expiry windows, dues, renewals, pro-rata plan/shift
 Controller prefix: `api/v1/manager/finance/subscriptions` (`@Roles(MANAGER, BRANCH_MANAGER, ADMIN)`):
 1. `GET /api/v1/manager/finance/subscriptions` — list member subscriptions.
 2. `GET /api/v1/manager/finance/subscriptions/export-csv` — export subscriptions CSV payload.
-3. `GET /api/v1/manager/finance/subscriptions/:id` — single subscription detail (`ParseUUIDPipe('4')`).
+3. `GET /api/v1/manager/finance/subscriptions/:id` — single subscription detail (`ParseUUIDPipe()`).
 4. `PATCH /api/v1/manager/finance/subscriptions/:id/cancel` — cancel subscription (`Idempotency-Key`, UUIDv4 `:id`).
 5. `POST /api/v1/manager/finance/subscriptions/:id/renew` — renew subscription (`Idempotency-Key`, UUIDv4 `:id`).
 6. `POST /api/v1/manager/finance/subscriptions/:id/upgrade` — pro-rata upgrade (`Idempotency-Key`, UUIDv4 `:id`).
@@ -47,3 +47,4 @@ Controller prefix: `api/v1/manager/finance/subscriptions` (`@Roles(MANAGER, BRAN
 - Namespace `manager.manager_subscriptions` synced to `src/lib/locales/manager_merged_{en,hi}.json` with EN/HI parity; leaked Arabic string in `hi` fixed.
 - Tests: `tests/` (9 files including `ManagerFinanceSubscriptionsHandlers.test.ts`).
 - Live backend/browser runtime verification: waived by user (`DEFERRED_TO_HOST_RUNTIME`).
+- **Combined Audit r2 (2026-12-21):** Added `resolveSubscriptionsErrorKey()` mapping `MANAGER.SUBSCRIPTIONS.*` + HTTP statuses with 6 symmetric EN/HI error keys; hardened `renewKeyRef`/`upgradeKeyRef` idempotency fingerprints to full payload; switched hook to TanStack Query v5 `query.isPending` with stable `EMPTY_ROWS`; upgraded clear-search button to `min-h-11 min-w-11` (`!pr-11`) + `aria-label`; added `--shadow-card` fallback; synced `ParseUUIDPipe()` doc text.

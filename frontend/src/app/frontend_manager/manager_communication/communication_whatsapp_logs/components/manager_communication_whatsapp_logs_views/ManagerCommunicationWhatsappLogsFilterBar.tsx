@@ -40,7 +40,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
   tManagerUi,
 }: ManagerCommunicationWhatsappLogsFilterBarProps) {
   return (
-    <div className="mgr-card p-4 border border-border bg-card space-y-3 shadow-card">
+    <div className="rounded-2xl p-4 border border-border bg-card space-y-3 shadow-card">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="relative lg:col-span-2 flex items-center">
           <Search
@@ -52,7 +52,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
             maxLength={MANAGER_WHATSAPP_LOGS_LIMITS.SEARCH_MAX}
             type="search"
             aria-label={tManagerUi('search_logs_aria')}
-            className="mgr-input pl-9 pr-10 text-xs bg-surface"
+            className="w-full min-h-11 py-2 pl-9 pr-12 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus"
             placeholder={tManagerUi('student_name_or_phone')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -61,7 +61,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer"
               aria-label={tManagerUi('clear_search')}
               title={tManagerUi('clear_search')}
             >
@@ -71,7 +71,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
         </div>
 
         <select
-          className="mgr-input text-xs bg-surface cursor-pointer"
+          className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
           value={channelFilter}
           onChange={(e) => setChannelFilter(e.target.value)}
           aria-label={tManagerUi('filter_by_channel_aria')}
@@ -82,7 +82,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
         </select>
 
         <select
-          className="mgr-input text-xs bg-surface cursor-pointer"
+          className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
           aria-label={tManagerUi('filter_by_type_aria')}
@@ -96,7 +96,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
         </select>
 
         <select
-          className="mgr-input text-xs bg-surface cursor-pointer"
+          className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label={tManagerUi('filter_by_status_aria')}
@@ -119,7 +119,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="mgr-input text-xs bg-surface"
+            className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus"
           />
         </div>
         <div>
@@ -131,7 +131,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="mgr-input text-xs bg-surface"
+            className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus"
           />
         </div>
         <div className="flex items-end">

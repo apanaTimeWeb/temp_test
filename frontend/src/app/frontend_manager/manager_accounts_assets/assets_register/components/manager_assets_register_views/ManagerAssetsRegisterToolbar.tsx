@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Segmented status filter tabs, debounced search input, category select, and reset button.
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import { MANAGER_ASSETS_REGISTER_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/assets_register/constants/ManagerAssetsRegisterConstants';
 import { Archive, CheckCircle2, Package, RotateCcw, Search, Wrench, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -46,28 +45,28 @@ export function ManagerAssetsRegisterToolbar({
       label: tUi('tab_all'),
       count: counts.all,
       icon: Package,
-      activeClass: 'mar-pill-indigo-active',
+      activeClass: 'shadow-card bg-primary border-primary text-on-primary',
     },
     {
       id: 'active',
       label: tUi('tab_active'),
       count: counts.active,
       icon: CheckCircle2,
-      activeClass: 'mar-pill-active-state',
+      activeClass: 'shadow-card bg-success border-success text-on-success',
     },
     {
       id: 'maintenance',
       label: tUi('tab_maintenance'),
       count: counts.maintenance,
       icon: Wrench,
-      activeClass: 'mar-pill-maintenance-state',
+      activeClass: 'shadow-card bg-warning border-warning text-on-warning',
     },
     {
       id: 'disposed',
       label: tUi('tab_disposed'),
       count: counts.disposed,
       icon: Archive,
-      activeClass: 'mar-pill-disposed-state',
+      activeClass: 'shadow-card bg-text-secondary border-text-secondary text-on-primary',
     },
   ];
 

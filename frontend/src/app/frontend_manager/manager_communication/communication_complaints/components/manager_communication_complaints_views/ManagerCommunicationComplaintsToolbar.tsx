@@ -40,10 +40,10 @@ const TAB_CONFIG: Record<
   string,
   { icon: typeof Layers; iconClass: string; activeClass: string; badgeActiveClass: string }
 > = {
-  All: { icon: Layers, iconClass: 'text-primary', activeClass: 'mc-tab--indigo-active', badgeActiveClass: 'mc-tab-badge--indigo-active' },
-  Open: { icon: AlertCircle, iconClass: 'text-danger-text', activeClass: 'mc-tab--rose-active', badgeActiveClass: 'mc-tab-badge--rose-active' },
-  'In-Progress': { icon: Clock, iconClass: 'text-warning-text', activeClass: 'mc-tab--amber-active', badgeActiveClass: 'mc-tab-badge--amber-active' },
-  Resolved: { icon: CheckCircle2, iconClass: 'text-success-text', activeClass: 'mc-tab--emerald-active', badgeActiveClass: 'mc-tab-badge--emerald-active' },
+  All: { icon: Layers, iconClass: 'text-primary', activeClass: 'bg-primary-subtle border-primary text-primary', badgeActiveClass: 'bg-card text-primary border-primary' },
+  Open: { icon: AlertCircle, iconClass: 'text-danger-text', activeClass: 'bg-danger-bg border-danger text-danger-text', badgeActiveClass: 'bg-card text-danger-text border-danger' },
+  'In-Progress': { icon: Clock, iconClass: 'text-warning-text', activeClass: 'bg-warning-bg border-warning text-warning-text', badgeActiveClass: 'bg-card text-warning-text border-warning' },
+  Resolved: { icon: CheckCircle2, iconClass: 'text-success-text', activeClass: 'bg-success-bg border-success text-success-text', badgeActiveClass: 'bg-card text-success-text border-success' },
 };
 
 export function ManagerCommunicationComplaintsToolbar({
@@ -163,7 +163,7 @@ export function ManagerCommunicationComplaintsToolbar({
                 setSearchQuery('');
                 onResetPage();
               }}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
               aria-label={tUi('clear_search')}
             >
               <X size={14} aria-hidden="true" />

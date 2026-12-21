@@ -62,6 +62,8 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
 
   it('escapes CSV formulas and strips PII while preserving RAG envelope', () => {
     assert.equal(escapePtpCsvCell('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
+    assert.equal(escapePtpCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapePtpCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
     const meta = createManagerFinancePaymentPromisesHarness().buildMeta(0, 1, 25);
     assert.equal(meta.totalPages, 0);
     const rag = mapManagerFinancePaymentPromisesListToRag({
@@ -149,11 +151,15 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
   it('returns empty totalPages=0 PaginationMeta, formula-safe CSV, and typed DB errors', async () => {
     const readRepo = new ManagerFinancePaymentPromisesReadRepository();
     const repo = new ManagerFinancePaymentPromisesRepository(readRepo);
+    const countCalls: Array<{ sql: string; params?: unknown[] }> = [];
     const em = {
-      query: async (sql: string) => {
+      query: async (sql: string, params?: unknown[]) => {
+        if (sql.includes('COUNT(*)::int')) {
+          countCalls.push({ sql, params });
+          return [{ total: 0 }];
+        }
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
         if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
-        if (sql.includes('COUNT(*)::int')) return [{ total: 0 }];
         return [];
       },
     } as unknown as EntityManager;
@@ -162,6 +168,7 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
     const res = await service.listPromises(LIB_ID, { page: 1, limit: 25, branchId: BRANCH_ID }, { actorBranchId: BRANCH_ID });
     assert.equal(res.meta?.totalPages, 0);
     assert.equal(res.meta?.hasNextPage, false);
+    assert.equal(countCalls[0]?.params?.length, 2); // libraryId + branchId only (prevents PG 42P18)
 
     const csv = await service.exportCsv(LIB_ID, { page: 1, limit: 25, branchId: BRANCH_ID }, { actorBranchId: BRANCH_ID });
     assert.equal(csv.data.filename, 'manager-payment-promises-2026-12-21.csv');

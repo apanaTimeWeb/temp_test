@@ -481,7 +481,13 @@
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "MODULE_ERROR_TITLE": "Finance module error",
-        "LOAD_FAILED": "Unable to load trust scores from server. Please try again."
+        "LOAD_FAILED": "Unable to load trust scores from server. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to view trust scores for this branch.",
+        "NOT_FOUND": "The requested trust score record was not found.",
+        "CONFLICT": "This request conflicts with the latest trust score data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while loading trust scores. Please try again."
       }
     }
   }

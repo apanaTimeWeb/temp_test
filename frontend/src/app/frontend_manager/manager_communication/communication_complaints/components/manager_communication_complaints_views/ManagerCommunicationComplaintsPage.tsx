@@ -3,7 +3,6 @@
 
 import { ManagerCommunicationComplaintsEmptyState } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_empty_states/ManagerCommunicationComplaintsEmptyState';
 import { ManagerCommunicationComplaintsLoadingState } from '@/app/frontend_manager/manager_communication/communication_complaints/components/ManagerCommunicationComplaintsLoadingState';
-import '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_styles/ManagerCommunicationComplaintsManager_complaints.css';
 import ManagerCommunicationComplaintsAddModal from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsAddModal';
 import { ManagerCommunicationComplaintsHeader } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsHeader';
 import { ManagerCommunicationComplaintsKpis } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsKpis';
@@ -159,7 +158,7 @@ export default function ManagerCommunicationComplaintsPage({
   const paginated = sortedComplaints.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
   return (
-    <div className="mc-page space-y-6" data-route-view={view} data-route-id={id}>
+    <div className="p-4 sm:p-6 min-h-screen bg-page space-y-6" data-route-view={view} data-route-id={id}>
       <ManagerCommunicationComplaintsHeader
         toastMessage={toastMessage}
         onDismissToast={() => setToastMessage(null)}
@@ -191,19 +190,32 @@ export default function ManagerCommunicationComplaintsPage({
           onResetPage={() => setPage(0)}
         />
 
-        <div className="mc-card mc-card--flush">
+        {isError && complaints.length > 0 && (
+          <div role="alert" className="rounded-2xl border border-danger bg-danger-bg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-danger-text">{tErrors(errorKey ?? 'LOAD_FAILED')}</span>
+            <button type="button" className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer" onClick={() => void refetch()}>
+              {tErrors('RETRY')}
+            </button>
+          </div>
+        )}
+
+        <div className="bg-card border border-border rounded-2xl overflow-hidden">
           {isPending ? (
             <div className="p-4"><ManagerCommunicationComplaintsLoadingState /></div>
           ) : isError ? (
-            <div className="mc-empty" role="alert" aria-live="assertive">
-              <p className="mc-empty__title">{tErrors(errorKey ?? 'LOAD_FAILED')}</p>
-              <button type="button" className="mc-btn-ghost mt-3" onClick={() => void refetch()}>
+            <div className="flex flex-col items-center justify-center py-16 px-6 gap-3 text-center" role="alert" aria-live="assertive">
+              <p className="text-base font-semibold text-text-secondary">{tErrors(errorKey ?? 'LOAD_FAILED')}</p>
+              <button
+                type="button"
+                className="mt-3 inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-text-primary bg-transparent border border-border hover:bg-surface-hover cursor-pointer"
+                onClick={() => void refetch()}
+              >
                 {tErrors('RETRY')}
               </button>
             </div>
           ) : filtered.length === 0 ? (
-            <ManagerCommunicationComplaintsEmptyState className="mc-empty">
-              <p className="mc-empty__title">
+            <ManagerCommunicationComplaintsEmptyState className="flex flex-col items-center justify-center py-16 px-6 gap-3 text-center">
+              <p className="text-base font-semibold text-text-secondary">
                 {searchQuery ? tUi('no_search_matches') : tUi('no_complaints_in_this_view')}
               </p>
             </ManagerCommunicationComplaintsEmptyState>

@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: KPI summary cards separating total, petty cash float, bank/owner, and horizon spend.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_styles/ManagerAccountsExpensesStyles.css';
 import type { ManagerAccountsExpensesExpenseSummaryCardsProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import { Building, Calendar, TrendingDown, Wallet } from 'lucide-react';
 
@@ -26,7 +25,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="rounded-2xl border border-danger mex-kpi-rose p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-danger bg-danger-bg p-5 shadow-card flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-danger-text uppercase tracking-wider">
             {labels.totalExpenses}
@@ -43,7 +42,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-success mex-kpi-emerald p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-success bg-success-bg p-5 shadow-card flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-success-text uppercase tracking-wider">
             {labels.pettyCashFloat}
@@ -62,7 +61,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-info mex-kpi-sky p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-info bg-info-bg p-5 shadow-card flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-info-text uppercase tracking-wider">
             {labels.bankOwnerAccount}
@@ -81,7 +80,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-warning mex-kpi-amber p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-warning bg-warning-bg p-5 shadow-card flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-warning-text uppercase tracking-wider">
             {labels.thisMonth}

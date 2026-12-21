@@ -135,4 +135,52 @@ describe('ManagerAccountsDailySettlementPage integration', () => {
       expect(screen.getAllByRole('button', { name: /CSV निर्यात करें/i }).length).toBeGreaterThan(0);
     });
   });
+
+  it('renders KPI error banner with retry when KPI endpoint fails independently', async () => {
+    mockList.mockResolvedValue(MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS.ACTIVE_RECORDS.envelope);
+    mockKpis.mockResolvedValueOnce(MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS.SERVER_500_ERROR.envelope);
+
+    render(
+      <ManagerAccountsDailySettlementHarness>
+        <ManagerAccountsDailySettlementPage />
+      </ManagerAccountsDailySettlementHarness>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(screen.getAllByText('Morning').length).toBeGreaterThan(0);
+    });
+  });
+
+  it('preserves real backend zero KPI counts without falling back to row counts', async () => {
+    mockList.mockResolvedValue(MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS.ACTIVE_RECORDS.envelope);
+    mockKpis.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-kpi-zero',
+      data: {
+        totalCashCollected: 0,
+        totalUpiCollected: 0,
+        totalExpenses: 0,
+        netClosingBalance: 0,
+        pendingCount: 0,
+        settledCount: 0,
+      },
+    });
+
+    render(
+      <ManagerAccountsDailySettlementHarness>
+        <ManagerAccountsDailySettlementPage />
+      </ManagerAccountsDailySettlementHarness>,
+    );
+
+    await waitFor(() => {
+      const cashCard = screen.getByRole('button', { name: /Cash Collected/i });
+      const netCard = screen.getByRole('button', { name: /Expected cash drawer closing balance/i });
+      expect(cashCard).toHaveTextContent('0');
+      expect(cashCard).not.toHaveTextContent('1');
+      expect(netCard).toHaveTextContent('0');
+      expect(netCard).not.toHaveTextContent('1');
+    });
+  });
 });

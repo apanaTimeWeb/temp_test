@@ -1,9 +1,9 @@
 ---
 feature: "manager_accounts_seat_gap_report"
 owner_role: "manager"
-module_version: 2
+module_version: 2.1
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "source-verified-live-runtime-waived"
 documentation_status: "current"
 portability_score: "SOURCE_VERIFIED (Vitest + standalone tsc passed; live runtime waived by user)"
@@ -101,4 +101,5 @@ Controller prefix: `api/v1/manager/accounts/seat-gap-report` (`@Roles(MANAGER, B
 - Locale namespace: `manager.manager_seat_gap_report` (synced into `src/lib/locales/manager_merged_{en,hi}.json`).
 
 ## 22. Deliverables & Version History
+- v2.1 (2026-12-21): Deleted standalone `ManagerAccountsSeatGapReportStyles.css` and migrated all `sgr-*` classes to Tailwind semantic tokens; fixed `getCurrentUser('manager')` and stopped falling back `branchId` to `libraryId`; added `matchesShiftBucket()` for real DB shift names (`Morning Shift`, `Night Shift E2E`); mapped `ACCOUNTING.SEAT_GAP.*` & `IDEMPOTENCY.*` error codes with EN/HI parity (`282=282`); surfaced loading/error/retry state for retarget leads and non-blocking main error banner; switched FE date horizon & CSV filename to local calendar dates.
 - v2 (2026-12-19): Replaced copy-pasted expense constants, fixed CSV formula-escape bug, fixed `ApiResponseError` catch & `host-stubs.d.ts` 1:1 parity, masked lead phone PII, removed demo brand `Central Study Hub`, fixed fake broadcast toast, added session-scoped query keys, URL filter sync + 300ms debounce, server CSV export, mobile card-stack table, section Error Boundaries, dialog a11y + scroll lock, full EN/HI i18n parity, and regression tests.

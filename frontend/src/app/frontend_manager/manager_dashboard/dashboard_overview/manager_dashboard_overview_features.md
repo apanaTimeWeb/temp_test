@@ -3,7 +3,7 @@ feature: "manager_dashboard_overview"
 owner_role: "manager"
 module_version: 2
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-controllers/manager-dashboard-overview.controller.ts"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "local-audit-unit-14"
 documentation_status: "current"
 portability_score: "SOURCE_VERIFIED (live runtime waived / DEFERRED_TO_HOST_RUNTIME)"
@@ -161,4 +161,5 @@ Client API module: `api/manager_dashboard_overview.api.ts`:
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Removed standalone `ManagerDashboardOverviewManager_dashboard.css` (undefined `--bg-card`/`--border` vars) + dir; migrated `layout.tsx`, `Client`, `ErrorFallback` (also fixed `text-danger`/`text-secondary` contrast), `ErrorState`, `KpiGrid`, `KpiThemes`, `CashDrawerCard`, `SeatMatrix`, and `SEAT_CLASS` constants directly to native Tailwind v3 semantic classes.
 - **v2 (2026-12-19, Unit 14 Audit):** Verified backend controller 1:1; fixed Tailwind v3 CSS (removed v4 `theme()`/`color-mix()`/`rgba()` and contrast bug); removed `ApiResponse` double wrap and magic `502`; removed `keepPreviousData`; added `logger.error` in error boundaries; guarded birthday WhatsApp phone `<10` digits and fixed greeting copy; localized hardcoded strings in `RecentActivity` and `HeaderBar`; added `aria-pressed` & `min-h-11` targets; implemented MSW handler + `ManagerDashboardOverviewHandlers.test.ts`; synced EN/HI locales with parity.

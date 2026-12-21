@@ -94,7 +94,7 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
           );
           return;
         }
-        toast.error(tErrors(resolveQrScannerErrorKey(err.statusCode, 'SCAN_FAILED')), { id: 'qr-scanner-live-error' });
+        toast.error(tErrors(resolveQrScannerErrorKey(err.statusCode, 'SCAN_FAILED', err.errorCode)), { id: 'qr-scanner-live-error' });
         return;
       }
       toast.error(tErrors('SCAN_FAILED'), { id: 'qr-scanner-live-error' });
@@ -116,7 +116,11 @@ export function useManagerAttendanceQrScanner(initialSmartId: string, scope: Man
   const recentScans = recentScansQuery.data ?? [];
   const recentLog = lastScanLog ?? recentScans[0] ?? null;
   const recentErrorKey: ManagerAttendanceQrScannerErrorKey | null = recentScansQuery.isError
-    ? resolveQrScannerErrorKey(recentScansQuery.error instanceof QrScannerRequestError ? recentScansQuery.error.statusCode : undefined, 'RECENT_LOAD_FAILED')
+    ? resolveQrScannerErrorKey(
+        recentScansQuery.error instanceof QrScannerRequestError ? recentScansQuery.error.statusCode : undefined,
+        'RECENT_LOAD_FAILED',
+        recentScansQuery.error instanceof QrScannerRequestError ? recentScansQuery.error.errorCode : undefined,
+      )
     : null;
 
   return {

@@ -2,13 +2,12 @@
 // RESPONSIBILITY: RHF v7 + Zod maintenance order creation dialog with dirty-exit guard and DTO limits.
 import { ManagerAssetsMaintenanceAutoExpenseCard } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceAutoExpenseCard';
 import { ManagerAssetsMaintenanceOptionSelectors, type PriorityOption, type TypeOption } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceOptionSelectors';
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { MANAGER_MAINTENANCE_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/constants/ManagerAssetsMaintenanceConstants';
 import { useManagerMaintenanceAssetOptions } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceData';
 import { useManagerAssetsMaintenanceDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceDialogA11y';
 import { managerAssetsMaintenanceOrderSchema, type ManagerAssetsMaintenanceOrderFormData } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
-import { MAINTENANCE_CURRENCY_SYMBOL } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
+import { MAINTENANCE_CURRENCY_SYMBOL, formatMaintenanceLocalIsoDate } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -36,7 +35,9 @@ const FIELD_ORDER: Array<{ name: keyof ManagerAssetsMaintenanceOrderFormData; id
 
 export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, onClose, onAddOrder }: Props) {
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
-  const assetsSource = useManagerMaintenanceAssetOptions(isOpen);
+  const tErrors = useTranslations('manager.manager_assets_maintenance.errors');
+  const assetsQuery = useManagerMaintenanceAssetOptions(isOpen);
+  const assetsSource = assetsQuery.options;
   const [selectedPriority, setSelectedPriority] = useState<PriorityOption>('routine');
   const [selectedType, setSelectedType] = useState<TypeOption>('preventive');
   const [autoPostToExpenses, setAutoPostToExpenses] = useState(true);
@@ -44,7 +45,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
   const defaultValues = useMemo<ManagerAssetsMaintenanceOrderFormData>(() => ({
-    assetName: '', issue: '', vendor: '', cost: 0, scheduledDate: new Date().toISOString().slice(0, 10), priority: 'routine', maintenanceType: 'preventive',
+    assetName: '', issue: '', vendor: '', cost: 0, scheduledDate: formatMaintenanceLocalIsoDate(new Date()), priority: 'routine', maintenanceType: 'preventive',
   }), []);
 
   const { register, handleSubmit, setValue, setError, control, reset, formState: { errors, isSubmitting, isDirty } } =
@@ -113,7 +114,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
     const costMinor = Math.round((Number(data.cost) || 0) * 100);
     const ok = await onAddOrder({
       id: Date.now(), assetId: matched.id, assetName: matched.name, issue: data.issue.trim(),
-      reportedDate: new Date().toISOString().slice(0, 10), scheduledDate: data.scheduledDate,
+      reportedDate: formatMaintenanceLocalIsoDate(new Date()), scheduledDate: data.scheduledDate,
       vendor: data.vendor?.trim() ?? '', cost: costMinor, status: 'pending',
       priority: selectedPriority, type: selectedType,
       autoPostToExpenses: costMinor > 0 ? autoPostToExpenses : false,
@@ -169,6 +170,14 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
               aria-invalid={Boolean(errors.assetName)}
               aria-describedby={errors.assetName ? 'assetName-error' : undefined}
             />
+            {assetsQuery.isError && (
+              <div role="alert" className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-danger bg-danger-bg px-2.5 py-1.5 text-xs text-danger-text">
+                <span>{assetsQuery.error}</span>
+                <button type="button" onClick={() => void assetsQuery.refetch()} className="min-h-8 rounded border border-danger bg-card px-2 py-0.5 font-semibold hover:bg-surface-hover cursor-pointer">
+                  {tErrors('RETRY')}
+                </button>
+              </div>
+            )}
             {errors.assetName && <p id="assetName-error" role="alert" className="text-danger-text text-xs mt-1 font-medium">{errors.assetName.message}</p>}
           </div>
 
@@ -209,7 +218,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
 
           <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-border">
             <button type="button" disabled={busy} onClick={requestClose} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50">{tUi('cancel')}</button>
-            <button type="submit" disabled={busy} className="mm-btn-glow-indigo inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 cursor-pointer disabled:opacity-60">
+            <button type="submit" disabled={busy} className="bg-primary border-primary text-on-primary inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 cursor-pointer disabled:opacity-60">
               {busy ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Wrench size={18} strokeWidth={2} aria-hidden="true" />}
               <span>{busy ? tUi('logging_order') : tUi('log_maintenance_order')}</span>
             </button>

@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Accessible confirmation dialog for maintenance work order status transitions.
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { useManagerAssetsMaintenanceDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceDialogA11y';
 import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { displayValue } from '@/lib/display_value';
@@ -82,7 +81,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
             type="button"
             disabled={isSubmitting}
             onClick={onConfirm}
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-95 cursor-pointer border disabled:opacity-60 ${isCompleting ? 'mm-pill-routine-active' : 'mm-pill-preventive-active'}`}
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-95 cursor-pointer border disabled:opacity-60 ${isCompleting ? 'bg-success border-success text-on-success' : 'bg-info border-info text-on-info'}`}
           >
             {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : isCompleting ? <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" /> : <Wrench size={18} strokeWidth={2} aria-hidden="true" />}
             <span>{tUi('confirm_advance_btn')}</span>

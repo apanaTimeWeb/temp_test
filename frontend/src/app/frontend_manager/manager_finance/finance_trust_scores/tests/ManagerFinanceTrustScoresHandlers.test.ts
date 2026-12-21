@@ -5,6 +5,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_trust_scores/api/manager_finance_trust_scores.api';
 import { createManagerFinanceTrustScoresHandlers } from '@/app/frontend_manager/manager_finance/finance_trust_scores/mocks/manager_finance_trust_scores_handlers/ManagerFinanceTrustScoresHandlers';
 import { sanitizeManagerTrustScoresCsvCell } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresCsv';
+import { resolveTrustScoresErrorKey } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresHelpers';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -61,5 +62,15 @@ describe('ManagerFinanceTrustScores MSW handlers and CSV safety', () => {
     expect(sanitizeManagerTrustScoresCsvCell('\t+CMD')).toBe('"\'\t+CMD"');
     expect(sanitizeManagerTrustScoresCsvCell('\n-2+3')).toBe('"\'\n-2+3"');
     expect(sanitizeManagerTrustScoresCsvCell('\uFEFF@SUM(A1)')).toBe('"\'\uFEFF@SUM(A1)"');
+  });
+
+  it('maps backend HTTP statuses and error codes to localized error keys', () => {
+    expect(resolveTrustScoresErrorKey(401)).toBe('UNAUTHORIZED');
+    expect(resolveTrustScoresErrorKey(403, 'MANAGER.TRUST_SCORES.FORBIDDEN')).toBe('FORBIDDEN');
+    expect(resolveTrustScoresErrorKey(404, 'MANAGER.TRUST_SCORES.NOT_FOUND')).toBe('NOT_FOUND');
+    expect(resolveTrustScoresErrorKey(409)).toBe('CONFLICT');
+    expect(resolveTrustScoresErrorKey(429)).toBe('RATE_LIMITED');
+    expect(resolveTrustScoresErrorKey(503, 'MANAGER.TRUST_SCORES.DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
+    expect(resolveTrustScoresErrorKey(400, 'MANAGER.TRUST_SCORES.VALIDATION_FAILED')).toBe('LOAD_FAILED');
   });
 });

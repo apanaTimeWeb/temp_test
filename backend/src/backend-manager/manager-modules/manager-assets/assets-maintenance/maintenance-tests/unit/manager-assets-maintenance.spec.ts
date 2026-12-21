@@ -94,6 +94,7 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
 
   it('sanitizes CSV formula injection and parses BigInt minor units safely', () => {
     assert.equal(escapeCsvCell('=SUM(A1)'), `"'=SUM(A1)"`);
+    assert.equal(escapeCsvCell('  =SUM(A1)'), `"'  =SUM(A1)"`);
     assert.equal(parseSafeMinorInt('3000000000', 'costMinor'), 3000000000);
     assert.throws(() => parseSafeMinorInt('9999999999999999999', 'costMinor'), ManagerAssetsMaintenanceValidationException);
   });
@@ -213,6 +214,7 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
   it('exports multi-page formula-safe CSV', async () => {
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
         if (sql.includes('COUNT(*)')) return [{ total: 101 }];
         const offset = Number(params[params.length - 1] ?? 0);
         if (offset === 0) return Array.from({ length: 100 }, (_, i) => mockLogRow({ id: `m-${i}`, issue: i === 0 ? '=EVIL()' : 'Issue' }));
@@ -221,6 +223,8 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     } as unknown as EntityManager;
     const csv = await makeService(em).exportCsv(LIB_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
+    assert.equal(csv.data.filename, 'manager-asset-maintenance-2026-12-21.csv');
+    assert.equal(csv.data.csv.startsWith('Asset Code,Asset Name,Issue,Reported Date,Vendor,Cost (Paise),Status\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
   });
 });

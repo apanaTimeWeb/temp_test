@@ -13,7 +13,11 @@ export function normalizeWhatsAppDigits(rawPhone: string | null | undefined): st
   return clean.length === LOCAL_PHONE_LEN ? `${DEFAULT_COUNTRY_CODE}${clean}` : clean;
 }
 
-function escapeCsvCell(value: unknown): string {
+export function formatAutoSuspendLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export function escapeAutoSuspendCsvCell(value: unknown): string {
   const s = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
   const safe = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
@@ -22,15 +26,15 @@ function escapeCsvCell(value: unknown): string {
 
 /** Export filtered suspended students to a sanitized CSV download. */
 export function exportAutoSuspendCsv(rows: SuspendedStudent[]): void {
-  const headers = ['Student Name', 'Smart ID', 'Seat', 'Shift', 'Days Overdue', 'Suspended Since'].map(escapeCsvCell).join(',');
+  const headers = ['Student Name', 'Smart ID', 'Seat', 'Shift', 'Days Overdue', 'Suspended Since'].map(escapeAutoSuspendCsvCell).join(',');
   const csvRows = rows
-    .map((s) => [s.studentName, s.smartId, s.seat, s.shift, s.daysOverdue, s.suspendedSince].map(escapeCsvCell).join(','))
+    .map((s) => [s.studentName, s.smartId, s.seat, s.shift, s.daysOverdue, s.suspendedSince].map(escapeAutoSuspendCsvCell).join(','))
     .join('\r\n');
   const blob = new Blob([`\uFEFF${headers}\r\n${csvRows}`], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = Object.assign(document.createElement('a'), {
     href: url,
-    download: `suspended_students_${new Date().toISOString().slice(0, 10)}.csv`,
+    download: `suspended_students_${formatAutoSuspendLocalIsoDate(new Date())}.csv`,
     hidden: true,
   });
   document.body.appendChild(anchor);

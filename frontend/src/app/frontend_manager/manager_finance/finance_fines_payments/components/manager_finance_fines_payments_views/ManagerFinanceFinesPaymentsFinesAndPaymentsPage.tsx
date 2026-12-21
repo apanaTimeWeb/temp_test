@@ -76,7 +76,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     if (!res.error) {
       toast.success(tManagerUi('toast_ledger_synced'), { id: 'fines-sync-ledger-success' });
     }
-  }, [refetch]);
+  }, [refetch, tManagerUi]);
 
   const handleAddToRenewal = useCallback((fine: { id: string; member: string; amount: number }) => {
     setRenewalAddedFines((prev) => new Set(prev).add(fine.id));
@@ -229,6 +229,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
             timeHorizonLabel={timeHorizonLabel}
             kpis={dashboardKpis}
             getKpiLabel={(k) => tManagerUi(k)}
+            receipts={receiptRows}
             onSelectKpi={(targetTab, filterType) => {
               setActiveTab(targetTab);
               setFineTypeFilter(filterType);

@@ -172,7 +172,10 @@ export class ManagerAccountingExpensesService {
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_EXPENSES_MAX_EXPORT_ROWS);
-      const header = ['Date', 'Category', 'Description', 'Amount', 'Mode', 'Vendor', 'Status'].join(',');
+      const businessDate =
+        (await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId)) ||
+        new Date().toISOString().slice(0, 10);
+      const header = ['Date', 'Category', 'Description', 'Amount (Paise)', 'Mode', 'Vendor', 'Status'].join(',');
       const lines = bounded.map((r) =>
         [
           escapeCsvCell(r.expenseDate),
@@ -187,7 +190,7 @@ export class ManagerAccountingExpensesService {
       return {
         success: true,
         message: MANAGER_EXPENSES_MESSAGES.EXPORTED,
-        data: { filename: `manager-expenses-${new Date().toISOString().slice(0, 10)}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length },
+        data: { filename: `manager-expenses-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

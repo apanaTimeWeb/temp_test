@@ -44,3 +44,4 @@ Controller prefix: `api/v1/manager/finance/security-deposits` (`@Roles(MANAGER, 
 - Namespace `manager.manager_security_deposits` synced to `src/lib/locales/manager_merged_{en,hi}.json` with EN/HI parity; leaked Arabic string in `hi` fixed.
 - Tests: `tests/` (9 files including `ManagerFinanceSecurityDepositsHandlers.test.ts`).
 - Live backend/browser runtime verification: waived by user (`DEFERRED_TO_HOST_RUNTIME`).
+- **Combined Audit r2 (2026-12-21):** Added `formatDepositsLocalIsoDate()` replacing 3 UTC `toISOString().slice(0,10)` comparisons in `Page.tsx`; added `resolveDepositsErrorKey()` mapping `MANAGER.DEPOSITS.*` + HTTP statuses with 6 symmetric EN/HI error keys; hardened `refundKeyRef`/`deductKeyRef` idempotency fingerprints to full payload; switched hook to TanStack Query v5 `query.isPending` with stable `EMPTY_DEPOSITS`; upgraded clear-search button to `min-h-11 min-w-11` (`!pr-11`); added `--shadow-card` fallback.

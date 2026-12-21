@@ -136,11 +136,11 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
 
   it('exports formula-safe bounded multi-page CSV using tenant business date', async () => {
     const page1 = Array.from({ length: 100 }, (_, i) => makeLogRow({ id: `${LOG_ID.slice(0, 24)}${String(i).padStart(12, '0')}`, studentName: i === 0 ? '=CMD|calc' : `Student ${i}` }));
-    const page2 = [makeLogRow({ id: '66666666-6666-4666-8666-666666666666', studentName: '+HYPERLINK("evil")' })];
+    const page2 = [makeLogRow({ id: '66666666-6666-4666-8666-666666666666', studentName: '+HYPERLINK("evil")' }), makeLogRow({ id: '77777777-7777-4777-8777-777777777777', studentName: '  =SUM(A1:A2)' })];
 
     const { service } = makeService(async (sql, params) => {
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
-      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 101 }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 102 }];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.admin_whatsapp_logs')) return params[params.length - 1] === 0 ? page1 : page2;
       return [];
@@ -148,9 +148,10 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
 
     const csvRes = await service.exportCsv(LIB_ID, { branchId: BRANCH_A }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A });
     assert.equal(csvRes.data.filename, 'manager-whatsapp-logs-2026-12-21.csv');
-    assert.equal(csvRes.data.count, 101);
+    assert.equal(csvRes.data.count, 102);
     assert.ok(csvRes.data.csv.includes(`"'=CMD|calc"`));
     assert.ok(csvRes.data.csv.includes(`"'+HYPERLINK(""evil"")"`));
+    assert.ok(csvRes.data.csv.includes(`"'  =SUM(A1:A2)"`));
   });
 
   it('enforces FOR UPDATE, cross-branch 403, masked audit_logs, and registered outbox event on resend', async () => {

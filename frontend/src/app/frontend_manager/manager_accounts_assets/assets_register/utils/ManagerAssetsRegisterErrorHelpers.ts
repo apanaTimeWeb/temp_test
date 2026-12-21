@@ -30,18 +30,35 @@ export function resolveAssetRegisterErrorKey(error: unknown): AssetRegisterError
   if (status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.UNAUTHORIZED || code === 'UNAUTHORIZED') {
     return 'UNAUTHORIZED';
   }
-  if (status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.FORBIDDEN || code === 'FORBIDDEN') {
+  if (
+    status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.FORBIDDEN ||
+    code === 'FORBIDDEN' ||
+    code === 'ASSETS.REGISTER.FORBIDDEN'
+  ) {
     return 'FORBIDDEN';
   }
-  if (status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.NOT_FOUND || code === 'NOT_FOUND') {
+  if (
+    status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.NOT_FOUND ||
+    code === 'NOT_FOUND' ||
+    code === 'ASSETS.REGISTER.NOT_FOUND'
+  ) {
     return 'NOT_FOUND';
   }
-  if (status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.CONFLICT || code === 'CONFLICT') {
+  if (
+    status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.CONFLICT ||
+    code === 'CONFLICT' ||
+    code === 'ASSETS.REGISTER.CONFLICT' ||
+    code === 'IDEMPOTENCY.KEY_CONFLICT' ||
+    code === 'IDEMPOTENCY.REQUEST_IN_PROGRESS'
+  ) {
     return 'CONFLICT';
   }
   if (
+    status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.BAD_REQUEST ||
     status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.UNPROCESSABLE_ENTITY ||
-    code === 'VALIDATION_ERROR'
+    code === 'VALIDATION_ERROR' ||
+    code === 'ASSETS.REGISTER.VALIDATION_FAILED' ||
+    code === 'IDEMPOTENCY.KEY_REQUIRED'
   ) {
     return 'VALIDATION';
   }
@@ -54,13 +71,14 @@ export function resolveAssetRegisterErrorKey(error: unknown): AssetRegisterError
   }
   if (
     status === MANAGER_ASSETS_REGISTER_HTTP_STATUS.SERVICE_UNAVAILABLE ||
-    code === 'NETWORK_ERROR'
+    code === 'NETWORK_ERROR' ||
+    code === 'ASSETS.REGISTER.DATABASE_UNAVAILABLE'
   ) {
     return 'NETWORK';
   }
   if (
-    typeof status === 'number' &&
-    status >= MANAGER_ASSETS_REGISTER_HTTP_STATUS.INTERNAL_SERVER_ERROR
+    code === 'ASSETS.REGISTER.TRANSACTION_FAILED' ||
+    (typeof status === 'number' && status >= MANAGER_ASSETS_REGISTER_HTTP_STATUS.INTERNAL_SERVER_ERROR)
   ) {
     return 'SERVER';
   }

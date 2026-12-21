@@ -126,17 +126,17 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border">
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => void handleCopy()} className="mgr-btn-outline text-xs">
+            <button type="button" onClick={() => void handleCopy()} className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs">
               <Copy size={13} aria-hidden="true" />
               <span>{tUi('copy_btn')}</span>
             </button>
-            <button type="button" onClick={() => window.print()} className="mgr-btn-outline text-xs">
+            <button type="button" onClick={() => window.print()} className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs">
               <Printer size={13} aria-hidden="true" />
               <span>{tUi('print_slip_btn')}</span>
             </button>
           </div>
 
-          <button type="button" onClick={() => onResend(row)} className="mgr-btn-primary text-xs px-4">
+          <button type="button" onClick={() => onResend(row)} className="inline-flex items-center justify-center gap-2 min-h-11 py-2.5 rounded-xl font-semibold text-on-primary bg-primary border border-primary hover:opacity-90 cursor-pointer text-xs px-4">
             <Send size={13} aria-hidden="true" />
             <span>{tUi('resend_now_btn')}</span>
           </button>

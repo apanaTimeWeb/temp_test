@@ -35,3 +35,52 @@ export function formatDateTime(dateStr: string, locale: string): string {
   const date = new Date(dateStr);
   return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(date);
 }
+
+export function formatDepositsLocalIsoDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export type DepositsErrorMessageKey =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'SERVER_ERROR'
+  | 'LOAD_FAILED'
+  | 'REFUND_FAILED'
+  | 'DEDUCT_FAILED';
+
+const DEPOSITS_ERROR_CODE_MAP: Readonly<Record<string, DepositsErrorMessageKey>> = {
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  RATE_LIMITED: 'RATE_LIMITED',
+  SERVER_ERROR: 'SERVER_ERROR',
+  'MANAGER.DEPOSITS.FORBIDDEN': 'FORBIDDEN',
+  'MANAGER.DEPOSITS.CONFLICT': 'CONFLICT',
+  'MANAGER.DEPOSITS.NOT_FOUND': 'NOT_FOUND',
+  'MANAGER.DEPOSITS.DATABASE_UNAVAILABLE': 'SERVER_ERROR',
+  'MANAGER.DEPOSITS.TRANSACTION_FAILED': 'SERVER_ERROR',
+};
+
+export function resolveDepositsErrorKey(
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: 'LOAD_FAILED' | 'REFUND_FAILED' | 'DEDUCT_FAILED',
+): DepositsErrorMessageKey {
+  if (errorCode && Object.hasOwn(DEPOSITS_ERROR_CODE_MAP, errorCode)) {
+    return DEPOSITS_ERROR_CODE_MAP[errorCode] as DepositsErrorMessageKey;
+  }
+  if (statusCode === 401) return 'UNAUTHORIZED';
+  if (statusCode === 403) return 'FORBIDDEN';
+  if (statusCode === 404) return 'NOT_FOUND';
+  if (statusCode === 409) return 'CONFLICT';
+  if (statusCode === 429) return 'RATE_LIMITED';
+  if (typeof statusCode === 'number' && statusCode >= 500) return 'SERVER_ERROR';
+  return fallback;
+}

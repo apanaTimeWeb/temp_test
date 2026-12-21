@@ -6,7 +6,7 @@ route: "/frontend_manager/manager_communication/communication_whatsapp_logs"
 api_prefix: "/api/v1/manager/communication/whatsapp-logs"
 module_version: 2
 api_contract_source: "backend-controller-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 documentation_status: "current"
 runtime_verification: "DEFERRED_TO_HOST_RUNTIME (live runtime waived by user)"
 ---
@@ -116,7 +116,7 @@ Verified backend prefix: `/api/v1/manager/communication/whatsapp-logs` (`@Roles(
 - Rule 11 URL config (`_ROUTES` & `_API` only): **PASS**
 - Strict `@/` imports, zero barrels, zero sibling/cross-role imports: **PASS**
 - Zero raw `fetch`/`axios`, zero `any`, zero `console.*`, zero `TODO`/`FIXME`: **PASS**
-- Tailwind v3.4.14 safe CSS, zero hex/rgba/opacity hacks: **PASS**
+- Tailwind v3.4.14 native semantic utility classes (standalone CSS removed), zero hex/rgba/opacity hacks: **PASS**
 - Line ceilings (`comp<=300`, `hook<=150`, `util<=120`, `api/type/schema<=200`): **PASS**
 - EN/HI locale parity synced to `manager_merged_{en,hi}.json`: **PASS**
 - Standalone `tsc` (`TSC EXIT: 0`) & Vitest suite: verified per run output.
@@ -135,4 +135,5 @@ Verified backend prefix: `/api/v1/manager/communication/whatsapp-logs` (`@Roles(
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Removed standalone `ManagerCommunicationWhatsappLogsManager_whatsapp_logs.css` (undefined `--bg-card`/`--border` vars) + dir; migrated all 5 UI components to native Tailwind v3 semantic classes; case-insensitive `channelType` API check; bumped clear-search button to `min-h-11 min-w-11` (`44px`); added `formatWhatsappLogsLocalIsoDate()` for CSV filename; mapped `MANAGER.WA_LOGS.*` & `IDEMPOTENCY.*` error codes; fixed `refreshLogs` to check `query.refetch()` errors before showing success toast; expanded `Handlers.test.ts`.
 - v2 (2026-12-19): Full source audit, scoped query keys & `branchId` forwarding, masked CSV export, date-range inputs wired, dynamic dialog status badges, Tailwind v3 CSS rewrite, WCAG 2.2 AA dialogs/table/cards, EN/HI parity, MSW handlers + Vitest + standalone `tsc`.

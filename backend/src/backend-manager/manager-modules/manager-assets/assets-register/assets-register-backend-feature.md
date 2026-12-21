@@ -88,5 +88,5 @@ Bounded multi-page export (`100`/page, max `1000` rows) using `escapeCsvCell` (R
 7/7 slots declared in `contracts/required-core-contracts.json` (`TenantContext`, `ApiResponse`, `PaginationMeta`, `AuthGuard`, `IdempotencyInterceptor`, `EventPublisher`, `AuditLogger`).
 
 ## 22. ADR & Known Follow-Ups
-- **ADR-001 (FE Width Drift):** Read-only FE `MANAGER_ASSETS_REGISTER_LIMITS` declares `NAME_MAX: 150`, `CATEGORY_MAX: 100`, `LOCATION_MAX: 150` whereas live PG `admin_assets` columns are `varchar(120)`, `varchar(64)`, `varchar(120)`. Backend DTOs cap at live PG limits to avoid `22001` crashes; FE alignment deferred to frontend owner.
+- **ADR-001 (FE Width Drift — Closed in FE v2.1):** FE `MANAGER_ASSETS_REGISTER_LIMITS` aligned to live PG `admin_assets` widths (`NAME_MAX: 120`, `CATEGORY_MAX: 64`, `LOCATION_MAX: 120`). BE `exportCsv` header labeled `Cost (Paise)` with `resolveTenantBusinessDate` filename and leading-whitespace formula regex.
 - **Host Follow-Ups:** `data-architecture-registry.json` check for `admin_assets`, `manager-jwt-auth.guard.ts` (`alg`/`iss`/`aud`), `manager-idempotency.interceptor.ts` (inline DDL, RAM `Map`, UUIDv4, `X-Cache`, `DELETE`), host outbox relay worker, and CI scanners (`eslint`/SAST/SCA/`gitleaks`).

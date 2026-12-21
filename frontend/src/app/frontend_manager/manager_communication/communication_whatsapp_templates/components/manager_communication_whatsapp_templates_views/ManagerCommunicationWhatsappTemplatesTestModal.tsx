@@ -85,7 +85,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           </label>
           <input
             id="test-phone-number-input"
-            className="mgr-input text-sm font-mono"
+            className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-sm font-mono text-text-primary outline-none focus:border-border-focus"
             placeholder={tManagerUi('test_phone_placeholder')}
             type="tel"
             inputMode="numeric"
@@ -103,7 +103,11 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-border">
-          <button type="button" onClick={onClose} className="mgr-btn-secondary text-xs sm:text-sm w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-border bg-surface text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer w-full sm:w-auto"
+          >
             {tManagerUi('cancel')}
           </button>
           <button

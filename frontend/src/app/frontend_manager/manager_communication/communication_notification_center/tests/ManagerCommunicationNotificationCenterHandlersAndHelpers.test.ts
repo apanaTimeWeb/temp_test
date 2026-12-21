@@ -2,6 +2,7 @@ import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_ma
 import { managerNotificationCenterHandlers } from '@/app/frontend_manager/manager_communication/communication_notification_center/mocks/manager_communication_notification_center_handlers/ManagerCommunicationNotificationCenterHandlers';
 import {
   escapeNotificationCsvCell,
+  formatNotificationLocalIsoDate,
   maskNotificationPhone,
   NotificationCenterRequestError,
   resolveNotificationCenterErrorKey,
@@ -20,10 +21,12 @@ describe('notification center handlers & security helpers', () => {
     expect(maskNotificationPhone('12')).toBe('••••');
     expect(maskNotificationPhone(null)).toBe('');
     expect(escapeNotificationCsvCell('=SUM(A1:A2)')).toBe(`"'=SUM(A1:A2)"`);
+    expect(escapeNotificationCsvCell('  =CMD()')).toBe(`"'  =CMD()"`);
     expect(escapeNotificationCsvCell('@evil')).toBe(`"'@evil"`);
+    expect(formatNotificationLocalIsoDate(new Date(2026, 11, 21, 0, 5, 0))).toBe('2026-12-21');
   });
 
-  it('maps HTTP statuses to safe localized error keys', () => {
+  it('maps HTTP statuses and domain/idempotency errorCodes to safe localized error keys', () => {
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(401, 'ERR'))).toBe('UNAUTHORIZED');
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(403, 'ERR'))).toBe('FORBIDDEN');
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(404, 'ERR'))).toBe('NOT_FOUND');
@@ -31,6 +34,14 @@ describe('notification center handlers & security helpers', () => {
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(429, 'ERR'))).toBe('RATE_LIMITED');
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(500, 'ERR'))).toBe('SERVER_ERROR');
     expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(502, 'INVALID_RESPONSE_SCHEMA'))).toBe('INVALID_RESPONSE_SCHEMA');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'MANAGER.NOTIF.FORBIDDEN'))).toBe('FORBIDDEN');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'MANAGER.NOTIF.NOT_FOUND'))).toBe('NOT_FOUND');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'MANAGER.NOTIF.CONFLICT'))).toBe('CONFLICT');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'MANAGER.NOTIF.DATABASE_UNAVAILABLE'))).toBe('SERVER_ERROR');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'MANAGER.NOTIF.TRANSACTION_FAILED'))).toBe('SERVER_ERROR');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'IDEMPOTENCY.KEY_CONFLICT'))).toBe('CONFLICT');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(undefined as unknown as number, 'IDEMPOTENCY.REQUEST_IN_PROGRESS'))).toBe('CONFLICT');
+    expect(resolveNotificationCenterErrorKey(new NotificationCenterRequestError(400, 'MANAGER.NOTIF.VALIDATION_FAILED'), 'SEND_FAILED')).toBe('SEND_FAILED');
   });
 
   it('handles populated, empty, 500, 401, 504, POST, PATCH, and DELETE MSW routes', async () => {

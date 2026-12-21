@@ -17,6 +17,11 @@ describe('ManagerAssetsMaintenance CSV & Error Helpers', () => {
     expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('FORBIDDEN', 403), t)).toBe('t:FORBIDDEN');
     expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('TIMEOUT', 0), t)).toBe('t:TIMEOUT');
     expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('NETWORK_ERROR', 0), t)).toBe('t:NETWORK_ERROR');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.ALREADY_COMPLETED', 409), t)).toBe('t:ALREADY_COMPLETED');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.ASSET_TERMINAL', 409), t)).toBe('t:ASSET_TERMINAL');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.NOT_FOUND', 404), t)).toBe('t:NOT_FOUND');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('ASSETS.MAINTENANCE.DB_UNAVAILABLE', 503), t)).toBe('t:DB_UNAVAILABLE');
+    expect(resolveMaintenanceErrorMessage(new MaintenanceDomainError('IDEMPOTENCY.KEY_CONFLICT', 409), t)).toBe('t:CONFLICT');
     expect(resolveMaintenanceErrorMessage(new Error('Raw SQL leak'), t)).toBe('t:GENERIC_BODY');
   });
 });

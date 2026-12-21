@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Accessible seat retargeting modal with masked lead phones and honest WhatsApp draft dispatch.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css';
 import { ManagerAccountsSeatGapReportRetargetSelectors } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetSelectors';
 import { useManagerSeatGapRetargetLeads } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportData';
 import { useManagerAccountsSeatGapReportDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportDialogA11y';
@@ -26,7 +25,9 @@ export function ManagerAccountsSeatGapReportRetargetModal({
   isOpen, seat, onClose, onOfferSent,
 }: ManagerAccountsSeatGapReportRetargetModalProps) {
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
-  const leadsSource = useManagerSeatGapRetargetLeads(isOpen);
+  const tErrors = useTranslations('manager.manager_seat_gap_report.errors');
+  const leadsQuery = useManagerSeatGapRetargetLeads(isOpen);
+  const leadsSource = leadsQuery.leads;
   const [selectedOfferType, setSelectedOfferType] = useState('early_bird');
   const [selectedLeadId, setSelectedLeadId] = useState('');
   const [copied, setCopied] = useState(false);
@@ -55,7 +56,10 @@ export function ManagerAccountsSeatGapReportRetargetModal({
   }, [matchingLeads, selectedLeadId]);
 
   const activeLead = useMemo(() => matchingLeads.find((l) => l.id === selectedLeadId) ?? matchingLeads[0], [matchingLeads, selectedLeadId]);
-  const libraryName = useMemo(() => getCurrentUser()?.libraryName ?? getCurrentUser()?.branchName, []);
+  const libraryName = useMemo(() => {
+    const user = getCurrentUser('manager');
+    return user?.libraryName ?? user?.branchName;
+  }, []);
 
   const generatedMessage = useMemo(() => {
     if (!seat || !activeLead) return '';
@@ -133,8 +137,21 @@ export function ManagerAccountsSeatGapReportRetargetModal({
         </div>
 
         <div className="p-4 sm:p-5 space-y-4 max-h-[65vh] overflow-y-auto">
+          {leadsQuery.isError && (
+            <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-danger-text">{leadsQuery.error}</span>
+              <button
+                type="button"
+                onClick={() => void leadsQuery.refetch()}
+                className="inline-flex min-h-11 items-center justify-center px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+              >
+                {tErrors('RETRY')}
+              </button>
+            </div>
+          )}
           <ManagerAccountsSeatGapReportRetargetSelectors
             matchingLeads={matchingLeads}
+            isLoadingLeads={leadsQuery.isPending}
             selectedLeadId={selectedLeadId}
             onSelectLead={setSelectedLeadId}
             selectedOfferType={selectedOfferType}
@@ -148,8 +165,8 @@ export function ManagerAccountsSeatGapReportRetargetModal({
                 <span>{copied ? tUi('copied') : tUi('copy_text')}</span>
               </button>
             </div>
-            <div className="p-3.5 rounded-xl sgr-wa-preview-box border text-text-primary">
-              <div className="max-w-md ml-auto sgr-wa-bubble p-3 rounded-xl space-y-1 text-xs border border-success">
+            <div className="p-3.5 rounded-xl bg-card border border-border text-text-primary">
+              <div className="max-w-md ml-auto bg-success-bg p-3 rounded-xl space-y-1 text-xs border border-success">
                 <p className="whitespace-pre-wrap leading-relaxed select-text">{generatedMessage}</p>
                 <div className="text-right text-xs text-success-text pt-0.5">{tUi('retarget_wa_preview_tag')}</div>
               </div>

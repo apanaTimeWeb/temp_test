@@ -9,7 +9,22 @@ import type {
 import { displayValue } from '@/lib/display_value';
 import { Calendar, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { CSSProperties } from 'react';
+
+function progressWidthClass(pct: number): string {
+  if (pct <= 0) return 'w-0';
+  if (pct <= 10) return 'w-1/12';
+  if (pct <= 20) return 'w-1/6';
+  if (pct <= 30) return 'w-1/4';
+  if (pct <= 38) return 'w-1/3';
+  if (pct <= 46) return 'w-5/12';
+  if (pct <= 54) return 'w-1/2';
+  if (pct <= 62) return 'w-7/12';
+  if (pct <= 70) return 'w-2/3';
+  if (pct <= 79) return 'w-3/4';
+  if (pct <= 87) return 'w-5/6';
+  if (pct <= 95) return 'w-11/12';
+  return 'w-full';
+}
 
 interface ManagerAttendanceMonthlyHistoryRegisterTableProps {
   filtered: StudentMonthlyAttendanceSummary[];
@@ -69,11 +84,15 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                       {tUi('days_ratio', { present: item.presentDays, total: item.totalWorkingDays })}
                     </span>
                   </div>
-                  <div className="w-full bg-surface-highlight rounded-full h-1.5 overflow-hidden border border-border">
-                    <div
-                      className={`h-full rounded-full mgr-att-progress ${classes.fill}`}
-                      style={{ '--mgr-att-progress-width': `${clamped}%` } as CSSProperties}
-                    />
+                  <div
+                    className="w-full bg-surface-highlight rounded-full h-1.5 overflow-hidden border border-border"
+                    role="progressbar"
+                    aria-valuenow={clamped}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`${item.studentName} ${tUi('col_rate')}`}
+                  >
+                    <div className={`h-full rounded-full ${progressWidthClass(clamped)} ${classes.fill}`} />
                   </div>
                 </div>
                 <div className="grid grid-cols-4 gap-2 text-center text-xs font-mono">
@@ -175,11 +194,15 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                             {tUi('days_ratio', { present: item.presentDays, total: item.totalWorkingDays })}
                           </span>
                         </div>
-                        <div className="w-full bg-surface-highlight rounded-full h-1.5 overflow-hidden border border-border">
-                          <div
-                            className={`h-full rounded-full mgr-att-progress ${classes.fill}`}
-                            style={{ '--mgr-att-progress-width': `${clamped}%` } as CSSProperties}
-                          />
+                        <div
+                          className="w-full bg-surface-highlight rounded-full h-1.5 overflow-hidden border border-border"
+                          role="progressbar"
+                          aria-valuenow={clamped}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`${item.studentName} ${tUi('col_rate')}`}
+                        >
+                          <div className={`h-full rounded-full ${progressWidthClass(clamped)} ${classes.fill}`} />
                         </div>
                       </div>
                     </td>

@@ -3,6 +3,7 @@
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import { managerFinancePaymentPromiseAddSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromiseCandidate, ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -37,11 +38,11 @@ export function ManagerFinancePaymentPromisesAddModal({
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [studentName, setStudentName] = useState('');
   const [smartId, setSmartId] = useState('');
-  const [amount, setAmount] = useState('1500');
+  const [amount, setAmount] = useState('');
   const [expectedDate, setExpectedDate] = useState(() => {
     const nextWeek = new Date();
     nextWeek.setDate(nextWeek.getDate() + 7);
-    return nextWeek.toISOString().slice(0, 10);
+    return formatPaymentPromisesLocalIsoDate(nextWeek);
   });
   const [remarks, setRemarks] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ student?: string; amount?: string; date?: string }>({});
@@ -108,7 +109,7 @@ export function ManagerFinancePaymentPromisesAddModal({
 
     const sanitizedRupees = Math.max(1, Math.round(Number(amount)) || 1000);
     const sanitizedAmountMinor = sanitizedRupees * 100;
-    const normalizedExpectedDate = expectedDate || new Date().toISOString().slice(0, 10);
+    const normalizedExpectedDate = expectedDate || formatPaymentPromisesLocalIsoDate();
     const trimmedRemarks = remarks.trim() || undefined;
 
     if (onCreatePromise && selectedStudentId) {

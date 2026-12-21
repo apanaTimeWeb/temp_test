@@ -1,6 +1,11 @@
 import { escapeSeatGapCsvCell } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportCsv';
 import { SeatGapDomainError, resolveSeatGapErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportErrorHelpers';
-import { buildRetargetWhatsAppMessage, filterGapRowsByTimeHorizon, maskSeatGapPhone } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
+import {
+  buildRetargetWhatsAppMessage,
+  filterGapRowsByTimeHorizon,
+  maskSeatGapPhone,
+  matchesShiftBucket,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import type { GapRow, MatchingLead } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import { describe, expect, it } from 'vitest';
 
@@ -33,6 +38,17 @@ describe('ManagerAccountsSeatGapReport helpers & CSV safety', () => {
     const t = (k: string) => `t:${k}`;
     expect(resolveSeatGapErrorMessage(new SeatGapDomainError('UNAUTHORIZED', 401), t)).toBe('t:UNAUTHORIZED');
     expect(resolveSeatGapErrorMessage(new SeatGapDomainError('TIMEOUT', 0), t)).toBe('t:TIMEOUT');
+    expect(resolveSeatGapErrorMessage(new SeatGapDomainError('ACCOUNTING.SEAT_GAP.SEAT_OCCUPIED', 409), t)).toBe('t:SEAT_OCCUPIED');
+    expect(resolveSeatGapErrorMessage(new SeatGapDomainError('ACCOUNTING.SEAT_GAP.NOT_FOUND', 404), t)).toBe('t:NOT_FOUND');
+    expect(resolveSeatGapErrorMessage(new SeatGapDomainError('ACCOUNTING.SEAT_GAP.DB_UNAVAILABLE', 503), t)).toBe('t:DB_UNAVAILABLE');
+    expect(resolveSeatGapErrorMessage(new SeatGapDomainError('IDEMPOTENCY.KEY_CONFLICT', 409), t)).toBe('t:CONFLICT');
     expect(resolveSeatGapErrorMessage(new Error('DB internal leak'), t)).toBe('t:GENERIC_BODY');
+  });
+
+  it('matches live database shift names cleanly in shift filter tabs', () => {
+    expect(matchesShiftBucket('Morning Shift', 'Morning')).toBe(true);
+    expect(matchesShiftBucket('Night Shift E2E', 'Night')).toBe(true);
+    expect(matchesShiftBucket('Evening Shift', 'Morning')).toBe(false);
+    expect(matchesShiftBucket('Evening Shift', 'all')).toBe(true);
   });
 });

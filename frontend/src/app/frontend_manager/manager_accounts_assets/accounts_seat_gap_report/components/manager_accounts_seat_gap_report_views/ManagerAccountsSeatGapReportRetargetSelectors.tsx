@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 
 interface Props {
   matchingLeads: MatchingLead[];
+  isLoadingLeads?: boolean;
   selectedLeadId: string;
   onSelectLead: (id: string) => void;
   selectedOfferType: string;
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export function ManagerAccountsSeatGapReportRetargetSelectors({
-  matchingLeads, selectedLeadId, onSelectLead, selectedOfferType, onSelectOfferType,
+  matchingLeads, isLoadingLeads = false, selectedLeadId, onSelectLead, selectedOfferType, onSelectOfferType,
 }: Props) {
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
   const offerOptions = [
@@ -32,7 +33,12 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
         <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block mb-2">
           {tUi('retarget_step_1')}
         </span>
-        {matchingLeads.length === 0 ? (
+        {isLoadingLeads ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" aria-busy="true">
+            <div className="min-h-16 rounded-xl border border-border bg-surface-highlight motion-safe:animate-pulse" />
+            <div className="min-h-16 rounded-xl border border-border bg-surface-highlight motion-safe:animate-pulse" />
+          </div>
+        ) : matchingLeads.length === 0 ? (
           <p className="rounded-xl border border-border bg-surface-highlight p-4 text-xs text-text-secondary">
             {tUi('retarget_no_leads')}
           </p>

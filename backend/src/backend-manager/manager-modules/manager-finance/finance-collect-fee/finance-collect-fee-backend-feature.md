@@ -1,7 +1,7 @@
 ---
 feature: "manager-finance-collect-fee"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.1.1"
 api_contract_source: "finance-collect-fee-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -110,6 +110,7 @@ See `finance-collect-fee-backend-contract.md` for request/response schemas, limi
 
 ## 18. ADR & Known Contract Gaps
 - `admin_payments`, `admin_coupons`, and `manager_member_subscriptions` missing from host `data-architecture-registry.json` (`⚠️`).
+- **ADR-002**: `library_os_master` uses enum columns on `admin_payments.{mode,status}`, `admin_members.{status,fee_status}`, `admin_coupons.{discount_type,status}`, and `admin_membership_plans.status`, whereas `library_os_test` drifts to `text`. Repositories intentionally retain explicit enum casts to match `master`; live PG TX verification aligns drifted columns strictly inside a rolled-back transaction.
 - `manager-core/manager-interceptors/manager-idempotency.interceptor.ts` and `manager-jwt-auth.guard.ts` shared host hardening pending (`⚠️`).
 - Host `outbox_events` relay worker pending (`⚠️`).
 
@@ -131,4 +132,5 @@ Verified in this Unit 17 audit via `tsc`, behavioral unit tests, live read-only 
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.1 | 2026-12-21 | AI Audit | Replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate` with `Asia/Kolkata` `en-CA` formatter, documented ADR-002 (`library_os_test` enum→text drift), and verified 7-assertion live PG TX rollback (`library_os_test`, BigInt payment + coupon discount + member/subscription balance update + `audit_logs` + `FINANCE.PAYMENT.CREATED` outbox). |
 | 1.1.0 | 2026-12-21 | AI Audit | Fixed live PG mode enum (`BANK_TRANSFER->BANK`, rejected `CHEQUE`), DTO widths (`120`/`255`), `BigInt` minor-unit math, tenant business date, branch-scoped joins & subscription update, cross-branch `403`, `COUNT(*)` + `PaginationMeta`, `revision + 1`, atomic `audit_logs` + `FINANCE.PAYMENT.CREATED` outbox, envelope RAG PII strip, 1:1 EN/HI Roman Hinglish locales, 7/7 contracts, and live read-only PG integration test. |

@@ -7,6 +7,13 @@ export function sanitizeManagerRenewalsCsvCell(value: unknown): string {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
+export function formatRenewalsLocalIsoDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function exportManagerRenewalsCsv(
   records: Array<{ studentName: string; smartId: string; shift: string; plan: string; expiryDate: string; daysLeft: number; lastPaymentDate: string; due: number }>,
   filter: string
@@ -25,7 +32,7 @@ export function exportManagerRenewalsCsv(
   const blob = new Blob([`\uFEFF${[headers.join(','), ...rows.map((row) => row.join(','))].join('\n')}`], { type: 'text/csv;charset=utf-8;' });
   const anchor = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(blob),
-    download: `manager_renewals_${filter}_${new Date().toISOString().slice(0, 10)}.csv`,
+    download: `manager_renewals_${filter}_${formatRenewalsLocalIsoDate()}.csv`,
   });
   document.body.appendChild(anchor);
   anchor.click();

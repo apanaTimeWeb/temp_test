@@ -29,10 +29,10 @@ import { toast } from 'sonner';
 
 function useSeatGapSessionScope(libraryId?: string): ManagerAccountsSeatGapQueryTenantScope {
   return useMemo(() => {
-    const user = getCurrentUser();
+    const user = getCurrentUser('manager');
     return {
       tenantId: user?.tenantId ?? user?.libraryId ?? libraryId,
-      branchId: user?.branchId ?? libraryId,
+      branchId: user?.branchId ?? undefined,
       userId: user?.id ?? user?.userId,
     };
   }, [libraryId]);
@@ -123,6 +123,7 @@ export function useManagerSeatGapReportData(libraryId?: string) {
 }
 
 export function useManagerSeatGapRetargetLeads(isOpen: boolean, libraryId?: string) {
+  const tErrors = useTranslations('manager.manager_seat_gap_report.errors');
   const sessionScope = useSeatGapSessionScope(libraryId);
   const query = useQuery({
     queryKey: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS.scopedEnquiries(sessionScope),
@@ -134,5 +135,11 @@ export function useManagerSeatGapRetargetLeads(isOpen: boolean, libraryId?: stri
       return res.data;
     },
   });
-  return query.data ?? [];
+  return {
+    leads: query.data ?? [],
+    isPending: query.isPending,
+    isError: query.isError,
+    error: query.isError ? resolveSeatGapErrorMessage(query.error, tErrors) : null,
+    refetch: query.refetch,
+  };
 }

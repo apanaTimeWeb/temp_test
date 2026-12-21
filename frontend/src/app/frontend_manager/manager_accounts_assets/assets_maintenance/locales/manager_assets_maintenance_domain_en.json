@@ -321,7 +321,13 @@
         "TIMEOUT": "The request timed out. Please try again.",
         "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
         "INVALID_RESPONSE": "Received an unexpected response format from the maintenance service.",
-        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page."
+        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page.",
+        "VALIDATION_FAILED": "Please check your inputs and try again.",
+        "NOT_FOUND": "The requested asset or maintenance ticket could not be found.",
+        "ALREADY_COMPLETED": "Completed maintenance tickets cannot be modified.",
+        "ASSET_TERMINAL": "Maintenance cannot be logged for a retired or disposed asset.",
+        "CONFLICT": "This record conflicts with another update or active request. Refresh and retry.",
+        "DB_UNAVAILABLE": "The service is temporarily unavailable. Please retry in a moment."
       }
     }
   }

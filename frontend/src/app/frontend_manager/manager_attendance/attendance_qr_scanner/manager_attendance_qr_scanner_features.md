@@ -85,9 +85,13 @@ Reception desk & USB barcode attendance check-in/check-out console, persisted to
 - `src/lib/api.ts` (read-only) does not set `credentials: 'include'`, `X-CSRF-Token`, or auto `Accept-Language`.
 
 ## 18. Styling & Theme Tokens
-- Rewrote 895L Tailwind v4 CSS into lean Tailwind v3-safe `ManagerAttendanceQrScannerManager_qr_scanner.css` using only host CSS custom properties.
+- Standalone CSS removed completely (`components/manager_attendance_qr_scanner_styles/` deleted); `layout.tsx`, `ManagerAttendanceQrCameraPanel.tsx`, and `ManagerAttendanceQrScannerPage.tsx` migrated to native Tailwind v3 semantic token utilities with zero hardcoded color literals.
 
 ## 19. Verification Status
+- **2026-12-21 re-audit:**
+  - Deleted standalone `ManagerAttendanceQrScannerManager_qr_scanner.css` + dir; migrated layout, camera panel, and page header/breadcrumb to native Tailwind v3 semantic utilities.
+  - Mapped `ATTENDANCE.QR_SCAN.*`, `IDEMPOTENCY.*`, `BAD_REQUEST (400)`, and `INVALID_RESPONSE_SCHEMA` in `ManagerAttendanceQrScannerErrorHelpers.ts`, wired `errorCode` from `useManagerAttendanceQrScanner.ts`.
+  - Expanded `ManagerAttendanceQrScannerHelpers.test.ts` with domain & idempotency `errorCode` assertions.
 - Source audit, forbidden scan, line-limit check, EN/HI parity, Vitest tests, and standalone `tsc` verified.
 - Live backend/browser runtime verification: waived by user (`DEFERRED_TO_HOST_RUNTIME`).
 

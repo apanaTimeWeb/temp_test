@@ -95,7 +95,7 @@ export class ManagerAttendanceDailyRepository {
     } else {
       recordId = randomUUID();
       const defaultInTime = dbStatus === ManagerAttendanceDbStatus.ABSENT ? null : clock.businessTime;
-      await manager.query(
+      const insertedRaw = await manager.query(
         `INSERT INTO public.manager_member_attendances (
           id, library_id, branch_id, member_id, shift_id, seat_id, attendance_date,
           status, in_time, out_time, check_in_method, is_overstay, overstay_minutes, excused, leave_reason
@@ -103,9 +103,24 @@ export class ManagerAttendanceDailyRepository {
           $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date,
           $8::public.manager_member_attendances_status_enum, $9, NULLIF($10::varchar, ''),
           $11::public.manager_member_attendances_check_in_method_enum, $12::boolean, 0, $13::boolean, $14
-        )`,
-        [recordId, libraryId, member.branch_id, member.id, member.shift_id, member.seat_id, targetDate, dbStatus, dto.inTime ?? defaultInTime, dto.outTime ?? null, dbMethod, resolvedOverstay ?? false, resolvedExcused, sanitizedReason],
+        )
+        ON CONFLICT (library_id, member_id, attendance_date)
+        DO UPDATE SET
+          status = EXCLUDED.status,
+          in_time = COALESCE(EXCLUDED.in_time, public.manager_member_attendances.in_time),
+          out_time = CASE WHEN $10::varchar IS NOT NULL THEN NULLIF($10::varchar, '') ELSE public.manager_member_attendances.out_time END,
+          check_in_method = EXCLUDED.check_in_method,
+          excused = EXCLUDED.excused,
+          leave_reason = COALESCE(EXCLUDED.leave_reason, public.manager_member_attendances.leave_reason),
+          is_overstay = COALESCE($15::boolean, public.manager_member_attendances.is_overstay),
+          overstay_minutes = CASE WHEN $15::boolean = false THEN 0 ELSE public.manager_member_attendances.overstay_minutes END,
+          deleted_at = NULL,
+          updated_at = NOW()
+        RETURNING id::text AS id`,
+        [recordId, libraryId, member.branch_id, member.id, member.shift_id, member.seat_id, targetDate, dbStatus, dto.inTime ?? defaultInTime, dto.outTime ?? null, dbMethod, resolvedOverstay ?? false, resolvedExcused, sanitizedReason, resolvedOverstay],
       );
+      const insertedRows = Array.isArray(insertedRaw) ? ((Array.isArray(insertedRaw[0]) ? insertedRaw[0] : insertedRaw) as Array<{ id?: string }>) : [];
+      if (insertedRows[0]?.id) recordId = insertedRows[0].id;
     }
 
     const wasUnexcusedAbsent = existing?.status === ManagerAttendanceDbStatus.ABSENT && !existing.excused;

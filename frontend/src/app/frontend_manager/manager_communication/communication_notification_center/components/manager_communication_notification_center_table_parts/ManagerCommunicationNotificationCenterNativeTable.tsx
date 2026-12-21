@@ -195,7 +195,7 @@ export default function ManagerCommunicationNotificationCenterNativeTable<T exte
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="mgr-btn-ghost mgr-btn-sm"
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg font-semibold text-xs text-text-primary bg-transparent border border-border hover:bg-surface-hover disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               disabled={effectivePage <= 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
             >
@@ -206,7 +206,7 @@ export default function ManagerCommunicationNotificationCenterNativeTable<T exte
             </span>
             <button
               type="button"
-              className="mgr-btn-ghost mgr-btn-sm"
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg font-semibold text-xs text-text-primary bg-transparent border border-border hover:bg-surface-hover disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               disabled={effectivePage >= pageCount - 1}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
             >

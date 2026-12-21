@@ -53,7 +53,7 @@ export function useManagerMyNotificationsData() {
         badgeClass: 'bg-success-bg text-success-text border-success',
         iconBox: 'bg-success-bg text-success-text border-success',
         activeFill: 'border-success',
-        activeGlowClass: 'mnc-alert--emerald',
+        activeGlowClass: 'bg-success-bg border-success',
         tag: row.category || tUi('general_tag'),
         category: (['admissions', 'maintenance', 'security'].includes(cat) ? cat : 'admissions') as SystemNotificationItem['category'],
         isRead: row.isRead,

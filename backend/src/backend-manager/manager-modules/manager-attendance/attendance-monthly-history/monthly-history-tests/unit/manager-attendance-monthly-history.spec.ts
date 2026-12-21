@@ -59,6 +59,7 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
     assert.equal(computeStudyHours('—', '14:00'), 0);
     assert.equal(computeStudyHours('99:00', '14:00'), 0);
     assert.equal(escapeCsvCell('=EVIL()'), `"'=EVIL()"`);
+    assert.equal(escapeCsvCell('  =EVIL()'), `"'  =EVIL()"`);
 
     const bad = plainToInstance(ManagerAttendanceMonthlyHistoryQueryDto, { month: '2026-13' });
     assert.equal((await validate(bad)).length, 1);

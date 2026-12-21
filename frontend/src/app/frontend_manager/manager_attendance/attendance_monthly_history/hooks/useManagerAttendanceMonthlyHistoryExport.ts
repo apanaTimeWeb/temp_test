@@ -42,7 +42,8 @@ export function useManagerAttendanceMonthlyHistoryExport(
     },
     onError: (err) => {
       const status = err instanceof MonthlyHistoryRequestError ? err.statusCode : undefined;
-      const key = resolveMonthlyHistoryErrorKey(status, 'EXPORT_FAILED');
+      const code = err instanceof MonthlyHistoryRequestError ? err.errorCode : undefined;
+      const key = resolveMonthlyHistoryErrorKey(status, 'EXPORT_FAILED', code);
       toast.error(tErrors(key), { id: 'monthly-history-server-csv-error' });
     },
   });

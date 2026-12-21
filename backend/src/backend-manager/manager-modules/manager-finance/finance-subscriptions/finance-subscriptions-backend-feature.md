@@ -107,6 +107,7 @@ See `finance-subscriptions-backend-contract.md` (updated from 4/6 to 6/6 endpoin
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Migration `1796600000023` vs Live PG Schema Drift)**: Applied migration `1796600000023` declares `status varchar(32)` + `revision integer NOT NULL DEFAULT 0`, whereas live PG `public.manager_member_subscriptions` has `status manager_member_subscriptions_status_enum` (`ACTIVE|EXPIRED|SUSPENDED|CANCELLED`) and NO `revision` column (and `BaseBranchScopedEntity` does not define `revision`). Runtime SQL strictly follows live PG (`::public.manager_member_subscriptions_status_enum` cast, no `revision` update on `manager_member_subscriptions`, `revision + 1` on `admin_members`). Applied migration is NOT rewritten.
+- **ADR-002 (Test DB Enum Drift & Combined Audit Hardening, 2026-12-21)**: `library_os_test.admin_members.{status,fee_status}` and `admin_payments.{mode,status}` drifted to `text` whereas `library_os_master` uses real PG enums. Repository enum casts stay intact to match `master`; live TX rollback test aligns columns strictly inside `BEGIN ... ROLLBACK`. Hardened `FORMULA_PREFIX_RE` to `/^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/` and replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate()` with `Asia/Kolkata` `en-CA`.
 - Host `data-architecture-registry.json` missing 5 business tables (`⚠️`).
 - Shared `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, outbox relay worker, and CI scanners pending (`⚠️`).
 

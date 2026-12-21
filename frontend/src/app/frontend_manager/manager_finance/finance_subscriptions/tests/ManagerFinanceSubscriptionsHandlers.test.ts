@@ -6,6 +6,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import { createManagerFinanceSubscriptionsHandlers } from '@/app/frontend_manager/manager_finance/finance_subscriptions/mocks/manager_finance_subscriptions_handlers/ManagerFinanceSubscriptionsHandlers';
 import { sanitizeManagerSubscriptionsCsvCell } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsCsv';
+import { resolveSubscriptionsErrorKey } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsFormatting';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -84,5 +85,11 @@ describe('ManagerFinanceSubscriptions MSW handlers and CSV safety', () => {
   it('neutralizes CSV formula prefixes including CR and TAB', () => {
     expect(sanitizeManagerSubscriptionsCsvCell('\r=1+1')).toBe('"\'\r=1+1"');
     expect(sanitizeManagerSubscriptionsCsvCell('\t+CMD')).toBe('"\'\t+CMD"');
+    expect(resolveSubscriptionsErrorKey(403, 'MANAGER.SUBSCRIPTIONS.FORBIDDEN', 'LOAD_FAILED')).toBe('FORBIDDEN');
+    expect(resolveSubscriptionsErrorKey(409, 'MANAGER.SUBSCRIPTIONS.CONFLICT', 'CANCEL_FAILED')).toBe('CONFLICT');
+    expect(resolveSubscriptionsErrorKey(404, 'MANAGER.SUBSCRIPTIONS.NOT_FOUND', 'RENEW_FAILED')).toBe('NOT_FOUND');
+    expect(resolveSubscriptionsErrorKey(503, 'MANAGER.SUBSCRIPTIONS.DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveSubscriptionsErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveSubscriptionsErrorKey(400, 'MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED', 'UPGRADE_FAILED')).toBe('UPGRADE_FAILED');
   });
 });

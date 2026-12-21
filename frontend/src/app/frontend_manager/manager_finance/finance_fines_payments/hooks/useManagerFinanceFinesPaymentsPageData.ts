@@ -5,10 +5,12 @@ import { collectManagerFine, fetchManagerFinesPayments, waiveManagerFine } from 
 import { MANAGER_FINANCE_FINES_PAYMENTS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.query_keys';
 import type { ManagerReceiptRecord } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsFinesAndPaymentsPage';
 import type { ManagerFinanceTimeHorizon } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTimeHorizonBar';
+import type { PaymentHistoryRow, PendingFineRow } from '@/app/frontend_manager/manager_finance/finance_fines_payments/types/ManagerFinanceFinesPaymentsComponentTypes';
 import {
   exportPaymentHistoryCsv, exportPendingFinesCsv, exportReceiptsLedgerCsv,
   shareReceiptViaEmail, shareReceiptViaSms, shareReceiptViaWhatsApp,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsExportAndShare';
+import { resolveFinesErrorKey } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsFormatting';
 import { buildFinesDashboardKpis, getTimeHorizonLabel, isDateInTimeHorizon } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsMetrics';
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,10 +18,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-const KNOWN_CODES = new Set([
-  'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'CONFLICT', 'RATE_LIMITED',
-  'SERVER_ERROR', 'INVALID_RESPONSE_SCHEMA', 'LOAD_FAILED', 'WAIVE_FAILED', 'COLLECT_FAILED',
-]);
+const EMPTY_PENDING: PendingFineRow[] = []; const EMPTY_HISTORY: PaymentHistoryRow[] = []; const EMPTY_RECEIPTS: ManagerReceiptRecord[] = [];
 
 export class FinesPaymentsRequestError extends Error {
   constructor(readonly statusCode: number, readonly errorCode: string) {
@@ -33,20 +32,19 @@ export interface UseManagerFinanceFinesPaymentsPageDataParams {
   historyModeFilter: string; receiptModeFilter: string; tManagerUi: (k: string) => string; libraryId?: string;
 }
 
-export function useManagerFinanceFinesPaymentsPageData({
-  formatCurrency, activeTab, tableSearchQuery, fineTypeFilter, historyModeFilter, receiptModeFilter, tManagerUi, libraryId,
-}: UseManagerFinanceFinesPaymentsPageDataParams) {
+export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinanceFinesPaymentsPageDataParams) {
+  const { formatCurrency, activeTab, tableSearchQuery, fineTypeFilter, historyModeFilter, receiptModeFilter, tManagerUi, libraryId } = params;
   const queryClient = useQueryClient();
   const tErrors = useTranslations('manager.manager_fines_payments.errors');
   const [timeHorizon, setTimeHorizon] = useState<ManagerFinanceTimeHorizon>('this_month');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const waiveKeyRef = useRef<{ id: string; key: string } | null>(null);
-  const collectKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const waiveKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const collectKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const resolveError = useCallback(
     (err: unknown, fallback: 'LOAD_FAILED' | 'WAIVE_FAILED' | 'COLLECT_FAILED'): string =>
-      err instanceof FinesPaymentsRequestError && KNOWN_CODES.has(err.errorCode) ? tErrors(err.errorCode) : tErrors(fallback),
+      tErrors(err instanceof FinesPaymentsRequestError ? resolveFinesErrorKey(err.statusCode, err.errorCode, fallback) : fallback),
     [tErrors],
   );
 
@@ -62,7 +60,8 @@ export function useManagerFinanceFinesPaymentsPageData({
 
   const waiveMutation = useMutation({
     mutationFn: async (vars: { id: string; reason: string; waiveAmountMinor?: number }) => {
-      if (waiveKeyRef.current?.id !== vars.id) waiveKeyRef.current = { id: vars.id, key: createIdempotencyKey() };
+      const fp = `${vars.id}|${vars.waiveAmountMinor ?? ''}|${vars.reason}`;
+      if (waiveKeyRef.current?.fp !== fp) waiveKeyRef.current = { fp, key: createIdempotencyKey() };
       const res = await waiveManagerFine(vars.id, { reason: vars.reason, waiveAmountMinor: vars.waiveAmountMinor }, waiveKeyRef.current.key);
       if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'WAIVE_FAILED');
       return res.data;
@@ -73,7 +72,8 @@ export function useManagerFinanceFinesPaymentsPageData({
 
   const collectMutation = useMutation({
     mutationFn: async (vars: { id: string; amountPaidMinor: number; paymentMode: string; referenceId?: string }) => {
-      if (collectKeyRef.current?.id !== vars.id) collectKeyRef.current = { id: vars.id, key: createIdempotencyKey() };
+      const fp = `${vars.id}|${vars.amountPaidMinor}|${vars.paymentMode}|${vars.referenceId ?? ''}`;
+      if (collectKeyRef.current?.fp !== fp) collectKeyRef.current = { fp, key: createIdempotencyKey() };
       const res = await collectManagerFine(vars.id, { amountPaidMinor: vars.amountPaidMinor, paymentMode: vars.paymentMode, referenceId: vars.referenceId }, collectKeyRef.current.key);
       if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'COLLECT_FAILED');
       return res.data;
@@ -82,9 +82,9 @@ export function useManagerFinanceFinesPaymentsPageData({
     onError: (err) => toast.error(resolveError(err, 'COLLECT_FAILED'), { id: 'fines-payments-collect-error' }),
   });
 
-  const livePendingFines = query.data?.pendingFines ?? [];
-  const liveHistoryRows = query.data?.paymentHistory ?? [];
-  const receiptRows = query.data?.receipts ?? [];
+  const livePendingFines = query.data?.pendingFines ?? EMPTY_PENDING;
+  const liveHistoryRows = query.data?.paymentHistory ?? EMPTY_HISTORY;
+  const receiptRows = query.data?.receipts ?? EMPTY_RECEIPTS;
 
   const translateFineType = useCallback((value: unknown) => {
     const k = String(value ?? '');
@@ -133,7 +133,7 @@ export function useManagerFinanceFinesPaymentsPageData({
   return {
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate,
     timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, filteredPendingFines, filteredHistoryRows, filteredReceiptRows, dashboardKpis,
-    isLoading: query.isLoading, isFetching: query.isFetching, error: query.isError ? resolveError(query.error, 'LOAD_FAILED') : null, refetch: query.refetch,
+    isLoading: query.isPending, isFetching: query.isFetching, error: query.isError ? resolveError(query.error, 'LOAD_FAILED') : null, refetch: query.refetch,
     waiveFine: waiveMutation.mutateAsync, collectFine: collectMutation.mutateAsync,
     isWaiving: waiveMutation.isPending, isCollecting: collectMutation.isPending,
     handleExportReceiptsCsv: () => exportReceiptsLedgerCsv(filteredReceiptRows, timeHorizonLabel),

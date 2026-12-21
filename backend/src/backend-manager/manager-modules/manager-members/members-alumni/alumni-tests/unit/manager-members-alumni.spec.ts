@@ -106,7 +106,7 @@ describe('ManagerMembersAlumni behavioral suite', () => {
         return [{ id: MEM_ID, branch_id: BR_A, seat_id: SEAT_ID, locker_id: LOCKER_ID, currency: 'INR', status: 'ACTIVE' }];
       }
       if (sql.includes('SELECT id FROM public.manager_alumni_records')) return [];
-      if (sql.includes('UPDATE public.admin_security_deposits')) return [{ id: DEP_ID }];
+      if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: DEP_ID }], 1];
       return [sampleRow()];
     });
     const out = await repo.archiveMemberAsAlumni(ds.manager, LIB_ID, {
@@ -118,10 +118,12 @@ describe('ManagerMembersAlumni behavioral suite', () => {
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_seats') && q.sql.includes('revision = revision + 1')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('revision = revision + 1')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
+    const outboxRows = queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events'));
     assert.deepEqual(
-      queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]),
+      outboxRows.map((q) => q.params?.[2]),
       [MANAGER_MEMBERS_ALUMNI_EVENTS.MEMBER_UPDATED, MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, MANAGER_MEMBERS_ALUMNI_EVENTS.LOCKER_UPDATED],
     );
+    assert.equal(outboxRows[1]?.params?.[3], DEP_ID);
   });
 
   it('rejects duplicate alumni archival (409) and cross-branch archive/delete (403)', async () => {

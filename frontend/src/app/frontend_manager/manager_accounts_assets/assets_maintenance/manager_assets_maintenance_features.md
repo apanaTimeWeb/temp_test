@@ -1,9 +1,9 @@
 ---
 feature: "manager_assets_maintenance"
 owner_role: "manager"
-module_version: 2
+module_version: 2.1
 api_contract_source: "backend/src/backend-manager/manager-modules/manager-assets/assets-maintenance"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 last_verified_commit: "source-verified-live-runtime-waived"
 documentation_status: "current"
 portability_score: "SOURCE_VERIFIED (Vitest + standalone tsc passed; live runtime waived by user)"
@@ -95,4 +95,5 @@ Controller prefix: `api/v1/manager/assets/maintenance` (`@Roles(MANAGER, BRANCH_
 - Locale namespace: `manager.manager_assets_maintenance` (synced into `src/lib/locales/manager_merged_{en,hi}.json`).
 
 ## 22. Deliverables & Version History
+- v2.1 (2026-12-21): Deleted standalone `ManagerAssetsMaintenanceStyles.css` and migrated all `mm-*` classes across 7 components to Tailwind semantic tokens; aligned `ISSUE_MAX` from `500` to `255` (matching BE DTO & live PG `varchar(255)`); fixed `getCurrentUser('manager')` and removed `branchId ?? libraryId` fallback; fingerprinted `createKeyRef` (payload) and `statusKeyRef` (`id + status`); mapped all `ASSETS.MAINTENANCE.*` & `IDEMPOTENCY.*` error codes with EN/HI parity (`318=318`); surfaced asset-options error/retry inside `AddModal` and non-blocking main error banner; switched local CSV filename & `AddModal` default dates to local calendar date.
 - v2 (2026-12-19): Fixed `error.tsx` singular namespace crash, fixed undefined `--color-on-*` CSS vars & `rgba()` glows, fixed CSV formula-escape bug, fixed `ApiResponseError` catch & `host-stubs.d.ts` 1:1 parity, removed `ManagerLoader` import, split `useData`+`useMutations` (≤150L), added DTO-aligned limits (`issue<=500`, `vendor<=120`), dirty-exit guard, focus trap/restore + scroll lock on all 4 dialogs, server CSV export, URL filter sync + 300ms debounce, mobile card-stack table, full EN/HI i18n parity, and regression tests.

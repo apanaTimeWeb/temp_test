@@ -105,7 +105,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
 
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
-      {data.error && data.logsList.length === 0 && (
+      {data.error && (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs font-semibold text-danger-text">{data.error}</span>
           <button type="button" onClick={() => void data.refetchLogs()} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">

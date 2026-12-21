@@ -6,7 +6,7 @@ route: "/frontend_manager/manager_communication/communication_whatsapp_templates
 api_prefix: "/api/v1/manager/communication/whatsapp-templates"
 module_version: 2
 api_contract_source: "backend-controller-verified"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-21"
 documentation_status: "current"
 runtime_verification: "DEFERRED_TO_HOST_RUNTIME (live runtime waived by user)"
 ---
@@ -117,7 +117,7 @@ Verified backend prefix: `/api/v1/manager/communication/whatsapp-templates` (`@R
 - Rule 11 URL config (`_ROUTES` & `_API` only): **PASS**
 - Strict `@/` imports, zero barrels, zero sibling/cross-role imports: **PASS**
 - Zero raw `fetch`/`axios`, zero `any`, zero `console.*`, zero `TODO`/`FIXME`: **PASS**
-- Tailwind v3.4.14 safe CSS, zero hex/rgba/opacity hacks: **PASS**
+- Tailwind v3.4.14 native semantic utility classes (standalone CSS removed), zero hex/rgba/opacity hacks: **PASS**
 - Line ceilings (`comp<=300`, `hook<=150`, `util<=120`, `api/type/schema<=200`): **PASS**
 - EN/HI locale parity synced to `manager_merged_{en,hi}.json`: **PASS**
 - Standalone `tsc` (`TSC EXIT: 0`) & Vitest suite: verified per run output.
@@ -136,4 +136,5 @@ Verified backend prefix: `/api/v1/manager/communication/whatsapp-templates` (`@R
 
 ## 22. Deliverables & Version History
 
+- **v2.1 (2026-12-21 re-audit):** Removed standalone `ManagerCommunicationWhatsappTemplatesManager_whatsapp_templates.css` (undefined `--bg-card`/`--border` vars) + dir; migrated all 6 UI components to native Tailwind v3 semantic classes; included `input.title ?? ''` in `saveMutation` idempotency fingerprint; mapped `MANAGER.WA_TPL.*` & `IDEMPOTENCY.*` error codes; expanded `Handlers.test.ts`.
 - v2 (2026-12-19): Full source audit, scoped query keys, `EditorCard` split, `bg-accent` contrast fix, removed fake phone placeholder & timestamp, `htmlFor` labels, `z-30` modal + scroll lock, Tailwind v3 CSS rewrite, EN/HI parity, MSW handlers + Vitest + standalone `tsc`.

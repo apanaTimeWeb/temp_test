@@ -1,7 +1,7 @@
 ---
 feature: "manager-finance-auto-suspend"
 owner_role: "manager"
-module_version: "1.1.0"
+module_version: "1.1.1"
 api_contract_source: "finance-auto-suspend-backend-contract.md"
 last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
@@ -106,6 +106,7 @@ See `finance-auto-suspend-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Product Decision Needed `⚠️`)**: `reinstateMember` preserves the existing live rule resetting `fee_status = 'PAID'` and `due_fee_minor = 0`. Every previous `due_fee_minor` is now preserved in `public.audit_logs.old_value.dueFeeMinorText` and `outbox_events.payload.previousDueFeeMinorText` so finance teams can audit any waiver pending explicit product decision on ledger reversal/waiver policy.
+- **ADR-002**: `library_os_master` uses enum columns on `admin_members.{status,fee_status}` and `admin_seats.status`, whereas `library_os_test` drifts to `text`. Repositories intentionally retain explicit enum casts to match `master`; live PG TX verification aligns those columns strictly inside a rolled-back transaction.
 - **Known Gaps (`⚠️`)**: `admin_auto_suspend_rules` & `manager_seat_allocation_history` absent from host `data-architecture-registry.json`; cross-role writes to `admin_members`/`admin_seats`; `manager-core` `IdempotencyInterceptor` & `JwtAuthGuard` host gaps; host outbox relay worker pending; CI scanners not installed.
 
 ## 19. Rule Compliance Checklist
@@ -135,5 +136,6 @@ See `finance-auto-suspend-backend-contract.md`.
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.1 | 2026-12-21 | Backend Audit | Hardened CSV `FORMULA_PREFIX_RE` to block leading spaces/control chars (`/^[\u0000-\u0020]*[=+\-@]/`), replaced UTC `resolveTenantBusinessDate` fallback with `Asia/Kolkata` `en-CA` formatter, documented ADR-002 (`library_os_test` enum→text drift), and verified 7-assertion live PG TX rollback (`library_os_test`, seat release + reinstate + both registered outbox events). |
 | 1.1.0 | 2026-12-21 | Backend Audit | Fixed live PG enum crash `'AVAILABLE' -> 'FREE'`, replaced float casts with `::bigint::text` + `BigInt`, replaced `CURRENT_DATE`/UTC with tenant business date, replaced unregistered events with `FINANCE.AUTO_SUSPEND.EXECUTED`/`MEMBER_RESTORED`, forwarded `dto.reason` into `audit_logs`+outbox, enforced JWT branch scope (`403`) + branch-scoped joins (`s`/`sh`/`p`), `FOR UPDATE`, `revision = revision + 1`, `PaginationMeta` + tie-breakers, bounded multi-page formula-safe CSV, RAG envelope + PII strip, split repos (`over200=[]`), `auto-suspend-types/`, EN/HI Roman Hinglish locales, 7/7 contracts manifest, live PG read-only test. |
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static source scan documentation. |

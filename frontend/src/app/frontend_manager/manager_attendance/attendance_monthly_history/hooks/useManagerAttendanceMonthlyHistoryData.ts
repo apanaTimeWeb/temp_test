@@ -59,6 +59,7 @@ export function useManagerAttendanceMonthlyHistoryData(
     ? resolveMonthlyHistoryErrorKey(
         query.error instanceof MonthlyHistoryRequestError ? query.error.statusCode : undefined,
         'LOAD_FAILED',
+        query.error instanceof MonthlyHistoryRequestError ? query.error.errorCode : undefined,
       )
     : null;
 

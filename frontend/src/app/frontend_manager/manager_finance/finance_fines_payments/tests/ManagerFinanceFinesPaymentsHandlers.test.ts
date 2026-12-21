@@ -7,11 +7,13 @@ import {
 import { managerFinanceFinesPaymentsHandlers } from '@/app/frontend_manager/manager_finance/finance_fines_payments/mocks/manager_finance_fines_payments_handlers/ManagerFinanceFinesPaymentsHandlers';
 import {
   escapeFinesCsvCell,
+  formatFinesLocalIsoDate,
   normalizeFinesPhone,
   shareReceiptViaEmail,
   shareReceiptViaSms,
   shareReceiptViaWhatsApp,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsExportAndShare';
+import { resolveFinesErrorKey } from '@/app/frontend_manager/manager_finance/finance_fines_payments/utils/ManagerFinanceFinesPaymentsFormatting';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -51,6 +53,14 @@ describe('ManagerFinanceFinesPayments MSW handlers, CSV escaping & share safety'
   it('neutralizes CSV formulas and guards invalid phone/email shares', () => {
     expect(escapeFinesCsvCell('=HYPERLINK("evil")')).toBe(`"'=HYPERLINK(""evil"")"`);
     expect(escapeFinesCsvCell('\t+cmd')).toBe(`"'\t+cmd"`);
+    expect(escapeFinesCsvCell('  =CMD()')).toBe(`"'  =CMD()"`);
+    expect(formatFinesLocalIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05');
+    expect(resolveFinesErrorKey(403, 'MANAGER.FINES.FORBIDDEN', 'LOAD_FAILED')).toBe('FORBIDDEN');
+    expect(resolveFinesErrorKey(409, 'MANAGER.FINES.CONFLICT', 'WAIVE_FAILED')).toBe('CONFLICT');
+    expect(resolveFinesErrorKey(404, 'MANAGER.FINES.NOT_FOUND', 'COLLECT_FAILED')).toBe('NOT_FOUND');
+    expect(resolveFinesErrorKey(503, 'MANAGER.FINES.DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveFinesErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveFinesErrorKey(400, 'MANAGER.FINES.VALIDATION_FAILED', 'WAIVE_FAILED')).toBe('WAIVE_FAILED');
     expect(normalizeFinesPhone('')).toBeNull();
     expect(normalizeFinesPhone('9876500001')).toBe('919876500001');
 

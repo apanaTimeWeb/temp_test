@@ -30,36 +30,42 @@ export class WhatsappLogsRequestError extends Error {
   }
 }
 
+const WA_LOGS_ERROR_CODE_MAP: Readonly<Record<string, ManagerWhatsappLogsErrorKey>> = {
+  INVALID_RESPONSE_SCHEMA: 'INVALID_RESPONSE_SCHEMA',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  'MANAGER.WA_LOGS.FORBIDDEN': 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  'MANAGER.WA_LOGS.NOT_FOUND': 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  'MANAGER.WA_LOGS.CONFLICT': 'CONFLICT',
+  'IDEMPOTENCY.KEY_CONFLICT': 'CONFLICT',
+  'IDEMPOTENCY.REQUEST_IN_PROGRESS': 'CONFLICT',
+  RATE_LIMITED: 'RATE_LIMITED',
+  'MANAGER.WA_LOGS.DATABASE_UNAVAILABLE': 'SERVER_ERROR',
+  'MANAGER.WA_LOGS.TRANSACTION_FAILED': 'SERVER_ERROR',
+};
+
 export function resolveWhatsappLogsErrorKey(
   error: unknown,
   fallback: ManagerWhatsappLogsErrorKey = 'LOAD_FAILED',
 ): ManagerWhatsappLogsErrorKey {
-  const statusCode =
-    error instanceof WhatsappLogsRequestError
-      ? error.statusCode
-      : typeof (error as { statusCode?: unknown })?.statusCode === 'number'
-        ? (error as { statusCode: number }).statusCode
-        : undefined;
-  const code =
-    error instanceof WhatsappLogsRequestError
-      ? error.errorCode
-      : typeof (error as { errorCode?: unknown })?.errorCode === 'string'
-        ? (error as { errorCode: string }).errorCode
-        : undefined;
-
-  if (code === 'INVALID_RESPONSE_SCHEMA') return 'INVALID_RESPONSE_SCHEMA';
-  if (statusCode === MANAGER_WHATSAPP_LOGS_HTTP_STATUS.UNAUTHORIZED) return 'UNAUTHORIZED';
-  if (statusCode === MANAGER_WHATSAPP_LOGS_HTTP_STATUS.FORBIDDEN) return 'FORBIDDEN';
-  if (statusCode === MANAGER_WHATSAPP_LOGS_HTTP_STATUS.NOT_FOUND) return 'NOT_FOUND';
-  if (statusCode === MANAGER_WHATSAPP_LOGS_HTTP_STATUS.CONFLICT) return 'CONFLICT';
-  if (statusCode === MANAGER_WHATSAPP_LOGS_HTTP_STATUS.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
-  if (
-    typeof statusCode === 'number' &&
-    statusCode >= MANAGER_WHATSAPP_LOGS_HTTP_STATUS.INTERNAL_SERVER_ERROR
-  ) {
-    return 'SERVER_ERROR';
-  }
+  const errObj = error as { statusCode?: unknown; errorCode?: unknown } | null | undefined;
+  const statusCode = error instanceof WhatsappLogsRequestError ? error.statusCode : typeof errObj?.statusCode === 'number' ? errObj.statusCode : undefined;
+  const code = (error instanceof WhatsappLogsRequestError ? error.errorCode : typeof errObj?.errorCode === 'string' ? errObj.errorCode : '').toUpperCase();
+  if (code && code in WA_LOGS_ERROR_CODE_MAP) return WA_LOGS_ERROR_CODE_MAP[code];
+  const S = MANAGER_WHATSAPP_LOGS_HTTP_STATUS;
+  if (statusCode === S.UNAUTHORIZED) return 'UNAUTHORIZED';
+  if (statusCode === S.FORBIDDEN) return 'FORBIDDEN';
+  if (statusCode === S.NOT_FOUND) return 'NOT_FOUND';
+  if (statusCode === S.CONFLICT) return 'CONFLICT';
+  if (statusCode === S.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
+  if (typeof statusCode === 'number' && statusCode >= S.INTERNAL_SERVER_ERROR) return 'SERVER_ERROR';
   return fallback;
+}
+
+export function formatWhatsappLogsLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 export function escapeWhatsappLogsCsvCell(value: unknown): string {
@@ -93,7 +99,7 @@ export function exportWhatsappLogsToCsv(logs: WaLog[]): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `whatsapp_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+  anchor.download = `whatsapp_logs_${formatWhatsappLogsLocalIsoDate(new Date())}.csv`;
   anchor.hidden = true;
   document.body.appendChild(anchor);
   anchor.click();

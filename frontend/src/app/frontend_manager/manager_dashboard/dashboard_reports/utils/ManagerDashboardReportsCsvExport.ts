@@ -7,6 +7,10 @@ function escapeReportCsvCell(value: unknown): string {
   return `"${safeText.replace(/"/g, '""')}"`;
 }
 
+export function formatManagerReportsLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 /** Exports branch performance report tables and executive KPIs as CSV. */
 export function exportManagerDashboardReportsCsv(
   data: ManagerDashboardReportsData,
@@ -73,7 +77,7 @@ export function exportManagerDashboardReportsCsv(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `manager_report_${activeDateScope.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `manager_report_${activeDateScope.toLowerCase().replace(/\s+/g, '_')}_${formatManagerReportsLocalIsoDate(new Date())}.csv`;
   a.hidden = true;
   document.body.append(a);
   a.click();

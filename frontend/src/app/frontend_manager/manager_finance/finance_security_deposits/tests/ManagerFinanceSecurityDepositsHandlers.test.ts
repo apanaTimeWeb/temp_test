@@ -6,6 +6,10 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
 import { createManagerFinanceSecurityDepositsHandlers } from '@/app/frontend_manager/manager_finance/finance_security_deposits/mocks/manager_finance_security_deposits_handlers/ManagerFinanceSecurityDepositsHandlers';
 import { sanitizeManagerSecurityDepositsCsvCell } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsCsv';
+import {
+  formatDepositsLocalIsoDate,
+  resolveDepositsErrorKey,
+} from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsFormatting';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -83,5 +87,12 @@ describe('ManagerFinanceSecurityDeposits MSW handlers and CSV safety', () => {
   it('neutralizes CSV formula prefixes including CR and TAB', () => {
     expect(sanitizeManagerSecurityDepositsCsvCell('\r=1+1')).toBe('"\'\r=1+1"');
     expect(sanitizeManagerSecurityDepositsCsvCell('\t+CMD')).toBe('"\'\t+CMD"');
+    expect(formatDepositsLocalIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05');
+    expect(resolveDepositsErrorKey(403, 'MANAGER.DEPOSITS.FORBIDDEN', 'LOAD_FAILED')).toBe('FORBIDDEN');
+    expect(resolveDepositsErrorKey(409, 'MANAGER.DEPOSITS.CONFLICT', 'REFUND_FAILED')).toBe('CONFLICT');
+    expect(resolveDepositsErrorKey(404, 'MANAGER.DEPOSITS.NOT_FOUND', 'DEDUCT_FAILED')).toBe('NOT_FOUND');
+    expect(resolveDepositsErrorKey(503, 'MANAGER.DEPOSITS.DATABASE_UNAVAILABLE', 'LOAD_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveDepositsErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
+    expect(resolveDepositsErrorKey(400, 'MANAGER.DEPOSITS.VALIDATION_FAILED', 'DEDUCT_FAILED')).toBe('DEDUCT_FAILED');
   });
 });

@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Shift filter tabs, debounced search input, status/floor selects, and reset control.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css';
 import { MANAGER_SEAT_GAP_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/constants/ManagerAccountsSeatGapReportConstants';
 import { Clock, Moon, RotateCcw, Search, Sun, Sunrise, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -36,10 +35,10 @@ export function ManagerAccountsSeatGapReportToolbar({
   const isFiltered = shiftFilter !== 'all' || statusFilter !== 'all' || floorFilter !== 'all' || searchQuery.trim() !== '';
 
   const shiftTabs = [
-    { id: 'all', label: tUi('all_shifts'), count: counts.all, icon: Clock, activeClass: 'sgr-pill-indigo-active' },
-    { id: 'Morning', label: tUi('morning'), count: counts.morning, icon: Sunrise, activeClass: 'sgr-pill-emerald-active' },
-    { id: 'Afternoon', label: tUi('afternoon'), count: counts.afternoon, icon: Sun, activeClass: 'sgr-pill-amber-active' },
-    { id: 'Night', label: tUi('night'), count: counts.night, icon: Moon, activeClass: 'sgr-pill-purple-active' },
+    { id: 'all', label: tUi('all_shifts'), count: counts.all, icon: Clock, activeClass: 'bg-primary border-primary text-on-primary' },
+    { id: 'Morning', label: tUi('morning'), count: counts.morning, icon: Sunrise, activeClass: 'bg-success border-success text-on-success' },
+    { id: 'Afternoon', label: tUi('afternoon'), count: counts.afternoon, icon: Sun, activeClass: 'bg-warning border-warning text-on-warning' },
+    { id: 'Night', label: tUi('night'), count: counts.night, icon: Moon, activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
   ];
 
   return (

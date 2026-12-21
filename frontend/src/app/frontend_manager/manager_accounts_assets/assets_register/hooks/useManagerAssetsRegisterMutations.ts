@@ -23,6 +23,8 @@ import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
 type TargetKey = { id: string; key: string };
+type StatusTargetKey = { id: string; status: string; key: string };
+type CreateTargetKey = { fingerprint: string; key: string };
 
 export function useManagerAssetsRegisterMutations(
   assets: ManagerAssetsRegisterAsset[],
@@ -34,8 +36,8 @@ export function useManagerAssetsRegisterMutations(
   const scopedRoot = MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedAll(scope);
   const { exportServerCsv, isExportingCsv } = useManagerAssetsRegisterExport(scope);
 
-  const createKeyRef = useRef<string | null>(null);
-  const statusKeyRef = useRef<TargetKey | null>(null);
+  const createKeyRef = useRef<CreateTargetKey | null>(null);
+  const statusKeyRef = useRef<StatusTargetKey | null>(null);
   const deleteKeyRef = useRef<TargetKey | null>(null);
 
   const errMsg = useCallback(
@@ -45,23 +47,23 @@ export function useManagerAssetsRegisterMutations(
 
   const createMutation = useMutation({
     mutationFn: async (asset: ManagerAssetsRegisterAsset) => {
-      const key = createKeyRef.current ?? createIdempotencyKey();
-      createKeyRef.current = key;
       const branchId = asset.branchId ?? scope.branchId;
-      const res = await createManagerAsset(
-        {
-          ...(branchId ? { branchId } : {}),
-          name: asset.name,
-          category: asset.category,
-          locationWithinBranch: asset.location || undefined,
-          purchaseDate: asset.purchaseDate || undefined,
-          purchaseCostMinor: Math.max(0, Math.round(Number(asset.purchaseValue || 0))),
-          ...(asset.vendorName ? { vendorName: asset.vendorName } : {}),
-          ...(asset.serialNumber ? { serialNumber: asset.serialNumber } : {}),
-          ...(asset.notes ? { notes: asset.notes } : {}),
-        },
-        key,
-      );
+      const payload = {
+        ...(branchId ? { branchId } : {}),
+        name: asset.name,
+        category: asset.category,
+        locationWithinBranch: asset.location || undefined,
+        purchaseDate: asset.purchaseDate || undefined,
+        purchaseCostMinor: Math.max(0, Math.round(Number(asset.purchaseValue || 0))),
+        ...(asset.vendorName ? { vendorName: asset.vendorName } : {}),
+        ...(asset.serialNumber ? { serialNumber: asset.serialNumber } : {}),
+        ...(asset.notes ? { notes: asset.notes } : {}),
+      };
+      const fingerprint = JSON.stringify(payload);
+      if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) {
+        createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
+      }
+      const res = await createManagerAsset(payload, createKeyRef.current.key);
       if (!res.success) throw res;
       return res.data;
     },
@@ -76,15 +78,12 @@ export function useManagerAssetsRegisterMutations(
   const statusMutation = useMutation({
     mutationFn: async (target: ManagerAssetsRegisterAsset) => {
       const targetId = target.backendId ?? String(target.id);
-      if (!statusKeyRef.current || statusKeyRef.current.id !== targetId) {
-        statusKeyRef.current = { id: targetId, key: createIdempotencyKey() };
-      }
       const nextStatus: ManagerAssetsRegisterAsset['status'] = target.status === 'active' ? 'maintenance' : 'active';
-      const res = await updateManagerAssetStatus(
-        targetId,
-        nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE',
-        statusKeyRef.current.key,
-      );
+      const backendStatus = nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE';
+      if (!statusKeyRef.current || statusKeyRef.current.id !== targetId || statusKeyRef.current.status !== backendStatus) {
+        statusKeyRef.current = { id: targetId, status: backendStatus, key: createIdempotencyKey() };
+      }
+      const res = await updateManagerAssetStatus(targetId, backendStatus, statusKeyRef.current.key);
       if (!res.success) throw res;
       return { target, nextStatus };
     },

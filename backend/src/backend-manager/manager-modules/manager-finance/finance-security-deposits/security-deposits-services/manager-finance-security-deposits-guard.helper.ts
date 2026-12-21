@@ -22,7 +22,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerDepositActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/;
 const STATUS_SET = new Set<string>(MANAGER_DEPOSIT_STATUSES);
 
 export function assertDepositsUuid(val: string | undefined, field: string): string {

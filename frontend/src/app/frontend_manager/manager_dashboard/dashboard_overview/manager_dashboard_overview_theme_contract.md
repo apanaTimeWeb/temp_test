@@ -6,9 +6,9 @@
 - `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` (module CSS isolation)
 - Host Tailwind CSS version: `^3.4.14` (strictly v3-compatible CSS — zero `theme(--...)`, `@theme inline`, or `color-mix()`).
 
-## Module Stylesheet
+## Module Styling
 
-- `components/manager_dashboard_overview_styles/ManagerDashboardOverviewManager_dashboard.css`
+- Standalone CSS removed (`ManagerDashboardOverviewManager_dashboard.css` deleted on 2026-12-21); all views, KPIs, and seat matrix cells consume native Tailwind CSS v3.4.14 semantic classes directly.
 
 ## Semantic CSS Variables Consumed
 

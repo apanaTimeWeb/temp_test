@@ -20,7 +20,7 @@ export function ManagerCommunicationWhatsappLogsKpis({
 }: ManagerCommunicationWhatsappLogsKpisProps) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div className="mgr-card p-4 flex items-center justify-between border border-border bg-card shadow-card">
+      <div className="rounded-2xl p-4 flex items-center justify-between border border-border bg-card shadow-card">
         <div>
           <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             {tManagerUi('total_messages')}
@@ -31,7 +31,7 @@ export function ManagerCommunicationWhatsappLogsKpis({
           <Send size={18} aria-hidden="true" />
         </div>
       </div>
-      <div className="mgr-card p-4 flex items-center justify-between border border-success bg-success-bg">
+      <div className="rounded-2xl p-4 flex items-center justify-between border border-success bg-success-bg">
         <div>
           <p className="text-xs font-semibold text-success-text uppercase tracking-wider">
             {tManagerUi('delivered')}
@@ -42,7 +42,7 @@ export function ManagerCommunicationWhatsappLogsKpis({
           <CheckCheck size={18} aria-hidden="true" />
         </div>
       </div>
-      <div className="mgr-card p-4 flex items-center justify-between border border-info bg-info-bg">
+      <div className="rounded-2xl p-4 flex items-center justify-between border border-info bg-info-bg">
         <div>
           <p className="text-xs font-semibold text-info-text uppercase tracking-wider">
             {tManagerUi('sent')}
@@ -53,7 +53,7 @@ export function ManagerCommunicationWhatsappLogsKpis({
           <Clock size={18} aria-hidden="true" />
         </div>
       </div>
-      <div className="mgr-card p-4 flex items-center justify-between border border-danger bg-danger-bg">
+      <div className="rounded-2xl p-4 flex items-center justify-between border border-danger bg-danger-bg">
         <div>
           <p className="text-xs font-semibold text-danger-text uppercase tracking-wider">
             {tManagerUi('failed')}

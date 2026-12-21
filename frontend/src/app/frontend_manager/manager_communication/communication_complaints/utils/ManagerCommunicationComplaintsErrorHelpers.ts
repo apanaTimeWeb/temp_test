@@ -18,17 +18,52 @@ export class ComplaintsRequestError extends Error {
 export function resolveComplaintsErrorKey(
   statusCode?: number,
   fallback: ManagerCommunicationComplaintsErrorKey = 'LOAD_FAILED',
+  errorCode?: string,
 ): ManagerCommunicationComplaintsErrorKey {
-  if (statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.UNAUTHORIZED) return 'UNAUTHORIZED';
-  if (statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.FORBIDDEN) return 'FORBIDDEN';
-  if (statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.NOT_FOUND) return 'NOT_FOUND';
-  if (statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.CONFLICT) return 'CONFLICT';
-  if (statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
+  const code = (errorCode ?? '').toUpperCase();
+  if (statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.UNAUTHORIZED || code === 'UNAUTHORIZED') {
+    return 'UNAUTHORIZED';
+  }
   if (
-    typeof statusCode === 'number' &&
-    statusCode >= MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR
+    statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.FORBIDDEN ||
+    code === 'FORBIDDEN' ||
+    code === 'COMMUNICATION.COMPLAINT.FORBIDDEN'
+  ) {
+    return 'FORBIDDEN';
+  }
+  if (
+    statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.NOT_FOUND ||
+    code === 'NOT_FOUND' ||
+    code === 'COMMUNICATION.COMPLAINT.NOT_FOUND'
+  ) {
+    return 'NOT_FOUND';
+  }
+  if (
+    statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.CONFLICT ||
+    code === 'CONFLICT' ||
+    code === 'COMMUNICATION.COMPLAINT.CONFLICT' ||
+    code === 'IDEMPOTENCY.KEY_CONFLICT' ||
+    code === 'IDEMPOTENCY.REQUEST_IN_PROGRESS'
+  ) {
+    return 'CONFLICT';
+  }
+  if (statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.TOO_MANY_REQUESTS || code === 'RATE_LIMITED') {
+    return 'RATE_LIMITED';
+  }
+  if (
+    code === 'COMMUNICATION.COMPLAINT.DATABASE_UNAVAILABLE' ||
+    code === 'COMMUNICATION.COMPLAINT.TRANSACTION_FAILED' ||
+    (typeof statusCode === 'number' && statusCode >= MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR)
   ) {
     return 'SERVER_ERROR';
+  }
+  if (
+    statusCode === MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.BAD_REQUEST ||
+    code === 'COMMUNICATION.COMPLAINT.VALIDATION_FAILED' ||
+    code === 'IDEMPOTENCY.KEY_REQUIRED' ||
+    code === 'INVALID_RESPONSE_SCHEMA'
+  ) {
+    return fallback;
   }
   return fallback;
 }

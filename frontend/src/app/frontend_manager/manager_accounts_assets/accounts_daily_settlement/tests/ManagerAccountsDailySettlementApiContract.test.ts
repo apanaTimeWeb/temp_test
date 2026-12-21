@@ -5,7 +5,9 @@ import {
   settleManagerDailyShift,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/api/manager_accounts_daily_settlement.api';
 import { MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/config/manager_accounts_daily_settlement.url_config';
+import { SETTLEMENT_STATUS_VALUES } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/constants/ManagerAccountsDailySettlementConstants';
 import { MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/mocks/scenarios/manager_accounts_daily_settlement.scenarios';
+import { resolveSettlementErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
 import * as apiModule from '@/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -186,5 +188,29 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     });
     const csv = await exportManagerDailySettlementsReport('2026-04-12');
     expect(csv.success).toBe(true);
+  });
+
+  it('maps backend errorCodes and blocks raw i18n keys in resolveSettlementErrorMessage', () => {
+    const t = (key: string) => `localized:${key}`;
+    expect(
+      resolveSettlementErrorMessage(
+        'ACCOUNTING.DAILY_SETTLEMENT.ALREADY_APPROVED',
+        409,
+        'errors.manager_accounting_daily_settlement.alreadyApproved',
+        t,
+        'SETTLE_FAILED',
+      ),
+    ).toBe('localized:ALREADY_APPROVED');
+    expect(
+      resolveSettlementErrorMessage(
+        'UNKNOWN_CODE',
+        500,
+        'errors.manager_accounting_daily_settlement.transactionFailed',
+        t,
+        'SETTLE_FAILED',
+      ),
+    ).toBe('localized:SETTLE_FAILED');
+    expect(SETTLEMENT_STATUS_VALUES).toContain('PENDING_APPROVAL');
+    expect(SETTLEMENT_STATUS_VALUES).toContain('DISCREPANCY_FLAGGED');
   });
 });

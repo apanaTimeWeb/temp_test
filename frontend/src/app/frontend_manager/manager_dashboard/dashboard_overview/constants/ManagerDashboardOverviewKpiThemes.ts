@@ -18,7 +18,7 @@ export interface ManagerDashboardKpiTheme {
 }
 
 const INDIGO_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--indigo border-border shadow-card hover:border-primary',
+  cardBg: 'bg-card border-border shadow-card hover:border-primary',
   iconBox: 'bg-primary-subtle border-border text-primary-text',
   badge: 'bg-primary-subtle text-primary-text border-border',
   valColor: 'text-primary-text',
@@ -31,7 +31,7 @@ const INDIGO_THEME: ManagerDashboardKpiTheme = {
 };
 
 const AMBER_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--amber border-border shadow-card hover:border-warning',
+  cardBg: 'bg-card border-border shadow-card hover:border-warning',
   iconBox: 'bg-warning-bg border-border text-warning-text',
   badge: 'bg-warning-bg text-warning-text border-border',
   valColor: 'text-warning-text',
@@ -44,7 +44,7 @@ const AMBER_THEME: ManagerDashboardKpiTheme = {
 };
 
 const EMERALD_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--emerald border-border shadow-card hover:border-success',
+  cardBg: 'bg-card border-border shadow-card hover:border-success',
   iconBox: 'bg-success-bg border-border text-success-text',
   badge: 'bg-success-bg text-success-text border-border',
   valColor: 'text-success-text',
@@ -57,7 +57,7 @@ const EMERALD_THEME: ManagerDashboardKpiTheme = {
 };
 
 const SKY_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--sky border-border shadow-card hover:border-info',
+  cardBg: 'bg-card border-border shadow-card hover:border-info',
   iconBox: 'bg-info-bg border-border text-info-text',
   badge: 'bg-info-bg text-info-text border-border',
   valColor: 'text-info-text',
@@ -70,7 +70,7 @@ const SKY_THEME: ManagerDashboardKpiTheme = {
 };
 
 const PURPLE_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--purple border-border shadow-card hover:border-primary',
+  cardBg: 'bg-card border-border shadow-card hover:border-primary',
   iconBox: 'bg-purple-bg border-border text-purple-text',
   badge: 'bg-purple-bg text-purple-text border-border',
   valColor: 'text-purple-text',

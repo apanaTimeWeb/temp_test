@@ -90,7 +90,7 @@
 .fin-promise-kpi-card--indigo {
   border-color: var(--color-primary);
   background-color: var(--color-info-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-promise-kpi-card--indigo .fin-promise-kpi-icon {
   background-color: var(--color-primary-subtle);
@@ -109,7 +109,7 @@
 .fin-promise-kpi-card--amber {
   border-color: var(--color-warning);
   background-color: var(--color-warning-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-promise-kpi-card--amber .fin-promise-kpi-icon {
   background-color: var(--color-card);
@@ -128,7 +128,7 @@
 .fin-promise-kpi-card--rose {
   border-color: var(--color-danger);
   background-color: var(--color-danger-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-promise-kpi-card--rose .fin-promise-kpi-icon {
   background-color: var(--color-card);
@@ -147,7 +147,7 @@
 .fin-promise-kpi-card--emerald {
   border-color: var(--color-success);
   background-color: var(--color-success-bg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 .fin-promise-kpi-card--emerald .fin-promise-kpi-icon {
   background-color: var(--color-card);

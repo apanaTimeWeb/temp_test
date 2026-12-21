@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Priority and maintenance-type option selector pills for new work orders.
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import type { ManagerAssetsMaintenanceOrderFormData } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 import type { MaintenancePriority, MaintenanceType } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { AlertTriangle, CheckCircle2, ClipboardList, Clock, ShieldAlert } from 'lucide-react';
@@ -11,15 +10,15 @@ export type PriorityOption = MaintenancePriority;
 export type TypeOption = MaintenanceType;
 
 const PRIORITY_DEFS = [
-  { id: 'routine' as const, labelKey: 'priority_routine', subKey: 'priority_routine_sub', activeClass: 'mm-pill-routine-active', icon: CheckCircle2 },
-  { id: 'urgent' as const, labelKey: 'priority_urgent', subKey: 'priority_urgent_sub', activeClass: 'mm-pill-urgent-active', icon: Clock },
-  { id: 'emergency' as const, labelKey: 'priority_emergency', subKey: 'priority_emergency_sub', activeClass: 'mm-pill-emergency-active', icon: AlertTriangle },
+  { id: 'routine' as const, labelKey: 'priority_routine', subKey: 'priority_routine_sub', activeClass: 'bg-success border-success text-on-success', icon: CheckCircle2 },
+  { id: 'urgent' as const, labelKey: 'priority_urgent', subKey: 'priority_urgent_sub', activeClass: 'bg-warning border-warning text-on-warning', icon: Clock },
+  { id: 'emergency' as const, labelKey: 'priority_emergency', subKey: 'priority_emergency_sub', activeClass: 'bg-danger border-danger text-on-danger', icon: AlertTriangle },
 ] as const;
 
 const TYPE_DEFS = [
-  { id: 'preventive' as const, labelKey: 'type_preventive', subKey: 'type_preventive_sub', activeClass: 'mm-pill-preventive-active' },
-  { id: 'breakdown' as const, labelKey: 'type_breakdown', subKey: 'type_breakdown_sub', activeClass: 'mm-pill-breakdown-active' },
-  { id: 'inspection' as const, labelKey: 'type_inspection', subKey: 'type_inspection_sub', activeClass: 'mm-pill-inspection-active' },
+  { id: 'preventive' as const, labelKey: 'type_preventive', subKey: 'type_preventive_sub', activeClass: 'bg-info border-info text-on-info' },
+  { id: 'breakdown' as const, labelKey: 'type_breakdown', subKey: 'type_breakdown_sub', activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  { id: 'inspection' as const, labelKey: 'type_inspection', subKey: 'type_inspection_sub', activeClass: 'bg-info border-info-text text-on-info' },
 ] as const;
 
 interface Props {

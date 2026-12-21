@@ -78,7 +78,8 @@ export function ManagerAttendanceMonthlyHistoryRegister({
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
     return monthlySummaries.filter((item) => {
-      const matchShift = selectedShift === 'All' || item.shift === selectedShift;
+      const matchShift =
+        selectedShift === 'All' || item.shift.toLowerCase().includes(selectedShift.toLowerCase());
       const matchSearch =
         !q ||
         item.studentName.toLowerCase().includes(q) ||

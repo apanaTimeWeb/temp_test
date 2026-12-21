@@ -145,10 +145,10 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} type="text" placeholder="Search student, smart ID, plan..." className="mgr-input !pl-10 !pr-9 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} type="text" placeholder="Search student, smart ID, plan..." aria-label="Search student, smart ID, or plan" className="mgr-input !pl-10 !pr-11 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary p-0.5 rounded cursor-pointer" title="Clear search">
-              <X size={13} />
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} aria-label="Clear search" className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title="Clear search">
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>

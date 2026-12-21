@@ -4,7 +4,7 @@
 Uses host Tailwind v3 semantic tokens defined in `frontend/src/app/globals.css` and `frontend/tailwind.config.js` (`.mgr-theme` dark & light modes).
 
 ## Module Stylesheet
-- `components/manager_accounts_expenses_styles/ManagerAccountsExpensesStyles.css` consumes only semantic CSS custom properties (`--color-danger-bg`, `--color-success-bg`, `--color-info-bg`, `--color-warning-bg`, `--color-success`, `--color-info`, `--color-warning`, `--color-primary`, `--color-primary-hover`, `--color-purple-bg`, `--color-purple-text`, `--color-text-on-*`). Zero hex values and zero `rgba()` calls.
+- Zero standalone business `*.css` files (removed `ManagerAccountsExpensesStyles.css`; all surfaces and active pills now use host Tailwind semantic token utilities directly).
 
 ## Z-Index & Surface Discipline
 - Sticky table header: `z-10`

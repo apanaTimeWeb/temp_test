@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Renders daily settlement KPI summary cards using semantic design tokens and optional pending/settled filter triggers.
 
-import '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_styles/ManagerAccountsDailySettlementStyles.css';
 import { displayValue } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDisplayValue';
 import { Coins, QrCode, Scale, TrendingDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -46,7 +45,7 @@ export function ManagerAccountsDailySettlementKpis({
       label: labels.cashCollected,
       value: formatCurrency(totalCash),
       desc: tUi('kpi_cash_desc'),
-      bgClass: 'mds-kpi-emerald',
+      bgClass: 'bg-success-bg',
       borderClass: 'border-success',
       textClass: 'text-success-text',
       badgeClass: 'bg-success-bg text-success-text border-success',
@@ -59,7 +58,7 @@ export function ManagerAccountsDailySettlementKpis({
       label: labels.upiCollected,
       value: formatCurrency(totalUpi),
       desc: tUi('kpi_upi_desc'),
-      bgClass: 'mds-kpi-cyan',
+      bgClass: 'bg-info-bg',
       borderClass: 'border-info',
       textClass: 'text-info-text',
       badgeClass: 'bg-info-bg text-info-text border-info',
@@ -72,7 +71,7 @@ export function ManagerAccountsDailySettlementKpis({
       label: labels.expenses,
       value: formatCurrency(totalExp),
       desc: tUi('kpi_expenses_desc'),
-      bgClass: 'mds-kpi-rose',
+      bgClass: 'bg-danger-bg',
       borderClass: 'border-danger',
       textClass: 'text-danger-text',
       badgeClass: 'bg-danger-bg text-danger-text border-danger',
@@ -85,7 +84,7 @@ export function ManagerAccountsDailySettlementKpis({
       label: labels.net,
       value: formatCurrency(netSurplus),
       desc: tUi('kpi_net_desc'),
-      bgClass: 'mds-kpi-amber',
+      bgClass: 'bg-warning-bg',
       borderClass: 'border-warning',
       textClass: 'text-warning-text',
       badgeClass: 'bg-warning-bg text-warning-text border-warning',

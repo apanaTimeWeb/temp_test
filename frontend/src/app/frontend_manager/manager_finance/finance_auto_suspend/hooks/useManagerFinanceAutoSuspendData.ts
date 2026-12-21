@@ -19,10 +19,38 @@ import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
 const EMPTY_CONFIG: Config = { daysBeforeSuspend: 0, currentlySuspended: 0, autoRestoredThisMonth: 0, manualRestores: 0 };
-const KNOWN_CODES = new Set([
-  'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'CONFLICT', 'RATE_LIMITED',
-  'SERVER_ERROR', 'INVALID_RESPONSE_SCHEMA', 'LOAD_FAILED', 'REINSTATE_FAILED', 'SUSPEND_FAILED',
-]);
+const ERROR_CODE_MAP: Readonly<Record<string, string>> = {
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  'MANAGER.AUTO_SUSPEND.FORBIDDEN': 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  'MANAGER.AUTO_SUSPEND.NOT_FOUND': 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  'MANAGER.AUTO_SUSPEND.CONFLICT': 'CONFLICT',
+  'IDEMPOTENCY.KEY_CONFLICT': 'CONFLICT',
+  'IDEMPOTENCY.REQUEST_IN_PROGRESS': 'CONFLICT',
+  RATE_LIMITED: 'RATE_LIMITED',
+  SERVER_ERROR: 'SERVER_ERROR',
+  'MANAGER.AUTO_SUSPEND.DATABASE_UNAVAILABLE': 'SERVER_ERROR',
+  'MANAGER.AUTO_SUSPEND.TRANSACTION_FAILED': 'SERVER_ERROR',
+  INVALID_RESPONSE_SCHEMA: 'INVALID_RESPONSE_SCHEMA',
+  LOAD_FAILED: 'LOAD_FAILED',
+  REINSTATE_FAILED: 'REINSTATE_FAILED',
+  SUSPEND_FAILED: 'SUSPEND_FAILED',
+};
+
+function mapAutoSuspendErrorKey(err: unknown, fallback: 'LOAD_FAILED' | 'REINSTATE_FAILED' | 'SUSPEND_FAILED'): string {
+  if (!(err instanceof ManagerFinanceAutoSuspendRequestError)) return fallback;
+  const code = err.errorCode.toUpperCase();
+  if (code in ERROR_CODE_MAP) return ERROR_CODE_MAP[code];
+  if (err.statusCode === 401) return 'UNAUTHORIZED';
+  if (err.statusCode === 403) return 'FORBIDDEN';
+  if (err.statusCode === 404) return 'NOT_FOUND';
+  if (err.statusCode === 409) return 'CONFLICT';
+  if (err.statusCode === 429) return 'RATE_LIMITED';
+  if (err.statusCode >= 500) return 'SERVER_ERROR';
+  return fallback;
+}
 
 export class ManagerFinanceAutoSuspendRequestError extends Error {
   constructor(readonly statusCode: number, readonly errorCode: string) {
@@ -41,9 +69,7 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
 
   const resolveErrorText = useCallback(
     (err: unknown, fallback: 'LOAD_FAILED' | 'REINSTATE_FAILED' | 'SUSPEND_FAILED'): string =>
-      err instanceof ManagerFinanceAutoSuspendRequestError && KNOWN_CODES.has(err.errorCode)
-        ? tErrors(err.errorCode)
-        : tErrors(fallback),
+      tErrors(mapAutoSuspendErrorKey(err, fallback)),
     [tErrors],
   );
 
@@ -74,7 +100,8 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
 
   const suspendMutation = useMutation({
     mutationFn: async (vars: { studentId: string; reason?: string }) => {
-      if (suspendKeyRef.current?.id !== vars.studentId) suspendKeyRef.current = { id: vars.studentId, key: createIdempotencyKey() };
+      const signature = `${vars.studentId}|${vars.reason ?? ''}`;
+      if (suspendKeyRef.current?.id !== signature) suspendKeyRef.current = { id: signature, key: createIdempotencyKey() };
       const res = await suspendManagerAutoSuspendStudent(vars.studentId, suspendKeyRef.current.key, vars.reason);
       if (!res.success) throw new ManagerFinanceAutoSuspendRequestError(res.statusCode, res.errorCode || 'SUSPEND_FAILED');
       return res.data;

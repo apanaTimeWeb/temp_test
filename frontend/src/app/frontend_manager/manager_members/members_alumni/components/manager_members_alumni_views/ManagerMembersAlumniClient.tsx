@@ -15,6 +15,7 @@ import { useManagerMembersAlumniData } from '@/app/frontend_manager/manager_memb
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
 import { formatAlumniDecimal } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -103,7 +104,7 @@ export function ManagerMembersAlumniClient() {
     const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `manager_alumni_directory_${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `manager_alumni_directory_${formatAlumniLocalIsoDate()}.csv`;
     anchor.hidden = true;
     document.body.appendChild(anchor);
     anchor.click();

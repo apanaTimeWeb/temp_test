@@ -28,13 +28,21 @@ describe('ManagerAttendanceQrScanner Helpers', () => {
     expect(mapped.overrideApplied).toBe(false);
   });
 
-  it('maps HTTP status codes to safe error keys', () => {
+  it('maps HTTP status codes and domain/idempotency errorCodes to safe error keys', () => {
     expect(resolveQrScannerErrorKey(401)).toBe('UNAUTHORIZED');
     expect(resolveQrScannerErrorKey(403)).toBe('FORBIDDEN');
     expect(resolveQrScannerErrorKey(404)).toBe('NOT_FOUND');
     expect(resolveQrScannerErrorKey(409)).toBe('CONFLICT');
     expect(resolveQrScannerErrorKey(429)).toBe('RATE_LIMITED');
     expect(resolveQrScannerErrorKey(500)).toBe('SERVER_ERROR');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.FORBIDDEN')).toBe('FORBIDDEN');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.NOT_FOUND')).toBe('NOT_FOUND');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.CONFLICT')).toBe('CONFLICT');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.TRANSACTION_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'IDEMPOTENCY.KEY_CONFLICT')).toBe('CONFLICT');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'IDEMPOTENCY.REQUEST_IN_PROGRESS')).toBe('CONFLICT');
+    expect(resolveQrScannerErrorKey(400, 'RECENT_LOAD_FAILED', 'ATTENDANCE.QR_SCAN.VALIDATION_FAILED')).toBe('RECENT_LOAD_FAILED');
     expect(resolveQrScannerErrorKey(400, 'RECENT_LOAD_FAILED')).toBe('RECENT_LOAD_FAILED');
   });
 });

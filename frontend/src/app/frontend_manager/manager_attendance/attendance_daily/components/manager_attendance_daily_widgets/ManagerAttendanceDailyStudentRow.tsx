@@ -28,18 +28,27 @@ export function ManagerAttendanceDailyStudentRow({
     'Full Day': tUi('full_day'),
   };
 
+  const statusActiveClass = (status: 'present' | 'absent' | 'late') => {
+    if (status === 'present') return 'bg-success-bg text-success-text border-success';
+    if (status === 'absent') return 'bg-danger-bg text-danger-text border-danger';
+    return 'bg-warning-bg text-warning-text border-warning';
+  };
+
   return (
     <div
-      className={`eng-att-row${isAlert ? ' eng-att-row--alert' : ''}${
-        isOverstay ? ' border-2 border-danger bg-danger-bg' : ''
-      }`}
+      className={`flex flex-wrap items-center gap-3.5 px-5 py-4 border-b border-border last:border-b-0 hover:bg-surface-hover${
+        isAlert ? ' bg-warning-bg border-l-[3px] border-l-warning' : ''
+      }${isOverstay ? ' border-2 border-danger bg-danger-bg' : ''}`}
     >
-      <div className="eng-att-avatar" aria-hidden="true">
+      <div
+        className="w-10 h-10 rounded-xl shrink-0 bg-primary-subtle text-primary-text flex items-center justify-center text-sm font-bold border border-border"
+        aria-hidden="true"
+      >
         {displayValue(student.initials)}
       </div>
 
-      <div className="eng-att-info">
-        <div className="eng-att-name flex items-center gap-2 flex-wrap">
+      <div className="flex-1 min-w-[160px]">
+        <div className="font-semibold text-sm text-text-primary flex items-center gap-2 flex-wrap">
           <span>{displayValue(student.name)}</span>
           {isOverstay && (
             <span className="px-2 py-0.5 rounded-full text-xs font-extrabold uppercase bg-danger text-on-danger">
@@ -47,7 +56,7 @@ export function ManagerAttendanceDailyStudentRow({
             </span>
           )}
         </div>
-        <div className="eng-att-meta flex items-center gap-1.5 flex-wrap">
+        <div className="text-xs text-text-secondary mt-0.5 flex items-center gap-1.5 flex-wrap">
           <span className="font-mono">{displayValue(student.smartId)}</span>
           {student.shift && (
             <>
@@ -85,14 +94,18 @@ export function ManagerAttendanceDailyStudentRow({
         </div>
       </div>
 
-      <div className="eng-seg-group" role="group" aria-label={`${tUi('attendance')} — ${student.name}`}>
+      <div className="flex gap-1.5 flex-wrap" role="group" aria-label={`${tUi('attendance')} — ${student.name}`}>
         {(['present', 'absent', 'late'] as const).map((status) => (
           <button
             type="button"
             key={status}
             onClick={() => onStatusChange(student.id, status)}
             aria-pressed={student.status === status}
-            className={`eng-seg-btn${student.status === status ? ` eng-seg-btn--${status}` : ''}`}
+            className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+              student.status === status
+                ? statusActiveClass(status)
+                : 'border-border bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+            }`}
           >
             {status === 'present' ? (
               <>
@@ -112,29 +125,29 @@ export function ManagerAttendanceDailyStudentRow({
       </div>
 
       {(student.status === 'present' || student.status === 'late') && (
-        <div className="eng-time-pair">
-          <div className="eng-time-field">
+        <div className="flex items-end gap-2 flex-wrap">
+          <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-text-secondary" htmlFor={`eng-attendance-in-${student.id}`}>
               {tUi('in')}
             </label>
             <input
               id={`eng-attendance-in-${student.id}`}
               type="time"
-              className="eng-time-input"
+              className="w-28 min-h-11 px-2.5 py-1.5 rounded-lg text-xs bg-input text-text-primary border border-border focus:outline-none focus:ring-2 focus:ring-border-focus"
               value={student.inTime === '—' ? '' : student.inTime}
               aria-label={`${tUi('in')} — ${student.name}`}
               onChange={(event) => onFieldChange(student.id, 'inTime', event.target.value)}
             />
           </div>
           {student.status === 'present' && (
-            <div className="eng-time-field">
+            <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-text-secondary" htmlFor={`eng-attendance-out-${student.id}`}>
                 {tUi('out')}
               </label>
               <input
                 id={`eng-attendance-out-${student.id}`}
                 type="time"
-                className="eng-time-input"
+                className="w-28 min-h-11 px-2.5 py-1.5 rounded-lg text-xs bg-input text-text-primary border border-border focus:outline-none focus:ring-2 focus:ring-border-focus"
                 value={student.outTime === '—' ? '' : student.outTime}
                 aria-label={`${tUi('out')} — ${student.name}`}
                 onChange={(event) => onFieldChange(student.id, 'outTime', event.target.value)}
@@ -166,7 +179,7 @@ export function ManagerAttendanceDailyStudentRow({
       )}
 
       {isAlert && (
-        <div className="eng-att-alert">
+        <div className="flex items-center gap-2 ml-auto flex-wrap">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
             <AlertTriangle size={13} strokeWidth={2} aria-hidden="true" />
             <span>

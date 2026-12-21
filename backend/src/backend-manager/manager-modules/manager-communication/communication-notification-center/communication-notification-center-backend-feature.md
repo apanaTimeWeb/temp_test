@@ -144,5 +144,6 @@ See `communication-notification-center-backend-contract.md` for full request/res
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.1 | 2026-12-21 | Backend Audit | Re-audit verified live PG schema parity (`admin_notifications` 14 cols, `admin_whatsapp_templates` 13 cols) and 7-assertion live PG TX rollback (`library_os_test`, `BEGIN ... ROLLBACK`, all 4 `COMMUNICATION.NOTIFICATION.*` outbox events emitted). |
 | 1.1.0 | 2026-12-21 | Backend Audit | Split read/write/audit repos, JWT branch isolation, `FOR UPDATE` + `revision`, explicit priority enum cast, `PaginationMeta`, tie-breakers, `audit_logs` + registered `COMMUNICATION.NOTIFICATION.*` outbox events, DTO sanitization, RAG PII scrubbing & envelope on all 3 GET routes, EN/HI Roman Hinglish locales, 7/7 contracts manifest, live PG read-only test. |
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static source scan documentation. |

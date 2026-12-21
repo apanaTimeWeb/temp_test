@@ -42,7 +42,7 @@ export function ManagerCommunicationWhatsappTemplatesEditorCard({
   const charCount = active.body?.length ?? 0;
 
   return (
-    <div className="mgr-card p-5 sm:p-6 border border-border space-y-5 shadow-card">
+    <div className="rounded-2xl bg-card p-5 sm:p-6 border border-border space-y-5 shadow-card">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${activeConfig.iconBox}`}>
@@ -76,7 +76,7 @@ export function ManagerCommunicationWhatsappTemplatesEditorCard({
         <textarea
           id="whatsapp-template-body-input"
           ref={textareaRef}
-          className="mgr-input h-36 text-sm leading-relaxed font-sans resize-none py-3 bg-surface"
+          className="w-full min-h-11 h-36 px-3 py-3 rounded-xl border border-border bg-surface text-sm text-text-primary outline-none focus:border-border-focus leading-relaxed font-sans resize-none"
           rows={5}
           value={active.body}
           onChange={(e) => onBodyChange(e.target.value)}
@@ -121,7 +121,7 @@ export function ManagerCommunicationWhatsappTemplatesEditorCard({
         <button
           type="button"
           onClick={onOpenTest}
-          className="mgr-btn-outline text-xs sm:text-sm hover:bg-success-bg hover:text-success-text hover:border-success w-full sm:w-auto"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-text-primary hover:bg-success-bg hover:text-success-text hover:border-success motion-safe:transition-colors cursor-pointer w-full sm:w-auto"
         >
           <Send size={13} className="text-success-text" aria-hidden="true" />
           <span>{tUi('send_test')}</span>
@@ -130,7 +130,7 @@ export function ManagerCommunicationWhatsappTemplatesEditorCard({
           type="button"
           disabled={isSaving}
           onClick={onSave}
-          className="mgr-btn-primary text-xs sm:text-sm px-6 w-full sm:w-auto"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 px-6 py-2 rounded-xl border border-primary bg-primary text-xs sm:text-sm font-semibold text-on-primary hover:opacity-95 disabled:opacity-55 disabled:cursor-not-allowed motion-safe:transition-opacity cursor-pointer w-full sm:w-auto"
         >
           <Save size={13} aria-hidden="true" />
           <span>{isSaving ? tUi('saving_btn') : tUi('save_template_btn')}</span>

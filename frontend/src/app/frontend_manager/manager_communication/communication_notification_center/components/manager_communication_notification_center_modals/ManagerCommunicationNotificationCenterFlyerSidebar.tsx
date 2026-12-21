@@ -106,7 +106,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
                 type="text"
                 value={noticeTitle}
                 onChange={(e) => onNoticeTitleChange(e.target.value)}
-                className="mgr-input text-xs"
+                className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus text-xs"
               />
             </div>
             <div>
@@ -119,7 +119,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
                 type="text"
                 value={noticeCategory}
                 onChange={(e) => onNoticeCategoryChange(e.target.value)}
-                className="mgr-input text-xs"
+                className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus text-xs"
               />
             </div>
             <div>
@@ -132,7 +132,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
                 type="text"
                 value={effectiveDates}
                 onChange={(e) => onEffectiveDatesChange(e.target.value)}
-                className="mgr-input text-xs"
+                className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus text-xs"
               />
             </div>
             <div>
@@ -145,7 +145,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
                 type="text"
                 value={reopenTime}
                 onChange={(e) => onReopenTimeChange(e.target.value)}
-                className="mgr-input text-xs"
+                className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus text-xs"
               />
             </div>
             <div>
@@ -158,7 +158,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
                 rows={3}
                 value={noticeBody}
                 onChange={(e) => onNoticeBodyChange(e.target.value)}
-                className="mgr-input text-xs resize-none"
+                className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus text-xs resize-none"
               />
             </div>
           </div>

@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Destructive delete confirmation dialog with Escape/Tab trap, scroll lock, and pending lock.
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import { useManagerAssetsRegisterDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterDialogA11y';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
@@ -81,7 +80,7 @@ export function ManagerAssetsRegisterDeleteDialog({
             type="button"
             disabled={isDeleting}
             onClick={() => onConfirmDelete(pendingDeleteAsset.id)}
-            className="mar-btn-glow-danger inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="shadow-card bg-danger border-danger text-on-danger inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {isDeleting && (
               <Loader2 size={14} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />

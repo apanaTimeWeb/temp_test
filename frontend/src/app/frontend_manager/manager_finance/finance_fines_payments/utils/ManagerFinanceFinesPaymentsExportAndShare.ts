@@ -7,6 +7,13 @@ const DEFAULT_COUNTRY_CODE = '91';
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
+export function formatFinesLocalIsoDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function normalizeFinesPhone(rawPhone: string | null | undefined): string | null {
   let digits = (rawPhone || '').replace(/\D/g, '');
   if (digits.length === LEADING_ZERO_LEN && digits.startsWith('0')) digits = digits.slice(1);
@@ -39,7 +46,7 @@ export function exportReceiptsLedgerCsv(rows: ManagerReceiptRecord[], timeHorizo
     .map((r) => [r.txnId, r.receiptNumber, r.member, r.plan, r.lateFee, r.amount, r.mode, r.date, r.collectedBy, r.status].map(escapeFinesCsvCell).join(','))
     .join('\r\n');
   const safeScope = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`receipts_ledger_${safeScope}_${new Date().toISOString().slice(0, 10)}.csv`, `${headers}\r\n${csvRows}`);
+  triggerCsvDownload(`receipts_ledger_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
   toast.success('Receipts exported to CSV successfully', { id: 'fines-export-receipts' });
 }
 
@@ -51,7 +58,7 @@ export function exportPendingFinesCsv(
   const headers = ['Fine ID', 'Member', 'Type', 'Amount', 'Date', 'Status'].map(escapeFinesCsvCell).join(',');
   const csvRows = rows.map((f) => [f.id, f.member, f.type, f.amount, f.date, f.status].map(escapeFinesCsvCell).join(',')).join('\r\n');
   const safeScope = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`fines_${activeTab}_${safeScope}_${new Date().toISOString().slice(0, 10)}.csv`, `${headers}\r\n${csvRows}`);
+  triggerCsvDownload(`fines_${activeTab}_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
   toast.success(`Fines (${activeTab}) exported to CSV successfully`, { id: 'fines-export-pending' });
 }
 
@@ -62,7 +69,7 @@ export function exportPaymentHistoryCsv(
   const headers = ['Receipt', 'Member', 'Fine Type', 'Amount', 'Payment Mode', 'Date Time', 'Collected By'].map(escapeFinesCsvCell).join(',');
   const csvRows = rows.map((h) => [h.receipt || '', h.member, h.type, h.amount, h.mode, h.date, h.collectedBy].map(escapeFinesCsvCell).join(',')).join('\r\n');
   const safeScope = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`payment_history_${safeScope}_${new Date().toISOString().slice(0, 10)}.csv`, `${headers}\r\n${csvRows}`);
+  triggerCsvDownload(`payment_history_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
   toast.success('Payment history exported to CSV successfully', { id: 'fines-export-history' });
 }
 

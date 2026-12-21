@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Accessible localized selector for expense fund source and payment mode.
-import '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_styles/ManagerAccountsExpensesStyles.css';
 import type { ManagerAccountsExpensesAddExpenseModalFormData } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/schemas/ManagerAccountsExpensesExpenseDraftSchema';
 import { Building, CreditCard, Smartphone, Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -13,10 +12,10 @@ interface ManagerAccountsExpensesPaymentModeSelectorProps {
 }
 
 const MODE_DEFS = [
-  { id: 'cash' as const, labelKey: 'mode_cash_counter', icon: Wallet, activeClass: 'mex-mode-cash-active' },
-  { id: 'upi' as const, labelKey: 'mode_upi_qr', icon: Smartphone, activeClass: 'mex-mode-upi-active' },
-  { id: 'card' as const, labelKey: 'mode_card_pos', icon: CreditCard, activeClass: 'mex-mode-card-active' },
-  { id: 'bank' as const, labelKey: 'mode_bank_transfer', icon: Building, activeClass: 'mex-mode-bank-active' },
+  { id: 'cash' as const, labelKey: 'mode_cash_counter', icon: Wallet, activeClass: 'bg-success border-success text-on-success' },
+  { id: 'upi' as const, labelKey: 'mode_upi_qr', icon: Smartphone, activeClass: 'bg-info border-info text-on-info' },
+  { id: 'card' as const, labelKey: 'mode_card_pos', icon: CreditCard, activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  { id: 'bank' as const, labelKey: 'mode_bank_transfer', icon: Building, activeClass: 'bg-warning border-warning text-on-warning' },
 ] as const;
 
 export function ManagerAccountsExpensesPaymentModeSelector({
