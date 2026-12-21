@@ -2,7 +2,15 @@
 import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 
 import { apiFailure } from '@/core/http/services/core-api-error.service.js';
-import { newRequestId } from '@/core/http/services/core-platform-request.service.js';
+import {
+  ensureRequestId,
+  extractActorContext,
+  extractClientIp,
+  hashClientIp,
+  maskClientIp,
+  sanitizeLogPath,
+  type LoggableRequestLike,
+} from '@/core/observability/logger/core-request-log.utils.js';
 
 const SAFE_ERROR_CODE_REGEX = /^[A-Z][A-Z0-9_]{2,63}(\.[A-Z][A-Z0-9_]{0,63}){0,4}$/;
 const SAFE_MESSAGE_KEY_REGEX = /^[a-z0-9_.-]{1,120}$/i;
@@ -61,7 +69,8 @@ export class CoreApiExceptionFilter implements ExceptionFilter {
     }>();
     if (response.headersSent) return;
 
-    const requestId = newRequestId();
+    const request = host.switchToHttp().getRequest<LoggableRequestLike>();
+    const requestId = ensureRequestId(request, response);
     let error: unknown = exception;
     let overrideErrorCode: string | null = null;
     let overrideValidationErrors: ReadonlyArray<{ field: string; message: string }> | null = null;
@@ -100,11 +109,35 @@ export class CoreApiExceptionFilter implements ExceptionFilter {
           })
         : baseBody;
 
+    const path = sanitizeLogPath(request.originalUrl ?? request.url);
+    const method = request.method ?? 'GET';
+    const ip = extractClientIp(request);
+    const actor = extractActorContext(request);
+    const logMeta = {
+      requestId,
+      method,
+      path,
+      statusCode: body.statusCode,
+      errorCode: body.errorCode,
+      ip: maskClientIp(ip),
+      ipHash: hashClientIp(ip),
+      ...actor,
+    };
     if (body.statusCode >= 500) {
       this.logger.error(
-        `[${requestId}] ${exception instanceof Error ? exception.message : String(exception)}`,
+        {
+          event: 'HTTP.UNHANDLED_ERROR',
+          message: `[${requestId}] ${method} ${path} ${body.statusCode} ${body.errorCode}: ${exception instanceof Error ? exception.message : String(exception)}`,
+          ...logMeta,
+        },
         exception instanceof Error ? exception.stack : undefined,
       );
+    } else if (body.statusCode === 401 || body.statusCode === 403 || body.statusCode === 429) {
+      this.logger.warn({
+        event: body.statusCode === 429 ? 'RATE_LIMIT.EXCEEDED' : 'SECURITY.ACCESS_DENIED',
+        message: `[${requestId}] ${method} ${path} ${body.statusCode} ${body.errorCode}`,
+        ...logMeta,
+      });
     }
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Request-Id', requestId);

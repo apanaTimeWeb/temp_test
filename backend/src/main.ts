@@ -20,6 +20,18 @@ import { CoreHostReadinessService } from '@/core/host/services/core-host-readine
 import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from '@/core/http/middleware/core-platform-ingress.middleware.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { createCoreWinstonLogger } from '@/core/observability/logger/core-winston-logger.js';
+import {
+  ensureRequestId,
+  extractActorContext,
+  extractClientIp,
+  hashClientIp,
+  maskClientIp,
+  resolveSlowRequestThresholdMs,
+  sanitizeLogPath,
+  sanitizeUserAgent,
+  type LoggableRequestLike,
+  type LoggableResponseLike,
+} from '@/core/observability/logger/core-request-log.utils.js';
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
 import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
@@ -91,17 +103,37 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache, managerIdempotencyLease, managerSystemStatusProbe), { bodyParser: false, abortOnError: false, logger: winstonLogger });
         app.useLogger(winstonLogger);
         const httpLogger = new Logger('HTTP');
-        app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
+        const slowRequestThresholdMs = resolveSlowRequestThresholdMs();
+        app.use((req: LoggableRequestLike, res: LoggableResponseLike & { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
             const startedAt = Date.now();
+            const requestId = ensureRequestId(req, res);
             res.on?.('finish', () => {
                 const status = res.statusCode ?? 200;
-                const msg = `${req.method ?? 'GET'} ${req.originalUrl ?? req.url ?? '/'} ${status} - ${Date.now() - startedAt}ms`;
+                const durationMs = Date.now() - startedAt;
+                const method = req.method ?? 'GET';
+                const path = sanitizeLogPath(req.originalUrl ?? req.url);
+                if (path === '/health/live' && status < 400) return;
+                const ip = extractClientIp(req);
+                const isSlow = durationMs >= slowRequestThresholdMs;
+                const meta = {
+                    event: isSlow ? 'HTTP.SLOW_REQUEST' : 'HTTP.REQUEST',
+                    requestId,
+                    method,
+                    path,
+                    statusCode: status,
+                    durationMs,
+                    ip: maskClientIp(ip),
+                    ipHash: hashClientIp(ip),
+                    userAgent: sanitizeUserAgent(req),
+                    ...extractActorContext(req),
+                };
+                const message = `${method} ${path} ${status} - ${durationMs}ms`;
                 if (status >= 500) {
-                    httpLogger.error(msg);
-                } else if (status >= 400) {
-                    httpLogger.warn(msg);
+                    httpLogger.error({ message, ...meta });
+                } else if (status >= 400 || isSlow) {
+                    httpLogger.warn({ message, ...meta });
                 } else {
-                    httpLogger.log(msg);
+                    httpLogger.log({ message, ...meta });
                 }
             });
             next();
