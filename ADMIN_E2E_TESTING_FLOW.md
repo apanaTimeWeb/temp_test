@@ -400,10 +400,8 @@ Several Admin modules are supervisory/audit views where operational creation hap
    - **Exact 1 exception:** `AdminNavigationShellController` (naturally idempotent notification mark-read `PATCH` endpoints). Enforces strict UUIDv4, `POST`/`PUT`/`PATCH` only (`DELETE` not intercepted), and conflict code **`409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`**.
 5. **`SectionBoundary` Coverage (`31 / 34` business leaf pages):** `members_blacklist`, `members_directory`, and `members_enquiries` do not currently wrap widgets in `SectionBoundary`.
 6. **Pagination Components (`3` files):** `components/ui/table/AdminTablePagination.tsx`, `admin_members/members_directory/components/AdminMembersDirectoryTablePagination.tsx`, `admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesPagination.tsx`.
-7. **Minor Code Hygiene Items Flagged (NOT modified):**
-   - `admin_members/members_blacklist/config/admin_members_blacklist.url_config.ts`: unused `DETAIL: (id) => /api/v1/admin/members/blacklist/${id}` has no matching BE `GET /blacklist/:id` handler (FE never calls it).
-   - `admin_staff/staff_directory/config/admin_staff_directory.url_config.ts`: unused `DETAIL: (id) => /admin/admin_staff/staff_directory/${encodeURIComponent(id)}` (`0` usages; **no dynamic `[id]/page.tsx` exists** in `frontend_admin`).
-   - `admin_members/members_blacklist/api/admin_members_blacklist_api.ts`: dead error class `AdminBlacklistApiContractMissingError` still carries stale text `'Blacklist API endpoint/response contract is not supplied; no request was sent.'`.
+7. **Minor Code Hygiene Items (Status):**
+   - *(Removed 2026-12-21)* Unused `ADMIN_MEMBERS_BLACKLIST_ROUTES.DETAIL` (`null`), `ADMIN_MEMBERS_BLACKLIST_API.DETAIL` (no BE `GET /blacklist/:id`), `ADMIN_STAFF_DIRECTORY_ROUTES.DETAIL` (no dynamic `[id]/page.tsx`), and dead error class `AdminBlacklistApiContractMissingError` (`admin_members_blacklist_api.ts`) have been cleanly deleted.
    - Zero Admin DTOs currently carry `expectedRevision` / `revision` (optimistic concurrency exists only in state-machine `409` checks, not row-versioned `PATCH` edits — see `8D.6`).
    - `frontend/src/lib/auth.ts` stores `auth_token_admin` / `refresh_token_admin` in `localStorage` (review vs HTTP-only cookie guidance during security sign-off).
 8. **BE Dual-Prefix Aliases (Canonical FE calls the primary prefix):**

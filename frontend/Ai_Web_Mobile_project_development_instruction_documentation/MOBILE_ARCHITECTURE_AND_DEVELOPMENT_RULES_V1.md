@@ -1848,8 +1848,10 @@ For API-driven features, tests MUST verify:
 5. Error fallback appears when the mock request fails.
 6. Search/filter/sort/pagination interactions change the requested parameters
    where applicable (verify the outgoing request, not just the rendered result).
-7. Mutation success updates the UI only according to the feature's mutation
-   policy (pessimistic — wait for 2xx, per Rule 4).
+7. Mutation success effects MUST occur only after verified terminal business
+   success in the active session under Rules 7, 32, 53 and 60. HTTP 2xx alone is
+   insufficient. Test HTTP 200 with `success: false`, HTTP 202 pending,
+   uncertain outcomes and stale-session responses.
 8. User-facing API errors and successes follow Rule 7 / Rule 61: display backend `response.message` directly only when guaranteed user-safe and localized; otherwise map structured `errorCode` or transport failures to localized `t('...')` fallbacks — never raw server prose or hardcoded UI strings.
 9. Critical user flows (add, edit, delete, renewal, payment) are covered by
    integration or E2E tests with a real app process.

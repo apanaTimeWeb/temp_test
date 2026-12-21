@@ -1,7 +1,7 @@
 # Frontend Public Auth — Re-Audit Checklist Result
 
 Last updated: `2026-12-21`
-Scope: `frontend/src/app/frontend_public_auth/` (`Y = 4` submodules) + approved host files (`src/lib/api.ts`, `src/i18n/request.ts`, `public_auth_e2e/PublicAuthRoutes.spec.ts`)
+Scope: `frontend/src/app/frontend_public_auth/` (`Y = 4` submodules) + approved host files (`src/lib/api.ts`, `src/i18n/request.ts`)
 
 ## Submodule Summary
 | Unit | Path | Rule 11c Business Files | EN/HI Keys | MSW Scenarios | Vitest Status | Runtime Certification |
@@ -17,7 +17,7 @@ Scope: `frontend/src/app/frontend_public_auth/` (`Y = 4` submodules) + approved 
 3. Status frontmatter aligned across all 4 submodules to `source_repaired_runtime_deferred`.
 4. Host `frontend/src/lib/api.ts`: `/api/auth/` branch now attaches `Accept-Language`, `X-CSRF-Token` (on mutations), `Idempotency-Key` (when passed), and safely copies non-conflicting JSON props without overwriting read-only `Response` keys. Verified by new test in `frontend/src/lib/api.test.ts`.
 5. Host `frontend/src/i18n/request.ts`: replaced hardcoded `'en'` with cookie (`NEXT_LOCALE`) + `Accept-Language` header allowlist (`en` / `hi`, default `en`).
-6. E2E spec `frontend/public_auth_e2e/PublicAuthRoutes.spec.ts`: updated legacy `/frontend_public/public_auth` routes to `/frontend_public_auth`.
+6. Frontend Playwright `public_auth_e2e/` suite was subsequently removed during Selenium-only repository cleanup; live UI E2E is consolidated under `backend-selenium/`.
 
 ## Remaining Runtime Items (Explicitly Open — Not Claimed Passed)
 - `05`: Live API round-trips against running backend `:4000`.
@@ -25,4 +25,4 @@ Scope: `frontend/src/app/frontend_public_auth/` (`Y = 4` submodules) + approved 
 - `28`: `next build` route bundle sizes & live CWV (`LCP`, `INP`, `CLS`).
 - `30`: Live browser verification across `320–1920px`, `200%` zoom, and `2×` text.
 - `32` (live portion): Browser EN↔HI cookie/header reload verification on running `:3000` (static parity `100%`, `request.ts` fixed).
-- Playwright execution of `public_auth_e2e/PublicAuthRoutes.spec.ts`.
+- Live Selenium E2E execution against running `:3000` / `:4000` (`backend-selenium/`).

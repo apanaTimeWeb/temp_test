@@ -5,11 +5,9 @@
  */
 export const ADMIN_MEMBERS_BLACKLIST_ROUTES = {
   ROOT: '/admin/admin_members/members_blacklist',
-  DETAIL: null as ((id: string) => string) | null,
 } as const;
 
 export const ADMIN_MEMBERS_BLACKLIST_API = {
   LIST: '/api/v1/admin/members/blacklist',
-  DETAIL: (id: string): string => `/api/v1/admin/members/blacklist/${encodeURIComponent(id)}`,
   REVOKE: (id: string): string => `/api/v1/admin/members/blacklist/${encodeURIComponent(id)}/revoke`,
 } as const;

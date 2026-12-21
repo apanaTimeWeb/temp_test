@@ -2,7 +2,6 @@
 export const ADMIN_STAFF_DIRECTORY_ROUTES = {
   route: '/admin/admin_staff/staff_directory',
   ROOT: '/admin/admin_staff/staff_directory',
-  DETAIL: (id: string) => `/admin/admin_staff/staff_directory/${encodeURIComponent(id)}`,
 } as const;
 
 export const ADMIN_STAFF_DIRECTORY_API = {

@@ -68,7 +68,7 @@ No sibling imports, barrel files, or custom CSS. All endpoints pass through `req
 - `tests/public_auth_sign_in.api.test.ts`: UUIDv4 guard, null-data replay, malformed envelope, field error preservation without raw copy leakage, all backend error codes, and transport rejection.
 - `tests/PublicAuthSignInPage.test.tsx`: EN↔HI `NextIntlClientProvider` render (zero `MISSING_MESSAGE`), no demo-fill, `?registered=1` banner, `maxLength="255"`, empty-submit focus, role selection without prefill, password toggle, server field & root errors, pending lock & retry, single `<h1>`, non-clipped layout, native WhatsApp token, server-verified role redirect (`mustChangePassword`), and ErrorBoundary retry recovery.
 - `tests/public_auth_sign_in_hooks_and_utils.test.ts`: `usePublicAuthIdempotencyKey` reuse/rotation, `usePublicAuthLoginMutation` server-role precedence & `queryClient.clear()`, Zod schema DTO limits/trimming, and `requirePublicAuthEndpointPath` security cases.
-- Playwright E2E (`public_auth_e2e/PublicAuthRoutes.spec.ts`): `DEFERRED_TO_HOST_RUNTIME` until local backend/frontend servers run.
+- Live Selenium E2E (`backend-selenium/`): `DEFERRED_TO_HOST_RUNTIME` until local backend/frontend servers run.
 
 ## 17. Localization
 **ADR-1:** Module-owned `locales/public_auth_en.json` and `locales/public_auth_hi.json` retain root key `AUTH` for host `src/lib/i18n.ts` deep-merge compatibility. Keys include `VALIDATION.emailMax`, `VALIDATION.passwordMax`, and `errors.databaseUnavailable` with 100% EN/HI parity.
@@ -83,7 +83,7 @@ See `public_auth_sign_in_theme_contract.md`. Legacy `PublicAuthSignInStyles.css`
 - **Primary Route:** `/auth/login` → `/frontend_public_auth/auth_sign_in`
 - **Unit / Component Tests:** `npx vitest run src/app/frontend_public_auth/auth_sign_in`
 - **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthSignInHarness.tsx` (includes `QueryClientProvider`, `NextIntlClientProvider` EN/HI switcher, and all 12 MSW scenarios)
-- **Playwright E2E:** `public_auth_e2e/PublicAuthRoutes.spec.ts` (`DEFERRED_TO_HOST_RUNTIME`)
+- **Live Browser E2E:** Python Selenium under `backend-selenium/` (`DEFERRED_TO_HOST_RUNTIME`; former `public_auth_e2e/` removed)
 
 ## 21. Module Portability & Host Integration Guide
 1. Copy `auth_sign_in/` under `src/app/frontend_public_auth/`.
@@ -97,7 +97,7 @@ See `public_auth_sign_in_theme_contract.md`. Legacy `PublicAuthSignInStyles.css`
 - [x] 12 envelope-symmetric MSW v2 scenarios + EN/HI standalone harness
 - [x] Zero custom `.css`, zero raw hex/emojis, Lucide `size={18}` standardized icons
 - [x] Strict UUIDv4 `Idempotency-Key` + `StatusCodes` + `z.discriminatedUnion`
-- [ ] Live browser Playwright E2E, 7-viewport visual screenshots, and `next build` bundle metrics (`DEFERRED_TO_HOST_RUNTIME`)
+- [ ] Live browser Selenium E2E, 7-viewport visual screenshots, and `next build` bundle metrics (`DEFERRED_TO_HOST_RUNTIME`)
 
 | Version | Date | Author / Agent | Changes |
 |---|---|---|---|

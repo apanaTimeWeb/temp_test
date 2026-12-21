@@ -55,4 +55,4 @@ Each child owns English and Hindi `AUTH` locale fragments under `locales/public_
 
 ## Tests and runtime verification
 
-All four submodules include Vitest + RTL unit/component tests, API contract tests, hook/util tests, standalone MSW harnesses, and strict disposable `tsc --noEmit` verification. Playwright smoke/E2E lives at `frontend/public_auth_e2e/PublicAuthRoutes.spec.ts`. Static/offline checks are green (`91` module tests + host `api.test.ts`); live browser/server verification against running `:3000` and `:4000` services remains deferred and is tracked honestly in `RE_AUDIT_CHECKLIST_RESULT.md`.
+All four submodules include Vitest + RTL unit/component tests, API contract tests, hook/util tests, standalone MSW harnesses, and strict disposable `tsc --noEmit` verification. Live browser E2E uses Python Selenium under `backend-selenium/` (former frontend Playwright `public_auth_e2e/` was removed in Selenium-only cleanup). Static/offline checks are green (`91` module tests + host `api.test.ts`); live browser/server verification against running `:3000` and `:4000` services remains deferred and is tracked honestly in `RE_AUDIT_CHECKLIST_RESULT.md`.

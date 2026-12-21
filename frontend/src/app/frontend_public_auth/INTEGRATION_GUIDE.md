@@ -30,11 +30,8 @@ All requests go through `@/lib/api` (`apiFetch`) with `credentials: 'include'`, 
 ## 4. Verification Commands
 ```bash
 cd frontend
-npx eslint "src/app/frontend_public_auth/**/*.{ts,tsx}" src/lib/api.ts src/lib/api.test.ts src/i18n/request.ts public_auth_e2e/PublicAuthRoutes.spec.ts
+npx eslint "src/app/frontend_public_auth/**/*.{ts,tsx}" src/lib/api.ts src/lib/api.test.ts src/i18n/request.ts
 npx vitest run src/app/frontend_public_auth src/lib/api.test.ts
 npx tsc --noEmit
 ```
-Live E2E (requires `:3000` and `:4000` running):
-```bash
-npx playwright test public_auth_e2e/PublicAuthRoutes.spec.ts
-```
+Live browser E2E is run via Python Selenium under `backend-selenium/` (requires `:3000` and `:4000` running).

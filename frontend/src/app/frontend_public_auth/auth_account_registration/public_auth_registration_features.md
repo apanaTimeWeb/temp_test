@@ -120,7 +120,7 @@ No read cache owned by this submodule. Idempotency key resets on form edit and a
 - Closed: Contrast-failing `text-primary`/`text-secondary`/`text-danger`/`text-success` tokens replaced.
 - Closed: Hardcoded `"LibraryOS"` replaced with `t('BRAND')`.
 - Closed: Dual component export split into `PublicAuthRegistrationBrandBanner.tsx` and `PublicAuthRegistrationHeader.tsx`.
-- Open runtime note: Full live browser Playwright E2E against running backend (`DEFERRED_TO_HOST_RUNTIME` — backend/frontend servers not running in this session).
+- Open runtime note: Full live browser Selenium E2E against running backend (`DEFERRED_TO_HOST_RUNTIME` — backend/frontend servers not running in this session).
 
 ## 19. Rule Compliance Checklist
 - Rule 11 URL config (`_ROUTES` + `_API` `as const`): Compliant.

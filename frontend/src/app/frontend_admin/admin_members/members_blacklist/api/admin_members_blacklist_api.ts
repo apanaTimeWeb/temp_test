@@ -5,13 +5,6 @@ import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/me
 import { apiFetch } from '@/lib/api';
 import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
-export class AdminBlacklistApiContractMissingError extends Error {
-  constructor() {
-    super('Blacklist API endpoint/response contract is not supplied; no request was sent.');
-    this.name = 'AdminBlacklistApiContractMissingError';
-  }
-}
-
 /** Maps only schema-supported fields; absent or blank display data is shown as unknown. */
 export function nonBlankAdminBlacklistDisplayValue(value: string | undefined): string { return value?.trim() || '—'; }
 const nonBlank = nonBlankAdminBlacklistDisplayValue;
@@ -63,7 +56,6 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
 
 export async function fetchAdminBlacklist(branchId?: string, opts?: { limit?: number }): Promise<AdminBlacklistRecord[]> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
-  if (!endpoint) throw new AdminBlacklistApiContractMissingError();
   const qs = new URLSearchParams();
   if (opts?.limit) qs.set('limit', String(opts.limit));
   if (branchId && branchId.toUpperCase() !== 'ALL') qs.set('branchId', branchId);
@@ -102,7 +94,6 @@ export async function createAdminBlacklistEntry(payload: {
   incidentNotes?: string;
 }, idempotencyKey: string): Promise<AdminBlacklistRecord> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
-  if (!endpoint) throw new AdminBlacklistApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(endpoint, {
     method: 'POST',
     idempotencyKey,
