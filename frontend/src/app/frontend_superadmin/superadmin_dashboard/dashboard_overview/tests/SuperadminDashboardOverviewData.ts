@@ -4,7 +4,7 @@ import type {
   SuperadminDashboardRecentActivityItem,
 } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
-import { SUPERADMIN_DASHBOARD_12_KPIS } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewKpiData';
+import { SUPERADMIN_DASHBOARD_12_KPIS } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/tests/SuperadminDashboardOverviewKpiData';
 
 export const SUPERADMIN_DASHBOARD_INITIAL_DATA: SuperadminDashboardDataResponse = {
   kpiCards: SUPERADMIN_DASHBOARD_12_KPIS,

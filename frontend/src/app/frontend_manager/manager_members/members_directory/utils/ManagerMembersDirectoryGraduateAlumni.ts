@@ -77,7 +77,7 @@ export function graduateMemberToAlumni(
     details.depositSettlementStatus === 'Refunded' && details.depositAmount
       ? ` Deposit ${formatDirectoryInrRupees(details.depositAmount)} refunded.`
       : details.depositSettlementStatus === 'Held'
-      ? ` Note: Deposit (${formatDirectoryInrRupees(details.depositAmount || 500)}) pending clearance.`
+      ? ` Note: Deposit${details.depositAmount ? ` (${formatDirectoryInrRupees(details.depositAmount)})` : ''} pending clearance.`
       : '';
 
   toast.success(

@@ -193,9 +193,6 @@ export function ManagerLockersManagementClient() {
                   </span>
                 </div>
                 <p className="text-xs text-text-secondary mt-0.5">Manage locker allocations, key handovers, security deposits, and real-time availability</p>
-                <p className="sr-only" role="status" data-testid="manager-seats-contract-warning">
-                  {tManagerUi('sample_data_only_writes_are_disabled_until_the_verified_8ca5b6')}
-                </p>
               </div>
             </div>
 

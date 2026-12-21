@@ -135,8 +135,8 @@ export default function AdminSeatsMatrixBulkGenerateModal({
               <button type="button" onClick={() => applyPreset('CAB-', 1, 20, 'Premium Reserved Cabin')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
                 20 Cabins (CAB-01..20)
               </button>
-              <button type="button" onClick={() => applyPreset('A-', 1, 30, 'AC Silent Hall A')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-success motion-safe:transition-colors">
-                Hall A (A-01..30)
+              <button type="button" onClick={() => applyPreset('A-', 1, 30, 'Dedicated AC Zone')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-success motion-safe:transition-colors">
+                Section A (A-01..30)
               </button>
             </div>
           </div>
@@ -172,7 +172,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
               >
                 <option value="Standard Dedicated">Standard Dedicated Desk</option>
                 <option value="Premium Reserved Cabin">Premium Private Cabin</option>
-                <option value="AC Silent Hall A">AC Silent Study Zone</option>
+                <option value="Dedicated AC Zone">AC Silent Study Zone</option>
                 <option value="Night Owl Special Desk">Night Owl Special Desk</option>
               </select>
             </div>

@@ -90,7 +90,7 @@ export class SuperadminDashboardOverviewReadRepository {
            FROM public.superadmin_saas_subscriptions WHERE deleted_at IS NULL`,
         ),
         this.runQuery<DashboardCountRow>(
-          `SELECT count(*) FILTER (WHERE LOWER(COALESCE(status, 'Open')) IN ('open', 'in-progress', 'reopened', 'escalated'))::int AS active FROM public.superadmin_support_tickets WHERE deleted_at IS NULL`,
+          `SELECT count(*) FILTER (WHERE LOWER(COALESCE(status, 'Open')) IN ('open', 'in-progress', 'reopened', 'escalated'))::int AS active FROM public.superadmin_support_tickets_records WHERE deleted_at IS NULL`,
         ),
         this.runQuery<DashboardCountRow>(
           `SELECT count(*) FILTER (WHERE status = 'ACTIVE')::int AS active FROM public.user_sessions`,
@@ -139,10 +139,10 @@ export class SuperadminDashboardOverviewReadRepository {
           sinceParam,
         ),
         this.runQuery<DashboardTicketRow>(
-          `SELECT t.id::text AS id, t.library_id::text AS library_id, l.name AS library_name,
-                  (SELECT p.name FROM public.superadmin_saas_subscriptions s JOIN public.superadmin_saas_plans p ON p.id = s.plan_id WHERE s.library_id = t.library_id AND s.deleted_at IS NULL AND p.deleted_at IS NULL ORDER BY s.created_at DESC LIMIT 1) AS current_plan,
-                  t.subject, t.priority, t.status, t.category, t.sla_due_at, t.created_at, t.updated_at
-           FROM public.superadmin_support_tickets t LEFT JOIN public.libraries l ON l.id = t.library_id AND l.deleted_at IS NULL
+          `SELECT t.id::text AS id, t.library_id::text AS library_id, COALESCE(NULLIF(t.tenant_name, ''), l.name) AS library_name,
+                  (SELECT p.name FROM public.superadmin_saas_subscriptions s JOIN public.superadmin_saas_plans p ON p.id = s.plan_id WHERE s.library_id::text = t.library_id::text AND s.deleted_at IS NULL AND p.deleted_at IS NULL ORDER BY s.created_at DESC LIMIT 1) AS current_plan,
+                  t.subject, t.priority, t.status, t.category, NULL::timestamptz AS sla_due_at, t.created_at, t.updated_at
+           FROM public.superadmin_support_tickets_records t LEFT JOIN public.libraries l ON l.id::text = t.library_id::text AND l.deleted_at IS NULL
            WHERE t.deleted_at IS NULL AND LOWER(COALESCE(t.status, 'Open')) IN ('open', 'in-progress', 'reopened', 'escalated') ${ticketFilter}
            ORDER BY t.updated_at DESC, t.id DESC LIMIT 10`,
           sinceParam,

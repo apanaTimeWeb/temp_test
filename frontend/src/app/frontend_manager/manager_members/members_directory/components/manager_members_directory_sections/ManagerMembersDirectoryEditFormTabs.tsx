@@ -24,7 +24,6 @@ const SHIFT_OPTIONS = [
   { id: 'Full Day', label: 'Full Day Access', hours: '06:00 AM – 10:00 PM', badge: '16 Hrs', fullName: 'Full Day (06:00 AM – 10:00 PM)' },
 ];
 
-const FLOORS = ['Ground Floor (AC Hall)', '1st Floor (General Study)', '2nd Floor (Silent Zone)'];
 const GOALS = ['UPSC Civil Services', 'State PSC', 'SSC CGL / CHSL', 'Banking / IBPS / SBI', 'NEET (Medical)', 'JEE (Engineering)', 'CA / CS / Commerce', 'General Studies & Research'];
 const INPUT_CLS = 'mgr-input w-full focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none';
 
@@ -202,10 +201,15 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
 
         <div>
           <label htmlFor="edit-member-floor" className="block text-xs font-semibold text-text-secondary mb-1">Floor Allocation</label>
-          <select id="edit-member-floor" className={INPUT_CLS} value={formData.floor || ''} onChange={(e) => onChange('floor', e.target.value)}>
-            <option value="">-- Unassigned / Any Floor --</option>
-            {FLOORS.map((floor) => <option key={floor} value={floor}>{floor}</option>)}
-          </select>
+          <input
+            id="edit-member-floor"
+            type="text"
+            maxLength={120}
+            className={INPUT_CLS}
+            placeholder="e.g. Ground Floor, Section A"
+            value={formData.floor || ''}
+            onChange={(e) => onChange('floor', e.target.value)}
+          />
         </div>
       </div>
     );

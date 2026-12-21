@@ -67,7 +67,7 @@ export function ManagerMembersAlumniTableRow({
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
               <AlertTriangle size={12} className="shrink-0 text-warning-text" aria-hidden="true" />
-              <span>{tManagerUi('deposit_held_badge', { amount: formatAlumniInr(alumnus.depositAmount || 500) })}</span>
+              <span>{alumnus.depositAmount ? tManagerUi('deposit_held_badge', { amount: formatAlumniInr(alumnus.depositAmount) }) : 'Deposit Held'}</span>
             </span>
             <a
               href={getDepositSettlementFinanceUrl(alumnus.name, alumnus.phone)}

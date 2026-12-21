@@ -63,7 +63,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
   if (!isOpen || !referral) return null;
 
   const referrerDetails = parseReferrerInfo(referral.referrer);
-  const standardFee = referrerDetails.monthlyFee || 1800;
+  const standardFee = referrerDetails.monthlyFee ?? 0;
   const netPayable = Math.max(0, standardFee - discountAmount);
 
   const handleApply = (e: React.FormEvent) => {

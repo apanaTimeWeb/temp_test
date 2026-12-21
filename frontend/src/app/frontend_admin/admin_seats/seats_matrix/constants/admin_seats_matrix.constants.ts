@@ -33,14 +33,6 @@ export const ADMIN_SEAT_MATRIX_SHIFTS = [
   'Full Day',
 ] as const;
 
-export const ADMIN_SEAT_MATRIX_DEFAULT_SHIFT_OPTIONS = [
-  'Morning',
-  'Afternoon',
-  'Evening',
-  'Night',
-  'Full Day',
-] as const;
-
 export const ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS = [
   'all',
   'free',

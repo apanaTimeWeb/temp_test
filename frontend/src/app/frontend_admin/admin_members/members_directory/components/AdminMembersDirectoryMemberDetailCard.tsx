@@ -150,35 +150,20 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
       return;
     }
     const reasonText = waiverReason.trim() || 'Authorized by Admin';
-    if (isUuid) {
-      const sig = `${member.id}:${waiverCategory}:${amt}:${reasonText}`;
-      if (waiverKeyRef.current?.signature !== sig) {
-        waiverKeyRef.current = { signature: sig, key: createIdempotencyKey() };
-      }
-      grantWaiverMutation.mutate({
-        payload: { category: waiverCategory, amountMinor: Math.round(amt * 100), reason: reasonText },
-        idempotencyKey: waiverKeyRef.current.key,
+    if (!isUuid) {
+      toast.error('Cannot save waiver until this member record is synced with the server.', {
+        id: 'admin-member-waiver-unsynced',
       });
       return;
     }
-    const label = WAIVER_CATEGORY_LABELS[waiverCategory];
-    const formattedAmt = formatAdminMembersDirectoryCurrency(amt, locale, 0, currencyCode);
-    const newWaiver: MemberPaymentRecord = {
-      id: `WAV-2026-${memberIdClean}${crypto.randomUUID().slice(0, 4).toUpperCase()}`,
-      date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      title: `Special Admin Credit: ${label}`,
-      amount: `-${formattedAmt}`,
-      mode: 'Admin Credit Memo',
-      ref: 'AUTH-ADMIN',
-      status: 'Approved by Admin',
-      isWaiver: true,
-      category: label,
-      reason: reasonText,
-    };
-    setLocalWaivers((prev) => [newWaiver, ...prev]);
-    setShowWaiverModal(false);
-    toast.success(`Fee waiver recorded: ${formattedAmt}`, { id: 'admin-member-waiver-success' });
-    setPreviewWaiverSlip({ id: newWaiver.id, date: newWaiver.date, title: newWaiver.title, amount: formattedAmt, category: label, reason: newWaiver.reason });
+    const sig = `${member.id}:${waiverCategory}:${amt}:${reasonText}`;
+    if (waiverKeyRef.current?.signature !== sig) {
+      waiverKeyRef.current = { signature: sig, key: createIdempotencyKey() };
+    }
+    grantWaiverMutation.mutate({
+      payload: { category: waiverCategory, amountMinor: Math.round(amt * 100), reason: reasonText },
+      idempotencyKey: waiverKeyRef.current.key,
+    });
   };
 
   return (

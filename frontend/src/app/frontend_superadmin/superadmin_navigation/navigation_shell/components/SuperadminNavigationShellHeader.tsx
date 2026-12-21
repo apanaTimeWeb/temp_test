@@ -42,7 +42,7 @@ export default function SuperadminNavigationShellHeader({
   const [accountOpen, setAccountOpen] = useState(false);
   const [hour, setHour] = useState<number>(-1);
   const [storedUserName, setStoredUserName] = useState<string>('Super Admin');
-  const [localAlerts, setLocalAlerts] = useState<SystemAlert[]>(DEFAULT_SYSTEM_ALERTS);
+  const [localAlerts, setLocalAlerts] = useState<SystemAlert[]>([]);
   const logoutTriggerRef = useRef<HTMLButtonElement | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
 

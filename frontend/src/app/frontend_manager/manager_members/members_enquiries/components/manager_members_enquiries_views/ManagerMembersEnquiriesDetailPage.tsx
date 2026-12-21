@@ -48,15 +48,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   const { enquiryQuery, addFollowUp, changeStatus } = useManagerMembersEnquiriesDetail(id);
   const enquiry = enquiryQuery.data;
   const followUpForm = useForm<ManagerMembersEnquiriesFollowUpFormData>({ resolver: zodResolver(managerCrmFollowUpDraftSchema), defaultValues: { date: '', remark: '' } });
-  const [localFollowUps, setLocalFollowUps] = useState<Array<{ id: string; date: string; time: string; remark: string; by: string }>>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const stored = readBrowserSessionStorageItem(`manager_crm_followups_${id}`);
-      return stored.available && stored.value ? JSON.parse(stored.value) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const handleAddFollowUp = async (data: { date: string; remark: string }) => {
     await addFollowUp(data);
@@ -152,7 +143,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             yesterdayLabel={tManagerUi('yesterday')}
           />
           <ManagerMembersEnquiriesActivityTimeline
-            followUps={[...localFollowUps, ...(enquiry.followUps || [])]}
+            followUps={enquiry.followUps || []}
             locale={locale}
             title={tManagerUi('activity_timeline')}
             emptyLabel={tManagerUi('no_follow_ups_recorded_yet')}
