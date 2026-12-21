@@ -13,7 +13,6 @@ frontend_public_auth/
 ├── public_auth_features.md
 ├── public_auth_forbidden.md
 ├── public_auth_theme_contract.md
-├── INTEGRATION_GUIDE.md
 ├── RE_AUDIT_CHECKLIST_RESULT.md
 ├── auth_sign_in/
 ├── auth_account_registration/
