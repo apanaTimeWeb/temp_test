@@ -11,6 +11,8 @@ import {
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import { ManagerPaymentPromisesQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
 import { mapManagerFinancePaymentPromisesListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-mappers/manager-finance-payment-promises-rag.mapper.js';
@@ -41,7 +43,8 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerPtpActorContext
 
 @ApiTags('Manager Finance - Payment Promises')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:finance-payment-promises')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/finance/payment-promises')
 export class ManagerFinancePaymentPromisesQueryController {

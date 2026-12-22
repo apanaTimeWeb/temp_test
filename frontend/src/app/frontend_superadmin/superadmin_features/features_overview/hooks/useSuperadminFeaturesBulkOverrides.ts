@@ -3,7 +3,12 @@ import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { saveTenantOverride, deleteTenantOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
-import type { TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
+import type {
+  FeaturePortalScope,
+  FeatureTenantOption,
+  ModuleDefinition,
+  TenantModuleOverride,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import {
   filterOutOverride,
   createBulkOverrides,
@@ -14,6 +19,8 @@ interface UseBulkOverridesProps {
   selectedTenantId: string;
   selectedBranch: { id: string; name: string } | undefined;
   selectedBranchId: string;
+  activeCatalog: readonly ModuleDefinition[];
+  portalTab: FeaturePortalScope;
   overrides: TenantModuleOverride[];
   setOverrides: Dispatch<SetStateAction<TenantModuleOverride[]>>;
   showNotification: (msg: string, type?: 'success' | 'info') => void;
@@ -24,6 +31,8 @@ export function useSuperadminFeaturesBulkOverrides({
   selectedTenantId,
   selectedBranch,
   selectedBranchId,
+  activeCatalog,
+  portalTab,
   overrides,
   setOverrides,
   showNotification,
@@ -34,11 +43,20 @@ export function useSuperadminFeaturesBulkOverrides({
       if (selectedTenantId === 'global' || !selectedTenant) return;
       const previousOverrides = overrides;
       const branchTarget = selectedBranchId !== 'all' ? selectedBranch : undefined;
-      const newItems = createBulkOverrides(status, label, selectedTenant, branchTarget);
+      const newItems = createBulkOverrides(status, label, selectedTenant, branchTarget, activeCatalog, portalTab);
+      const targetIds = new Set(newItems.map((i) => i.moduleId));
 
       setOverrides([
         ...newItems,
-        ...filterOutOverride(previousOverrides, selectedTenant.id, branchTarget?.id),
+        ...previousOverrides.filter(
+          (o) =>
+            !(
+              o.tenantId === selectedTenant.id &&
+              (o.branchId ?? '') === (branchTarget?.id ?? '') &&
+              targetIds.has(o.moduleId) &&
+              (o.portalScope ?? 'BOTH') === portalTab
+            ),
+        ),
       ]);
       const statusWord = status === 'Force_Enabled' ? 'enabled' : 'disabled';
       void Promise.all(
@@ -53,9 +71,17 @@ export function useSuperadminFeaturesBulkOverrides({
           const persisted = results.map((r) => r.data);
           setOverrides((prev) => [
             ...persisted,
-            ...filterOutOverride(prev, selectedTenant.id, branchTarget?.id),
+            ...prev.filter(
+              (o) =>
+                !(
+                  o.tenantId === selectedTenant.id &&
+                  (o.branchId ?? '') === (branchTarget?.id ?? '') &&
+                  targetIds.has(o.moduleId) &&
+                  (o.portalScope ?? 'BOTH') === portalTab
+                ),
+            ),
           ]);
-          showNotification(`All 16 modules force-${statusWord} for ${selectedTenant.name}.`, 'success');
+          showNotification(`${newItems.length} modules force-${statusWord} for ${selectedTenant.name}.`, 'success');
         })
         .catch(() => {
           setOverrides(previousOverrides);
@@ -64,19 +90,32 @@ export function useSuperadminFeaturesBulkOverrides({
           });
         });
     },
-    [selectedTenantId, selectedTenant, selectedBranchId, selectedBranch, overrides, setOverrides, showNotification, t]
+    [selectedTenantId, selectedTenant, selectedBranchId, selectedBranch, activeCatalog, portalTab, overrides, setOverrides, showNotification, t]
   );
 
   const resetAllForCurrentScope = useCallback(() => {
     if (selectedTenantId === 'global' || !selectedTenant) return;
     const previousOverrides = overrides;
     const branchTargetId = selectedBranchId !== 'all' ? selectedBranchId : undefined;
+    const catalogIds = new Set(activeCatalog.map((m) => m.id));
     const toDelete = previousOverrides.filter(
       (o) =>
         o.tenantId === selectedTenant.id &&
-        (branchTargetId ? o.branchId === branchTargetId : !o.branchId),
+        (branchTargetId ? o.branchId === branchTargetId : !o.branchId) &&
+        catalogIds.has(o.moduleId) &&
+        (o.portalScope ?? 'BOTH') === portalTab,
     );
-    setOverrides(filterOutOverride(previousOverrides, selectedTenant.id, branchTargetId));
+    setOverrides(
+      previousOverrides.filter(
+        (o) =>
+          !(
+            o.tenantId === selectedTenant.id &&
+            (o.branchId ?? '') === (branchTargetId ?? '') &&
+            catalogIds.has(o.moduleId) &&
+            (o.portalScope ?? 'BOTH') === portalTab
+          ),
+      ),
+    );
     if (toDelete.length > 0) {
       void Promise.all(toDelete.map((o) => deleteTenantOverride(o.id)))
         .then((results) => {
@@ -93,7 +132,7 @@ export function useSuperadminFeaturesBulkOverrides({
     } else {
       showNotification(`All module overrides cleared for ${selectedTenant.name}. Restored to plan defaults.`, 'info');
     }
-  }, [selectedTenantId, selectedTenant, selectedBranchId, overrides, setOverrides, showNotification, t]);
+  }, [selectedTenantId, selectedTenant, selectedBranchId, activeCatalog, portalTab, overrides, setOverrides, showNotification, t]);
 
   return {
     enableAllForCurrentScope: () => performBulkOverride('Force_Enabled', 'enabled'),

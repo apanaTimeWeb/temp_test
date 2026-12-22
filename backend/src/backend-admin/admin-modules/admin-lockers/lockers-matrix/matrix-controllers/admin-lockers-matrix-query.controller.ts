@@ -6,6 +6,8 @@ import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
@@ -18,7 +20,8 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminLockerPolicyDomain, AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 
 @ApiTags('Admin Lockers - Matrix')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('admin:lockers-matrix')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/seats_shifts_lockers/lockers')
 export class AdminLockersMatrixQueryController {

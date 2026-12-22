@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Service orchestrating group admissions with verified actor, branch scope, and tenant date.
 // FLOW: controllers -> ManagerMembersGroupAdmissionService -> guard helper -> repository
 
-import { HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import {
   MANAGER_GROUP_ADMISSION_LIMITS,
@@ -42,6 +44,7 @@ export class ManagerMembersGroupAdmissionService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersGroupAdmissionRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   async listGroups(
@@ -118,6 +121,9 @@ export class ManagerMembersGroupAdmissionService {
     const ds = assertGrpDb(this.dataSource);
     return runGrpOp(async () => {
       const data = await ds.transaction(async (em) => {
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: members.length });
+        }
         const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.createGroupAdmission(em, validLibraryId, {
           branchId: validBranchId, groupName,

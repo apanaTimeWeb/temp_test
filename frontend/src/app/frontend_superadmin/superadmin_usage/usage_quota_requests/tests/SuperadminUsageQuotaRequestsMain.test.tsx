@@ -61,5 +61,31 @@ describe('SuperadminUsageQuotaRequestsMain Component', () => {
     fireEvent.click(approveButtons[0]);
     expect(screen.getByText(/Approve Resource Quota Expansion/i)).toBeInTheDocument();
     expect(screen.getByText(/Approved Capacity Limit/i)).toBeInTheDocument();
+    expect(screen.getByText(/Plan Upgrade Required to Activate Limit/i)).toBeInTheDocument();
+    expect(screen.getByText(/does not automatically change this library's live quota limit/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open Subscriptions/i }).getAttribute('href')).toBe(
+      '/superadmin/superadmin_subscriptions/subscriptions_overview',
+    );
+    expect(screen.getByRole('link', { name: /Open Plans Catalog/i }).getAttribute('href')).toBe(
+      '/superadmin/superadmin_plans/plans_pricing_catalog',
+    );
+    expect(screen.getByRole('button', { name: /Approve Request \(Log Decision\)/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Approved Capacity Limit/i).getAttribute('max')).toBe('1000000');
+    expect(screen.getByLabelText(/SuperAdmin Approval Note/i).getAttribute('maxlength')).toBe('500');
+    expect(screen.queryByText(/Expand Quota/i)).toBeNull();
+    expect(screen.queryByText(/Active expanded allocations/i)).toBeNull();
+    expect(screen.queryByText(/Active Addons/i)).toBeNull();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByText(/Approve Resource Quota Expansion/i)).toBeNull();
+  });
+
+  it('shows Upgrade Plan action link for approved requests and maxLength=500 on reject modal', () => {
+    renderWithClient(<SuperadminUsageQuotaRequestsMain />);
+    const rejectButtons = screen.getAllByRole('button', { name: /Reject/i });
+    fireEvent.click(rejectButtons[0]);
+    expect(screen.getByLabelText(/Reason for Denial/i).getAttribute('maxlength')).toBe('500');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByText(/Reject Quota Request/i)).toBeNull();
   });
 });

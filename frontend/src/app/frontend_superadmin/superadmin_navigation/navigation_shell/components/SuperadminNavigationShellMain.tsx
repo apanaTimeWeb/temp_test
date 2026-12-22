@@ -44,8 +44,8 @@ export default function SuperadminNavigationShellMain({ children }: { children: 
 
   if (!isSuperadminRoute) return <>{children}</>;
 
-  // Show verification indicator only if client-side authorization explicitly failed
-  if (verifiedPath === null && process.env.NODE_ENV === 'production') {
+  // Fail closed when client-side session verification has not succeeded (server guards remain authoritative)
+  if (verifiedPath === null) {
     return (
       <div className="superadmin-theme sa-shell-verification" role="status" aria-busy="true" aria-label={t("COPY.VERIFYING_SUPER_ADMIN_ACCESS")}>
         <div className="mx-auto mt-16 max-w-xl space-y-3 p-6" aria-hidden="true">

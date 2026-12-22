@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { MANAGER_DASHBOARD_OVERVIEW_MESSAGES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-constants/manager-dashboard-overview.constants.js';
@@ -29,6 +29,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 @Injectable()
 export class ManagerDashboardOverviewService {
+  private readonly logger = new Logger(ManagerDashboardOverviewService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -108,6 +110,17 @@ export class ManagerDashboardOverviewService {
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      const pgCode = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+      const errName = err instanceof Error ? err.name : typeof err;
+      const errMessage = err instanceof Error ? err.message.slice(0, 300) : 'non-error';
+      this.logger.error({
+        event: 'MANAGER.DASH_OVERVIEW.QUERY_FAILED',
+        slice,
+        requestId: actor.requestId ?? null,
+        pgCode,
+        errName,
+        errMessage,
+      });
       throw new ManagerDashboardOverviewTransactionFailedException();
     }
   }

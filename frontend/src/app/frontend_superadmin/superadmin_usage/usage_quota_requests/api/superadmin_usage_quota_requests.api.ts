@@ -35,7 +35,10 @@ function unwrapEnvelope(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
   const obj = raw as Record<string, unknown>;
   if ('success' in obj && obj.success === false) {
-    throw new Error('Unexpected response from quota requests API');
+    throw Object.assign(new Error('Unexpected response from quota requests API'), {
+      statusCode: typeof obj.statusCode === 'number' ? obj.statusCode : undefined,
+      errorCode: typeof obj.errorCode === 'string' ? obj.errorCode : undefined,
+    });
   }
   if ('data' in obj && obj.data !== undefined && obj.data !== null) {
     return obj.data;

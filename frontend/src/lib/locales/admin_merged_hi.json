@@ -1114,7 +1114,19 @@
     "NOTIFICATIONS_EMPTY": "अभी कोई सूचना नहीं है",
     "ROLE_LABEL": "भूमिका:",
     "STATUS_LABEL": "स्थिति:",
-    "STATUS_ONLINE": "ऑनलाइन"
+    "STATUS_ONLINE": "ऑनलाइन",
+    "FEATURE_LOCKED_TITLE": "यह फ़ीचर आपके प्लान में लॉक है",
+    "FEATURE_LOCKED_DESCRIPTION": "यह मॉड्यूल एक पेड ऐड-ऑन है या इसके लिए उच्च सदस्यता प्लान आवश्यक है। अपनी लाइब्रेरी में पूरी पहुँच के लिए अपग्रेड करें।",
+    "FEATURE_DISABLED_TITLE": "मॉड्यूल अक्षम है",
+    "FEATURE_DISABLED_DESCRIPTION": "इस मॉड्यूल को प्लेटफ़ॉर्म प्रशासक द्वारा इस कार्यक्षेत्र के लिए बंद किया गया है।",
+    "FEATURE_CURRENT_PLAN_LABEL": "वर्तमान प्लान",
+    "FEATURE_BACK_TO_DASHBOARD": "डैशबोर्ड पर लौटें",
+    "FEATURE_UPGRADE_CTA": "अपग्रेड का अनुरोध करें",
+    "SUBSCRIPTION_SUSPENDED_TITLE": "सदस्यता निलंबित है",
+    "SUBSCRIPTION_SUSPENDED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता अभी निलंबित है। प्लान पुनः सक्रिय होने तक सभी परिचालन मॉड्यूल बंद हैं। आपका डेटा सुरक्षित है।",
+    "SUBSCRIPTION_EXPIRED_TITLE": "सदस्यता समाप्त हो गई है",
+    "SUBSCRIPTION_EXPIRED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता समाप्त या रद्द हो गई है। कार्य पुनः शुरू करने के लिए प्लान नवीनीकृत करें। आपका डेटा सुरक्षित है।",
+    "SUBSCRIPTION_VIEW_PLAN_CTA": "प्लान देखें और नवीनीकृत करें"
   },
   "ADMIN_REPORTS": {
     "ALL_BRANCHES": "सभी शाखाएँ",
@@ -2709,7 +2721,10 @@
     "NO_ACTIVE_BRANCH_IMPORT": "सदस्य आयात के लिए कोई सक्रिय शाखा उपलब्ध नहीं है।",
     "BULK_IMPORT_SUCCESS": "{count} छात्र निर्देशिका में सफलतापूर्वक आयात किए गए।",
     "BULK_IMPORT_FAILED_COUNT": "{count} छात्र आयात नहीं हो सके।",
-    "RENEWAL_REMINDER_QUEUED": "{name} के लिए नवीनीकरण अनुस्मारक कतार में जोड़ा गया।"
+    "RENEWAL_REMINDER_QUEUED": "{name} के लिए नवीनीकरण अनुस्मारक कतार में जोड़ा गया।",
+    "ERRORS_QUOTA_LIMIT_EXCEEDED": "आपके प्लान की सदस्य सीमा पूरी हो गई है। अधिक सदस्य जोड़ने के लिए प्लान अपग्रेड करें।",
+    "ERRORS_SUBSCRIPTION_SUSPENDED": "आपकी सदस्यता निलंबित है। नया रिकॉर्ड जोड़ने से पहले सहायता टीम से संपर्क करें।",
+    "ERRORS_SUBSCRIPTION_EXPIRED": "आपकी सदस्यता समाप्त हो गई है। नया रिकॉर्ड जोड़ने से पहले अपना प्लान नवीनीकृत करें।"
   },
   "ADMIN_ENQUIRIES": {
     "BREADCRUMB": "पूछताछ",
@@ -3201,7 +3216,8 @@
     "DOMAIN_ASSETS_SECTIONS": "संपत्ति अनुभाग",
     "DOMAIN_LOCKERS_SECTIONS": "लॉकर अनुभाग",
     "DOMAIN_SEATS_SECTIONS": "सीट अनुभाग",
-    "DOMAIN_SHIFTS_SECTIONS": "शिफ्ट अनुभाग"
+    "DOMAIN_SHIFTS_SECTIONS": "शिफ्ट अनुभाग",
+    "FEATURE_UPGRADE_BADGE": "अपग्रेड"
   },
   "ADMIN_ALLOCATIONS": {
     "exportMatrix": "मैट्रिक्स निर्यात करें",
@@ -4509,7 +4525,10 @@
     "notFoundBackToMatrix": "सीट मैट्रिक्स पर वापस जाएं",
     "errorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
     "errorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
-    "errorGeneric": "सीट मैट्रिक्स अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
+    "errorGeneric": "सीट मैट्रिक्स अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "errorQuotaLimitExceeded": "आपके प्लान की सदस्य सीमा पूरी हो गई है। अधिक सदस्य जोड़ने के लिए प्लान अपग्रेड करें।",
+    "errorSubscriptionSuspended": "आपकी सदस्यता निलंबित है। नया सदस्य जोड़ने से पहले सहायता टीम से संपर्क करें।",
+    "errorSubscriptionExpired": "आपकी सदस्यता समाप्त हो गई है। नया सदस्य जोड़ने से पहले अपना प्लान नवीनीकृत करें।"
   },
   "ADMIN_SHIFTS": {
     "exportMatrix": "मैट्रिक्स निर्यात करें",
@@ -5813,7 +5832,10 @@
     "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
     "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
     "SESSION_REVOKED_SUCCESS": "स्टाफ़ सत्र समाप्त कर दिया गया।",
-    "SESSION_REVOKE_ERROR": "सत्र समाप्त करने में विफल। कृपया पुनः प्रयास करें।"
+    "SESSION_REVOKE_ERROR": "सत्र समाप्त करने में विफल। कृपया पुनः प्रयास करें।",
+    "ERROR_QUOTA_LIMIT_EXCEEDED": "आपके प्लान की स्टाफ सीमा पूरी हो गई है। अधिक स्टाफ जोड़ने के लिए प्लान अपग्रेड करें।",
+    "ERROR_SUBSCRIPTION_SUSPENDED": "आपकी सदस्यता निलंबित है। स्टाफ जोड़ने से पहले सहायता टीम से संपर्क करें।",
+    "ERROR_SUBSCRIPTION_EXPIRED": "आपकी सदस्यता समाप्त हो गई है। स्टाफ जोड़ने से पहले अपना प्लान नवीनीकृत करें।"
   },
   "ADMIN_STAFF_ROLES_PERMISSIONS": {
     "BREADCRUMB": "स्मार्ट जिम 360 › एडमिन › अनुमतियाँ",

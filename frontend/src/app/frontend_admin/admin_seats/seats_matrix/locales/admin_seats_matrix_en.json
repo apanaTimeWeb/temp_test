@@ -316,6 +316,9 @@
     "notFoundBackToMatrix": "Back to Seat Matrix",
     "errorNetwork": "Network error. Please check your connection and try again.",
     "errorTimeout": "Request timed out. Please try again.",
-    "errorGeneric": "Unable to complete this seat matrix request. Please try again."
+    "errorGeneric": "Unable to complete this seat matrix request. Please try again.",
+    "errorQuotaLimitExceeded": "Your plan member limit has been reached. Upgrade your plan to enroll more members.",
+    "errorSubscriptionSuspended": "Your subscription is suspended. Please contact support to reactivate before enrolling members.",
+    "errorSubscriptionExpired": "Your subscription has expired. Please renew your plan before enrolling members."
   }
 }

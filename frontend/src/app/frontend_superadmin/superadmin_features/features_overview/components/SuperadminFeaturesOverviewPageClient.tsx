@@ -10,6 +10,7 @@ import SuperadminFeaturesOverviewHeaderKpis from '@/app/frontend_superadmin/supe
 import SuperadminFeaturesOverviewErrorFallback from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewErrorFallback';
 import SuperadminFeaturesOverviewScopeSelector from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewScopeSelector';
 import SuperadminFeaturesOverviewCategoryTabs from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewCategoryTabs';
+import SuperadminFeaturesOverviewPortalTabs from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewPortalTabs';
 import SuperadminFeaturesOverviewModuleCard from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewModuleCard';
 import SuperadminFeaturesOverviewMatrixTable from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewMatrixTable';
 import SuperadminFeaturesOverviewOverrideModal from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewOverrideModal';
@@ -21,8 +22,12 @@ export default function SuperadminFeaturesOverviewPageClient() {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   const {
-    platformStates,
     overrides,
+    portalTab,
+    setPortalTab,
+    bundleCount,
+    adminCount,
+    managerCount,
     selectedTenantId,
     selectedBranchId,
     selectedTenant,
@@ -97,7 +102,7 @@ export default function SuperadminFeaturesOverviewPageClient() {
       {/* Header and KPIs */}
       <SuperadminFeaturesOverviewSectionBoundary sectionName={t('boundary_kpis')}>
         <SuperadminFeaturesOverviewHeaderKpis
-          platformStates={platformStates}
+          platformStates={computedModules.map((m) => m.state)}
           overrides={overrides}
           onRefresh={() => void refreshAll()}
           isRefreshing={isRefreshing}
@@ -123,6 +128,15 @@ export default function SuperadminFeaturesOverviewPageClient() {
         onEnableAll={enableAllForCurrentScope}
         onDisableAll={disableAllForCurrentScope}
         onResetAll={resetAllForCurrentScope}
+      />
+
+      {/* Portal Scope Tabs: Commercial Bundles (16) | Admin Portal (34) | Manager Portal (36) */}
+      <SuperadminFeaturesOverviewPortalTabs
+        activeTab={portalTab}
+        onChangeTab={setPortalTab}
+        bundleCount={bundleCount}
+        adminCount={adminCount}
+        managerCount={managerCount}
       />
 
       {/* Category Tabs & Search Bar */}

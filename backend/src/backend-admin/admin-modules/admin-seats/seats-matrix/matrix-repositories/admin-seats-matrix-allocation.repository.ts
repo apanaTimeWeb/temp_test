@@ -10,6 +10,7 @@ import { AdminSeatsMatrixConflictException } from '@/backend-admin/admin-modules
 import { checkMatrixSeatActiveMember } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
+import type { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 import type {
   MatrixAllocateInput,
   MatrixSeatLockRow,
@@ -20,6 +21,7 @@ export async function allocateMatrixSeatRecord(
   libraryId: string,
   seat: MatrixSeatLockRow,
   input: MatrixAllocateInput,
+  quotaPolicy?: CoreQuotaPolicyService,
 ): Promise<{ id: string; status: string; memberId: string }> {
   if (seat.status === 'MAINTENANCE' || seat.status === 'BROKEN') {
     throw new AdminSeatsMatrixConflictException('Seat is under maintenance and cannot be allocated');
@@ -91,6 +93,9 @@ export async function allocateMatrixSeatRecord(
       [libraryId, memberId, input.studentName.trim(), cleanCode, cleanPhone, seat.id, resolvedShiftId, resolvedPlanId, resolvedLockerId, input.expiryDate?.trim() || null, ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE],
     );
   } else {
+    if (quotaPolicy) {
+      await quotaPolicy.assertCanCreate({ executor: manager, libraryId, resource: 'MEMBERS', delta: 1 });
+    }
     memberId = randomUUID();
     const generatedEmail = `member-${memberId.slice(0, 12)}@library.local`;
     await manager.query(

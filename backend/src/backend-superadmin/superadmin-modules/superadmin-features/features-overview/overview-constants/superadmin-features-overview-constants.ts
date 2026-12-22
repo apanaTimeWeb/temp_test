@@ -1,6 +1,12 @@
 // RESPONSIBILITY: Route prefix, permission codes, limits and event names for features-overview.
 // FLOW: SuperadminFeaturesOverviewApiGuardSimulationService | SuperadminFeaturesOverviewCommandController | SuperadminFeaturesOverviewFilterDto | SuperadminFeaturesOverviewPlanEntitlementUpdateService | +4 more -> superadmin-features-overview-constants.ts
 
+import {
+  getCatalogEntry,
+  planDefaultsForTier,
+  PORTAL_FEATURE_CATALOG,
+} from '@/core/feature-governance/core-feature-entitlement.catalog.js';
+
 export const SUPERADMIN_FEATURES_OVERVIEW_MODULE = 'superadmin-features-overview' as const;
 export const SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX = 'superadmin/features/overview' as const;
 
@@ -45,21 +51,53 @@ export const CANONICAL_LIBRARY_MODULE_CATALOG = [
   { moduleId: 'mod_api_access', key: 'api_access', name: 'API Access', category: 'developer', minPlanTier: 'Enterprise' },
 ] as const;
 
+export const SUPERADMIN_FEATURE_PORTAL_SCOPES = ['ADMIN', 'MANAGER', 'BOTH'] as const;
+
 export function buildCanonicalModuleDefault(moduleId: string) {
   const entry = CANONICAL_LIBRARY_MODULE_CATALOG.find((m) => m.moduleId === moduleId);
-  if (!entry) return null;
+  if (entry) {
+    return {
+      moduleId: entry.moduleId,
+      key: entry.key,
+      name: entry.name,
+      description: `${entry.name} module governance state`,
+      category: entry.category,
+      minPlanTier: entry.minPlanTier,
+      portalScope: 'BOTH' as const,
+      parentModuleId: null,
+      isCore: false,
+      apiEndpoints: [] as readonly string[],
+      platformDefault: true,
+      starterPlanAllowed: true,
+      professionalPlanAllowed: true,
+      enterprisePlanAllowed: true,
+      updatedAt: new Date().toISOString(),
+    } as const;
+  }
+  const portalEntry = getCatalogEntry(moduleId);
+  if (!portalEntry) return null;
+  const defaults = planDefaultsForTier(portalEntry.defaultMinPlanTier);
   return {
-    moduleId: entry.moduleId,
-    key: entry.key,
-    name: entry.name,
-    description: `${entry.name} module governance state`,
-    category: entry.category,
-    minPlanTier: entry.minPlanTier,
+    moduleId: portalEntry.moduleId,
+    key: portalEntry.key,
+    name: portalEntry.name,
+    description: `${portalEntry.portal} ${portalEntry.domain} submodule (${portalEntry.key})`,
+    category: portalEntry.category,
+    minPlanTier: portalEntry.defaultMinPlanTier,
+    portalScope: portalEntry.portal,
+    parentModuleId: portalEntry.parentModuleId,
+    isCore: portalEntry.isCore,
     apiEndpoints: [] as readonly string[],
     platformDefault: true,
-    starterPlanAllowed: true,
-    professionalPlanAllowed: true,
-    enterprisePlanAllowed: true,
+    starterPlanAllowed: defaults.starterPlanAllowed,
+    professionalPlanAllowed: defaults.professionalPlanAllowed,
+    enterprisePlanAllowed: defaults.enterprisePlanAllowed,
     updatedAt: new Date().toISOString(),
   } as const;
+}
+
+export function listAllCanonicalCatalogDefaults() {
+  const legacy = CANONICAL_LIBRARY_MODULE_CATALOG.map((m) => buildCanonicalModuleDefault(m.moduleId)!);
+  const granular = PORTAL_FEATURE_CATALOG.map((m) => buildCanonicalModuleDefault(m.moduleId)!);
+  return [...legacy, ...granular];
 }

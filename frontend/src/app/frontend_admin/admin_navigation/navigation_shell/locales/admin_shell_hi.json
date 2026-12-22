@@ -96,6 +96,18 @@
     "REPORTS_ASSETS_TITLE": "लेखा और संपत्ति सारांश",
     "REPORTS_ASSETS_DESCRIPTION": "लेखा और संपत्ति रिपोर्ट डेटा के लिए सत्यापित रिपोर्ट अनुबंध आवश्यक है।",
     "REPORTS_STAFF_TITLE": "स्टाफ सारांश",
-    "REPORTS_STAFF_DESCRIPTION": "स्टाफ रिपोर्ट डेटा के लिए सत्यापित रिपोर्ट अनुबंध आवश्यक है।"
+    "REPORTS_STAFF_DESCRIPTION": "स्टाफ रिपोर्ट डेटा के लिए सत्यापित रिपोर्ट अनुबंध आवश्यक है।",
+    "FEATURE_LOCKED_TITLE": "यह फ़ीचर आपके प्लान में लॉक है",
+    "FEATURE_LOCKED_DESCRIPTION": "यह मॉड्यूल एक पेड ऐड-ऑन है या इसके लिए उच्च सदस्यता प्लान आवश्यक है। अपनी लाइब्रेरी में पूरी पहुँच के लिए अपग्रेड करें।",
+    "FEATURE_DISABLED_TITLE": "मॉड्यूल अक्षम है",
+    "FEATURE_DISABLED_DESCRIPTION": "इस मॉड्यूल को प्लेटफ़ॉर्म प्रशासक द्वारा इस कार्यक्षेत्र के लिए बंद किया गया है।",
+    "FEATURE_CURRENT_PLAN_LABEL": "वर्तमान प्लान",
+    "FEATURE_BACK_TO_DASHBOARD": "डैशबोर्ड पर लौटें",
+    "FEATURE_UPGRADE_CTA": "अपग्रेड का अनुरोध करें",
+    "SUBSCRIPTION_SUSPENDED_TITLE": "सदस्यता निलंबित है",
+    "SUBSCRIPTION_SUSPENDED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता अभी निलंबित है। प्लान पुनः सक्रिय होने तक सभी परिचालन मॉड्यूल बंद हैं। आपका डेटा सुरक्षित है।",
+    "SUBSCRIPTION_EXPIRED_TITLE": "सदस्यता समाप्त हो गई है",
+    "SUBSCRIPTION_EXPIRED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता समाप्त या रद्द हो गई है। कार्य पुनः शुरू करने के लिए प्लान नवीनीकृत करें। आपका डेटा सुरक्षित है।",
+    "SUBSCRIPTION_VIEW_PLAN_CTA": "प्लान देखें और नवीनीकृत करें"
   }
 }

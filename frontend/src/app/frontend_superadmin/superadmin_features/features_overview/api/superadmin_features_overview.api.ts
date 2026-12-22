@@ -33,8 +33,16 @@ const FIELD_TO_GOVERNANCE_LEVEL = {
   enterprisePlanAllowed: 'enterprise',
 } as const;
 
-export async function fetchPlatformModuleStates(): Promise<FeaturesApiResponse<PlatformModuleState[]>> {
-  const res = await apiFetch<unknown>(SUPERADMIN_FEATURES_OVERVIEW_API.PLATFORM_MODULES);
+export async function fetchPlatformModuleStates(options?: {
+  includeCatalog?: boolean;
+  portalScope?: 'ADMIN' | 'MANAGER' | 'BOTH' | 'all';
+}): Promise<FeaturesApiResponse<PlatformModuleState[]>> {
+  const params = new URLSearchParams();
+  if (options?.includeCatalog) params.set('includeCatalog', 'true');
+  if (options?.portalScope) params.set('portalScope', options.portalScope);
+  const qs = params.toString();
+  const url = qs ? `${SUPERADMIN_FEATURES_OVERVIEW_API.PLATFORM_MODULES}?${qs}` : SUPERADMIN_FEATURES_OVERVIEW_API.PLATFORM_MODULES;
+  const res = await apiFetch<unknown>(url);
   const failure = readFeaturesFailureMessage(res, 'Failed to load platform module states.');
   if (failure) return { success: false, data: [], message: failure };
   const items = extractFeaturesArray(res) ?? [];

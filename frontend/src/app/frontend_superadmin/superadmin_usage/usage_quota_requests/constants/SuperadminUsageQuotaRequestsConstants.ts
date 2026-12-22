@@ -50,7 +50,7 @@ export const QUOTA_STATUS_BADGES: Record<QuotaRequestStatus, { label: string; ba
     badgeClass: 'bg-warning-bg text-warning-text border-warning-border',
   },
   APPROVED: {
-    label: 'Approved & Quota Expanded',
+    label: 'Approved (Upgrade Plan to Apply)',
     badgeClass: 'bg-success-bg text-success-text border-success-border',
   },
   REJECTED: {

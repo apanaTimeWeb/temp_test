@@ -11580,7 +11580,10 @@
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load group admission data. Please try again.",
         "OPTIONS_INSUFFICIENT": "Insufficient branch options: need branch, plan, shift, and enough free seats.",
-        "CREATE_FAILED": "Unable to create group admission batch. Please try again."
+        "CREATE_FAILED": "Unable to create group admission batch. Please try again.",
+        "QUOTA_LIMIT_EXCEEDED": "Adding this batch exceeds your library plan member limit. Ask your Admin to upgrade the plan.",
+        "SUBSCRIPTION_SUSPENDED": "This library subscription is suspended. Please contact support before creating group admissions.",
+        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan."
       }
     },
     "manager_id_card_generator": {
@@ -12139,7 +12142,10 @@
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load branch admission options. Please try again.",
         "OPTIONS_MISSING": "Branch, shift, available seat, or plan options are missing for this branch.",
-        "SUBMIT_FAILED": "Unable to register new admission. Please try again."
+        "SUBMIT_FAILED": "Unable to register new admission. Please try again.",
+        "QUOTA_LIMIT_EXCEEDED": "Your library plan member limit has been reached. Ask your Admin to upgrade the plan.",
+        "SUBSCRIPTION_SUSPENDED": "This library subscription is suspended. Please contact support before admitting new members.",
+        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan."
       }
     },
     "manager_referral_bonus": {
@@ -12529,7 +12535,19 @@
         "notifications_empty": "No notifications yet",
         "notifications_view_all": "View All in Notification Center",
         "notifications_unread_count": "{count} unread notifications",
-        "notifications_marked_all_read": "All notifications marked as read"
+        "notifications_marked_all_read": "All notifications marked as read",
+        "feature_upgrade_badge": "Upgrade",
+        "feature_locked_title": "Feature locked on your plan",
+        "feature_locked_description": "This module is a paid add-on or requires a higher subscription plan. Upgrade to unlock full access for this branch.",
+        "feature_disabled_title": "Module disabled",
+        "feature_disabled_description": "This module has been disabled by your platform administrator for this workspace.",
+        "feature_current_plan_label": "Current plan",
+        "feature_back_to_dashboard": "Back to Dashboard",
+        "feature_upgrade_cta": "Request Upgrade",
+        "subscription_suspended_title": "Subscription suspended",
+        "subscription_suspended_description": "This library subscription is currently suspended. All branch operations are paused until the owner reactivates the plan. All records are safe.",
+        "subscription_expired_title": "Subscription expired",
+        "subscription_expired_description": "This library subscription has expired or been cancelled. Please ask the library owner to renew the plan to continue operations."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -12538,7 +12556,13 @@
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "network": "Connection failed. Please check your internet.",
         "timeout": "Request timed out. Please try again.",
-        "unexpected": "An unexpected error occurred."
+        "unexpected": "An unexpected error occurred.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to perform this action.",
+        "NOT_FOUND": "The requested notification or profile was not found.",
+        "CONFLICT": "This action conflicts with an updated record.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Navigation service is temporarily unavailable. Please try again."
       }
     },
     "manager_lockers": {

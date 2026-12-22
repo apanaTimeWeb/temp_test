@@ -7,23 +7,16 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 
-const { toastMock } = vi.hoisted(() => {
+const { toastMock, subMock } = vi.hoisted(() => {
   const toastMock = { info: vi.fn(), error: vi.fn(), success: vi.fn() };
-  return { toastMock };
-});
-vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
-vi.mock('@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData', () => ({
-  useAdminSettingsProfileRecord: () => ({
-    saasSubscriptionStatus: 'ACTIVE',
-    licenseKey: 'LIC-LIBOS-2026-X89',
-    currencyCode: 'INR',
-  }),
-  useAdminSettingsProfileSubscription: () => ({
-    subscription: {
+  const subMock = {
+    value: {
       planName: 'Enterprise Multi-Branch',
       provider: 'Smart Library Cloud Platform',
       billingCycle: 'YEARLY',
       status: 'ACTIVE',
+      subscriptionExpired: false,
+      hasSubscription: true,
       currency: 'INR',
       recurringAmountMinor: '2400000',
       startsAt: '2026-01-01T00:00:00.000Z',
@@ -34,12 +27,25 @@ vi.mock('@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSett
       supportLevel: 'PRIORITY',
       features: ['Seat & Shift Matrix', 'Reports & CSV Export'],
       quotas: {
-        branches: { used: 2, total: 5 },
-        seats: { used: 120, total: 250 },
-        messages: { used: 450, total: 2000 },
-        staff: { used: 4, total: 10 },
+        branches: { used: 2, total: 5, limit: 5, isUnlimited: false, isExceeded: false, overBy: 0 },
+        members: { used: 120, total: 250, limit: 250, isUnlimited: false, isExceeded: false, overBy: 0 },
+        seats: { used: 300, total: 0, limit: null, isUnlimited: true, isExceeded: false, overBy: 0 },
+        messages: { used: 450, total: 2000, limit: 2000, isUnlimited: false, isExceeded: false, overBy: 0 },
+        staff: { used: 4, total: 3, limit: 3, isUnlimited: false, isExceeded: true, overBy: 1 },
       },
     },
+  };
+  return { toastMock, subMock };
+});
+vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData', () => ({
+  useAdminSettingsProfileRecord: () => ({
+    saasSubscriptionStatus: 'ACTIVE',
+    licenseKey: 'LIC-LIBOS-2026-X89',
+    currencyCode: 'INR',
+  }),
+  useAdminSettingsProfileSubscription: () => ({
+    subscription: subMock.value,
     isLoading: false,
     isError: false,
     error: null,
@@ -64,7 +70,7 @@ vi.mock('@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSett
 }));
 
 describe('AdminSettingsProfileReadOnlyPanels SuperAdmin SaaS Plan & Branch Entitlement', () => {
-  it('renders live SuperAdmin SaaS license details, computed quotas, and upgrade link under subscription view', () => {
+  it('renders live SuperAdmin SaaS license details, computed quotas, and upgrade link under subscription view', async () => {
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <AdminSettingsProfileReadOnlyPanels view="subscription" />
@@ -77,15 +83,46 @@ describe('AdminSettingsProfileReadOnlyPanels SuperAdmin SaaS Plan & Branch Entit
     expect(screen.getByText(/PRIORITY Support/i)).toBeTruthy();
     expect(screen.getByText('2/5')).toBeTruthy();
     expect(screen.getByText('120/250')).toBeTruthy();
+    expect(screen.getByText('4/3')).toBeTruthy();
+    expect(screen.getByText('Over limit by 1')).toBeTruthy();
+    expect(screen.getByText(/300 \/ Unlimited/i)).toBeTruthy();
 
     const upgradeLink = screen.getByRole('link', { name: /Contact SuperAdmin to Upgrade/i });
     expect(upgradeLink.getAttribute('href')).toBe(ADMIN_SETTINGS_PROFILE_ROUTES.SUBSCRIPTION_SUPPORT);
 
-    const statementBtn = screen.getByRole('button', { name: /Download Statement/i });
-    fireEvent.click(statementBtn);
-    expect(toastMock.success).toHaveBeenCalledWith('Subscription statement downloaded.', {
-      id: 'admin-profile-download-invoice',
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    let capturedBlob: Blob | null = null;
+    URL.createObjectURL = vi.fn((blob: Blob | MediaSource) => {
+      capturedBlob = blob instanceof Blob ? blob : null;
+      return 'blob:test-statement';
     });
+    URL.revokeObjectURL = vi.fn();
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    try {
+      const statementBtn = screen.getByRole('button', { name: /Download Statement/i });
+      fireEvent.click(statementBtn);
+      expect(toastMock.success).toHaveBeenCalledWith('Subscription statement downloaded.', {
+        id: 'admin-profile-download-invoice',
+      });
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      expect(capturedBlob).not.toBeNull();
+      const csvText = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ''));
+        reader.onerror = () => reject(reader.error ?? new Error('Failed to read CSV blob'));
+        reader.readAsText(capturedBlob as unknown as Blob);
+      });
+      expect(csvText).toContain('Members Used,"120/250"');
+      expect(csvText).toContain('Physical Seats,"300/Unlimited"');
+      expect(csvText).toContain('Staff Accounts,"4/3 (Over limit by 1)"');
+      expect(csvText).not.toContain('300/0');
+    } finally {
+      clickSpy.mockRestore();
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
+    }
   });
 
   it('keeps profile view clean and focused on personal profile overview', () => {

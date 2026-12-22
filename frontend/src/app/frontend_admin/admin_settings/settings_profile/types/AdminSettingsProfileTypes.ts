@@ -47,6 +47,10 @@ export interface AdminProfileLoginHistoryRecord {
 export interface AdminProfileQuotaUsage {
   used: number;
   total: number;
+  limit?: number | null;
+  isUnlimited?: boolean;
+  isExceeded?: boolean;
+  overBy?: number;
 }
 
 export interface AdminProfileSubscriptionSummary {
@@ -54,6 +58,8 @@ export interface AdminProfileSubscriptionSummary {
   provider: string;
   billingCycle: string;
   status: string;
+  subscriptionExpired?: boolean;
+  hasSubscription?: boolean;
   currency: string;
   recurringAmountMinor: string | null;
   startsAt: string | null;
@@ -65,6 +71,7 @@ export interface AdminProfileSubscriptionSummary {
   features: string[];
   quotas: {
     branches: AdminProfileQuotaUsage;
+    members?: AdminProfileQuotaUsage;
     seats: AdminProfileQuotaUsage;
     messages: AdminProfileQuotaUsage;
     staff: AdminProfileQuotaUsage;

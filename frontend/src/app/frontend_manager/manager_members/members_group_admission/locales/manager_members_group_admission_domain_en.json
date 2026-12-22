@@ -284,7 +284,10 @@
         "NOT_FOUND": "Selected branch, plan, shift, seat, or locker was not found.",
         "CONFLICT": "Duplicate seat, locker, phone, or unavailable resource. Please refresh and retry.",
         "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
-        "SERVER_ERROR": "The server encountered an error while creating the group admission batch."
+        "SERVER_ERROR": "The server encountered an error while creating the group admission batch.",
+        "QUOTA_LIMIT_EXCEEDED": "Adding this batch exceeds your library plan member limit. Ask your Admin to upgrade the plan.",
+        "SUBSCRIPTION_SUSPENDED": "This library subscription is suspended. Please contact support before creating group admissions.",
+        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan."
       }
     }
   }

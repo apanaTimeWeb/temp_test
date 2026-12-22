@@ -28,6 +28,8 @@ export class SuperadminFeaturesOverviewQueryController {
   @ApiOperation({ summary: 'GET features-overview (root)' })
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'category', required: false })
+  @ApiQuery({ name: 'portalScope', required: false, enum: ['ADMIN', 'MANAGER', 'BOTH', 'all'] })
+  @ApiQuery({ name: 'includeCatalog', required: false, type: Boolean })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Platform module states retrieved successfully.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query parameters.' })

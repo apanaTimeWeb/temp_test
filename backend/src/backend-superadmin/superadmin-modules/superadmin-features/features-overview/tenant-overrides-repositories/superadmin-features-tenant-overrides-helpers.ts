@@ -16,6 +16,7 @@ export interface TenantOverrideRow {
   readonly tenant_name: string;
   readonly branch_id: string | null;
   readonly branch_name: string | null;
+  readonly portal_scope?: TenantModuleOverrideRecord['portalScope'] | null;
   readonly module_id: string;
   readonly module_name: string;
   readonly override_status: TenantModuleOverrideRecord['overrideStatus'];
@@ -43,6 +44,7 @@ export function mapTenantOverrideRow(row: TenantOverrideRow): TenantModuleOverri
     tenantName: row.tenant_name,
     ...(row.branch_id != null ? { branchId: row.branch_id } : {}),
     ...(row.branch_name != null ? { branchName: row.branch_name } : {}),
+    portalScope: row.portal_scope === 'ADMIN' || row.portal_scope === 'MANAGER' ? row.portal_scope : 'BOTH',
     moduleId: row.module_id,
     moduleName: row.module_name,
     overrideStatus: row.override_status,

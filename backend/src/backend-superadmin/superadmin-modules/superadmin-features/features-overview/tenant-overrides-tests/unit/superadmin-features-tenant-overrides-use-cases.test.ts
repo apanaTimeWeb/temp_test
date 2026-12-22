@@ -24,6 +24,7 @@ const fullActor = {
 
 interface FakeOverrideRow {
   id: string; tenant_id: string; tenant_name: string; branch_id: string | null; branch_name: string | null;
+  portal_scope?: TenantModuleOverrideRecord['portalScope'];
   module_id: string; module_name: string; override_status: TenantModuleOverrideRecord['overrideStatus'];
   reason: string; updated_by: string; expires_at: string | null; updated_at: string; deleted_at: string | null;
 }
@@ -41,7 +42,7 @@ function createFakeOverridesDataSource() {
     if (nextError) { const e = nextError; nextError = null; throw e; }
     if (sql.includes('UPDATE public.superadmin_features_tenant_overrides_records') && sql.includes('module_id = $3')) {
       for (const row of rows.values()) {
-        if (!row.deleted_at && row.tenant_id === String(params[0]) && (row.branch_id ?? '') === String(params[1]) && row.module_id === String(params[2]) && row.id !== String(params[3])) {
+        if (!row.deleted_at && row.tenant_id === String(params[0]) && (row.branch_id ?? '') === String(params[1]) && row.module_id === String(params[2]) && row.id !== String(params[3]) && (row.portal_scope ?? 'BOTH') === String(params[4] ?? 'BOTH')) {
           row.deleted_at = '2026-12-15T00:00:00.000Z';
         }
       }
@@ -56,7 +57,9 @@ function createFakeOverridesDataSource() {
         module_id: String(params[5]), module_name: String(params[6]),
         override_status: String(params[7]) as TenantModuleOverrideRecord['overrideStatus'],
         reason: String(params[8]), updated_by: String(params[9]),
-        expires_at: (params[10] as string | null) ?? null, updated_at: '2026-12-16T00:00:00.000Z', deleted_at: null,
+        expires_at: (params[10] as string | null) ?? null,
+        portal_scope: (String(params[11] ?? 'BOTH') as TenantModuleOverrideRecord['portalScope']),
+        updated_at: '2026-12-16T00:00:00.000Z', deleted_at: null,
       });
       return [{ id }];
     }
@@ -147,4 +150,34 @@ test('features-tenant-overrides fails closed, maps PG 23505/22P02, and validates
   await assert.rejects(() => service.list(fullActor, '   '), /non-empty/i);
   await assert.rejects(() => service.remove(fullActor, '   '), /non-empty/i);
   await assert.rejects(() => service.list({ actorId: 'a1', roleId: 'SUPERADMIN', permissions: [] }), /FORBIDDEN/);
+});
+
+test('features-tenant-overrides isolates ADMIN vs MANAGER portalScope and blocks Force_Disabled on CORE modules', async () => {
+  const fakeDs = createFakeOverridesDataSource();
+  const repo = new SuperadminFeaturesTenantOverridesSearchRepository(fakeDs as unknown as DataSource);
+  const service = new SuperadminFeaturesTenantOverridesQueryService(repo);
+  const tenantId = '00000000-0000-4000-8000-000000000010';
+
+  const adminOv = await service.save(fullActor, {
+    tenantId, tenantName: 'Sharma Study Library', portalScope: 'ADMIN',
+    moduleId: 'mod_accounts', moduleName: 'Accounts', overrideStatus: 'Force_Enabled', reason: 'Admin needs reports',
+  });
+  const mgrOv = await service.save(fullActor, {
+    tenantId, tenantName: 'Sharma Study Library', portalScope: 'MANAGER',
+    moduleId: 'mod_accounts', moduleName: 'Accounts', overrideStatus: 'Force_Disabled', reason: 'Hide expenses from manager',
+  });
+  const list = await service.list(fullActor, tenantId);
+  assert.equal(list.total, 2);
+  assert.ok(list.items.some((i) => i.id === adminOv.id && i.portalScope === 'ADMIN'));
+  assert.ok(list.items.some((i) => i.id === mgrOv.id && i.portalScope === 'MANAGER'));
+
+  await assert.rejects(
+    () =>
+      service.save(fullActor, {
+        tenantId, tenantName: 'Sharma Study Library',
+        moduleId: 'admin:settings-security', moduleName: 'Security & Sessions',
+        overrideStatus: 'Force_Disabled', reason: 'Attempt to lock out owner',
+      }),
+    SuperadminTenantOverridesConflictException,
+  );
 });

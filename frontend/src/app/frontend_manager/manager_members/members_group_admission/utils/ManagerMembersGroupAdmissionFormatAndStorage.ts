@@ -38,6 +38,9 @@ export type GroupAdmissionErrorKey =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'QUOTA_LIMIT_EXCEEDED'
+  | 'SUBSCRIPTION_SUSPENDED'
+  | 'SUBSCRIPTION_EXPIRED'
   | 'RATE_LIMITED'
   | 'SERVER_ERROR'
   | 'CREATE_FAILED';
@@ -45,6 +48,9 @@ export type GroupAdmissionErrorKey =
 /** Maps backend HTTP status / dotted errorCode to a localized group-admission error key. */
 export function resolveGroupErrorKey(statusCode?: number, errorCode?: string): GroupAdmissionErrorKey {
   const code = (errorCode ?? '').toUpperCase();
+  if (code === 'QUOTA.LIMIT.EXCEEDED') return 'QUOTA_LIMIT_EXCEEDED';
+  if (code === 'QUOTA.SUBSCRIPTION.SUSPENDED') return 'SUBSCRIPTION_SUSPENDED';
+  if (code === 'QUOTA.SUBSCRIPTION.EXPIRED') return 'SUBSCRIPTION_EXPIRED';
   if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
   if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
   if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';

@@ -4,10 +4,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 
 import { AdminNavigationShellController } from '@/backend-admin/admin-core/admin-controllers/admin-navigation-shell.controller.js';
 import { AdminNavigationShellService } from '@/backend-admin/admin-core/admin-services/admin-navigation-shell.service.js';
+import { InMemoryAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 import type { DataSource } from 'typeorm';
 
@@ -80,5 +82,51 @@ describe('AdminNavigationShellController', () => {
     assert.deepEqual(calls[0]?.params, [LIBRARY_ID, NOTIF_ID, BRANCH_ID]);
 
     await assert.rejects(() => controller.markNotificationRead(LIBRARY_ID, { libraryId: LIBRARY_ID, branchId: BRANCH_ID, roles: ['ADMIN'] }, NOTIF_ID), NotFoundException);
+  });
+
+  it('returns tenant/branch-scoped ADMIN entitlements without leaking libraryId/branchId and rejects foreign branchId', async () => {
+    const controllerNoService = new AdminNavigationShellController(new AdminNavigationShellService(undefined));
+    await assert.rejects(() => controllerNoService.getEntitlements(undefined), UnauthorizedException);
+    await assert.rejects(() => controllerNoService.getEntitlements(LIBRARY_ID), ServiceUnavailableException);
+
+    const fakeDs = {
+      isInitialized: true,
+      async query(sql: string) {
+        if (sql.includes('superadmin_features_overview_records')) return [];
+        if (sql.includes('superadmin_features_tenant_overrides_records')) {
+          return [{
+            id: 'ov-adm-1',
+            tenant_id: LIBRARY_ID,
+            branch_id: BRANCH_ID,
+            portal_scope: 'ADMIN',
+            module_id: 'admin:lockers-matrix',
+            override_status: 'Force_Disabled',
+            expires_at: null,
+            updated_at: '2026-12-22T01:00:00.000Z',
+          }];
+        }
+        if (sql.includes('FROM public.libraries')) return [{ plan_tier: 'STARTER' }];
+        return [];
+      },
+    } as unknown as DataSource;
+
+    const entitlements = new CoreFeatureEntitlementService(fakeDs, new InMemoryAuthCacheAdapter());
+    const controller = new AdminNavigationShellController(new AdminNavigationShellService(fakeDs, entitlements));
+    const tenantCtx = { libraryId: LIBRARY_ID, branchId: BRANCH_ID, roles: ['ADMIN'] };
+
+    await assert.rejects(
+      () => controller.getEntitlements(LIBRARY_ID, tenantCtx, '99999999-9999-4999-8999-999999999999'),
+      ForbiddenException,
+    );
+
+    const res = await controller.getEntitlements(LIBRARY_ID, tenantCtx);
+    assert.equal(res.success, true);
+    assert.equal(res.data.portal, 'ADMIN');
+    assert.equal(res.data.planTier, 'Starter');
+    assert.equal('libraryId' in res.data, false);
+    assert.equal('branchId' in res.data, false);
+    assert.ok(res.data.hiddenKeys.includes('admin:lockers-matrix'));
+    assert.ok(res.data.lockedKeys.includes('admin:accounting-expenses'));
+    assert.ok(res.data.enabledKeys.includes('admin:dashboard-overview'));
   });
 });

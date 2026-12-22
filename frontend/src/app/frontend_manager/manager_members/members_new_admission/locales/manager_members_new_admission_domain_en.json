@@ -284,7 +284,10 @@
         "NOT_FOUND": "Selected branch, plan, shift, seat, locker, coupon, or enquiry was not found.",
         "CONFLICT": "Selected seat or locker is already occupied or conflicts with existing data.",
         "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
-        "SERVER_ERROR": "The server encountered an error while submitting the admission."
+        "SERVER_ERROR": "The server encountered an error while submitting the admission.",
+        "QUOTA_LIMIT_EXCEEDED": "Your library plan member limit has been reached. Ask your Admin to upgrade the plan.",
+        "SUBSCRIPTION_SUSPENDED": "This library subscription is suspended. Please contact support before admitting new members.",
+        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan."
       }
     }
   }

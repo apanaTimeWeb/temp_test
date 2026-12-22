@@ -57,7 +57,9 @@ export function SuperadminFeaturesToggleSwitch({
         checked ? 'sa-toggle-switch--checked' : ''
       } ${
         disabled
-          ? 'opacity-40 cursor-not-allowed bg-surface border border-border'
+          ? checked
+            ? 'opacity-75 cursor-not-allowed bg-success border border-border'
+            : 'opacity-65 cursor-not-allowed bg-surface border border-border'
           : checked
           ? 'bg-success border border-border shadow-card motion-safe:active:scale-95'
           : 'bg-surface-hover border border-border shadow-inner motion-safe:active:scale-95'

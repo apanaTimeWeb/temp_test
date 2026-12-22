@@ -1,0 +1,215 @@
+// RESPONSIBILITY: Stateless, transaction-safe core quota policy service enforcing SaaS plan limits with PostgreSQL advisory locks (zero cross-module imports, Rule 75 <= 200L).
+// FLOW: Owning write repositories/services (Admin, Manager, Superadmin) -> CoreQuotaPolicyService -> PostgreSQL (libraries, superadmin_saas_subscriptions, superadmin_saas_plans, target table)
+
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+
+import {
+  evaluateSubscriptionStanding,
+  normalizeSubscriptionStatus,
+} from '@/core/feature-governance/core-feature-entitlement-resolver.js';
+import type { FeatureSubscriptionStatus } from '@/core/feature-governance/core-feature-entitlement.types.js';
+
+export type QuotaResourceKey = 'BRANCHES' | 'MEMBERS' | 'STAFF' | 'SEATS';
+
+export interface QuotaQueryExecutor {
+  query(sql: string, parameters?: unknown[]): Promise<unknown>;
+}
+
+export interface QuotaEvaluationResult {
+  readonly resource: QuotaResourceKey;
+  readonly used: number;
+  readonly limit: number | null;
+  readonly remaining: number | null;
+  readonly requestedDelta: number;
+  readonly isUnlimited: boolean;
+  readonly isExceeded: boolean;
+  readonly overLimitBypassed: boolean;
+  readonly hasActiveSubscription: boolean;
+  readonly subscriptionStatus: FeatureSubscriptionStatus;
+  readonly planName: string | null;
+}
+
+interface QuotaPlanRow {
+  readonly library_status?: string | null;
+  readonly subscription_status?: string | null;
+  readonly is_expired?: boolean | null;
+  readonly is_future?: boolean | null;
+  readonly plan_name?: string | null;
+  readonly plan_limit?: string | number | null;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const LIMIT_COLUMN_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string | null>> = {
+  BRANCHES: 'p.branch_limit',
+  MEMBERS: 'p.member_limit',
+  STAFF: 'p.staff_limit',
+  SEATS: null,
+};
+
+const COUNT_SQL_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string>> = {
+  BRANCHES: 'SELECT COUNT(*)::int AS total FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL',
+  MEMBERS: 'SELECT COUNT(*)::int AS total FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL',
+  STAFF: 'SELECT COUNT(*)::int AS total FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL',
+  SEATS: 'SELECT COUNT(*)::int AS total FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL',
+};
+
+function parseNullableLimit(raw: string | number | null | undefined): number | null {
+  if (raw === null || raw === undefined) return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.trunc(parsed) : null;
+}
+
+function unwrapRows<T>(raw: unknown): T[] {
+  if (Array.isArray(raw) && Array.isArray(raw[0])) return raw[0] as T[];
+  return Array.isArray(raw) ? (raw as T[]) : [];
+}
+
+@Injectable()
+export class CoreQuotaPolicyService {
+  private assertInputs(libraryId: string, delta: number): string {
+    const normalized = libraryId?.trim().toLowerCase() ?? '';
+    if (!UUID_RE.test(normalized)) {
+      throw new ForbiddenException({
+        errorCode: 'QUOTA.CONTEXT.MISSING',
+        messageKey: 'quota.context.missing',
+        message: 'Verified library UUID is required for quota checks.',
+      });
+    }
+    if (!Number.isInteger(delta) || delta <= 0) {
+      throw new BadRequestException({
+        errorCode: 'QUOTA.POLICY.INVALID_DELTA',
+        messageKey: 'quota.policy.invalid_delta',
+        message: 'Quota delta must be a positive integer.',
+      });
+    }
+    return normalized;
+  }
+
+  private async loadPlanAndStanding(
+    executor: QuotaQueryExecutor,
+    libraryId: string,
+    resource: QuotaResourceKey,
+  ): Promise<QuotaPlanRow | null> {
+    const limitCol = LIMIT_COLUMN_BY_RESOURCE[resource] ?? 'NULL::int';
+    const rows = unwrapRows<QuotaPlanRow>(
+      await executor.query(
+        `SELECT l.status AS library_status,
+                sub.status AS subscription_status,
+                (sub.expires_at IS NOT NULL AND sub.expires_at <= NOW()) AS is_expired,
+                (sub.starts_at IS NOT NULL AND sub.starts_at > NOW()) AS is_future,
+                p.name AS plan_name,
+                ${limitCol} AS plan_limit
+         FROM public.libraries l
+         LEFT JOIN LATERAL (
+           SELECT s.plan_id, s.status, s.starts_at, s.expires_at
+           FROM public.superadmin_saas_subscriptions s
+           WHERE s.library_id = l.id AND s.deleted_at IS NULL
+             AND s.status IN ('DRAFT', 'TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED', 'CANCELLED', 'EXPIRED')
+           ORDER BY
+             CASE WHEN s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED') THEN 0 ELSE 1 END ASC,
+             s.updated_at DESC,
+             s.id DESC
+           LIMIT 1
+         ) sub ON TRUE
+         LEFT JOIN public.superadmin_saas_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
+         WHERE l.id = $1::uuid AND l.deleted_at IS NULL
+         LIMIT 1`,
+        [libraryId],
+      ),
+    );
+    return rows[0] ?? null;
+  }
+
+  private async countLiveResources(
+    executor: QuotaQueryExecutor,
+    libraryId: string,
+    resource: QuotaResourceKey,
+  ): Promise<number> {
+    const rows = unwrapRows<{ total?: string | number }>(
+      await executor.query(COUNT_SQL_BY_RESOURCE[resource], [libraryId]),
+    );
+    const total = Number(rows[0]?.total ?? 0);
+    return Number.isFinite(total) && total > 0 ? Math.trunc(total) : 0;
+  }
+
+  /**
+   * Acquires a transaction-scoped advisory lock per (libraryId, resource) and checks
+   * subscription standing + live row count against superadmin_saas_plans limits.
+   * Pass `enforceBlock: false` ONLY for Superadmin owner operations (returns audit metadata).
+   */
+  async assertCanCreate(input: {
+    readonly executor: QuotaQueryExecutor;
+    readonly libraryId: string;
+    readonly resource: QuotaResourceKey;
+    readonly delta?: number;
+    readonly enforceBlock?: boolean;
+  }): Promise<QuotaEvaluationResult> {
+    const delta = input.delta ?? 1;
+    const enforceBlock = input.enforceBlock ?? true;
+    const libraryId = this.assertInputs(input.libraryId, delta);
+
+    if (enforceBlock) {
+      await input.executor.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        `lib_quota:${libraryId}:${input.resource}`,
+      ]);
+    }
+
+    const planRow = await this.loadPlanAndStanding(input.executor, libraryId, input.resource);
+    const used = await this.countLiveResources(input.executor, libraryId, input.resource);
+
+    const subscriptionStatus = normalizeSubscriptionStatus(planRow?.subscription_status);
+    const standing = evaluateSubscriptionStanding(
+      subscriptionStatus,
+      Boolean(planRow?.is_expired),
+      String(planRow?.library_status ?? '').trim().toUpperCase() === 'SUSPENDED',
+    );
+    const hasActiveSubscription = Boolean(planRow?.subscription_status && !planRow.is_future);
+    const limit = parseNullableLimit(planRow?.plan_limit);
+    const isUnlimited = limit === null;
+    const remaining = isUnlimited ? null : Math.max(0, limit - used);
+    const isExceeded = !isUnlimited && used + delta > limit;
+
+    if (enforceBlock && (standing === 'SUSPENDED' || standing === 'EXPIRED')) {
+      const isSuspended = standing === 'SUSPENDED';
+      throw new ForbiddenException({
+        errorCode: isSuspended ? 'QUOTA.SUBSCRIPTION.SUSPENDED' : 'QUOTA.SUBSCRIPTION.EXPIRED',
+        messageKey: isSuspended ? 'quota.subscription.suspended' : 'quota.subscription.expired',
+        message: isSuspended
+          ? 'Cannot add new records while your subscription is suspended. Please contact support to reactivate.'
+          : 'Cannot add new records because your subscription has expired. Please renew your plan.',
+        details: { resource: input.resource, subscriptionStatus },
+      });
+    }
+
+    if (enforceBlock && isExceeded) {
+      throw new ForbiddenException({
+        errorCode: 'QUOTA.LIMIT.EXCEEDED',
+        messageKey: 'quota.limit.exceeded',
+        message: `${input.resource} limit reached (${used}/${limit}). Upgrade your plan to add ${delta > 1 ? `${delta} more records` : 'more'}.`,
+        details: {
+          resource: input.resource,
+          used,
+          limit,
+          remaining,
+          requestedDelta: delta,
+          planName: planRow?.plan_name ?? null,
+        },
+      });
+    }
+
+    return Object.freeze({
+      resource: input.resource,
+      used,
+      limit,
+      remaining,
+      requestedDelta: delta,
+      isUnlimited,
+      isExceeded,
+      overLimitBypassed: !enforceBlock && isExceeded,
+      hasActiveSubscription,
+      subscriptionStatus,
+      planName: planRow?.plan_name ?? null,
+    });
+  }
+}

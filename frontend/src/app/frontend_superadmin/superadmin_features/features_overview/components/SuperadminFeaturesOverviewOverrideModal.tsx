@@ -41,9 +41,12 @@ export default function SuperadminFeaturesOverviewOverrideModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const isCore = Boolean(module.isCore);
   const initialTenantId = currentTenantId !== 'global' ? currentTenantId : (tenants[0]?.id ?? '');
   const [tenantId, setTenantId] = useState<string>(initialTenantId);
+  useEffect(() => { if (!tenantId && currentTenantId === 'global' && tenants[0]?.id) setTenantId(tenants[0].id); }, [tenants, tenantId, currentTenantId]);
   const [branchId, setBranchId] = useState<string>('');
+  const [portalScope, setPortalScope] = useState<'ADMIN' | 'MANAGER' | 'BOTH'>(module.portalScope ?? 'BOTH');
   const [overrideStatus, setOverrideStatus] = useState<'Force_Enabled' | 'Force_Disabled'>('Force_Enabled');
   const [reason, setReason] = useState<string>('');
   const [expiresAt, setExpiresAt] = useState<string>('');
@@ -63,9 +66,10 @@ export default function SuperadminFeaturesOverviewOverrideModal({
       tenantName: selectedTenant?.name ?? tenantId,
       branchId: branchId || undefined,
       branchName: selectedBranch?.name || undefined,
+      portalScope: module.portalScope && module.portalScope !== 'BOTH' ? module.portalScope : portalScope,
       moduleId: module.id,
       moduleName: module.name,
-      overrideStatus,
+      overrideStatus: isCore ? 'Force_Enabled' : overrideStatus,
       reason,
       expiresAt: expiresAt || undefined,
     };
@@ -186,6 +190,25 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             </p>
           </div>
 
+          {/* Portal Scope Selector (locked for granular Admin/Manager items) */}
+          <div>
+            <label htmlFor="override-portal-scope" className="block text-xs font-bold text-text-primary mb-1.5">
+              Portal Scope
+            </label>
+            <select
+              id="override-portal-scope"
+              data-testid="superadmin_features-override-portal-scope"
+              value={module.portalScope && module.portalScope !== 'BOTH' ? module.portalScope : portalScope}
+              disabled={Boolean(module.portalScope && module.portalScope !== 'BOTH')}
+              onChange={(e) => setPortalScope(e.target.value as 'ADMIN' | 'MANAGER' | 'BOTH')}
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring disabled:opacity-60"
+            >
+              <option value="BOTH">Both Portals (Admin &amp; Manager)</option>
+              <option value="ADMIN">Admin Portal Only</option>
+              <option value="MANAGER">Manager Portal Only</option>
+            </select>
+          </div>
+
           {/* Action: Force Enabled or Force Disabled Toggle */}
           <div className="p-4 rounded-2xl border border-border bg-surface space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -194,13 +217,16 @@ export default function SuperadminFeaturesOverviewOverrideModal({
                   Override Enforcement State
                 </label>
                 <p className="text-xs text-text-secondary mt-0.5">
-                  {overrideStatus === 'Force_Enabled'
-                    ? 'Force Enable: Grant access even if plan restricts'
-                    : 'Force Disable: Deny access even if plan permits'}
+                  {isCore
+                    ? 'Core mandatory module — Force Disable is locked to prevent portal lockout.'
+                    : overrideStatus === 'Force_Enabled'
+                      ? 'Force Enable: Grant access even if plan restricts'
+                      : 'Force Disable: Deny access even if plan permits'}
                 </p>
               </div>
               <SuperadminFeaturesToggleSwitch
-                checked={overrideStatus === 'Force_Enabled'}
+                checked={isCore ? true : overrideStatus === 'Force_Enabled'}
+                disabled={isCore}
                 onChange={(checked) => setOverrideStatus(checked ? 'Force_Enabled' : 'Force_Disabled')}
                 size="md"
                 labelOn="ON"
@@ -216,7 +242,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             </label>
             <textarea
               id="override-reason"
-              maxLength={1000}
+              maxLength={200}
               required
               value={reason}
               onChange={(e) => {
@@ -238,11 +264,11 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
           {/* Expiry Date (Optional) */}
           <div>
-            <label className="block text-xs font-bold text-text-primary mb-1.5">
+            <label htmlFor="override-expires-at" className="block text-xs font-bold text-text-primary mb-1.5">
               Optional Expiry Date (Temporary Exception)
             </label>
-            <input maxLength={100}
-              type="date"
+            <input
+              id="override-expires-at" name="expiresAt" maxLength={100} type="date"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
               className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"

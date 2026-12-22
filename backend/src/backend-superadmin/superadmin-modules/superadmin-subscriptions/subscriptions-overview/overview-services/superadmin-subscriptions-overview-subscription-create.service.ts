@@ -2,7 +2,9 @@
 // FLOW: CommandController -> CreateService -> OverviewQueryStoragePort -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
@@ -37,6 +39,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
     @Optional() private readonly idempotency?: CoreIdempotencyPort,
     @Optional() private readonly audit?: CoreAuditPort,
     @Optional() private readonly outbox?: CoreOutboxPort,
+    @Optional() @Inject(CoreFeatureEntitlementService) private readonly entitlements?: CoreFeatureEntitlementService,
   ) {}
 
   async execute(
@@ -147,6 +150,10 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
           id,
           { revision: 0, status },
         );
+      }
+
+      if (this.entitlements) {
+        await this.entitlements.invalidateTenant(record.libraryId);
       }
 
       return this.responseMapper.toCommandResponse({

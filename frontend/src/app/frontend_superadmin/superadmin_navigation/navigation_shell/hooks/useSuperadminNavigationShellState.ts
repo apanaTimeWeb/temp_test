@@ -37,21 +37,15 @@ export function useSuperadminNavigationShellState() {
     if (!isSuperadminRoute) return;
     const user = getCurrentUser('superadmin');
     if (!user) {
-      if (process.env.NODE_ENV === 'production') {
-        setVerifiedPath(null);
-        router.replace(
-          `${__SUPERADMIN_NAVIGATION_SHELL_ROUTES.SUPERADMIN_NAVIGATION_URLS.AUTH_LOGIN}?returnTo=${encodeURIComponent(pathname)}&reason=unauthenticated`,
-        );
-        return;
-      }
-      setVerifiedPath(pathname);
+      setVerifiedPath(null);
+      router.replace(
+        `${__SUPERADMIN_NAVIGATION_SHELL_ROUTES.SUPERADMIN_NAVIGATION_URLS.AUTH_LOGIN}?returnTo=${encodeURIComponent(pathname)}&reason=unauthenticated`,
+      );
+      return;
     } else if (user.role !== 'superadmin' && user.role !== 'SUPERADMIN' && user.role !== 'PLATFORM_ADMIN') {
-      if (process.env.NODE_ENV === 'production') {
-        setVerifiedPath(null);
-        router.replace(__SUPERADMIN_NAVIGATION_SHELL_ROUTES.SUPERADMIN_NAVIGATION_URLS.FORBIDDEN);
-        return;
-      }
-      setVerifiedPath(pathname);
+      setVerifiedPath(null);
+      router.replace(__SUPERADMIN_NAVIGATION_SHELL_ROUTES.SUPERADMIN_NAVIGATION_URLS.FORBIDDEN);
+      return;
     } else {
       if (typeof user.name === 'string' && user.name.trim().length > 0) setUserName(user.name);
       if (typeof user.email === 'string' && user.email.trim().length > 0) setUserEmail(user.email);

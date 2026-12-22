@@ -19,6 +19,10 @@ export function resolveAdminMembersDirectoryErrorMessage(
     return t('ERRORS_NETWORK');
   }
   if (error instanceof ApiResponseError) {
+    const code = (error.errorCode ?? '').toUpperCase();
+    if (code === 'QUOTA.LIMIT.EXCEEDED') return t('ERRORS_QUOTA_LIMIT_EXCEEDED');
+    if (code === 'QUOTA.SUBSCRIPTION.SUSPENDED') return t('ERRORS_SUBSCRIPTION_SUSPENDED');
+    if (code === 'QUOTA.SUBSCRIPTION.EXPIRED') return t('ERRORS_SUBSCRIPTION_EXPIRED');
     const status = error.statusCode;
     if (
       status === ADMIN_MEMBERS_DIRECTORY_HTTP_STATUS.REQUEST_TIMEOUT ||

@@ -241,6 +241,9 @@
     "ERROR_NETWORK": "Network error. Please check your connection and try again.",
     "ERROR_TIMEOUT": "Request timed out. Please try again.",
     "SESSION_REVOKED_SUCCESS": "Staff session revoked.",
-    "SESSION_REVOKE_ERROR": "Failed to revoke session. Please try again."
+    "SESSION_REVOKE_ERROR": "Failed to revoke session. Please try again.",
+    "ERROR_QUOTA_LIMIT_EXCEEDED": "Your plan staff limit has been reached. Upgrade your plan to add more staff.",
+    "ERROR_SUBSCRIPTION_SUSPENDED": "Your subscription is suspended. Please contact support to reactivate before adding staff.",
+    "ERROR_SUBSCRIPTION_EXPIRED": "Your subscription has expired. Please renew your plan before adding staff."
   }
 }

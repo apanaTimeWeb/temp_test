@@ -2,6 +2,7 @@
 // FLOW: SuperadminFeaturesOverviewApiGuardSimulationService | SuperadminFeaturesOverviewAuthorizationService | SuperadminFeaturesOverviewCommandController | SuperadminFeaturesOverviewCommandResponseDto | +9 more -> superadmin-features-overview-types.ts
 
 export type FeatureCategory = 'core' | 'operations' | 'finance' | 'engagement' | 'developer';
+export type FeaturePortalScope = 'ADMIN' | 'MANAGER' | 'BOTH';
 export type PlanTier = 'Starter' | 'Professional' | 'Enterprise';
 export type GovernanceToggleLevel = 'platform_default' | 'starter' | 'professional' | 'enterprise';
 
@@ -12,6 +13,9 @@ export interface PlatformModuleStateRecord {
   readonly description: string;
   readonly category: FeatureCategory;
   readonly minPlanTier: PlanTier;
+  readonly portalScope?: FeaturePortalScope;
+  readonly parentModuleId?: string | null;
+  readonly isCore?: boolean;
   readonly apiEndpoints: readonly string[];
   readonly platformDefault: boolean;
   readonly starterPlanAllowed: boolean;

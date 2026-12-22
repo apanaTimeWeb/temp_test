@@ -35,6 +35,7 @@ import {
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
 import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
+import { tenantEntitlementCachePrefix } from '@/core/feature-governance/core-feature-entitlement.service.js';
 import { CoreIdempotencyRedisLeaseService, type RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
 import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-auth-domain-outbox-dispatch.service.js';
@@ -80,14 +81,20 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             call: (cmd: string, ...args: string[]) => command.sendCommand([cmd, ...args]),
         };
         const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
+        const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
         let libraries;
         if (c.libraries) {
             const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);
             const requests = new CorePlatformRequestService(identity, new CorePlatformRateLimitService(command, c.plans.rate));
-            const runtime = await bindLibraryRuntime(source, identity, command, c.libraries, code => logger.warn(code));
+            const runtime = await bindLibraryRuntime(source, identity, command, c.libraries, code => logger.warn(code), async libraryId => {
+                try {
+                    await authCache.delByPrefix(tenantEntitlementCachePrefix(libraryId));
+                } catch {
+                    logger.warn('LIBRARY.ENTITLEMENT_CACHE.INVALIDATE_FAILED');
+                }
+            });
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }
-        const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
         const managerIdempotencyLease = activeRedis
             ? new CoreIdempotencyRedisLeaseService(command, { namespace: `${c.ingress.namespace}:mgr`, ttlMs: 30000 })
             : undefined;

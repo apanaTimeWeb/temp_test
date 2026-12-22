@@ -8,6 +8,8 @@ export interface AdminNavigationSidebarProps {
   onToggle?: () => void;
   mobileOpen?: boolean;
   onMobileClose?: () => void;
+  lockedHrefs?: readonly string[];
+  hiddenHrefs?: readonly string[];
 }
 
 export interface AdminNavigationSidebarHarnessProps {

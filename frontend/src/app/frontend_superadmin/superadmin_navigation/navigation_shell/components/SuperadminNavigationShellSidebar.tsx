@@ -151,6 +151,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                     </span>
 
                     <span
+                      title={item.label}
                       className={`truncate tracking-tight motion-safe:transition-colors ${
                         isModuleActive
                           ? 'text-text-primary font-bold'
@@ -206,7 +207,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                               : 'bg-text-secondary group-hover:bg-text-primary'
                           }`}
                         />
-                        <span className="truncate">{sub.label}</span>
+                        <span title={sub.label} className="truncate">{sub.label}</span>
                       </Link>
                     );
                   })}

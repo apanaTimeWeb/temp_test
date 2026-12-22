@@ -4,6 +4,7 @@
 import {
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -33,6 +34,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-services/manager-navigation-shell.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { PortalEntitlementSnapshot } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
 interface NavigationRequest {
   readonly tenantContext?: ManagerTenantContext;
@@ -106,5 +108,22 @@ export class ManagerNavigationShellController {
     const actorId = req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub;
     const branchId = resolveVerifiedBranchId(req);
     return this.service.getHeaderProfile(libraryId, actorId, branchId, req.requestId);
+  }
+
+  @Get('entitlements')
+  @Header('Cache-Control', 'no-store')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get active manager portal feature/submodule entitlements for sidebar and route gating' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Manager portal entitlements returned' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid tenant context' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Entitlement service unavailable' })
+  getEntitlements(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: NavigationRequest,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<Omit<PortalEntitlementSnapshot, 'libraryId' | 'branchId'>>> {
+    const scopedBranchId = resolveVerifiedBranchId(req, branchId);
+    return this.service.getEntitlements(libraryId, scopedBranchId, req.requestId);
   }
 }

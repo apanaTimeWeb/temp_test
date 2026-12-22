@@ -7,7 +7,7 @@ ADMIN_NAV_SUBMODULE_COLORS,
 DEFAULT_ADMIN_NAV_COLOR,
 } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar_colors';
 import type { AdminNavigationGroup } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/types/AdminNavigationSidebarTypes';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
@@ -19,6 +19,7 @@ interface AdminNavigationSidebarNavGroupProps {
   onToggleGroup: (id: string) => void;
   onLinkClick: () => void;
   isSubmoduleActive: (currentPath: string, subHref: string) => boolean;
+  lockedHrefs?: ReadonlySet<string>;
 }
 
 export function AdminNavigationSidebarNavGroup({
@@ -29,6 +30,7 @@ export function AdminNavigationSidebarNavGroup({
   onToggleGroup,
   onLinkClick,
   isSubmoduleActive,
+  lockedHrefs,
 }: AdminNavigationSidebarNavGroupProps) {
   const t = useTranslations('ADMIN_NAVIGATION');
   const groupLabel = t(group.labelKey) ?? group.label;
@@ -69,6 +71,7 @@ export function AdminNavigationSidebarNavGroup({
           const SubIcon = sub.icon;
           const subLabel = t(sub.labelKey) ?? sub.label;
           const subColor = ADMIN_NAV_SUBMODULE_COLORS[sub.labelKey] ?? groupColor;
+          const isLocked = lockedHrefs?.has(sub.href) ?? false;
 
           return (
             <Link
@@ -76,6 +79,7 @@ export function AdminNavigationSidebarNavGroup({
               href={sub.href}
               onClick={onLinkClick}
               aria-current={subActive ? 'page' : undefined}
+              data-locked={isLocked ? 'true' : undefined}
               data-testid={`admin_sidebar-AdminNavigationSidebar-link-${sub.href
                 .replace(/[^a-zA-Z0-9]+/g, '-')
                 .replace(/^-|-$/g, '')}`}
@@ -95,7 +99,16 @@ export function AdminNavigationSidebarNavGroup({
                   aria-hidden="true"
                 />
               </span>
-              <span className="admin-sidebar-sublink-label">{subLabel}</span>
+              <span className="admin-sidebar-sublink-label flex-1 truncate">{subLabel}</span>
+              {isLocked && (
+                <span
+                  data-testid={`admin_sidebar-locked-badge-${sub.href.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
+                  className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-warning-bg px-1.5 py-0.5 text-xs font-semibold text-warning-text"
+                >
+                  <Lock size={11} strokeWidth={2} aria-hidden="true" />
+                  <span>{t('FEATURE_UPGRADE_BADGE')}</span>
+                </span>
+              )}
             </Link>
           );
         })}

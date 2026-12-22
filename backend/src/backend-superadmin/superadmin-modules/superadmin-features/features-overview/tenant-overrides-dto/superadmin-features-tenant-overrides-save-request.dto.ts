@@ -11,6 +11,7 @@ export const SuperadminTenantModuleOverrideSaveSchema = z
     tenantName: z.string().trim().min(1),
     branchId: z.string().trim().optional(),
     branchName: z.string().trim().optional(),
+    portalScope: z.enum(['ADMIN', 'MANAGER', 'BOTH']).optional(),
     moduleId: z.string().trim().min(1),
     moduleName: z.string().trim().min(1),
     overrideStatus: z.enum(['Force_Enabled', 'Force_Disabled']),
@@ -28,6 +29,8 @@ export class SuperadminFeaturesTenantOverridesSaveRequestDto {
   branchId?: string;
   @ApiPropertyOptional()
   branchName?: string;
+  @ApiPropertyOptional({ enum: ['ADMIN', 'MANAGER', 'BOTH'] })
+  portalScope?: 'ADMIN' | 'MANAGER' | 'BOTH';
   @ApiProperty()
   declare moduleId: string;
   @ApiProperty()

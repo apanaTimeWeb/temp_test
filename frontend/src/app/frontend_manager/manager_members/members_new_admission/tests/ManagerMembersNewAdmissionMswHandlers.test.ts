@@ -121,6 +121,9 @@ describe('ManagerMembersNewAdmission MSW v2 Handlers (all 4 verified endpoints)'
 
     expect(resolveAdmissionErrorKey(401, undefined, 'LOAD_FAILED')).toBe('UNAUTHORIZED');
     expect(resolveAdmissionErrorKey(403, undefined, 'SUBMIT_FAILED')).toBe('FORBIDDEN');
+    expect(resolveAdmissionErrorKey(403, 'QUOTA.LIMIT.EXCEEDED', 'SUBMIT_FAILED')).toBe('QUOTA_LIMIT_EXCEEDED');
+    expect(resolveAdmissionErrorKey(403, 'QUOTA.SUBSCRIPTION.SUSPENDED', 'SUBMIT_FAILED')).toBe('SUBSCRIPTION_SUSPENDED');
+    expect(resolveAdmissionErrorKey(403, 'QUOTA.SUBSCRIPTION.EXPIRED', 'SUBMIT_FAILED')).toBe('SUBSCRIPTION_EXPIRED');
     expect(resolveAdmissionErrorKey(404, undefined, 'LOAD_FAILED')).toBe('NOT_FOUND');
     expect(resolveAdmissionErrorKey(409, undefined, 'SUBMIT_FAILED')).toBe('CONFLICT');
     expect(resolveAdmissionErrorKey(429, undefined, 'SUBMIT_FAILED')).toBe('RATE_LIMITED');

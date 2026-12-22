@@ -21,9 +21,9 @@ export default function SuperadminFeaturesOverviewHeaderKpis({
   isRefreshing = false,
 }: HeaderKpisProps) {
   const t = useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY');
-  const totalModules = ALL_16_LIBRARY_MODULES.length;
+  const totalModules = platformStates.length > 0 ? platformStates.length : ALL_16_LIBRARY_MODULES.length;
   const globallyActiveCount = platformStates.filter((s) => s.platformDefault).length;
-  const globallyDisabledCount = totalModules - globallyActiveCount;
+  const globallyDisabledCount = Math.max(0, totalModules - globallyActiveCount);
   const activeOverridesCount = overrides.length;
 
   return (

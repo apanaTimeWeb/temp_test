@@ -26,3 +26,34 @@ export const ManagerNavigationNotificationsPayloadSchema = z.union([
 ]);
 
 export type ManagerNavigationNotificationRawItem = z.infer<typeof ManagerNavigationNotificationRawItemSchema>;
+
+export const ManagerFeatureVisibilitySchema = z.enum(['VISIBLE', 'LOCKED', 'HIDDEN']);
+export type ManagerFeatureVisibility = z.infer<typeof ManagerFeatureVisibilitySchema>;
+
+export const ManagerFeatureDecisionSchema = z.object({
+  moduleId: z.string().min(1),
+  key: z.string().min(1),
+  portal: z.literal('MANAGER'),
+  parentModuleId: z.string().nullable(),
+  isCore: z.boolean(),
+  allowed: z.boolean(),
+  visibility: ManagerFeatureVisibilitySchema,
+  reason: z.string().min(1),
+  upgradeAvailable: z.boolean(),
+});
+export type ManagerFeatureDecision = z.infer<typeof ManagerFeatureDecisionSchema>;
+
+export const ManagerPortalEntitlementsPayloadSchema = z.object({
+  portal: z.literal('MANAGER'),
+  planTier: z.enum(['Starter', 'Professional', 'Enterprise']),
+  subscriptionStatus: z.string().optional(),
+  subscriptionExpired: z.boolean().optional(),
+  isBillingRecoveryOnly: z.boolean().optional(),
+  isGracePeriod: z.boolean().optional(),
+  enabledKeys: z.array(z.string()),
+  lockedKeys: z.array(z.string()),
+  hiddenKeys: z.array(z.string()),
+  decisions: z.record(z.string(), ManagerFeatureDecisionSchema),
+  resolvedAt: z.string().min(1),
+});
+export type ManagerPortalEntitlementsPayload = z.infer<typeof ManagerPortalEntitlementsPayloadSchema>;

@@ -3,8 +3,10 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -34,6 +36,7 @@ export class AdminMembersDirectoryService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersDirectoryRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
@@ -145,6 +148,9 @@ export class AdminMembersDirectoryService {
     try {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminMembersDirectoryNotFoundException('Branch not found');
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'MEMBERS', delta: 1 });
+        }
         const created = await this.repository.createMember(manager, {
           libraryId: validLibraryId, branchId, name: dto.name.trim(), email: dto.email.trim().toLowerCase(), phone: dto.phone.replace(/\s+/g, ''),
           planId: dto.planId?.toLowerCase() ?? null, shiftId: dto.shiftId?.toLowerCase() ?? null, seatId: dto.seatId?.toLowerCase() ?? null,

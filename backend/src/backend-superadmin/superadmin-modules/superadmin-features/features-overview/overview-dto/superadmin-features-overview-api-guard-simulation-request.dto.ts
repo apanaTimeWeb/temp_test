@@ -12,6 +12,10 @@ export const SuperadminFeaturesOverviewApiGuardSimulationSchema = z
     method: z.enum(['GET', 'POST', 'PATCH', 'PUT', 'DELETE']).default('GET'),
     planTier: z.enum(['Starter', 'Professional', 'Enterprise']),
     tenantOverride: z.enum(['Force_Enabled', 'Force_Disabled', 'None']).default('None'),
+    subscriptionStatus: z
+      .enum(['DRAFT', 'TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED', 'CANCELLED', 'EXPIRED', 'NONE'])
+      .default('ACTIVE'),
+    subscriptionExpired: z.boolean().default(false),
   })
   .strict();
 
@@ -24,4 +28,6 @@ export class SuperadminFeaturesOverviewApiGuardSimulationRequestDto {
   @ApiProperty()
   declare planTier: 'Starter' | 'Professional' | 'Enterprise';
   tenantOverride: 'Force_Enabled' | 'Force_Disabled' | 'None' = 'None';
+  subscriptionStatus?: 'DRAFT' | 'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'GRACE_PERIOD' | 'SUSPENDED' | 'CANCELLED' | 'EXPIRED' | 'NONE';
+  subscriptionExpired?: boolean;
 }

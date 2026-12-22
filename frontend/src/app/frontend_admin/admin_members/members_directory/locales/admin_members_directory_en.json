@@ -213,6 +213,9 @@
     "NO_ACTIVE_BRANCH_IMPORT": "No active branch available for member import.",
     "BULK_IMPORT_SUCCESS": "Successfully imported {count} students into directory.",
     "BULK_IMPORT_FAILED_COUNT": "{count} student(s) failed to import.",
-    "RENEWAL_REMINDER_QUEUED": "Renewal reminder queued for {name}."
+    "RENEWAL_REMINDER_QUEUED": "Renewal reminder queued for {name}.",
+    "ERRORS_QUOTA_LIMIT_EXCEEDED": "Your plan member limit has been reached. Upgrade your plan to add more members.",
+    "ERRORS_SUBSCRIPTION_SUSPENDED": "Your subscription is suspended. Please contact support to reactivate before adding records.",
+    "ERRORS_SUBSCRIPTION_EXPIRED": "Your subscription has expired. Please renew your plan before adding records."
   }
 }

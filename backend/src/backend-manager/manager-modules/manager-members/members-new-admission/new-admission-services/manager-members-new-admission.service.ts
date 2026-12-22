@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Service orchestrating new admissions with branch scope, date/mode guards, and tenant date.
 // FLOW: controllers -> ManagerMembersNewAdmissionService -> guard helper -> repository
 
-import { HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import {
   MANAGER_NEW_ADMISSION_LIMITS,
@@ -49,6 +51,7 @@ export class ManagerMembersNewAdmissionService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersNewAdmissionRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   async getOptions(
@@ -119,6 +122,9 @@ export class ManagerMembersNewAdmissionService {
     const ds = assertAdmDb(this.dataSource);
     return runAdmOp(async () => {
       const data = await ds.transaction(async (em) => {
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: 1 });
+        }
         const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.admitMember(em, validLibraryId, sanitizedDto, undefined, scopedActor, businessDate);
       });

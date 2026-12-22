@@ -1120,7 +1120,19 @@
     "NOTIFICATIONS_EMPTY": "No notifications yet",
     "ROLE_LABEL": "Role:",
     "STATUS_LABEL": "Status:",
-    "STATUS_ONLINE": "Online"
+    "STATUS_ONLINE": "Online",
+    "FEATURE_LOCKED_TITLE": "Feature locked on your plan",
+    "FEATURE_LOCKED_DESCRIPTION": "This module is a paid add-on or requires a higher subscription plan. Upgrade to unlock full access for your library.",
+    "FEATURE_DISABLED_TITLE": "Module disabled",
+    "FEATURE_DISABLED_DESCRIPTION": "This module has been disabled by your platform administrator for this workspace.",
+    "FEATURE_CURRENT_PLAN_LABEL": "Current plan",
+    "FEATURE_BACK_TO_DASHBOARD": "Back to Dashboard",
+    "FEATURE_UPGRADE_CTA": "Request Upgrade",
+    "SUBSCRIPTION_SUSPENDED_TITLE": "Subscription suspended",
+    "SUBSCRIPTION_SUSPENDED_DESCRIPTION": "Your library subscription is currently suspended. All operational modules are paused until your plan is reactivated. Your data is safe.",
+    "SUBSCRIPTION_EXPIRED_TITLE": "Subscription expired",
+    "SUBSCRIPTION_EXPIRED_DESCRIPTION": "Your library subscription has expired or been cancelled. Renew your plan to resume operations. Your existing data is safe.",
+    "SUBSCRIPTION_VIEW_PLAN_CTA": "View Plan & Renew"
   },
   "ADMIN_REPORTS": {
     "ALL_BRANCHES": "All branches",
@@ -2715,7 +2727,10 @@
     "NO_ACTIVE_BRANCH_IMPORT": "No active branch available for member import.",
     "BULK_IMPORT_SUCCESS": "Successfully imported {count} students into directory.",
     "BULK_IMPORT_FAILED_COUNT": "{count} student(s) failed to import.",
-    "RENEWAL_REMINDER_QUEUED": "Renewal reminder queued for {name}."
+    "RENEWAL_REMINDER_QUEUED": "Renewal reminder queued for {name}.",
+    "ERRORS_QUOTA_LIMIT_EXCEEDED": "Your plan member limit has been reached. Upgrade your plan to add more members.",
+    "ERRORS_SUBSCRIPTION_SUSPENDED": "Your subscription is suspended. Please contact support to reactivate before adding records.",
+    "ERRORS_SUBSCRIPTION_EXPIRED": "Your subscription has expired. Please renew your plan before adding records."
   },
   "ADMIN_ENQUIRIES": {
     "BREADCRUMB": "Enquiries",
@@ -3207,7 +3222,8 @@
     "DOMAIN_COMMUNICATION_SECTIONS": "Communication sections",
     "DOMAIN_SETTINGS_SECTIONS": "Settings sections",
     "DOMAIN_SEATS_SHIFTS_LOCKERS_SECTIONS": "Seats, shifts and lockers sections",
-    "DOMAIN_ASSETS_SECTIONS": "Assets sections"
+    "DOMAIN_ASSETS_SECTIONS": "Assets sections",
+    "FEATURE_UPGRADE_BADGE": "Upgrade"
   },
   "ADMIN_ALLOCATIONS": {
     "exportMatrix": "Export Matrix",
@@ -4515,7 +4531,10 @@
     "notFoundBackToMatrix": "Back to Seat Matrix",
     "errorNetwork": "Network error. Please check your connection and try again.",
     "errorTimeout": "Request timed out. Please try again.",
-    "errorGeneric": "Unable to complete this seat matrix request. Please try again."
+    "errorGeneric": "Unable to complete this seat matrix request. Please try again.",
+    "errorQuotaLimitExceeded": "Your plan member limit has been reached. Upgrade your plan to enroll more members.",
+    "errorSubscriptionSuspended": "Your subscription is suspended. Please contact support to reactivate before enrolling members.",
+    "errorSubscriptionExpired": "Your subscription has expired. Please renew your plan before enrolling members."
   },
   "ADMIN_SHIFTS": {
     "exportMatrix": "Export Matrix",
@@ -5819,7 +5838,10 @@
     "ERROR_NETWORK": "Network error. Please check your connection and try again.",
     "ERROR_TIMEOUT": "Request timed out. Please try again.",
     "SESSION_REVOKED_SUCCESS": "Staff session revoked.",
-    "SESSION_REVOKE_ERROR": "Failed to revoke session. Please try again."
+    "SESSION_REVOKE_ERROR": "Failed to revoke session. Please try again.",
+    "ERROR_QUOTA_LIMIT_EXCEEDED": "Your plan staff limit has been reached. Upgrade your plan to add more staff.",
+    "ERROR_SUBSCRIPTION_SUSPENDED": "Your subscription is suspended. Please contact support to reactivate before adding staff.",
+    "ERROR_SUBSCRIPTION_EXPIRED": "Your subscription has expired. Please renew your plan before adding staff."
   },
   "ADMIN_STAFF_ROLES_PERMISSIONS": {
     "BREADCRUMB": "Smart Library Management › Admin › Permissions",

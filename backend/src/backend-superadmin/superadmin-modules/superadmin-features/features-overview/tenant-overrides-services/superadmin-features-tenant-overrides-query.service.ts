@@ -3,15 +3,19 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
+
+import { getCatalogEntry, isCoreModuleId } from '@/core/feature-governance/core-feature-entitlement.catalog.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
 import { SuperadminTenantModuleOverrideSaveSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-dto/superadmin-features-tenant-overrides-save-request.dto.js';
 import {
+  SuperadminTenantOverridesConflictException,
   SuperadminTenantOverridesInternalException,
   SuperadminTenantOverridesNotFoundException,
   SuperadminTenantOverridesValidationException,
@@ -30,7 +34,10 @@ const NonEmptyIdSchema = z.string().trim().min(1).max(128);
  */
 @Injectable()
 export class SuperadminFeaturesTenantOverridesQueryService {
-  constructor(private readonly repository: SuperadminFeaturesTenantOverridesSearchRepository) {}
+  constructor(
+    private readonly repository: SuperadminFeaturesTenantOverridesSearchRepository,
+    @Optional() @Inject(CoreFeatureEntitlementService) private readonly entitlements?: CoreFeatureEntitlementService,
+  ) {}
 
   private assertAuth(actor: TenantOverridesActorContext, perm: string): void {
     assertSuperadminActor(actor, perm, 'FEATURES.TENANT_OVERRIDES.FORBIDDEN');
@@ -67,9 +74,18 @@ export class SuperadminFeaturesTenantOverridesQueryService {
       throw new SuperadminTenantOverridesValidationException(parsed.error.message);
     }
 
+    if (parsed.data.overrideStatus === 'Force_Disabled' && isCoreModuleId(parsed.data.moduleId)) {
+      throw new SuperadminTenantOverridesConflictException(
+        'FEATURES.TENANT_OVERRIDES.CORE_MODULE_LOCKED',
+        `Core module ${parsed.data.moduleId} is mandatory and cannot be force-disabled.`,
+      );
+    }
+
+    const catalogEntry = getCatalogEntry(parsed.data.moduleId);
     const record: TenantModuleOverrideRecord = Object.freeze({
       id: randomUUID(),
       ...parsed.data,
+      portalScope: parsed.data.portalScope ?? catalogEntry?.portal ?? 'BOTH',
       updatedAt: new Date().toISOString(),
       updatedBy: actor.actorId,
     });
@@ -77,6 +93,9 @@ export class SuperadminFeaturesTenantOverridesQueryService {
       actorId: actor.actorId,
       actorRole: actor.roleId,
     });
+    if (this.entitlements) {
+      await this.entitlements.invalidateTenant(record.tenantId);
+    }
     return record;
   }
 
@@ -86,12 +105,15 @@ export class SuperadminFeaturesTenantOverridesQueryService {
     if (!parsedId.success) {
       throw new SuperadminTenantOverridesValidationException('overrideId must be a non-empty identifier.');
     }
-    const removed = await this.assertRepository().deleteByIdAsync(parsedId.data, {
+    const result = await this.assertRepository().deleteByIdAsync(parsedId.data, {
       actorId: actor.actorId,
       actorRole: actor.roleId,
     });
-    if (!removed) {
+    if (!result.deleted) {
       throw new SuperadminTenantOverridesNotFoundException(parsedId.data);
+    }
+    if (this.entitlements && result.tenantId) {
+      await this.entitlements.invalidateTenant(result.tenantId);
     }
     return { deleted: true, id: parsedId.data };
   }

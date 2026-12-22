@@ -7,6 +7,13 @@ import {
   useAdminSettingsProfileRecord,
   useAdminSettingsProfileSubscription,
 } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import {
+  formatAdminSubscriptionQuotaCsvValue,
+  formatAdminSubscriptionQuotaDisplay,
+  formatAdminSubscriptionQuotaNote,
+  resolveQuotaLimit,
+  resolveQuotaOverBy,
+} from '@/app/frontend_admin/admin_settings/settings_profile/utils/formatAdminSubscriptionQuota';
 import { escapeAdminProfileCsvCell } from '@/app/frontend_admin/admin_settings/settings_profile/utils/resolveAdminSettingsProfileErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { displayValue } from '@/lib/display_value';
@@ -28,10 +35,15 @@ import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import { toast } from '@/lib/toast';
 
-function formatQuotaNote(used: number, total: number, noun: string): string {
-  if (total <= 0) return `${used} active ${noun}`;
-  const remaining = Math.max(0, total - used);
-  return remaining > 0 ? `${remaining.toLocaleString()} ${noun} remaining` : 'Allocation fully utilized';
+function getStatusBadgeClasses(status: string, expired?: boolean): { badge: string; dot: string } {
+  const upper = status.toUpperCase();
+  if (expired || upper === 'SUSPENDED' || upper === 'CANCELLED' || upper === 'EXPIRED') {
+    return { badge: 'border-danger bg-danger-bg text-danger-text', dot: 'bg-danger' };
+  }
+  if (upper === 'PAST_DUE' || upper === 'GRACE_PERIOD' || upper === 'DRAFT' || upper === 'NONE') {
+    return { badge: 'border-warning bg-warning-bg text-warning-text', dot: 'bg-warning' };
+  }
+  return { badge: 'border-success bg-success-bg text-success-text', dot: 'bg-success motion-safe:animate-pulse' };
 }
 
 function formatSubscriptionAmount(minorStr: string | null | undefined, currency: string, locale: string): string {
@@ -64,6 +76,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
   const provider = subscription?.provider ?? 'Smart Library Cloud Platform';
   const licenseKey = displayValue(subscription?.licenseKey ?? profile?.licenseKey);
   const status = displayValue(subscription?.status ?? profile?.saasSubscriptionStatus ?? 'ACTIVE');
+  const statusStyles = getStatusBadgeClasses(status, subscription?.subscriptionExpired);
   const billingCycle = displayValue(subscription?.billingCycle ?? 'MONTHLY');
   const priceFormatted = formatSubscriptionAmount(
     subscription?.recurringAmountMinor,
@@ -76,11 +89,13 @@ export function AdminSettingsProfileSubscriptionPanel() {
   const features = subscription?.features ?? ['Seat & Shift Matrix', 'Role-Based Access Control', 'Reports & CSV Export'];
 
   const quotas = subscription?.quotas ?? {
-    branches: { used: branches.length, total: Math.max(branches.length, 1) },
-    seats: { used: 0, total: 0 },
-    messages: { used: 0, total: 0 },
-    staff: { used: 0, total: 0 },
+    branches: { used: branches.length, total: Math.max(branches.length, 1), limit: Math.max(branches.length, 1), isUnlimited: false },
+    members: { used: 0, total: 0, limit: null, isUnlimited: true },
+    seats: { used: 0, total: 0, limit: null, isUnlimited: true },
+    messages: { used: 0, total: 0, limit: null, isUnlimited: true },
+    staff: { used: 0, total: 0, limit: null, isUnlimited: true },
   };
+  const membersQuota = quotas.members ?? { used: 0, total: 0, limit: null, isUnlimited: true };
 
   const handleDownloadStatement = () => {
     const csvLines = [
@@ -92,10 +107,11 @@ export function AdminSettingsProfileSubscriptionPanel() {
       `Billing Cycle,${escapeAdminProfileCsvCell(billingCycle)}`,
       `Fee,${escapeAdminProfileCsvCell(priceFormatted)}`,
       `Expires At,${escapeAdminProfileCsvCell(expiryDate)}`,
-      `Branches Used,${escapeAdminProfileCsvCell(`${quotas.branches.used}/${quotas.branches.total}`)}`,
-      `Seats Used,${escapeAdminProfileCsvCell(`${quotas.seats.used}/${quotas.seats.total}`)}`,
-      `Staff Accounts,${escapeAdminProfileCsvCell(`${quotas.staff.used}/${quotas.staff.total}`)}`,
-      `Messages Sent,${escapeAdminProfileCsvCell(`${quotas.messages.used}/${quotas.messages.total}`)}`,
+      `Branches Used,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.branches))}`,
+      `Members Used,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(membersQuota))}`,
+      `Physical Seats,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.seats))}`,
+      `Staff Accounts,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.staff))}`,
+      `Messages Sent,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.messages))}`,
     ];
     if (typeof window !== 'undefined' && typeof URL.createObjectURL === 'function') {
       const blob = new Blob([`\uFEFF${csvLines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
@@ -140,9 +156,9 @@ export function AdminSettingsProfileSubscriptionPanel() {
                 <span className="text-xs font-bold uppercase tracking-wider text-primary-text bg-primary-subtle border border-border-focus px-2.5 py-0.5 rounded-full">
                   SuperAdmin SaaS License
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
-                  <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                  {status}{subscription?.autoRenewal ? ' • Auto-Renew' : ''}
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusStyles.badge}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${statusStyles.dot}`} />
+                  {status}{subscription?.subscriptionExpired ? ' • Expired' : ''}{subscription?.autoRenewal ? ' • Auto-Renew' : ''}
                 </span>
               </div>
               <h2 id="superadmin-saas-plan-title" className="text-xl sm:text-2xl font-extrabold text-text-primary">
@@ -201,28 +217,38 @@ export function AdminSettingsProfileSubscriptionPanel() {
             Resource Usage &amp; Quotas
           </h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
             {[
-              { label: 'Branch Licenses', Icon: Building2, used: quotas.branches.used, total: quotas.branches.total, note: formatQuotaNote(quotas.branches.used, quotas.branches.total, 'branch slots'), fmt: `${quotas.branches.used}/${quotas.branches.total}`, accent: 'text-primary-text' },
-              { label: 'Total Seats Allotted', Icon: Armchair, used: quotas.seats.used, total: quotas.seats.total, note: formatQuotaNote(quotas.seats.used, quotas.seats.total, 'seats'), fmt: `${quotas.seats.used}/${quotas.seats.total}`, accent: 'text-info-text' },
-              { label: 'WhatsApp / SMS API', Icon: MessageSquare, used: quotas.messages.used, total: quotas.messages.total, note: formatQuotaNote(quotas.messages.used, quotas.messages.total, 'messages'), fmt: `${quotas.messages.used.toLocaleString()}/${quotas.messages.total.toLocaleString()}`, accent: 'text-success-text' },
-              { label: 'Staff & Managers', Icon: Users, used: quotas.staff.used, total: quotas.staff.total, note: formatQuotaNote(quotas.staff.used, quotas.staff.total, 'account slots'), fmt: `${quotas.staff.used}/${quotas.staff.total}`, accent: 'text-purple' },
-            ].map((q) => (
-              <div key={q.label} className="rounded-xl border border-border bg-surface-highlight p-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="text-text-secondary font-medium flex items-center gap-1.5">
-                      <q.Icon size={13} className={q.accent} aria-hidden="true" /> {q.label}
-                    </span>
-                    <span className="font-bold text-text-primary font-mono">{q.fmt}</span>
+              { label: 'Branch Licenses', Icon: Building2, q: quotas.branches, noun: 'branch slots', accent: 'text-primary-text' },
+              { label: 'Enrolled Members', Icon: Users, q: membersQuota, noun: 'members', accent: 'text-info-text' },
+              { label: 'Physical Seats', Icon: Armchair, q: quotas.seats, noun: 'seats', accent: 'text-text-secondary' },
+              { label: 'WhatsApp / SMS API', Icon: MessageSquare, q: quotas.messages, noun: 'messages', accent: 'text-success-text' },
+              { label: 'Staff & Managers', Icon: Users, q: quotas.staff, noun: 'account slots', accent: 'text-purple' },
+            ].map(({ label, Icon, q, noun, accent }) => {
+              const limitVal = resolveQuotaLimit(q);
+              const overBy = resolveQuotaOverBy(q);
+              const exceeded = Boolean(q.isExceeded || overBy > 0);
+              const fmt = formatAdminSubscriptionQuotaDisplay(q);
+              const pct = limitVal !== null && limitVal > 0 ? Math.min(100, Math.max(0, Math.round((q.used / limitVal) * 100))) : 0;
+              return (
+                <div key={label} className={`rounded-xl border p-4 flex flex-col justify-between ${exceeded ? 'border-danger bg-danger-bg' : 'border-border bg-surface-highlight'}`}>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs mb-2">
+                      <span className="text-text-secondary font-medium flex items-center gap-1.5 min-w-0 truncate">
+                        <Icon size={13} className={accent} aria-hidden="true" /> {label}
+                      </span>
+                      <span className={`font-bold font-mono shrink-0 ${exceeded ? 'text-danger-text' : 'text-text-primary'}`}>{fmt}</span>
+                    </div>
+                    <div className="h-2 w-full bg-border rounded-full overflow-hidden">
+                      <div className={`h-full rounded-full admin-dynamic-width-${pct} ${exceeded ? 'bg-danger' : 'bg-primary'}`} />
+                    </div>
                   </div>
-                  <div className="h-2 w-full bg-border rounded-full overflow-hidden">
-                    <div className={`h-full bg-primary rounded-full admin-dynamic-width-${q.total > 0 ? Math.min(100, Math.max(0, Math.round((q.used / q.total) * 100))) : 0}`} />
-                  </div>
+                  <p className={`text-xs mt-2 ${exceeded ? 'font-semibold text-danger-text' : 'text-text-secondary'}`}>
+                    {formatAdminSubscriptionQuotaNote(q.used, limitVal ?? 0, noun, limitVal === null, overBy)}
+                  </p>
                 </div>
-                <p className="text-xs text-text-secondary mt-2">{q.note}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

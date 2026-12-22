@@ -5,6 +5,7 @@ import {
   ShieldAlert,
   Settings2,
   Check,
+  Lock,
   X,
   RotateCcw,
 } from 'lucide-react';
@@ -59,6 +60,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
             {items.map(({ module: mod, state, effective }) => {
               const isEffectiveAllowed = effective.effectiveAllowed;
               const isPlatformOn = state.platformDefault;
+              const isCore = Boolean(mod.isCore);
 
               return (
                 <tr
@@ -67,10 +69,15 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                 >
                   {/* Module Name & Key */}
                   <td className="py-3.5 px-4 font-medium text-text-primary">
-                    <div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-bold text-text-primary text-xs">{mod.name}</span>
-                      <div className="text-xs font-mono text-text-secondary mt-0.5">{mod.key}</div>
+                      {isCore && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full border border-border bg-surface px-1.5 py-0.5 text-xs font-bold text-text-secondary">
+                          <Lock size={10} aria-hidden="true" /> CORE
+                        </span>
+                      )}
                     </div>
+                    <div className="text-xs font-mono text-text-secondary mt-0.5">{mod.key}</div>
                   </td>
 
                   {/* Category Pill */}
@@ -88,9 +95,9 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                           <SuperadminFeaturesToggleSwitch
                             size="sm"
                             checked={isEffectiveAllowed}
-                            disabled={!isPlatformOn && !isGlobalScope}
+                            disabled={isCore || (!isPlatformOn && !isGlobalScope)}
                             onChange={() => onToggleLibraryModule(mod.id)}
-                            title={!isPlatformOn && !isGlobalScope ? 'Blocked by Platform Killswitch' : `Toggle ${mod.name} for current scope`}
+                            title={isCore ? 'Core mandatory module — cannot be disabled' : !isPlatformOn && !isGlobalScope ? 'Blocked by Platform Killswitch' : `Toggle ${mod.name} for current scope`}
                             ariaLabel={`Toggle ${mod.name}`}
                           />
 
@@ -118,8 +125,9 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       <SuperadminFeaturesToggleSwitch
                         size="sm"
                         checked={state.platformDefault}
+                        disabled={isCore}
                         onChange={() => onTogglePlatformDefault(mod.id)}
-                        title={`L1 Platform Switch for ${mod.name}`}
+                        title={isCore ? 'Core mandatory module — cannot be disabled' : `L1 Platform Switch for ${mod.name}`}
                         ariaLabel={`Platform default switch for ${mod.name}`}
                       />
                     </div>
@@ -129,6 +137,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                   <td className="py-3.5 px-3 text-center">
                     <button
                       type="button"
+                      disabled={isCore}
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Starter')}
                       aria-label={`Toggle Starter entitlement for ${mod.name}`}
                       className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
@@ -146,6 +155,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                   <td className="py-3.5 px-3 text-center">
                     <button
                       type="button"
+                      disabled={isCore}
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Professional')}
                       aria-label={`Toggle Pro entitlement for ${mod.name}`}
                       className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
@@ -163,6 +173,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                   <td className="py-3.5 px-3 text-center">
                     <button
                       type="button"
+                      disabled={isCore}
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Enterprise')}
                       aria-label={`Toggle Enterprise entitlement for ${mod.name}`}
                       className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${

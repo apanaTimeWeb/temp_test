@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin admin navigation shell controller delegating branch/notification lookups to AdminNavigationShellService (Rule 48, 75, 116).
 // FLOW: HTTP request -> AdminNavigationShellController -> AdminNavigationShellService -> ApiSuccess
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Header, HttpCode, HttpStatus, Param, Patch, Query, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -11,6 +11,7 @@ import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.
 import { AdminNavigationShellService } from '@/backend-admin/admin-core/admin-services/admin-navigation-shell.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { PortalEntitlementSnapshot } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
 @ApiTags('Admin Navigation - Shell')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -78,5 +79,22 @@ export class AdminNavigationShellController {
     @Param('id') id?: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.markNotificationRead(libraryId, tenantContext, id);
+  }
+
+  @Get('entitlements')
+  @Header('Cache-Control', 'no-store')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get active portal feature/submodule entitlements for sidebar and route gating' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Admin portal entitlements returned' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid tenant context' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Entitlement service unavailable' })
+  getEntitlements(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<Omit<PortalEntitlementSnapshot, 'libraryId' | 'branchId'>>> {
+    return this.service.getEntitlements(libraryId, tenantContext, branchId);
   }
 }
