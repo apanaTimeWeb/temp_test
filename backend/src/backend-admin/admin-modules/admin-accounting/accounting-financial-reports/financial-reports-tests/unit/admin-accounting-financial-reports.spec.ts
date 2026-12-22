@@ -82,6 +82,7 @@ describe('AdminAccountingFinancialReports unit suite', () => {
     assert.ok(calls.some((c) => c.sql.includes('ORDER BY SUM(amount_minor) DESC, category ASC')));
     assert.ok(calls.every((c) => !c.sql.includes("status::text <> 'REJECTED'")));
     assert.ok(calls.every((c) => c.sql.includes("status::text = 'APPROVED'")));
+    assert.ok(calls.filter((c) => c.sql.includes('FROM public.admin_refunds')).every((c) => c.sql.includes("status::text IN ('PROCESSED', 'DISBURSED')")));
     assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
     assert.equal(calls[0]?.params?.[1], BRANCH_ID);
 

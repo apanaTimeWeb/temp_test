@@ -80,7 +80,7 @@ export class AdminAccountingFinancialReportsRepository {
              WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter}${expDateFilter}) AS total_expense_minor,
            (SELECT COALESCE(SUM(refund_amount_minor), 0)::text
               FROM public.admin_refunds CROSS JOIN tenant_tz
-             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}) AS total_refunds_minor,
+             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter}${refDateFilter}) AS total_refunds_minor,
            COALESCE(
              (SELECT MAX(currency) FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
              (SELECT MAX(currency) FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
@@ -113,7 +113,7 @@ export class AdminAccountingFinancialReportsRepository {
            SELECT to_char(date_trunc('month', COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date)), 'YYYY-MM') AS month_key,
                   COALESCE(SUM(refund_amount_minor), 0) AS amt
              FROM public.admin_refunds CROSS JOIN tenant_tz
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter}${refDateFilter}
             GROUP BY 1
          )
          SELECT COALESCE(i.month_key, e.month_key, r.month_key) AS month_key,

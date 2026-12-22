@@ -136,6 +136,7 @@ export async function importRenewalsCsvTx(
     if (actor.actorBranchId) params.push(actor.actorBranchId);
     const found = (await manager.query(
       `SELECT m.id, m.branch_id, m.plan_id, m.shift_id, m.expiry_date::text, m.currency,
+              COALESCE(m.due_fee_minor, 0)::bigint::text AS prior_due_minor_text,
               COALESCE(p.duration_days, 30)::int AS duration_days,
               COALESCE(p.price_minor, 0)::bigint::text AS price_minor_text
          FROM public.admin_members m
@@ -143,7 +144,7 @@ export async function importRenewalsCsvTx(
         WHERE m.library_id = $1::uuid AND LOWER(m.member_code) = LOWER($2) AND m.deleted_at IS NULL${branchClause}
         LIMIT 1 FOR UPDATE OF m`,
       params,
-    )) as Array<{ id: string; branch_id: string; plan_id: string | null; shift_id: string | null; expiry_date: string | null; currency: string; duration_days: number; price_minor_text: string }>;
+    )) as Array<{ id: string; branch_id: string; plan_id: string | null; shift_id: string | null; expiry_date: string | null; currency: string; prior_due_minor_text: string; duration_days: number; price_minor_text: string }>;
     const member = found[0];
     if (!member) {
       errors.push({ row: row.rowNumber, smartId: row.smartId, reason: 'Member not found in branch scope' });
@@ -152,9 +153,10 @@ export async function importRenewalsCsvTx(
     const baseStart = member.expiry_date && member.expiry_date > businessDate ? member.expiry_date : businessDate;
     const newExpiryDate = row.expiryDate ?? addUtcDaysToIsoDate(baseStart, member.duration_days || 30);
     const planPriceBig = BigInt(member.price_minor_text || '0');
+    const priorDueBig = BigInt(member.prior_due_minor_text || '0');
     const paidBig = row.amountPaidMinor !== null ? BigInt(row.amountPaidMinor) : planPriceBig;
-    const dueBig = planPriceBig > paidBig ? planPriceBig - paidBig : 0n;
-    const feeStatus = dueBig > 0n ? 'DUE' : 'PAID';
+    const totalDueBig = priorDueBig + planPriceBig > paidBig ? priorDueBig + planPriceBig - paidBig : 0n;
+    const feeStatus = totalDueBig > 0n ? 'DUE' : 'PAID';
 
     await manager.query(
       `UPDATE public.admin_members
@@ -165,7 +167,7 @@ export async function importRenewalsCsvTx(
               due_fee_minor = $6::bigint,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
-      [libraryId, member.branch_id, feeStatus, newExpiryDate, paidBig.toString(), dueBig.toString(), member.id],
+      [libraryId, member.branch_id, feeStatus, newExpiryDate, paidBig.toString(), totalDueBig.toString(), member.id],
     );
 
     if (paidBig > 0n) {
