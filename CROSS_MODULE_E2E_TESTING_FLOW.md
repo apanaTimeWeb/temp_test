@@ -144,12 +144,12 @@ Chain 9: Audit Logs, Outbox Events & ?format=rag     ──▶ Exact Event Regis
 
 ---
 
-## Chain 6: Notices, Notifications & Support Tickets (`2-Hop` & `3-Hop` — With Verified Gaps!)
+## Chain 6: Notices, Notifications & Support Tickets (`2-Hop` & `3-Hop`)
 
-> [!IMPORTANT]
-> Source SQL verification exposed **2 important architectural splits** — test them with eyes wide open so QA never logs false bugs or misses real gaps:
-> 1. **Notices use 2 separate tables** (`superadmin_communication_notices_records` for SA→AD vs `admin_notices` for AD→MA).
-> 2. **Support tickets are LIVE for `MA ↔ AD`**, but **`AD → SA` escalation is NOT auto-mirrored** in `AdminSettingsSupportWriteRepository.createTicket()`!
+> [!NOTE]
+> **Updated Live Sync Status (`2026-12-22`):**
+> 1. **Notices (`SA → AD/MA`):** `SA` owns `public.superadmin_communication_notices_records`, and active `IN_APP` notices sync into target libraries' `public.admin_notices` (`superadmin_notice_id`).
+> 2. **Support Tickets (`MA/AD → SA`):** Both `Manager → Admin` (`public.admin_support_tickets`) AND `Admin/Manager → Superadmin` (`superadmin_ticket_id` → `public.superadmin_support_tickets_records`) are **LIVE**. Note internal SA dashboard discrepancy: `superadmin-dashboard-overview-read.repository.ts:145` still queries `public.superadmin_support_tickets` while the inbox reads `public.superadmin_support_tickets_records`.
 
 | Step | Source Action | Shared Table(s) | Target Portal Verification | Expected Result (Verified Code Behavior) | Status |
 |---|---|---|---|---|---|
@@ -180,7 +180,7 @@ Chain 9: Audit Logs, Outbox Events & ?format=rag     ──▶ Exact Event Regis
 |---|---|---|---|
 | 8.1 | **Cross-Tenant Leakage (`Library A` ↔ `Library B`)** | Using Library A Admin/Manager JWT, pass Library B `id` / `branchId` / `x-library-id` header across members, seats, lockers, coupons, tickets, settlements, expenses, assets, notifications → **`403 AUTH.TENANT_CONTEXT.MISMATCH`** (header) or `403`/`404` / zero Library B rows leaked (never `200` with foreign tenant data!). | [ ] |
 | 8.2 | **Cross-Branch Leakage (`Branch A1` ↔ `Branch A2`)** | Branch A1 Manager sends Branch A2 `branchId` in **`query.branchId` OR `body.branchId`** (directory, collect-fee, tickets, expenses, settlements, assets) OR sends Branch A2 **`enquiryId`** in `POST /new-admission` → strictly **`403 AUTH.BRANCH_SCOPE.FORBIDDEN`** / `403` (`Enquiry belongs to another branch`). | [ ] |
-| 8.3 | **Cross-Role RBAC Matrix** | (a) Unauth → `401`; (b) `MANAGER` JWT → Admin/Superadmin API → **`403`**; (c) `ADMIN` JWT → Superadmin API → **`403`**; (d) Same-tenant `ADMIN` JWT → Manager API → **`200` intentionally allowed** (`@Roles(MANAGER, BRANCH_MANAGER, ADMIN)` on all `68/68` Manager controllers); (e) Cross-tenant `ADMIN` JWT → Manager API → **`403 AUTH.TENANT_CONTEXT.MISMATCH`**. | [ ] |
+| 8.3 | **Cross-Role RBAC Matrix** | (a) Unauth → `401`; (b) `MANAGER` JWT → Admin/Superadmin API → **`403`**; (c) `ADMIN` JWT → Superadmin API → **`403`**; (d) Same-tenant `ADMIN` JWT → Manager API → **`200` intentionally allowed** (`@Roles(MANAGER, BRANCH_MANAGER, ADMIN)` on all `68/68` Manager controllers); (e) **`MANAGER`/`BRANCH_MANAGER` JWT → `PATCH /api/v1/manager/settings/security` → `403 Forbidden`** (method-level `@Roles(ADMIN)` for library-wide policy); (f) Cross-tenant `ADMIN` JWT → Manager API → **`403 AUTH.TENANT_CONTEXT.MISMATCH`**. | [ ] |
 | 8.4 | **Cross-Portal Coupon `max_uses=1` Race (`FOR UPDATE`)** | Open `members_new_admission` & `finance_collect_fee` in 2 tabs (or 2 Manager desks) with `XM-SCRATCH-MAX` (`max_uses=1`) and click Submit simultaneously → PostgreSQL `FOR UPDATE` row lock lets **exactly 1** commit (`used_count = 1`), 2nd fails cleanly (`400`/`409`)! | [ ] |
 | 8.5 | **Cross-Portal Last-Seat Race (`AD` `seats_matrix` vs `MA` `members_new_admission`)** | Allocate the last free seat simultaneously from Admin `seats_matrix` AND Manager `members_new_admission` → strictly **1** succeeds, 2nd fails cleanly (`409`, zero double-booked seat). | [ ] |
 | 8.6 | **SaaS Plan Quota Breach Probe (`GAP_VERIFIED`)** | With `branch_limit = 2`, `member_limit = 10`, `staff_limit = 3`, attempt creating the 3rd branch / 11th seat / 4th staff in Admin → **Verified SQL fact:** `branch_limit`/`member_limit`/`staff_limit` currently have **0 enforcement hits** in `backend-admin` write repos, AND `Math.max(used, limit)` in `admin-settings-profile-subscription.repository.ts:95-98` masks overruns in UI! Record actual behavior honestly as product gap. | [ ] |
@@ -225,8 +225,8 @@ Verify these **registered event types** (`backend/src/core/event-registry.consta
 
 ## Verified Cross-Module Gaps Appendix (Honest Static Findings — Source Untouched)
 
-1. **Support Ticket Escalation Break (`P1`):** `Manager → Admin` (`public.admin_support_tickets`) is LIVE. `Admin → Superadmin` is **NOT auto-mirrored** (`AdminSettingsSupportWriteRepository.createTicket()` leaves `superadmin_ticket_id` null), AND inside Superadmin itself `superadmin-support-tickets-search.repository.ts` uses `public.superadmin_support_tickets_records` while `superadmin-dashboard-overview-read.repository.ts:145` queries `public.superadmin_support_tickets`.
-2. **Two Separate Notices Tables (`P2` design split):** `SA → AD` uses `public.superadmin_communication_notices_records`; `AD → MA` uses `public.admin_notices`. Cross-3-portal announcements require `public.admin_notifications`.
+1. **Support Ticket Sync — CLOSED (`2026-12-22`):** Both `Manager → Admin` (`public.admin_support_tickets`) AND `Admin/Manager → Superadmin` (`superadmin_ticket_id` → `public.superadmin_support_tickets_records`) are **LIVE** (tested in Chain `6.4`–`6.5`). Note residual internal SA dashboard discrepancy: `superadmin-support-tickets-search.repository.ts` reads `public.superadmin_support_tickets_records`, whereas `superadmin-dashboard-overview-read.repository.ts:145` still queries `public.superadmin_support_tickets`.
+2. **Notices Table Sync — CLOSED (`2026-12-22`):** `SA` owns `public.superadmin_communication_notices_records`, and active `IN_APP` notices sync into target libraries' `public.admin_notices` via `superadmin_notice_id` (respecting `audience_scope` & `target_library_ids`, tested in Chain `6.1`).
 3. **SaaS Quota Enforcement & Display Masking (`P1`):** `admin-settings-profile-subscription.repository.ts` reads real `branch_limit`/`member_limit`/`staff_limit` from `superadmin_saas_plans`, **but** write repos in `backend-admin` show `0` enforcement checks, and `Math.max(used, limit)` masks overruns in UI.
 4. **Admin Profile Snapshot vs `public.libraries` Fallback (`P1` check):** `findLibraryFallback()` reads `public.libraries` only when `admin_profile_settings` does not exist yet — verify SA post-onboarding edits sync back to `admin_profile_settings`.
 5. **Feature Flags & Quota Requests Not Consumed (`P2` roadmap gap):** `superadmin_feature_flags`, `superadmin_feature_tenant_overrides`, and `superadmin_usage_quota_requests` are not queried in `backend-admin` or `backend-manager`.
