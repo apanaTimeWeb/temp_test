@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagerFinanceSecurityDepositsEmptyState } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_empty_states/ManagerFinanceSecurityDepositsEmptyState';
+import { formatDepositInr } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { Lock, Minus, Undo2 } from 'lucide-react';
 import React from 'react';
@@ -93,14 +94,14 @@ export default function ManagerFinanceSecurityDepositsTable({
                   <div className="fin-cell-name font-semibold">{d.studentName}</div>
                   <div className="fin-cell-subtext font-mono">{d.smartId}</div>
                 </td>
-                <td className="py-3 px-4 text-right font-semibold fin-text-body">{formatCurrency(d.depositAmount)}</td>
+                <td className="py-3 px-4 text-right font-semibold fin-text-body">{formatDepositInr(d.depositAmount)}</td>
                 <td className="py-3 px-4">
                   <span className={STATUS_BADGE[d.status] || 'fin-badge fin-badge--neutral'}>{translateStatus(d.status)}</span>
                 </td>
                 <td className="py-3 px-4 fin-text-body">{d.collectedBy}</td>
                 <td className="py-3 px-4 fin-cell-subtext">{d.collectedDate}</td>
                 <td className={`py-3 px-4 text-right font-medium ${d.deductionAmount > 0 ? 'fin-text-danger' : 'fin-text-muted'}`}>
-                  {d.deductionAmount > 0 ? formatCurrency(d.deductionAmount) : '—'}
+                  {d.deductionAmount > 0 ? formatDepositInr(d.deductionAmount) : '—'}
                 </td>
                 <td className="py-3 px-4 fin-cell-subtext">{d.deductionReason || '—'}</td>
                 <td className="py-3 px-4 fin-cell-subtext">{d.refundedDate || '—'}</td>

@@ -106,6 +106,11 @@ export class CreateManagerCollectFeeDto {
   @IsUUID()
   couponId?: string;
 
+  @ApiPropertyOptional({ format: 'uuid', description: 'Optional payment promise UUID fulfilled by this collection' })
+  @IsOptional()
+  @IsUUID()
+  promiseId?: string;
+
   @ApiPropertyOptional({ maxLength: MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX })
   @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()

@@ -30,7 +30,8 @@ export class AdminAccountingFinancialReportsMapper {
     const monthly: AdminFinancialReportMonthlyPoint[] = monthlyRows.map((row) => {
       const inc = BigInt(row.income_minor);
       const exp = BigInt(row.expense_minor);
-      return { month: row.month_key, incomeMinor: inc.toString(), expenseMinor: exp.toString(), netMinor: (inc - exp).toString() };
+      const ref = BigInt(row.refund_minor ?? '0');
+      return { month: row.month_key, incomeMinor: inc.toString(), expenseMinor: exp.toString(), netMinor: (inc - exp - ref).toString() };
     });
 
     const expenseByCategory: AdminFinancialReportCategoryBreakdown[] = categoryRows.map((row) => {

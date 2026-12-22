@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminFinancePaymentsPage component owned by admin_finance; responsibility folder: components.
 
+import { AdminFinanceFinesWaiversPanel } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinanceFinesWaiversPanel';
 import { AdminFinancePaymentInvoiceModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentInvoiceModal';
 import { AdminFinancePaymentReceiptModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentReceiptModal';
 import { AdminFinancePaymentsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentsKpiGrid';
@@ -40,22 +41,17 @@ const ADMIN_FINANCE_MODE_BADGE: Record<AdminFinancePayment['mode'], string> = {
 
 const MODE_OPTIONS = ['all', 'cash', 'upi', 'card', 'bank', 'unknown'] as const;
 const parseModeFilter = (val: string): (typeof MODE_OPTIONS)[number] => MODE_OPTIONS.find((item) => item === val) ?? 'all';
-
 function mapAdminFinancePayment(record: AdminFinancePaymentApiRecord): AdminFinancePayment {
   const norm = record.status?.trim().toLowerCase();
-  const status: AdminFinancePayment['status'] = ['completed', 'valid', 'paid'].includes(norm ?? '')
-    ? 'valid'
-    : ['deleted', 'void', 'voided', 'reversed', 'refunded'].includes(norm ?? '')
-      ? 'deleted'
-      : 'unknown';
+  const status: AdminFinancePayment['status'] = ['completed', 'valid', 'paid'].includes(norm ?? '') ? 'valid'
+    : ['deleted', 'void', 'voided', 'reversed', 'refunded'].includes(norm ?? '') ? 'deleted' : 'unknown';
   const rec = record as Record<string, unknown>;
   return {
     id: record.id, receiptNumber: record.receiptNumber ?? '—', date: record.date, studentName: record.studentName, smartId: record.smartId ?? '—',
     amount: record.amount, currencyCode: record.currencyCode ?? 'INR', amountUnit: record.amountUnit ?? 'major', mode: record.mode ?? 'unknown',
     txnId: record.txnId, lateFee: record.lateFee, receivedBy: record.receivedBy ?? '—', status, deletionReason: record.deletionReason,
     branch: (rec.branch as string) || (rec.branchName as string) || undefined,
-    studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '',
-    studentEmail: (rec.email as string) || (rec.studentEmail as string) || '',
+    studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '', studentEmail: (rec.email as string) || (rec.studentEmail as string) || '',
   };
 }
 
@@ -70,6 +66,7 @@ export function AdminFinancePaymentsPage() {
   const [customEndDate, setCustomEndDate] = useState('');
   const [receiptModalPayment, setReceiptModalPayment] = useState<AdminFinancePayment | null>(null);
   const [invoiceModalPayment, setInvoiceModalPayment] = useState<AdminFinancePayment | null>(null);
+  const [ledgerTab, setLedgerTab] = useState<'payments' | 'fines'>('payments');
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const prevBranchRef = useRef<string | undefined>(selectedBranchId);
@@ -221,6 +218,14 @@ export function AdminFinancePaymentsPage() {
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Finance payments view">
+        <button type="button" role="tab" aria-selected={ledgerTab === 'payments'} onClick={() => setLedgerTab('payments')} className={`min-h-11 rounded-xl border px-4 py-2 text-xs font-semibold cursor-pointer ${ledgerTab === 'payments' ? 'border-primary bg-primary text-on-primary' : 'border-border bg-card text-text-secondary hover:bg-surface-hover'}`}>Payments Ledger</button>
+        <button type="button" role="tab" aria-selected={ledgerTab === 'fines'} onClick={() => setLedgerTab('fines')} className={`min-h-11 rounded-xl border px-4 py-2 text-xs font-semibold cursor-pointer ${ledgerTab === 'fines' ? 'border-primary bg-primary text-on-primary' : 'border-border bg-card text-text-secondary hover:bg-surface-hover'}`}>Fines &amp; Waivers Audit</button>
+      </div>
+      {ledgerTab === 'fines' ? (
+        <AdminFinanceFinesWaiversPanel branchId={selectedBranchId} />
+      ) : (
+      <>
       <AdminFinancePaymentsKpiGrid totalCollected={kpiStats.totalCollected} validCount={kpiStats.validCount} digitalShare={kpiStats.digitalShare} totalLateFee={kpiStats.totalLateFee} timeRangeLabel={timeRangeLabel} />
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
@@ -286,6 +291,8 @@ export function AdminFinancePaymentsPage() {
 
       <AdminFinancePaymentReceiptModal payment={receiptModalPayment} isOpen={Boolean(receiptModalPayment)} onClose={() => setReceiptModalPayment(null)} />
       <AdminFinancePaymentInvoiceModal payment={invoiceModalPayment} isOpen={Boolean(invoiceModalPayment)} onClose={() => setInvoiceModalPayment(null)} />
+      </>
+      )}
     </div>
   );
 }

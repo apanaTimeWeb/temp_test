@@ -157,6 +157,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
       memberId: String(selectedStudent.id), amountMinor: toMinorUnits(baseAfterDiscount > 0 ? baseAfterDiscount : total),
       lateFeeMinor: lateFeeNumeric > 0 && baseAfterDiscount > 0 ? toMinorUnits(lateFeeNumeric) : undefined,
       couponId: coupon.appliedCoupon?.couponId, couponCode: coupon.appliedCoupon?.code,
+      promiseId: _routeQuery.promiseId && /^[0-9a-f-]{36}$/i.test(_routeQuery.promiseId) ? _routeQuery.promiseId : undefined,
       mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(), txnId: txnId.trim() || undefined,
       receivedBy: collectedBy || undefined, remark: remark?.trim() || undefined,
     });

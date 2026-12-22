@@ -64,6 +64,7 @@ export interface ManagerCollectFeeCouponRow {
 export interface ManagerCollectFeeLockedMemberRow {
   readonly id: string;
   readonly branch_id: string;
+  readonly status?: string;
   readonly due_fee_minor_text: string;
   readonly total_paid_minor_text: string;
   readonly currency: string;
@@ -77,6 +78,7 @@ export interface ManagerCollectFeeWriteInput {
   readonly mode: ManagerCollectFeePaymentMode;
   readonly couponId?: string;
   readonly couponCode?: string;
+  readonly promiseId?: string;
   readonly txnId?: string;
   readonly receivedBy: string;
   readonly remark: string;

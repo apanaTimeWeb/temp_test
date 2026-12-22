@@ -156,6 +156,7 @@ export class ManagerFinanceCollectFeeService {
     const validLibraryId = assertCollectFeeUuid(libraryId, 'libraryId');
     const validMemberId = assertCollectFeeUuid(dto.memberId, 'memberId');
     const validCouponId = dto.couponId ? assertCollectFeeUuid(dto.couponId, 'couponId') : undefined;
+    const validPromiseId = dto.promiseId ? assertCollectFeeUuid(dto.promiseId, 'promiseId') : undefined;
     const mode = normalizeCollectFeeMode(dto.mode);
     const scopedActor: ManagerCollectFeeActorContext = {
       ...actor,
@@ -174,6 +175,7 @@ export class ManagerFinanceCollectFeeService {
           {
             memberId: validMemberId, amountMinor: dto.amountMinor, lateFeeMinor: dto.lateFeeMinor ?? 0, mode,
             couponId: validCouponId, couponCode: sanitizeCollectFeeText(dto.couponCode, MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX),
+            promiseId: validPromiseId,
             txnId: sanitizeCollectFeeText(dto.txnId, MANAGER_COLLECT_FEE_LIMITS.TXN_ID_MAX), receivedBy,
             remark: sanitizeCollectFeeText(dto.remark, MANAGER_COLLECT_FEE_LIMITS.REMARK_MAX) ?? 'Fee collection', businessDate,
           },

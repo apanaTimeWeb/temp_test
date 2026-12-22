@@ -174,6 +174,7 @@ import { PublicAuthPasswordRecoveryEnsureDeletedAt1796600000061 } from '@/backen
 import { SuperadminCommunicationNoticesAddAudienceColumns1796600000062 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000062-SuperadminCommunicationNotices-AddAudienceColumns.js';
 import { AdminSettingsSupportAddAttachmentColumns1796600000063 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796600000063-AdminSettingsSupport-AddAttachmentColumns.js';
 import { AdminMembersDirectoryAddPhotoColumns1796600000064 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796600000064-AdminMembersDirectory-AddPhotoColumns.js';
+import { ManagerFinanceFinesPaymentsAddPartialStatusEnum1796600000065 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000065-ManagerFinanceFinesPayments-AddPartialStatusEnum.js';
 import { SuperadminBranchesOverviewEnsureStateColumn1796600000030 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000030-SuperadminBranchesOverview-EnsureStateColumn.js';
 import { AdminCoreDropDuplicateIndexes1796600000040 } from '@/backend-admin/admin-core/admin-migrations/1796600000040-AdminCore-DropDuplicateIndexes.js';
 import { AdminCoreSyncEnumAndPartialIndexes1796600000041 } from '@/backend-admin/admin-core/admin-migrations/1796600000041-AdminCore-SyncEnumAndPartialIndexes.js';
@@ -355,4 +356,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminCommunicationNoticesAddAudienceColumns1796600000062,
   AdminSettingsSupportAddAttachmentColumns1796600000063,
   AdminMembersDirectoryAddPhotoColumns1796600000064,
+  ManagerFinanceFinesPaymentsAddPartialStatusEnum1796600000065,
 ] as const;

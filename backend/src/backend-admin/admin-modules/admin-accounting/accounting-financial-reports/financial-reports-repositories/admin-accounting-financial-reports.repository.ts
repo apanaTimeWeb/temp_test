@@ -74,13 +74,13 @@ export class AdminAccountingFinancialReportsRepository {
          SELECT
            (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text
               FROM public.admin_payments
-             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}) AS total_income_minor,
+             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}) AS total_income_minor,
            (SELECT COALESCE(SUM(amount_minor), 0)::text
               FROM public.admin_expenses
              WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter}${expDateFilter}) AS total_expense_minor,
            (SELECT COALESCE(SUM(refund_amount_minor), 0)::text
               FROM public.admin_refunds CROSS JOIN tenant_tz
-             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}) AS total_refunds_minor,
+             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}) AS total_refunds_minor,
            COALESCE(
              (SELECT MAX(currency) FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
              (SELECT MAX(currency) FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
@@ -89,11 +89,17 @@ export class AdminAccountingFinancialReportsRepository {
         summaryParams,
       ) as Promise<FinancialReportSummaryRow[]>,
       manager.query(
-        `WITH income_m AS (
+        `WITH tenant_tz AS (
+           SELECT COALESCE(
+             (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+             ${tzParam}
+           ) AS tz
+         ),
+         income_m AS (
            SELECT to_char(date_trunc('month', payment_date), 'YYYY-MM') AS month_key,
                   COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0) AS amt
              FROM public.admin_payments
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}
             GROUP BY 1
          ),
          expense_m AS (
@@ -102,14 +108,23 @@ export class AdminAccountingFinancialReportsRepository {
              FROM public.admin_expenses
             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter}${expDateFilter}
             GROUP BY 1
+         ),
+         refund_m AS (
+           SELECT to_char(date_trunc('month', COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date)), 'YYYY-MM') AS month_key,
+                  COALESCE(SUM(refund_amount_minor), 0) AS amt
+             FROM public.admin_refunds CROSS JOIN tenant_tz
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}
+            GROUP BY 1
          )
-         SELECT COALESCE(i.month_key, e.month_key) AS month_key,
+         SELECT COALESCE(i.month_key, e.month_key, r.month_key) AS month_key,
                 COALESCE(i.amt, 0)::text AS income_minor,
-                COALESCE(e.amt, 0)::text AS expense_minor
+                COALESCE(e.amt, 0)::text AS expense_minor,
+                COALESCE(r.amt, 0)::text AS refund_minor
            FROM income_m i
            FULL OUTER JOIN expense_m e ON e.month_key = i.month_key
+           FULL OUTER JOIN refund_m r ON r.month_key = COALESCE(i.month_key, e.month_key)
           ORDER BY month_key ASC`,
-        sharedParams,
+        summaryParams,
       ) as Promise<FinancialReportMonthlyRow[]>,
       manager.query(
         `SELECT COALESCE(NULLIF(TRIM(category_name), ''), 'Miscellaneous') AS category,

@@ -53,7 +53,6 @@ export class ManagerFinanceRenewalsRepository {
     const paidBig = BigInt(input.amountPaidMinor);
     const totalBig = planPriceBig > discountBig ? planPriceBig - discountBig : 0n;
     const dueBig = totalBig > paidBig ? totalBig - paidBig : 0n;
-    const feeStatus = dueBig > 0n ? 'DUE' : 'PAID';
     const currency = plan.currency || member.currency || 'INR';
     const receiptNumber = `RCP-REN-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const paymentId = randomUUID();
@@ -63,11 +62,20 @@ export class ManagerFinanceRenewalsRepository {
     await manager.query(
       `UPDATE public.admin_members
           SET plan_id = $3::uuid, status = 'ACTIVE'::public.admin_members_status_enum,
-              fee_status = $4::public.admin_members_fee_status_enum, expiry_date = $5::date,
-              total_paid_minor = COALESCE(total_paid_minor, 0) + $6::bigint,
-              due_fee_minor = $7::bigint, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $8::uuid AND deleted_at IS NULL`,
-      [libraryId, member.branch_id, plan.id, feeStatus, newExpiryDate, paidBig.toString(), dueBig.toString(), memberId],
+              fee_status = (CASE WHEN COALESCE(due_fee_minor, 0) + $6::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
+              expiry_date = $4::date,
+              total_paid_minor = COALESCE(total_paid_minor, 0) + $5::bigint,
+              due_fee_minor = COALESCE(due_fee_minor, 0) + $6::bigint,
+              revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, plan.id, newExpiryDate, paidBig.toString(), dueBig.toString(), memberId],
+    );
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'EXPIRED'::public.manager_member_subscriptions_status_enum, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status = 'ACTIVE'::public.manager_member_subscriptions_status_enum AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, memberId],
     );
     await manager.query(
       `INSERT INTO public.manager_member_subscriptions (
@@ -88,6 +96,29 @@ export class ManagerFinanceRenewalsRepository {
         $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11)`,
       [paymentId, libraryId, member.branch_id, receiptNumber, memberId, input.businessDate, paidBig.toString(), currency, input.paymentMode, receivedBy, input.remark],
     );
+    if (paidBig > 0n) {
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, paidBig.toString(), currency],
+      );
+    }
+    if (input.fineIds && input.fineIds.length > 0) {
+      await manager.query(
+        `UPDATE public.manager_fines
+            SET status = 'PAID'::public.manager_fines_status_enum,
+                payment_id = $4::uuid,
+                paid_at = NOW(),
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+            AND id = ANY($5::uuid[])
+            AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL`,
+        [libraryId, member.branch_id, memberId, paymentId, input.fineIds],
+      );
+    }
 
     const dueFeeMinor = renewalMinorToSafeNumber(dueBig, 'dueFeeMinor');
     await recordRenewalAuditAndOutbox(manager, {

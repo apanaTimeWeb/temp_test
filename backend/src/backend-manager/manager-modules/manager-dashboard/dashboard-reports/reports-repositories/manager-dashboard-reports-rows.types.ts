@@ -16,6 +16,7 @@ export interface ShiftOccupancyRow {
   monthly_price_minor: string;
   students_count: number | string;
   paid_students: number | string;
+  actual_collected_minor?: string;
 }
 
 export interface GrowthRow {

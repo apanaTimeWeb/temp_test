@@ -142,6 +142,7 @@ export class ManagerFinanceRenewalsService {
         return this.repository.renewMember(em, validLibraryId, validId, {
           planId: validPlanId, amountPaidMinor: dto.amountPaidMinor, discountMinor: dto.discountMinor ?? 0,
           paymentMode, remark: sanitizeRenewalsText(dto.remark, MANAGER_RENEWALS_LIMITS.REMARK_MAX) ?? 'Membership renewal', businessDate,
+          fineIds: dto.fineIds?.length ? dto.fineIds.map((fid) => assertRenewalsUuid(fid, 'fineIds')) : undefined,
         }, scopedActor);
       });
       return { success: true, message: MANAGER_RENEWALS_MESSAGES.MEMBER_RENEWED, data, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };

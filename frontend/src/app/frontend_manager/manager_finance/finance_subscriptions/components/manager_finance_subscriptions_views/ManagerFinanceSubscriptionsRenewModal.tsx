@@ -86,13 +86,14 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   const daysAdded = selectedMonths * 30;
   const calculatedDaysLeft = isExpired ? daysAdded : subscription.daysLeft + daysAdded;
   const selectedDuration = RENEWAL_DURATIONS.find((d) => d.months === selectedMonths) || RENEWAL_DURATIONS[0];
-  const monthlyBaseMinor = subscription.base > 0 ? subscription.base : subscription.plan.toLowerCase().includes('premium') ? 150000 : 80000;
+  const monthlyBaseMinor = Math.max(0, Number(subscription.base) || 0);
   const grossTotalMinor = monthlyBaseMinor * selectedMonths;
   const discountMinor = Math.round((grossTotalMinor * selectedDuration.discountPercent) / 100);
   const netTotalMinor = grossTotalMinor - discountMinor;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (monthlyBaseMinor <= 0) return;
     setIsSubmitting(true);
     const renewedRecord: SubscriptionRecord = {
       ...subscription, startDate: newStartDate, endDate: newEndDate, daysLeft: calculatedDaysLeft,
@@ -205,11 +206,17 @@ export default function ManagerFinanceSubscriptionsRenewModal({
             </div>
           </div>
 
+          {monthlyBaseMinor <= 0 && (
+            <p role="alert" className="rounded-lg border border-warning bg-warning-bg px-3 py-2 text-xs text-warning-text">
+              Base plan price is not available for this subscription. Please assign a valid plan rate before renewing.
+            </p>
+          )}
+
           <div className="flex justify-end gap-2 pt-3 border-t border-border">
             <button type="button" onClick={onClose} disabled={isSubmitting} className="mgr-btn-ghost min-h-11 mgr-btn-sm cursor-pointer">Cancel</button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || monthlyBaseMinor <= 0}
               className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm cursor-pointer disabled:opacity-50 motion-safe:transition-colors"
             >
               {isSubmitting ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}

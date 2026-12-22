@@ -12,5 +12,6 @@ export function ManagerFinanceRenewalsMain(props: ManagerFinanceRenewalsMainProp
     name={props.name}
     phone={props.phone}
     smartId={props.smartId}
+    fineId={props.fineId}
   />;
 }

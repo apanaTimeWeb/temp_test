@@ -107,7 +107,7 @@ export function useManagerAttendanceDailyMutations(
     const payload = action === 'vacated'
       ? { memberId: student.id, status: 'CHECKED_OUT', outTime: student.outTime && student.outTime !== '—' ? student.outTime : nowTime, isOverstay: false }
       : action === 'flag_overstay'
-        ? { memberId: student.id, status: 'OVERSTAY', isOverstay: true }
+        ? { memberId: student.id, status: 'OVERSTAY', isOverstay: true, overstayFineMinor: 5000 }
         : { memberId: student.id, status: 'PRESENT', outTime: '', isOverstay: false };
     try { await singleMarkMutation.mutateAsync(payload); return true; } catch { return false; }
   }, [singleMarkMutation]);

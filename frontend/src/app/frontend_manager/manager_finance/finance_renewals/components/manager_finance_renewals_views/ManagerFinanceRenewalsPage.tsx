@@ -34,7 +34,8 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [bulkWhatsAppScope, setBulkWhatsAppScope] = useState<typeof renewalsList>([]);
   const [bulkNotifyChannel, setBulkNotifyChannel] = useState<'SMS' | 'EMAIL' | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(_routeQuery.name ?? _routeQuery.smartId ?? '');
+  const [linkedFineId, setLinkedFineId] = useState<string | undefined>(_routeQuery.fineId);
   const [shiftFilter, setShiftFilter] = useState('all');
   const [planFilter, setPlanFilter] = useState('all');
   const [dueFilter, setDueFilter] = useState('all');
@@ -82,13 +83,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     });
   }, [visible, searchQuery, shiftFilter, planFilter, dueFilter]);
 
-  const hasActiveFilters = Boolean(
-    searchQuery.trim() !== '' ||
-    shiftFilter !== 'all' ||
-    planFilter !== 'all' ||
-    dueFilter !== 'all' ||
-    filter !== 'expiring_7'
-  );
+  const hasActiveFilters = Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || planFilter !== 'all' || dueFilter !== 'all' || filter !== 'expiring_7');
 
   const translateShift = useCallback(
     (v: string) => (v === 'Morning' ? tManagerUi('morning') : v === 'Evening' ? tManagerUi('evening') : v === 'Full Day' ? tManagerUi('full_day') : v),
@@ -118,13 +113,8 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   };
 
   const { handleAutoReleaseSeats, handleReleaseSingleSeat, handleRenewStudent, handleRemindStudent } = useManagerFinanceRenewalsActions({
-    renewalsList,
-    setRenewalsList,
-    pastGraceList,
-    confirm,
-    setFeedbackMsg,
-    refreshRenewals,
-    tManagerUi,
+    renewalsList, setRenewalsList, pastGraceList, confirm, setFeedbackMsg, refreshRenewals, tManagerUi,
+    linkedFineId, onFineSettled: () => setLinkedFineId(undefined),
   });
 
   const handleImportClick = () => {
@@ -226,6 +216,12 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         onAutoReleaseSeats={handleAutoReleaseSeats}
       />
 
+      {linkedFineId && (
+        <div role="status" className="p-3 bg-primary-subtle border border-border-focus text-primary-text rounded-lg text-sm flex items-center justify-between gap-2">
+          <span>Linked fine <span className="font-mono font-semibold">{linkedFineId}</span> will be settled automatically when you renew this member.</span>
+          <button type="button" onClick={() => setLinkedFineId(undefined)} className="min-h-11 px-3 py-1 rounded border border-border bg-card text-text-primary text-xs font-semibold hover:bg-surface-hover cursor-pointer">Clear</button>
+        </div>
+      )}
       {feedbackMsg && (
         <div role="status" aria-live="polite" className="p-3 bg-success-bg border border-border text-success-text rounded-lg text-sm flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">

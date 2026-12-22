@@ -157,7 +157,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
           <div className="text-text-primary font-medium flex items-center gap-1.5">
             <Scale size={14} className="shrink-0 text-warning" />
             <span>
-              Auto-fetched Overdue Fine: <strong>{formatCollectFeeInr(200, true)}</strong>. This records late fee clearance only and will not extend desk validity.
+              Late fee clearance only — this will not extend desk validity. Enter the assessed fine amount to settle open penalties.
             </span>
           </div>
         )}
@@ -192,7 +192,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
           <div className="text-text-primary font-medium flex items-center gap-1.5">
             <Archive size={14} className="shrink-0 text-primary-text" />
             <span>
-              Auto-fetched Locker Fee: <strong>{formatCollectFeeInr(400, true)}</strong> for monthly locker allocation.
+              Monthly locker allocation fee collection — enter the configured locker fee amount for this branch.
             </span>
           </div>
         )}

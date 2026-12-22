@@ -96,6 +96,13 @@ export class RenewManagerMemberDto {
   @IsString()
   @MaxLength(MANAGER_RENEWALS_LIMITS.REMARK_MAX)
   remark?: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'Optional open manager_fines UUIDs settled alongside this renewal' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsUUID(undefined, { each: true })
+  fineIds?: string[];
 }
 
 export class BulkNotifyManagerRenewalsDto {

@@ -24,7 +24,15 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string): string => `SELECT
         COALESCE(sh.capacity, 0)::int AS capacity,
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE')::int AS students_count,
-        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND m.fee_status::text = 'PAID')::int AS paid_students
+        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND m.fee_status::text = 'PAID')::int AS paid_students,
+        COALESCE((
+          SELECT SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0))::bigint::text
+            FROM public.admin_payments p
+            JOIN public.admin_members pm
+              ON pm.id = p.member_id AND pm.library_id = p.library_id AND pm.deleted_at IS NULL
+           WHERE p.library_id = sh.library_id AND pm.shift_id = sh.id
+             AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')
+        ), '0') AS actual_collected_minor
        FROM public.admin_shifts sh
        LEFT JOIN public.admin_members m
          ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id

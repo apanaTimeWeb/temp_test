@@ -1855,6 +1855,7 @@ For API-driven features, tests MUST verify:
 8. User-facing API errors and successes follow Rule 7 / Rule 61: display backend `response.message` directly only when guaranteed user-safe and localized; otherwise map structured `errorCode` or transport failures to localized `t('...')` fallbacks — never raw server prose or hardcoded UI strings.
 9. Critical user flows (add, edit, delete, renewal, payment) are covered by
    integration or E2E tests with a real app process.
+10. **Real Minor-Unit Contract Fidelity & Real Handoffs:** Monetary mapper/API tests (and frontend-first mock fixtures) MUST use realistic smallest-unit integers (e.g., `300000` → `3000` major for a 2-decimal currency — never `3000 → 3000` placeholders that mask missing `/ 100` or duplicate `* 100` bugs). Cross-screen handoffs (e.g., attaching an unpaid fee to a renewal/checkout) MUST pass real entity IDs via route params → API payload (MSW in mock mode, real backend in production), never fake local-only state.
 
 **A test suite is considered incomplete if the application can visually fail
 while all tests still pass.**
@@ -3229,7 +3230,7 @@ Only currencies present in the project's approved currency metadata are supporte
 
 > ⛔ **AI AGENTS: NEVER import `currencyMetadata` from `@/core/config/currencyMetadata` or any global path. The metadata MUST be self-contained inside the feature-local formatter file. This is a Strict WET requirement — duplicate it per feature.**
 
-Preserve exact contract units, currency, scale, sign and rounding. Validate finite, safe integer minor units or an approved lossless representation when needed. Never derive financial truth from localized display text. Avoid unverified floating-point conversions for large values. Maintain the approved, versioned metadata as local WET copies with parity tests against approved fixtures. A missing or unsupported currency triggers validation and a safe UI state. Never crash the render path or default to a guessed currency. Test zero, negative where allowed, null, boundary amounts and any approved zero- or three-decimal currency. Distinguish missing amounts from zero.
+Preserve exact contract units, currency, scale, sign and rounding. Validate finite, safe integer minor units or an approved lossless representation when needed. Never derive financial truth from localized display text. Avoid unverified floating-point conversions for large values. Maintain the approved, versioned metadata as local WET copies with parity tests against approved fixtures. A missing or unsupported currency triggers validation and a safe UI state. Never crash the render path or default to a guessed currency. Test zero, negative where allowed, null, boundary amounts and any approved zero- or three-decimal currency. Distinguish missing amounts from zero. **Frontend-first mock prices belong strictly in `mocks/`** (using realistic minor-unit integers); in production UI code, **never** mix minor-unit and major-unit values in one calculation/modal, **never** fall back to invented default prices when an API rate is missing/`<= 0`, and label human-facing export columns explicitly with currency/unit (decimal major units, never raw minor integers).
 
 ## Rule 64 — Tenant Data Export & Offboarding UX
 

@@ -27,11 +27,13 @@ interface UseRenewalsActionsParams<T extends RenewalRecord> {
   setFeedbackMsg: (msg: string | null) => void;
   refreshRenewals?: () => Promise<void>;
   tManagerUi: (key: string) => string;
+  linkedFineId?: string;
+  onFineSettled?: () => void;
 }
 
 /** Coordinates idempotent renewal, reminder, and seat-release mutations for finance_renewals. */
 export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
-  renewalsList, pastGraceList, confirm, setFeedbackMsg, refreshRenewals, tManagerUi,
+  renewalsList, pastGraceList, confirm, setFeedbackMsg, refreshRenewals, tManagerUi, linkedFineId, onFineSettled,
 }: UseRenewalsActionsParams<T>) {
   const tErrors = useTranslations('manager.manager_renewals.errors');
   const queryClient = useQueryClient();
@@ -55,12 +57,16 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
   };
 
   const renewMutation = useMutation({
-    mutationFn: async (v: { id: string; planId?: string; amountPaidMinor: number; paymentMode: string; idempotencyKey: string }) => {
-      const res = await renewManagerStudentSubscription(v.id, { planId: v.planId, amountPaidMinor: v.amountPaidMinor, paymentMode: v.paymentMode }, v.idempotencyKey);
+    mutationFn: async (v: { id: string; planId?: string; amountPaidMinor: number; paymentMode: string; fineIds?: string[]; idempotencyKey: string }) => {
+      const res = await renewManagerStudentSubscription(
+        v.id,
+        { planId: v.planId, amountPaidMinor: v.amountPaidMinor, paymentMode: v.paymentMode, ...(v.fineIds?.length ? { fineIds: v.fineIds } : {}) },
+        v.idempotencyKey,
+      );
       if (!res.success) throw fail('manager_renewals.renew_failed', 'RENEW_FAILED', res);
       return res.data;
     },
-    onSuccess: async () => { renewKeyRef.current = null; await invalidate(); },
+    onSuccess: async () => { renewKeyRef.current = null; onFineSettled?.(); await invalidate(); },
   });
 
   const reminderMutation = useMutation({
@@ -116,11 +122,12 @@ export function useManagerFinanceRenewalsActions<T extends RenewalRecord>({
     const target = renewalsList.find((item) => String(item.id) === idStr);
     const planId = (target as { planId?: string } | undefined)?.planId || undefined;
     const amountPaidMinor = Math.max(0, Math.round(Number(target?.due ?? 0)));
-    const fp = `${idStr}|${planId ?? ''}|${amountPaidMinor}|CASH`;
+    const fineIds = linkedFineId && /^[0-9a-f-]{36}$/i.test(linkedFineId) ? [linkedFineId] : undefined;
+    const fp = `${idStr}|${planId ?? ''}|${amountPaidMinor}|CASH|${fineIds?.join(',') ?? ''}`;
     if (renewKeyRef.current?.fp !== fp) renewKeyRef.current = { fp, key: createIdempotencyKey() };
     try {
-      await renewMutation.mutateAsync({ id: idStr, planId, amountPaidMinor, paymentMode: 'CASH', idempotencyKey: renewKeyRef.current.key });
-      setFeedbackMsg(`Subscription renewed successfully for ${studentName} (+30 days added).`);
+      await renewMutation.mutateAsync({ id: idStr, planId, amountPaidMinor, paymentMode: 'CASH', fineIds, idempotencyKey: renewKeyRef.current.key });
+      setFeedbackMsg(fineIds ? `Subscription renewed and linked fine settled for ${studentName}.` : `Subscription renewed successfully for ${studentName} (+30 days added).`);
     } catch (err) { reportError(err, 'RENEW_FAILED', 'renewals-renew-error'); }
   };
 

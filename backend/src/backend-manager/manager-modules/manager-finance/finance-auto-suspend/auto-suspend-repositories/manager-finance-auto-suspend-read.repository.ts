@@ -22,7 +22,7 @@ const QUEUE_REASON_EXPR = `
   CASE
     WHEN m.status::text = 'SUSPENDED' THEN 'Suspended'
     WHEN COALESCE(m.due_fee_minor, 0) > 0 THEN 'Overdue Fee'
-    WHEN COALESCE(m.consecutive_absent_days, 0) >= 3 THEN 'Consecutive Absences'
+    WHEN COALESCE(m.consecutive_absent_days, 0) >= ${MANAGER_AUTO_SUSPEND_LIMITS.DEFAULT_ABSENT_THRESHOLD} THEN 'Consecutive Absences'
     ELSE 'Membership Expired'
   END
 `;

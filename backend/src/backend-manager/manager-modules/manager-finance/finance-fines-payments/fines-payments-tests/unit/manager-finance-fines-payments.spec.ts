@@ -51,12 +51,13 @@ const fineRow = (status = 'PENDING', amountMinorText = '50000', waivedMinorText 
 });
 
 describe('ManagerFinanceFinesPayments unit suite', () => {
-  it('enforces live PG enums, mode alias, rejects PARTIAL/CHEQUE, and guards BigInt parsing', () => {
+  it('enforces live PG enums, mode alias, allows PARTIAL, rejects CHEQUE, and guards BigInt parsing', () => {
     assert.equal(Object.keys(MANAGERFINANCEFINESPAYMENTS_8_STATES).length, 8);
-    assert.deepEqual([...MANAGER_FINES_STATUSES], ['PENDING', 'PAID', 'WAIVED', 'OVERDUE']);
+    assert.deepEqual([...MANAGER_FINES_STATUSES], ['PENDING', 'PARTIAL', 'PAID', 'WAIVED', 'OVERDUE']);
     assert.deepEqual([...MANAGER_FINES_PAYMENT_MODES], ['CASH', 'UPI', 'CARD', 'BANK']);
     assert.equal(normalizeFineStatusFilter('all'), undefined);
-    assert.throws(() => normalizeFineStatusFilter('PARTIAL'), ManagerFinanceFinesPaymentsValidationException);
+    assert.equal(normalizeFineStatusFilter('PARTIAL'), 'PARTIAL');
+    assert.throws(() => normalizeFineStatusFilter('UNKNOWN_STATUS'), ManagerFinanceFinesPaymentsValidationException);
     assert.equal(normalizeFinePaymentMode('bank_transfer'), 'BANK');
     assert.throws(() => normalizeFinePaymentMode('CHEQUE'), ManagerFinanceFinesPaymentsValidationException);
     assert.equal(parseSafeFineMinor('50000', 'amountMinor'), 50000n);
@@ -90,7 +91,7 @@ describe('ManagerFinanceFinesPayments unit suite', () => {
         if (sql.includes('FOR UPDATE')) {
           return [{ id: FINE_ID, branch_id: BRANCH_ID, member_id: MEMBER_ID, amount_minor_text: '50000', waived_minor_text: '0', currency: 'INR', status: 'OVERDUE' }];
         }
-        if (sql.includes('WHERE f.library_id = $1::uuid AND f.id = $2::uuid')) return [fineRow('OVERDUE', '50000', '20000')];
+        if (sql.includes('WHERE f.library_id = $1::uuid AND f.id = $2::uuid')) return [fineRow('PARTIAL', '50000', '20000')];
         return [];
       },
     } as unknown as EntityManager;
@@ -98,12 +99,12 @@ describe('ManagerFinanceFinesPayments unit suite', () => {
     const service = new ManagerFinanceFinesPaymentsService(ds, readRepo, repo);
 
     const waived = await service.waiveFine(LIB_ID, FINE_ID, { waiveAmountMinor: 20000, reason: '  <b>Late slip</b>  ' }, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID });
-    assert.equal(waived.data.status, 'OVERDUE');
+    assert.equal(waived.data.status, 'PARTIAL');
     const upd = calls.find((c) => c.sql.includes('UPDATE public.manager_fines'));
     assert.ok(upd?.sql.includes('::public.manager_fines_status_enum'));
     assert.equal(upd?.sql.includes('revision'), false);
     assert.equal(upd?.params?.[3], 'Late slip');
-    assert.equal(upd?.params?.[4], 'OVERDUE');
+    assert.equal(upd?.params?.[4], 'PARTIAL');
     const audit = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(audit);
     assert.equal(audit.params?.length, 10);

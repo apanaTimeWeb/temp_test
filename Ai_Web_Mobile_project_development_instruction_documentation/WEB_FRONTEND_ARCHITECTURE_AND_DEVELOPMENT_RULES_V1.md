@@ -1619,6 +1619,7 @@ Place all module-wide constants strictly inside the `constants/` folder. Do not 
 ### Enum Registry Rule
 Business statuses MUST originate from one constants source.
 Status literals (e.g., `'ACTIVE'`, `'PENDING'`, `'SUSPENDED'`) are completely forbidden outside of constants and schemas. This prevents the AI from scattering magic strings everywhere.
+- **Filter & Drill-Down Wire-Value Parity:** `<option value="...">`, filter chips, and KPI/chart click `filterType` values MUST carry the **exact API/DB enum code** (e.g., `'LATE_FEE'`, `'CANCELLED'`), using localized human-readable text strictly for visible labels — never send translated UI labels to an enum-backed query/filter (which silently returns `0` rows).
 
 ### 3B.1 Static UI Configuration vs Server/API Data
 
@@ -1653,6 +1654,9 @@ For example:
 1. **Zero Hardcoded Catalog / Entity Dropdowns:** Options representing database entities or backend catalogs (e.g., SaaS plan tiers, libraries/gyms, branches, shifts, member plans, users, roles) MUST NEVER be hardcoded in `constants/`, modal JSX arrays, `<select>` elements, or `<SearchableCombobox>` lists — fetch them from live backend endpoints with loading, empty, and error states.
 2. **Zero Hardcoded KPI Trend Deltas / SLA Percentages:** KPI delta pills (`+8%`, `+18.4% MoM`), subtitle metrics, or SLA figures (`99.991%`) MUST map directly to backend response fields; omit unbacked trend badges or pass `null` through `displayValue()` rather than rendering static fake percentages.
 3. **Zero Prefilled Demo Defaults on Create / Onboarding Forms:** Create-form `defaultValues` and initial `useState` MUST start cleanly empty (`''` / `null` / explicit false defaults) paired with descriptive `placeholder` hints — NEVER prefilled demo strings (`"Central Library"`, `"9876543210"`, `"demo@example.com"`). Prefilled values belong ONLY in Edit mode hydrated from a fetched backend record.
+4. **Frontend-First Mock Boundary — Zero Production Price Fallbacks or Fake Handoffs:** During frontend-first UI building, realistic sample prices, records, and workflow responses belong **strictly inside `mocks/` (MSW fixtures/handlers)** so the UI can be previewed cleanly without a live backend. In **production code** (`components/`, `hooks/`, `constants/`, `api/`):
+   - **Zero invented price fallbacks:** When a plan rate, fee, deposit, or penalty returned by the API is missing or `<= 0`, block submit with an inline warning — never fall back to hardcoded numbers inside a modal or calculator.
+   - **Real cross-page handoffs:** Buttons that hand a record to another screen/workflow (e.g., attaching an unpaid fee to a renewal or collecting a promised installment) MUST pass the real entity IDs via route/query params → UI confirmation → validated API payload (handled by MSW in mock mode, real backend in production) — never fake with a local-only `Set`/`useState` or confuse parent vs child record IDs.
 
 4. **Theme Independence & Portability Contract (No Inline Colors & No Opacity Modifiers)**: 
 Remove all hardcoded Tailwind color utilities and raw colors from JSX, TS helpers, **and any feature-local/legacy `*.css` files** (standalone business `*.css` files, `!important` theme overrides, and unscoped dark-only surfaces outside `globals.css` `:root`/`.dark` are strictly forbidden). Map all CSS variables (e.g., `--bg-card`, `--text-primary`) as named tokens so you can use standard Tailwind classes like `bg-card`, `text-text-primary`, `text-primary-text` (accessible WCAG AA accent text), or `text-primary` (decorative/large accents >= 3:1) **without** arbitrary bracket values. **The canonical pattern is: define variables in `globals.css`, map them as tokens in Tailwind v4 via `@theme inline { ... }` directly in `globals.css`, and use semantic Tailwind class names (e.g., `bg-card`, `text-text-primary`, `text-primary-text`) in JSX. Never use `bg-[var(--bg-card)]` or raw hex `bg-[#1A1A2E]` directly in JSX.**
@@ -2902,6 +2906,7 @@ For every non-trivial data-driven feature, tests MUST verify, where applicable:
 9. Backend `message` is surfaced correctly where required (Rule 14).
 10. Security/permission-denied UI behaves correctly.
 11. Regression tests exist for bug fixes whenever the behavior is testable.
+12. **Real Minor-Unit Contract Fidelity (Anti-100x Test Rule):** Monetary mapper/schema tests (and MSW fixtures) MUST use **realistic smallest-unit integers** from the API contract (e.g., `300000` minor units → `3000` major units for a 2-decimal currency) — never symmetric placeholder values (`3000 → 3000`) that hide missing `/ 100` or duplicate `* 100` bugs.
 
 A passing test suite is NOT accepted as proof of correctness if the tests themselves
 are meaningless.
@@ -4744,6 +4749,11 @@ const locale = useLocale();
 ```
 
 > **AI AGENT NOTE:** Every time you display a monetary amount, use the sub-module-local `[role][Submodule]FormatCurrency()` utility (e.g., `adminBillingPlansFormatCurrency()`). The raw integer from the API must never be rendered directly in JSX. The locale MUST come from the active i18n context — never hardcode `'en-IN'`. No currency symbol may appear as a literal string anywhere in JSX.
+
+### Single-Conversion Boundary, Anti-100x & Export Parity (P0)
+- **Explicit `Minor` Naming & Zero Double `* 100`:** Every smallest-unit field in TS types, Zod schemas, and MSW mock fixtures MUST carry the `Minor` suffix (e.g., `amountMinor`, `depositAmountMinor`) and hold realistic smallest-unit integers even during frontend-first UI preview (e.g., `300000` for `3000.00`). Never multiply a field that is already in minor units by `100`.
+- **Single-Conversion Boundary (Zero Mixed Math):** Convert minor → major units **exactly once** — either at the API/Zod schema boundary (so tables, KPIs, modals, toasts, and client CSV exports all share major units via one formatter) OR keep everything in minor units until one final display formatter. **Mixing minor-unit and major-unit numbers in the same object, modal, or subtraction (e.g., `heldAmountMinor - deductionAmountMajor`) is a P0 defect.**
+- **Client CSV / Excel Export Parity:** Human-readable exports MUST include the currency/unit in column headers (e.g., `Amount (INR)`, `Amount (USD)`) and export decimal major units (`50000` → `500.00`), never raw minor-unit integers unless explicitly contracted as machine-only.
 
 
 ## Extended Rule 21 — Tenant Data Export & Offboarding UX

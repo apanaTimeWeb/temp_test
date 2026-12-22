@@ -109,3 +109,28 @@ export async function exportManagerFinesReport(
   }
   return { ...res, data: parsed.data };
 }
+
+export interface ManagerPaymentLedgerItem {
+  id: string;
+  receiptNumber: string;
+  txnId: string | null;
+  memberName: string;
+  smartId: string | null;
+  phone: string | null;
+  amountMinor: number;
+  lateFeeMinor: number;
+  mode: string;
+  status: string;
+  paymentDate: string;
+  receivedBy: string | null;
+  remark: string | null;
+}
+
+export async function fetchManagerPaymentsLedger(
+  params?: FetchManagerFinesPaymentsParams,
+): Promise<ApiResponse<ManagerPaymentLedgerItem[]>> {
+  const qs = buildQueryString(params);
+  return apiFetch<ManagerPaymentLedgerItem[]>(`${MANAGER_FINANCE_FINES_PAYMENTS_API.PAYMENTS_LEDGER}${qs}`, {
+    method: 'GET',
+  });
+}

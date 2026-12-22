@@ -21,7 +21,7 @@ export { CollectFeeRequestError };
 
 export interface CollectFeeSubmitPayload {
   memberId: string; amountMinor: number; lateFeeMinor?: number; couponId?: string;
-  couponCode?: string; mode: string; txnId?: string; receivedBy?: string; remark?: string;
+  couponCode?: string; promiseId?: string; mode: string; txnId?: string; receivedBy?: string; remark?: string;
 }
 export interface CollectFeeSubmitResult {
   paymentId?: string; receiptNumber?: string; remainingDueMinor?: number; feeStatus?: string; paymentDate?: string;
@@ -81,7 +81,8 @@ export function useManagerFinanceCollectFeeData(
     mutationFn: async (payload: CollectFeeSubmitPayload): Promise<CollectFeeSubmitResult> => {
       const signature = JSON.stringify({
         memberId: payload.memberId, amountMinor: payload.amountMinor, lateFeeMinor: payload.lateFeeMinor ?? 0,
-        couponId: payload.couponId ?? '', couponCode: payload.couponCode ?? '', mode: payload.mode, txnId: payload.txnId ?? '',
+        couponId: payload.couponId ?? '', couponCode: payload.couponCode ?? '', promiseId: payload.promiseId ?? '',
+        mode: payload.mode, txnId: payload.txnId ?? '',
       });
       if (submitKeyRef.current?.signature !== signature) submitKeyRef.current = { signature, key: createIdempotencyKey() };
       const res = await submitManagerCollectFee(payload, submitKeyRef.current.key);

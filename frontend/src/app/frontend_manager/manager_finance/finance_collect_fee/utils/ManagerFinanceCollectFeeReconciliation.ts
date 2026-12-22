@@ -1,8 +1,8 @@
 export const INITIAL_COMPOSITE_ITEMS = [
-  { id: 'seat_fee', label: 'Seat Monthly Fee', amount: 1200, enabled: true },
-  { id: 'locker_fee', label: 'Locker Rental Fee', amount: 400, enabled: false },
-  { id: 'late_fine', label: 'Late Fine / Penalty', amount: 200, enabled: false },
-  { id: 'reg_fee', label: 'Registration / Admission Fee', amount: 500, enabled: false },
+  { id: 'seat_fee', label: 'Seat Monthly Fee', amount: 0, enabled: true },
+  { id: 'locker_fee', label: 'Locker Rental Fee', amount: 0, enabled: false },
+  { id: 'late_fine', label: 'Late Fine / Penalty', amount: 0, enabled: false },
+  { id: 'reg_fee', label: 'Registration / Admission Fee', amount: 0, enabled: false },
 ];
 
 export function computeCollectionReconciliation({

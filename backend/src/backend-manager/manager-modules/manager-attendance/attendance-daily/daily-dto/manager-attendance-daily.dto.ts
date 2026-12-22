@@ -11,10 +11,13 @@ import {
   IsBoolean,
   IsDateString,
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -122,6 +125,14 @@ export class MarkManagerDailyAttendanceDto {
   @IsString()
   @MaxLength(MANAGER_ATTENDANCE_DAILY_LEAVE_REASON_MAX)
   leaveReason?: string;
+
+  @ApiPropertyOptional({ description: 'Optional overstay late-fee fine in minor units (paise)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(500000)
+  overstayFineMinor?: number;
 }
 
 export class BulkMarkManagerDailyAttendanceDto {

@@ -16,6 +16,10 @@ import {
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee.mapper.js';
 import { recordPaymentAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-audit.helper.js';
 import { ManagerFinanceCollectFeeReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-read.repository.js';
+import {
+  fulfillLinkedPromiseAndTrustTx,
+  settleOpenFinesFifoTx,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-settlement.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -67,14 +71,32 @@ export class ManagerFinanceCollectFeeRepository {
         input.txnId ?? null, input.receivedBy, input.remark,
       ],
     );
+    const collectedTotalBig = amountBig + lateFeeBig;
+    if (collectedTotalBig > 0n) {
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, collectedTotalBig.toString(), currency],
+      );
+    }
+
     await manager.query(
       `UPDATE public.admin_members
           SET total_paid_minor = COALESCE(total_paid_minor, 0) + $3::bigint,
               due_fee_minor = $4::bigint, fee_status = $5::public.admin_members_fee_status_enum,
+              status = (CASE WHEN $4::bigint = 0 AND status::text = 'SUSPENDED' THEN 'ACTIVE' ELSE status::text END)::public.admin_members_status_enum,
+              consecutive_absent_days = CASE WHEN $4::bigint = 0 AND status::text = 'SUSPENDED' THEN 0 ELSE consecutive_absent_days END,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [libraryId, member.id, (amountBig + lateFeeBig).toString(), nextDueBig.toString(), nextFeeStatus],
     );
+    await settleOpenFinesFifoTx(manager, libraryId, member.branch_id, member.id, paymentId, lateFeeBig);
+    if (input.promiseId) {
+      await fulfillLinkedPromiseAndTrustTx(manager, libraryId, member.branch_id, member.id, input.promiseId, input.businessDate);
+    }
     await manager.query(
       `UPDATE public.manager_member_subscriptions
           SET paid_amount_minor = paid_amount_minor + $4::bigint,
@@ -121,7 +143,7 @@ export class ManagerFinanceCollectFeeRepository {
     actor: ManagerCollectFeeActorContext,
   ): Promise<ManagerCollectFeeLockedMemberRow> {
     const rows = (await manager.query(
-      `SELECT id, branch_id, COALESCE(due_fee_minor, 0)::bigint::text AS due_fee_minor_text,
+      `SELECT id, branch_id, status::text AS status, COALESCE(due_fee_minor, 0)::bigint::text AS due_fee_minor_text,
               COALESCE(total_paid_minor, 0)::bigint::text AS total_paid_minor_text, currency, revision
          FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, memberId],

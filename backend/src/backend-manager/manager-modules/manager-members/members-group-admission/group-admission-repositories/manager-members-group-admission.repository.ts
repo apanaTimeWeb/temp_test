@@ -168,6 +168,16 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
       paymentId, libraryId, input.branchId, receiptNumber, enrolledMembers[0].id, joinDate,
       String(input.amountPaidMinor), currency, input.paymentMode, actorUuid ?? 'Manager', `Group admission: ${input.groupName}`.slice(0, 255),
     ]);
+    if (BigInt(input.amountPaidMinor) > 0n) {
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, String(input.amountPaidMinor), currency],
+      );
+    }
     outboxEvents.push({
       eventType: MANAGER_GROUP_ADMISSION_EVENTS.PAYMENT_CREATED, aggregateId: paymentId,
       payload: { paymentId, groupId, branchId: input.branchId, receiptNumber, amountMinor: String(input.amountPaidMinor), currency, mode: input.paymentMode },

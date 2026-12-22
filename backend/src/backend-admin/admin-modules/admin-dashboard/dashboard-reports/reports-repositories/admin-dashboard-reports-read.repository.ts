@@ -61,6 +61,11 @@ export async function queryAdminDashboardReports(
            WHERE library_id = $1::uuid AND deleted_at IS NULL
              AND status::text = 'APPROVED'
              AND expense_date >= bounds.start_date${branchFilter}) AS total_expense_minor,
+         (SELECT COALESCE(SUM(refund_amount_minor), 0)::text
+            FROM public.admin_refunds
+           WHERE library_id = $1::uuid AND deleted_at IS NULL
+             AND status::text IN ('PROCESSED', 'DISBURSED')
+             AND processed_date >= bounds.start_date${branchFilter}) AS total_refund_minor,
          COALESCE(
            (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY payment_date DESC LIMIT 1),
            (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY expense_date DESC LIMIT 1),
@@ -89,7 +94,8 @@ export async function queryAdminDashboardReports(
               (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL AND s.status::text IN ('OCCUPIED', 'EXPIRING')) AS occupied_seats,
               (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL) AS total_seats,
               (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED') AND p.payment_date >= bounds.start_date) AS revenue_minor,
-              (SELECT COALESCE(SUM(e.amount_minor), 0)::text FROM public.admin_expenses e WHERE e.library_id = $1::uuid AND e.branch_id = b.id AND e.deleted_at IS NULL AND e.status::text = 'APPROVED' AND e.expense_date >= bounds.start_date) AS expense_minor
+              (SELECT COALESCE(SUM(e.amount_minor), 0)::text FROM public.admin_expenses e WHERE e.library_id = $1::uuid AND e.branch_id = b.id AND e.deleted_at IS NULL AND e.status::text = 'APPROVED' AND e.expense_date >= bounds.start_date) AS expense_minor,
+              (SELECT COALESCE(SUM(rf.refund_amount_minor), 0)::text FROM public.admin_refunds rf WHERE rf.library_id = $1::uuid AND rf.branch_id = b.id AND rf.deleted_at IS NULL AND rf.status::text IN ('PROCESSED', 'DISBURSED') AND rf.processed_date >= bounds.start_date) AS refund_minor
          FROM public.branches b
          CROSS JOIN bounds
         WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilterB}

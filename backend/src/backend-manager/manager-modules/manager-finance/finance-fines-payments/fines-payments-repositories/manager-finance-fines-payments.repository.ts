@@ -30,7 +30,7 @@ import type {
 export class ManagerFinanceFinesPaymentsRepository {
   constructor(private readonly readRepo: ManagerFinanceFinesPaymentsReadRepository) {}
 
-  /** Waives fine partially or fully; preserves live PG status (no invalid 'PARTIAL' label) and writes audit_logs. */
+  /** Waives fine partially or fully, accumulating waived_minor and transitioning to PARTIAL or WAIVED. */
   async waiveFine(
     manager: EntityManager,
     libraryId: string,
@@ -41,9 +41,11 @@ export class ManagerFinanceFinesPaymentsRepository {
     const fine = await this.lockOpenFine(manager, libraryId, fineId, actor);
     const amountBig = parseSafeFineMinor(fine.amount_minor_text, 'amount_minor');
     const prevWaivedBig = parseSafeFineMinor(fine.waived_minor_text, 'waived_minor');
-    const requestedWaiveBig = input.waiveAmountMinor !== undefined ? BigInt(input.waiveAmountMinor) : amountBig;
-    const waiveBig = requestedWaiveBig > amountBig ? amountBig : (requestedWaiveBig < 0n ? 0n : requestedWaiveBig);
-    const nextStatus = waiveBig >= amountBig ? 'WAIVED' : fine.status;
+    const remainingWaivableBig = amountBig > prevWaivedBig ? amountBig - prevWaivedBig : 0n;
+    const requestedAddBig = input.waiveAmountMinor !== undefined ? BigInt(input.waiveAmountMinor) : remainingWaivableBig;
+    const addBig = requestedAddBig < 0n ? 0n : (requestedAddBig > remainingWaivableBig ? remainingWaivableBig : requestedAddBig);
+    const waiveBig = prevWaivedBig + addBig;
+    const nextStatus = waiveBig >= amountBig ? 'WAIVED' : (waiveBig > 0n ? 'PARTIAL' : fine.status);
 
     await manager.query(
       `UPDATE public.manager_fines
@@ -94,7 +96,7 @@ export class ManagerFinanceFinesPaymentsRepository {
     const requestedPaidBig = input.amountPaidMinor !== undefined ? BigInt(input.amountPaidMinor) : payableBig;
     const paidNowBig = requestedPaidBig > payableBig ? payableBig : requestedPaidBig;
     const isFull = paidNowBig >= payableBig;
-    const nextStatus = isFull ? 'PAID' : fine.status;
+    const nextStatus = isFull ? 'PAID' : 'PARTIAL';
     const paymentId = randomUUID();
     const receiptNumber = `RCP-FINE-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const currency = fine.currency || 'INR';
@@ -111,6 +113,23 @@ export class ManagerFinanceFinesPaymentsRepository {
         paymentId, libraryId, fine.branch_id, receiptNumber, fine.member_id, input.businessDate,
         paidNowBig.toString(), currency, input.mode, input.txnId ?? null, input.receivedBy, input.remark,
       ],
+    );
+
+    await manager.query(
+      `UPDATE public.admin_members
+          SET total_paid_minor = COALESCE(total_paid_minor, 0) + $3::bigint,
+              revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
+      [libraryId, fine.branch_id, paidNowBig.toString(), fine.member_id],
+    );
+
+    await manager.query(
+      `INSERT INTO public.ledger_entries
+         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES
+         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+         ($7::uuid, $2::uuid, $3::uuid, 'FINE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+      [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, paidNowBig.toString(), currency],
     );
 
     await manager.query(

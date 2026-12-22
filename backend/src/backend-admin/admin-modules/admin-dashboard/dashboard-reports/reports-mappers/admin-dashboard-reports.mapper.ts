@@ -34,11 +34,12 @@ export function mapReportTotalsRow(row: AdminDashboardTotalsSqlRow | undefined):
 } {
   const revStr = toMinorString(row?.total_revenue_minor);
   const expStr = toMinorString(row?.total_expense_minor);
+  const refStr = toMinorString(row?.total_refund_minor);
   return {
     currencyCode: row?.currency_code?.trim() || ADMIN_DASHBOARD_REPORTS_DEFAULT_CURRENCY,
     totalRevenueMinor: revStr,
     totalExpenseMinor: expStr,
-    netProfitMinor: (BigInt(revStr) - BigInt(expStr)).toString(),
+    netProfitMinor: (BigInt(revStr) - BigInt(expStr) - BigInt(refStr)).toString(),
   };
 }
 

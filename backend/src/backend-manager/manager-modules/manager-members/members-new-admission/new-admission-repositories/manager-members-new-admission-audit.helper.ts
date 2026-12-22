@@ -50,6 +50,16 @@ export async function insertAdmissionFinancialsAndEnquiry(
     paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.appliedCouponId,
     input.joinDate, input.amountPaidMinor.toString(), input.currency, input.paymentMode, input.actorId ?? 'Front Desk',
   ]);
+  if (input.amountPaidMinor > 0n) {
+    await manager.query(
+      `INSERT INTO public.ledger_entries
+         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES
+         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+         ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+      [randomUUID(), input.libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, input.amountPaidMinor.toString(), input.currency],
+    );
+  }
   input.outboxEvents.push({
     eventType: MANAGER_NEW_ADMISSION_EVENTS.PAYMENT_CREATED, aggregateId: paymentId,
     payload: { paymentId, memberId: input.memberId, branchId: input.branchId, receiptNumber, amountMinor: input.amountPaidMinor.toString(), currency: input.currency, mode: input.paymentMode },
@@ -60,6 +70,14 @@ export async function insertAdmissionFinancialsAndEnquiry(
       depId, input.libraryId, input.branchId, input.memberId,
       input.securityDepositMinor.toString(), input.currency, input.actorId ?? 'Front Desk', input.joinDate, input.seatCode,
     ]);
+    await manager.query(
+      `INSERT INTO public.ledger_entries
+         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES
+         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+         ($7::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'CREDIT', $5::bigint, $6)`,
+      [randomUUID(), input.libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, input.securityDepositMinor.toString(), input.currency],
+    );
     input.outboxEvents.push({
       eventType: MANAGER_NEW_ADMISSION_EVENTS.DEPOSIT_CREATED, aggregateId: depId,
       payload: { depositId: depId, memberId: input.memberId, branchId: input.branchId, amountMinor: input.securityDepositMinor.toString(), currency: input.currency },

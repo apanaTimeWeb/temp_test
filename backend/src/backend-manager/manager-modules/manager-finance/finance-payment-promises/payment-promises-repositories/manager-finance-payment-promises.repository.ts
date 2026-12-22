@@ -14,7 +14,10 @@ import {
   parseSafePtpMinor,
   ptpMinorToSafeNumber,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-mappers/manager-finance-payment-promises.mapper.js';
-import { recordPtpAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises-audit.helper.js';
+import {
+  recordPtpAuditAndOutbox,
+  upsertMemberTrustScoreTx,
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises-audit.helper.js';
 import { ManagerFinancePaymentPromisesReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -61,6 +64,8 @@ export class ManagerFinancePaymentPromisesRepository {
       [id, libraryId, member.branch_id, member.id, amountBig.toString(), member.currency || 'INR', input.expectedDate, input.notes],
     );
 
+    await upsertMemberTrustScoreTx(manager, libraryId, member.branch_id, member.id);
+
     await recordPtpAuditAndOutbox(manager, {
       actor, libraryId, resourceType: 'manager_payment_promises', resourceId: id,
       operation: 'FINANCE_PTP_CREATED', detail: `Created payment promise for ${input.expectedDate}`,
@@ -94,6 +99,8 @@ export class ManagerFinancePaymentPromisesRepository {
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
       [libraryId, existing.branch_id, input.expectedDate ?? null, nextAmountStr, input.notes ?? null, dateChanged ? 1 : 0, id],
     );
+
+    await upsertMemberTrustScoreTx(manager, libraryId, existing.branch_id, existing.member_id);
 
     await recordPtpAuditAndOutbox(manager, {
       actor, libraryId, resourceType: 'manager_payment_promises', resourceId: id,
@@ -148,6 +155,31 @@ export class ManagerFinancePaymentPromisesRepository {
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
       [libraryId, promise.branch_id, amountBig.toString(), promise.member_id],
     );
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET paid_amount_minor = paid_amount_minor + $4::bigint,
+              due_amount_minor = GREATEST(0, due_amount_minor - $4::bigint),
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid
+          AND id = (
+            SELECT id FROM public.manager_member_subscriptions
+             WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+               AND status = 'ACTIVE'::public.manager_member_subscriptions_status_enum AND deleted_at IS NULL
+             ORDER BY created_at DESC, id DESC LIMIT 1
+          )`,
+      [libraryId, promise.branch_id, promise.member_id, amountBig.toString()],
+    );
+
+    await manager.query(
+      `INSERT INTO public.ledger_entries
+         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES
+         ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
+         ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), libraryId, randomUUID(), amountBig.toString(), currency, randomUUID()],
+    );
+
+    await upsertMemberTrustScoreTx(manager, libraryId, promise.branch_id, promise.member_id);
 
     const amountMinor = ptpMinorToSafeNumber(amountBig, 'promisedAmountMinor');
     await recordPtpAuditAndOutbox(manager, {

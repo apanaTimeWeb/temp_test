@@ -146,7 +146,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
         const students = Number(row.students_count);
         const paid = Number(row.paid_students);
         const monthlyRate = minorToMajorRounded(row.monthly_price_minor);
-        const grossRevenue = monthlyRate * students;
+        const grossRevenue = minorToMajorRounded(row.actual_collected_minor ?? '0');
         const collPct = students > 0 ? Math.min(100, Math.round((paid / students) * 100)) : 0;
         const marginRating = collPct >= 85 ? 'High' : collPct >= 60 ? 'Good' : 'Moderate';
         return { shift: row.shift_name, timing: `${row.start_time} - ${row.end_time}`, studentsCount: students, monthlyRate, grossRevenue, collectionRate: `${collPct}%`, marginRating };

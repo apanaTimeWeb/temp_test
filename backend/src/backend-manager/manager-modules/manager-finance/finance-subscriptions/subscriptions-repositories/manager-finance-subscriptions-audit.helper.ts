@@ -100,5 +100,15 @@ export async function insertSubscriptionPayment(
        $9::public.admin_payments_mode_enum, $10, $11, 'PAID'::public.admin_payments_status_enum, $12)`,
     [paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.businessDate, input.amountMinorText, input.currency, input.mode, input.referenceNo, input.receivedBy, input.remark.slice(0, 255)],
   );
+  if (BigInt(input.amountMinorText) > 0n) {
+    await manager.query(
+      `INSERT INTO public.ledger_entries
+         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES
+         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+         ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+      [randomUUID(), input.libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, input.amountMinorText, input.currency],
+    );
+  }
   return { paymentId, receiptNumber };
 }

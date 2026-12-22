@@ -47,4 +47,5 @@ export interface ManagerRenewMemberWriteInput {
   readonly paymentMode: ManagerRenewalsPaymentMode;
   readonly remark: string;
   readonly businessDate: string;
+  readonly fineIds?: readonly string[];
 }

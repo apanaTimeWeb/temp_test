@@ -67,4 +67,20 @@ export class AdminFinancePaymentsQueryController {
     );
     return query.format === 'rag' ? mapAdminFinancePaymentsListToRag(res) : res;
   }
+
+  @Get('fines-waivers')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)
+  @ApiOperation({ summary: 'Audit manager-assessed fines and partial/full waivers' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Fines and waivers overview returned' })
+  listFinesAndWaivers(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query('branchId') branchId?: string,
+  ) {
+    return this.service.listFinesAndWaivers(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, branchId),
+    );
+  }
 }

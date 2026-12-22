@@ -176,6 +176,22 @@ export class AdminFinancePaymentsService {
     }
   }
 
+  async listFinesAndWaivers(
+    libraryId: string | undefined,
+    branchId?: string,
+    limit = 100,
+  ): Promise<ApiSuccess<Array<{ id: string; memberId: string; memberName: string; smartId: string | null; branchName: string | null; fineType: string; amountMinor: string; waivedMinor: string; waiveReason: string | null; status: string; dueDate: string; paidAt: string | null }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listFinesAndWaivers(ds.manager, validLibraryId, validBranchId, limit);
+      return { success: true, message: 'FINES_WAIVERS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.rethrowMappedError(err);
+    }
+  }
+
   async reversePayment(
     libraryId: string | undefined,
     paymentId: string,

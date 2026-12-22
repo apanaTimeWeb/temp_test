@@ -141,6 +141,30 @@ export class ManagerAttendanceDailyRepository {
       );
     }
 
+    if ((dto.status === 'OVERSTAY' || dto.isOverstay === true) && dto.overstayFineMinor && dto.overstayFineMinor > 0) {
+      const existingFine = (await manager.query(
+        `SELECT 1 FROM public.manager_fines
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+            AND fine_type = 'LATE_FEE'::public.manager_fines_fine_type_enum
+            AND due_date = $4::date AND deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, member.branch_id, member.id, targetDate],
+      )) as Array<{ '?column?': number }>;
+      if (!existingFine[0]) {
+        await manager.query(
+          `INSERT INTO public.manager_fines (
+             id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor,
+             currency, days_overdue, due_date, status
+           ) VALUES (
+             $1::uuid, $2::uuid, $3::uuid, $4::uuid,
+             'LATE_FEE'::public.manager_fines_fine_type_enum, $5::bigint, 0,
+             'INR', 0, $6::date, 'PENDING'::public.manager_fines_status_enum
+           )`,
+          [randomUUID(), libraryId, member.branch_id, member.id, String(dto.overstayFineMinor), targetDate],
+        );
+      }
+    }
+
     const saved = await this.readRepository.findById(manager, libraryId, recordId, member.branch_id);
     if (!saved) throw new ManagerAttendanceDailyNotFoundException('Marked attendance record could not be reloaded.');
     return { record: saved, previousStatus: existing?.status ?? null };

@@ -52,7 +52,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const [refundMode, setRefundMode] = useState<'cash' | 'upi'>('upi');
   const [refundRef, setRefundRef] = useState('');
   const [deductionTarget, setDeductionTarget] = useState<ManagerFinanceSecurityDepositsSampleDeposit | null>(null);
-  const [deductionAmount, setDeductionAmount] = useState('150');
+  const [deductionAmount, setDeductionAmount] = useState('');
   const [deductionReason, setDeductionReason] = useState('Locker Key Lost');
   const toastTimerRef = useRef<number | null>(null);
 
@@ -243,7 +243,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
 
       <ManagerFinanceSecurityDepositsTable
         filtered={filtered} paginated={paginated} formatCurrency={formatCurrency} renderSortableHeader={renderSortableHeader}
-        onOpenRefund={(d) => { setRefundTarget(d); setRefundRef(''); }} onOpenDeduct={(d) => { setDeductionTarget(d); setDeductionAmount('150'); setDeductionReason('Locker Key Lost'); }}
+        onOpenRefund={(d) => { setRefundTarget(d); setRefundRef(''); }} onOpenDeduct={(d) => { setDeductionTarget(d); setDeductionAmount(''); setDeductionReason('Locker Key Lost'); }}
         startItem={totalRows === 0 ? 0 : effectivePage * pageSize + 1} endItem={Math.min((effectivePage + 1) * pageSize, totalRows)} totalRows={totalRows}
         effectivePage={effectivePage} pageCount={pageCount} onPrevPage={() => setPage(effectivePage - 1)} onNextPage={() => setPage(effectivePage + 1)}
         labels={{ student: tManagerUi('student'), depositInr: tManagerUi('deposit_inr'), status: tManagerUi('status'), collectedBy: tManagerUi('collected_by'), collectedDate: tManagerUi('collected_date'), deductionInr: tManagerUi('deduction_inr'), deductionReason: tManagerUi('deduction_reason'), refundedDate: tManagerUi('refunded_date'), actions: tManagerUi('actions'), noDeposits: tManagerUi('no_security_deposits_found') }}

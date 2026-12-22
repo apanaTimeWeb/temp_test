@@ -36,10 +36,10 @@ export interface ManagerFinanceFinesPaymentsTablesSectionProps {
 
 const FINE_TYPE_OPTIONS = [
   { value: 'all', label: 'All Fine Types' },
-  { value: 'Overdue Book', label: 'Overdue Book' },
-  { value: 'Lost Book Charge', label: 'Lost Book Charge' },
-  { value: 'Damage Charge', label: 'Damage Charge' },
-  { value: 'Late Fee', label: 'Late Fee' },
+  { value: 'LATE_FEE', label: 'Late Fee' },
+  { value: 'LOST_KEY', label: 'Lost Key' },
+  { value: 'DISCIPLINE', label: 'Discipline' },
+  { value: 'DAMAGE', label: 'Damage' },
 ];
 
 const HISTORY_MODE_OPTIONS = [

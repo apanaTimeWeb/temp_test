@@ -160,7 +160,7 @@ export function buildReceiptsCols({
       ),
     },
     { field: 'date', headerName: tManagerUi('date_time_853aab'), width: 140, cellRenderer: (p: NativeCellParams) => <span className="text-xs text-text-secondary">{String(p.value ?? '—')}</span> },
-    { field: 'collectedBy', headerName: 'Collected By', width: 150, cellRenderer: (p: NativeCellParams) => <span className="text-xs font-medium text-text-primary flex items-center gap-1.5"><UserCheck size={13} className="text-text-secondary" />{String(p.value ?? 'Branch Manager Satyam')}</span> },
+    { field: 'collectedBy', headerName: 'Collected By', width: 150, cellRenderer: (p: NativeCellParams) => <span className="text-xs font-medium text-text-primary flex items-center gap-1.5"><UserCheck size={13} className="text-text-secondary" />{String(p.value || '—')}</span> },
     {
       field: 'status',
       headerName: tManagerUi('status'),

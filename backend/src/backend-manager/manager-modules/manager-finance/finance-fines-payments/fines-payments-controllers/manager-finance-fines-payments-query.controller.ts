@@ -61,6 +61,19 @@ export class ManagerFinanceFinesPaymentsQueryController {
     return res;
   }
 
+  @Get('payments')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List all member payment receipts (admissions, renewals, collect fee, fines)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Branch-scoped payment receipts ledger' })
+  listPaymentsLedger(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerFinesPaymentsQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.service.listPaymentsLedger(libraryId, query, extractVerifiedActor(req));
+  }
+
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.READ)

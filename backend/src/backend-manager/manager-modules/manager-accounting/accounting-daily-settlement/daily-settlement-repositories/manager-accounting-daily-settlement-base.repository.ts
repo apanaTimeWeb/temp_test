@@ -167,14 +167,14 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
         COALESCE((
           SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text
             FROM public.admin_payments
-           WHERE library_id = $1::uuid AND payment_date = $2::date AND mode <> 'CASH'
+           WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'UPI'
              AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}
         ), '0') AS "totalUpiCollectedMinor",
         COALESCE((
           SELECT SUM(amount_minor)::bigint::text
             FROM public.admin_expenses
            WHERE library_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH'
-             AND status::text <> 'REJECTED' AND deleted_at IS NULL${branchFilter}
+             AND status::text = 'APPROVED' AND deleted_at IS NULL${branchFilter}
         ), '0') AS "totalExpensesMinor",
         COALESCE((
           SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'))::int

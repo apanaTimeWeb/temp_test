@@ -12,6 +12,7 @@ export interface FinancialReportMonthlyRow {
   readonly month_key: string;
   readonly income_minor: string;
   readonly expense_minor: string;
+  readonly refund_minor?: string;
 }
 
 export interface FinancialReportCategoryRow {

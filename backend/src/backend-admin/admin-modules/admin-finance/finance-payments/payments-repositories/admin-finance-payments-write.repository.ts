@@ -64,9 +64,12 @@ export async function insertPaymentAndSyncLedger(
       await manager.query(
         `UPDATE public.admin_coupons
             SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-          WHERE library_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL
+          WHERE library_id = $1::uuid AND id = $2::uuid
+            AND status::text = 'ACTIVE'
+            AND (valid_until IS NULL OR valid_until >= $3::date)
+            AND used_count < max_uses AND deleted_at IS NULL
           RETURNING id`,
-        [input.libraryId, input.couponId],
+        [input.libraryId, input.couponId, input.paymentDate],
       ),
     ) as Array<{ id: string }>;
     if (redeemed.length === 0) throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
@@ -109,18 +112,39 @@ export async function reversePaymentAndPostJournal(
   const rev = rows[0];
   if (!rev) return null;
 
+  const totalMinor = BigInt(rev.amount_minor) + BigInt(rev.late_fee_minor ?? '0');
   await manager.query(
     `UPDATE public.admin_members
         SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint),
-            due_fee_minor = due_fee_minor + $3::bigint,
-            fee_status = (CASE WHEN due_fee_minor + $3::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
+            due_fee_minor = due_fee_minor + $4::bigint,
+            fee_status = (CASE WHEN due_fee_minor + $4::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
             revision = revision + 1,
             updated_at = CURRENT_TIMESTAMP
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-    [libraryId, rev.member_id, String(rev.amount_minor)],
+    [libraryId, rev.member_id, totalMinor.toString(), String(rev.amount_minor)],
   );
 
-  const totalMinor = BigInt(rev.amount_minor) + BigInt(rev.late_fee_minor ?? '0');
+  await manager.query(
+    `UPDATE public.manager_fines
+        SET payment_id = NULL,
+            paid_at = NULL,
+            status = (CASE WHEN COALESCE(waived_minor, 0) > 0 THEN 'PARTIAL' ELSE 'PENDING' END)::public.manager_fines_status_enum,
+            updated_at = CURRENT_TIMESTAMP
+      WHERE library_id = $1::uuid AND payment_id = $2::uuid AND deleted_at IS NULL`,
+    [libraryId, rev.id],
+  );
+
+  if (rev.coupon_id) {
+    await manager.query(
+      `UPDATE public.admin_coupons
+          SET used_count = GREATEST(0, used_count - 1),
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, rev.coupon_id],
+    );
+  }
+
   if (totalMinor > 0n) {
     const journalId = randomUUID();
     await manager.query(

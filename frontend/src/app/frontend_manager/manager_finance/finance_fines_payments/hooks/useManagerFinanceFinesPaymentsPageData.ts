@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: Tenant scope -> TanStack Query v5 fines & payments -> finance_fines_payments.api -> backend.
 
-import { collectManagerFine, fetchManagerFinesPayments, waiveManagerFine } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
+import { collectManagerFine, fetchManagerFinesPayments, fetchManagerPaymentsLedger, waiveManagerFine } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
 import { MANAGER_FINANCE_FINES_PAYMENTS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.query_keys';
 import type { ManagerReceiptRecord } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsFinesAndPaymentsPage';
 import type { ManagerFinanceTimeHorizon } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTimeHorizonBar';
@@ -52,9 +52,53 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
     queryKey: MANAGER_FINANCE_FINES_PAYMENTS_QUERY_KEYS.list(libraryId, { status: activeTab }),
     staleTime: 30_000,
     queryFn: async () => {
-      const res = await fetchManagerFinesPayments();
+      const [res, ledgerRes] = await Promise.all([
+        fetchManagerFinesPayments(),
+        fetchManagerPaymentsLedger({ limit: 100 }),
+      ]);
       if (!res.success) throw new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
-      return res.data;
+      const seenReceipts = new Set(res.data.paymentHistory.map((h) => h.receipt || h.id));
+      const extraHistory: PaymentHistoryRow[] = [];
+      const extraReceipts: ManagerReceiptRecord[] = [];
+      if (ledgerRes.success && Array.isArray(ledgerRes.data)) {
+        for (const row of ledgerRes.data) {
+          if (seenReceipts.has(row.receiptNumber)) continue;
+          seenReceipts.add(row.receiptNumber);
+          const totalMinor = Math.max(0, Number(row.amountMinor || 0) + Number(row.lateFeeMinor || 0));
+          const modeRaw = (row.mode || 'CASH').toUpperCase();
+          const modeLabel: PaymentHistoryRow['mode'] = modeRaw === 'UPI' ? 'UPI' : modeRaw === 'CARD' ? 'Card' : modeRaw === 'BANK' ? 'Bank Transfer' : 'Cash';
+          extraHistory.push({
+            id: row.id,
+            receipt: row.receiptNumber,
+            member: row.memberName || 'Member',
+            type: row.remark?.trim() || 'Membership Fee',
+            amount: totalMinor,
+            mode: modeLabel,
+            date: row.paymentDate,
+            collectedBy: row.receivedBy || 'Manager',
+          });
+          extraReceipts.push({
+            id: row.id,
+            receiptNumber: row.receiptNumber,
+            txnId: row.txnId || row.id,
+            member: row.memberName || 'Member',
+            plan: row.remark?.trim() || 'Membership Fee',
+            lateFee: Math.max(0, Number(row.lateFeeMinor || 0)),
+            amount: totalMinor,
+            mode: modeLabel,
+            date: row.paymentDate,
+            status: row.status || 'COMPLETED',
+            phone: row.phone || '',
+            email: '',
+            collectedBy: row.receivedBy || 'Manager',
+          });
+        }
+      }
+      return {
+        pendingFines: res.data.pendingFines,
+        paymentHistory: [...res.data.paymentHistory, ...extraHistory],
+        receipts: [...res.data.receipts, ...extraReceipts],
+      };
     },
   });
 
@@ -87,12 +131,15 @@ export function useManagerFinanceFinesPaymentsPageData(params: UseManagerFinance
   const receiptRows = query.data?.receipts ?? EMPTY_RECEIPTS;
 
   const translateFineType = useCallback((value: unknown) => {
-    const k = String(value ?? '');
-    if (k === 'Overdue Book') return tManagerUi('overdue_book');
-    if (k === 'Lost Book Charge') return tManagerUi('lost_book_charge');
-    if (k === 'Damage Charge') return tManagerUi('damage_charge');
-    if (k === 'Late Fee') return tManagerUi('late_fee');
-    return k;
+    const raw = String(value ?? '').trim();
+    const upper = raw.toUpperCase();
+    if (upper === 'LATE_FEE' || raw === 'Late Fee') return tManagerUi('late_fee');
+    if (upper === 'LOST_KEY') return 'Lost Key';
+    if (upper === 'DISCIPLINE') return 'Discipline';
+    if (upper === 'DAMAGE' || raw === 'Damage Charge') return tManagerUi('damage_charge');
+    if (raw === 'Overdue Book') return tManagerUi('overdue_book');
+    if (raw === 'Lost Book Charge') return tManagerUi('lost_book_charge');
+    return raw;
   }, [tManagerUi]);
 
   const translatePaymentMode = useCallback((value: unknown) => {

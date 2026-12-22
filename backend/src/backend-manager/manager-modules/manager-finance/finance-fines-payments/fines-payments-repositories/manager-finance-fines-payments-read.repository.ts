@@ -110,4 +110,43 @@ export class ManagerFinanceFinesPaymentsReadRepository {
     }
     return ManagerFinanceFinesPaymentsMapper.toDomain(row);
   }
+
+  /** Lists all real admin_payments receipts (admissions, renewals, collect fee, fines) in branch scope. */
+  async listPaymentsLedger(
+    manager: EntityManager,
+    libraryId: string,
+    filters: { readonly branchId?: string; readonly search?: string; readonly limit?: number },
+  ): Promise<Array<{ id: string; receiptNumber: string; txnId: string | null; memberName: string; smartId: string | null; phone: string | null; amountMinor: number; lateFeeMinor: number; mode: string; status: string; paymentDate: string; receivedBy: string | null; remark: string | null }>> {
+    const params: unknown[] = [libraryId];
+    let where = `p.library_id = $1::uuid AND p.deleted_at IS NULL`;
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND p.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.search) {
+      params.push(`%${filters.search}%`);
+      where += ` AND (COALESCE(p.receipt_number, '') ILIKE $${params.length} OR COALESCE(m.name, '') ILIKE $${params.length} OR COALESCE(m.member_code, '') ILIKE $${params.length})`;
+    }
+    const safeLimit = Math.min(100, Math.max(1, filters.limit ?? 50));
+    params.push(safeLimit);
+    const rows = (await manager.query(
+      `SELECT p.id::text AS id, COALESCE(p.receipt_number, p.id::text) AS "receiptNumber", p.txn_id AS "txnId",
+              COALESCE(m.name, 'Member') AS "memberName", m.member_code AS "smartId", m.phone,
+              COALESCE(p.amount_minor, 0)::bigint::text AS "amountMinorText",
+              COALESCE(p.late_fee_minor, 0)::bigint::text AS "lateFeeMinorText",
+              p.mode::text AS mode, p.status::text AS status, p.payment_date::text AS "paymentDate",
+              p.received_by AS "receivedBy", p.remark
+         FROM public.admin_payments p
+         LEFT JOIN public.admin_members m ON m.id = p.member_id AND m.library_id = p.library_id AND m.deleted_at IS NULL
+        WHERE ${where}
+        ORDER BY p.payment_date DESC, p.created_at DESC, p.id DESC
+        LIMIT $${params.length}::int`,
+      params,
+    )) as Array<{ id: string; receiptNumber: string; txnId: string | null; memberName: string; smartId: string | null; phone: string | null; amountMinorText: string; lateFeeMinorText: string; mode: string; status: string; paymentDate: string; receivedBy: string | null; remark: string | null }>;
+    return rows.map((r) => ({
+      id: r.id, receiptNumber: r.receiptNumber, txnId: r.txnId, memberName: r.memberName, smartId: r.smartId, phone: r.phone,
+      amountMinor: Number(r.amountMinorText || '0'), lateFeeMinor: Number(r.lateFeeMinorText || '0'),
+      mode: r.mode, status: r.status, paymentDate: r.paymentDate, receivedBy: r.receivedBy, remark: r.remark,
+    }));
+  }
 }

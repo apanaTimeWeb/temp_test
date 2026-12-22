@@ -178,6 +178,14 @@ export async function importRenewalsCsvTx(
            $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11)`,
         [randomUUID(), libraryId, member.branch_id, receiptNumber, member.id, businessDate, paidBig.toString(), member.currency || 'INR', row.paymentMode, actor.actorId?.trim() || 'Manager', row.remark],
       );
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), row.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${row.paymentMode}_RECEIPTS`, paidBig.toString(), member.currency || 'INR'],
+      );
     }
     renewedCount += 1;
   }

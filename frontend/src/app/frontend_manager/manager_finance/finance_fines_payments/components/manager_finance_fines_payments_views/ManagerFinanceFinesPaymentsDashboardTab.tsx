@@ -179,9 +179,9 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
             </p>
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
-            <span className="text-text-secondary font-medium">Daily Vault Status:</span>
-            <span className="px-2.5 py-1 rounded-full font-bold bg-success-bg text-success border border-border">
-              Balanced &amp; Audited
+            <span className="text-text-secondary font-medium">Payment Mix Coverage:</span>
+            <span className={`px-2.5 py-1 rounded-full font-bold border border-border ${totalAmount > 0 ? 'bg-success-bg text-success' : 'bg-surface-highlight text-text-secondary'}`}>
+              {totalAmount > 0 ? `${receipts.length} Live Receipts` : 'No Receipts Yet'}
             </span>
           </div>
         </div>

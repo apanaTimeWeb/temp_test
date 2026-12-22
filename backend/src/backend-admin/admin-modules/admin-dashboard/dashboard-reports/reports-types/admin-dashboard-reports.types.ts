@@ -4,6 +4,7 @@
 export interface AdminDashboardTotalsSqlRow {
   total_revenue_minor: string | number;
   total_expense_minor: string | number;
+  total_refund_minor?: string | number | null;
   currency_code?: string | null;
 }
 
@@ -21,12 +22,14 @@ export interface AdminDashboardBranchSumSqlRow {
   total_seats: number | string;
   revenue_minor: string | number;
   expense_minor: string | number | null;
+  refund_minor?: string | number | null;
 }
 
 export interface AdminDashboardMonthlySqlRow {
   month_key: string;
   revenue_minor: string | number;
   expense_minor: string | number;
+  refund_minor?: string | number | null;
   new_members: number | string;
   exited_members: number | string | null;
 }

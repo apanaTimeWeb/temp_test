@@ -14,6 +14,7 @@ import ManagerFinanceFinesPaymentsTabsBar from '@/app/frontend_manager/manager_f
 import ManagerFinanceFinesPaymentsTimeHorizonBar, {
   type ManagerFinanceTimeHorizon,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTimeHorizonBar';
+import { MANAGER_FINANCE_FINES_PAYMENTS_ROUTES } from '@/app/frontend_manager/manager_finance/finance_fines_payments/config/manager_finance_fines_payments.url_config';
 import { useManagerFinesPaymentsFormatting } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/ManagerFinanceFinesPaymentsFormattingHook';
 import { useManagerFinanceFinesPaymentsPageData } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/useManagerFinanceFinesPaymentsPageData';
 import type { ManagerFinanceFinesPaymentsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_fines_payments/types/ManagerFinanceFinesPaymentsComponentTypes';
@@ -50,7 +51,7 @@ const TABS = [
 ] as const;
 
 export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQuery: ManagerFinanceFinesPaymentsRouteQueryProps) {
-  useRouter();
+  const router = useRouter();
   const tManagerUi = useTranslations('manager.manager_fines_payments.ui');
   const { formatCurrency } = useManagerFinesPaymentsFormatting();
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -80,10 +81,12 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
 
   const handleAddToRenewal = useCallback((fine: { id: string; member: string; amount: number }) => {
     setRenewalAddedFines((prev) => new Set(prev).add(fine.id));
-    toast.success(tManagerUi('toast_added_to_renewal', { id: fine.id, amount: formatCurrency(fine.amount), member: fine.member }), {
-      id: 'fines-add-renewal-success',
+    const qs = new URLSearchParams({ name: fine.member, fineId: fine.id });
+    toast.info(`Opening Renewals for ${fine.member} with fine ${fine.id} (${formatCurrency(fine.amount)}).`, {
+      id: 'fines-add-renewal-nav',
     });
-  }, [formatCurrency, tManagerUi]);
+    router.push(`${MANAGER_FINANCE_FINES_PAYMENTS_ROUTES.RENEWALS}?${qs.toString()}`);
+  }, [formatCurrency, router]);
 
   const handleCollectFine = useCallback(async (fine: { id: string; member: string; amount: number }) => {
     try {

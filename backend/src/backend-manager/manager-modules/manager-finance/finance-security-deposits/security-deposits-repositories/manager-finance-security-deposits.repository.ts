@@ -118,6 +118,14 @@ export class ManagerFinanceSecurityDepositsRepository {
           currency, input.mode, input.businessDate, input.reason, processedBy,
         ],
       );
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
+           ($6::uuid, $2::uuid, $3::uuid, $7, 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), libraryId, randomUUID(), refundableBig.toString(), currency, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`],
+      );
       outboxEvents.push({
         eventType: MANAGER_SECURITY_DEPOSITS_EVENTS.REFUND_CREATED,
         aggregateId: refundId,

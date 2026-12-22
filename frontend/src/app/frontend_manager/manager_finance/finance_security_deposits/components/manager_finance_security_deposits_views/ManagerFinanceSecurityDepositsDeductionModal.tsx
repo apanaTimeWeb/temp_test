@@ -87,17 +87,11 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
               id={reasonId}
               className="mgr-select text-xs"
               value={deductionReason}
-              onChange={(e) => {
-                const r = e.target.value;
-                onDeductionReasonChange(r);
-                if (r === 'Locker Key Lost') onDeductionAmountChange('150');
-                if (r === 'Desk or Chair Damage') onDeductionAmountChange('300');
-                if (r === 'Lost Library RFID Smart ID') onDeductionAmountChange('100');
-              }}
+              onChange={(e) => onDeductionReasonChange(e.target.value)}
             >
-              <option value="Locker Key Lost">{`Locker Key Lost (${formatDepositInr(150)})`}</option>
-              <option value="Desk or Chair Damage">{`Desk or Chair Damage (${formatDepositInr(300)})`}</option>
-              <option value="Lost Library RFID Smart ID">{`Lost Library RFID Smart ID (${formatDepositInr(100)})`}</option>
+              <option value="Locker Key Lost">Locker Key Lost</option>
+              <option value="Desk or Chair Damage">Desk or Chair Damage</option>
+              <option value="Lost Library RFID Smart ID">Lost Library RFID Smart ID</option>
               <option value="Unpaid Late Overstay Fee">Unpaid Late Overstay Fee</option>
               <option value="Other">Other Specific Deduction</option>
             </select>

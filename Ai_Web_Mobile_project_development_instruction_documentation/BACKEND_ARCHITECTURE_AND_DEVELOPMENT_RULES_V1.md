@@ -2089,6 +2089,7 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
   4. **Two-Tier Schema Verification Split (Do NOT Mix Into One Fragile Script):**
      - **Tier A — Fast Static Audit (`sql-schema-parity-audit`, pre-commit ~2–3s, no DB):** Validates table/column names, entity decorator parity, and raw SQL references. Keep it fast and free of brittle regex type/constraint parsers.
      - **Tier B — Real PostgreSQL Schema Integration Test (CI/Docker/staging, separate file e.g. `database-schema.integration.test.*`):** Boots an isolated empty PostgreSQL test DB, runs the entire ordered migration registry `0 → latest`, and diffs live `information_schema`/`pg_catalog` against ORM metadata for **column data types, `NOT NULL`, defaults, FKs, unique constraints, and indexes**. Never replace Tier B with static regex checks; add Tier B as soon as CI/Docker PostgreSQL is enabled.
+  5. **Enum-vs-CHECK Parity & Registry Count Sync (P0):** Whenever a migration defines a database `enum` alongside a `CHECK` constraint or reconciliation migration (`Reconcile*`/`Add*`), **100% of enum labels MUST match identically** (e.g., if a `CHECK` constraint permits `'PARTIAL'`, the database `*_status_enum` type MUST also include `'PARTIAL'` via a forward-only migration such as `DO $enum_sync$ ... ALTER TYPE ... ADD VALUE IF NOT EXISTS '<VALUE>'`). Registry completeness tests MUST either derive expected migration counts dynamically from the registered arrays/files or be updated in the same PR as any new migration.
 
 * **Backward Compatibility Requirement:** Existing v1 clients must be supported during DB migrations. Migrations must be strictly backward-compatible. Never drop a column in the same migration that adds a `NOT NULL` replacement. Do it in two phases. Avoid single-step destructive migrations.
 * **Why:** If the AI needs to add a new column to a table, it should generate a explicit migration file. This guarantees that production databases can be safely upgraded (or rolled back) without data loss or rogue schema syncing breaking the app, and ensures no downtime for legacy clients.
@@ -3468,6 +3469,13 @@ status = models.CharField(max_length=20, choices=MemberStatus.choices, default=M
 ### Database-Level Enforcement
 When adding a new enum value, a database migration MUST be generated to update the DB type or constraint. Never rely on ORM auto-sync in production (Rule 24). In raw SQL or QueryBuilder expressions writing to PostgreSQL enum columns (including `CASE ... END` results and `$N` parameters), cast explicitly to the exact DB enum type (`(...)::table_col_enum` / `$3::table_col_enum`) — never bind `::text` or untyped `CASE` outputs into an enum column.
 
+### Four-Way Enum Parity Gate (P0 — Zero Silent Drift or Invalid-Enum Crash)
+Every finite-state enum column MUST stay **100% identical across all 4 layers** in the same PR:
+1. **Live Database Type / `CHECK` Constraint:** Every label written by application code MUST exist in the live DB enum type or `CHECK` constraint (add new values via forward-only migration, e.g., `ALTER TYPE ... ADD VALUE IF NOT EXISTS`; never assume `CHECK` and `enum` stay in sync automatically).
+2. **All Migrations (Initial + Drift):** The initial `CreateTable` migration and every subsequent `Alter*` / `Reconcile*` migration MUST agree on the exact same label set — never let a drift migration silently omit a valid status.
+3. **Backend Constants, Entity Enum & DTO:** Module `*_STATUSES` / `*_TYPES` constants, ORM entity `enum`, and DTO `@IsEnum` / `@IsIn` validators MUST match DB labels 1:1 (never write an obsolete label like `'UNPAID'` when the DB expects `'PENDING'`).
+4. **Client Filter Values & Drill-Down Targets:** UI filter `<option value="...">` and KPI/chart click filters MUST send the **exact DB enum value** (e.g., `'LATE_FEE'`, `'DAMAGE'`, `'CANCELLED'`), using localized human-readable text strictly for visible labels — never send translated UI strings to an enum-backed column, which silently returns `0` rows.
+
 * **Why:** AI agents default to `string` columns for status fields because it's the path of least resistance. A single typo (`'actve'` instead of `'active'`) silently corrupts data — the record is saved, no error is thrown, but every `WHERE status = 'ACTIVE'` query silently excludes that record. TypeScript enums make this a compile-time error that is caught before the code ever runs.
 
 ---
@@ -3761,6 +3769,8 @@ For service/repository/validator tests, verify real branches including:
 - idempotency behavior for critical mutations
 - correct repository method invocation
 - correct domain/DTO transformation
+- **Real Minor-Unit Contract Fidelity (Anti-100x Test Rule):** Contract/unit tests for monetary mappers MUST feed **realistic smallest-unit integers** from the backend (e.g., `300000` minor units → expects `3000` major units for a 2-decimal currency like INR/USD), NEVER symmetric placeholder values (`3000 → 3000`) that hide missing `/ 100` or duplicate `* 100` bugs.
+- **No Stale Build-Output Specs or `readFileSync('.../*.ts')` Inside Compiled Tests:** Unit tests MUST resolve source files relative to the source tree (or test observable runtime behavior directly) and CI/local verification MUST NOT rely on stale compiled test artifacts left behind in build output folders (`dist/`, `build/`).
 
 ### API / E2E Test Integrity
 
@@ -4075,6 +4085,13 @@ return { amount, currency };
 ```
 
 > **AI AGENT NOTE:** Every monetary field in a DTO or Entity MUST be stored as an `INT` or `BIGINT` in the smallest currency unit (paise/cents). Every monetary response object MUST include a paired `currency: string` (ISO 4217 code). Never divide by 100 or format amounts on the backend — that is the frontend's responsibility using `Intl.NumberFormat`.
+
+### Minor-Unit Naming, Single-Conversion Boundary & Anti-100x Law (P0)
+To prevent `100x` overcharge/undercharge display bugs, mixed-unit calculations, and raw-subunit exports in **any** project:
+1. **Explicit Unit Suffix Mandate:** Every monetary DB column, SQL alias, and API JSON field MUST carry an explicit `_minor` / `Minor` suffix (e.g., `amount_minor`, `fee_minor`, `discount_value_minor`). Ambiguous names without unit suffixes (e.g., `discount_value`, `price`, `amount`) are **FORBIDDEN**; non-monetary percentages MUST use `*_percent` or `*_bps`.
+2. **Single-Conversion Boundary (Zero Mixed Math):** Backend APIs ALWAYS exchange integer smallest units. Each client MUST convert **exactly once** — either into major units at the API/schema boundary (so tables, KPIs, modals, toasts, and client exports share one unit and formatter) OR keep everything in minor units until one final display formatter. **Mixing minor-unit and major-unit numbers in the same object, modal, or arithmetic expression (e.g., `heldAmountMinor - deductionAmountMajor`) is a P0 defect.**
+3. **Human-Readable Export Parity (CSV / Excel / PDF):** Exports meant for human operators MUST explicitly label the currency/unit in column headers (e.g., `Amount (INR)`, `Amount (USD)`) and convert minor units using integer/BigInt-safe decimal formatting (e.g., `50000` → `500.00` for 2-decimal currencies), unless the API contract explicitly specifies a machine-only raw `*_minor` export.
+4. **Zero Hardcoded Price Fallbacks:** When a plan rate, fee, deposit, tax, or penalty amount is missing or non-positive (`<= 0`), clients and services MUST block submission with an explicit validation message — **NEVER** silently fall back to invented default prices.
 
 
 ## Rule 110 — Tenant Data Export & Offboarding
@@ -4434,6 +4451,11 @@ The AI MUST NOT claim `VERIFIED_DELIVERED_ZIP` unless file-writing tool evidence
 * **The Rule:** For any critical domain entity (Billing, Attendance, Subscription, Member Lifecycle), apply a **Zero-Overwrite** rule for analytics. 
 * **Implementation:** Every critical state change MUST publish an immutable Domain Event (e.g., `BILLING.SUBSCRIPTION.CANCELLED`) to a message broker (Redis Streams) and store it in an append-only `events_log` or timeseries table. 
 * **Analytics Metric Provenance Mandate:** Every dashboard KPI, chart series, and report metric MUST explicitly document its authoritative data provenance in `{submodule}-backend-feature.md` (`events_log` historical transition vs `ledger_entries` financial journal vs current operational read-model table) — AI agents MUST NEVER invent ungrounded metric formulas or silently mix historical event aggregates with mutable status overwrites.
+* **Single Canonical Financial Reporting Formula (P0 — Cross-Role P&L Parity):** Every dashboard report, P&L statement, branch/store summary, and settlement KPI across **ALL roles and modules** MUST compute financial totals using the **exact same documented status definitions** (never fabricate estimates like `rate * entityCount`):
+  - **Recognized Revenue / Income:** Include **all** settled payment statuses defined by the domain contract (e.g., `'PAID'`, `'COMPLETED'`, `'SETTLED'` — never omit one settled status in one report while counting it in another).
+  - **Recognized Expenses:** Include **approved/finalized** expenses **ONLY** (e.g., `status = 'APPROVED'`) — **exclusion filters like `status <> 'REJECTED'` are P0 FORBIDDEN** because they mistakenly count unapproved/pending drafts as real expenses.
+  - **Refunds / Reversals:** Deduct finalized refunds (e.g., `status IN ('PROCESSED', 'DISBURSED')`) consistently across **top-level totals, entity/branch breakdowns, AND every time-series bucket (daily/monthly net)**.
+  - **Payment Method Breakdown:** Aggregate each payment method separately (`CASH`, `UPI`, `CARD`, `BANK`, etc.) — **never lump all non-cash methods (`mode <> 'CASH'`) into a single payment bucket**.
 * **Why:** All AI Analytics engines, forecasting models, and **historical/state-transition analytics (e.g., member lifecycle, revenue trends, forecasting) MUST query this immutable event log**. Current operational widgets (e.g., live attendance, active sessions) MAY query the transactional read model directly (see Rule 114). Dashboards that mix both widget types must source each widget from its appropriate layer (CQRS read-replica pattern) instead of running heavy `JOIN` operations on the live transactional database. This ensures the transactional DB stays fast and analytics are 100% historically accurate.
 
 ## Rule 119 - The Double-Entry Financial Ledger (For Billing & Wallets)
@@ -4444,6 +4466,23 @@ While the ledger is the absolute source of truth and balances must never be muta
 * **The Rule:** NEVER update a financial balance directly. Any monetary transaction (POS purchase, subscription prorating, refund, wallet top-up) MUST follow the **Immutable Double-Entry Ledger Pattern**. 
 * **Implementation:** You must insert rows into a `ledger_entries` table for every transaction. Ledger rows are immutable (no `UPDATE` or `DELETE`); corrections require a reversal journal entry. The schema must require: `id` (UUID PK), `gym_id` (UUID tenant isolation), `journal_id` (non-unique grouping UUID shared across all balanced DEBIT and CREDIT rows of a journal entry), `account_id`, `direction` (`DEBIT | CREDIT`), `amount_minor_units` (`> 0`), and `currency` (3-char ISO 4217 code, Rule 109). The transaction must guarantee `total_debits == total_credits` per `journal_id` + `currency`. 
 * **Why:** This provides a strong accounting control and makes unbalanced journals detectable/preventable when enforced transactionally, providing a perfect, tamper-proof audit trail for accounting.
+
+### Atomic Financial Side-Effects, Multi-Role Ledger & Bidirectional Reversal Law (P0)
+To prevent silent financial drift, orphaned balances, broken cross-role state, and untraceable funds in **any** multi-role business application:
+1. **All-Role Ledger Parity (No Single-Portal Journals):** **EVERY** role or module that collects, deducts, refunds, waives, or adjusts money (operational staff portals, owner/admin portals, platform billing, checkout/orders, deposits, penalties, renewals) MUST post balanced `DEBIT`/`CREDIT` entries into `ledger_entries` inside the **same database transaction**. Leaving operational roles without ledger writes (producing empty or partial journals) is a P0 defect. *(Under WET module rules, each sub-module may use a small module-local SQL helper — zero cross-module imports required.)*
+2. **Mandatory Write Side-Effect Matrix (No Partial Money Writes):** Whenever a financial event completes, ALL affected records owned by that business flow MUST update atomically inside one transaction:
+   - **Payment / Fee Collection:** Insert payment record + balanced `ledger_entries` + update payer cached totals (`total_paid_minor`, `due_minor`, payment status) + update linked active order/subscription balance + settle explicitly linked open penalties/fees (FIFO where partial-fee collection applies) + fulfill any linked payment promise/installment (and recompute reliability/trust metrics if modeled) + reactivate accounts suspended strictly for overdue balance when balance reaches `0`.
+   - **Subscription / Contract Renewal:** **Carry forward** prior unpaid balance (`previous_due_minor + new_due_minor` — **NEVER** overwrite old unpaid dues!) + close/expire the previous `ACTIVE` subscription before creating the new `ACTIVE` row + settle any explicitly attached fee/penalty IDs in the same transaction.
+   - **Installment / Promise Fulfillment:** Persist payment + balanced `ledger_entries` + update payer totals + update linked active subscription/order balance + recompute any derived reliability/scoring projection atomically.
+   - **Coupon / Promotion Redemption (Identical Guard Across ALL Roles):** Inside a row lock (`FOR UPDATE`), ALWAYS enforce **all 4 predicates**: active status (`status = 'ACTIVE'`), validity window against **tenant business date** (NEVER server `CURRENT_DATE`), quota check (`used_count < max_uses`), and scope/applicability (plus not soft-deleted). Checking only usage quota is P0 FORBIDDEN.
+   - **Charge / Penalty-Producing Actions:** Any UI or API action whose contract declares that it assesses a fee/penalty MUST idempotently persist the real `PENDING` charge record inside the same database transaction (duplicate-guarded per entity + event/date) — never update only a UI flag, status label, or in-memory state.
+3. **Bidirectional Reversal / Refund Parity:** Reversing a payment inside one database transaction MUST atomically undo every side effect created by the original payment:
+   - Transition payment to `'REVERSED'` (guarding eligible settled statuses → `409 Conflict` on duplicate reversal);
+   - Subtract the **entire collected total** (principal `amount_minor` **plus** any attached fee/surcharge/penalty `minor` column) from `total_paid_minor` and restore unpaid `due_minor`;
+   - Reopen any linked fee/penalty records back to their exact prior unpaid state (`'PARTIAL'` if a waiver/credit still exists, otherwise `'PENDING'`, clearing payment link and paid timestamp);
+   - Decrement coupon/promotion `used_count = GREATEST(0, used_count - 1)` when a promotion was redeemed;
+   - Post the **reversing balanced `DEBIT`/`CREDIT` journal** to `ledger_entries`.
+4. **Cross-Role Financial Oversight & End-to-End Handoffs:** Charges, waivers, discounts, and manual adjustments created in operational/lower-privilege roles MUST be visible to supervisory/owner roles via a dedicated read-only audit endpoint and view (`1:1` role-owned query, zero cross-module imports). Any action that hands off a record from one screen/module to another (e.g., attaching an unpaid fee to a renewal, opening checkout for a promised installment) MUST pass the real entity IDs end-to-end (route/query param → UI confirmation → validated DTO → atomic DB update) — **never fake handoffs with local client-only state or confuse parent/child record IDs**.
 
 ---
 

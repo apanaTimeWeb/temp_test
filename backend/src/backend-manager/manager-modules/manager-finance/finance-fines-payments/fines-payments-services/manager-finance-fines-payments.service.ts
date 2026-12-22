@@ -78,6 +78,31 @@ export class ManagerFinanceFinesPaymentsService {
     });
   }
 
+  /** Lists all real admin_payments receipts for the Payments & Receipts tabs (branch-scoped). */
+  async listPaymentsLedger(
+    libraryId: string | undefined,
+    query: ManagerFinesPaymentsQueryDto,
+    actor: ManagerFinesActorContext = {},
+  ): Promise<ApiSuccess<Array<{ id: string; receiptNumber: string; txnId: string | null; memberName: string; smartId: string | null; phone: string | null; amountMinor: number; lateFeeMinor: number; mode: string; status: string; paymentDate: string; receivedBy: string | null; remark: string | null }>>> {
+    const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedFinesBranch(query.branchId, actor);
+    const ds = assertFinesDb(this.dataSource);
+    return runFinesOp(async () => {
+      const items = await this.readRepo.listPaymentsLedger(ds.manager, validLibraryId, {
+        branchId: scopedBranchId,
+        search: sanitizeFinesText(query.search, MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX),
+        limit: query.limit,
+      });
+      return {
+        success: true,
+        message: MANAGER_FINES_PAYMENTS_MESSAGES.FINES_LISTED,
+        data: items,
+        requestId: resolveFinesRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
   /** Exports bounded multi-page formula-safe CSV using tenant library business date. */
   async exportCsv(
     libraryId: string | undefined,
@@ -106,10 +131,17 @@ export class ManagerFinanceFinesPaymentsService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_FINES_PAYMENTS_LIMITS.EXPORT_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Fine Type', 'Amount', 'Waived', 'Days Overdue', 'Due Date', 'Status'].join(',');
+      const formatInrMajor = (minor: number | bigint) => {
+        const val = BigInt(Math.trunc(Number(minor) || 0));
+        const abs = val < 0n ? -val : val;
+        const rupees = abs / 100n;
+        const paise = String(abs % 100n).padStart(2, '0');
+        return `${val < 0n ? '-' : ''}${rupees.toString()}.${paise}`;
+      };
+      const header = ['Smart ID', 'Name', 'Fine Type', 'Amount (INR)', 'Waived (INR)', 'Days Overdue', 'Due Date', 'Status'].join(',');
       const lines = rows.map((r) => [
         escapeFinesCsvCell(r.smartId), escapeFinesCsvCell(r.studentName), escapeFinesCsvCell(r.fineType),
-        String(r.amountMinor), String(r.waivedMinor), String(r.daysOverdue),
+        formatInrMajor(r.amountMinor), formatInrMajor(r.waivedMinor), String(r.daysOverdue),
         escapeFinesCsvCell(r.dueDate ?? ''), escapeFinesCsvCell(r.status),
       ].join(','));
       return {

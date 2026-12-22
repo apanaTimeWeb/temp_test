@@ -68,3 +68,29 @@ export async function fetchAdminFinancePayments(params?: FetchAdminFinancePaymen
   const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizePaymentsEnvelope(payload), AdminFinancePaymentsResponseSchema);
 }
+
+export interface AdminFineWaiverItem {
+  id: string;
+  memberId: string;
+  memberName: string;
+  smartId: string | null;
+  branchName: string | null;
+  fineType: string;
+  amountMinor: string;
+  waivedMinor: string;
+  waiveReason: string | null;
+  status: string;
+  dueDate: string;
+  paidAt: string | null;
+}
+
+export async function fetchAdminFinesAndWaivers(branchId?: string): Promise<AdminFineWaiverItem[]> {
+  const qs = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') qs.set('branchId', branchId);
+  const query = qs.toString();
+  const url = `${ADMIN_FINANCE_PAYMENTS_API.FINES_WAIVERS}${query ? `?${query}` : ''}`;
+  const payload = await apiFetch<unknown>(url);
+  const env = payload as { success?: boolean; data?: unknown };
+  if (!env?.success || !Array.isArray(env.data)) return [];
+  return env.data as AdminFineWaiverItem[];
+}

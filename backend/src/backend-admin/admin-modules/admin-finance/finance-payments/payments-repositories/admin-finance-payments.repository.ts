@@ -8,7 +8,9 @@ import { AdminFinancePaymentsMapper } from '@/backend-admin/admin-modules/admin-
 import {
   findPaymentStatus,
   memberExistsForBranch,
+  queryManagerFinesAndWaivers,
   queryPaymentsByLibraryId,
+  type AdminFineWaiverOverviewRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-read.repository.js';
 import {
   insertPaymentAndSyncLedger,
@@ -43,6 +45,15 @@ export class AdminFinancePaymentsRepository {
     search?: string,
   ): Promise<{ items: AdminFinancePaymentDomain[]; total: number }> {
     return queryPaymentsByLibraryId(manager, this.mapper, libraryId, branchId, status, mode, page, limit, search);
+  }
+
+  listFinesAndWaivers(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    limit = 100,
+  ): Promise<AdminFineWaiverOverviewRow[]> {
+    return queryManagerFinesAndWaivers(manager, libraryId, branchId, limit);
   }
 
   memberExists(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
