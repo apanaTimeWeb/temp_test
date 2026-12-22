@@ -6,6 +6,7 @@ export const TENANT_MODULE_OVERRIDE_SCHEMA = z.object({
   tenantName: z.string().min(1, 'Tenant name is required'),
   branchId: z.string().optional(),
   branchName: z.string().optional(),
+  portalScope: z.enum(['ADMIN', 'MANAGER', 'BOTH']).optional(),
   moduleId: z.string().min(1, 'Module is required'),
   moduleName: z.string().min(1, 'Module name is required'),
   overrideStatus: z.enum(['Force_Enabled', 'Force_Disabled']),
@@ -21,6 +22,9 @@ export const PLATFORM_MODULE_TOGGLE_SCHEMA = z.object({
 
 export const PlatformModuleStateResponseSchema = z.object({
   moduleId: z.string().min(1),
+  portalScope: z.enum(['ADMIN', 'MANAGER', 'BOTH']).optional(),
+  parentModuleId: z.string().nullable().optional(),
+  isCore: z.boolean().optional(),
   platformDefault: z.boolean(),
   starterPlanAllowed: z.boolean(),
   professionalPlanAllowed: z.boolean(),
@@ -33,6 +37,7 @@ export const TenantModuleOverrideResponseSchema = z.object({
   tenantName: z.string().min(1),
   branchId: z.string().optional(),
   branchName: z.string().optional(),
+  portalScope: z.enum(['ADMIN', 'MANAGER', 'BOTH']).optional(),
   moduleId: z.string().min(1),
   moduleName: z.string().min(1),
   overrideStatus: z.enum(['Force_Enabled', 'Force_Disabled']),

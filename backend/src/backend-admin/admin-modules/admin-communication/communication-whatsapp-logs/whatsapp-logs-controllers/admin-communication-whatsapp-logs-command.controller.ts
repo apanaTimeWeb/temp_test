@@ -13,6 +13,8 @@ import {
 } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_WA_LOGS_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
@@ -26,7 +28,8 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminCommunicationWhatsappLogDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
 @ApiTags('Admin Communication - WhatsApp Logs')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('admin:communication-whatsapp-logs')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/communication/whatsapp/logs')
 export class AdminCommunicationWhatsappLogsCommandController {

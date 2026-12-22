@@ -2,6 +2,7 @@
 // FLOW: SuperadminFeaturesTenantOverridesCommandController | SuperadminFeaturesTenantOverridesQueryController | SuperadminFeaturesTenantOverridesQueryService | SuperadminFeaturesTenantOverridesSearchRepository -> superadmin-features-tenant-overrides-types.ts
 
 export type TenantOverrideStatus = 'Force_Enabled' | 'Force_Disabled';
+export type TenantOverridePortalScope = 'ADMIN' | 'MANAGER' | 'BOTH';
 
 export interface TenantModuleOverrideRecord {
   readonly id: string;
@@ -9,6 +10,7 @@ export interface TenantModuleOverrideRecord {
   readonly tenantName: string;
   readonly branchId?: string;
   readonly branchName?: string;
+  readonly portalScope?: TenantOverridePortalScope;
   readonly moduleId: string;
   readonly moduleName: string;
   readonly overrideStatus: TenantOverrideStatus;

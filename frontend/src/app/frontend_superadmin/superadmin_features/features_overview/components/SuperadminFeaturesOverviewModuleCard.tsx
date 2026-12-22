@@ -25,6 +25,7 @@ import {
   KeyRound,
   Box,
   Fingerprint,
+  Lock,
 } from 'lucide-react';
 import type {
   ModuleDefinition,
@@ -78,6 +79,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
   const Icon = ICON_MAP[module.iconName] || Layers;
   const isGlobalAllowed = state.platformDefault;
   const isEffectiveAllowed = effective.effectiveAllowed;
+  const isCore = Boolean(module.isCore);
 
   return (
     <div
@@ -106,6 +108,20 @@ export default function SuperadminFeaturesOverviewModuleCard({
                 <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-surface text-text-secondary border border-border">
                   {module.minPlanTier}
                 </span>
+                {module.portalScope && module.portalScope !== 'BOTH' && (
+                  <span className="text-xs uppercase font-bold px-2 py-0.5 rounded-full bg-info-bg text-info-text border border-border">
+                    {module.portalScope}
+                  </span>
+                )}
+                {isCore && (
+                  <span
+                    data-testid={`superadmin_features-core-badge-${module.id}`}
+                    className="inline-flex items-center gap-1 text-xs uppercase font-bold px-2 py-0.5 rounded-full bg-surface text-text-secondary border border-border"
+                  >
+                    <Lock size={11} strokeWidth={2} aria-hidden="true" />
+                    CORE LOCKED
+                  </span>
+                )}
               </div>
               <span className="text-xs text-text-secondary font-mono mt-0.5 block truncate">key: {module.key}</span>
             </div>
@@ -117,22 +133,24 @@ export default function SuperadminFeaturesOverviewModuleCard({
               <>
                 <SuperadminFeaturesToggleSwitch
                   checked={isGlobalAllowed}
+                  disabled={isCore}
                   onChange={() => onTogglePlatformDefault(module.id)}
                   size="md"
-                  title={`Platform Default: ${isGlobalAllowed ? 'Enabled' : 'Disabled'}`}
+                  title={isCore ? 'Core mandatory module — cannot be disabled' : `Platform Default: ${isGlobalAllowed ? 'Enabled' : 'Disabled'}`}
                   ariaLabel={`Platform default toggle for ${module.name}`}
                 />
                 <span className={`text-xs uppercase tracking-wider font-bold ${isGlobalAllowed ? 'text-success-text' : 'text-danger-text'}`}>
-                  {isGlobalAllowed ? 'PLATFORM: ON' : 'KILLSWITCH: OFF'}
+                  {isCore ? 'CORE: LOCKED' : isGlobalAllowed ? 'PLATFORM: ON' : 'KILLSWITCH: OFF'}
                 </span>
               </>
             ) : (
               <>
                 <SuperadminFeaturesToggleSwitch
                   checked={isGlobalAllowed}
+                  disabled={isCore}
                   onChange={() => onTogglePlatformDefault(module.id)}
                   size="sm"
-                  title={`L1 Platform Master Killswitch for ${module.name}`}
+                  title={isCore ? 'Core mandatory module — cannot be disabled' : `L1 Platform Master Killswitch for ${module.name}`}
                   ariaLabel={`L1 Master Killswitch for ${module.name}`}
                 />
                 <span className={`text-xs uppercase tracking-wider font-bold ${isGlobalAllowed ? 'text-success-text' : 'text-danger-text'}`}>
@@ -215,8 +233,8 @@ export default function SuperadminFeaturesOverviewModuleCard({
                 checked={isEffectiveAllowed}
                 onChange={() => onToggleLibraryModule(module.id)}
                 size="md"
-                disabled={!isGlobalAllowed}
-                title={!isGlobalAllowed ? 'Blocked by Platform Killswitch' : `Toggle ${module.name} for current library`}
+                disabled={isCore || !isGlobalAllowed}
+                title={isCore ? 'Core mandatory module — cannot be disabled' : !isGlobalAllowed ? 'Blocked by Platform Killswitch' : `Toggle ${module.name} for current library`}
                 ariaLabel={`Toggle ${module.name} for current library`}
               />
 

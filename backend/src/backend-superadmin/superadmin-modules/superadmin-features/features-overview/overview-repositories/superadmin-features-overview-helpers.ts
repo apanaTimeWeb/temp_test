@@ -17,6 +17,9 @@ export interface PlatformModuleStateRow {
   readonly description: string;
   readonly category: PlatformModuleStateRecord['category'];
   readonly min_plan_tier: PlatformModuleStateRecord['minPlanTier'];
+  readonly portal_scope?: PlatformModuleStateRecord['portalScope'] | null;
+  readonly parent_module_id?: string | null;
+  readonly is_core?: boolean | null;
   readonly api_endpoints: readonly string[] | string;
   readonly platform_default: boolean;
   readonly starter_plan_allowed: boolean;
@@ -59,6 +62,9 @@ export function mapPlatformModuleRow(row: PlatformModuleStateRow): PlatformModul
     description: row.description,
     category: row.category,
     minPlanTier: row.min_plan_tier,
+    portalScope: row.portal_scope === 'ADMIN' || row.portal_scope === 'MANAGER' ? row.portal_scope : 'BOTH',
+    parentModuleId: row.parent_module_id ?? null,
+    isCore: Boolean(row.is_core),
     apiEndpoints: endpoints,
     platformDefault: Boolean(row.platform_default),
     starterPlanAllowed: Boolean(row.starter_plan_allowed),
@@ -70,13 +76,15 @@ export function mapPlatformModuleRow(row: PlatformModuleStateRow): PlatformModul
 
 export function filterOverviewRows(
   rows: readonly PlatformModuleStateRecord[],
-  filters: { search?: string; category?: string },
+  filters: { search?: string; category?: string; portalScope?: string },
 ): readonly PlatformModuleStateRecord[] {
   const search = filters.search?.trim().toLowerCase() ?? '';
   const category = filters.category?.trim().toLowerCase() ?? '';
+  const portalScope = filters.portalScope?.trim().toUpperCase() ?? '';
   return rows.filter((mod) => {
     if (search && !`${mod.moduleId} ${mod.key} ${mod.name} ${mod.description}`.toLowerCase().includes(search)) return false;
     if (category && category !== 'all' && mod.category !== category) return false;
+    if (portalScope && portalScope !== 'ALL' && (mod.portalScope ?? 'BOTH') !== portalScope) return false;
     return true;
   });
 }

@@ -5417,7 +5417,19 @@
     "toast_load_overrides_err": "Failed to load overrides",
     "toast_op_failed": "Operation failed",
     "toast_bulk_override_err": "Bulk override persistence failed",
-    "toast_bulk_reset_err": "Bulk reset failed"
+    "toast_bulk_reset_err": "Bulk reset failed",
+    "portal_tabs_aria": "Portal governance scope tabs",
+    "tab_bundles": "Packages & Add-Ons",
+    "tab_admin": "Admin Portal",
+    "tab_manager": "Manager Portal",
+    "core_module_locked_tooltip": "Core mandatory module — cannot be disabled",
+    "search_placeholder": "Search {count} modules, endpoints, or descriptions...",
+    "search_aria": "Search modules, endpoints, or descriptions",
+    "showing_prefix": "Showing",
+    "showing_of": "of {total} modules",
+    "all_modules_label": "All Modules ({count})",
+    "view_grid": "Grid Card View",
+    "view_table": "Matrix Table View"
   },
   "SUPERADMIN_AUDIT_LOGS_COPY": {
     "title": "Security Audit Logs",

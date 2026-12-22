@@ -6,17 +6,21 @@ import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   HttpStatus,
+  Inject,
   Injectable,
   NotFoundException,
   Optional,
   ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { PortalEntitlementSnapshot } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,6 +28,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export class AdminNavigationShellService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    @Optional() @Inject(CoreFeatureEntitlementService) private readonly entitlements?: CoreFeatureEntitlementService,
   ) {}
 
   private assertDb(): DataSource {
@@ -165,6 +170,41 @@ export class AdminNavigationShellService {
       success: true,
       message: 'ADMIN.NAVIGATION_NOTIFICATION_MARKED_READ',
       data: { id: validId },
+      requestId: randomUUID(),
+      statusCode: HttpStatus.OK,
+    };
+  }
+
+  async getEntitlements(
+    libraryId?: string,
+    tenantContext?: AdminTenantContext,
+    branchId?: string,
+  ): Promise<ApiSuccess<Omit<PortalEntitlementSnapshot, 'libraryId' | 'branchId'>>> {
+    const validLibraryId = this.normalizeUuid(libraryId);
+    if (!validLibraryId) {
+      throw new UnauthorizedException('AUTH.TENANT_CONTEXT.MISSING');
+    }
+    if (!this.entitlements) {
+      throw new ServiceUnavailableException('FEATURE.ENTITLEMENT.UNAVAILABLE');
+    }
+    const validBranchId = this.normalizeUuid(resolveAuthorizedBranchId(tenantContext, branchId));
+    const snapshot = await this.entitlements.getPortalSnapshot({
+      libraryId: validLibraryId,
+      portal: 'ADMIN',
+      branchId: validBranchId,
+    });
+    return {
+      success: true,
+      message: 'ADMIN.NAVIGATION_ENTITLEMENTS_LOADED',
+      data: {
+        portal: snapshot.portal,
+        planTier: snapshot.planTier,
+        enabledKeys: snapshot.enabledKeys,
+        lockedKeys: snapshot.lockedKeys,
+        hiddenKeys: snapshot.hiddenKeys,
+        decisions: snapshot.decisions,
+        resolvedAt: snapshot.resolvedAt,
+      },
       requestId: randomUUID(),
       statusCode: HttpStatus.OK,
     };

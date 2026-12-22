@@ -19,7 +19,7 @@ export const ALL_16_LIBRARY_MODULES: ModuleDefinition[] = [
     description: 'Student locker allocation, locker numbering matrix, security deposit tracking, and key handovers.',
     category: 'operations',
     iconName: 'Box',
-    minPlanTier: 'Starter',
+    minPlanTier: 'Professional',
     apiEndpoints: ['/api/v1/library/lockers', '/api/v1/library/lockers/allocations', '/api/v1/library/lockers/keys'],
   },
   {
@@ -172,7 +172,7 @@ export const SUPERADMIN_FEATURES_OVERVIEW_CONSTANTS = Object.freeze({
     ACCOUNT_OVERRIDE: 'Account / Branch Override (Custom Exception)',
   },
   CATEGORIES: [
-    { id: 'all', label: 'All Modules (16)' },
+    { id: 'all', label: 'All Modules' },
     { id: 'core', label: 'Core System' },
     { id: 'operations', label: 'Operations & Hardware' },
     { id: 'finance', label: 'Finance & Accounts' },

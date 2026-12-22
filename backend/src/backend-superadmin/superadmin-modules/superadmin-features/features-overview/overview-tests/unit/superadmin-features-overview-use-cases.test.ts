@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SuperadminFeaturesOverviewConflictException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
 import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
 import { createFeaturesOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/harness/features-overview.harness.js';
 
@@ -74,5 +75,44 @@ test('features-overview fails closed on uninitialized DataSource and rejects unk
         enabled: false,
       }),
     /NOT_FOUND:mod-does-not-exist/,
+  );
+});
+
+test('features-overview returns full 34 Admin + 36 Manager catalog with includeCatalog and locks CORE modules', async () => {
+  const { listQuery, toggleService, entitlementService, superadminActor } = createFeaturesOverviewHarness();
+
+  const adminCatalog = await listQuery.execute(superadminActor, {
+    includeCatalog: true,
+    portalScope: 'ADMIN',
+  });
+  assert.ok('items' in adminCatalog);
+  assert.equal(adminCatalog.total, 34);
+
+  const managerCatalog = await listQuery.execute(superadminActor, {
+    includeCatalog: true,
+    portalScope: 'MANAGER',
+  });
+  assert.ok('items' in managerCatalog);
+  assert.equal(managerCatalog.total, 36);
+
+  await assert.rejects(
+    () =>
+      toggleService.execute(superadminActor, {
+        moduleId: 'admin:dashboard-overview',
+        level: 'platform_default',
+        enabled: false,
+      }),
+    SuperadminFeaturesOverviewConflictException,
+  );
+
+  await assert.rejects(
+    () =>
+      entitlementService.execute(superadminActor, {
+        moduleId: 'manager:finance-collect-fee',
+        starterPlanAllowed: false,
+        professionalPlanAllowed: true,
+        enterprisePlanAllowed: true,
+      }),
+    SuperadminFeaturesOverviewConflictException,
   );
 });

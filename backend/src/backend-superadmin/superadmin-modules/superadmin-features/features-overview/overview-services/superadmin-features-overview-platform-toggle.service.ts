@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Application service for features-overview (platform toggle): orchestrates SuperadminFeaturesOverviewAuthorizationService, SuperadminFeaturesOverviewSearchRepository, SuperadminFeaturesOverviewResponseMapper, FeaturesOverviewAuditPort, FeaturesOverviewOutboxPort; owns no SQL (Rule 7).
 // FLOW: SuperadminFeaturesOverviewCommandController -> SuperadminFeaturesOverviewPlatformToggleService -> SuperadminFeaturesOverviewAuthorizationService | SuperadminFeaturesOverviewSearchRepository | SuperadminFeaturesOverviewResponseMapper | FeaturesOverviewAuditPort | FeaturesOverviewOutboxPort
 
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+
+import { isCoreModuleId } from '@/core/feature-governance/core-feature-entitlement.catalog.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 import type {
   FeaturesOverviewAuditPort,
@@ -14,6 +17,7 @@ import {
 import { SUPERADMIN_FEATURES_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-events.constants.js';
 import { SuperadminFeaturesOverviewPlatformToggleSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-platform-toggle-request.dto.js';
 import {
+  SuperadminFeaturesOverviewConflictException,
   SuperadminFeaturesOverviewNotFoundException,
   SuperadminFeaturesOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
@@ -38,6 +42,7 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
     private readonly responseMapper: SuperadminFeaturesOverviewResponseMapper,
     @Optional() private readonly audit?: FeaturesOverviewAuditPort,
     @Optional() private readonly outbox?: FeaturesOverviewOutboxPort,
+    @Optional() @Inject(CoreFeatureEntitlementService) private readonly entitlements?: CoreFeatureEntitlementService,
   ) {}
 
   async execute(
@@ -55,6 +60,12 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
       buildCanonicalModuleDefault(parsed.data.moduleId);
     if (!existing) {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
+    }
+    if ((existing.isCore || isCoreModuleId(existing.moduleId)) && !parsed.data.enabled) {
+      throw new SuperadminFeaturesOverviewConflictException(
+        'FEATURES.OVERVIEW.CORE_MODULE_LOCKED',
+        `Core module ${existing.moduleId} is mandatory and cannot be disabled.`,
+      );
     }
 
     const updated: PlatformModuleStateRecord = Object.freeze({
@@ -94,6 +105,10 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
         existing.moduleId,
         parsed.data,
       );
+    }
+
+    if (this.entitlements) {
+      await this.entitlements.invalidateAll();
     }
 
     return this.responseMapper.toCommandResponse({

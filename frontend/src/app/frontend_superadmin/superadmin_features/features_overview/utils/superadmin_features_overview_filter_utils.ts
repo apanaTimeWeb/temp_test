@@ -7,6 +7,7 @@ import type {
   ModuleDefinition,
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
+import { defaultStateForModule } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview_portal_catalog';
 import { computeEffectiveAccess } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
 
 export interface ComputedFeatureModule {
@@ -21,8 +22,9 @@ export function buildComputedFeatureModules(
   tenantPlanTier?: PlanTier,
   tenantId?: string,
   branchId?: string,
+  catalog: readonly ModuleDefinition[] = ALL_16_LIBRARY_MODULES,
 ): ComputedFeatureModule[] {
-  return ALL_16_LIBRARY_MODULES.map((mod) => {
+  return catalog.map((mod) => {
     const effective = computeEffectiveAccess({
       moduleId: mod.id,
       platformStates,
@@ -34,13 +36,7 @@ export function buildComputedFeatureModules(
     const state = platformStates.find((s) => s.moduleId === mod.id);
     return {
       module: mod,
-      state: state ?? {
-        moduleId: mod.id,
-        platformDefault: true,
-        starterPlanAllowed: true,
-        professionalPlanAllowed: true,
-        enterprisePlanAllowed: true,
-      },
+      state: state ?? defaultStateForModule(mod),
       effective,
     };
   });

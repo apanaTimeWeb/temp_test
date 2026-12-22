@@ -4,7 +4,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { NotFoundException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+
+import { InMemoryAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 import { ManagerNavigationShellService } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-services/manager-navigation-shell.service.js';
 
@@ -53,5 +56,43 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.equal(profileRes.data.branchLabel, 'Main Branch');
     assert.equal(profileRes.data.tenantId, LIB_A);
     assert.equal(profileRes.data.branchId, BR_A);
+  });
+
+  it('returns branch-scoped MANAGER entitlements without leaking libraryId/branchId and fails closed', async () => {
+    const svcNoEntitlements = new ManagerNavigationShellService(undefined);
+    await assert.rejects(() => svcNoEntitlements.getEntitlements(undefined, BR_A), UnauthorizedException);
+    await assert.rejects(() => svcNoEntitlements.getEntitlements(LIB_A, BR_A), ServiceUnavailableException);
+
+    const fakeDs = {
+      isInitialized: true,
+      query: async (sql: string) => {
+        if (sql.includes('superadmin_features_overview_records')) return [];
+        if (sql.includes('superadmin_features_tenant_overrides_records')) {
+          return [{
+            id: 'ov-mgr-1',
+            tenant_id: LIB_A,
+            branch_id: BR_A,
+            portal_scope: 'MANAGER',
+            module_id: 'manager:accounting-expenses',
+            override_status: 'Force_Disabled',
+            expires_at: null,
+            updated_at: '2026-12-22T01:00:00.000Z',
+          }];
+        }
+        if (sql.includes('FROM public.libraries')) return [{ plan_tier: 'STARTER' }];
+        return [];
+      },
+    };
+    const entitlements = new CoreFeatureEntitlementService(fakeDs as never, new InMemoryAuthCacheAdapter());
+    const svc = new ManagerNavigationShellService(fakeDs as never, entitlements);
+    const res = await svc.getEntitlements(LIB_A, BR_A, 'req-mgr-ent-1');
+    assert.equal(res.success, true);
+    assert.equal(res.data.portal, 'MANAGER');
+    assert.equal(res.data.planTier, 'Starter');
+    assert.equal('libraryId' in res.data, false);
+    assert.equal('branchId' in res.data, false);
+    assert.ok(res.data.hiddenKeys.includes('manager:accounting-expenses'));
+    assert.ok(res.data.lockedKeys.includes('manager:lockers-management'));
+    assert.ok(res.data.enabledKeys.includes('manager:dashboard-overview'));
   });
 });

@@ -131,6 +131,7 @@
     "DOMAIN_STAFF_SECTIONS": "स्टाफ अनुभाग",
     "DOMAIN_COMMUNICATION_SECTIONS": "संचार अनुभाग",
     "DOMAIN_SETTINGS_SECTIONS": "सेटिंग्स अनुभाग",
-    "DOMAIN_SEATS_SHIFTS_LOCKERS_SECTIONS": "सीट, शिफ्ट और लॉकर अनुभाग"
+    "DOMAIN_SEATS_SHIFTS_LOCKERS_SECTIONS": "सीट, शिफ्ट और लॉकर अनुभाग",
+    "FEATURE_UPGRADE_BADGE": "अपग्रेड"
   }
 }

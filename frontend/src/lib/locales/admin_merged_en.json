@@ -1120,7 +1120,14 @@
     "NOTIFICATIONS_EMPTY": "No notifications yet",
     "ROLE_LABEL": "Role:",
     "STATUS_LABEL": "Status:",
-    "STATUS_ONLINE": "Online"
+    "STATUS_ONLINE": "Online",
+    "FEATURE_LOCKED_TITLE": "Feature locked on your plan",
+    "FEATURE_LOCKED_DESCRIPTION": "This module is a paid add-on or requires a higher subscription plan. Upgrade to unlock full access for your library.",
+    "FEATURE_DISABLED_TITLE": "Module disabled",
+    "FEATURE_DISABLED_DESCRIPTION": "This module has been disabled by your platform administrator for this workspace.",
+    "FEATURE_CURRENT_PLAN_LABEL": "Current plan",
+    "FEATURE_BACK_TO_DASHBOARD": "Back to Dashboard",
+    "FEATURE_UPGRADE_CTA": "Request Upgrade"
   },
   "ADMIN_REPORTS": {
     "ALL_BRANCHES": "All branches",
@@ -3207,7 +3214,8 @@
     "DOMAIN_COMMUNICATION_SECTIONS": "Communication sections",
     "DOMAIN_SETTINGS_SECTIONS": "Settings sections",
     "DOMAIN_SEATS_SHIFTS_LOCKERS_SECTIONS": "Seats, shifts and lockers sections",
-    "DOMAIN_ASSETS_SECTIONS": "Assets sections"
+    "DOMAIN_ASSETS_SECTIONS": "Assets sections",
+    "FEATURE_UPGRADE_BADGE": "Upgrade"
   },
   "ADMIN_ALLOCATIONS": {
     "exportMatrix": "Export Matrix",

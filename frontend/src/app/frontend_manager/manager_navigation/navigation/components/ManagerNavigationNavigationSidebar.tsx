@@ -14,7 +14,7 @@ import { ManagerNavigationSidebarSearch } from '@/app/frontend_manager/manager_n
 import type { ManagerNavigationSidebarProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 
 export default function ManagerNavigationSidebar({
-  collapsed, onToggle, mobileOpen, onMobileClose,
+  collapsed, onToggle, mobileOpen, onMobileClose, lockedHrefs = [], hiddenHrefs = [],
 }: ManagerNavigationSidebarProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
   const getNavLabel = (key: string) => {
@@ -115,6 +115,8 @@ export default function ManagerNavigationSidebar({
   const isSearching = searchQuery.trim().length > 0;
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
+  const hiddenSet = new Set(hiddenHrefs);
+  const lockedSet = new Set(lockedHrefs);
   const navigationSections = MANAGER_NAVIGATION_ITEMS.reduce<
     Array<{
       key: string;
@@ -124,13 +126,13 @@ export default function ManagerNavigationSidebar({
   >((sections, item) => {
     if (item.kind === 'group') {
       sections.push({ key: item.labelKey, labelKey: item.labelKey, items: [] });
-    } else {
+    } else if (!hiddenSet.has(item.href)) {
       if (sections.length === 0) sections.push({ key: 'primary', items: [] });
       const destinationSection = sections[sections.length - 1];
       if (destinationSection) destinationSection.items.push(item);
     }
     return sections;
-  }, []);
+  }, []).filter((section) => section.items.length > 0);
 
   const filteredSections = isSearching
     ? navigationSections
@@ -229,7 +231,7 @@ export default function ManagerNavigationSidebar({
             filteredSections.map((section) => {
               const expanded = isSearching ? true : collapsed && !mobileOpen ? true : section.key === 'primary' || expandedGroups.includes(section.key);
               return (
-                <ManagerNavigationSidebarNavSection key={section.key} section={section} expanded={expanded} collapsed={collapsed} mobileOpen={mobileOpen} isActive={isActive} getNavLabel={getNavLabel} onToggleGroup={toggleGroup} onLinkClick={handleLinkClick} />
+                <ManagerNavigationSidebarNavSection key={section.key} section={section} expanded={expanded} collapsed={collapsed} mobileOpen={mobileOpen} isActive={isActive} getNavLabel={getNavLabel} onToggleGroup={toggleGroup} onLinkClick={handleLinkClick} lockedHrefs={lockedSet} />
               );
             })
           )}

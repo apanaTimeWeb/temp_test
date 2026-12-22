@@ -106,7 +106,15 @@
         "notifications_empty": "अभी कोई सूचना नहीं है",
         "notifications_view_all": "सूचना केंद्र में सभी देखें",
         "notifications_unread_count": "{count} अपठित सूचनाएँ",
-        "notifications_marked_all_read": "सभी सूचनाएँ पढ़ी हुई चिह्नित की गईं"
+        "notifications_marked_all_read": "सभी सूचनाएँ पढ़ी हुई चिह्नित की गईं",
+        "feature_upgrade_badge": "अपग्रेड",
+        "feature_locked_title": "यह फ़ीचर आपके प्लान में लॉक है",
+        "feature_locked_description": "यह मॉड्यूल एक पेड ऐड-ऑन है या इसके लिए उच्च सदस्यता प्लान आवश्यक है। इस शाखा में पूरी पहुँच के लिए अपग्रेड करें।",
+        "feature_disabled_title": "मॉड्यूल अक्षम है",
+        "feature_disabled_description": "इस मॉड्यूल को प्लेटफ़ॉर्म प्रशासक द्वारा इस कार्यक्षेत्र के लिए बंद किया गया है।",
+        "feature_current_plan_label": "वर्तमान प्लान",
+        "feature_back_to_dashboard": "डैशबोर्ड पर लौटें",
+        "feature_upgrade_cta": "अपग्रेड का अनुरोध करें"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

@@ -23,7 +23,7 @@ import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin
 export type { TenantOverrideAuditContext };
 
 const OVERRIDE_SELECT_COLUMNS =
-  'id, tenant_id, tenant_name, branch_id, branch_name, module_id, module_name, override_status, reason, updated_at, updated_by, expires_at';
+  'id, tenant_id, tenant_name, branch_id, branch_name, portal_scope, module_id, module_name, override_status, reason, updated_at, updated_by, expires_at';
 
 @Injectable()
 export class SuperadminFeaturesTenantOverridesSearchRepository {
@@ -68,24 +68,25 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
   async saveAsync(record: TenantModuleOverrideRecord, auditCtx?: TenantOverrideAuditContext): Promise<void> {
     try {
       await this.runWithTransaction(async (query) => {
+        const portalScope = record.portalScope ?? 'BOTH';
         await query(
           `UPDATE public.superadmin_features_tenant_overrides_records SET deleted_at = NOW(), updated_at = NOW()
-           WHERE deleted_at IS NULL AND tenant_id = $1 AND COALESCE(branch_id, '') = $2 AND module_id = $3 AND id <> $4`,
-          [record.tenantId, record.branchId ?? '', record.moduleId, record.id],
+           WHERE deleted_at IS NULL AND tenant_id = $1 AND COALESCE(branch_id, '') = $2 AND module_id = $3 AND id <> $4 AND portal_scope = $5`,
+          [record.tenantId, record.branchId ?? '', record.moduleId, record.id, portalScope],
         );
         const rows = (await query(
           `INSERT INTO public.superadmin_features_tenant_overrides_records (
              id, tenant_id, tenant_name, branch_id, branch_name, module_id, module_name,
-             override_status, reason, updated_by, expires_at, updated_at
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
+             override_status, reason, updated_by, expires_at, portal_scope, updated_at
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
            ON CONFLICT (id) DO UPDATE SET
              tenant_id = EXCLUDED.tenant_id, tenant_name = EXCLUDED.tenant_name, branch_id = EXCLUDED.branch_id,
              branch_name = EXCLUDED.branch_name, module_id = EXCLUDED.module_id, module_name = EXCLUDED.module_name,
              override_status = EXCLUDED.override_status, reason = EXCLUDED.reason, updated_by = EXCLUDED.updated_by,
-             expires_at = EXCLUDED.expires_at, updated_at = NOW()
+             expires_at = EXCLUDED.expires_at, portal_scope = EXCLUDED.portal_scope, updated_at = NOW()
            WHERE public.superadmin_features_tenant_overrides_records.deleted_at IS NULL
            RETURNING id`,
-          [record.id, record.tenantId, record.tenantName, record.branchId ?? null, record.branchName ?? null, record.moduleId, record.moduleName, record.overrideStatus, record.reason, record.updatedBy, record.expiresAt ?? null],
+          [record.id, record.tenantId, record.tenantName, record.branchId ?? null, record.branchName ?? null, record.moduleId, record.moduleName, record.overrideStatus, record.reason, record.updatedBy, record.expiresAt ?? null, portalScope],
         )) as Array<{ id?: string }> | undefined;
         if (Array.isArray(rows) && rows.length === 0) {
           throw new SuperadminTenantOverridesConflictException('FEATURES.TENANT_OVERRIDES.OVERRIDE_DELETED', `Tenant override ${record.id} is soft-deleted and cannot be overwritten.`);
@@ -103,7 +104,7 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     }
   }
 
-  async deleteByIdAsync(id: string, auditCtx?: TenantOverrideAuditContext): Promise<boolean> {
+  async deleteByIdAsync(id: string, auditCtx?: TenantOverrideAuditContext): Promise<{ readonly deleted: boolean; readonly tenantId?: string }> {
     try {
       return await this.runWithTransaction(async (query) => {
         const rows = extractReturningRows<{ id: string; tenant_id?: string }>(
@@ -112,14 +113,14 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
             [id],
           ),
         );
-        if (rows.length === 0) return false;
+        if (rows.length === 0) return { deleted: false };
         const tenantId = rows[0]?.tenant_id ?? '';
         await this.recordAuditAndOutbox(query, {
           actorId: auditCtx?.actorId ?? '', actorRole: auditCtx?.actorRole ?? 'SUPERADMIN',
           operation: 'TENANT_FEATURE_OVERRIDE_DELETED', resourceId: id, libraryId: tenantId,
           eventType: 'FEATURES.TENANT_OVERRIDE.DELETED', detail: `Removed tenant feature override ${id}`, payload: { id, tenantId },
         });
-        return true;
+        return { deleted: true, tenantId };
       });
     } catch (error) {
       mapTenantOverridePgError(error, 'FEATURES.TENANT_OVERRIDES.DELETE_FAILED', 'Failed to delete tenant override in PostgreSQL.');

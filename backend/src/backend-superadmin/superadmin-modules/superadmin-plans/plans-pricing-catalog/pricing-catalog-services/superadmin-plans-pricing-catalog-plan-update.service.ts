@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Use-case command service for replacing/updating pricing catalog plans (Rule 1, Rule 41, Rule 103).
 // FLOW: controller/service callers -> SuperadminPlansPricingCatalogPlanUpdateService -> SuperadminPlansPricingCatalogAuthorizationService | PlanUpdateExecutor
 
-import { Injectable, HttpStatus } from '@nestjs/common';
+import { Inject, Injectable, HttpStatus, Optional } from '@nestjs/common';
+
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 import { PlanUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-update-request.dto.js';
 import { SuperadminPlansPricingCatalogAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-authorization.service.js';
@@ -32,6 +34,7 @@ export class SuperadminPlansPricingCatalogPlanUpdateService {
   constructor(
     private readonly auth: SuperadminPlansPricingCatalogAuthorizationService,
     private readonly commands: PlanUpdateExecutor,
+    @Optional() @Inject(CoreFeatureEntitlementService) private readonly entitlements?: CoreFeatureEntitlementService,
   ) {}
 
   /**
@@ -54,6 +57,10 @@ export class SuperadminPlansPricingCatalogPlanUpdateService {
         'errors.validationFailed',
       );
     }
-    return this.commands.replace(context, planId, ifMatch, idempotencyKey, parsed.data);
+    const result = await this.commands.replace(context, planId, ifMatch, idempotencyKey, parsed.data);
+    if (this.entitlements) {
+      await this.entitlements.invalidateAll();
+    }
+    return result;
   }
 }

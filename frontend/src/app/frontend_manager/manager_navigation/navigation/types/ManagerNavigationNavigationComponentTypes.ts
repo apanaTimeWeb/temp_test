@@ -34,6 +34,8 @@ export interface ManagerNavigationSidebarProps {
   onToggle: () => void;
   mobileOpen: boolean;
   onMobileClose: () => void;
+  lockedHrefs?: readonly string[];
+  hiddenHrefs?: readonly string[];
 }
 
 export interface ManagerNavigationNotificationsPopoverProps {

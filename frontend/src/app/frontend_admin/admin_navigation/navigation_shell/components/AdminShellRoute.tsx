@@ -2,6 +2,7 @@
 import { AdminNavigationSidebar } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/components/AdminNavigationSidebar';
 import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { AdminQueryProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminQueryProvider';
+import { AdminShellEntitlementFrame } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellEntitlementFrame';
 import { AdminShellHeader } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellHeader';
 import '@/app/frontend_admin/admin_navigation/navigation_shell/components/application_infrastructure.css';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
@@ -34,16 +35,27 @@ export function AdminShellRoute({ children }: { children: ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
       <AdminQueryProvider>
         <AdminBranchProvider>
-          <div className="admin-theme admin-shell-flex">
-            <AdminNavigationSidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((current) => !current)} mobileOpen={mobileNavigationOpen} onMobileClose={closeMobileNavigation} />
-            <div className={`admin-main-offset ${sidebarCollapsed ? 'admin-main-offset-collapsed' : 'admin-main-offset-expanded'}`}>
-              <AdminShellHeader collapsed={sidebarCollapsed} onMobileOpen={() => setMobileNavigationOpen(true)} />
-              <main className="admin-shell-content">
-                <div className="motion-safe:transition-opacity motion-safe:duration-base">{children}</div>
-              </main>
-            </div>
-            <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-sm' }} />
-          </div>
+          <AdminShellEntitlementFrame pathname={pathname} pageContent={children}>
+            {(entitlements, gatedContent) => (
+              <div className="admin-theme admin-shell-flex">
+                <AdminNavigationSidebar
+                  collapsed={sidebarCollapsed}
+                  onToggle={() => setSidebarCollapsed((current) => !current)}
+                  mobileOpen={mobileNavigationOpen}
+                  onMobileClose={closeMobileNavigation}
+                  lockedHrefs={entitlements.lockedHrefs}
+                  hiddenHrefs={entitlements.hiddenHrefs}
+                />
+                <div className={`admin-main-offset ${sidebarCollapsed ? 'admin-main-offset-collapsed' : 'admin-main-offset-expanded'}`}>
+                  <AdminShellHeader collapsed={sidebarCollapsed} onMobileOpen={() => setMobileNavigationOpen(true)} />
+                  <main className="admin-shell-content">
+                    <div className="motion-safe:transition-opacity motion-safe:duration-base">{gatedContent}</div>
+                  </main>
+                </div>
+                <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-sm' }} />
+              </div>
+            )}
+          </AdminShellEntitlementFrame>
         </AdminBranchProvider>
       </AdminQueryProvider>
     </ThemeProvider>

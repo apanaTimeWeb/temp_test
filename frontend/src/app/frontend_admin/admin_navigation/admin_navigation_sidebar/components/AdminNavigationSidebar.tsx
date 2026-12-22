@@ -34,6 +34,8 @@ export function AdminNavigationSidebar({
   onToggle,
   mobileOpen: controlledMobileOpen,
   onMobileClose,
+  lockedHrefs = [],
+  hiddenHrefs = [],
 }: AdminNavigationSidebarProps) {
   const t = useTranslations('ADMIN_NAVIGATION');
   const pathname = usePathname();
@@ -141,22 +143,20 @@ export function AdminNavigationSidebar({
   const isSearching = searchQuery.trim().length > 0;
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
+  const hiddenSet = useMemo(() => new Set(hiddenHrefs), [hiddenHrefs]);
+  const lockedSet = useMemo(() => new Set(lockedHrefs), [lockedHrefs]);
+  const visibleGroups = useMemo(
+    () => ADMIN_NAVIGATION_GROUPS.map((g) => ({ ...g, submodules: g.submodules.filter((s) => !hiddenSet.has(s.href)) })).filter((g) => g.submodules.length > 0),
+    [hiddenSet],
+  );
   const filteredGroups = useMemo(() => {
-    if (!isSearching) return ADMIN_NAVIGATION_GROUPS;
-    return ADMIN_NAVIGATION_GROUPS.map((group) => {
+    if (!isSearching) return visibleGroups;
+    return visibleGroups.map((group) => {
       const groupLabel = (t(group.labelKey) ?? group.label).toLowerCase();
       const groupMatches = groupLabel.includes(normalizedQuery);
-      const matchingSubmodules = group.submodules.filter((sub) => {
-        const subLabel = (t(sub.labelKey) ?? sub.label).toLowerCase();
-        const href = sub.href.toLowerCase();
-        return groupMatches || subLabel.includes(normalizedQuery) || href.includes(normalizedQuery);
-      });
-      return {
-        ...group,
-        submodules: matchingSubmodules,
-      };
+      return { ...group, submodules: group.submodules.filter((sub) => groupMatches || (t(sub.labelKey) ?? sub.label).toLowerCase().includes(normalizedQuery) || sub.href.toLowerCase().includes(normalizedQuery)) };
     }).filter((group) => group.submodules.length > 0);
-  }, [isSearching, normalizedQuery, t]);
+  }, [isSearching, normalizedQuery, t, visibleGroups]);
 
   const handleLinkClick = useCallback(() => {
     if (mobileOpen) closeMobile();
@@ -242,6 +242,8 @@ export function AdminNavigationSidebar({
               pathname={pathname}
               mobileOpen={mobileOpen}
               onMobileClose={closeMobile}
+              hiddenHrefs={hiddenHrefs}
+              lockedHrefs={lockedHrefs}
             />
           ) : filteredGroups.length === 0 ? (
             <div className="admin-sidebar-search-empty" role="status" data-testid="admin-sidebar-search-empty">
@@ -270,6 +272,7 @@ export function AdminNavigationSidebar({
                 onToggleGroup={toggleGroup}
                 onLinkClick={handleLinkClick}
                 isSubmoduleActive={isSubmoduleActive}
+                lockedHrefs={lockedSet}
               />
             ))
           )}

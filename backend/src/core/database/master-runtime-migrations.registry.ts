@@ -175,9 +175,12 @@ import { SuperadminCommunicationNoticesAddAudienceColumns1796600000062 } from '@
 import { AdminSettingsSupportAddAttachmentColumns1796600000063 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796600000063-AdminSettingsSupport-AddAttachmentColumns.js';
 import { AdminMembersDirectoryAddPhotoColumns1796600000064 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796600000064-AdminMembersDirectory-AddPhotoColumns.js';
 import { ManagerFinanceFinesPaymentsAddPartialStatusEnum1796600000065 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000065-ManagerFinanceFinesPayments-AddPartialStatusEnum.js';
+import { SuperadminFeaturesOverviewAddPortalScopeColumns1796600000066 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796600000066-SuperadminFeaturesOverview-AddPortalScopeColumns.js';
+import { SuperadminFeaturesTenantOverridesAddPortalScopeColumn1796600000067 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-migrations/1796600000067-SuperadminFeaturesTenantOverrides-AddPortalScopeColumn.js';
 import { SuperadminBranchesOverviewEnsureStateColumn1796600000030 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000030-SuperadminBranchesOverview-EnsureStateColumn.js';
 import { AdminCoreDropDuplicateIndexes1796600000040 } from '@/backend-admin/admin-core/admin-migrations/1796600000040-AdminCore-DropDuplicateIndexes.js';
 import { AdminCoreSyncEnumAndPartialIndexes1796600000041 } from '@/backend-admin/admin-core/admin-migrations/1796600000041-AdminCore-SyncEnumAndPartialIndexes.js';
+import { AdminCoreEnsureCanonicalEnumTypes1796600000068 } from '@/backend-admin/admin-core/admin-migrations/1796600000068-AdminCore-EnsureCanonicalEnumTypes.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -357,4 +360,7 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminSettingsSupportAddAttachmentColumns1796600000063,
   AdminMembersDirectoryAddPhotoColumns1796600000064,
   ManagerFinanceFinesPaymentsAddPartialStatusEnum1796600000065,
+  SuperadminFeaturesOverviewAddPortalScopeColumns1796600000066,
+  SuperadminFeaturesTenantOverridesAddPortalScopeColumn1796600000067,
+  AdminCoreEnsureCanonicalEnumTypes1796600000068,
 ] as const;

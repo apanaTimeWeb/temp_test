@@ -3,7 +3,10 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
+import {
+  listAllCanonicalCatalogDefaults,
+  SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 import { SuperadminFeaturesOverviewFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-filter.dto.js';
 import { SuperadminFeaturesOverviewValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
 import {
@@ -37,8 +40,22 @@ export class SuperadminFeaturesOverviewPlatformModuleStateQueryService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const allRows = await this.repository.allAsync();
-    const filtered = filterOverviewRows(allRows, { search: parsed.data.search, category: parsed.data.category });
+    const persistedRows = await this.repository.allAsync();
+    const allRows = parsed.data.includeCatalog
+      ? (() => {
+          const byId = new Map(persistedRows.map((row) => [row.moduleId, row]));
+          const merged = listAllCanonicalCatalogDefaults().map((def) => byId.get(def.moduleId) ?? def);
+          for (const row of persistedRows) {
+            if (!merged.some((m) => m.moduleId === row.moduleId)) merged.push(row);
+          }
+          return merged;
+        })()
+      : persistedRows;
+    const filtered = filterOverviewRows(allRows, {
+      search: parsed.data.search,
+      category: parsed.data.category,
+      portalScope: parsed.data.portalScope,
+    });
     const response = this.responseMapper.toStateResponse(filtered, allRows);
     return parsed.data.format === 'rag' ? this.ragMapper.toRagDocument(response) : response;
   }

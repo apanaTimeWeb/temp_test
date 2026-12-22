@@ -1114,7 +1114,14 @@
     "NOTIFICATIONS_EMPTY": "अभी कोई सूचना नहीं है",
     "ROLE_LABEL": "भूमिका:",
     "STATUS_LABEL": "स्थिति:",
-    "STATUS_ONLINE": "ऑनलाइन"
+    "STATUS_ONLINE": "ऑनलाइन",
+    "FEATURE_LOCKED_TITLE": "यह फ़ीचर आपके प्लान में लॉक है",
+    "FEATURE_LOCKED_DESCRIPTION": "यह मॉड्यूल एक पेड ऐड-ऑन है या इसके लिए उच्च सदस्यता प्लान आवश्यक है। अपनी लाइब्रेरी में पूरी पहुँच के लिए अपग्रेड करें।",
+    "FEATURE_DISABLED_TITLE": "मॉड्यूल अक्षम है",
+    "FEATURE_DISABLED_DESCRIPTION": "इस मॉड्यूल को प्लेटफ़ॉर्म प्रशासक द्वारा इस कार्यक्षेत्र के लिए बंद किया गया है।",
+    "FEATURE_CURRENT_PLAN_LABEL": "वर्तमान प्लान",
+    "FEATURE_BACK_TO_DASHBOARD": "डैशबोर्ड पर लौटें",
+    "FEATURE_UPGRADE_CTA": "अपग्रेड का अनुरोध करें"
   },
   "ADMIN_REPORTS": {
     "ALL_BRANCHES": "सभी शाखाएँ",
@@ -3201,7 +3208,8 @@
     "DOMAIN_ASSETS_SECTIONS": "संपत्ति अनुभाग",
     "DOMAIN_LOCKERS_SECTIONS": "लॉकर अनुभाग",
     "DOMAIN_SEATS_SECTIONS": "सीट अनुभाग",
-    "DOMAIN_SHIFTS_SECTIONS": "शिफ्ट अनुभाग"
+    "DOMAIN_SHIFTS_SECTIONS": "शिफ्ट अनुभाग",
+    "FEATURE_UPGRADE_BADGE": "अपग्रेड"
   },
   "ADMIN_ALLOCATIONS": {
     "exportMatrix": "मैट्रिक्स निर्यात करें",

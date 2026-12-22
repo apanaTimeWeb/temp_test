@@ -6,6 +6,22 @@ import type {
   PlanTier,
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
+import {
+  ALL_PORTAL_SUBMODULES,
+  defaultStateForModule,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview_portal_catalog';
+
+function findModuleDef(moduleId: string) {
+  return (
+    ALL_16_LIBRARY_MODULES.find((m) => m.id === moduleId) ??
+    ALL_PORTAL_SUBMODULES.find((m) => m.id === moduleId)
+  );
+}
+
+function matchesPortalScope(overrideScope: string | undefined, targetScope: string): boolean {
+  const normOverride = overrideScope ?? 'BOTH';
+  return targetScope === 'BOTH' ? normOverride === 'BOTH' : normOverride === 'BOTH' || normOverride === targetScope;
+}
 
 export function isPlanEntitled(state: PlatformModuleState, tier: PlanTier): boolean {
   if (tier === 'Starter') return state.starterPlanAllowed;
@@ -25,80 +41,47 @@ export interface ResolveEffectiveAccessParams {
 
 export function computeEffectiveAccess(params: ResolveEffectiveAccessParams): EffectiveAccessResult {
   const { moduleId, platformStates, tenantPlanTier, tenantId, branchId, overrides } = params;
-  const moduleDef = ALL_16_LIBRARY_MODULES.find((m) => m.id === moduleId);
-  const state = platformStates.find((s) => s.moduleId === moduleId) ?? {
-    moduleId,
-    platformDefault: true,
-    starterPlanAllowed: true,
-    professionalPlanAllowed: true,
-    enterprisePlanAllowed: true,
-  };
-
+  const moduleDef = findModuleDef(moduleId);
   const moduleName = moduleDef?.name ?? moduleId;
-  const isPlatformAllowed = state.platformDefault;
+  const targetPortal = moduleDef?.portalScope ?? 'BOTH';
 
-  // Level 1: Platform Killswitch overrides everything
-  if (!isPlatformAllowed) {
-    return {
-      moduleId,
-      moduleName,
-      isPlatformAllowed: false,
-      isPlanAllowed: false,
-      override: null,
-      effectiveAllowed: false,
-      reason: 'Globally disabled across platform by SuperAdmin (Platform Default = OFF).',
-    };
+  if (moduleDef?.isCore) {
+    return { moduleId, moduleName, isPlatformAllowed: true, isPlanAllowed: true, override: null, effectiveAllowed: true, reason: 'Core mandatory module (locked ON).' };
   }
 
-  // If no tenant context is selected (Global Platform scope)
+  const state = platformStates.find((s) => s.moduleId === moduleId) ?? (moduleDef ? defaultStateForModule(moduleDef) : {
+    moduleId, platformDefault: true, starterPlanAllowed: true, professionalPlanAllowed: true, enterprisePlanAllowed: true,
+  });
+  const parentState = moduleDef?.parentModuleId ? platformStates.find((s) => s.moduleId === moduleDef.parentModuleId) : undefined;
+  if (!(state.platformDefault && (parentState ? parentState.platformDefault : true))) {
+    return {
+      moduleId, moduleName, isPlatformAllowed: false, isPlanAllowed: false, override: null, effectiveAllowed: false,
+      reason: !state.platformDefault
+        ? 'Globally disabled across platform by SuperAdmin (Platform Default = OFF).'
+        : `Blocked by parent bundle killswitch (${moduleDef?.parentModuleId}).`,
+    };
+  }
   if (!tenantPlanTier || !tenantId || tenantId === 'global') {
-    return {
-      moduleId,
-      moduleName,
-      isPlatformAllowed: true,
-      isPlanAllowed: true,
-      override: null,
-      effectiveAllowed: true,
-      reason: 'Active system-wide under Platform Default configuration.',
-    };
+    return { moduleId, moduleName, isPlatformAllowed: true, isPlanAllowed: true, override: null, effectiveAllowed: true, reason: 'Active system-wide under Platform Default configuration.' };
   }
 
-  // Level 2: Plan Entitlement
   const isPlanAllowed = isPlanEntitled(state, tenantPlanTier);
+  const scoped = overrides.filter((o) => o.tenantId === tenantId && matchesPortalScope(o.portalScope, targetPortal));
+  const pick = (branch: string | undefined, mid: string | null | undefined) =>
+    mid ? scoped.find((o) => (branch ? o.branchId === branch : !o.branchId) && o.moduleId === mid) : undefined;
+  const active =
+    (branchId && branchId !== 'all' ? pick(branchId, moduleId) ?? pick(branchId, moduleDef?.parentModuleId) : undefined) ??
+    pick(undefined, moduleId) ?? pick(undefined, moduleDef?.parentModuleId) ?? null;
 
-  // Level 3: Tenant & Branch Overrides (Branch override takes precedence over tenant-wide override)
-  const branchOverride = branchId && branchId !== 'all'
-    ? overrides.find((o) => o.tenantId === tenantId && o.branchId === branchId && o.moduleId === moduleId)
-    : null;
-  const tenantOverride = overrides.find(
-    (o) => o.tenantId === tenantId && !o.branchId && o.moduleId === moduleId
-  );
-  const activeOverride = branchOverride || tenantOverride || null;
-
-  if (activeOverride) {
-    const isOverrideEnabled = activeOverride.overrideStatus === 'Force_Enabled';
+  if (active) {
+    const enabled = active.overrideStatus === 'Force_Enabled';
     return {
-      moduleId,
-      moduleName,
-      isPlatformAllowed: true,
-      isPlanAllowed,
-      override: activeOverride,
-      effectiveAllowed: isOverrideEnabled,
-      reason: isOverrideEnabled
-        ? `Custom Override: Force-Enabled (${activeOverride.reason})`
-        : `Custom Override: Force-Disabled (${activeOverride.reason})`,
+      moduleId, moduleName, isPlatformAllowed: true, isPlanAllowed, override: active, effectiveAllowed: enabled,
+      reason: enabled ? `Custom Override: Force-Enabled (${active.reason})` : `Custom Override: Force-Disabled (${active.reason})`,
     };
   }
-
   return {
-    moduleId,
-    moduleName,
-    isPlatformAllowed: true,
-    isPlanAllowed,
-    override: null,
-    effectiveAllowed: isPlanAllowed,
-    reason: isPlanAllowed
-      ? `Included in ${tenantPlanTier} subscription tier.`
-      : `Not entitled under ${tenantPlanTier} tier. Upgrade or add custom override.`,
+    moduleId, moduleName, isPlatformAllowed: true, isPlanAllowed, override: null, effectiveAllowed: isPlanAllowed,
+    reason: isPlanAllowed ? `Included in ${tenantPlanTier} subscription tier.` : `Not entitled under ${tenantPlanTier} tier. Upgrade or add custom override.`,
   };
 }

@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Type contracts for SuperAdmin Feature & Module Control.
 
 export type FeatureCategory = 'core' | 'operations' | 'finance' | 'engagement' | 'developer';
+export type FeaturePortalScope = 'ADMIN' | 'MANAGER' | 'BOTH';
 export type GovernanceLevel = 'platform_default' | 'plan_entitlement' | 'account_override' | 'branch_override';
 export type PlanTier = 'Starter' | 'Professional' | 'Enterprise';
 
@@ -12,11 +13,17 @@ export interface ModuleDefinition {
   category: FeatureCategory;
   iconName: string;
   minPlanTier: PlanTier;
+  portalScope?: FeaturePortalScope;
+  parentModuleId?: string | null;
+  isCore?: boolean;
   apiEndpoints: string[];
 }
 
 export interface PlatformModuleState {
   moduleId: string;
+  portalScope?: FeaturePortalScope;
+  parentModuleId?: string | null;
+  isCore?: boolean;
   platformDefault: boolean; // Level 1: Global platform switch
   starterPlanAllowed: boolean; // Level 2: Plan entitlements
   professionalPlanAllowed: boolean;
@@ -29,6 +36,7 @@ export interface TenantModuleOverride {
   tenantName: string;
   branchId?: string; // Optional: branch-specific override
   branchName?: string;
+  portalScope?: FeaturePortalScope;
   moduleId: string;
   moduleName: string;
   overrideStatus: 'Force_Enabled' | 'Force_Disabled';

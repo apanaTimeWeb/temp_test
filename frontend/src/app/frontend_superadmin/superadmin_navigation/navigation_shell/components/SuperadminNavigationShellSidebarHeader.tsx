@@ -59,6 +59,8 @@ export default function SuperadminNavigationShellSidebarHeader({
             aria-hidden="true"
           />
           <input
+            id="superadmin-sidebar-search"
+            name="superadmin_sidebar_search"
             type="search"
             value={sidebarQuery}
             onChange={(e) => onSidebarQueryChange(e.target.value)}

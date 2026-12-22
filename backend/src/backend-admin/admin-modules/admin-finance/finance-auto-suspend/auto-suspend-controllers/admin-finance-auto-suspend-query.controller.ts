@@ -13,6 +13,8 @@ import {
 } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 
 import {
   ADMIN_FINANCE_AUTO_SUSPEND_FORMAT_VALUES,
@@ -27,7 +29,8 @@ import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-mo
 import type { SuspendedMemberItem } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-types/admin-finance-auto-suspend.types.js';
 
 @ApiTags('Admin Finance - Auto Suspend')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('admin:finance-auto-suspend')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/finance/auto-suspend')
 export class AdminFinanceAutoSuspendQueryController {

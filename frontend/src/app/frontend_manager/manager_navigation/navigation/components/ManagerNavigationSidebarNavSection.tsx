@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Render a collapsible manager sidebar navigation group and its links.
 
 import type { MANAGER_NAVIGATION_ITEMS } from '@/app/frontend_manager/manager_navigation/navigation/constants/ManagerNavigationNavigationConstants';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Lock } from 'lucide-react';
 import Link from 'next/link';
 
 type NavigationLinkItem = Extract<(typeof MANAGER_NAVIGATION_ITEMS)[number], { kind: 'link' }>;
@@ -20,6 +20,7 @@ interface ManagerNavigationSidebarNavSectionProps {
   getNavLabel: (key: string) => string;
   onToggleGroup: (groupKey: string) => void;
   onLinkClick: () => void;
+  lockedHrefs?: ReadonlySet<string>;
 }
 
 const NAV_ICON_BADGE_CLASS: Record<string, string> = {
@@ -69,16 +70,19 @@ export function ManagerNavigationSidebarNavSection({
   getNavLabel,
   onToggleGroup,
   onLinkClick,
+  lockedHrefs,
 }: ManagerNavigationSidebarNavSectionProps) {
   const renderLink = (item: NavigationLinkItem) => {
     const active = isActive(item.href);
     const Icon = item.icon;
     const badgeClass = NAV_ICON_BADGE_CLASS[item.labelKey] ?? 'mgr-nav-badge--indigo';
+    const isLocked = lockedHrefs?.has(item.href) ?? false;
     return (
       <Link
         key={item.href}
         href={item.href}
         className={`mgr-nav-item${active ? ' active' : ''}`}
+        data-locked={isLocked ? 'true' : undefined}
         data-testid={`manager-nav-link-${item.href.replace(/[^a-zA-Z0-9]+/g, '-')}`}
         aria-current={active ? 'page' : undefined}
         title={collapsed && !mobileOpen ? getNavLabel(item.labelKey) : undefined}
@@ -87,7 +91,20 @@ export function ManagerNavigationSidebarNavSection({
         <span className={`mgr-nav-icon-badge ${badgeClass}`}>
           <Icon size={16} strokeWidth={2.2} className="mgr-nav-item-icon" aria-hidden="true" />
         </span>
-        {(!collapsed || mobileOpen) && <span className="mgr-nav-label">{getNavLabel(item.labelKey)}</span>}
+        {(!collapsed || mobileOpen) && (
+          <>
+            <span className="mgr-nav-label flex-1 truncate">{getNavLabel(item.labelKey)}</span>
+            {isLocked && (
+              <span
+                data-testid={`manager-nav-locked-badge-${item.href.replace(/[^a-zA-Z0-9]+/g, '-')}`}
+                className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-warning-bg px-1.5 py-0.5 text-xs font-semibold text-warning-text"
+              >
+                <Lock size={11} strokeWidth={2} aria-hidden="true" />
+                <span>{getNavLabel('feature_upgrade_badge')}</span>
+              </span>
+            )}
+          </>
+        )}
       </Link>
     );
   };

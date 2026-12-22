@@ -28,6 +28,18 @@
     "toast_load_overrides_err": "ओवरराइड लोड करने में विफल",
     "toast_op_failed": "ऑपरेशन विफल रहा",
     "toast_bulk_override_err": "बल्क ओवरराइड सहेजने में विफल",
-    "toast_bulk_reset_err": "बल्क रीसेट विफल रहा"
+    "toast_bulk_reset_err": "बल्क रीसेट विफल रहा",
+    "portal_tabs_aria": "पोर्टल शासन स्कोप टैब",
+    "tab_bundles": "पैकेज और ऐड-ऑन",
+    "tab_admin": "एडमिन पोर्टल",
+    "tab_manager": "मैनेजर पोर्टल",
+    "core_module_locked_tooltip": "मुख्य अनिवार्य मॉड्यूल — इसे बंद नहीं किया जा सकता",
+    "search_placeholder": "{count} मॉड्यूल, एंडपॉइंट या विवरण खोजें...",
+    "search_aria": "मॉड्यूल, एंडपॉइंट या विवरण खोजें",
+    "showing_prefix": "दिखाया जा रहा है",
+    "showing_of": "/ {total} मॉड्यूल",
+    "all_modules_label": "सभी मॉड्यूल ({count})",
+    "view_grid": "ग्रिड कार्ड दृश्य",
+    "view_table": "मैट्रिक्स तालिका दृश्य"
   }
 }

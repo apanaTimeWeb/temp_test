@@ -96,6 +96,13 @@
     "REPORTS_ASSETS_TITLE": "Accounts and assets summary",
     "REPORTS_ASSETS_DESCRIPTION": "Accounts and asset report data requires a verified reports data contract.",
     "REPORTS_STAFF_TITLE": "Staff summary",
-    "REPORTS_STAFF_DESCRIPTION": "Staff report data requires a verified reports data contract."
+    "REPORTS_STAFF_DESCRIPTION": "Staff report data requires a verified reports data contract.",
+    "FEATURE_LOCKED_TITLE": "Feature locked on your plan",
+    "FEATURE_LOCKED_DESCRIPTION": "This module is a paid add-on or requires a higher subscription plan. Upgrade to unlock full access for your library.",
+    "FEATURE_DISABLED_TITLE": "Module disabled",
+    "FEATURE_DISABLED_DESCRIPTION": "This module has been disabled by your platform administrator for this workspace.",
+    "FEATURE_CURRENT_PLAN_LABEL": "Current plan",
+    "FEATURE_BACK_TO_DASHBOARD": "Back to Dashboard",
+    "FEATURE_UPGRADE_CTA": "Request Upgrade"
   }
 }

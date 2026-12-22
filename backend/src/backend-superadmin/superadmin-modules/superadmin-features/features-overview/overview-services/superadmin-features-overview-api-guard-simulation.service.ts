@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { isCoreModuleId } from '@/core/feature-governance/core-feature-entitlement.catalog.js';
 import {
   buildCanonicalModuleDefault,
   SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
@@ -47,6 +48,28 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
       throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
     }
 
+    if (mod.isCore || isCoreModuleId(mod.moduleId)) {
+      return {
+        endpoint: parsed.data.endpoint,
+        method: parsed.data.method,
+        allowed: true,
+        httpStatus: 200,
+        evaluatedHierarchy: {
+          platformDefault: true,
+          planEntitled: true,
+          tenantOverride: parsed.data.tenantOverride,
+        },
+        reason: 'ALLOWED_BY_CORE_REQUIRED',
+      };
+    }
+
+    const parentState = mod.parentModuleId
+      ? ((await this.repository.findByIdAsync(mod.parentModuleId)) ??
+        buildCanonicalModuleDefault(mod.parentModuleId))
+      : null;
+    const effectivePlatformDefault =
+      mod.platformDefault && (parentState ? parentState.platformDefault : true);
+
     const planEntitled =
       parsed.data.planTier === 'Starter'
         ? mod.starterPlanAllowed
@@ -54,14 +77,22 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
           ? mod.professionalPlanAllowed
           : mod.enterprisePlanAllowed;
 
-    let allowed = mod.platformDefault && planEntitled;
-    let reason = allowed ? 'ALLOWED_BY_PLATFORM_AND_PLAN' : 'DENIED_BY_PLATFORM_OR_PLAN';
+    let allowed = effectivePlatformDefault && planEntitled;
+    let reason = !effectivePlatformDefault
+      ? mod.platformDefault
+        ? 'DENIED_BY_PARENT_PLATFORM_KILLSWITCH'
+        : 'DENIED_BY_GLOBAL_PLATFORM_KILLSWITCH'
+      : allowed
+        ? 'ALLOWED_BY_PLATFORM_AND_PLAN'
+        : 'DENIED_BY_PLATFORM_OR_PLAN';
 
     if (parsed.data.tenantOverride === 'Force_Enabled') {
-      allowed = mod.platformDefault;
-      reason = mod.platformDefault
+      allowed = effectivePlatformDefault;
+      reason = effectivePlatformDefault
         ? 'ALLOWED_BY_TENANT_OVERRIDE'
-        : 'DENIED_BY_GLOBAL_PLATFORM_KILLSWITCH';
+        : mod.platformDefault
+          ? 'DENIED_BY_PARENT_PLATFORM_KILLSWITCH'
+          : 'DENIED_BY_GLOBAL_PLATFORM_KILLSWITCH';
     } else if (parsed.data.tenantOverride === 'Force_Disabled') {
       allowed = false;
       reason = 'DENIED_BY_TENANT_OVERRIDE';
@@ -73,7 +104,7 @@ export class SuperadminFeaturesOverviewApiGuardSimulationService {
       allowed,
       httpStatus: allowed ? 200 : 403,
       evaluatedHierarchy: {
-        platformDefault: mod.platformDefault,
+        platformDefault: effectivePlatformDefault,
         planEntitled,
         tenantOverride: parsed.data.tenantOverride,
       },

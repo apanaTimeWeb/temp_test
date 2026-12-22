@@ -47,6 +47,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
 
           <div className="min-w-0 sm:min-w-[260px]">
             <SearchableCombobox
+              id="features-overview-tenant-scope"
               options={[
                 { value: 'global', label: '🌐 Platform-Wide Defaults (All Libraries)' },
                 ...tenantsList.map((tenant): ComboboxOption => ({
@@ -69,6 +70,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
             <div className="flex items-center gap-2 min-w-0 sm:min-w-[220px]">
               <GitBranch size={16} className="text-text-secondary shrink-0" />
               <SearchableCombobox
+                id="features-overview-branch-scope"
                 options={[
                   { value: 'all', label: 'All Branches (Tenant-Wide)' },
                   ...selectedTenant.branches.map((branch): ComboboxOption => ({
@@ -107,7 +109,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                   <button
                     type="button"
                     onClick={onEnableAll}
-                    title="Enable all 16 modules for this library"
+                    title="Enable all modules in active tab for this library"
                     className="px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <CheckCheck size={13} />
@@ -117,7 +119,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                   <button
                     type="button"
                     onClick={onDisableAll}
-                    title="Disable all 16 modules for this library"
+                    title="Disable all non-core modules in active tab for this library"
                     className="px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <Ban size={13} />
