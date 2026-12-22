@@ -1,5 +1,4 @@
 import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
-import { readBrowserSessionStorageItem, writeBrowserSessionStorageItem } from '@/lib/browserStorage';
 
 const INR_RUPEES_FORMATTER = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 export const formatAdmissionInr = (rupees: number): string => INR_RUPEES_FORMATTER.format(Number.isFinite(rupees) ? rupees : 0);
@@ -37,16 +36,6 @@ export function nextAdmissionIdempotencyKey(ref: { current: { fp: string; key: s
 }
 
 export interface EnquiryConversionPrefill { name?: string; phone?: string; shift?: string; notes?: string; enquiryId?: string; }
-
-export function consumeEnquiryConversionPrefill(): EnquiryConversionPrefill | null {
-  try {
-    const raw = readBrowserSessionStorageItem('manager_pending_enquiry_conversion');
-    if (!raw.available || !raw.value || !raw.value.trim()) return null;
-    const parsed = JSON.parse(raw.value) as EnquiryConversionPrefill;
-    writeBrowserSessionStorageItem('manager_pending_enquiry_conversion', '');
-    return parsed;
-  } catch { return null; }
-}
 
 export interface PersistAdmissionInput {
   studentData: AdmittedStudentInfo; generatedSmartId: string; finalPayable: number;

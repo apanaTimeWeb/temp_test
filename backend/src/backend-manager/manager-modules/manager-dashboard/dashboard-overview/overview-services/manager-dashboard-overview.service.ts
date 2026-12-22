@@ -66,11 +66,12 @@ export class ManagerDashboardOverviewService {
     return validActorBranch ?? validRequested;
   }
 
-  async getOverview(
-    libraryId?: string,
-    branchId?: string,
-    filters?: ManagerDashboardOverviewFilters,
-    actor: ManagerDashboardOverviewActorContext = {},
+  private async runSlice(
+    libraryId: string | undefined,
+    branchId: string | undefined,
+    filters: ManagerDashboardOverviewFilters | undefined,
+    actor: ManagerDashboardOverviewActorContext,
+    slice: 'overview' | 'kpis' | 'recent_activity' | 'occupancy_summary' | 'quick_stats',
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const scopedBranchId = this.resolveScopedBranch(branchId, actor);
@@ -83,9 +84,20 @@ export class ManagerDashboardOverviewService {
           throw new ManagerDashboardOverviewForbiddenException('Branch does not belong to this library');
         }
       }
-      const businessDate = await this.countsRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
-      const range = resolveOverviewDateRange(businessDate, filters);
-      const data = await this.repository.getOverview(ds.manager, validLibraryId, scopedBranchId, range);
+      let data: ManagerDashboardOverviewDomain;
+      if (slice === 'recent_activity') {
+        data = await this.repository.getRecentActivity(ds.manager, validLibraryId, scopedBranchId);
+      } else {
+        const businessDate = await this.countsRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+        if (slice === 'occupancy_summary') {
+          data = await this.repository.getOccupancySummary(ds.manager, validLibraryId, scopedBranchId, businessDate);
+        } else {
+          const range = resolveOverviewDateRange(businessDate, filters);
+          if (slice === 'kpis') data = await this.repository.getKpis(ds.manager, validLibraryId, scopedBranchId, range);
+          else if (slice === 'quick_stats') data = await this.repository.getQuickStats(ds.manager, validLibraryId, scopedBranchId, range);
+          else data = await this.repository.getOverview(ds.manager, validLibraryId, scopedBranchId, range);
+        }
+      }
 
       return {
         success: true,
@@ -98,5 +110,50 @@ export class ManagerDashboardOverviewService {
       if (err instanceof HttpException) throw err;
       throw new ManagerDashboardOverviewTransactionFailedException();
     }
+  }
+
+  getOverview(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'overview');
+  }
+
+  getKpis(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'kpis');
+  }
+
+  getRecentActivity(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'recent_activity');
+  }
+
+  getOccupancySummary(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'occupancy_summary');
+  }
+
+  getQuickStats(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'quick_stats');
   }
 }

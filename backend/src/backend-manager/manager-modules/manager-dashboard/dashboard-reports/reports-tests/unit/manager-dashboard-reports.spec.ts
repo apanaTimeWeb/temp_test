@@ -91,7 +91,7 @@ describe('ManagerDashboardReports unit suite', () => {
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('AS total_students')) return [{ total_students: 10, avg_attendance_pct: 80, new_admissions: 2, open_enquiries: 3 }];
-      if (sql.includes('AS monthly_price_minor')) return [{ shift_name: 'Morning', start_time: '06:00', end_time: '12:00', capacity: 20, monthly_price_minor: '120050', students_count: 10, paid_students: 9 }];
+      if (sql.includes('AS monthly_price_minor')) return [{ shift_name: 'Morning', start_time: '06:00', end_time: '12:00', capacity: 20, monthly_price_minor: '120050', students_count: 10, paid_students: 9, actual_collected_minor: '1201000' }];
       if (sql.includes('AS period_label')) return [{ period_label: '21 Dec', joined: 2, exited: 0 }];
       if (sql.includes('AS day_label')) return [{ day_label: 'Mon', avg_pct: 80 }];
       if (sql.includes('AS last_present')) return [{ name: 'Aarav', member_code: null, shift_name: 'Morning', consecutive_absent_days: 4, last_present: '2026-12-16' }];
@@ -142,6 +142,7 @@ describe('ManagerDashboardReports unit suite', () => {
     assert.equal(allSql.includes('CHECKED_IN'), false);
     assert.equal(allSql.includes('ALLOTTED'), false);
     assert.ok(allSql.includes('a.branch_id = l.branch_id'));
+    assert.ok(allSql.includes('p.payment_date BETWEEN $2::date AND $3::date'));
     assert.ok(allSql.includes("status::text = 'OCCUPIED'"));
   });
 

@@ -44,12 +44,13 @@ function extractActor(req: AuthenticatedRequest): ManagerDashboardOverviewActorC
 export class ManagerDashboardOverviewQueryController {
   constructor(private readonly service: ManagerDashboardOverviewService) {}
 
-  private async handleOverview(
+  private async handleSlice(
+    slice: 'getOverview' | 'getKpis' | 'getRecentActivity' | 'getOccupancySummary' | 'getQuickStats',
     libraryId: string | undefined,
     query: ManagerDashboardOverviewQueryDto,
     req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
-    const res = await this.service.getOverview(
+    const res = await this.service[slice](
       libraryId,
       query.branchId,
       { timeRange: query.timeRange, startDate: query.startDate, endDate: query.endDate },
@@ -69,7 +70,7 @@ export class ManagerDashboardOverviewQueryController {
     @Query() query: ManagerDashboardOverviewQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
-    return this.handleOverview(libraryId, query, req);
+    return this.handleSlice('getOverview', libraryId, query, req);
   }
 
   @Get('kpis')
@@ -83,7 +84,7 @@ export class ManagerDashboardOverviewQueryController {
     @Query() query: ManagerDashboardOverviewQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
-    return this.handleOverview(libraryId, query, req);
+    return this.handleSlice('getKpis', libraryId, query, req);
   }
 
   @Get('recent-activity')
@@ -97,7 +98,7 @@ export class ManagerDashboardOverviewQueryController {
     @Query() query: ManagerDashboardOverviewQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
-    return this.handleOverview(libraryId, query, req);
+    return this.handleSlice('getRecentActivity', libraryId, query, req);
   }
 
   @Get('occupancy-summary')
@@ -111,7 +112,7 @@ export class ManagerDashboardOverviewQueryController {
     @Query() query: ManagerDashboardOverviewQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
-    return this.handleOverview(libraryId, query, req);
+    return this.handleSlice('getOccupancySummary', libraryId, query, req);
   }
 
   @Get('quick-stats')
@@ -125,6 +126,6 @@ export class ManagerDashboardOverviewQueryController {
     @Query() query: ManagerDashboardOverviewQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
-    return this.handleOverview(libraryId, query, req);
+    return this.handleSlice('getQuickStats', libraryId, query, req);
   }
 }

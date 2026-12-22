@@ -31,6 +31,7 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string): string => `SELECT
             JOIN public.admin_members pm
               ON pm.id = p.member_id AND pm.library_id = p.library_id AND pm.deleted_at IS NULL
            WHERE p.library_id = sh.library_id AND pm.shift_id = sh.id
+             AND p.payment_date BETWEEN $2::date AND $3::date
              AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')
         ), '0') AS actual_collected_minor
        FROM public.admin_shifts sh

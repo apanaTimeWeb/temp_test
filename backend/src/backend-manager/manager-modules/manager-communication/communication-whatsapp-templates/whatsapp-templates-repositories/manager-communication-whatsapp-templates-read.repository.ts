@@ -117,8 +117,8 @@ export class ManagerCommunicationWhatsappTemplatesReadRepository {
     }
     const tpl = ManagerCommunicationWhatsappTemplatesMapper.toDomain(row);
     const renderedPreview = tpl.body
-      .replaceAll(/\{\{student_name\}\}/gi, vars.studentName || 'Rahul Sharma')
-      .replaceAll(/\{\{amount\}\}/gi, vars.amount || 'INR 1,200');
+      .replaceAll(/\{\{student_name\}\}/gi, vars.studentName || '[Student Name]')
+      .replaceAll(/\{\{amount\}\}/gi, vars.amount || '[Amount]');
 
     return { ...tpl, renderedPreview };
   }

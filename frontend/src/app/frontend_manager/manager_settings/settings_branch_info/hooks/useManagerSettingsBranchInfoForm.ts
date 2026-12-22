@@ -1,6 +1,9 @@
 // DATA FLOW: settings_branch_info page -> this hook (TanStack Query v5 + RHF) -> settings_branch_info.api -> backend.
 
-import { fetchManagerBranchInfo } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.api';
+import {
+  fetchManagerBranchInfo,
+  fetchManagerBranchWifiCredentials,
+} from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.api';
 import { MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.query_keys';
 import { EMPTY_BRANCH_INFO_DRAFT } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
 import { useManagerBranchInfoMutations } from '@/app/frontend_manager/manager_settings/settings_branch_info/hooks/useManagerSettingsBranchInfoMutations';
@@ -50,11 +53,27 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     },
   });
 
+  const wifiQuery = useQuery({
+    queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.wifiCredentials(libraryId),
+    enabled: query.isSuccess,
+    staleTime: 0,
+    gcTime: 0,
+    queryFn: async () => {
+      const res = await fetchManagerBranchWifiCredentials();
+      if (!res.success) {
+        logger.warn('Branch Wi-Fi credentials fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        return null;
+      }
+      return res.data;
+    },
+  });
+
   useEffect(() => {
     if (query.data && typeof query.data === 'object') {
-      reset({ ...EMPTY_BRANCH_INFO_DRAFT, ...query.data });
+      const wifiPwd = typeof wifiQuery.data?.wifiPassword === 'string' ? wifiQuery.data.wifiPassword : '';
+      reset({ ...EMPTY_BRANCH_INFO_DRAFT, ...query.data, ...(wifiPwd ? { wifiPassword: wifiPwd } : {}) });
     }
-  }, [query.data, reset]);
+  }, [query.data, wifiQuery.data, reset]);
 
   useEffect(() => {
     if (!query.isError) return;

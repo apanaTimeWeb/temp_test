@@ -121,7 +121,7 @@ describe('ManagerDashboardOverview unit suite', () => {
     assert.equal(jsonRes.data.cashDrawer.settlementStatus, 'verified');
     assert.equal(jsonRes.data.recentAdmissions[0].smartId, 'PENDING');
 
-    const ragRes = (await ctrl.getKpis(LIB_ID, { branchId: BRANCH_A, format: 'rag' }, req)) as {
+    const ragRes = (await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A, format: 'rag' }, req)) as {
       success: boolean;
       format: string;
       data: { metadata: { recentEnquiries: Array<Record<string, unknown>>; birthdays: Array<Record<string, unknown>>; recentAdmissions: Array<Record<string, unknown>> } };
@@ -133,6 +133,26 @@ describe('ManagerDashboardOverview unit suite', () => {
     assert.equal('phone' in ragRes.data.metadata.birthdays[0], false);
     assert.equal('smartId' in ragRes.data.metadata.recentAdmissions[0], false);
 
+    queries.length = 0;
+    await ctrl.getKpis(LIB_ID, { branchId: BRANCH_A }, req);
+    assert.equal(queries.some((q) => q.sql.includes('AS is_expiring')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS shift_name')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS smart_id')), false);
+
+    queries.length = 0;
+    await ctrl.getRecentActivity(LIB_ID, { branchId: BRANCH_A }, req);
+    assert.equal(queries.some((q) => q.sql.includes('AS total_members')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS is_expiring')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS shift_name')), true);
+
+    queries.length = 0;
+    await ctrl.getOccupancySummary(LIB_ID, { branchId: BRANCH_A }, req);
+    assert.equal(queries.some((q) => q.sql.includes('AS total_members')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS shift_name')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS is_expiring')), true);
+
+    queries.length = 0;
+    await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A }, req);
     const countsSql = queries.find((q) => q.sql.includes('AS total_members'))!.sql;
     assert.equal(countsSql.includes('double precision'), false);
     assert.equal(countsSql.includes('CURRENT_DATE'), false);

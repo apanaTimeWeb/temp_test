@@ -17,7 +17,6 @@ import type { ManagerMembersEnquiriesDetailPageProps } from '@/app/frontend_mana
 import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { getManagerEnquiriesDemoPassWhatsAppUrl,getManagerEnquiriesLocalDateInputMinimum,getManagerEnquiriesLocationWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { writeBrowserSessionStorageItem } from '@/lib/browserStorage';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -72,19 +71,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   };
 
   const handleConvert = () => {
-    try {
-      const payload = JSON.stringify({
-        enquiryId: enquiry.id,
-        name: enquiry.name,
-        phone: enquiry.phone,
-        shift: enquiry.shift,
-        source: enquiry.source,
-        preferredBranch: enquiry.preferredBranch,
-      });
-      writeBrowserSessionStorageItem('manager_pending_enquiry_conversion', payload);
-    } catch {
-      // Storage fallback
-    }
     navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADMISSION_CONVERSION(enquiry.id));
   };
 

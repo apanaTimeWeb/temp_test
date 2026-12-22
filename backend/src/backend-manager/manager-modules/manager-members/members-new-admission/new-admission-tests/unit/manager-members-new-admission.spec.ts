@@ -139,5 +139,24 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     ]) {
       assert.ok(outboxTypes.includes(ev), `Expected event ${ev}`);
     }
+
+    const { ds: dupDs } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID }];
+      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
+      if (sql.includes('FROM public.admin_enquiries')) return [{ id: ENQ_ID, branch_id: BRANCH_A, status: 'CONVERTED' }];
+      return [];
+    });
+    const dupService = new ManagerMembersNewAdmissionService(dupDs, repo);
+    await assert.rejects(
+      () => dupService.admitMember(LIB_ID, {
+        branchId: BRANCH_A, fullName: 'Riya', phone: '9876543210',
+        shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
+        amountPaidMinor: 100000, paymentMode: 'upi', enquiryId: ENQ_ID,
+      }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }),
+      (err: unknown) => err instanceof Error && err.message.includes('already been converted'),
+    );
   });
 });

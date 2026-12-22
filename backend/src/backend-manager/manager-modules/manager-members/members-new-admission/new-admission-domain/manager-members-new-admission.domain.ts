@@ -50,3 +50,13 @@ export interface ManagerNewAdmissionOptionsDomain {
   lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
   pricingRules?: ManagerNewAdmissionPricingRulesDomain | null;
 }
+
+export interface ManagerNewAdmissionEnquiryPrefillDomain {
+  id: string;
+  branchId: string;
+  name: string;
+  phone: string;
+  preferredShift: string | null;
+  notes: string | null;
+  status: string;
+}

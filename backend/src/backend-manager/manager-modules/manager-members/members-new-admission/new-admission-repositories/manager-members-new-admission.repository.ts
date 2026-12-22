@@ -73,9 +73,12 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       if (lockerRows[0].status !== 'FREE') throw new ManagerNewAdmissionConflictException('Selected locker is already allotted or unavailable');
     }
     if (dto.enquiryId) {
-      const enqRows = (await manager.query(SQL_CHECK_ENQUIRY, [libraryId, dto.enquiryId])) as Array<{ id: string; branch_id: string }>;
+      const enqRows = (await manager.query(SQL_CHECK_ENQUIRY, [libraryId, dto.enquiryId])) as Array<{ id: string; branch_id: string; status?: string }>;
       if (!enqRows[0]) throw new ManagerNewAdmissionNotFoundException('Enquiry not found');
       if (enqRows[0].branch_id !== dto.branchId) throw new ManagerNewAdmissionForbiddenException('Enquiry belongs to another branch');
+      if (enqRows[0].status === 'CONVERTED') {
+        throw new ManagerNewAdmissionConflictException('Enquiry has already been converted to a member');
+      }
     }
     return { plan, seat };
   }

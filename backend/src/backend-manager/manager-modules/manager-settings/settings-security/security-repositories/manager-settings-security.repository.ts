@@ -165,6 +165,8 @@ export class ManagerSettingsSecurityRepository {
     return { revokedCount: rows.length };
   }
 
+  // DB-BOUNDARY-NOTE (Rule 39A): public.users lives in MASTER_DB in split-DB deployments.
+  // Route lockUserForPasswordUpdate/updateUserPassword via MASTER_DB DataSource before splitting DBs.
   async lockUserForPasswordUpdate(manager: EntityManager, userId: string): Promise<{ id: string; password_hash: string | null } | undefined> {
     const rows = (await manager.query(
       `SELECT id::text AS id, password_hash FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,

@@ -47,19 +47,19 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
     const rangeParams: unknown[] = [libraryId, bounds.startDate, bounds.endDate];
     let branchFilter = '';
     let branchFilterAliasM = '';
-    let branchFilterAliasSh = '';
     let rangedBranchFilter = '';
+    let rangedBranchFilterAliasSh = '';
     let rangedBranchFilterAliasLog = '';
     if (branchId) {
       baseParams.push(branchId);
       const baseIdx = baseParams.length;
       branchFilter = ` AND branch_id = $${baseIdx}::uuid`;
       branchFilterAliasM = ` AND m.branch_id = $${baseIdx}::uuid`;
-      branchFilterAliasSh = ` AND sh.branch_id = $${baseIdx}::uuid`;
 
       rangeParams.push(branchId);
       const rangeIdx = rangeParams.length;
       rangedBranchFilter = ` AND branch_id = $${rangeIdx}::uuid`;
+      rangedBranchFilterAliasSh = ` AND sh.branch_id = $${rangeIdx}::uuid`;
       rangedBranchFilterAliasLog = ` AND l.branch_id = $${rangeIdx}::uuid`;
     }
 
@@ -75,7 +75,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
       maintenanceRows,
     ] = await Promise.all([
       manager.query(buildSqlQuery1(rangedBranchFilter), rangeParams) as Promise<SummaryCountsRow[]>,
-      manager.query(buildSqlQuery2(branchFilterAliasSh), baseParams) as Promise<ShiftOccupancyRow[]>,
+      manager.query(buildSqlQuery2(rangedBranchFilterAliasSh), rangeParams) as Promise<ShiftOccupancyRow[]>,
       manager.query(buildSqlQuery3(rangedBranchFilter), rangeParams) as Promise<GrowthRow[]>,
       manager.query(buildSqlQuery4(rangedBranchFilter), rangeParams) as Promise<AttendanceTrendRow[]>,
       manager.query(buildSqlQuery5(branchFilterAliasM), baseParams) as Promise<AbsenteeRow[]>,

@@ -23,6 +23,7 @@ import { ManagerMembersNewAdmissionService } from '@/backend-manager/manager-mod
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerNewAdmissionCouponValidationDomain,
+  ManagerNewAdmissionEnquiryPrefillDomain,
   ManagerNewAdmissionOptionsDomain,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
 import type { ManagerAdmissionActorContext } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-types/manager-members-new-admission.types.js';
@@ -78,6 +79,19 @@ export class ManagerMembersNewAdmissionQueryController {
       return mapManagerMembersNewAdmissionListToRag(result);
     }
     return result;
+  }
+
+  @Get('enquiries/:enquiryId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Fetch branch-scoped enquiry prefill details for admission conversion (no client storage PII)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Enquiry prefill envelope' })
+  getEnquiryPrefill(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('enquiryId', new ParseUUIDPipe()) enquiryId: string,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerNewAdmissionEnquiryPrefillDomain>> {
+    return this.service.getEnquiryPrefill(libraryId, enquiryId, extractVerifiedActor(req));
   }
 
   @Get('coupons/validate')

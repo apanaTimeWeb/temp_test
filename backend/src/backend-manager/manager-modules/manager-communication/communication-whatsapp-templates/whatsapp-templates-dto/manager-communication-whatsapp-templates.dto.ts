@@ -28,6 +28,11 @@ function sanitizeOptionalText(value: unknown): unknown {
 }
 
 export class ManagerWhatsappTemplatesQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
   @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.CATEGORY_MAX })
   @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()
@@ -50,6 +55,11 @@ export class ManagerWhatsappTemplatesQueryDto extends PaginationQueryDto {
 }
 
 export class ManagerWhatsappTemplatePreviewQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
   @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.STUDENT_NAME_MAX })
   @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()

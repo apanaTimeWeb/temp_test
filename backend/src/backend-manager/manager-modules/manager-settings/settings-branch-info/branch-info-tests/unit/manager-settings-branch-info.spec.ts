@@ -121,6 +121,11 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
     );
     assert.equal(res.statusCode, 200);
     assert.equal(res.message, 'MANAGER.BRANCH_INFO.UPDATED');
+    assert.equal(res.data.wifiPassword, null);
+    assert.equal(res.data.hasWifiPassword, true);
+    const creds = await service.getWifiCredentials(LIB_ID, BR_A, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    assert.equal(creds.statusCode, 200);
+    assert.equal(creds.data.wifiPassword, 'SuperSecretPassword!1');
     assert.equal(queries.some((q) => q.sql.includes('revision = revision + 1')), true);
     const auditQ = queries.find((q) => q.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(auditQ);

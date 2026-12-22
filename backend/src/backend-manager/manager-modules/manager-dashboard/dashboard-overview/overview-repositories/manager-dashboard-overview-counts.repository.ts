@@ -117,4 +117,31 @@ export class ManagerDashboardOverviewCountsRepository {
       cash_minor_text: '0', digital_minor_text: '0', settlement_verified: false,
     };
   }
+
+  async fetchOccupancyCounts(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string | undefined,
+    businessDate: string,
+  ): Promise<{ total_seats: number; occupied_seats: number; overstay_count: number }> {
+    const params: unknown[] = [libraryId];
+    let branchFilter = '';
+    if (branchId) {
+      params.push(branchId);
+      branchFilter = ` AND branch_id = $${params.length}::uuid`;
+    }
+    const todayIdx = params.length + 1;
+    params.push(businessDate);
+    const rows = (await manager.query(
+      `SELECT
+        (SELECT COUNT(*)::int FROM public.admin_seats
+          WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
+        (SELECT COUNT(*)::int FROM public.admin_seats
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
+        (SELECT COUNT(*)::int FROM public.manager_member_attendances
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND attendance_date = $${todayIdx}::date AND is_overstay = true${branchFilter}) AS overstay_count`,
+      params,
+    )) as Array<{ total_seats: number; occupied_seats: number; overstay_count: number }>;
+    return rows[0] ?? { total_seats: 0, occupied_seats: 0, overstay_count: 0 };
+  }
 }

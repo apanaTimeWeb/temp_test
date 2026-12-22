@@ -3,6 +3,7 @@ import {
   ManagerMembersNewAdmissionBranchInfoSchema,
   ManagerMembersNewAdmissionCouponValidationSchema,
   ManagerMembersNewAdmissionCreateResponseSchema,
+  ManagerMembersNewAdmissionEnquiryPrefillSchema,
   ManagerMembersNewAdmissionOptionsSchema,
 } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionApiSchema';
 import { apiFetch, type ApiResponse } from '@/lib/api';
@@ -11,6 +12,7 @@ import type { z } from 'zod';
 type BranchInfoPayload = z.infer<typeof ManagerMembersNewAdmissionBranchInfoSchema>;
 type AdmissionOptionsPayload = z.infer<typeof ManagerMembersNewAdmissionOptionsSchema>;
 export type NewAdmissionCouponValidationPayload = z.infer<typeof ManagerMembersNewAdmissionCouponValidationSchema>;
+export type NewAdmissionEnquiryPrefillPayload = z.infer<typeof ManagerMembersNewAdmissionEnquiryPrefillSchema>;
 type CreateAdmissionPayload = z.infer<typeof ManagerMembersNewAdmissionCreateResponseSchema>;
 
 const HTTP_BAD_GATEWAY = 502;
@@ -39,6 +41,16 @@ export async function fetchManagerNewAdmissionOptions(branchId: string): Promise
   if (!res.success) return res;
   const parsed = ManagerMembersNewAdmissionOptionsSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse<AdmissionOptionsPayload>(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerNewAdmissionEnquiryPrefill(
+  enquiryId: string,
+): Promise<ApiResponse<NewAdmissionEnquiryPrefillPayload>> {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_NEW_ADMISSION_API.ENQUIRY_PREFILL(enquiryId), { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerMembersNewAdmissionEnquiryPrefillSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<NewAdmissionEnquiryPrefillPayload>(res.requestId);
   return { ...res, data: parsed.data };
 }
 

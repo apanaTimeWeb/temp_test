@@ -22,7 +22,10 @@ import {
 } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
+import type {
+  ManagerBranchInfoDomain,
+  ManagerBranchInfoWifiCredentialsDomain,
+} from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
 import type { UpdateManagerBranchInfoDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
 import type {
   ManagerBranchInfoActorContext,
@@ -70,6 +73,31 @@ export class ManagerSettingsBranchInfoRepository {
 
     if (!rows[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
     return ManagerSettingsBranchInfoMapper.toDomain(rows[0]);
+  }
+
+  async getWifiCredentials(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerBranchInfoWifiCredentialsDomain> {
+    if (branchId) await assertBranchInfoBelongsToLibrary(manager, libraryId, branchId);
+    const params: unknown[] = [libraryId];
+    const branchFilter = branchId ? ` AND bs.branch_id = $2::uuid` : '';
+    if (branchId) params.push(branchId);
+
+    const rows = (await manager.query(
+      `SELECT bs.branch_id AS "branchId", bs.wifi_ssid AS "wifiSsid",
+              bs.wifi_password AS "wifiPassword", bs.wifi_security AS "wifiSecurity",
+              bs.wifi_frequency AS "wifiFrequency", bs.wifi_instructions AS "wifiInstructions"
+         FROM public.admin_branch_settings bs
+        WHERE bs.library_id = $1::uuid AND bs.deleted_at IS NULL${branchFilter}
+        ORDER BY bs.created_at ASC, bs.id ASC
+        LIMIT 1`,
+      params,
+    )) as Array<Pick<ManagerBranchInfoRow, 'branchId' | 'wifiSsid' | 'wifiPassword' | 'wifiSecurity' | 'wifiFrequency' | 'wifiInstructions'>>;
+
+    if (!rows[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
+    return ManagerSettingsBranchInfoMapper.toWifiCredentials(rows[0]);
   }
 
   async updateBranchInfo(

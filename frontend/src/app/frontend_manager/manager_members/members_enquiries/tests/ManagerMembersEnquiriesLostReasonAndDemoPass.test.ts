@@ -40,13 +40,14 @@ describe('Manager Members Enquiries - Lost Reason & WhatsApp Demo Pass Enhanceme
     expect(panelSource).toContain('onMarkLost');
   });
 
-  it('guarantees Mobile Cards and Table propagate full enquiry object on conversion to prevent blank forms', () => {
+  it('navigates Mobile Cards and Table via enquiryId URL param without leaking PII into browser storage (Rule 15F.8)', () => {
     const tableSource = readSource(
       'components/manager_members_enquiries_table_parts/ManagerMembersEnquiriesTable.tsx'
     );
-    expect(tableSource).toContain("writeBrowserSessionStorageItem('manager_pending_enquiry_conversion'");
-    expect(tableSource).toContain("writeBrowserSessionStorageItem('enquiry_conversion_prefill'");
-    expect(tableSource).toContain("writeBrowserStorageItem('manager_pending_enquiry_conversion'");
+    expect(tableSource).not.toContain('manager_pending_enquiry_conversion');
+    expect(tableSource).not.toContain('enquiry_conversion_prefill');
+    expect(tableSource).not.toContain('writeBrowserSessionStorageItem');
+    expect(tableSource).toContain('MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADMISSION_CONVERSION(enq.id)');
     expect(tableSource).toContain('onQuickConvert={(e, enq) => handleQuickConvert(e, enq)}');
 
     const mobileSource = readSource(

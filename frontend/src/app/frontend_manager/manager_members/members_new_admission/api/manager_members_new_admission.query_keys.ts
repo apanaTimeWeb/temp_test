@@ -11,4 +11,6 @@ export const MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS = {
     [...MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(scope), 'branch_info'] as const,
   options: (scope: ManagerMembersNewAdmissionTenantScope, branchId: string) =>
     [...MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(scope), 'options', branchId] as const,
+  enquiryPrefill: (scope: ManagerMembersNewAdmissionTenantScope, enquiryId: string) =>
+    [...MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(scope), 'enquiry_prefill', enquiryId] as const,
 } as const;

@@ -50,10 +50,11 @@ export class ManagerSettingsSecurityCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Roles(ManagerRole.ADMIN)
   @Patch()
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Update manager security policy preferences (MFA, session timeout)' })
+  @ApiOperation({ summary: 'Update library-wide security policy preferences (ADMIN only; MFA, session timeout)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated security overview envelope' })
   updateSecurityPolicy(
     @ManagerTenantId() libraryId: string | undefined,

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin query controller for manager branch info with verified actor and envelope RAG (Rule 48).
 // FLOW: HTTP GET -> ManagerSettingsBranchInfoQueryController -> ManagerSettingsBranchInfoService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, Header, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
@@ -17,7 +17,10 @@ import { mapManagerSettingsBranchInfoListToRag } from '@/backend-manager/manager
 import { ManagerSettingsBranchInfoService } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
+import type {
+  ManagerBranchInfoDomain,
+  ManagerBranchInfoWifiCredentialsDomain,
+} from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
 import type { ManagerBranchInfoActorContext } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-types/manager-settings-branch-info.types.js';
 
 interface AuthenticatedRequest {
@@ -47,8 +50,8 @@ export class ManagerSettingsBranchInfoQueryController {
   @Get()
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_BRANCH_INFO_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'Get branch profile, timings, support contact, and Wi-Fi credentials' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Branch info envelope or PII/secret-free RAG projection' })
+  @ApiOperation({ summary: 'Get branch profile, timings, support contact, and masked Wi-Fi metadata' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Branch info envelope (wifiPassword masked) or PII/secret-free RAG projection' })
   async getBranchInfo(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerBranchInfoQueryDto,
@@ -56,5 +59,20 @@ export class ManagerSettingsBranchInfoQueryController {
   ): Promise<ApiSuccess<ManagerBranchInfoDomain> | unknown> {
     const result = await this.service.getBranchInfo(libraryId, query.branchId, extractActor(req));
     return query.format === 'rag' ? mapManagerSettingsBranchInfoListToRag(result) : result;
+  }
+
+  @Get('wifi-credentials')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  @Header('Pragma', 'no-cache')
+  @SetMetadata('rateLimitTier', MANAGER_BRANCH_INFO_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get student Wi-Fi credentials explicitly for QR standee rendering (no-store)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Un-cached student Wi-Fi credentials envelope' })
+  getWifiCredentials(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerBranchInfoQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerBranchInfoWifiCredentialsDomain>> {
+    return this.service.getWifiCredentials(libraryId, query.branchId, extractActor(req));
   }
 }

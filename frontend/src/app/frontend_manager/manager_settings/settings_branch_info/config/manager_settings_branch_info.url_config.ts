@@ -3,5 +3,6 @@ export const MANAGER_SETTINGS_BRANCH_INFO_ROUTES = { root: '/frontend_manager/ma
 
 export const MANAGER_SETTINGS_BRANCH_INFO_API = {
   GET_INFO: '/api/v1/manager/settings/branch-info' as const,
+  WIFI_CREDENTIALS: '/api/v1/manager/settings/branch-info/wifi-credentials' as const,
   UPDATE_INFO: '/api/v1/manager/settings/branch-info' as const,
 } as const;

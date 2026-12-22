@@ -73,10 +73,11 @@ describe('Manager Members Enquiries - Audit Regression Suite (Section E)', () =>
     expect(followUpSource).toContain('onAddFollowUp');
   });
 
-  it('DetailPage provides local timeline persistence via session storage', () => {
+  it('DetailPage does not persist enquiry PII in sessionStorage and navigates via enquiryId URL param', () => {
     const detailSource = readSource('components/manager_members_enquiries_views/ManagerMembersEnquiriesDetailPage.tsx');
-    expect(detailSource).toContain('readBrowserSessionStorageItem');
-    expect(detailSource).toContain('writeBrowserSessionStorageItem');
+    expect(detailSource).not.toContain('manager_pending_enquiry_conversion');
+    expect(detailSource).not.toContain('writeBrowserSessionStorageItem');
+    expect(detailSource).toContain('MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADMISSION_CONVERSION(enquiry.id)');
   });
 });
 

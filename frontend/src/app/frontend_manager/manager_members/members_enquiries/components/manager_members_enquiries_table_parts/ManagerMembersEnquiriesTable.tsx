@@ -13,7 +13,6 @@ import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager
 import type { ManagerMembersEnquiriesTableProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { getManagerEnquiriesDemoPassWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { writeBrowserSessionStorageItem } from '@/lib/browserStorage';
 import { ArrowDown, ArrowUp, ArrowUpDown, PhoneCall, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
@@ -135,19 +134,6 @@ export function ManagerMembersEnquiriesTable({
   const handleQuickConvert = (e: MouseEvent, enq?: ManagerMembersEnquiriesEnquiry) => {
     e.stopPropagation();
     if (enq) {
-      try {
-        const payload = JSON.stringify({
-          enquiryId: enq.id,
-          name: enq.name,
-          phone: enq.phone,
-          shift: enq.shift,
-          source: enq.source,
-          preferredBranch: enq.preferredBranch,
-        });
-        writeBrowserSessionStorageItem('manager_pending_enquiry_conversion', payload);
-      } catch {
-        // Storage fallback
-      }
       router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADMISSION_CONVERSION(enq.id));
       return;
     }

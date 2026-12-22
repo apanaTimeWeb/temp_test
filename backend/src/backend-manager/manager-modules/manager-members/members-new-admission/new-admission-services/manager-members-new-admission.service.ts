@@ -16,6 +16,7 @@ import {
   saveMemberPhotoTx,
   type UploadedAdmissionFileLike,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-upload.helper.js';
+import { fetchAdmissionEnquiryPrefill } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-enquiry.helper.js';
 import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
 import {
   assertAdmDb,
@@ -32,6 +33,7 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerNewAdmissionCouponValidationDomain,
+  ManagerNewAdmissionEnquiryPrefillDomain,
   ManagerNewAdmissionMemberDomain,
   ManagerNewAdmissionOptionsDomain,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
@@ -125,6 +127,24 @@ export class ManagerMembersNewAdmissionService {
         data, requestId: resolveAdmRequestId(actor), statusCode: HttpStatus.CREATED,
       };
     });
+  }
+
+  async getEnquiryPrefill(
+    libraryId: string | undefined,
+    enquiryId: string,
+    actor: ManagerAdmissionActorContext = {},
+  ): Promise<ApiSuccess<ManagerNewAdmissionEnquiryPrefillDomain>> {
+    const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
+    const validEnquiryId = assertAdmUuid(enquiryId, 'enquiryId');
+    const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
+    const ds = assertAdmDb(this.dataSource);
+    return runAdmOp(async () => ({
+      success: true,
+      message: 'Enquiry prefill loaded.',
+      data: await fetchAdmissionEnquiryPrefill(ds.manager, validLibraryId, validEnquiryId, scopedActor),
+      requestId: resolveAdmRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
   }
 
   async getBranchContext(

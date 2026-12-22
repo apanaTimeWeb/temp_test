@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import {
+  fetchManagerNewAdmissionEnquiryPrefill,
   uploadManagerNewAdmissionDocument,
   uploadManagerNewAdmissionPhoto,
 } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
@@ -19,7 +20,7 @@ import { useManagerMembersNewAdmissionCoupon } from '@/app/frontend_manager/mana
 import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
 import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
-import { consumeEnquiryConversionPrefill, formatAdmissionInr, formatAdmissionLocalIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { formatAdmissionInr, formatAdmissionLocalIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -47,23 +48,34 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const urlEnquiryName = searchParams.get('name')?.trim() || '';
 
   useEffect(() => {
-    const parsed = consumeEnquiryConversionPrefill();
-    if (parsed) {
-      if (parsed.name) setValue('fullName', parsed.name, { shouldValidate: true, shouldDirty: true });
-      if (parsed.phone) setValue('phone', parsed.phone, { shouldValidate: true, shouldDirty: true });
-      if (parsed.shift && parsed.shift !== 'Not specified') {
-        setValue('shift', parsed.shift, { shouldValidate: true, shouldDirty: true });
-      }
-      if (parsed.notes) {
-        setValue('remarks', `Converted from Enquiry: ${parsed.notes}`, { shouldValidate: false, shouldDirty: true });
-      }
-      setConversionOrigin({ enquiryId: parsed.enquiryId || urlEnquiryId || 'ENQ', name: parsed.name || urlEnquiryName || 'Candidate' });
-      return;
-    }
-    if (urlEnquiryId) {
+    if (!urlEnquiryId) return;
+    if (!UUID_REGEX.test(urlEnquiryId)) {
       if (urlEnquiryName) setValue('fullName', urlEnquiryName, { shouldValidate: true, shouldDirty: false });
       setConversionOrigin({ enquiryId: urlEnquiryId, name: urlEnquiryName || 'Enquiry Lead' });
+      return;
     }
+    let cancelled = false;
+    void fetchManagerNewAdmissionEnquiryPrefill(urlEnquiryId).then((res) => {
+      if (cancelled) return;
+      if (res.success) {
+        const parsed = res.data;
+        if (parsed.name) setValue('fullName', parsed.name, { shouldValidate: true, shouldDirty: true });
+        if (parsed.phone) setValue('phone', parsed.phone, { shouldValidate: true, shouldDirty: true });
+        if (parsed.preferredShift && parsed.preferredShift !== 'Not specified') {
+          setValue('shift', parsed.preferredShift, { shouldValidate: true, shouldDirty: true });
+        }
+        if (parsed.notes) {
+          setValue('remarks', `Converted from Enquiry: ${parsed.notes}`, { shouldValidate: false, shouldDirty: true });
+        }
+        setConversionOrigin({ enquiryId: parsed.id, name: parsed.name || urlEnquiryName || 'Enquiry Lead' });
+        return;
+      }
+      if (urlEnquiryName) setValue('fullName', urlEnquiryName, { shouldValidate: true, shouldDirty: false });
+      setConversionOrigin({ enquiryId: urlEnquiryId, name: urlEnquiryName || 'Enquiry Lead' });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [setValue, urlEnquiryId, urlEnquiryName]);
 
   const watchedPlan = watch('plan');

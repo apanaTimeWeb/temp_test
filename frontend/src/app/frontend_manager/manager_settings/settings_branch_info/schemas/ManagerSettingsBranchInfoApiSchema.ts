@@ -6,7 +6,17 @@ const RawBranchInfoSchema = z.object({}).passthrough();
 
 export type ManagerSettingsBranchInfoApiResult = Partial<ManagerSettingsBranchInfoDraft> & {
   branchId?: string;
+  hasWifiPassword?: boolean;
 };
+
+export const ManagerSettingsBranchInfoWifiCredentialsSchema = z.object({
+  branchId: z.string().optional(),
+  wifiSsid: z.string().nullable().optional(),
+  wifiPassword: z.string().nullable().optional(),
+  wifiSecurity: z.string().nullable().optional(),
+  wifiFrequency: z.string().nullable().optional(),
+  wifiInstructions: z.string().nullable().optional(),
+}).passthrough();
 
 export const ManagerSettingsBranchInfoApiResponseSchema = RawBranchInfoSchema.transform(
   (raw): ManagerSettingsBranchInfoApiResult => {
@@ -61,6 +71,7 @@ export const ManagerSettingsBranchInfoApiResponseSchema = RawBranchInfoSchema.tr
       ...(str(r.lastUpdatedDate) ? { lastUpdatedDate: str(r.lastUpdatedDate) } : {}),
       ...(str(r.wifiSsid) ? { wifiSsid: str(r.wifiSsid) } : {}),
       ...(typeof r.wifiPassword === 'string' ? { wifiPassword: str(r.wifiPassword) } : {}),
+      ...(typeof r.hasWifiPassword === 'boolean' ? { hasWifiPassword: r.hasWifiPassword } : {}),
       ...(wifiSecurity ? { wifiSecurity } : {}),
       ...(str(r.wifiFrequency) ? { wifiFrequency: str(r.wifiFrequency) } : {}),
       ...(str(r.wifiInstructions) ? { wifiInstructions: str(r.wifiInstructions) } : {}),

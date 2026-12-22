@@ -26,8 +26,18 @@ export interface ManagerBranchInfoDomain {
   supportEmail: string | null;
   wifiSsid: string | null;
   wifiPassword: string | null;
+  hasWifiPassword?: boolean;
   wifiSecurity: string | null;
   wifiFrequency: string | null;
   wifiInstructions: string | null;
   status: string;
+}
+
+export interface ManagerBranchInfoWifiCredentialsDomain {
+  branchId: string;
+  wifiSsid: string | null;
+  wifiPassword: string | null;
+  wifiSecurity: string | null;
+  wifiFrequency: string | null;
+  wifiInstructions: string | null;
 }

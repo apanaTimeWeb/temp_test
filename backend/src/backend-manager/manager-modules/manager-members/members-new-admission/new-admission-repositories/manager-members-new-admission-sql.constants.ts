@@ -15,7 +15,7 @@ export const SQL_CHECK_SHIFT = `SELECT id FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
           AND active = true AND deleted_at IS NULL LIMIT 1`;
 
-export const SQL_CHECK_ENQUIRY = `SELECT id, branch_id FROM public.admin_enquiries
+export const SQL_CHECK_ENQUIRY = `SELECT id, branch_id, status::text AS status FROM public.admin_enquiries
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`;
 
 export const SQL_QUERY_3 = `INSERT INTO public.admin_members (
@@ -88,4 +88,5 @@ export const SQL_INSERT_PROMISE = `INSERT INTO public.manager_payment_promises (
 
 export const SQL_CONVERT_ENQUIRY = `UPDATE public.admin_enquiries
         SET status = 'CONVERTED', converted_member_id = $4::uuid, revision = revision + 1, updated_at = NOW()
-      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`;
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+        AND status::text <> 'CONVERTED'`;
